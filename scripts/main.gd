@@ -12,6 +12,7 @@ func _ready() -> void:
 	if Net.dedicated:
 		return
 	_setup_world()
+	_setup_menu_camera()
 	if Net.shot_path != "":
 		await get_tree().create_timer(6.0).timeout
 		var img := get_viewport().get_texture().get_image()
@@ -71,3 +72,26 @@ func _setup_world() -> void:
 		s.spot_angle = 35.0
 		s.light_energy = 0.9
 		s.light_color = Color("fff1c1")
+
+
+## Kamera für das Menü: langsamer Schwenk über das Studio.
+## Sobald die eigene Figur da ist, übernimmt deren Kamera.
+var _menu_cam: Camera3D
+var _menu_t := 0.0
+
+
+func _setup_menu_camera() -> void:
+	_menu_cam = Camera3D.new()
+	_menu_cam.fov = 60.0
+	add_child(_menu_cam)
+	_menu_cam.current = true
+
+
+func _process(delta: float) -> void:
+	if _menu_cam == null:
+		return
+	_menu_t += delta * 0.15
+	var pos := Vector3(sin(_menu_t) * 7.0, 5.5, 8.5 + cos(_menu_t) * 1.5)
+	_menu_cam.look_at_from_position(pos, Vector3(0, 0.8, -1.0), Vector3.UP)
+	if not _menu_cam.current and get_viewport().get_camera_3d() == null:
+		_menu_cam.current = true
