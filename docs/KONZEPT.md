@@ -16,13 +16,20 @@ viele Streiche spielen, ohne dass es jemand merkt.
 - **Verdacht**: NPCs haben ein Blickfeld (etwa 9 m, Wände und Trennwände blockieren). Der Chef sieht weiter
   und reagiert 2,5× stärker. Bei 100 Verdacht ist man gefeuert.
 
-## Mehrspieler (geplant)
+## Mehrspieler
 
 - 2–8 Spieler, alle sehen aus wie NPCs. Niemand weiss, welche Figur ein Mensch ist.
 - Streiche treffen auch Mitspieler (Kaffee versalzen, Furzkissen auf ihrem Stuhl).
 - **Verpetzen**: Man kann eine Figur beim Chef melden. Richtig geraten: der andere bekommt viel Verdacht,
   man selbst Punkte. Falsch geraten (ein NPC): eigener Verdacht steigt.
-- Am Ende des Tages: Punkte, Titel («Büro-Legende», «Petze des Tages» …).
+- Am Ende des Tages: Rangliste mit Punkten und Titeln («Büro-Legende» …).
+- Der Server rechnet alles (Uhr, Kollegen, Streiche, Verdacht, Punkte), die Spieler steuern nur ihre Figur.
+
+## Look
+
+Spielzeugwelt aus einem Guss: runde Formen, gedämpfte Pastellfarben, dunkelviolette Umrisse, eine runde
+Schrift (Fredoka). Das Büro schwebt als Insel im Himmel. Hell und aufgeräumt («steril»), aber freundlich.
+Alles, woran man anstösst, ist auch sichtbar.
 
 ## Ideen für später
 
@@ -30,4 +37,4 @@ viele Streiche spielen, ohne dass es jemand merkt.
   Schublade, Telefonhörer mit Klebeband.
 - Tagesaufträge («Bring den Chef zweimal zum Schreien»).
 - Kollegen mit Eigenschaften (Petze, Lacher, Kaffeejunkie).
-- Sounds (Furz, Lachen, Bürogeräusche), Modelle von Kenney/Quaternius/KayKit (CC0).
+- Touch-Steuerung fürs Handy, mehrere Büros gleichzeitig (Räume), Modelle (CC0).

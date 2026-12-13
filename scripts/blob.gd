@@ -94,10 +94,11 @@ func _accessory(a: int, c: Color, body: Color) -> void:
 			_p(bp, Look.box(Vector3(0.06, 0.02, 0.02)), Look.INK, Vector3(0, 1.1, -0.5), Vector3.ONE, false)
 		2: # Headset
 			var band := TorusMesh.new()
-			band.inner_radius = 0.44
-			band.outer_radius = 0.49
-			var b := _p(bp, band, Color("343a40"), Vector3(0, 1.2, 0), Vector3.ONE, false)
-			b.rotation.z = PI / 2
+			band.inner_radius = 0.45
+			band.outer_radius = 0.5
+			# Bügel von Ohr zu Ohr über den Kopf
+			var b := _p(bp, band, Color("343a40"), Vector3(0, 1.0, 0), Vector3.ONE, false)
+			b.rotation.x = PI / 2
 			_p(bp, Look.sphere(0.1), Color("343a40"), Vector3(0.46, 1.08, 0), Vector3(0.6, 1, 1))
 			_p(bp, Look.sphere(0.1), Color("343a40"), Vector3(-0.46, 1.08, 0), Vector3(0.6, 1, 1))
 			_p(bp, Look.cyl(0.015, 0.015, 0.3), Color("343a40"), Vector3(-0.38, 0.96, -0.2), Vector3.ONE, false).rotation = Vector3(1.2, 0, 0.3)

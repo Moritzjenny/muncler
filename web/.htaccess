@@ -18,3 +18,6 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Admin-Seite liegt auf dem Spielserver
+RewriteRule ^admin/?$ https://play.muncler.ch/admin/ [L,R=302]

@@ -1,0 +1,127 @@
+extends Node3D
+## Eine Figur, die nicht von diesem Rechner aus gesteuert wird: ein Kollege (NPC) oder
+## ein Mitspieler. Der Server schickt Position und Zustand, die Figur gleitet weich dorthin.
+## npc.gd baut darauf auf und ergänzt das Verhalten (läuft nur auf dem Server).
+
+var blob: Blob
+var yaw := 0.0
+var vel := Vector3.ZERO
+var sitting := false
+var action := 0
+var carrying := 0             # 0 nichts, 1 Furzkissen, 2 Tacker
+var present := true
+var puppet := true            # true: folgt den Daten vom Server
+var net_pos := Vector3.ZERO
+var net_yaw := 0.0
+
+var _mark: Label3D
+var _mark_t := 0.0
+var _react_t := 0.0
+var _react_action := 0
+var _carry_node: Node3D
+var _carry_kind := 0
+var _fresh := true
+
+
+func setup_look(color: Color, acc: Array, acc_color: Color, big := false) -> void:
+	blob = Blob.new()
+	add_child(blob)
+	blob.build(color, acc, acc_color)
+	if big:
+		blob.scale = Vector3.ONE * 1.15
+	if Net.dedicated:
+		return
+	_mark = Look.label3d("", 120, Look.YELLOW)
+	_mark.no_depth_test = true
+	_mark.position.y = 2.4
+	_mark.visible = false
+	add_child(_mark)
+
+
+## Fragezeichen/Ausrufezeichen über dem Kopf
+func mark(text: String, color: Color) -> void:
+	if _mark == null:
+		return
+	_mark.text = text
+	_mark.modulate = color
+	_mark.visible = true
+	_mark_t = 0.6
+
+
+## Kurze Reaktion (lachen, erschrecken …), überlagert die normale Tätigkeit
+func react(act: int, secs: float) -> void:
+	_react_action = act
+	_react_t = secs
+	if act == 6 and blob:
+		blob.startle()
+
+
+func set_present(on: bool) -> void:
+	present = on
+	visible = on
+
+
+func net_apply(pos: Vector3, new_yaw: float, sit: bool, act: int, carry: int, is_present: bool) -> void:
+	net_pos = pos
+	net_yaw = new_yaw
+	sitting = sit
+	action = act
+	carrying = carry
+	if is_present != present or _fresh:
+		set_present(is_present)
+		position = pos
+		yaw = new_yaw
+		_fresh = false
+
+
+## Was man in den Händen hält (1 Furzkissen, 2 Tacker)
+static func carry_mesh(kind: int) -> Node3D:
+	var n := Node3D.new()
+	n.top_level = true
+	if kind == 1:
+		Look.part(n, Look.sphere(0.2), Look.PINK, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.32, 0.9))
+		Look.part(n, Look.cyl(0.03, 0.05, 0.12), Look.PINK, Vector3(0, 0, -0.2), Vector3(PI / 2, 0, 0))
+	else:
+		Look.part(n, Look.rbox(Vector3(0.26, 0.1, 0.1), 0.03), Look.RED)
+	return n
+
+
+func _process(delta: float) -> void:
+	if Net.dedicated or blob == null:
+		return
+	if puppet:
+		var prev := position
+		var d := net_pos - position
+		if d.length() > 4.0:
+			position = net_pos
+		else:
+			position += d * (1.0 - exp(-14.0 * delta))
+		vel = (position - prev) / maxf(delta, 0.001)
+		yaw = lerp_angle(yaw, net_yaw, 1.0 - exp(-12.0 * delta))
+	if not visible:
+		return
+	var act := action
+	if _react_t > 0.0:
+		_react_t -= delta
+		act = _react_action
+	elif carrying > 0 and act == 0 and not sitting:
+		act = 3
+	if _mark_t > 0.0:
+		_mark_t -= delta
+		if _mark_t <= 0.0:
+			_mark.visible = false
+	blob.sitting = sitting
+	blob.rotation.y = yaw
+	blob.animate(delta, vel, position.y < 0.15, act)
+	if carrying != _carry_kind:
+		_carry_kind = carrying
+		if _carry_node:
+			_carry_node.queue_free()
+			_carry_node = null
+		if carrying > 0:
+			_carry_node = carry_mesh(carrying)
+			add_child(_carry_node)
+	if _carry_node:
+		var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+		_carry_node.global_position = global_position + Vector3(0, 1.05, 0) + fwd * 0.55
+		_carry_node.rotation.y = yaw

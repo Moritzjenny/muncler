@@ -4,12 +4,14 @@ Ein lustiges Büro-Spiel: Du bist ein ganz normaler Angestellter im Grossraumbü
 lauter Kollegen, die genau gleich aussehen wie du. Halte dich an deinen Tagesplan, spiel heimlich Streiche
 und lass dich nicht erwischen.
 
-Gebaut mit **Godot 4.8** (GDScript). Figuren und Büro sind komplett aus einfachen Formen im Code gebaut.
-Online: **https://muncler.ch** (Web-Export, läuft im Browser).
+Gebaut mit **Godot 4.8** (GDScript). Figuren, Büro, Töne und Musik entstehen komplett im Code.
+Online: **https://muncler.ch** (läuft im Browser). «Online spielen» verbindet mit dem Spielserver
+`wss://play.muncler.ch`: Alle landen im selben Büro, niemand muss hosten.
 
-Aktueller Stand: **Einzelspieler-Prototyp**. Mehrspieler (Mitspieler tarnen sich als NPCs, man kann
-verpetzen) kommt später. Die Netzwerk-Grundlage liegt in `scripts/net.gd`. Die frühere Kochshow-Version
-liegt im Git-Tag `v0.1-kochshow`.
+Zu zweit testen: muncler.ch in **zwei Browser-Fenstern** öffnen (nicht zwei Tabs im selben Fenster:
+Tabs im Hintergrund werden vom Browser gebremst), in beiden «Online spielen», dann «Arbeitstag starten».
+
+Die frühere Kochshow-Version liegt im Git-Tag `v0.1-kochshow`.
 
 ## Spielen (lokal)
 
@@ -23,6 +25,8 @@ Godot öffnen → Projekt `muncler` → ▶️ (oder `F5`), oder im Terminal `go
 | Maus / Mausrad | umschauen / Kamera näher oder weiter |
 | E | benutzen: sitzen/aufstehen, Tacker nehmen, Furzkissen aus dem Spind |
 | F halten | Streich vorbereiten |
+| R halten | Figur neben dir beim Chef verpetzen (nur mit Mitspielern) |
+| M | Ton aus/ein |
 | Esc | Maus freigeben |
 
 ## So läuft ein Arbeitstag (8:00–17:00, etwa 8 Minuten)
@@ -38,36 +42,53 @@ Godot öffnen → Projekt `muncler` → ▶️ (oder `F5`), oder im Terminal `go
 - **Punkte**: Grundwert, plus jeder Kollege, der lacht. Bist du beim Auslösen an deinem geplanten Ort:
   **Alibi ×2**.
 - **Verdacht** steigt, wenn dich jemand beim Vorbereiten, Rennen oder Springen sieht (beim Chef viel
-  stärker). Bei 100: **GEFEUERT!**
+  stärker). Bei 100: **GEFEUERT!** (Punkte halbiert). Kaffee trinken oder Znüni essen senkt den Verdacht.
+- **Mit Mitspielern**: Alle sehen aus wie Kollegen, ohne Namen. Streiche treffen auch Mitspieler (+100).
+  **Verpetzen**: richtig geraten = der andere bekommt +34 Verdacht und du 150 Punkte; war es ein echter
+  Kollege, steigt dein eigener Verdacht um 25. Wer später kommt, steigt mitten im Tag ein.
 
 ## Testen
 
 ```bash
-# Testlauf ohne Grafik: ein Bot spielt einen schnellen Tag (90 s) und legt alle Streiche
-godot --headless --path . -- --bot --showtime=90
+# Ein Bot spielt allein einen schnellen Tag (60 s), ohne Grafik
+godot --headless --path . -- --bot --solo --showtime=60 --nofire
 
-# Bildschirmfotos (Menü bzw. mitten im Arbeitstag)
+# Mehrspieler lokal: ein Server und zwei Bots (jeweils eigenes Terminal)
+godot --headless --path . -- --server --port=9090 --showtime=70 --nofire
+godot --headless --path . -- --bot --join=ws://localhost:9090
+
+# Bildschirmfotos: Menü, mitten im Tag ("day" im Namen), feste Kamera von oben
 godot --path . -- --shot=/tmp/menu.png
 godot --path . -- --shot=/tmp/day.png
+godot --path . -- --shot=/tmp/day_top.png --view=0,34,22,0,0,1
 ```
 
-## Im Web veröffentlichen
+## Veröffentlichen
 
 ```bash
-./scripts/build-web.sh     # Web-Export nach build/web
-./scripts/deploy.sh        # per SSH zu Hostpoint hochladen (siehe docs/DEPLOYMENT.md)
+./scripts/deploy-server.sh                       # Spielserver (Hetzner) aktualisieren und neu starten
+./scripts/build-web.sh && ./scripts/deploy.sh    # Web-Version bauen und zu Hostpoint hochladen
 ```
+
+Immer beides zusammen, wenn sich am Netzwerk etwas ändert (`VERSION` in `scripts/game.gd` hochzählen:
+alte Browser-Versionen bekommen dann den Hinweis, die Seite neu zu laden). Details: `docs/DEPLOYMENT.md`.
+
+Admin-Seite (wer war da, wie lange, was gemacht): https://muncler.ch/admin (Login).
 
 ## Dateien
 
 | Datei | Was |
 |---|---|
-| `scripts/main.gd` | Start, Tasten, Licht, Menü-Kamera |
-| `scripts/office.gd` | das Büro: Räume, Möbel, Wegnetz, Orte (Stühle, Kaffee, WC …) |
-| `scripts/game.gd` | Spielregeln: Tagesablauf, Streiche, Verdacht, Punkte, Test-Bot |
-| `scripts/npc.gd` | ein Angestellter: Tagesplan, laufen, sitzen, sehen |
+| `scripts/main.gd` | Start, Tasten, Himmel, Licht, Wolken, Menü-Kamera |
+| `scripts/office.gd` | das Büro: Insel, Räume, Möbel, Wegnetz, Orte (Stühle, Kaffee, WC …) |
+| `scripts/game.gd` | Spielregeln und Netzwerk: Tagesablauf, Streiche, Verdacht, Verpetzen, Punkte, Test-Bot |
+| `scripts/actor.gd` | eine Figur, die der Server steuert (Kollege oder Mitspieler) |
+| `scripts/npc.gd` | Verhalten der Kollegen: Tagesplan, laufen, sitzen, sehen (nur auf dem Server) |
 | `scripts/player.gd` | deine Figur: gehen, rennen, sitzen, tragen, Kamera |
 | `scripts/blob.gd` | die Bohnen-Figur mit Animation und Accessoires |
-| `scripts/look.gd` | Comic-Look: Materialien, Umrisslinie, Formen |
-| `scripts/ui.gd` | Menü, HUD, Minikarte, Feierabend-Auswertung |
-| `scripts/net.gd` | Startoptionen und Netzwerk-Grundlage (für später) |
+| `scripts/look.gd` | der Look: Farben, Materialien, Umrisslinie, runde Formen, Schrift |
+| `scripts/ui.gd` | Menü, Lobby, Anzeigen im Spiel, Minikarte, Rangliste |
+| `scripts/sfx.gd` | Töne und Musik (im Code erzeugt) |
+| `scripts/net.gd` | Startoptionen, Server starten, verbinden |
+| `admin/index.html` | Admin-Seite (liest die Ereignisse vom Spielserver) |
+| `server/` | Einstellungen für den Spielserver (systemd-Dienst, Caddy) |

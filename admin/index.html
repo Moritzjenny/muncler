@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Muncler AG – Chefetage</title>
+<style>
+@font-face { font-family: "Fredoka"; src: url("Fredoka.ttf"); font-weight: 300 700; }
+:root {
+  --ink: #2a1f3d; --white: #f7f4fa; --bg: #ddd6ee; --soft: #e9e3f4; --muted: #7a6f93;
+  --pink: #f092b4; --blue: #86c5ea; --yellow: #f5d06f; --green: #93d3ae; --purple: #b5a5e3; --red: #ec8585;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.4 "Fredoka", system-ui, sans-serif; }
+header { padding: 26px 20px 8px; text-align: center; }
+h1 { margin: 0; font-size: 46px; font-weight: 700; color: var(--yellow);
+  text-shadow: -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 3px 3px 0 var(--ink), 0 6px 0 var(--ink); }
+header p { margin: 6px 0 0; color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 14px 16px 60px; display: grid; gap: 18px; }
+.card { background: var(--white); border: 3px solid var(--ink); border-bottom-width: 7px; border-radius: 22px; padding: 16px 18px; overflow-x: auto; }
+h2 { margin: 0 0 10px; font-size: 22px; font-weight: 700; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { border: 3px solid var(--ink); border-radius: 16px; padding: 10px 12px; }
+.tile b { display: block; font-size: 30px; font-weight: 700; line-height: 1.1; }
+.tile span { font-size: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 2px solid var(--soft); white-space: nowrap; }
+th { font-weight: 700; cursor: pointer; user-select: none; }
+th:hover { color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 8px; vertical-align: -1px; }
+.muted { color: var(--muted); }
+.feed { max-height: 420px; overflow-y: auto; font-size: 15px; }
+.feed div { padding: 4px 0; border-bottom: 2px solid var(--soft); }
+.feed time { color: var(--muted); margin-right: 10px; font-variant-numeric: tabular-nums; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+.error { background: #fbe3e3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MUNCLER AG</h1>
+  <p>Chefetage · wer war da, wie lange, und was haben sie angestellt</p>
+</header>
+<main>
+  <section class="card" id="live">
+    <h2>Jetzt gerade</h2>
+    <p id="live-line" class="muted">Lade …</p>
+    <table id="live-table"></table>
+  </section>
+
+  <section class="card">
+    <h2>Insgesamt</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="card">
+    <h2>Spieler</h2>
+    <table id="players"></table>
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Pro Tag</h2>
+      <table id="days"></table>
+    </section>
+    <section class="card">
+      <h2>Beliebteste Streiche</h2>
+      <table id="pranks"></table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Letzte Besuche</h2>
+    <table id="sessions"></table>
+  </section>
+
+  <section class="card">
+    <h2>Was zuletzt passiert ist</h2>
+    <div class="feed" id="feed"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+// Daten kommen vom Spielserver: data/status.json (wer ist jetzt da) und
+// data/events.jsonl (eine Zeile pro Ereignis). Gespeichert werden nur Spitznamen
+// und Spielereignisse, keine IP-Adressen.
+
+const PRANK = { cushion: "Furzkissen", coffee: "Salz im Kaffee", pudding: "Tacker im Pudding", postit: "Post-it-Attacke", poop: "Überraschung beim Chef" };
+const PHASE = { lobby: "Lobby (wartet auf Start)", day: "Arbeitstag läuft", end: "Rangliste", menu: "–" };
+const TILE_COLORS = ["var(--pink)", "var(--blue)", "var(--yellow)", "var(--green)", "var(--purple)", "var(--red)", "var(--blue)", "var(--green)"];
+let sortKey = "last", sortDir = -1, lastEvents = [];
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const pad = n => String(n).padStart(2, "0");
+const dur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${pad(m)} min` : m ? `${m} min ${pad(s % 60)} s` : `${s} s`; };
+const day = t => { const d = new Date(t * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const clock = t => { const d = new Date(t * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const when = t => `${day(t)} ${clock(t)}`;
+
+function table(id, heads, rows, onHead) {
+  const t = document.getElementById(id); t.replaceChildren();
+  const hr = el("tr");
+  heads.forEach(h => { const th = el("th", h.label, h.num ? "num" : ""); if (onHead && h.key) th.onclick = () => onHead(h.key); hr.append(th); });
+  t.append(hr);
+  if (!rows.length) { const td = el("td", "Noch nichts.", "muted"); td.colSpan = heads.length; const tr = el("tr"); tr.append(td); t.append(tr); }
+  rows.forEach(r => { const tr = el("tr"); r.forEach((c, i) => tr.append(el("td", String(c), heads[i].num ? "num" : ""))); t.append(tr); });
+}
+
+async function loadStatus() {
+  const line = document.getElementById("live-line");
+  try {
+    const st = await (await fetch("data/status.json", { cache: "no-store" })).json();
+    const age = Date.now() / 1000 - st.t;
+    if (age > 30) { line.textContent = `Der Spielserver meldet sich nicht (letztes Lebenszeichen ${when(st.t)}).`; table("live-table", [], []); document.getElementById("live").classList.add("error"); return; }
+    document.getElementById("live").classList.remove("error");
+    const m = st.minute || 0;
+    line.textContent = `${st.players.length} online · ${PHASE[st.phase] || st.phase}` + (st.phase === "day" ? ` · Spielzeit ${pad(Math.floor(m / 60))}:${pad(m % 60)}` : "") + ` · Version ${st.version}`;
+    table("live-table", st.players.length ? [{ label: "Name" }, { label: "Status" }, { label: "Punkte", num: true }, { label: "Verdacht", num: true }, { label: "verbunden seit", num: true }] : [],
+      st.players.map(p => [p.name, p.fired ? "gefeuert" : p.in_day ? "spielt" : "wartet", p.points, p.suspicion + " %", dur(Date.now() / 1000 - p.since)]));
+    if (!st.players.length) document.getElementById("live-table").replaceChildren();
+  } catch (e) { line.textContent = "Noch keine Daten vom Spielserver."; }
+}
+
+function describe(e) {
+  switch (e.e) {
+    case "server_start": return "Server gestartet";
+    case "join": return `${e.name} kommt ins Büro`;
+    case "leave": return `${e.name} geht (${dur(e.seconds)}, ${e.points} Punkte)`;
+    case "day_start": return `Arbeitstag beginnt mit ${e.players.join(", ")}`;
+    case "day_end": return "Feierabend: " + e.results.map(r => `${r.name} ${r.points}${r.fired ? " (gefeuert)" : ""}`).join(", ");
+    case "prepare": return `${e.name} bereitet vor: ${PRANK[e.kind] || e.kind}`;
+    case "prank": return `${e.name}: ${PRANK[e.kind] || e.kind} erwischt ${e.victim}${e.human ? " (Mitspieler!)" : ""} +${e.points}${e.alibi ? " mit Alibi" : ""}`;
+    case "report": return e.correct ? `${e.name} verpetzt ${e.target} – Volltreffer` : `${e.name} verpetzt einen echten Kollegen – daneben`;
+    case "fired": return `${e.name} wird gefeuert`;
+  }
+  return e.e;
+}
+
+function render(events) {
+  lastEvents = events;
+  const P = {}, D = {}, K = {}, sessions = [], open = {};
+  const pl = n => P[n] || (P[n] = { name: n, sessions: 0, seconds: 0, last: 0, best: 0, days: 0, pranks: 0, prepared: 0, hits: 0, misses: 0, fired: 0 });
+  const dy = t => { const k = day(t); return D[k] || (D[k] = { t, names: new Set(), sessions: 0, seconds: 0, days: 0, pranks: 0 }); };
+  let totalDays = 0, totalPranks = 0, totalFired = 0, totalReports = 0;
+  for (const e of events) {
+    if (e.e === "server_start") { for (const n in open) delete open[n]; }
+    else if (e.e === "join") { const p = pl(e.name); p.sessions++; p.last = Math.max(p.last, e.t); const d = dy(e.t); d.sessions++; d.names.add(e.name); const s = { name: e.name, start: e.t, end: 0, seconds: 0, points: 0 }; sessions.push(s); open[e.name] = s; }
+    else if (e.e === "leave") { const p = pl(e.name); p.seconds += e.seconds; p.last = Math.max(p.last, e.t); dy(e.t).seconds += e.seconds; const s = open[e.name]; if (s) { s.end = e.t; s.seconds = e.seconds; s.points = e.points; delete open[e.name]; } }
+    else if (e.e === "day_end") { totalDays++; dy(e.t).days++; for (const r of e.results) { const p = pl(r.name); p.days++; p.best = Math.max(p.best, r.points); } }
+    else if (e.e === "prepare") { pl(e.name).prepared++; }
+    else if (e.e === "prank") { totalPranks++; pl(e.name).pranks++; dy(e.t).pranks++; const k = K[e.kind] || (K[e.kind] = { n: 0, points: 0, human: 0 }); k.n++; k.points += e.points; if (e.human) k.human++; }
+    else if (e.e === "report") { totalReports++; if (e.correct) pl(e.name).hits++; else pl(e.name).misses++; }
+    else if (e.e === "fired") { totalFired++; pl(e.name).fired++; }
+  }
+  const players = Object.values(P);
+  const totalSeconds = players.reduce((a, p) => a + p.seconds, 0);
+
+  const tiles = [[players.length, "verschiedene Spieler"], [sessions.length, "Besuche"], [dur(totalSeconds), "Spielzeit"], [totalDays, "Arbeitstage"],
+    [totalPranks, "Streiche gelungen"], [totalReports, "mal verpetzt"], [totalFired, "mal gefeuert"],
+    [sessions.length ? dur(totalSeconds / sessions.length) : "–", "pro Besuch"]];
+  const box = document.getElementById("tiles"); box.replaceChildren();
+  tiles.forEach((t, i) => { const d = el("div", undefined, "tile"); d.style.background = `color-mix(in srgb, ${TILE_COLORS[i]} 45%, white)`; d.append(el("b", String(t[0])), el("span", t[1])); box.append(d); });
+
+  players.sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * sortDir);
+  table("players", [{ label: "Name", key: "name" }, { label: "Besuche", key: "sessions", num: true }, { label: "Spielzeit", key: "seconds", num: true },
+    { label: "Arbeitstage", key: "days", num: true }, { label: "Bestwert", key: "best", num: true }, { label: "Streiche", key: "pranks", num: true },
+    { label: "vorbereitet", key: "prepared", num: true }, { label: "richtig verpetzt", key: "hits", num: true }, { label: "falsch verpetzt", key: "misses", num: true },
+    { label: "gefeuert", key: "fired", num: true }, { label: "zuletzt da", key: "last", num: true }],
+    players.map(p => [p.name, p.sessions, dur(p.seconds), p.days, p.best, p.pranks, p.prepared, p.hits, p.misses, p.fired, when(p.last)]),
+    key => { if (sortKey === key) sortDir = -sortDir; else { sortKey = key; sortDir = key === "name" ? 1 : -1; } render(lastEvents); });
+
+  table("days", [{ label: "Datum" }, { label: "Spieler", num: true }, { label: "Besuche", num: true }, { label: "Spielzeit", num: true }, { label: "Arbeitstage", num: true }, { label: "Streiche", num: true }],
+    Object.values(D).sort((a, b) => b.t - a.t).slice(0, 30).map(d => [day(d.t), d.names.size, d.sessions, dur(d.seconds), d.days, d.pranks]));
+
+  table("pranks", [{ label: "Streich" }, { label: "gelungen", num: true }, { label: "Ø Punkte", num: true }, { label: "traf Mitspieler", num: true }],
+    Object.entries(K).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => [PRANK[k] || k, v.n, Math.round(v.points / v.n), v.human]));
+
+  table("sessions", [{ label: "Name" }, { label: "gekommen" }, { label: "Dauer", num: true }, { label: "Punkte", num: true }],
+    sessions.slice(-40).reverse().map(s => [s.name, when(s.start), s.end ? dur(s.seconds) : (open[s.name] === s ? "noch da" : "–"), s.end ? s.points : "–"]));
+
+  const feed = document.getElementById("feed"); feed.replaceChildren();
+  events.slice(-250).reverse().forEach(e => { const d = el("div"); d.append(el("time", when(e.t)), document.createTextNode(describe(e))); feed.append(d); });
+  if (!events.length) feed.append(el("div", "Noch nichts passiert.", "muted"));
+}
+
+async function loadEvents() {
+  try {
+    const res = await fetch("data/events.jsonl", { cache: "no-store" });
+    if (!res.ok) { render([]); return; }
+    const events = [];
+    for (const line of (await res.text()).split("\n")) { if (line.trim()) { try { events.push(JSON.parse(line)); } catch (e) { /* halbe Zeile überspringen */ } } }
+    render(events);
+  } catch (e) { render([]); }
+}
+
+loadStatus(); loadEvents();
+setInterval(loadStatus, 5000);
+setInterval(loadEvents, 30000);
+</script>
+</body>
+</html>

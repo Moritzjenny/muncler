@@ -21,9 +21,39 @@ Header (COOP/COEP) nötig. Jeder normale Webspace mit HTTPS reicht.
 ./scripts/deploy.sh
 ```
 
-## Mehrspieler-Server (Hetzner)
+## Spielserver (Hetzner)
 
-Server `muncler-play` (Hetzner Cloud, 78.18.12.196) ist eingerichtet: Firewall, Caddy, Godot 4.8.
-Caddy leitet `wss://play.muncler.ch` an den Godot-Server auf Port 9080 weiter. Der Spieldienst selbst
-kommt, sobald das Büro Mehrspieler kann. Details und offene Punkte: `docs/STAND.md`.
+Der Spielserver ist dasselbe Godot-Projekt, gestartet ohne Grafik mit `--server`. Caddy nimmt
+`wss://play.muncler.ch` entgegen (HTTPS-Zertifikat automatisch) und leitet an Port 9080 weiter.
 Die Web-Version verbindet sich automatisch dorthin (`Net.default_url()`).
+
+```bash
+./scripts/deploy-server.sh
+```
+
+Das Skript kopiert das Projekt nach `/opt/muncler/game`, die Admin-Seite nach `/opt/muncler/www/admin`,
+den Dienst (`server/muncler.service`) und die Caddy-Einstellung (`server/Caddyfile`) an ihren Platz und
+startet den Dienst `muncler` neu. Adresse des Servers: `SERVER_SSH=root@…` in `.deploy.env`.
+
+Nachsehen auf dem Server:
+
+```bash
+systemctl status muncler          # läuft der Spielserver?
+journalctl -u muncler -f          # was passiert gerade (wer kommt, Streiche, Fehler)
+```
+
+Einmalig eingerichtet (steht nicht im Skript): Ubuntu, Firewall (22/80/443), Caddy, Godot 4.8 unter
+`/usr/local/bin/godot`, Systembenutzer `muncler` mit Home `/opt/muncler`.
+
+## Admin-Seite
+
+https://muncler.ch/admin leitet auf https://play.muncler.ch/admin/ weiter (Login über den Browser).
+
+- Der Spielserver schreibt eine Zeile pro Ereignis nach `/opt/muncler/stats/events.jsonl` (kommen, gehen,
+  Streiche, Verpetzen, gefeuert, Tagesende) und alle 5 s `status.json` (wer ist gerade da).
+  Gespeichert werden nur Spitznamen und Spielereignisse, **keine IP-Adressen**.
+- Die Seite `admin/index.html` liest diese beiden Dateien und rechnet alles im Browser aus.
+- Benutzername und Passwort-Hash liegen nur auf dem Server in `/etc/caddy/admin-benutzer`.
+  Das Passwort im Klartext steht in `/root/muncler-admin-passwort.txt` (nur root lesbar).
+- Neues Passwort setzen (auf dem Server): `caddy hash-password` ausführen, Passwort eingeben, dann in
+  `/etc/caddy/admin-benutzer` die Zeile `admin <Hash>` ersetzen und `systemctl reload caddy`.

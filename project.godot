@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 Net="*res://scripts/net.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 

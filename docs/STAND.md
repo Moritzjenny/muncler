@@ -6,83 +6,90 @@ aktualisieren.
 ## Was es ist
 
 **Muncler AG – unauffällig Mist bauen.** Ein lustiges 3D-Büro-Spiel in Godot 4.8 (GDScript, alles aus
-einfachen Formen im Code, keine importierten Modelle). Grossraumbüro mit NPCs, die einen Tagesplan haben.
-Du musst dich wie ein NPC benehmen, heimlich Streiche spielen und darfst nicht auffallen.
-Regeln und Steuerung: `README.md`. Spielidee und Mehrspieler-Pläne: `docs/KONZEPT.md`.
+einfachen Formen im Code, keine importierten Modelle, auch Töne und Musik entstehen im Code).
+Grossraumbüro mit Kollegen (NPCs), die einen Tagesplan haben. Du musst dich wie ein Kollege benehmen,
+heimlich Streiche spielen und darfst nicht auffallen. Mitspieler sehen genau gleich aus.
+Regeln und Steuerung: `README.md`. Spielidee: `docs/KONZEPT.md`. Server und Upload: `docs/DEPLOYMENT.md`.
 
 Moritz (Besitzer) schreibt Deutsch (Schweiz, «ss» statt «ß») und ist Godot-Anfänger. Mit ihm auf Deutsch
 reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 
 ## Was fertig ist
 
-- **Einzelspieler-Prototyp** (Commit `beb7861` und folgende): Büro, 18 NPCs + Chef «Herr Brunner» +
-  Empfang, Tagesplan, 5 Streiche (Furzkissen, Salz im Kaffee, Tacker im Wackelpudding, Post-its,
-  Chefpult), Alibi ×2, Verdacht mit Blickfeld, Feierabend-Auswertung, Minikarte.
-- Test-Bot durchgespielt: alle 5 Streiche lösen aus, keine Fehler, ~145 fps headless.
-- **Web-Version live auf https://muncler.ch** (Hostpoint), eigener Ladebildschirm (`web/shell.html`),
-  eigenes Symbol (`icon.svg`), kein Godot-Logo.
-- Frühere Version (Kochshow «Live auf Sendung», mit funktionierendem Online-Mehrspieler): Git-Tag
-  `v0.1-kochshow`. Dort steht der Netzwerk-Code (`scripts/game.gd` in diesem Tag) als Vorlage.
+- **Neuer Look** (Spielzeugwelt): runde Formen, gedämpfte Pastellfarben, Schrift Fredoka, Büro als
+  schwebende Insel im Himmel. Moritz fand die erste Fassung zu grell, darum bewusst gedämpft.
+- **Online-Mehrspieler** (bis 8 Spieler): fester Spielserver auf Hetzner, niemand muss hosten.
+  Lobby, Arbeitstag, Streiche treffen auch Mitspieler, Verpetzen (R), Rangliste, spätes Einsteigen.
+- **Allein üben** (ohne Server) und in der Desktop-Version «Selber hosten» zum Testen.
+- **Töne und Musik** (`scripts/sfx.gd`), Taste M schaltet stumm.
+- **Admin-Seite** https://muncler.ch/admin (Login): wer war da, wie lange, Streiche, Verpetzen, live.
+- **Keine unsichtbaren Hindernisse mehr**: Jede Kollision hat genau die Form des sichtbaren Teils,
+  die Glaswände des Chefbüros haben Sockel und farbigen Abschluss, Figuren schieben sich weich weg
+  statt zu blockieren.
+- Web-Version live auf https://muncler.ch, eigener Ladebildschirm (`web/shell.html`), eigenes Symbol.
+- Frühere Versionen: Git-Tag `v0.1-kochshow` (Kochshow), Commit `47c3a70` (Büro nur Einzelspieler).
+
+## Geprüft und nicht geprüft
+
+- Geprüft mit Test-Bots ohne Grafik: allein; lokal ein Server mit zwei Bots; zwei Bots über
+  `wss://play.muncler.ch`. Streiche, Verpetzen, Rangliste, Statistik-Datei: ohne Skriptfehler.
+- Geprüft per Bildschirmfoto: Menü, Spielansicht, Ansicht eines verbundenen Mitspielers.
+- **Nicht geprüft**: die Web-Version in einem echten Browser (Laden, Ton, Maus fangen, zwei Fenster)
+  und wie die Töne klingen. Das muss Moritz ausprobieren.
 
 ## Infrastruktur
 
 | Was | Wo | Stand |
 |---|---|---|
-| Webseite | https://muncler.ch (Hostpoint, Apache, Ordner `www/muncler.ch`) | läuft, FreeSSL |
-| Spielserver | Hetzner Cloud, Projekt «Muncler», Server `muncler-play` (CPX02, Nürnberg, Ubuntu 26.04) | eingerichtet, Spiel läuft dort noch nicht |
-| Spielserver-Adresse | `play.muncler.ch` → `78.18.12.196` (IPv6 `2a01:4f8:1c16:fe49::1`) | A-Eintrag gesetzt |
+| Webseite | https://muncler.ch (Hostpoint, Apache, Ordner `www/muncler.ch`) | läuft |
+| Spielserver | Hetzner Cloud, Server `muncler-play` (CPX02, Ubuntu 26.04), Dienst `muncler` | läuft |
+| Spielserver-Adresse | `play.muncler.ch` → `78.18.12.196` | A-Eintrag gesetzt |
+| Admin-Seite | https://play.muncler.ch/admin/ (Caddy, Login) | läuft |
 | Code | github.com/Moritzjenny/muncler (öffentlich) | Branch `main` |
 
-- Hostpoint-Zugang (Server, Konto, Pfad) steht nur lokal in `.deploy.env` (nicht im Repo, weil das Repo
-  öffentlich ist), ebenso der SSH-Schlüssel für den Upload (`DEPLOY_KEY`).
-- Hetzner-Server: Login `ssh root@78.18.12.196` mit Moritz' Schlüssel `~/.ssh/id_ed25519` (Passphrase,
-  liegt im macOS-Schlüsselbund). Eingerichtet: automatische Updates, Firewall (nur 22/80/443), SSH nur
-  mit Schlüssel, fail2ban, 1 GB Swap, Godot 4.8 unter `/usr/local/bin/godot`, Systembenutzer `muncler`
-  (Home `/opt/muncler`), Caddy mit `/etc/caddy/Caddyfile`: `play.muncler.ch { reverse_proxy localhost:9080 }`.
-  Zertifikat für play.muncler.ch ist ausgestellt. Bis das Spiel läuft, antwortet es mit 502.
-- Kosten: Hetzner 7,02 €/Monat (stündlich abgerechnet, löschen = kündigen; ausschalten reicht nicht),
-  25 € Guthaben aufgeladen. Hostpoint: bestehendes Smart-Webhosting.
+- Zugänge stehen nur lokal in `.deploy.env` (nicht im Repo, weil das Repo öffentlich ist): Hostpoint
+  (`DEPLOY_*`) und Spielserver (`SERVER_SSH`).
+- Hetzner-Login mit Moritz' Schlüssel `~/.ssh/id_ed25519` (Passphrase im macOS-Schlüsselbund).
+- Admin-Login: Benutzer `admin`, Passwort liegt auf dem Server in `/root/muncler-admin-passwort.txt`.
+- Kosten: Hetzner 7,02 €/Monat (löschen = kündigen; ausschalten reicht nicht), 25 € Guthaben.
 
 ## Offen
 
-1. **DNS: AAAA-Eintrag für `play`** bei Hostpoint (Typ AAAA, Name `play`, Wert `2a01:4f8:1c16:fe49::1`).
-   Moritz trägt ihn ein. Ohne ihn liefert die Wildcard `*.muncler.ch` eine Hostpoint-IPv6, und Geräte mit
-   IPv6 landen bei Hostpoint statt beim Spielserver. Prüfen: `dig +short AAAA play.muncler.ch @ns.hostpoint.ch`.
-2. **Mehrspieler fürs Büro bauen** (nächste grosse Aufgabe), siehe unten.
-3. Moritz hat das Büro noch nicht selbst ausführlich gespielt: Rückmeldung zu Steuerung, Kamera,
-   Verdacht und Tempo abwarten.
-4. Später: Sounds, Touch-Steuerung (Handy geht im Moment nicht), Modelle (Kenney/Quaternius/KayKit, CC0).
+1. Moritz testet im Browser (zwei Fenster) und gibt Rückmeldung zu Look, Ton, Steuerung, Tempo.
+2. DNS: Für `play` gibt es im Moment keinen AAAA-Eintrag (nur IPv4). Das funktioniert. Wer will, trägt
+   bei Hostpoint AAAA `play` → `2a01:4f8:1c16:fe49::1` ein.
+3. Vor einem Reddit-Start: mehrere Büros gleichzeitig (im Moment ein Büro mit 8 Plätzen, weitere
+   Besucher bekommen «Das Büro ist voll»), Schutz vor Schummeln (Clients melden ihre Position selbst),
+   Statistik-Datei irgendwann aufräumen (wächst mit jeder Zeile).
+4. Später: Touch-Steuerung fürs Handy, mehr Streiche, automatisches Deployment bei jedem Push.
 
-## Plan Mehrspieler
+## So ist der Mehrspieler gebaut
 
-- Server ist die Autorität: Uhr, NPCs, Streiche, Verdacht, Punkte laufen nur auf dem Server. Clients
-  steuern ihre eigene Figur und schicken Position/Eingaben; Server schickt Schnappschüsse (~20 Hz).
-  Vorlage: Netzwerk-Code im Tag `v0.1-kochshow` (`WebSocketMultiplayerPeer`, Helfer `_to()/_all()`,
-  Namensregel `_c_*` = läuft auf Client, `_s_*` = läuft auf Server).
-- `scripts/net.gd` gibt es schon: `--server`, `--port=`, `host()`, `join(url)`, `default_url()`
-  (im Web automatisch `wss://play.<domain>`, sonst `ws://localhost:9080`).
-- Spielregeln dazu: Mitspieler sehen aus wie NPCs (keine Namen über den Köpfen), Streiche treffen auch
-  Mitspieler, **Verpetzen** (richtig: der andere kriegt Verdacht, man selbst Punkte; falsch: eigener
-  Verdacht steigt), Lobby, Tag startet, wenn alle bereit sind.
-- Zuerst lokal testen (ein Server + zwei Fenster / Bots), dann auf den Hetzner-Server.
-- Deployment Spielserver (noch zu bauen): Projekt nach `/opt/muncler/game` kopieren, `godot --headless
-  --path /opt/muncler/game --import`, systemd-Dienst `muncler.service` mit
-  `godot --headless --path /opt/muncler/game -- --server --port=9080` als Benutzer `muncler`.
-  Skript dafür z. B. `scripts/deploy-server.sh`, Zugang wie oben in `.deploy.env` ergänzen.
+- Ein Rechner ist die «Autorität» und rechnet alles: der Server (`--server`), der Gastgeber oder beim
+  Alleinspielen der eigene Rechner. Darum gibt es nur einen Code-Weg für alle drei Fälle.
+- Namensregel in `scripts/game.gd`: `_s_…` läuft auf der Autorität (kommt von einem Spieler), `_c_…` läuft
+  bei den Spielern. Helfer `_to()`, `_all()`, `_remote()`, `_srv()` rufen direkt auf, wenn Sender und
+  Empfänger derselbe Rechner sind.
+- Spieler schicken 20× pro Sekunde ihre Position; der Server schickt 20× pro Sekunde alle Figuren
+  (`_c_snap`) und 10× den eigenen Stand (`_c_me`: Verdacht, Punkte, Hinweistext).
+- `VERSION` in `game.gd` hochzählen, wenn sich am Netzwerk etwas ändert, und Server und Web zusammen
+  neu veröffentlichen.
 
 ## Wichtige Befehle
 
 ```bash
-godot --path .                                        # spielen
-godot --headless --path . -- --bot --showtime=90      # Testlauf, Bot legt alle Streiche (90 s Tag)
-godot --path . -- --shot=/tmp/day.png                 # Bildschirmfoto mitten im Tag ("day" im Namen)
-./scripts/build-web.sh && ./scripts/deploy.sh         # Web-Version bauen und auf muncler.ch laden
+godot --path .                                                   # spielen
+godot --headless --path . -- --bot --solo --showtime=60 --nofire # Testlauf allein
+./scripts/deploy-server.sh                                       # Spielserver aktualisieren
+./scripts/build-web.sh && ./scripts/deploy.sh                    # Web-Version auf muncler.ch laden
 ```
 
 Hinweise:
 - Godot-Exportvorlagen 4.8 (nur Web) liegen in `~/Library/Application Support/Godot/export_templates/4.8.stable/`.
 - Für den Upload braucht ssh den Server-Fingerabdruck von Hostpoint. Falls «Host key verification failed»:
   `ssh-keyscan -t ed25519 <host> >> ~/.ssh/known_hosts` (Host steht in `.deploy.env`).
-- Im Bot-Modus wird man nicht gefeuert (Verdacht wird nur gemeldet), und `game.gd` druckt alle 8 s den
-  NPC-Zustand.
-- Licht/Look: Möbel matt (`Look.matte`), Wände 2 m hoch, Kamera schräg von oben ohne Wandkollision.
+- **Licht**: Der Renderer (GL Compatibility) zählt das Schattenlicht der Sonne nicht linear zum
+  Umgebungslicht dazu. Darum ist die Sonne so schwach eingestellt (`main.gd`: Umgebung 0.57, Sonne 0.035).
+  Höhere Werte machen sofort alles weiss. Ausprobieren: `-- --light=0.57,0.035 --shot=…`.
+- Möbel und Wände sind matt (`Look.flat`), Figuren glänzen leicht (`Look.mat`).
+- Auf dem Server ohne Grafik werden keine Schilder und keine Schrift erzeugt (`Net.dedicated`).

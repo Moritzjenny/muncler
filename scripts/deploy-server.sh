@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Lädt das Spiel auf den Spielserver und startet ihn neu.
+# Adresse des Servers: SERVER_SSH in .deploy.env (nicht im Repo), sonst root@play.muncler.ch.
+# Einmalige Einrichtung des Servers: siehe docs/DEPLOYMENT.md.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+[ -f "$ROOT/.deploy.env" ] && source "$ROOT/.deploy.env"
+SERVER="${SERVER_SSH:-root@play.muncler.ch}"
+
+ssh "$SERVER" "mkdir -p /opt/muncler/game /opt/muncler/www/admin /opt/muncler/stats"
+rsync -az --delete \
+  --exclude '.git/' --exclude '.godot/' --exclude 'build/' --exclude 'docs/' --exclude 'web/' \
+  --exclude 'admin/' --exclude 'server/' --exclude '.deploy.env' --exclude '.claude/' --exclude '.DS_Store' \
+  "$ROOT/" "$SERVER:/opt/muncler/game/"
+rsync -az --exclude '.gdignore' "$ROOT/admin/" "$SERVER:/opt/muncler/www/admin/"
+rsync -az "$ROOT/fonts/Fredoka.ttf" "$SERVER:/opt/muncler/www/admin/Fredoka.ttf"
+rsync -az "$ROOT/server/muncler.service" "$SERVER:/etc/systemd/system/muncler.service"
+rsync -az "$ROOT/server/Caddyfile" "$SERVER:/etc/caddy/Caddyfile"
+
+ssh "$SERVER" 'set -e
+mkdir -p /opt/muncler/stats /opt/muncler/www/admin
+ln -sfn /opt/muncler/stats /opt/muncler/www/admin/data
+chown -R muncler:muncler /opt/muncler
+chmod 755 /opt/muncler /opt/muncler/www /opt/muncler/www/admin /opt/muncler/stats
+cd /opt/muncler/game
+sudo -u muncler /usr/local/bin/godot --headless --path /opt/muncler/game --import >/dev/null 2>&1 || true
+systemctl daemon-reload
+systemctl enable --quiet muncler
+systemctl restart muncler
+caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && systemctl reload caddy
+sleep 2
+echo "Spielserver: $(systemctl is-active muncler)   Caddy: $(systemctl is-active caddy)"
+journalctl -u muncler -n 5 --no-pager -o cat'

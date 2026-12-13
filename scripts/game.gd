@@ -1,25 +1,40 @@
 extends Node
-## Spiellogik «Muncler AG» (Einzelspieler-Prototyp).
+## Spiellogik «Muncler AG».
 ##
-## Ein Arbeitstag (8–17 Uhr) dauert 8 Minuten. Du bist ein Angestellter unter vielen
-## NPCs. Halte dich an deinen Tagesplan, spiel heimlich Streiche und lass dich nicht
-## erwischen. Streiche gehen erst los, wenn ein Opfer hineintappt; bist du dann an
-## deinem Platz, gibt es den Alibi-Bonus.
+## Ein Arbeitstag (8–17 Uhr) dauert 8 Minuten. Alle Figuren sehen gleich aus: Kollegen (NPCs)
+## und Mitspieler. Halte dich an deinen Tagesplan, spiel heimlich Streiche und lass dich nicht
+## erwischen. Streiche gehen erst los, wenn ein Opfer hineintappt; bist du dann an deinem Platz,
+## gibt es den Alibi-Bonus. Wer einen Mitspieler erkennt, kann ihn beim Chef verpetzen.
+##
+## Netzwerk: Ein Rechner ist die "Autorität" und rechnet alles (der Server, der Gastgeber oder
+## beim Alleinspielen der eigene Rechner). Die anderen steuern nur ihre Figur und zeigen an,
+## was die Autorität schickt.
+##   _s_…  läuft auf der Autorität (kommt von einem Spieler)
+##   _c_…  läuft bei den Spielern (kommt von der Autorität)
 
 signal phase_changed
 signal banner(text: String, color: Color)
 signal log_added(text: String)
+signal roster_changed
+signal net_message(text: String)
 
+const VERSION := 3
+const MAX_PLAYERS := 8
 const NpcScript := preload("res://scripts/npc.gd")
+const ActorScript := preload("res://scripts/actor.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 
 # ---------- Balance ----------
 const DAY_START := 480.0          # 08:00
 const DAY_END := 1020.0           # 17:00
 const DAY_SECONDS := 480.0        # echte Sekunden pro Arbeitstag
-const NPC_COUNT := 18
+const NPC_COUNT := 16             # Kollegen an Pulten (dazu Chef und Empfang)
 const ABSENCE_GRACE := 35.0       # so lange darf man fehlen, bevor es auffällt
 const LOCKER_COOLDOWN := 40.0
+const REFRESH_COOLDOWN := 30.0    # Kaffee/Znüni: senkt den Verdacht
+const REPORT_HOLD := 1.6
+const REPORT_COOLDOWN := 40.0
+const REPORT_RANGE := 2.3
 const SEE_RANGE := 9.0
 const BOSS_RANGE := 13.0
 const S_PRANK := 30.0             # Verdacht pro Sekunde beim Streich-Vorbereiten (pro Zeuge)
@@ -35,63 +50,326 @@ const MEETINGS := [
 	{"kind": "meetB", "start": 915.0, "end": 960.0},
 ]
 const PRANKS := {
-	"cushion": {"name": "Furzkissen", "pts": 120, "hold": 1.2},
-	"coffee": {"name": "Salz im Kaffee", "pts": 80, "hold": 2.5},
-	"pudding": {"name": "Tacker im Wackelpudding", "pts": 160, "hold": 2.0},
-	"postit": {"name": "Post-it-Attacke", "pts": 90, "hold": 3.0},
-	"poop": {"name": "Überraschung auf dem Chefpult", "pts": 300, "hold": 3.5},
+	"cushion": {"name": "Furzkissen", "pts": 120, "hold": 1.2, "sfx": "fart"},
+	"coffee": {"name": "Salz im Kaffee", "pts": 80, "hold": 2.5, "sfx": "oops"},
+	"pudding": {"name": "Tacker im Wackelpudding", "pts": 160, "hold": 2.0, "sfx": "oops"},
+	"postit": {"name": "Post-it-Attacke", "pts": 90, "hold": 3.0, "sfx": "oops"},
+	"poop": {"name": "Überraschung auf dem Chefpult", "pts": 300, "hold": 3.5, "sfx": "scream"},
 }
 const NAMES := ["Sandra", "Beat", "Reto", "Monika", "Urs", "Fabienne", "Jürg", "Priska", "Dani", "Corinne",
 	"Thomas", "Nadine", "Marco", "Brigitte", "Stefan", "Andrea", "Pascal", "Ursula", "Heinz", "Melanie"]
 const ACTIVITY_NAMES := {
 	"desk": "Am Platz arbeiten", "meetA": "Meeting im Meetingraum A", "meetB": "Meeting im Meetingraum B",
 	"coffee": "Kaffeepause in der Küche", "snack": "Znüni in der Küche", "chat": "Schwatzen in der Küche",
-	"wc": "WC-Pause", "copy": "Kopieren im Kopierraum", "home": "Feierabend! Ab zum Lift",
+	"wc": "WC-Pause", "copy": "Kopieren im Kopierraum", "home": "Feierabend!",
 }
-const BODY_COLORS := [Color("ff5a5f"), Color("3ec1ff"), Color("ffd23f"), Color("7bd36b"), Color("b57bff"),
-	Color("ff9f43"), Color("ff7eb9"), Color("4ee6c4"), Color("f4a261"), Color("90be6d"), Color("e5989b"), Color("a0c4ff")]
+const CARRY_CODES := {"": 0, "cushion": 1, "stapler": 2}
 
 @onready var office = $"../Office"
 @onready var npcs_root: Node3D = $"../NPCs"
 @onready var players_root: Node3D = $"../Players"
 @onready var fx_root: Node3D = $"../FX"
 
-var phase := "menu"              # menu, day, end
+var phase := "menu"              # menu, connecting, lobby, day, end
+var authority := true            # dieser Rechner rechnet das Spiel
+var solo := false
 var minute := DAY_START
+var boss_angry := 0.0
+
+# ---------- nur auf der Autorität ----------
+var players := {}                # Peer-Nummer -> Spielerdaten
 var npcs: Array = []
 var boss = null
-var player = null
-var my_desk_spot := -1
-var my_sched: Array = []
-var suspicion := 0.0
-var points := 0
-var pranks_done: Array = []
-var absent_t := 0.0
-var at_place := true
-var carrying := ""
-var sit_spot := -1
-var target := {}
-var hold_t := 0.0
-var boss_angry := 0.0
-var witnesses := 0
-var prompt_text := ""
-var hold_ratio := 0.0
-var end_title := ""
-var end_reason := ""
-
-var cushion_on := {}
-var coffee_salt := 0
-var pudding_trap := false
-var postits := {}
-var poop := false
-var _locker_ready := 0.0
+var sit_by_spot := {}            # Spot -> Peer-Nummer
+var cushion_on := {}             # Spot -> wer es gelegt hat
+var salt_left := 0
+var salt_owner := 0
+var pudding_owner := 0           # 0 = keine Falle
+var postits := {}                # Pult -> wer es war
+var poop_owner := 0
 var _time := 0.0
-var _warned_absent := false
+var _snap_t := 0.0
+var _me_t := 0.0
+var _end_t := 0.0
+var _dbg_t := 0.0
+
+# ---------- bei jedem Spieler ----------
+var my_slot := -1
+var my_name := ""
+var my_sched: Array = []
+var my_desk_spot := -1
+var me := {}                     # eigener Stand: Verdacht, Punkte …
+var roster: Array = []           # [[slot, name], …]
+var results: Array = []
+var fired := false
+var player = null                # eigene Figur
+var puppets := {}                # slot -> Figur eines Mitspielers
+var npc_nodes: Array = []        # alle Kollegen (auf der Autorität dasselbe wie npcs)
+var boss_idx := -1
+var _sent_hold := false
+var _sent_report := false
+var _state_t := 0.0
+var _last_witnesses := 0
 
 
 func _ready() -> void:
-	if Net.bot:
-		await get_tree().process_frame
+	_reset_me()
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_lost)
+	await get_tree().process_frame
+	if Net.dedicated:
+		var err := Net.host()
+		if err != OK:
+			push_error("Server konnte nicht starten (Port %d belegt?)" % Net.port)
+			get_tree().quit(1)
+			return
+		phase = "lobby"
+		print("Server läuft auf Port %d" % Net.port)
+		_stat("server_start", {"version": VERSION})
+	elif Net.bot:
+		if Net.solo:
+			play_solo("Bot")
+		else:
+			join_game(Net.default_url(), "Bot%d" % (randi() % 90 + 10))
+
+
+func _reset_me() -> void:
+	me = {"suspicion": 0.0, "points": 0, "at_place": true, "absent_t": 0.0, "carrying": 0, "hold": 0.0,
+		"witnesses": 0, "prompt": "", "action": 0}
+
+
+# ======================================================================
+# Menü-Aktionen
+# ======================================================================
+
+func play_solo(nm: String) -> void:
+	Net.leave()
+	authority = true
+	solo = true
+	my_name = _clean_name(nm)
+	players = {1: _new_player(1, my_name)}
+	my_slot = players[1].slot
+	start_day()
+
+
+func host_game(nm: String) -> void:
+	Net.leave()
+	if Net.host() != OK:
+		net_message.emit("Konnte keinen Server starten (Port %d belegt?)." % Net.port)
+		return
+	authority = true
+	solo = false
+	my_name = _clean_name(nm)
+	players = {1: _new_player(1, my_name)}
+	my_slot = players[1].slot
+	_goto_lobby()
+
+
+func join_game(url: String, nm: String) -> void:
+	Net.leave()
+	_clear_world()
+	players.clear()
+	authority = false
+	solo = false
+	my_name = _clean_name(nm)
+	if Net.join(url) != OK:
+		authority = true
+		net_message.emit("Ungültige Adresse: %s" % url)
+		return
+	phase = "connecting"
+	phase_changed.emit()
+
+
+func leave() -> void:
+	Net.leave()
+	_clear_world()
+	players.clear()
+	roster.clear()
+	authority = true
+	solo = false
+	phase = "menu"
+	phase_changed.emit()
+
+
+func request_start() -> void:
+	_srv("_s_start")
+
+
+func _on_connected() -> void:
+	_s_hello.rpc_id(1, my_name, VERSION)
+
+
+func _on_connection_failed() -> void:
+	leave()
+	net_message.emit("Der Server ist nicht erreichbar.")
+
+
+func _on_server_lost() -> void:
+	if authority:
+		return
+	leave()
+	net_message.emit("Verbindung zum Server verloren.")
+
+
+func _clean_name(nm: String) -> String:
+	var s := nm.replace("\n", " ").replace("[", "").replace("]", "").strip_edges().left(14)
+	return s if s != "" else "Neuling"
+
+
+# ======================================================================
+# Senden (mit Abkürzung, wenn Sender und Empfänger derselbe Rechner sind)
+# ======================================================================
+
+## An einen Spieler (Peer-Nummer 1 = die eigene Figur auf der Autorität)
+func _to(peer: int, method: StringName, args: Array = []) -> void:
+	if peer == 1:
+		callv(method, args)
+	elif peer in multiplayer.get_peers():
+		callv("rpc_id", [peer, method] + args)
+
+
+func _all(method: StringName, args: Array = []) -> void:
+	for id in players.keys():
+		_to(id, method, args)
+
+
+## An alle Spieler auf anderen Rechnern
+func _remote(method: StringName, args: Array = []) -> void:
+	for id in players.keys():
+		if id != 1:
+			_to(id, method, args)
+
+
+## Vom Spieler an die Autorität
+func _srv(method: StringName, args: Array = []) -> void:
+	if authority:
+		callv(method, args)
+	elif multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		callv("rpc_id", [1, method] + args)
+
+
+func _sender():
+	var id := multiplayer.get_remote_sender_id()
+	return players.get(id if id != 0 else 1)
+
+
+# ======================================================================
+# Spieler kommen und gehen (Autorität)
+# ======================================================================
+
+func _new_player(id: int, nm: String) -> Dictionary:
+	var used: Array = []
+	for q in players.values():
+		used.append(q.slot)
+	var slot := 0
+	while slot in used:
+		slot += 1
+	return {"id": id, "slot": slot, "nm": nm, "joined": Time.get_unix_time_from_system(),
+		"pos": Vector3.ZERO, "yaw": 0.0, "on_floor": true, "sprinting": false,
+		"in_day": false, "played": false, "fired": false, "color": Color.WHITE, "acc": [], "acc_color": Color.WHITE,
+		"desk_spot": -1, "sched": [], "suspicion": 0.0, "points": 0, "pranks": [], "reports": 0,
+		"absent_t": 0.0, "at_place": true, "warned": false, "carrying": "", "sit_spot": -1,
+		"hold": false, "hold_t": 0.0, "report": false, "report_t": 0.0, "report_ready": 0.0,
+		"locker_ready": 0.0, "refresh_ready": 0.0, "busy_t": 0.0, "busy_action": 0,
+		"action": 0, "prompt": "", "ratio": 0.0, "witnesses": 0}
+
+
+func _roster() -> Array:
+	var out: Array = []
+	for q in players.values():
+		out.append([q.slot, q.nm])
+	out.sort_custom(func(a, b): return a[0] < b[0])
+	return out
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _s_hello(nm: String, version: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not authority or id == 0 or players.has(id):
+		return
+	if version != VERSION:
+		_kick(id, "Es gibt eine neue Version. Bitte die Seite neu laden.")
+		return
+	if players.size() >= MAX_PLAYERS:
+		_kick(id, "Das Büro ist voll (%d Spieler). Versuch es später nochmals." % MAX_PLAYERS)
+		return
+	var p := _new_player(id, _clean_name(nm))
+	players[id] = p
+	print("[+] %s (Platz %d), jetzt %d Spieler" % [p.nm, p.slot, players.size()])
+	_stat("join", {"name": p.nm})
+	_c_welcome.rpc_id(id, p.slot, p.nm)
+	_all("_c_roster", [_roster()])
+	if phase == "day":
+		_join_running_day(p)
+	else:
+		_to(id, "_c_lobby", [_roster()])
+
+
+func _kick(id: int, why: String) -> void:
+	_c_kick.rpc_id(id, why)
+	get_tree().create_timer(0.6).timeout.connect(func():
+		if multiplayer.multiplayer_peer is WebSocketMultiplayerPeer:
+			multiplayer.multiplayer_peer.disconnect_peer(id))
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not authority or not players.has(id):
+		return
+	var p: Dictionary = players[id]
+	print("[-] %s" % p.nm)
+	_stat("leave", {"name": p.nm, "seconds": int(Time.get_unix_time_from_system() - p.joined), "points": p.points})
+	_free_seat(p)
+	if p.desk_spot >= 0:
+		office.desks[office.spots[p.desk_spot]["desk"]]["owner"] = null
+	players.erase(id)
+	_all("_c_player_gone", [p.slot])
+	_all("_c_roster", [_roster()])
+	if players.is_empty():
+		_clear_world()
+		phase = "lobby"
+	elif phase == "day" and not _anyone_in_day():
+		_end_day()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_welcome(slot: int, nm: String) -> void:
+	my_slot = slot
+	my_name = nm
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_kick(why: String) -> void:
+	leave()
+	net_message.emit(why)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_roster(list: Array) -> void:
+	roster = list
+	roster_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_lobby(list: Array) -> void:
+	roster = list
+	if not authority:
+		_clear_world()
+	phase = "lobby"
+	phase_changed.emit()
+	roster_changed.emit()
+
+
+func _goto_lobby() -> void:
+	_clear_world()
+	phase = "lobby"
+	_all("_c_lobby", [_roster()])
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _s_start() -> void:
+	if authority and (phase == "lobby" or phase == "end") and _sender() != null:
 		start_day()
 
 
@@ -99,104 +377,234 @@ func _ready() -> void:
 # Tag starten
 # ======================================================================
 
-func start_day() -> void:
-	for n in npcs:
+func _clear_world() -> void:
+	for n in npc_nodes:
 		n.queue_free()
+	npc_nodes.clear()
 	npcs.clear()
+	boss = null
+	boss_idx = -1
+	for s in puppets:
+		puppets[s].queue_free()
+	puppets.clear()
 	if player:
 		player.queue_free()
+		player = null
 	for s in office.spots:
 		s["occupant"] = null
 	for sid in office.cushions:
-		office.cushions[sid].visible = false
+		office.set_cushion(sid, false)
 	for d in office.desks:
 		office.set_postit(d["id"], false)
 		office.set_stapler(d["id"], true)
 		d["owner"] = null
 	office.boss_poop.visible = false
+	sit_by_spot.clear()
 	cushion_on.clear()
 	postits.clear()
-	coffee_salt = 0
-	pudding_trap = false
-	poop = false
-	minute = DAY_START
-	suspicion = 0.0
-	points = 0
-	pranks_done.clear()
-	absent_t = 0.0
-	carrying = ""
-	sit_spot = -1
+	salt_left = 0
+	pudding_owner = 0
+	poop_owner = 0
 	boss_angry = 0.0
-	_time = 0.0
-	_locker_ready = 0.0
-
-	# Arbeitsplätze verteilen
-	var desk_spots: Array = office.by_kind["desk"].duplicate()
-	desk_spots.shuffle()
-	my_desk_spot = desk_spots.pop_back()
-
-	# Meetings verteilen: je 5 NPCs, der Chef in zweien, du in einem oder zwei
-	var names: Array = NAMES.duplicate()
-	names.shuffle()
-	var meeting_people: Array = []
-	for m in MEETINGS:
-		var idx: Array = range(NPC_COUNT)
-		idx.shuffle()
-		meeting_people.append(idx.slice(0, 5))
-	var my_meetings: Array = [MEETINGS[randi() % 2]]
-	if randf() < 0.6:
-		my_meetings.append(MEETINGS[2 + randi() % 2])
-
-	# Spieler
-	player = PlayerScript.new()
-	players_root.add_child(player)
-	player.setup(BODY_COLORS.pick_random(), _random_acc(), Color.from_hsv(randf(), 0.7, 0.85))
-	var lift: Vector3 = office.spots[office.by_kind["lift"][0]]["pos"]
-	player.teleport(lift + Vector3(0.6, 0.1, -0.4), 0.0)
-	my_sched = _gen_schedule(DAY_START, my_meetings, false)
-
-	# NPCs
-	for i in NPC_COUNT:
-		var mine: Array = []
-		for mi in MEETINGS.size():
-			if i in meeting_people[mi]:
-				mine.append(MEETINGS[mi])
-		var n = _make_npc(names[i], BODY_COLORS.pick_random(), _random_acc(), Color.from_hsv(randf(), 0.7, 0.85), false)
-		n.desk_spot = desk_spots[i]
-		office.desks[office.spots[n.desk_spot]["desk"]]["owner"] = n
-		n.schedule = _gen_schedule(DAY_START + randf_range(0.0, 40.0), mine, false)
-	# Empfang
-	var rec = _make_npc(names[NPC_COUNT], Color("ffafcc"), [1, 2], Color("cdb4db"), false)
-	rec.schedule = [{"start": DAY_START, "kind": "reception"}, {"start": 690.0, "kind": "coffee"},
-		{"start": 700.0, "kind": "reception"}, {"start": 870.0, "kind": "wc"}, {"start": 880.0, "kind": "reception"},
-		{"start": DAY_END, "kind": "home"}]
-	# Chef
-	boss = _make_npc("Herr Brunner", Color("5c677d"), [0, 1], Color("d62828"), true)
-	boss.schedule = _gen_schedule(DAY_START + 50.0, [MEETINGS[0], MEETINGS[2]], true)
-
-	phase = "day"
-	phase_changed.emit()
-	banner.emit("08:00 – Willkommen bei der Muncler AG!", Color("ffd23f"))
-
-
-func _make_npc(n: String, color: Color, acc: Array, acc_color: Color, is_boss: bool):
-	var npc = NpcScript.new()
-	npc.office = office
-	npc.game = self
-	npcs_root.add_child(npc)
-	npc.setup(n, color, acc, acc_color, is_boss)
-	npcs.append(npc)
-	return npc
+	fired = false
+	_reset_me()
 
 
 func _random_acc() -> Array:
 	var a: Array = []
 	var pool: Array = range(Blob.ACC_COUNT)
 	pool.shuffle()
-	var n := randi() % 3
-	for i in n:
+	for i in randi() % 3:
 		a.append(pool[i])
 	return a
+
+
+func start_day() -> void:
+	_clear_world()
+	minute = DAY_START
+	_time = 0.0
+	var desk_spots: Array = office.by_kind["desk"].duplicate()
+	desk_spots.shuffle()
+	for p in players.values():
+		_enter_day(p, desk_spots.pop_back(), false)
+
+	var names: Array = NAMES.duplicate()
+	names.shuffle()
+	var meeting_people: Array = []
+	for m in MEETINGS:
+		var ids: Array = range(NPC_COUNT)
+		ids.shuffle()
+		meeting_people.append(ids.slice(0, 5))
+	for i in NPC_COUNT:
+		var mine: Array = []
+		for mi in MEETINGS.size():
+			if i in meeting_people[mi]:
+				mine.append(MEETINGS[mi])
+		var n = _make_npc(names[i], Look.BODY_COLORS.pick_random(), _random_acc(), Color.from_hsv(randf(), 0.42, 0.88), false)
+		n.desk_spot = desk_spots[i]
+		office.desks[office.spots[n.desk_spot]["desk"]]["owner"] = n
+		n.schedule = _gen_schedule(DAY_START + randf_range(0.0, 40.0), mine, false)
+	var rec = _make_npc(names[NPC_COUNT], Color("ffafcc"), [1, 2], Color("cdb4db"), false)
+	rec.schedule = [{"start": DAY_START, "kind": "reception"}, {"start": 690.0, "kind": "coffee"},
+		{"start": 700.0, "kind": "reception"}, {"start": 870.0, "kind": "wc"}, {"start": 880.0, "kind": "reception"},
+		{"start": DAY_END, "kind": "home"}]
+	boss = _make_npc("Herr Brunner", Color("5c677d"), [0, 1], Color("d62828"), true)
+	boss.schedule = _gen_schedule(DAY_START + 50.0, [MEETINGS[0], MEETINGS[2]], true)
+	boss_idx = boss.idx
+
+	phase = "day"
+	var names_in: Array = []
+	for p in players.values():
+		names_in.append(p.nm)
+		_to(p.id, "_c_day", [_day_setup(p)])
+	print("[Tag] startet mit %d Spieler(n): %s" % [players.size(), ", ".join(names_in)])
+	_stat("day_start", {"players": names_in})
+
+
+func _make_npc(nm: String, color: Color, acc: Array, acc_color: Color, is_boss: bool):
+	var npc = NpcScript.new()
+	npc.office = office
+	npc.game = self
+	npc.idx = npcs.size()
+	npcs_root.add_child(npc)
+	npc.setup(nm, color, acc, acc_color, is_boss)
+	npc.set_meta("look", [color, acc, acc_color, is_boss])
+	npcs.append(npc)
+	npc_nodes.append(npc)
+	return npc
+
+
+## Ein Spieler bekommt Aussehen, Pult und Tagesplan
+func _enter_day(p: Dictionary, desk_spot: int, late: bool) -> void:
+	p.color = Look.BODY_COLORS.pick_random()
+	p.acc = _random_acc()
+	p.acc_color = Color.from_hsv(randf(), 0.42, 0.88)
+	p.desk_spot = desk_spot
+	office.desks[office.spots[desk_spot]["desk"]]["owner"] = p.id
+	var my_meetings: Array = []
+	for m in [MEETINGS[randi() % 2], MEETINGS[2 + randi() % 2]]:
+		if m["start"] > minute + 20.0 and (my_meetings.is_empty() or randf() < 0.6):
+			my_meetings.append(m)
+	p.sched = _gen_schedule(maxf(minute, DAY_START), my_meetings, false)
+	p.pos = office.spots[office.by_kind["lift"][0]]["pos"] + Vector3(0.7 + 0.5 * (p.slot % 4), 0.1, -0.6 - 0.6 * int(p.slot / 4))
+	p.yaw = 0.0
+	p.in_day = true
+	p.played = true
+	p.fired = false
+	p.suspicion = 0.0
+	p.points = 0
+	p.pranks = []
+	p.reports = 0
+	p.absent_t = -20.0 if late else 0.0   # wer zu spät kommt, hat etwas länger Zeit
+	p.at_place = true
+	p.warned = false
+	p.carrying = ""
+	p.sit_spot = -1
+	p.hold = false
+	p.hold_t = 0.0
+	p.report = false
+	p.report_t = 0.0
+	p.report_ready = _time + 20.0
+	p.locker_ready = 0.0
+	p.refresh_ready = 0.0
+	p.busy_t = 0.0
+
+
+func _player_look(p: Dictionary) -> Array:
+	return [p.slot, p.color, p.acc, p.acc_color, p.pos]
+
+
+func _day_setup(p: Dictionary) -> Dictionary:
+	var nl: Array = []
+	for n in npcs:
+		nl.append(n.get_meta("look"))
+	var pl: Array = []
+	for q in players.values():
+		if q.in_day:
+			pl.append(_player_look(q))
+	var gone: Array = []
+	for d in office.desks:
+		if not d["stapler"]:
+			gone.append(d["id"])
+	return {"minute": minute, "you": p.slot, "desk": p.desk_spot, "sched": p.sched, "npcs": nl, "boss": boss_idx,
+		"players": pl, "cushions": cushion_on.keys(), "postits": postits.keys(), "staplers": gone, "poop": poop_owner != 0}
+
+
+func _join_running_day(p: Dictionary) -> void:
+	var free: Array = []
+	for sid in office.by_kind["desk"]:
+		if office.desks[office.spots[sid]["desk"]]["owner"] == null:
+			free.append(sid)
+	if free.is_empty():
+		_to(p.id, "_c_lobby", [_roster()])
+		return
+	_enter_day(p, free.pick_random(), true)
+	_to(p.id, "_c_day", [_day_setup(p)])
+	for q in players.values():
+		if q.id != p.id:
+			_to(q.id, "_c_player_join", [_player_look(p)])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_day(setup: Dictionary) -> void:
+	if not authority:
+		_clear_world()
+		var i := 0
+		for look in setup["npcs"]:
+			var a = ActorScript.new()
+			npcs_root.add_child(a)
+			a.setup_look(look[0], look[1], look[2], look[3])
+			a.set_present(false)
+			npc_nodes.append(a)
+			i += 1
+		boss_idx = setup["boss"]
+		for sid in setup["cushions"]:
+			office.set_cushion(sid, true)
+		for d in setup["postits"]:
+			office.set_postit(d, true)
+		for d in setup["staplers"]:
+			office.set_stapler(d, false)
+		office.boss_poop.visible = setup["poop"]
+	minute = setup["minute"]
+	my_slot = setup["you"]
+	my_desk_spot = setup["desk"]
+	my_sched = setup["sched"]
+	fired = false
+	_reset_me()
+	_sent_hold = false
+	_sent_report = false
+	for look in setup["players"]:
+		if look[0] == my_slot:
+			player = PlayerScript.new()
+			player.game = self
+			players_root.add_child(player)
+			player.setup(look[1], look[2], look[3])
+			player.teleport(look[4], 0.0)
+		else:
+			_c_player_join(look)
+	phase = "day"
+	phase_changed.emit()
+	banner.emit("Willkommen bei der Muncler AG! Schau auf deinen Tagesplan.", Look.YELLOW)
+	Sfx.play("start")
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_player_join(look: Array) -> void:
+	var slot: int = look[0]
+	if puppets.has(slot) or slot == my_slot:
+		return
+	var a = ActorScript.new()
+	players_root.add_child(a)
+	a.setup_look(look[1], look[2], look[3])
+	a.net_apply(look[4], 0.0, false, 0, 0, true)
+	puppets[slot] = a
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_player_gone(slot: int) -> void:
+	if puppets.has(slot):
+		puppets[slot].queue_free()
+		puppets.erase(slot)
 
 
 func _gen_schedule(arrive: float, meetings: Array, boss_plan: bool) -> Array:
@@ -235,11 +643,15 @@ func _gen_schedule(arrive: float, meetings: Array, boss_plan: bool) -> Array:
 		t += dur
 		if next_m != null and t > next_m["start"]:
 			t = next_m["start"]
+	if out.is_empty():
+		out.append({"start": arrive, "kind": "desk"})
 	out.append({"start": DAY_END, "kind": "home"})
 	return out
 
 
 func current_entry(sched: Array) -> Dictionary:
+	if sched.is_empty():
+		return {"start": 0.0, "kind": "desk"}
 	var cur: Dictionary = sched[0]
 	for e in sched:
 		if minute >= e["start"]:
@@ -258,16 +670,24 @@ func place_name(kind: String) -> String:
 	return ACTIVITY_NAMES.get(kind, kind)
 
 
+func boss_node():
+	return npc_nodes[boss_idx] if boss_idx >= 0 and boss_idx < npc_nodes.size() else null
+
+
 # ======================================================================
-# Orte belegen (für NPCs)
+# Orte belegen (für die Kollegen)
 # ======================================================================
+
+func spot_has_player(sid: int) -> bool:
+	return sit_by_spot.has(sid)
+
 
 func claim(kind: String, npc) -> int:
 	if kind == "desk":
 		return npc.desk_spot
 	for sid in office.by_kind.get(kind, []):
 		var s: Dictionary = office.spots[sid]
-		if s["occupant"] == null and sit_spot != sid:
+		if s["occupant"] == null and not sit_by_spot.has(sid):
 			s["occupant"] = npc
 			return sid
 	return -1
@@ -278,80 +698,189 @@ func release(sid: int, npc) -> void:
 		office.spots[sid]["occupant"] = null
 
 
-## Ein NPC ist an seinem Ziel angekommen: tappt er in eine Falle?
+## Ein Kollege ist an seinem Ziel angekommen: tappt er in eine Falle?
 func on_arrive(npc, sid: int) -> void:
 	var s: Dictionary = office.spots[sid]
-	if sit_spot == sid:
-		npc.react(7, 3.0)
-		Look.popup(fx_root, npc.global_position + Vector3.UP * 2.2, "DAS IST MEIN PLATZ!", Color("ffb3c1"), 56)
-		_add_suspicion(15.0, "%s: «Du sitzt auf meinem Platz!»" % npc.npc_name)
+	var at := npc.global_position as Vector3
+	if sit_by_spot.has(sid):
+		var q = players.get(sit_by_spot[sid])
+		_react_npc(npc, 7, 3.0)
+		_popup(at + Vector3.UP * 2.2, "DAS IST MEIN PLATZ!", Look.PINK, 56)
+		if q != null:
+			q.suspicion = minf(q.suspicion + 15.0, 100.0)
+			_to(q.id, "_c_banner", ["%s: «Du sitzt auf meinem Platz!»" % npc.npc_name, Look.PINK, "uhoh"])
 		return
 	if cushion_on.has(sid):
+		var who: int = cushion_on[sid]
 		cushion_on.erase(sid)
-		office.cushions[sid].visible = false
-		_trigger("cushion", npc, "PFFRRRZZ!")
+		_world("cushion", sid, false)
+		_trigger("cushion", who, "PFFRRRZZ!", at, npc.npc_name, npc, null)
 		return
 	match s["kind"]:
 		"coffee":
-			if coffee_salt > 0:
-				coffee_salt -= 1
-				_trigger("coffee", npc, "BLÄÄH! SALZ?!")
+			if salt_left > 0:
+				salt_left -= 1
+				_trigger("coffee", salt_owner, "BLÄÄH! SALZ?!", at, npc.npc_name, npc, null)
 		"snack":
-			if pudding_trap:
-				pudding_trap = false
-				_trigger("pudding", npc, "AUA! EIN TACKER?!")
+			if pudding_owner != 0:
+				var o := pudding_owner
+				pudding_owner = 0
+				_trigger("pudding", o, "AUA! EIN TACKER?!", at, npc.npc_name, npc, null)
 		"desk":
 			var d: int = s["desk"]
 			if postits.has(d):
+				var o2: int = postits[d]
 				postits.erase(d)
-				office.set_postit(d, false)
-				_trigger("postit", npc, "WAS ZUM …?!")
+				_world("postit", d, false)
+				_trigger("postit", o2, "WAS ZUM …?!", at, npc.npc_name, npc, null)
 		"boss_chair":
-			if poop:
-				poop = false
-				office.boss_poop.visible = false
-				_trigger("poop", npc, "WER WAR DAS?!!")
+			if poop_owner != 0:
+				var o3 := poop_owner
+				poop_owner = 0
+				_world("poop", 0, false)
+				_trigger("poop", o3, "WER WAR DAS?!!", at, npc.npc_name, npc, null)
 				boss_angry = 60.0
-				banner.emit("Der Chef tobt! Er sucht jetzt den Täter …", Color("ff4d6d"))
+				_all("_c_banner", ["Der Chef tobt! Er sucht jetzt den Täter …", Look.RED, ""])
 
 
-func _trigger(kind: String, victim, text: String) -> void:
+## Ein Streich geht los. Opfer ist ein Kollege (v_npc) oder ein Mitspieler (v_player).
+func _trigger(kind: String, owner_id: int, text: String, at: Vector3, v_name: String, v_npc, v_player) -> void:
 	var info: Dictionary = PRANKS[kind]
-	victim.react(6, 2.5)
-	Look.popup(fx_root, victim.global_position + Vector3.UP * 2.3, text, Color("ff7b00"), 90)
-	var laughers := 0
+	if v_npc != null:
+		_react_npc(v_npc, 6, 2.5)
+	else:
+		_all("_c_react", [1, v_player.slot, 6, 2.5])
+	_popup(at + Vector3.UP * 2.3, text, Look.ORANGE, 90, info["sfx"])
+	var laughers := PackedInt32Array()
 	for n in npcs:
-		if n == victim or n.is_boss:
+		if n == v_npc or n.is_boss:
 			continue
-		if n.notices(victim.global_position + Vector3.UP, 10.0):
+		if n.notices(at + Vector3.UP, 10.0):
 			n.react(5, randf_range(1.5, 3.0))
-			Look.popup(fx_root, n.global_position + Vector3.UP * 2.2, ["HAHA", "HIHI", "PRUST", "LOL"].pick_random(), Color("72efdd"), 48)
-			laughers += 1
-	var pts: int = info["pts"] + laughers * 25
-	var alibi := at_place
-	if alibi:
-		pts *= 2
-	points += pts
-	pranks_done.append({"name": info["name"], "pts": pts, "alibi": alibi, "laughers": laughers, "victim": victim.npc_name})
-	var extras: Array = []
-	if laughers > 0:
-		extras.append("%d lachen" % laughers)
-	if alibi:
-		extras.append("Alibi ×2")
-	var t := "%s erwischt %s! +%d" % [info["name"], victim.npc_name, pts]
-	if not extras.is_empty():
-		t += " (%s)" % ", ".join(extras)
-	banner.emit(t, Color("72efdd"))
-	log_added.emit("+%d  %s → %s" % [pts, info["name"], victim.npc_name])
-	print("[Streich] ", t)
-	if victim != boss and boss and boss.notices(victim.global_position + Vector3.UP, BOSS_RANGE):
+			laughers.append(n.idx)
+	if not laughers.is_empty():
+		_c_laugh(laughers)
+		_remote("_c_laugh", [laughers])
+	var p = players.get(owner_id)
+	var self_hit: bool = v_player != null and v_player.id == owner_id
+	if p != null and p.in_day and not self_hit:
+		var pts: int = info["pts"] + laughers.size() * 25
+		var extras: Array = []
+		if laughers.size() > 0:
+			extras.append("%d lachen" % laughers.size())
+		if v_player != null:
+			pts += 100
+			extras.append("Mitspieler erwischt!")
+		var alibi: bool = p.at_place
+		if alibi:
+			pts *= 2
+			extras.append("Alibi ×2")
+		p.points += pts
+		p.pranks.append([info["name"], pts, alibi, laughers.size(), v_name])
+		var t := "%s erwischt %s! +%d" % [info["name"], v_name, pts]
+		if not extras.is_empty():
+			t += " (%s)" % ", ".join(extras)
+		_to(p.id, "_c_banner", [t, Look.GREEN, "ding"])
+		_to(p.id, "_c_log", ["+%d  %s → %s" % [pts, info["name"], v_name]])
+		print("[Streich] %s: %s" % [p.nm, t])
+		_stat("prank", {"name": p.nm, "kind": kind, "points": pts, "victim": v_name, "human": v_player != null, "alibi": alibi})
+	elif self_hit:
+		_to(owner_id, "_c_banner", ["Selber reingetappt … das gibt keine Punkte.", Look.PINK, ""])
+	if v_npc != boss and boss != null and boss.notices(at + Vector3.UP, BOSS_RANGE):
 		boss_angry = maxf(boss_angry, 25.0)
 
 
-func _add_suspicion(v: float, why := "") -> void:
-	suspicion = clampf(suspicion + v, 0.0, 100.0)
-	if why != "":
-		banner.emit(why, Color("ffb3c1"))
+# ---------- Ereignisse an alle ----------
+
+func _popup(pos: Vector3, text: String, color: Color, size := 72, sfx := "") -> void:
+	_c_popup(pos, text, color, size, sfx)
+	_remote("_c_popup", [pos, text, color, size, sfx])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_popup(pos: Vector3, text: String, color: Color, size: int, sfx: String) -> void:
+	Look.popup(fx_root, pos, text, color, size)
+	if sfx != "":
+		Sfx.play_at(sfx, pos, _ear())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_laugh(list: PackedInt32Array) -> void:
+	var first := true
+	for i in list:
+		if i < npc_nodes.size():
+			var n = npc_nodes[i]
+			n.react(5, randf_range(1.5, 3.0))
+			Look.popup(fx_root, n.position + Vector3.UP * 2.2, ["HAHA", "HIHI", "PRUST", "LOL"].pick_random(), Look.TEAL, 48)
+			if first:
+				Sfx.play_at("laugh", n.position, _ear())
+				first = false
+
+
+func _react_npc(n, act: int, secs: float) -> void:
+	n.react(act, secs)
+	_remote("_c_react", [0, n.idx, act, secs])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_react(kind: int, i: int, act: int, secs: float) -> void:
+	if kind == 0:
+		if i < npc_nodes.size():
+			npc_nodes[i].react(act, secs)
+	elif i == my_slot:
+		if player:
+			player.react(act, secs)
+	elif puppets.has(i):
+		puppets[i].react(act, secs)
+
+
+func _mark_npc(n, text: String, color: Color) -> void:
+	if n.mark_cd > 0.0:
+		return
+	n.mark_cd = 0.4
+	n.mark(text, color)
+	_remote("_c_mark", [n.idx, text, color])
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _c_mark(i: int, text: String, color: Color) -> void:
+	if i < npc_nodes.size():
+		npc_nodes[i].mark(text, color)
+
+
+## Etwas im Büro ändert sich sichtbar (Furzkissen, Post-its, Tacker, Häufchen)
+func _world(kind: String, id: int, on: bool) -> void:
+	_c_world(kind, id, on)
+	_remote("_c_world", [kind, id, on])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_world(kind: String, id: int, on: bool) -> void:
+	match kind:
+		"cushion":
+			office.set_cushion(id, on)
+		"postit":
+			office.set_postit(id, on)
+		"stapler":
+			office.set_stapler(id, on)
+		"poop":
+			office.boss_poop.visible = on
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_banner(text: String, color: Color, sfx: String) -> void:
+	banner.emit(text, color)
+	if sfx != "":
+		Sfx.play(sfx)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_log(text: String) -> void:
+	log_added.emit(text)
+
+
+func _ear() -> Vector3:
+	return player.global_position if player else Vector3(0, 10, 10)
 
 
 # ======================================================================
@@ -359,6 +888,14 @@ func _add_suspicion(v: float, why := "") -> void:
 # ======================================================================
 
 func _physics_process(delta: float) -> void:
+	_local_input(delta)
+	if not authority:
+		return
+	if phase == "end":
+		_end_t -= delta
+		if _end_t <= 0.0 and not solo:
+			_goto_lobby()
+		return
 	if phase != "day":
 		return
 	_time += delta
@@ -366,109 +903,255 @@ func _physics_process(delta: float) -> void:
 	boss_angry = maxf(0.0, boss_angry - delta)
 	for n in npcs:
 		n.tick(delta, minute)
-	_check_place(delta)
-	_interact(delta)
-	_suspicion_tick(delta)
-	if Net.bot:
-		_bot_tick()
+	if player and players.has(1) and players[1].in_day:
+		var lp: Dictionary = players[1]
+		lp.pos = player.global_position
+		lp.yaw = player.face_yaw
+		lp.on_floor = player.is_on_floor()
+		lp.sprinting = player.sprinting
+	for p in players.values():
+		if not p.in_day:
+			continue
+		_check_place(p, delta)
+		_interact(p, delta)
+		_suspicion_tick(p, delta)
+		if p.id != 1 and puppets.has(p.slot):
+			puppets[p.slot].net_apply(p.pos, p.yaw, p.sit_spot >= 0, p.action, CARRY_CODES[p.carrying], true)
+		if p.suspicion >= 100.0:
+			if Net.no_fire:
+				print("[Test] %s wäre jetzt gefeuert" % p.nm)
+				p.suspicion = 0.0
+			else:
+				_fire(p)
+	# Stand an die Spieler schicken
+	if players.has(1):
+		_c_me(_me_state(players[1]))
+	_me_t -= delta
+	if _me_t <= 0.0:
+		_me_t = 0.1
+		for p in players.values():
+			if p.id != 1:
+				_c_me.rpc_id(p.id, _me_state(p))
+	_snap_t -= delta
+	if _snap_t <= 0.0:
+		_snap_t = 0.05
+		_send_snapshot()
+	if Net.show_time > 0.0 and Net.dedicated:
 		_dbg_t += delta
-		if _dbg_t > 8.0:
+		if _dbg_t > 10.0:
 			_dbg_t = 0.0
 			var st := {}
 			for n in npcs:
 				var k: String = "%s/%s" % [n.state, n.activity]
 				st[k] = st.get(k, 0) + 1
-			print("[%02d:%02d] fps %d t %.0f %s" % [int(minute) / 60, int(minute) % 60, Engine.get_frames_per_second(), Time.get_ticks_msec() / 1000.0, st])
-	if suspicion >= 100.0 and Net.bot:
-		print("[Bot] wäre jetzt gefeuert (Verdacht 100), spielt weiter")
-		suspicion = 0.0
-	if suspicion >= 100.0:
-		_end("GEFEUERT!", "Herr Brunner hat genug gesehen. Pack deine Sachen.")
-	elif minute >= DAY_END:
-		_end("FEIERABEND!", "Du hast den Tag überstanden.")
+			print("[%02d:%02d] %s" % [int(minute) / 60, int(minute) % 60, st])
+	if minute >= DAY_END or not _anyone_in_day():
+		_end_day()
 
 
-func _end(title: String, reason: String) -> void:
-	phase = "end"
-	end_title = title
-	end_reason = reason
-	player.frozen = true
-	print("[Ende] %s %d Punkte, %d Streiche" % [title, points, pranks_done.size()])
-	phase_changed.emit()
+func _anyone_in_day() -> bool:
+	for p in players.values():
+		if p.in_day:
+			return true
+	return false
 
 
-func rank_title() -> String:
-	if end_title == "GEFEUERT!":
-		return "Ex-Angestellte(r)"
-	if points >= 1500:
-		return "Büro-Legende"
-	if points >= 800:
-		return "Klassenclown der Abteilung"
-	if points >= 300:
-		return "Praktikant(in) mit Potenzial"
-	return "Musterangestellte(r) – gähn!"
+func _me_state(p: Dictionary) -> Array:
+	return [p.suspicion, p.points, p.at_place, p.absent_t, CARRY_CODES[p.carrying], p.ratio, p.witnesses, p.prompt, p.action]
 
 
-func _check_place(delta: float) -> void:
-	var e := current_entry(my_sched)
-	var p: Vector3 = player.global_position
-	var room: String = office.room_at(p)
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _c_me(a: Array) -> void:
+	me = {"suspicion": a[0], "points": a[1], "at_place": a[2], "absent_t": a[3], "carrying": a[4], "hold": a[5],
+		"witnesses": a[6], "prompt": a[7], "action": a[8]}
+	if player and not fired:
+		player.set_carry(a[4])
+		player.action = a[8]
+	if a[6] > 0 and _last_witnesses == 0:
+		Sfx.play("uhoh", -6.0)
+	_last_witnesses = a[6]
+
+
+func _send_snapshot() -> void:
+	var nd := PackedFloat32Array()
+	nd.resize(npcs.size() * 4)
+	for i in npcs.size():
+		var n = npcs[i]
+		nd[i * 4] = n.position.x
+		nd[i * 4 + 1] = n.position.z
+		nd[i * 4 + 2] = n.yaw
+		nd[i * 4 + 3] = float((1 if n.present else 0) | (2 if n.sitting else 0) | (n.action << 2))
+	var pd := PackedFloat32Array()
+	for p in players.values():
+		if p.in_day:
+			var code: int = (1 if p.sit_spot >= 0 else 0) | (CARRY_CODES[p.carrying] << 1) | (p.action << 3)
+			pd.append_array(PackedFloat32Array([p.slot, p.pos.x, p.pos.y, p.pos.z, p.yaw, code]))
+	_remote("_c_snap", [minute, boss_angry > 0.0, nd, pd])
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _c_snap(m: float, angry: bool, nd: PackedFloat32Array, pd: PackedFloat32Array) -> void:
+	if phase != "day":
+		return
+	minute = m
+	boss_angry = 1.0 if angry else 0.0
+	var count: int = mini(npc_nodes.size(), nd.size() / 4)
+	for i in count:
+		var code := int(nd[i * 4 + 3])
+		npc_nodes[i].net_apply(Vector3(nd[i * 4], 0, nd[i * 4 + 1]), nd[i * 4 + 2], code & 2 != 0, code >> 2, 0, code & 1 != 0)
+	for k in pd.size() / 6:
+		var slot := int(pd[k * 6])
+		if slot == my_slot or not puppets.has(slot):
+			continue
+		var c := int(pd[k * 6 + 5])
+		puppets[slot].net_apply(Vector3(pd[k * 6 + 1], pd[k * 6 + 2], pd[k * 6 + 3]), pd[k * 6 + 4], c & 1 != 0, c >> 3, (c >> 1) & 3, true)
+
+
+# ---------- Eingaben der eigenen Figur ----------
+
+func _local_input(delta: float) -> void:
+	if phase != "day" or player == null or fired:
+		return
+	var can: bool = player.can_control()
+	if Net.bot:
+		_bot_tick(delta)
+	elif can and Input.is_action_just_pressed("use"):
+		_srv("_s_use")
+	var hold: bool = (can and Input.is_action_pressed("prank")) or _bot_hold
+	if hold != _sent_hold:
+		_sent_hold = hold
+		_srv("_s_hold", [hold])
+	var rep: bool = (can and Input.is_action_pressed("report")) or _bot_report
+	if rep != _sent_report:
+		_sent_report = rep
+		_srv("_s_report", [rep])
+	if not authority:
+		_state_t -= delta
+		if _state_t <= 0.0:
+			_state_t = 0.05
+			_s_state.rpc_id(1, player.global_position, player.face_yaw, (1 if player.is_on_floor() else 0) | (2 if player.sprinting else 0))
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _s_state(pos: Vector3, yaw: float, code: int) -> void:
+	var p = _sender()
+	if p == null or not p.in_day or p.sit_spot >= 0:
+		return
+	p.pos = pos
+	p.yaw = yaw
+	p.on_floor = code & 1 != 0
+	p.sprinting = code & 2 != 0
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _s_hold(on: bool) -> void:
+	var p = _sender()
+	if p != null:
+		p.hold = on
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _s_report(on: bool) -> void:
+	var p = _sender()
+	if p != null:
+		p.report = on
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _s_use() -> void:
+	var p = _sender()
+	if p == null or not p.in_day or phase != "day":
+		return
+	var t := _find_target(p)
+	_use(p, t, _options(p, t)[0])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_sit(pos: Vector3, yaw: float) -> void:
+	if player:
+		player.sit_at(pos, yaw)
+		Sfx.play("sit", -6.0)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_stand() -> void:
+	if player:
+		player.stand()
+
+
+# ---------- Am richtigen Ort? ----------
+
+func _check_place(p: Dictionary, delta: float) -> void:
+	var e := current_entry(p.sched)
+	var pos: Vector3 = p.pos
+	var room: String = office.room_at(pos)
 	match e["kind"]:
 		"desk":
-			at_place = p.distance_to(office.spots[my_desk_spot]["pos"]) < 2.0
+			p.at_place = pos.distance_to(office.spots[p.desk_spot]["pos"]) < 2.0
 		"meetA":
-			at_place = room == "Meetingraum A"
+			p.at_place = room == "Meetingraum A"
 		"meetB":
-			at_place = room == "Meetingraum B"
+			p.at_place = room == "Meetingraum B"
 		"coffee", "snack", "chat":
-			at_place = room == "Küche"
+			p.at_place = room == "Küche"
 		"wc":
-			at_place = room == "WC"
+			p.at_place = room == "WC"
 		"copy":
-			at_place = room == "Kopierraum"
+			p.at_place = room == "Kopierraum"
 		_:
-			at_place = true
-	if at_place:
-		absent_t = maxf(0.0, absent_t - delta * 2.0)
-		_warned_absent = false
+			p.at_place = true
+	if p.at_place:
+		p.absent_t = maxf(0.0, p.absent_t - delta * 2.0) if p.absent_t > 0.0 else minf(0.0, p.absent_t + delta)
+		p.warned = false
 	else:
-		absent_t += delta
-		if absent_t > ABSENCE_GRACE:
-			suspicion += S_ABSENT * delta
-			if not _warned_absent:
-				_warned_absent = true
-				banner.emit("Deine Kollegen fragen sich, wo du steckst …", Color("ffb3c1"))
+		p.absent_t += delta
+		if p.absent_t > ABSENCE_GRACE:
+			p.suspicion += S_ABSENT * delta
+			if not p.warned:
+				p.warned = true
+				_to(p.id, "_c_banner", ["Deine Kollegen fragen sich, wo du steckst …", Look.PINK, "uhoh"])
 
 
-# ---------- Interaktion ----------
+# ---------- Benutzen und Streiche ----------
 
-func _candidates() -> Array:
-	var c: Array = []
-	for s in office.spots:
-		if s["seat"]:
-			c.append({"type": "seat", "pos": s["pos"], "spot": s["id"]})
-	for d in office.desks:
-		if d["stapler"]:
-			c.append({"type": "stapler", "pos": d["stapler_pos"], "desk": d["id"]})
-	c.append({"type": "coffee", "pos": office.COFFEE_POS + Vector3(0, 0, 0.5)})
-	c.append({"type": "fridge", "pos": office.FRIDGE_POS + Vector3(-1.1, 0, 0)})
-	c.append({"type": "bossdesk", "pos": office.BOSS_DESK + Vector3(0, 0, 1.15)})
-	c.append({"type": "locker", "pos": office.LOCKER_POS})
-	return c
-
-
-func _find_target() -> Dictionary:
-	if sit_spot >= 0:
-		return {"type": "seat", "pos": office.spots[sit_spot]["pos"], "spot": sit_spot}
-	var p: Vector3 = player.global_position
+func _find_target(p: Dictionary) -> Dictionary:
+	if p.sit_spot >= 0:
+		return {"type": "seat", "spot": p.sit_spot}
+	var pos: Vector3 = p.pos
 	var best := {}
 	var bd := 1.3
-	for c in _candidates():
-		var d := Vector2(p.x - c["pos"].x, p.z - c["pos"].z).length()
-		if d < bd:
-			bd = d
-			best = c
+	for s in office.spots:
+		if s["seat"]:
+			var d := Vector2(pos.x - s["pos"].x, pos.z - s["pos"].z).length()
+			if d < bd:
+				bd = d
+				best = {"type": "seat", "spot": s["id"]}
+	for dk in office.desks:
+		if dk["stapler"]:
+			var d2 := Vector2(pos.x - dk["stapler_pos"].x, pos.z - dk["stapler_pos"].z).length()
+			if d2 < bd:
+				bd = d2
+				best = {"type": "stapler", "desk": dk["id"]}
+	for c in [["coffee", office.COFFEE_POS + Vector3(0, 0, 0.5)], ["fridge", office.FRIDGE_POS + Vector3(-1.1, 0, 0)],
+			["bossdesk", office.BOSS_DESK + Vector3(0, 0, 1.15)], ["locker", office.LOCKER_POS]]:
+		var cp: Vector3 = c[1]
+		var d3 := Vector2(pos.x - cp.x, pos.z - cp.z).length()
+		if d3 < bd:
+			bd = d3
+			best = {"type": c[0]}
 	return best
+
+
+func _npc_on_spot(sid: int) -> bool:
+	var s: Dictionary = office.spots[sid]
+	var occ = s["occupant"]
+	if occ != null and occ.state == "at" and occ.spot == sid:
+		return true
+	if s["kind"] == "desk":
+		var who = office.desks[s["desk"]]["owner"]
+		if who is Object and who.state == "at" and who.spot == sid:
+			return true
+	return false
 
 
 func _boss_at_desk() -> bool:
@@ -476,230 +1159,487 @@ func _boss_at_desk() -> bool:
 
 
 ## Was geht mit E (benutzen) und F (Streich, halten)? Liefert [E-Text, F-Art, F-Text]
-func _options(t: Dictionary) -> Array:
+func _options(p: Dictionary, t: Dictionary) -> Array:
 	var e_text := ""
 	var f_kind := ""
 	var f_text := ""
 	match t.get("type", ""):
 		"seat":
-			var s: Dictionary = office.spots[t["spot"]]
-			var occ = s["occupant"]
-			var npc_there: bool = occ != null and occ.state == "at" and occ.spot == t["spot"]
-			if s["kind"] == "desk":
-				var owner = office.desks[s["desk"]]["owner"]
-				if owner != null and owner.state == "at" and owner.spot == t["spot"]:
-					npc_there = true
-			if sit_spot == t["spot"]:
+			var sid: int = t["spot"]
+			var s: Dictionary = office.spots[sid]
+			var taken: bool = _npc_on_spot(sid) or (sit_by_spot.has(sid) and sit_by_spot[sid] != p.id)
+			if p.sit_spot == sid:
 				e_text = "Aufstehen"
-			elif not npc_there:
+			elif not taken:
 				e_text = "Hinsetzen"
-			if sit_spot < 0 and not npc_there:
-				if carrying == "cushion" and not cushion_on.has(t["spot"]):
+			if p.sit_spot < 0 and not taken:
+				if p.carrying == "cushion" and not cushion_on.has(sid):
 					f_kind = "cushion"
 					f_text = "Furzkissen unterlegen"
-				elif carrying == "" and s["kind"] == "desk" and t["spot"] != my_desk_spot and not postits.has(s["desk"]):
+				elif p.carrying == "" and s["kind"] == "desk" and sid != p.desk_spot and not postits.has(s["desk"]):
 					if office.desks[s["desk"]]["owner"] != null:
 						f_kind = "postit"
 						f_text = "Bildschirm mit Post-its zukleben"
 		"stapler":
-			if carrying == "":
+			if p.carrying == "":
 				e_text = "Tacker einstecken"
 		"coffee":
-			if coffee_salt == 0:
+			if _time >= p.refresh_ready:
+				e_text = "Kaffee trinken (wirkt unauffällig)"
+			if salt_left == 0:
 				f_kind = "coffee"
 				f_text = "Salz in die Kaffeemaschine"
-			else:
-				e_text = "(Der Kaffee ist schon versalzen. Hehe.)"
 		"fridge":
-			if carrying == "stapler" and not pudding_trap:
+			if _time >= p.refresh_ready:
+				e_text = "Znüni nehmen (wirkt unauffällig)"
+			if p.carrying == "stapler" and pudding_owner == 0:
 				f_kind = "pudding"
 				f_text = "Tacker im Wackelpudding verstecken"
-			elif not pudding_trap:
-				e_text = "(Wackelpudding … mit einem Tacker wär's lustiger)"
 		"bossdesk":
-			if not poop and not _boss_at_desk():
+			if poop_owner == 0 and not _boss_at_desk():
 				f_kind = "poop"
 				f_text = "Eine «Überraschung» hinterlassen"
 		"locker":
-			if carrying == "":
-				if _time >= _locker_ready:
+			if p.carrying == "":
+				if _time >= p.locker_ready:
 					e_text = "Furzkissen aus dem Spind holen"
 				else:
-					e_text = "(Spind leer, noch %d s)" % int(ceil(_locker_ready - _time))
+					e_text = "(Spind leer, noch %d s)" % int(ceil(p.locker_ready - _time))
 	return [e_text, f_kind, f_text]
 
 
-func _interact(delta: float) -> void:
-	target = _find_target()
-	var opts := _options(target)
-	var e_text: String = opts[0]
-	var f_kind: String = opts[1]
-	var f_text: String = opts[2]
-	var can: bool = player.can_control()
+func _report_target(p: Dictionary) -> Array:
+	var best: Array = []
+	var bd := REPORT_RANGE
+	var pos: Vector3 = p.pos
+	for n in npcs:
+		if n.present and not n.is_boss:
+			var d := Vector2(pos.x - n.position.x, pos.z - n.position.z).length()
+			if d < bd:
+				bd = d
+				best = [n, null]
+	for q in players.values():
+		if q.in_day and q.id != p.id:
+			var d2 := Vector2(pos.x - q.pos.x, pos.z - q.pos.z).length()
+			if d2 < bd:
+				bd = d2
+				best = [null, q]
+	return best
 
-	if can and Input.is_action_just_pressed("use"):
-		_use(target, e_text)
 
-	if f_kind != "" and ((can and Input.is_action_pressed("prank")) or _bot_hold):
-		hold_t += delta
-		player.action = 1
+func _humans_in_day() -> int:
+	var c := 0
+	for p in players.values():
+		if p.in_day:
+			c += 1
+	return c
+
+
+func _interact(p: Dictionary, delta: float) -> void:
+	var t := _find_target(p)
+	var o := _options(p, t)
+	var e_text: String = o[0]
+	var f_kind: String = o[1]
+	p.action = 0
+	p.ratio = 0.0
+	if p.busy_t > 0.0:
+		p.busy_t -= delta
+		p.action = p.busy_action
+	if f_kind != "" and p.hold:
+		p.hold_t += delta
+		p.action = 1
 		var need: float = PRANKS[f_kind]["hold"]
-		hold_ratio = hold_t / need
-		if hold_t >= need:
-			_prepare(f_kind, target)
-			hold_t = 0.0
-			hold_ratio = 0.0
+		p.ratio = p.hold_t / need
+		if p.hold_t >= need:
+			_prepare(p, f_kind, t)
+			p.hold_t = 0.0
+			p.ratio = 0.0
 	else:
-		hold_t = 0.0
-		hold_ratio = 0.0
-		var e := current_entry(my_sched)
-		player.action = 1 if (sit_spot >= 0 and sit_spot == my_desk_spot and e["kind"] == "desk") else 0
+		p.hold_t = 0.0
+		if p.action == 0 and p.sit_spot >= 0 and p.sit_spot == p.desk_spot and current_entry(p.sched)["kind"] == "desk":
+			p.action = 1
+
+	# Verpetzen (nur wenn Mitspieler da sind)
+	var r_text := ""
+	if _humans_in_day() > 1 and p.sit_spot < 0 and p.hold_t <= 0.0:
+		var rt := _report_target(p)
+		if not rt.is_empty():
+			if _time < p.report_ready:
+				r_text = "(Verpetzen wieder möglich in %d s)" % int(ceil(p.report_ready - _time))
+			else:
+				r_text = "[R halten] Diese Figur beim Chef verpetzen"
+				if p.report:
+					p.report_t += delta
+					p.action = 7
+					p.ratio = p.report_t / REPORT_HOLD
+					if p.report_t >= REPORT_HOLD:
+						p.report_t = 0.0
+						p.ratio = 0.0
+						_report(p, rt)
+				else:
+					p.report_t = 0.0
+		else:
+			p.report_t = 0.0
+	else:
+		p.report_t = 0.0
 
 	var lines: Array = []
 	if e_text != "":
 		lines.append(e_text if e_text.begins_with("(") else "[E] " + e_text)
-	if f_text != "":
-		lines.append("[F halten] " + f_text)
-	if carrying != "" and target.is_empty():
-		lines.append("[E] %s wegstecken" % ("Furzkissen" if carrying == "cushion" else "Tacker"))
-	prompt_text = "      ".join(lines)
+	if o[2] != "":
+		lines.append("[F halten] " + o[2])
+	if p.carrying != "" and t.is_empty():
+		lines.append("[E] %s wegstecken" % ("Furzkissen" if p.carrying == "cushion" else "Tacker"))
+	if r_text != "":
+		lines.append(r_text)
+	p.prompt = "     ".join(lines)
 
 
-func _use(t: Dictionary, e_text: String) -> void:
+func _free_seat(p: Dictionary) -> void:
+	if p.sit_spot >= 0:
+		sit_by_spot.erase(p.sit_spot)
+		p.sit_spot = -1
+
+
+func _use(p: Dictionary, t: Dictionary, e_text: String) -> void:
 	if t.is_empty():
-		if carrying != "":
-			carrying = ""
-			player.set_carry("")
+		if p.carrying != "":
+			p.carrying = ""
 		return
 	if e_text == "" or e_text.begins_with("("):
 		return
 	match t["type"]:
 		"seat":
-			if sit_spot == t["spot"]:
-				player.stand()
-				sit_spot = -1
-			else:
-				var s: Dictionary = office.spots[t["spot"]]
-				sit_spot = t["spot"]
-				player.sit_at(s["pos"], s["yaw"])
+			var sid: int = t["spot"]
+			if p.sit_spot == sid:
+				_free_seat(p)
+				_to(p.id, "_c_stand")
+				return
+			var s: Dictionary = office.spots[sid]
+			p.sit_spot = sid
+			sit_by_spot[sid] = p.id
+			p.pos = s["pos"]
+			p.yaw = s["yaw"]
+			_to(p.id, "_c_sit", [s["pos"], s["yaw"]])
+			# In eine Falle gesetzt?
+			if cushion_on.has(sid):
+				var who: int = cushion_on[sid]
+				cushion_on.erase(sid)
+				_world("cushion", sid, false)
+				_trigger("cushion", who, "PFFRRRZZ!", p.pos, p.nm, null, p)
+			elif sid == p.desk_spot and postits.has(s["desk"]):
+				var o2: int = postits[s["desk"]]
+				postits.erase(s["desk"])
+				_world("postit", s["desk"], false)
+				_trigger("postit", o2, "WAS ZUM …?!", p.pos, p.nm, null, p)
 		"stapler":
-			carrying = "stapler"
-			player.set_carry("stapler")
+			p.carrying = "stapler"
 			office.set_stapler(t["desk"], false)
+			_remote("_c_world", ["stapler", t["desk"], false])
 		"locker":
-			if _time >= _locker_ready:
-				carrying = "cushion"
-				player.set_carry("cushion")
-				_locker_ready = _time + LOCKER_COOLDOWN
+			if _time >= p.locker_ready:
+				p.carrying = "cushion"
+				p.locker_ready = _time + LOCKER_COOLDOWN
+		"coffee":
+			p.refresh_ready = _time + REFRESH_COOLDOWN
+			p.busy_t = 2.5
+			p.busy_action = 4
+			if salt_left > 0 and salt_owner != p.id:
+				salt_left -= 1
+				_trigger("coffee", salt_owner, "BLÄÄH! SALZ?!", p.pos, p.nm, null, p)
+			else:
+				p.suspicion = maxf(0.0, p.suspicion - 8.0)
+				_to(p.id, "_c_log", ["Kaffee getrunken: −8 Verdacht"])
+		"fridge":
+			p.refresh_ready = _time + REFRESH_COOLDOWN
+			p.busy_t = 2.5
+			p.busy_action = 2
+			if pudding_owner != 0 and pudding_owner != p.id:
+				var o3 := pudding_owner
+				pudding_owner = 0
+				_trigger("pudding", o3, "AUA! EIN TACKER?!", p.pos, p.nm, null, p)
+			else:
+				p.suspicion = maxf(0.0, p.suspicion - 8.0)
+				_to(p.id, "_c_log", ["Znüni gegessen: −8 Verdacht"])
 
 
-func _prepare(kind: String, t: Dictionary) -> void:
+func _prepare(p: Dictionary, kind: String, t: Dictionary) -> void:
 	match kind:
 		"cushion":
-			cushion_on[t["spot"]] = true
-			office.cushions[t["spot"]].visible = true
-			carrying = ""
-			player.set_carry("")
+			cushion_on[t["spot"]] = p.id
+			_world("cushion", t["spot"], true)
+			p.carrying = ""
 		"postit":
 			var d: int = office.spots[t["spot"]]["desk"]
-			postits[d] = true
-			office.set_postit(d, true)
+			postits[d] = p.id
+			_world("postit", d, true)
 		"coffee":
-			coffee_salt = 3
-			Look.popup(fx_root, office.COFFEE_POS + Vector3.UP * 1.6, "*riesel*", Color.WHITE, 48)
+			salt_left = 3
+			salt_owner = p.id
 		"pudding":
-			pudding_trap = true
-			carrying = ""
-			player.set_carry("")
+			pudding_owner = p.id
+			p.carrying = ""
 		"poop":
-			poop = true
-			office.boss_poop.visible = true
-			Look.popup(fx_root, office.BOSS_DESK + Vector3.UP * 1.4, "*plopp*", Color("b08968"), 48)
-	log_added.emit("Vorbereitet: %s" % PRANKS[kind]["name"])
-	print("[Vorbereitet] ", PRANKS[kind]["name"])
+			poop_owner = p.id
+			_world("poop", 0, true)
+	_to(p.id, "_c_log", ["Vorbereitet: %s" % PRANKS[kind]["name"]])
+	_to(p.id, "_c_banner", ["%s vorbereitet. Jetzt unauffällig bleiben …" % PRANKS[kind]["name"], Look.YELLOW, "pop"])
+	print("[Vorbereitet] %s: %s" % [p.nm, PRANKS[kind]["name"]])
+	_stat("prepare", {"name": p.nm, "kind": kind})
+
+
+func _report(p: Dictionary, rt: Array) -> void:
+	p.report_ready = _time + REPORT_COOLDOWN
+	if rt[1] != null:
+		var q: Dictionary = rt[1]
+		q.suspicion = minf(q.suspicion + 34.0, 100.0)
+		p.points += 150
+		p.reports += 1
+		_to(p.id, "_c_banner", ["Volltreffer! Das war ein Mitspieler. +150", Look.GREEN, "ding"])
+		_to(p.id, "_c_log", ["+150  Mitspieler verpetzt"])
+		_to(q.id, "_c_banner", ["Jemand hat dich beim Chef verpetzt! +34 Verdacht", Look.RED, "uhoh"])
+		print("[Verpetzt] %s erwischt %s" % [p.nm, q.nm])
+		_stat("report", {"name": p.nm, "target": q.nm, "correct": true})
+	else:
+		var n = rt[0]
+		p.suspicion = minf(p.suspicion + 25.0, 100.0)
+		_react_npc(n, 7, 2.5)
+		_popup(n.position + Vector3.UP * 2.2, "HÄ?! ICH?", Look.PINK, 56)
+		_to(p.id, "_c_banner", ["Das war ein echter Kollege … peinlich! +25 Verdacht", Look.PINK, "uhoh"])
+		print("[Verpetzt] %s lag falsch" % p.nm)
+		_stat("report", {"name": p.nm, "target": "npc", "correct": false})
 
 
 # ---------- Verdacht ----------
 
-func _suspicion_tick(delta: float) -> void:
+func _suspicion_tick(p: Dictionary, delta: float) -> void:
 	var weight := 0.0
-	if hold_t > 0.0:
+	if p.hold_t > 0.0:
 		weight = S_PRANK
-	elif player.sprinting:
+	elif p.sprinting:
 		weight = S_SPRINT
-	elif not player.is_on_floor() and not player.sitting:
+	elif not p.on_floor and p.sit_spot < 0:
 		weight = S_JUMP
-	var boss_extra := S_CARRY_BOSS if carrying != "" else 0.0
-	if office.room_at(player.global_position) == "Chefbüro":
+	var boss_extra := S_CARRY_BOSS if p.carrying != "" else 0.0
+	var pos: Vector3 = p.pos
+	if office.room_at(pos) == "Chefbüro":
 		boss_extra += 4.0
-	witnesses = 0
+	p.witnesses = 0
 	var total := 0.0
 	if weight > 0.0 or boss_extra > 0.0:
-		var eye: Vector3 = player.global_position + Vector3.UP * 1.0
+		var eye := pos + Vector3.UP * 1.0
 		for n in npcs:
 			var w: float = weight * (BOSS_FACTOR if n.is_boss else 1.0) + (boss_extra if n.is_boss else 0.0)
 			if w <= 0.0:
 				continue
 			if n.sees(eye, BOSS_RANGE if n.is_boss else SEE_RANGE):
-				total += w * (1.0 if witnesses == 0 else 0.4)
-				witnesses += 1
-				n.mark("!" if n.is_boss else "?", Color("ff4d6d") if n.is_boss else Color("ffd23f"))
+				total += w * (1.0 if p.witnesses == 0 else 0.4)
+				p.witnesses += 1
+				_mark_npc(n, "!" if n.is_boss else "?", Look.RED if n.is_boss else Look.YELLOW)
 	if total > 0.0:
-		suspicion += total * delta
-	elif absent_t <= ABSENCE_GRACE:
-		suspicion -= (2.5 if at_place else 1.0) * delta
-	suspicion = clampf(suspicion, 0.0, 100.0)
+		p.suspicion += total * delta
+	elif p.absent_t <= ABSENCE_GRACE:
+		p.suspicion -= (2.5 if p.at_place else 1.0) * delta
+	p.suspicion = clampf(p.suspicion, 0.0, 100.0)
 
 
-# ---------- Testspieler (--bot): legt automatisch Streiche, ohne aufzufallen ----------
+func _fire(p: Dictionary) -> void:
+	p.fired = true
+	p.in_day = false
+	p.points = int(p.points / 2)
+	p.carrying = ""
+	_free_seat(p)
+	_popup(p.pos + Vector3.UP * 2.2, "GEFEUERT!", Look.RED, 96, "fired")
+	_all("_c_player_gone", [p.slot])
+	_to(p.id, "_c_fired")
+	print("[Gefeuert] %s" % p.nm)
+	_stat("fired", {"name": p.nm, "points": p.points})
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_fired() -> void:
+	fired = true
+	if player:
+		player.stand()
+		player.set_gone(true)
+	banner.emit("GEFEUERT! Der Chef hat genug gesehen. Deine Punkte werden halbiert.", Look.RED)
+	phase_changed.emit()
+
+
+# ---------- Feierabend ----------
+
+func _end_day() -> void:
+	var res: Array = []
+	for p in players.values():
+		if p.played:
+			res.append({"slot": p.slot, "name": p.nm, "points": p.points, "fired": p.fired, "pranks": p.pranks, "reports": p.reports})
+		p.in_day = false
+		p.played = false
+	res.sort_custom(func(a, b): return a["points"] > b["points"])
+	phase = "end"
+	_end_t = 45.0
+	print("[Ende] %s" % [res.map(func(r): return "%s %d%s" % [r["name"], r["points"], " (gefeuert)" if r["fired"] else ""])])
+	_stat("day_end", {"results": res.map(func(r): return {"name": r["name"], "points": r["points"], "fired": r["fired"], "pranks": r["pranks"].size(), "reports": r["reports"]})})
+	_all("_c_end", [res])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_end(res: Array) -> void:
+	results = res
+	phase = "end"
+	if player:
+		player.frozen = true
+	phase_changed.emit()
+	Sfx.play("end")
+
+
+func my_result() -> Dictionary:
+	for r in results:
+		if r["slot"] == my_slot:
+			return r
+	return {}
+
+
+func rank_title(r: Dictionary) -> String:
+	if r.get("fired", false):
+		return "Ex-Angestellte(r)"
+	var pts: int = r.get("points", 0)
+	if pts >= 1500:
+		return "Büro-Legende"
+	if pts >= 800:
+		return "Klassenclown der Abteilung"
+	if pts >= 300:
+		return "Praktikant(in) mit Potenzial"
+	return "Musterangestellte(r) – gähn!"
+
+
+# ======================================================================
+# Hilfen für die eigene Figur
+# ======================================================================
+
+## Andere Figuren schieben weich weg (statt wie eine Wand zu blockieren)
+func separation(pos: Vector3) -> Vector3:
+	var push := Vector3.ZERO
+	for n in npc_nodes:
+		if n.visible:
+			push += _push(pos, n.position)
+	for s in puppets:
+		push += _push(pos, puppets[s].position)
+	return push
+
+
+func _push(a: Vector3, b: Vector3) -> Vector3:
+	var d := Vector3(a.x - b.x, 0, a.z - b.z)
+	var l := d.length()
+	if l > 0.8 or l < 0.001:
+		return Vector3.ZERO
+	return d / l * (0.8 - l) * 70.0
+
+
+# ======================================================================
+# Statistik (nur auf dem Server): eine Zeile pro Ereignis, für das Admin-Panel
+# ======================================================================
+
+## Wer ist gerade da? Wird alle paar Sekunden in eine kleine Datei geschrieben.
+func _write_status() -> void:
+	var list: Array = []
+	for p in players.values():
+		list.append({"name": p.nm, "points": p.points, "suspicion": int(p.suspicion), "in_day": p.in_day,
+			"fired": p.fired, "since": int(p.joined)})
+	var f := FileAccess.open(Net.stats_path.get_base_dir().path_join("status.json"), FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"t": int(Time.get_unix_time_from_system()), "phase": phase,
+			"minute": int(minute), "version": VERSION, "players": list}))
+		f.close()
+
+
+func _stat(event: String, data := {}) -> void:
+	if not Net.dedicated:
+		return
+	var f := FileAccess.open(Net.stats_path, FileAccess.READ_WRITE if FileAccess.file_exists(Net.stats_path) else FileAccess.WRITE)
+	if f == null:
+		return
+	f.seek_end()
+	data["t"] = int(Time.get_unix_time_from_system())
+	data["e"] = event
+	data["online"] = players.size()
+	f.store_line(JSON.stringify(data))
+	f.close()
+
+
+# ======================================================================
+# Testspieler (--bot): spielt automatisch Streiche und verpetzt
+# ======================================================================
 
 var _bot_hold := false
-var _dbg_t := 0.0
+var _bot_report := false
 var _bot_step := 0
-var _bot_t := 0.0
+var _bot_t := 2.0
+var _bot_quit := 0.0
+var _status_t := 0.0
 
 
-func _bot_tick() -> void:
-	_bot_t -= get_physics_process_delta_time()
+func _process(delta: float) -> void:
+	if Net.dedicated:
+		_status_t -= delta
+		if _status_t <= 0.0:
+			_status_t = 5.0
+			_write_status()
+	if not Net.bot:
+		return
+	if phase == "lobby":
+		_bot_t -= delta
+		if _bot_t <= 0.0:
+			_bot_t = 3.0
+			request_start()
+	elif phase == "end":
+		_bot_quit += delta
+		if _bot_quit > 2.0:
+			var r := my_result()
+			print("[Bot %s] Ende: %s Punkte, %d Streiche" % [my_name, r.get("points", "?"), r.get("pranks", []).size()])
+			get_tree().quit()
+
+
+func _bot_tick(delta: float) -> void:
+	_bot_t -= delta
 	if _bot_t > 0.0:
 		return
 	_bot_t = 1.0
 	_bot_hold = false
+	_bot_report = false
+	if player.sitting:
+		_srv("_s_use")   # zuerst aufstehen
+		_bot_t = 0.5
+		return
 	var desk: Vector3 = office.spots[my_desk_spot]["pos"]
-	var other: Dictionary = office.desks[(office.spots[my_desk_spot]["desk"] + 1 + _bot_step) % office.desks.size()]
-	match _bot_step % 16:
+	var other: Dictionary = office.desks[(office.spots[my_desk_spot]["desk"] + 3 + _bot_step) % office.desks.size()]
+	var up := Vector3(0, 0.1, 0)
+	match _bot_step % 18:
 		0:
-			player.teleport(office.LOCKER_POS + Vector3(0, 0.1, 0), 0.0)
+			player.teleport(office.LOCKER_POS + up, 0.0)
 		1:
-			_use(_find_target(), "x")
+			_srv("_s_use")
 		2:
-			for sid in office.by_kind["meetA"]:
-				if office.spots[sid]["occupant"] == null:
-					player.teleport(office.spots[sid]["pos"] + Vector3(0, 0.1, 0), 0.0)
-					break
+			player.teleport(office.spots[office.by_kind["meetA"][(my_slot + _bot_step / 18) % 6]]["pos"] + up, 0.0)
 		3:
 			_bot_hold = true
-			_bot_t = 1.6
+			_bot_t = 1.8
 		4:
 			player.teleport(office.COFFEE_POS + Vector3(0, 0.1, 0.5), 0.0)
 		5:
 			_bot_hold = true
 			_bot_t = 3.0
 		6:
-			player.teleport(other["stapler_pos"] + Vector3(0, 0.1, 0), 0.0)
+			player.teleport(other["stapler_pos"] + up, 0.0)
 		7:
-			_use(_find_target(), "x")
+			_srv("_s_use")
 		8:
 			player.teleport(office.FRIDGE_POS + Vector3(-1.1, 0.1, 0), 0.0)
 		9:
 			_bot_hold = true
 			_bot_t = 2.5
 		10:
-			for d in office.desks:
-				var o = d["owner"]
-				if o != null and o.state == "walk":
-					player.teleport(office.spots[d["seat"]]["pos"] + Vector3(0, 0.1, 0), 0.0)
-					break
+			player.teleport(office.spots[other["seat"]]["pos"] + up, 0.0)
 		11:
 			_bot_hold = true
 			_bot_t = 3.5
@@ -709,7 +1649,23 @@ func _bot_tick() -> void:
 			_bot_hold = true
 			_bot_t = 4.0
 		14:
-			player.teleport(desk + Vector3(0, 0.1, 0), 0.0)
+			# neben die nächste Figur stellen und verpetzen
+			var best = null
+			for s in puppets:
+				best = puppets[s]
+			if best == null:
+				for n in npc_nodes:
+					if n.visible and npc_nodes.find(n) != boss_idx:
+						best = n
+						break
+			if best != null:
+				player.teleport(best.position + Vector3(0.9, 0.1, 0), 0.0)
 		15:
-			_bot_t = 20.0
+			_bot_report = true
+			_bot_t = 2.2
+		16:
+			player.teleport(desk + up, 0.0)
+		17:
+			_srv("_s_use")
+			_bot_t = 14.0
 	_bot_step += 1

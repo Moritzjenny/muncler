@@ -1,0 +1,18 @@
+# Spielserver der Muncler AG (liegt auf dem Server unter /etc/systemd/system/muncler.service)
+[Unit]
+Description=Muncler AG Spielserver
+After=network.target
+
+[Service]
+User=muncler
+WorkingDirectory=/opt/muncler/game
+ExecStart=/usr/local/bin/godot --headless --path /opt/muncler/game -- --server --port=9080 --stats=/opt/muncler/stats/events.jsonl
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/muncler
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
