@@ -55,7 +55,7 @@ const engine = new Engine(GODOT_CONFIG);
 const loader = document.getElementById('loader');
 const fill = document.getElementById('fill');
 const msg = document.getElementById('msg');
-const LINES = ['Kaffee wird aufgesetzt …', 'Furzkissen werden aufgeblasen …', 'Der Chef sucht seine Tasse …',
+const LINES = ['Kaffee wird aufgesetzt …', 'Der Chef sucht seine Tasse …',
   'Wackelpudding wird kaltgestellt …', 'Post-its werden gezählt …', 'Drucker hat Papierstau …'];
 let li = 0;
 const ticker = setInterval(() => { li = (li + 1) % LINES.length; msg.textContent = LINES[li]; }, 1600);

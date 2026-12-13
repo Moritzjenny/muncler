@@ -4,6 +4,12 @@
 play.muncler.ch {
 	redir /admin /admin/
 	# Die Daten gibt es nur mit Benutzer und Passwort (die Seite selbst zeigt nur das Anmeldeformular)
+	handle /admin/api/* {
+		basicauth {
+			import /etc/caddy/admin-benutzer
+		}
+		reverse_proxy localhost:9081
+	}
 	handle /admin/data/* {
 		basicauth {
 			# Benutzer und Passwort-Hash stehen nur auf dem Server (nicht im Repo)

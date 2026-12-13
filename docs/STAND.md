@@ -25,6 +25,11 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
   Streiche darin sind unsichtbar (`office.update_view`). Undurchsichtige Deckel habe ich verworfen: Sie
   verdeckten bei flacher Kamera die eigene Figur.
 - **Wegweiser** (`scripts/guide.gd`): eigener Platz markiert, Pfeil über dem Zielort, Pfeil am Boden.
+- **Kollegen laufen menschlicher** (`npc.gd`): kürzen Ecken ab, wo der direkte Weg frei ist, lenken in
+  Bögen, gehen unterschiedlich schnell, bleiben mal stehen, joggen manchmal und hüpfen selten. Grund:
+  Vorher liefen sie auf geraden Linien und echte Spieler fielen sofort auf.
+- **Statistik in SQLite** (`server/stats.py`): viele Ereignisse, Tageszusammenfassung pro Spieler,
+  Standort alle 5 s; Download als Datenbank oder CSV im Admin.
 - **Töne und Musik** (`scripts/sfx.gd`), Taste M schaltet stumm.
 - **Admin-Seite** https://muncler.ch/admin (Login): wer war da, wie lange, Streiche, Verpetzen, live.
 - **Keine unsichtbaren Hindernisse mehr**: Jede Kollision hat genau die Form des sichtbaren Teils,
@@ -48,7 +53,7 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 | Webseite | https://muncler.ch (Hostpoint, Apache, Ordner `www/muncler.ch`) | läuft |
 | Spielserver | Hetzner Cloud, Server `muncler-play` (CPX02, Ubuntu 26.04), Dienst `muncler` | läuft |
 | Spielserver-Adresse | `play.muncler.ch` → `78.18.12.196` | A-Eintrag gesetzt |
-| Admin-Seite | https://play.muncler.ch/admin/ (Caddy, Login) | läuft |
+| Admin-Seite | https://play.muncler.ch/admin/ (Caddy, Login), Dienst `muncler-stats` | läuft |
 | Code | github.com/Moritzjenny/muncler (öffentlich) | Branch `main` |
 
 - Zugänge stehen nur lokal in `.deploy.env` (nicht im Repo, weil das Repo öffentlich ist): Hostpoint

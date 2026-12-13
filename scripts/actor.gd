@@ -28,6 +28,7 @@ var _react_action := 0
 var _carry_node: Node3D
 var _carry_kind := 0
 var _fresh := true
+var _hop_t := 0.0
 
 
 func setup_look(color: Color, acc: Array, acc_color: Color, big := false) -> void:
@@ -57,6 +58,11 @@ func mark(text: String, color: Color) -> void:
 
 ## Kurze Reaktion (lachen, erschrecken …), überlagert die normale Tätigkeit
 func react(act: int, secs: float) -> void:
+	if act == 8:   # Hüpfer
+		_hop_t = 0.001
+		if blob:
+			blob.jump()
+		return
 	_react_action = act
 	_react_t = secs
 	if act == 6 and blob:
@@ -128,6 +134,14 @@ func _process(delta: float) -> void:
 			yaw = lerp_angle(yaw, _buf[0][2], k)
 		var raw := (position - prev) / maxf(delta, 0.001)
 		vel = vel.lerp(raw, 1.0 - exp(-15.0 * delta))
+	if _hop_t > 0.0:
+		# Sprungbogen wie bei der Spielerfigur (nur sichtbar, die echte Position bleibt am Boden)
+		_hop_t += delta
+		var f := _hop_t / 0.66
+		blob.position.y = maxf(0.0, 3.3 * f * (1.0 - f))
+		if f >= 1.0:
+			_hop_t = 0.0
+			blob.position.y = 0.0
 	if not visible:
 		return
 	var act := action
@@ -142,7 +156,7 @@ func _process(delta: float) -> void:
 			_mark.visible = false
 	blob.sitting = sitting
 	blob.rotation.y = yaw
-	blob.animate(delta, vel, position.y < 0.15, act)
+	blob.animate(delta, vel, position.y < 0.15 and _hop_t <= 0.0, act)
 	if carrying != _carry_kind:
 		_carry_kind = carrying
 		if _carry_node:

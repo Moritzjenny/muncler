@@ -275,6 +275,9 @@ func _build_menu() -> void:
 		15, Color(Look.INK, 0.6))
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pv.add_child(keys)
+	var note := _label("Für die Auswertung speichern wir Spitznamen und Spielereignisse – keine IP-Adressen.", 13, Color(Look.INK, 0.45))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv.add_child(note)
 
 
 func _save_name() -> void:

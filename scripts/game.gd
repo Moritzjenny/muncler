@@ -18,7 +18,7 @@ signal log_added(text: String)
 signal roster_changed
 signal net_message(text: String)
 
-const VERSION := 4
+const VERSION := 5
 const MAX_PLAYERS := 8
 const NpcScript := preload("res://scripts/npc.gd")
 const ActorScript := preload("res://scripts/actor.gd")
@@ -93,6 +93,8 @@ var _snap_t := 0.0
 var _me_t := 0.0
 var _end_t := 0.0
 var _dbg_t := 0.0
+var _pos_t := 0.0
+var _day_id := ""               # Kennung des laufenden Arbeitstags (für die Statistik)
 
 # ---------- bei jedem Spieler ----------
 var my_slot := -1
@@ -202,7 +204,24 @@ func request_start() -> void:
 
 
 func _on_connected() -> void:
-	_s_hello.rpc_id(1, my_name, VERSION)
+	_s_hello.rpc_id(1, my_name, VERSION, _client_info())
+
+
+## Ein paar Angaben für die Statistik: eine zufällige Kennung, die im Browser bzw. auf dem
+## Rechner gespeichert bleibt (so erkennt die Auswertung Wiederkehrer), Plattform, Sprache, Fenster.
+func _client_info() -> Dictionary:
+	var pid := ""
+	if not Net.bot:
+		var cfg := ConfigFile.new()
+		cfg.load("user://einstellungen.cfg")
+		pid = str(cfg.get_value("spieler", "kennung", ""))
+		if pid.length() != 16:
+			pid = "%08x%08x" % [randi(), randi()]
+			cfg.set_value("spieler", "kennung", pid)
+			cfg.save("user://einstellungen.cfg")
+	var size := get_viewport().get_visible_rect().size
+	return {"pid": pid, "platform": "bot" if Net.bot else OS.get_name().to_lower(), "lang": OS.get_locale_language(),
+		"screen": "%dx%d" % [int(size.x), int(size.y)], "touch": DisplayServer.is_touchscreen_available()}
 
 
 func _on_connection_failed() -> void:
@@ -270,7 +289,8 @@ func _new_player(id: int, nm: String) -> Dictionary:
 	var slot := 0
 	while slot in used:
 		slot += 1
-	return {"id": id, "slot": slot, "nm": nm, "joined": Time.get_unix_time_from_system(),
+	return {"id": id, "slot": slot, "nm": nm, "joined": Time.get_unix_time_from_system(), "pid": "", "sid": "", "st": {},
+		"last_pos": Vector3.ZERO, "was_floor": true,
 		"pos": Vector3.ZERO, "yaw": 0.0, "on_floor": true, "sprinting": false,
 		"in_day": false, "played": false, "fired": false, "color": Color.WHITE, "acc": [], "acc_color": Color.WHITE,
 		"desk_spot": -1, "sched": [], "suspicion": 0.0, "points": 0, "pranks": [], "reports": 0,
@@ -289,20 +309,26 @@ func _roster() -> Array:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _s_hello(nm: String, version: int) -> void:
+func _s_hello(nm: String, version: int, info: Dictionary = {}) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not authority or id == 0 or players.has(id):
 		return
 	if version != VERSION:
+		_stat("kick", {"reason": "version", "version": version})
 		_kick(id, "Es gibt eine neue Version. Bitte die Seite neu laden.")
 		return
 	if players.size() >= MAX_PLAYERS:
+		_stat("kick", {"reason": "full"})
 		_kick(id, "Das Büro ist voll (%d Spieler). Versuch es später nochmals." % MAX_PLAYERS)
 		return
 	var p := _new_player(id, _clean_name(nm))
+	var pid := str(info.get("pid", "")).to_lower()
+	p.pid = pid if pid.length() == 16 and pid.is_valid_hex_number() else ""
+	p.sid = "%x%04x" % [int(Time.get_unix_time_from_system()), randi() % 65536]
 	players[id] = p
 	print("[+] %s (Platz %d), jetzt %d Spieler" % [p.nm, p.slot, players.size()])
-	_stat("join", {"name": p.nm})
+	_pstat(p, "join", {"platform": str(info.get("platform", "")).left(12), "lang": str(info.get("lang", "")).left(5),
+		"screen": str(info.get("screen", "")).left(11), "touch": bool(info.get("touch", false)), "version": version})
 	_c_welcome.rpc_id(id, p.slot, p.nm)
 	_all("_c_roster", [_roster()])
 	if phase == "day":
@@ -323,7 +349,8 @@ func _on_peer_disconnected(id: int) -> void:
 		return
 	var p: Dictionary = players[id]
 	print("[-] %s" % p.nm)
-	_stat("leave", {"name": p.nm, "seconds": int(Time.get_unix_time_from_system() - p.joined), "points": p.points})
+	_summary(p, "left")
+	_pstat(p, "leave", {"seconds": int(Time.get_unix_time_from_system() - p.joined), "points": p.points})
 	_free_seat(p)
 	if p.desk_spot >= 0:
 		office.desks[office.spots[p.desk_spot]["desk"]]["owner"] = null
@@ -432,6 +459,7 @@ func start_day() -> void:
 	_clear_world()
 	minute = DAY_START
 	_time = 0.0
+	_day_id = "%x" % int(Time.get_unix_time_from_system())
 	var desk_spots: Array = office.by_kind["desk"].duplicate()
 	desk_spots.shuffle()
 	for p in players.values():
@@ -467,7 +495,7 @@ func start_day() -> void:
 		names_in.append(p.nm)
 		_to(p.id, "_c_day", [_day_setup(p)])
 	print("[Tag] startet mit %d Spieler(n): %s" % [players.size(), ", ".join(names_in)])
-	_stat("day_start", {"players": names_in})
+	_stat("day_start", {"players": names_in, "npcs": npcs.size()})
 
 
 func _make_npc(nm: String, color: Color, acc: Array, acc_color: Color, is_boss: bool):
@@ -517,6 +545,10 @@ func _enter_day(p: Dictionary, desk_spot: int, late: bool) -> void:
 	p.locker_ready = 0.0
 	p.refresh_ready = 0.0
 	p.busy_t = 0.0
+	p.last_pos = p.pos
+	p.was_floor = true
+	p.st = {"t0": _time, "late": late, "dist": 0.0, "sprint": 0.0, "jumps": 0, "absent": 0.0, "max_sus": 0.0,
+		"rooms": {}, "uses": 0, "prepared": 0, "victim": 0, "done": false}
 
 
 func _player_look(p: Dictionary) -> Array:
@@ -813,7 +845,11 @@ func _trigger(kind: String, owner_id: int, text: String, at: Vector3, v_name: St
 		_to(p.id, "_c_banner", [t, Look.GREEN, "ding"])
 		_to(p.id, "_c_log", ["+%d  %s → %s" % [pts, info["name"], v_name]])
 		print("[Streich] %s: %s" % [p.nm, t])
-		_stat("prank", {"name": p.nm, "kind": kind, "points": pts, "victim": v_name, "human": v_player != null, "alibi": alibi})
+		_pstat(p, "prank", {"kind": kind, "points": pts, "victim": v_name, "human": v_player != null, "alibi": alibi,
+			"laughers": laughers.size(), "room": office.room_at(at), "victim_sid": v_player.sid if v_player != null else "",
+			"m": int(minute)})
+		if v_player != null:
+			v_player.st["victim"] = v_player.st.get("victim", 0) + 1
 	elif self_hit:
 		_to(owner_id, "_c_banner", ["Selber reingetappt … das gibt keine Punkte.", Look.PINK, ""])
 	if v_npc != boss and boss != null and boss.notices(at + Vector3.UP, BOSS_RANGE):
@@ -864,6 +900,10 @@ func _c_react(kind: int, i: int, act: int, secs: float) -> void:
 			player.react(act, secs)
 	elif puppets.has(i):
 		puppets[i].react(act, secs)
+
+
+func npc_hop(n) -> void:
+	_react_npc(n, 8, 0.0)
 
 
 func _mark_npc(n, text: String, color: Color) -> void:
@@ -946,6 +986,7 @@ func _physics_process(delta: float) -> void:
 		if not p.in_day:
 			continue
 		_check_place(p, delta)
+		_track(p, delta)
 		_interact(p, delta)
 		_suspicion_tick(p, delta)
 		if p.id != 1 and puppets.has(p.slot):
@@ -959,6 +1000,13 @@ func _physics_process(delta: float) -> void:
 	# Stand an die Spieler schicken
 	if players.has(1):
 		_c_me(_me_state(players[1]))
+	_pos_t -= delta
+	if _pos_t <= 0.0 and Net.dedicated:
+		_pos_t = 5.0
+		for p in players.values():
+			if p.in_day:
+				_pstat(p, "pos", {"x": snappedf(p.pos.x, 0.1), "z": snappedf(p.pos.z, 0.1), "room": office.room_at(p.pos),
+					"sus": int(p.suspicion), "m": int(minute), "sit": p.sit_spot >= 0, "carry": p.carrying})
 	_me_t -= delta
 	if _me_t <= 0.0:
 		_me_t = 0.1
@@ -1146,6 +1194,7 @@ func _check_place(p: Dictionary, delta: float) -> void:
 			if not p.warned:
 				p.warned = true
 				_to(p.id, "_c_banner", ["Deine Kollegen fragen sich, wo du steckst …", Look.PINK, "uhoh"])
+				_pstat(p, "warn", {"should": current_entry(p.sched)["kind"], "room": office.room_at(p.pos)})
 
 
 # ---------- Benutzen und Streiche ----------
@@ -1340,6 +1389,7 @@ func _free_seat(p: Dictionary) -> void:
 func _use(p: Dictionary, t: Dictionary, e_text: String) -> void:
 	if t.is_empty():
 		if p.carrying != "":
+			_used(p, "putaway")
 			p.carrying = ""
 		return
 	if e_text == "" or e_text.begins_with("("):
@@ -1350,7 +1400,9 @@ func _use(p: Dictionary, t: Dictionary, e_text: String) -> void:
 			if p.sit_spot == sid:
 				_free_seat(p)
 				_to(p.id, "_c_stand")
+				_used(p, "stand")
 				return
+			_used(p, "sit_own" if sid == p.desk_spot else "sit")
 			var s: Dictionary = office.spots[sid]
 			p.sit_spot = sid
 			sit_by_spot[sid] = p.id
@@ -1370,16 +1422,19 @@ func _use(p: Dictionary, t: Dictionary, e_text: String) -> void:
 				_trigger("postit", o2, "WAS ZUM …?!", p.pos, p.nm, null, p)
 		"stapler":
 			p.carrying = "stapler"
+			_used(p, "stapler")
 			office.set_stapler(t["desk"], false)
 			_remote("_c_world", ["stapler", t["desk"], false])
 		"locker":
 			if _time >= p.locker_ready:
 				p.carrying = "cushion"
 				p.locker_ready = _time + LOCKER_COOLDOWN
+				_used(p, "locker")
 		"coffee":
 			p.refresh_ready = _time + REFRESH_COOLDOWN
 			p.busy_t = 2.5
 			p.busy_action = 4
+			_used(p, "coffee")
 			if salt_left > 0 and salt_owner != p.id:
 				salt_left -= 1
 				_trigger("coffee", salt_owner, "BLÄÄH! SALZ?!", p.pos, p.nm, null, p)
@@ -1390,6 +1445,7 @@ func _use(p: Dictionary, t: Dictionary, e_text: String) -> void:
 			p.refresh_ready = _time + REFRESH_COOLDOWN
 			p.busy_t = 2.5
 			p.busy_action = 2
+			_used(p, "snack")
 			if pudding_owner != 0 and pudding_owner != p.id:
 				var o3 := pudding_owner
 				pudding_owner = 0
@@ -1421,7 +1477,8 @@ func _prepare(p: Dictionary, kind: String, t: Dictionary) -> void:
 	_to(p.id, "_c_log", ["Vorbereitet: %s" % PRANKS[kind]["name"]])
 	_to(p.id, "_c_banner", ["%s vorbereitet. Jetzt unauffällig bleiben …" % PRANKS[kind]["name"], Look.YELLOW, "pop"])
 	print("[Vorbereitet] %s: %s" % [p.nm, PRANKS[kind]["name"]])
-	_stat("prepare", {"name": p.nm, "kind": kind})
+	p.st["prepared"] = p.st.get("prepared", 0) + 1
+	_pstat(p, "prepare", {"kind": kind, "room": office.room_at(p.pos), "witnesses": p.witnesses, "sus": int(p.suspicion), "m": int(minute)})
 
 
 func _report(p: Dictionary, rt: Array) -> void:
@@ -1435,7 +1492,7 @@ func _report(p: Dictionary, rt: Array) -> void:
 		_to(p.id, "_c_log", ["+150  Mitspieler verpetzt"])
 		_to(q.id, "_c_banner", ["Jemand hat dich beim Chef verpetzt! +34 Verdacht", Look.RED, "uhoh"])
 		print("[Verpetzt] %s erwischt %s" % [p.nm, q.nm])
-		_stat("report", {"name": p.nm, "target": q.nm, "correct": true})
+		_pstat(p, "report", {"target": q.nm, "target_sid": q.sid, "correct": true, "m": int(minute)})
 	else:
 		var n = rt[0]
 		p.suspicion = minf(p.suspicion + 25.0, 100.0)
@@ -1443,7 +1500,7 @@ func _report(p: Dictionary, rt: Array) -> void:
 		_popup(n.position + Vector3.UP * 2.2, "HÄ?! ICH?", Look.PINK, 56)
 		_to(p.id, "_c_banner", ["Das war ein echter Kollege … peinlich! +25 Verdacht", Look.PINK, "uhoh"])
 		print("[Verpetzt] %s lag falsch" % p.nm)
-		_stat("report", {"name": p.nm, "target": "npc", "correct": false})
+		_pstat(p, "report", {"target": "npc", "target_sid": "", "correct": false, "m": int(minute)})
 
 
 # ---------- Verdacht ----------
@@ -1489,7 +1546,8 @@ func _fire(p: Dictionary) -> void:
 	_all("_c_player_gone", [p.slot])
 	_to(p.id, "_c_fired")
 	print("[Gefeuert] %s" % p.nm)
-	_stat("fired", {"name": p.nm, "points": p.points})
+	_pstat(p, "fired", {"points": p.points, "m": int(minute), "room": office.room_at(p.pos)})
+	_summary(p, "fired")
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -1507,6 +1565,8 @@ func _c_fired() -> void:
 func _end_day() -> void:
 	var res: Array = []
 	for p in players.values():
+		if p.in_day:
+			_summary(p, "end")
 		if p.played:
 			res.append({"slot": p.slot, "name": p.nm, "points": p.points, "fired": p.fired, "pranks": p.pranks, "reports": p.reports})
 		p.in_day = false
@@ -1589,9 +1649,60 @@ func _write_status() -> void:
 		f.close()
 
 
+## Ereignis eines Spielers (mit Name, Besuchs-Kennung und Geräte-Kennung)
+func _pstat(p: Dictionary, event: String, data := {}) -> void:
+	if not Net.dedicated:
+		return
+	data["name"] = p.nm
+	data["sid"] = p.sid
+	data["pid"] = p.pid
+	_stat(event, data)
+
+
+func _used(p: Dictionary, what: String) -> void:
+	p.st["uses"] = p.st.get("uses", 0) + 1
+	_pstat(p, "use", {"what": what, "room": office.room_at(p.pos), "m": int(minute)})
+
+
+## Läuft für jeden Spieler jeden Schritt mit: Strecke, Rennen, Sprünge, Aufenthalt pro Raum …
+func _track(p: Dictionary, delta: float) -> void:
+	var st: Dictionary = p.st
+	var d := Vector2(p.pos.x - p.last_pos.x, p.pos.z - p.last_pos.z).length()
+	if d < 1.5:
+		st["dist"] += d
+	p.last_pos = p.pos
+	if p.sprinting:
+		st["sprint"] += delta
+	if p.was_floor and not p.on_floor and p.sit_spot < 0:
+		st["jumps"] += 1
+	p.was_floor = p.on_floor
+	if not p.at_place:
+		st["absent"] += delta
+	st["max_sus"] = maxf(st["max_sus"], p.suspicion)
+	var room: String = office.room_at(p.pos)
+	st["rooms"][room] = st["rooms"].get(room, 0.0) + delta
+
+
+## Zusammenfassung eines Spielers für diesen Arbeitstag (einmal: am Ende, beim Rauswurf oder beim Gehen)
+func _summary(p: Dictionary, how: String) -> void:
+	var st: Dictionary = p.st
+	if st.is_empty() or st.get("done", true) or not Net.dedicated:
+		return
+	st["done"] = true
+	var rooms := {}
+	for r in st["rooms"]:
+		rooms[r] = int(st["rooms"][r])
+	_pstat(p, "day_player", {"how": how, "points": p.points, "fired": p.fired, "pranks": p.pranks.size(), "reports": p.reports,
+		"prepared": st["prepared"], "victim": st["victim"], "uses": st["uses"], "late": st["late"],
+		"seconds": int(_time - st["t0"]), "dist": int(st["dist"]), "sprint": int(st["sprint"]), "jumps": st["jumps"],
+		"absent": int(st["absent"]), "max_sus": int(st["max_sus"]), "end_sus": int(p.suspicion), "rooms": rooms})
+
+
 func _stat(event: String, data := {}) -> void:
 	if not Net.dedicated:
 		return
+	if phase == "day" and _day_id != "":
+		data["day"] = _day_id
 	var f := FileAccess.open(Net.stats_path, FileAccess.READ_WRITE if FileAccess.file_exists(Net.stats_path) else FileAccess.WRITE)
 	if f == null:
 		return

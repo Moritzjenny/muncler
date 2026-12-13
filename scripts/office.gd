@@ -338,6 +338,11 @@ func chair(pos: Vector3, yaw: float, color: Color, big := false) -> void:
 	if big:
 		n.scale = Vector3(1.2, 1.0, 1.2)
 	add_child(n)
+	# Für die Wegsuche der Kollegen (Ebene 32): Spieler stossen hier nicht an, sie müssen sich ja setzen können
+	var sh := CylinderShape3D.new()
+	sh.radius = 0.42
+	sh.height = 0.8
+	_body(pos + Vector3(0, 0.4, 0), sh, 32)
 	Look.part(n, Look.cyl(0.07, 0.25, 0.26), DARK, Vector3(0, 0.13, 0), Vector3.ZERO, Vector3.ONE, true, false)
 	Look.part(n, Look.cyl(0.31, 0.31, 0.1), color, Vector3(0, 0.31, 0), Vector3.ZERO, Vector3.ONE, true, false)
 	Look.part(n, Look.rbox(Vector3(0.56, 0.75 if big else 0.55, 0.12), 0.06), color, Vector3(0, 0.82 if big else 0.72, 0.31),

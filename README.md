@@ -95,4 +95,4 @@ Admin-Seite (wer war da, wie lange, was gemacht): https://muncler.ch/admin (Logi
 | `scripts/sfx.gd` | Töne und Musik (im Code erzeugt) |
 | `scripts/net.gd` | Startoptionen, Server starten, verbinden |
 | `admin/index.html` | Admin-Seite (liest die Ereignisse vom Spielserver) |
-| `server/` | Einstellungen für den Spielserver (systemd-Dienst, Caddy) |
+| `server/` | Spielserver: systemd-Dienste, Caddy und `stats.py` (Ereignisse → SQLite, Abfragen der Admin-Seite) |

@@ -23,6 +23,12 @@ var _path: PackedVector3Array
 var _path_i := 0
 var _patrol_left := 0
 var _t := 0.0
+var _pace := 1.0             # jeder geht etwas anders schnell
+var _hurry := false          # hat es eilig: joggt diese Strecke
+var _pause := 0.0            # bleibt kurz stehen und schaut sich um
+var _walk_vel := Vector3.ZERO
+var _leg_t := 0.0            # wie lange schon zum selben Wegpunkt unterwegs (Schutz gegen Hängenbleiben)
+var _leg_i := -1
 
 
 func setup(n: String, color: Color, acc: Array, acc_color: Color, boss := false) -> void:
@@ -30,6 +36,7 @@ func setup(n: String, color: Color, acc: Array, acc_color: Color, boss := false)
 	is_boss = boss
 	puppet = false
 	_t = randf() * 20.0
+	_pace = randf_range(0.88, 1.12)
 	setup_look(color, acc, acc_color, boss)
 	set_present(false)
 
@@ -105,14 +112,57 @@ func _begin(kind: String) -> void:
 			else:
 				spot = sid
 				dest = office.spots[sid]["pos"]
+	_hurry = not is_boss and kind != "home" and randf() < 0.14
 	_go(dest)
 
 
 func _go(dest: Vector3) -> void:
-	_path = office.path_to(position, dest)
-	_path.append(dest)
+	var raw: PackedVector3Array = office.path_to(position, dest)
+	raw.append(dest)
+	_path = _humanize(raw)
 	_path_i = 0
+	_leg_i = -1
+	_pause = 0.0
 	state = "walk"
+
+
+## Macht aus dem eckigen Weg über das Wegnetz einen, wie ihn ein Mensch gehen würde:
+## Ecken abkürzen, wo der direkte Weg frei ist, und nicht jeder exakt auf derselben Linie.
+func _humanize(raw: PackedVector3Array) -> PackedVector3Array:
+	var n := raw.size()
+	var last := n - 3          # die letzten zwei Punkte sind das Ziel selbst: genau ansteuern
+	if last < 2:
+		return raw
+	var out := PackedVector3Array([raw[0], raw[1]])
+	var i := 1
+	while i < last:
+		var j := mini(last, i + 5)
+		while j > i + 1 and not _walkable(raw[i], raw[j]):
+			j -= 1
+		i = j
+		var p := raw[i]
+		if i < last:
+			p += Vector3(randf_range(-0.25, 0.25), 0, randf_range(-0.25, 0.25))
+		out.append(p)
+	out.append(raw[n - 2])
+	out.append(raw[n - 1])
+	return out
+
+
+## Ist der gerade Weg von a nach b frei (auch links und rechts genug Platz)?
+func _walkable(a: Vector3, b: Vector3) -> bool:
+	var d := b - a
+	d.y = 0.0
+	if d.length() < 0.1:
+		return true
+	var side := Vector3(-d.z, 0, d.x).normalized() * 0.45
+	var space := get_world_3d().direct_space_state
+	var up := Vector3(0, 0.4, 0)
+	for o in [Vector3.ZERO, side, -side]:
+		var q := PhysicsRayQueryParameters3D.create(a + o + up, b + o + up, 1 | 16 | 32)
+		if not space.intersect_ray(q).is_empty():
+			return false
+	return true
 
 
 func _patrol_point() -> Vector3:
@@ -126,21 +176,53 @@ func _release() -> void:
 
 
 func _walk(delta: float) -> void:
+	if _pause > 0.0:
+		# kurz stehen bleiben und sich umsehen
+		_pause -= delta
+		yaw += sin(_t * 2.6) * 1.1 * delta
+		_walk_vel = Vector3.ZERO
+		return
 	if _path_i >= _path.size():
 		_arrive()
 		return
 	var target: Vector3 = _path[_path_i]
+	if _leg_i != _path_i:
+		_leg_i = _path_i
+		_leg_t = 0.0
+	_leg_t += delta
+	if _leg_t > 12.0:
+		print("[Hinweis] %s hing fest bei %s, Ziel %s (%s)" % [npc_name, position, target, activity])
+		position = Vector3(target.x, 0, target.z)
+		_walk_vel = Vector3.ZERO
 	var to := target - position
 	to.y = 0.0
-	var step := SPEED * speed_mul * delta
-	if to.length() <= step:
-		position = Vector3(target.x, 0, target.z)
-		_path_i += 1
-		if _path_i >= _path.size():
-			_arrive()
+	var dist := to.length()
+	var speed := SPEED * speed_mul * _pace * (2.0 if _hurry else 1.0)
+	if _path_i >= _path.size() - 2:
+		# die letzten Schritte zum Ziel: genau hingehen
+		var step := minf(speed, 3.0) * delta
+		if dist <= step:
+			position = Vector3(target.x, 0, target.z)
+			_path_i += 1
+			if _path_i >= _path.size():
+				_walk_vel = Vector3.ZERO
+				_arrive()
+			return
+		_walk_vel = to / dist * (step / delta)
+		position += to / dist * step
 	else:
-		position += to.normalized() * step
-		yaw = lerp_angle(yaw, atan2(-to.x, -to.z), 1.0 - exp(-10.0 * delta))
+		# unterwegs: weich in Richtung des nächsten Punkts lenken, das gibt Bögen statt Ecken
+		if dist < 0.6:
+			_path_i += 1
+			if not _hurry and activity != "angry" and randf() < 0.035:
+				_pause = randf_range(0.7, 2.2)
+			return
+		_walk_vel = _walk_vel.lerp(to / dist * speed, 1.0 - exp(-7.0 * delta))
+		position += _walk_vel * delta
+		if activity != "angry" and randf() < delta * 0.009:
+			game.npc_hop(self)   # ab und zu ein kleiner Hüpfer, wie echte Spieler
+	if _walk_vel.length() > 0.2:
+		yaw = lerp_angle(yaw, atan2(-_walk_vel.x, -_walk_vel.z), 1.0 - exp(-9.0 * delta))
 
 
 func _arrive() -> void:

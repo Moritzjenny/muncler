@@ -51,10 +51,18 @@ https://muncler.ch/admin leitet auf https://play.muncler.ch/admin/ weiter. Die S
 Anmeldeformular; geschützt sind die Daten unter `/admin/data/` (Caddy `basicauth`). Nur die Admin-Seite
 aktualisieren, ohne das Spiel neu zu starten: `./scripts/deploy-server.sh --nur-admin`.
 
-- Der Spielserver schreibt eine Zeile pro Ereignis nach `/opt/muncler/stats/events.jsonl` (kommen, gehen,
-  Streiche, Verpetzen, gefeuert, Tagesende) und alle 5 s `status.json` (wer ist gerade da).
-  Gespeichert werden nur Spitznamen und Spielereignisse, **keine IP-Adressen**.
-- Die Seite `admin/index.html` liest diese beiden Dateien und rechnet alles im Browser aus.
+- Der Spielserver schreibt eine Zeile pro Ereignis nach `/opt/muncler/stats/events.jsonl` und alle 5 s
+  `status.json` (wer ist gerade da).
+- Der Dienst `muncler-stats` (`server/stats.py`, nur Python 3) liest diese Zeilen laufend in die
+  SQLite-Datenbank `/opt/muncler/stats/muncler.db` ein und beantwortet die Admin-Seite unter
+  `/admin/api/…` (Übersicht, Download der Datenbank, Tabellen als CSV).
+- Tabellen: `sessions` (Besuche), `days` (Arbeitstage), `day_players` (ein Spieler an einem Tag: Punkte,
+  Strecke, Sprünge, Rennen, Verdacht, Zeit pro Raum), `pranks`, `reports`, `positions` (alle 5 s der
+  Standort), `events` (alles andere roh als JSON).
+- Gespeichert werden Spitznamen, eine zufällige Geräte-Kennung (bleibt im Browser, erkennt Wiederkehrer),
+  Plattform, Sprache, Fenstergrösse und Spielereignisse. **Keine IP-Adressen.**
+- Platz: grob 0,2 MB pro Spieler und Spielstunde. Die Datenbank lässt sich jederzeit neu aufbauen:
+  `muncler.db*` löschen und `systemctl restart muncler-stats` (liest `events.jsonl` von vorn).
 - Benutzername und Passwort-Hash liegen nur auf dem Server in `/etc/caddy/admin-benutzer`.
   Das Passwort im Klartext steht in `/root/muncler-admin-passwort.txt` (nur root lesbar).
 - Neues Passwort setzen (auf dem Server): `caddy hash-password` ausführen, Passwort eingeben, dann in
