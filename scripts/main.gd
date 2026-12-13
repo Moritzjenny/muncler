@@ -5,6 +5,9 @@ extends Node3D
 ##                          (enthält der Name "day", wird vorher ein Arbeitstag gestartet)
 ##   --shotwait=12          so viele Sekunden bis zum Foto warten
 ##   --view=x,y,z,tx,ty,tz  feste Kamera am Ort x,y,z mit Blick auf tx,ty,tz
+##   --scale3d=0.5          3D-Welt gröber rechnen (auf dem Handy passiert das von selbst)
+##   --rotate               zusammen mit --shot: Fenster auf halber Wartezeit drehen (Hoch-/Querformat)
+## Enthält der Name des Fotos "lobby", wird ein Büro gehostet (Warteraum).
 
 @onready var game = $Game
 
@@ -23,6 +26,13 @@ func _ready() -> void:
 	_menu_cam.fov = 50.0
 	add_child(_menu_cam)
 	_menu_cam.current = true
+	if Net.touch:
+		# Handys haben sehr viele Bildpunkte: Die 3D-Welt wird etwas gröber gerechnet (die Schrift nicht),
+		# sonst ruckelt es. Ziel: etwa anderthalb Bildpunkte pro Punkt der Webseite.
+		get_viewport().scaling_3d_scale = clampf(1.5 / maxf(DisplayServer.screen_get_scale(), 1.0), 0.5, 1.0)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--scale3d="):   # zum Ausprobieren: 3D-Welt gröber rechnen (1 = volle Schärfe)
+			get_viewport().scaling_3d_scale = float(a.substr(10))
 	Sfx.music(true)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--view="):
@@ -39,10 +49,19 @@ func _shot() -> void:
 		await get_tree().create_timer(1.0).timeout
 		game.play_solo("Foto")
 		game.player.cam_yaw = 0.6
+	elif "lobby" in Net.shot_path:
+		await get_tree().create_timer(1.0).timeout
+		game.host_game("Foto")
 	var wait := 4.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shotwait="):
 			wait = float(a.substr(11))
+	if OS.get_cmdline_user_args().has("--rotate"):
+		await get_tree().create_timer(wait * 0.5).timeout
+		var ws := get_window().size
+		get_window().size = Vector2i(ws.y, ws.x)
+		print("Fenster gedreht: ", get_window().size)
+		wait *= 0.5
 	await get_tree().create_timer(wait).timeout
 	if _fixed_view:
 		_menu_cam.current = true
@@ -158,6 +177,10 @@ func _process(delta: float) -> void:
 	if game.player == null and not _menu_cam.current:
 		_menu_cam.current = true
 	if _menu_cam.current:
+		if Net.touch:
+			var vs := get_viewport().get_visible_rect().size
+			_menu_cam.keep_aspect = Camera3D.KEEP_WIDTH if vs.y > vs.x else Camera3D.KEEP_HEIGHT
+			_menu_cam.fov = 62.0 if vs.y > vs.x else 50.0
 		_menu_t += delta * 0.07
 		var pos := Vector3(sin(_menu_t) * 30.0, 21.0, cos(_menu_t) * 34.0)
 		_menu_cam.look_at_from_position(pos, Vector3(0, -1.5, 0), Vector3.UP)

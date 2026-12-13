@@ -46,4 +46,3 @@ Alles, woran man anstösst, ist auch sichtbar.
   Telefonhörer mit Klebeband.
 - Tagesaufträge («Erwische den Chef zweimal»), Kollegen mit Eigenschaften (Petze, Lacher, Kaffeejunkie).
 - Schutz vor Schummeln: Der Server schickt dem Chef nur, was er sehen darf.
-- Touch-Steuerung fürs Handy.

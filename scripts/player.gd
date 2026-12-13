@@ -26,6 +26,10 @@ var _react_action := 0
 var _ring: MeshInstance3D
 var _big := false
 
+# Bedienung mit den Fingern (touch.gd): Richtung des Daumen-Sticks und ob er zum Rennen hinausgezogen ist
+var touch_move := Vector2.ZERO
+var touch_sprint := false
+
 var cam_yaw := 0.0
 var cam_pitch := -0.95
 var cam_pivot: Node3D
@@ -159,8 +163,10 @@ func _physics_process(delta: float) -> void:
 		var input := Vector2.ZERO
 		if can_control():
 			input = Input.get_vector("left", "right", "forward", "back")
+			if touch_move != Vector2.ZERO:
+				input = touch_move
 		var dir := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, cam_yaw)
-		sprinting = can_control() and Input.is_action_pressed("sprint") and dir.length() > 0.1
+		sprinting = can_control() and (Input.is_action_pressed("sprint") or touch_sprint) and dir.length() > 0.1
 		var speed := SPRINT if sprinting else WALK
 		var t := 1.0 - exp(-(ACCEL if on_floor else AIR_ACCEL) * delta)
 		velocity.x = lerpf(velocity.x, dir.x * speed, t)
@@ -193,6 +199,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if Net.touch:
+		# Hochformat: Die Breite des Bildes bestimmt den Ausschnitt, sonst sähe man nur einen schmalen Streifen
+		var vs := get_viewport().get_visible_rect().size
+		var portrait := vs.y > vs.x
+		camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
+		camera.fov = 54.0 if portrait else 62.0
 	cam_pivot.global_position = global_position + Vector3(0, 1.2, 0)
 	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0.0)
 	if _carry:

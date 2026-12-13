@@ -31,6 +31,24 @@ Godot öffnen → Projekt `muncler` → ▶️ (oder `F5`), oder im Terminal `go
 | M | Ton aus/ein |
 | Esc | Maus freigeben |
 
+### Auf Handy und Tablet
+
+Öffnet man muncler.ch auf einem Gerät mit Fingerbedienung, schaltet das Spiel von selbst um (im Hoch- und
+im Querformat, beim Drehen baut sich die Oberfläche neu auf). Am Computer bleibt alles wie oben.
+
+| Geste | Was |
+|---|---|
+| links unten ziehen | Daumen-Stick: gehen; weit hinausziehen: rennen |
+| sonst ziehen | umsehen; mit zwei Fingern: Kamera näher oder weiter |
+| Knopf BENUTZEN (antippen) | wie E |
+| Knopf HALTEN (gedrückt halten) | wie F |
+| Knopf FEUERN (gedrückt halten, nur Chef) | wie R |
+| Knopf HÜPFEN | springen |
+| «Menü» neben der Uhr | Ton, Vollbild (wo der Browser es kann), zurück zum Hauptmenü |
+
+Neben jedem Knopf steht, was er gerade tun würde. Name und Code tippt man über die Eingabe des Geräts
+ein; «Link teilen» im privaten Büro öffnet das Teilen-Menü (WhatsApp usw.).
+
 ## So läuft ein Arbeitstag (8:00–17:00, etwa 5½ Minuten)
 
 **Rollen.** Ab zwei Spielern ist ein Mensch der Chef (jeden Tag der Nächste), alle anderen sind das Team.
@@ -91,6 +109,11 @@ godot --headless --path . -- --bot --join=ws://localhost:9090 --rounds=3
 # Prüfen, ob der Computer-Chef einem Tipp nachgeht und feuert
 godot --headless --path . -- --bot --solo --lazy --showtime=70
 
+# Handy-Bedienung am Computer ausprobieren (Fenster im Hochformat), und der Selbsttest dazu:
+# Er tippt und zieht wie ein Finger und meldet, ob die Figur gehorcht
+godot --path . --resolution 390x844 -- --touch
+godot --path . --resolution 390x844 -- --touch --touchtest --nofire --shot=/tmp/day_touch.png --shotwait=13
+
 # Bildschirmfotos: Menü, mitten im Tag ("day" im Namen), feste Kamera von oben
 godot --path . -- --shot=/tmp/menu.png
 godot --path . -- --shot=/tmp/day.png
@@ -119,6 +142,7 @@ Admin-Seite (wer war da, wie lange, was gemacht): https://muncler.ch/admin (Logi
 | `scripts/actor.gd` | eine Figur, die der Server steuert (Kollege oder Mitspieler) |
 | `scripts/npc.gd` | Verhalten der Kollegen: Tagesplan, laufen, sitzen, sehen, petzen; der Computer-Chef (nur auf dem Server) |
 | `scripts/player.gd` | deine Figur: gehen, rennen, sitzen, tragen, Kamera |
+| `scripts/touch.gd` | Bedienung mit den Fingern: Daumen-Stick, umsehen, Knöpfe (nur Handy/Tablet) |
 | `scripts/guide.gd` | Markierungen nur für dich: dein Platz, Petzen, Ziel des Chefs |
 | `scripts/blob.gd` | die Bohnen-Figur mit Animation und Accessoires |
 | `scripts/look.gd` | der Look: Farben, Materialien, Umrisslinie, runde Formen, Schrift |

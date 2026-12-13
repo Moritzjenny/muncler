@@ -2,11 +2,14 @@ extends CanvasLayer
 ## Alles, was flach über dem Spiel liegt: Menü, Lobby, Anzeigen im Spiel
 ## (Uhr, Rolle, Chaos-Balken, Steckbriefe, Punkteliste, Minikarte) und die Rangliste am Feierabend.
 ## Gleicher Look wie die Welt: weisse runde Tafeln, dunkler Rand, Bonbonfarben.
+## Auf Handy und Tablet (Net.touch) ist alles schmaler und grösser gebaut, im Hoch- und im Querformat;
+## beim Drehen des Geräts wird die Oberfläche neu aufgebaut. Am Computer bleibt alles wie gehabt.
 
 @onready var game = $"../Game"
 @onready var office = $"../Office"
 
 const SETTINGS := "user://einstellungen.cfg"
+const TouchScript := preload("res://scripts/touch.gd")
 
 var root: Control
 var menu: Control
@@ -57,6 +60,12 @@ var end_title: Label
 var end_text: RichTextLabel
 var end_again: Button
 var _banner_t := 0.0
+var touch_layer: Control         # Daumen-Stick und Knöpfe (nur Handy/Tablet)
+var pause_panel: Control
+var pause_mute: Button
+var _portrait := false
+var _help_t := 0.0
+var _days_seen := 0
 
 
 func _ready() -> void:
@@ -71,11 +80,10 @@ func _ready() -> void:
 	th.default_font_size = 20
 	root.theme = th
 	add_child(root)
-	_build_menu()
-	_build_connecting()
-	_build_lobby()
-	_build_hud()
-	_build_end()
+	if Net.touch:
+		_apply_scale()
+		get_window().size_changed.connect(_on_resized)
+	_build_all()
 	game.phase_changed.connect(_refresh)
 	game.banner.connect(_show_banner)
 	game.log_added.connect(_add_log)
@@ -83,8 +91,151 @@ func _ready() -> void:
 	game.roster_changed.connect(_fill_scores)
 	game.tips_changed.connect(_fill_tips)
 	game.net_message.connect(func(t): msg_lbl.text = t)
-	Sfx.mute_changed.connect(func(m): mute_lbl.text = "[M] Ton ein" if m else "[M] Ton aus")
+	Sfx.mute_changed.connect(func(m):
+		mute_lbl.text = "[M] Ton ein" if m else "[M] Ton aus"
+		if pause_mute != null and is_instance_valid(pause_mute):
+			pause_mute.text = "Ton ein" if m else "Ton aus")
 	_refresh()
+
+
+func _build_all() -> void:
+	_build_menu()
+	_build_connecting()
+	_build_lobby()
+	_build_hud()
+	if Net.touch:
+		touch_layer = TouchScript.new()
+		touch_layer.game = game
+		root.add_child(touch_layer)
+	_build_end()
+	if Net.touch:
+		_build_pause()
+
+
+# ======================================================================
+# Handy und Tablet
+# ======================================================================
+
+## Grösse der Oberfläche: Auf kleinen Bildschirmen muss alles grösser sein als am Computer.
+## Gibt zurück, ob das Gerät gerade gedreht wurde.
+func _apply_scale() -> bool:
+	var s: Vector2i = get_window().size
+	var p := s.y > s.x
+	get_window().content_scale_size = Vector2i(540, 960) if p else Vector2i(960, 540)
+	var changed := p != _portrait
+	_portrait = p
+	return changed
+
+
+func _on_resized() -> void:
+	if _apply_scale():
+		_rebuild.call_deferred()
+
+
+## Gerät gedreht: alles neu aufbauen (Eingaben bleiben erhalten)
+func _rebuild() -> void:
+	var keep := [name_edit.text, code_edit.text, msg_lbl.text]
+	for ch in root.get_children():
+		root.remove_child(ch)
+		ch.queue_free()
+	pause_mute = null
+	_build_all()
+	name_edit.text = keep[0]
+	code_edit.text = keep[1]
+	msg_lbl.text = keep[2]
+	_refresh()
+
+
+## Breite einer Tafel: am Computer wie angegeben, auf dem Handy schmaler
+func _pw(desktop: float) -> float:
+	if not Net.touch:
+		return desktop
+	return minf(desktop, 500.0 if _portrait else 450.0)
+
+
+## Eine Tafel verkleinern, wenn sie nicht auf den Bildschirm passt
+func _fit(c: Control) -> void:
+	if c == null or not c.visible or c.get_child_count() == 0:
+		return
+	var need: Vector2 = (c.get_child(0) as Control).get_combined_minimum_size() + Vector2(20, 20)
+	var s := minf(1.0, minf(root.size.x / need.x, root.size.y / need.y))
+	c.pivot_offset = root.size * 0.5
+	c.scale = Vector2(s, s)
+
+
+## Im Browser auf dem Handy öffnet ein Textfeld die Eingabe des Geräts (dort gibt es keine Tastatur im Spiel)
+func _touch_edit(e: LineEdit, title: String) -> void:
+	if not (Net.touch and OS.has_feature("web")):
+		return
+	e.editable = false
+	e.add_theme_stylebox_override("read_only", _box(Color("f1ebfb"), 16, 3, 3, 10))
+	e.add_theme_color_override("font_uneditable_color", Look.INK)
+	e.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_ask.call_deferred(e, title))
+
+
+func _ask(e: LineEdit, title: String) -> void:
+	var r = JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify(title), JSON.stringify(e.text)])
+	if r != null:
+		e.text = str(r).strip_edges().left(e.max_length)
+	get_viewport().gui_release_focus()
+
+
+func _can_fullscreen() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var r = JavaScriptBridge.eval("(document.fullscreenEnabled || document.webkitFullscreenEnabled) ? 1 : 0")
+	return r != null and int(r) == 1
+
+
+func _toggle_fullscreen() -> void:
+	JavaScriptBridge.eval("(function(){var d=document,e=d.documentElement;"
+		+ "if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}"
+		+ "else{var p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(p&&p.catch)p.catch(function(){})}})()")
+
+
+func _small_panel(bg := Look.WHITE) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _box(bg, 16, 3, 5, 9))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+
+## Kleines Menü während des Spiels (am Computer gibt es dafür Tasten)
+func _build_pause() -> void:
+	pause_panel = _center()
+	var p := _panel()
+	p.custom_minimum_size = Vector2(330, 0)
+	pause_panel.add_child(p)
+	var v := _vbox(p, 12)
+	var t := _label("Menü", 28, Look.INK, true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var note := _label("Das Spiel läuft weiter!", 15, Color(Look.INK, 0.6))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(note)
+	var go := _button("Weiter spielen", Look.PINK, 24)
+	go.pressed.connect(func(): _show_pause(false))
+	v.add_child(go)
+	pause_mute = _button("Ton ein" if Sfx.muted else "Ton aus", Look.BLUE, 20)
+	pause_mute.pressed.connect(func(): Sfx.toggle_mute())
+	v.add_child(pause_mute)
+	if _can_fullscreen():
+		var fs := _button("Vollbild an/aus", Look.TEAL, 20)
+		fs.pressed.connect(_toggle_fullscreen)
+		v.add_child(fs)
+	var back := _button("Zurück zum Hauptmenü", Look.YELLOW, 20)
+	back.pressed.connect(func():
+		_show_pause(false)
+		game.leave())
+	v.add_child(back)
+	pause_panel.visible = false
+
+
+func _show_pause(on: bool) -> void:
+	pause_panel.visible = on
+	touch_layer.enabled = not on
 
 
 # ======================================================================
@@ -235,9 +386,14 @@ func _center() -> CenterContainer:
 
 
 func _title(parent: Control) -> void:
-	var t := _float("MUNCLER AG", 84, Look.YELLOW)
+	var big := 84
+	var small := 30
+	if Net.touch:
+		big = 58 if _portrait else 50
+		small = 22 if _portrait else 19
+	var t := _float("MUNCLER AG", big, Look.YELLOW)
 	parent.add_child(t)
-	var st := _float("unauffällig Mist bauen", 30, Look.WHITE)
+	var st := _float("unauffällig Mist bauen", small, Look.WHITE)
 	parent.add_child(st)
 
 
@@ -247,23 +403,40 @@ func _title(parent: Control) -> void:
 
 func _build_menu() -> void:
 	menu = _center()
-	var v := _vbox(menu, 4)
-	_title(v)
-	_spacer(v, false, 10)
+	var t: bool = Net.touch
+	var wide: bool = t and not _portrait      # Handy quer: Titel und Erklärung links, Knöpfe rechts
+	var pw := _pw(640.0)
+	var v: BoxContainer = _hbox(menu, 20) if wide else _vbox(menu, 4)
+	var head: BoxContainer = v
+	if wide:
+		head = _vbox(v, 6)
+		head.alignment = BoxContainer.ALIGNMENT_CENTER
+	_title(head)
+	if not wide:
+		_spacer(v, false, 10)
 	var p := _panel()
-	p.custom_minimum_size = Vector2(640, 0)
+	p.custom_minimum_size = Vector2(pw, 0)
 	v.add_child(p)
-	var pv := _vbox(p, 12)
-	var d := _rich(600, 18)
+	var pv := _vbox(p, 10 if t else 12)
+	var d := _rich(380.0 if wide else pw - 40.0, 16 if t else 18)
 	d.append_text("[b]Das Team[/b] stiftet heimlich Chaos im Büro, getarnt als ganz normale Kollegen. "
 		+ "[b]Der Chef[/b] versucht herauszufinden, wer von all den Figuren ein Unruhestifter ist – und feuert ihn. "
 		+ "Feuert er dreimal einen echten Kollegen, fliegt er selbst. Jeden Tag ist jemand anderes Chef.")
-	pv.add_child(d)
+	if t:
+		d.append_text("\n[color=#6b6280]Links ziehen: gehen (weit hinausziehen: rennen) · sonst ziehen: umsehen · "
+			+ "Knöpfe rechts: benutzen, Streiche, feuern[/color]")
+	if wide:
+		var dp := _panel()
+		head.add_child(dp)
+		dp.add_child(d)
+	else:
+		pv.add_child(d)
 	var row := _hbox(pv)
 	row.add_child(_label("Dein Name", 22, Look.INK, true))
 	name_edit = _edit("Neuling", 14)
 	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_edit)
+	_touch_edit(name_edit, "Dein Name (höchstens 14 Zeichen)")
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS) == OK:
 		name_edit.text = cfg.get_value("spieler", "name", "")
@@ -276,15 +449,11 @@ func _build_menu() -> void:
 	online.pressed.connect(func(): _save_name(); _clear_log(); game.play_online(name_edit.text, invited))
 	pv.add_child(online)
 	# Mit Freunden: eigenes Büro eröffnen (gibt einen Link zum Teilen) oder mit Code eintreten
-	var prow := _hbox(pv)
 	var own := _button("Privates Büro eröffnen", Look.PURPLE, 20)
-	own.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	own.pressed.connect(func(): _save_name(); _clear_log(); game.play_online(name_edit.text, "", true))
-	prow.add_child(own)
 	code_edit = _edit("Code", 8)
-	code_edit.custom_minimum_size = Vector2(120, 0)
 	code_edit.add_theme_font_size_override("font_size", 20)
-	prow.add_child(code_edit)
+	_touch_edit(code_edit, "Code des privaten Büros")
 	var enter := _button("Eintreten", Look.YELLOW, 20)
 	enter.pressed.connect(func():
 		_save_name()
@@ -293,11 +462,32 @@ func _build_menu() -> void:
 		else:
 			_clear_log()
 			game.play_online(name_edit.text, code_edit.text))
-	prow.add_child(enter)
+	if t:
+		pv.add_child(own)
+		var crow := _hbox(pv)
+		code_edit.placeholder_text = "Code eines Freundes"
+		code_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		crow.add_child(code_edit)
+		crow.add_child(enter)
+	else:
+		var prow := _hbox(pv)
+		own.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		prow.add_child(own)
+		code_edit.custom_minimum_size = Vector2(120, 0)
+		prow.add_child(code_edit)
+		prow.add_child(enter)
 	var solo := _button("Allein üben", Look.BLUE, 24)
 	solo.pressed.connect(func(): _save_name(); _clear_log(); game.play_solo(name_edit.text))
-	pv.add_child(solo)
-	if Net.can_host():
+	if t and _can_fullscreen():
+		var srow := _hbox(pv)
+		solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		srow.add_child(solo)
+		var fs := _button("Vollbild", Look.TEAL, 20)
+		fs.pressed.connect(_toggle_fullscreen)
+		srow.add_child(fs)
+	else:
+		pv.add_child(solo)
+	if Net.can_host() and not t:
 		var row2 := _hbox(pv)
 		var host := _button("Selber hosten", Look.GREEN, 20)
 		host.pressed.connect(func(): _save_name(); game.host_game(name_edit.text))
@@ -314,12 +504,16 @@ func _build_menu() -> void:
 	msg_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	pv.add_child(msg_lbl)
-	var keys := _label("WASD gehen · Maus schauen · Shift rennen · Leertaste springen · E benutzen · F halten: Streich · R halten: feuern (Chef) · M Ton",
-		15, Color(Look.INK, 0.6))
-	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pv.add_child(keys)
+	if not t:
+		var keys := _label("WASD gehen · Maus schauen · Shift rennen · Leertaste springen · E benutzen · F halten: Streich · R halten: feuern (Chef) · M Ton",
+			15, Color(Look.INK, 0.6))
+		keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pv.add_child(keys)
 	var note := _label("Für die Auswertung speichern wir Spitznamen und Spielereignisse – keine IP-Adressen.", 13, Color(Look.INK, 0.45))
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if t:
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD
+		note.custom_minimum_size = Vector2(pw - 40.0, 0)
 	pv.add_child(note)
 
 
@@ -349,11 +543,18 @@ func _build_connecting() -> void:
 
 func _build_lobby() -> void:
 	lobby = _center()
-	var v := _vbox(lobby, 4)
-	_title(v)
-	_spacer(v, false, 10)
+	var wide: bool = Net.touch and not _portrait
+	var pw := _pw(520.0)
+	var v: BoxContainer = _hbox(lobby, 20) if wide else _vbox(lobby, 4)
+	var head: BoxContainer = v
+	if wide:
+		head = _vbox(v, 6)
+		head.alignment = BoxContainer.ALIGNMENT_CENTER
+	_title(head)
+	if not wide:
+		_spacer(v, false, 10)
 	var p := _panel()
-	p.custom_minimum_size = Vector2(520, 0)
+	p.custom_minimum_size = Vector2(pw, 0)
 	v.add_child(p)
 	var pv := _vbox(p, 12)
 	lobby_title = _label("Wer ist heute im Büro?", 28, Look.INK, true)
@@ -368,20 +569,30 @@ func _build_lobby() -> void:
 	var iv := _vbox(ip, 6)
 	invite_lbl = _label("", 18, Look.INK, true)
 	invite_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if Net.touch:
+		invite_lbl.add_theme_font_size_override("font_size", 16)
 	iv.add_child(invite_lbl)
-	var copy := _button("Link kopieren", Look.PURPLE, 18)
+	# Auf dem Handy öffnet «teilen» das Teilen-Menü des Geräts (WhatsApp usw.), sonst wird kopiert
+	var word := "Link teilen" if Net.touch else "Link kopieren"
+	var copy := _button(word, Look.PURPLE, 18)
 	copy.pressed.connect(func():
 		var link := Net.invite_link(game.office_code)
 		DisplayServer.clipboard_set(link)
 		if OS.has_feature("web"):
-			JavaScriptBridge.eval("navigator.clipboard && navigator.clipboard.writeText(%s)" % JSON.stringify(link))
+			var js := "navigator.clipboard && navigator.clipboard.writeText(%s)" % JSON.stringify(link)
+			if Net.touch:
+				js = ("(function(){var l=%s;if(navigator.share){navigator.share({title:'Muncler AG',text:'Komm in mein Büro!',url:l}).catch(function(){})}"
+					+ "else if(navigator.clipboard){navigator.clipboard.writeText(l)}})()") % JSON.stringify(link)
+			JavaScriptBridge.eval(js)
 		copy.text = "Kopiert!"
-		get_tree().create_timer(1.5).timeout.connect(func(): copy.text = "Link kopieren"))
+		get_tree().create_timer(1.5).timeout.connect(func():
+			if is_instance_valid(copy):
+				copy.text = word))
 	iv.add_child(copy)
 	lobby_hint = _label("", 17, Color(Look.INK, 0.65))
 	lobby_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lobby_hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	lobby_hint.custom_minimum_size = Vector2(480, 0)
+	lobby_hint.custom_minimum_size = Vector2(pw - 40.0, 0)
 	pv.add_child(lobby_hint)
 	lobby_start = _button("Arbeitstag starten", Look.PINK, 30)
 	lobby_start.pressed.connect(func(): _clear_log(); game.request_start())
@@ -416,6 +627,8 @@ func _fill_roster() -> void:
 		lobby_hint.text = "Der nächste Arbeitstag beginnt in wenigen Sekunden …"
 	elif n <= 1:
 		lobby_hint.text = "Du bist allein hier: Dann spielt der Computer den Chef. Schick den Link an Freunde – ab zwei Spielern ist jeden Tag jemand von euch der Chef."
+		if Net.touch:
+			lobby_hint.text = "Du bist allein hier. Schick den Link an Freunde – ab zwei Spielern ist jeden Tag jemand von euch der Chef."
 	else:
 		lobby_hint.text = "%d Spieler bereit. Einer wird Chef, der Rest ist das Team – die Rolle wechselt jeden Tag. Wer später kommt, steigt einfach ein." % n
 
@@ -425,6 +638,9 @@ func _fill_roster() -> void:
 # ======================================================================
 
 func _build_hud() -> void:
+	if Net.touch:
+		_build_hud_touch()
+		return
 	var m := MarginContainer.new()
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -526,6 +742,140 @@ func _build_hud() -> void:
 	v.add_child(help_lbl)
 
 
+## Anzeigen auf Handy und Tablet: kleiner und anders verteilt, damit unten Platz für die Daumen bleibt.
+## Hochformat: Chaos-Balken über die ganze Breite, darunter links Uhr und Rolle, rechts Punkte und Karte.
+## Querformat: links Uhr und Rolle, in der Mitte Chaos, rechts Punkte und Karte.
+func _build_hud_touch() -> void:
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, 8)
+	root.add_child(m)
+	hud = m
+	var v := _vbox(m, 6)
+	var lw := 232.0 if _portrait else 262.0
+
+	# Chaos, Fehlgriffe und die Punkteliste aller Spieler
+	var cp := _small_panel()
+	var cv := _vbox(cp, 3)
+	chaos_lbl = _label("CHAOS", 15, Look.INK, true)
+	chaos_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cv.add_child(chaos_lbl)
+	chaos_bar = _bar(Look.PINK, 220, 18)
+	chaos_bar.max_value = 1.0
+	cv.add_child(chaos_bar)
+	strike_lbl = _label("", 12, Color(Look.INK, 0.7), true)
+	strike_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cv.add_child(strike_lbl)
+	score_text = _rich(220, 12)
+	cv.add_child(score_text)
+
+	var leftcol: VBoxContainer
+	var right := _small_panel()
+	var mid: BoxContainer = v
+	if _portrait:
+		v.add_child(cp)
+		var row := _hbox(v, 6)
+		leftcol = _vbox(row, 6)
+		_spacer(row, true)
+		row.add_child(right)
+	else:
+		var row := _hbox(v, 8)
+		leftcol = _vbox(row, 6)
+		mid = _vbox(row, 6)
+		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cp.custom_minimum_size = Vector2(300, 0)
+		cp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		mid.add_child(cp)
+		row.add_child(right)
+	leftcol.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	right.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
+	# links: Uhr, Menü-Knopf, Rolle, Hinweis – darunter (nur beim Chef) die Steckbriefe
+	var left := _small_panel()
+	left.custom_minimum_size = Vector2(lw, 0)
+	leftcol.add_child(left)
+	var lv := _vbox(left, 1)
+	var crow := _hbox(lv, 6)
+	clock_lbl = _label("08:00", 28, Look.INK, true)
+	crow.add_child(clock_lbl)
+	_spacer(crow, true)
+	var mb := _button("Menü", Look.PURPLE.lightened(0.3), 13)
+	mb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mb.pressed.connect(func(): _show_pause(true))
+	crow.add_child(mb)
+	role_lbl = _label("", 15, Look.INK, true)
+	role_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	role_lbl.custom_minimum_size = Vector2(lw - 24.0, 0)
+	lv.add_child(role_lbl)
+	hint_lbl = _label("", 13, Look.GREEN.darkened(0.35), true)
+	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	hint_lbl.custom_minimum_size = Vector2(lw - 24.0, 0)
+	lv.add_child(hint_lbl)
+	sub_lbl = _label("", 12)
+	sub_lbl.visible = false
+	lv.add_child(sub_lbl)
+	var tp := _small_panel(Look.YELLOW.lightened(0.55))
+	tp.custom_minimum_size = Vector2(lw, 0)
+	leftcol.add_child(tp)
+	tips_panel = tp
+	tips_text = _rich(lw - 24.0, 12)
+	tp.add_child(tips_text)
+
+	# rechts: Punkte, Tasche, Minikarte
+	var rv := _vbox(right, 2)
+	points_lbl = _label("0 Punkte", 19, Look.INK, true)
+	points_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rv.add_child(points_lbl)
+	carry_lbl = _label("", 12, Look.PINK.darkened(0.2), true)
+	carry_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rv.add_child(carry_lbl)
+	minimap = Minimap.new()
+	minimap.custom_minimum_size = Vector2(150, 106)
+	minimap.game = game
+	minimap.office = office
+	minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
+	rv.add_child(minimap)
+	log_box = _vbox(rv, 2)
+	log_box.visible = false
+	mute_lbl = _label("", 12)
+	mute_lbl.visible = false
+	rv.add_child(mute_lbl)
+
+	# Meldungen: unter den Tafeln, also über dem Bereich für die Daumen
+	down_lbl = _float("", 32, Look.RED)
+	mid.add_child(down_lbl)
+	banner_lbl = _float("", 20)
+	banner_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	mid.add_child(banner_lbl)
+	_spacer(v, false)
+	# Hinweise: im Hochformat über den Knöpfen, im Querformat unten in der Mitte zwischen den Daumen
+	var tw := 320.0 if _portrait else 400.0
+	prompt_lbl = _float("", 15, Look.YELLOW)
+	prompt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	prompt_lbl.custom_minimum_size = Vector2(tw, 0)
+	prompt_lbl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(prompt_lbl)
+	help_lbl = _float("", 14, Look.WHITE)
+	help_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	help_lbl.custom_minimum_size = Vector2(tw, 0)
+	help_lbl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(help_lbl)
+	# unten bleibt frei: Dort liegen Daumen-Stick und Knöpfe (touch.gd)
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.custom_minimum_size = Vector2(0, 330.0 if _portrait else 26.0)
+	v.add_child(gap)
+	# am Computer vorhanden, hier nicht gebraucht
+	click_lbl = _float("", 12)
+	click_lbl.visible = false
+	v.add_child(click_lbl)
+	hold_bar = _bar(Look.YELLOW, 10, 4)
+	hold_bar.visible = false
+	v.add_child(hold_bar)
+
+
 func _num(n: int) -> String:
 	var s := str(absi(n))
 	var out := ""
@@ -542,6 +892,18 @@ func _fill_scores() -> void:
 	score_text.clear()
 	var list: Array = game.roster.duplicate()
 	list.sort_custom(func(a, b): return a[2] > b[2])
+	if Net.touch:
+		# auf dem Handy: alle in einer Zeile
+		var parts: Array = []
+		for r in list:
+			if r.size() < 5:
+				continue
+			var one := "%s%s [b]%s[/b]" % [r[1], " (Chef)" if r[4] else "", _num(r[2])]
+			if r[0] == game.my_slot:
+				one = "[bgcolor=#ffe99a] " + one + " [/bgcolor]"
+			parts.append(one)
+		score_text.append_text("[center]" + " · ".join(parts) + "[/center]")
+		return
 	for r in list:
 		if r.size() < 5:
 			continue
@@ -562,7 +924,11 @@ func _fill_tips() -> void:
 	if game.tips.is_empty():
 		tips_text.append_text("[color=#6b6280]Noch kein Tipp. Kollegen, die einen Streich sehen, kommen zu dir gerannt.[/color]")
 		return
+	var shown := 0
 	for tip in game.tips:
+		shown += 1
+		if Net.touch and shown > 2:
+			break   # auf dem Handy nur die zwei neuesten
 		var names: Array = []
 		for a in tip["acc"]:
 			names.append(game.ACC_NAMES[int(a) % game.ACC_NAMES.size()])
@@ -603,23 +969,26 @@ func _clear_log() -> void:
 
 func _build_end() -> void:
 	end_panel = _center()
+	var pw := 680.0
+	if Net.touch:
+		pw = 500.0 if _portrait else 620.0
 	var p := _panel()
-	p.custom_minimum_size = Vector2(680, 0)
+	p.custom_minimum_size = Vector2(pw, 0)
 	end_panel.add_child(p)
 	var v := _vbox(p, 8)
-	end_title = _label("", 56, Look.INK, true)
+	end_title = _label("", 44 if Net.touch else 56, Look.INK, true)
 	end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(end_title)
 	end_sub = _label("", 19, Color(Look.INK, 0.7), true)
 	end_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	end_sub.autowrap_mode = TextServer.AUTOWRAP_WORD
-	end_sub.custom_minimum_size = Vector2(640, 0)
+	end_sub.custom_minimum_size = Vector2(pw - 40.0, 0)
 	v.add_child(end_sub)
-	end_text = _rich(640, 19)
+	end_text = _rich(pw - 40.0, 17 if Net.touch else 19)
 	v.add_child(end_text)
-	end_career = _rich(640, 17)
+	end_career = _rich(pw - 40.0, 15 if Net.touch else 17)
 	v.add_child(end_career)
-	end_bar = _bar(Look.PURPLE, 640, 16)
+	end_bar = _bar(Look.PURPLE, pw - 40.0, 16)
 	end_bar.max_value = 1.0
 	v.add_child(end_bar)
 	end_count = _label("", 20, Look.PURPLE.darkened(0.3), true)
@@ -717,6 +1086,8 @@ func _refresh() -> void:
 	hud.visible = p == "day"
 	end_panel.visible = p == "end"
 	get_viewport().gui_release_focus()
+	if Net.touch:
+		_show_pause(false)
 	if p == "menu":
 		var c: Dictionary = game.career()
 		career_lbl.text = "Karriere: %s · %s Punkte" % [c["title"], _num(c["points"])] if c["days"] > 0 else ""
@@ -734,13 +1105,19 @@ func _refresh() -> void:
 			help_lbl.text = "WASD gehen · Shift rennen · E Fallen entschärfen · F halten: Kontrolle · R halten: feuern · Esc Maus frei"
 		else:
 			help_lbl.text = "WASD gehen · Shift rennen · Leertaste springen · E benutzen · F halten: Streich, Petze aufhalten, umziehen · Esc Maus frei"
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if Net.touch:
+			# Kurze Erklärung an den ersten beiden Tagen
+			_days_seen += 1
+			_help_t = 16.0 if _days_seen <= 2 else 0.0
+			help_lbl.text = "Links ziehen: gehen · weit hinausziehen: rennen · sonst ziehen: umsehen"
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Net.dedicated or game.phase != "day":
+	if Net.dedicated or Net.touch or game.phase != "day":
 		return
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -753,6 +1130,9 @@ func _process(delta: float) -> void:
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		banner_lbl.modulate.a = clampf(_banner_t, 0.0, 1.0)
+	if Net.touch:
+		for c in [menu, connecting, lobby, end_panel, pause_panel]:
+			_fit(c)
 	if game.phase == "end":
 		end_count.text = "Nächster Arbeitstag in %d s – mit neuem Chef …" % int(ceil(game.end_left))
 		return
@@ -762,7 +1142,7 @@ func _process(delta: float) -> void:
 	var m := int(game.minute)
 	var is_boss: bool = game.my_role == "boss"
 	clock_lbl.text = "%02d:%02d" % [m / 60, m % 60]
-	click_lbl.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	click_lbl.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not Net.touch
 
 	# Chaos-Balken (läuft weich hoch) und Fehlgriffe
 	var tg: float = maxf(1.0, me["target"])
@@ -787,7 +1167,7 @@ func _process(delta: float) -> void:
 			hint_lbl.text = "Kontrolle wieder möglich in %d s" % int(ceil(me["control_in"]))
 			hint_lbl.add_theme_color_override("font_color", Color(Look.INK, 0.6))
 		else:
-			hint_lbl.text = "[F halten] Kontrolle: alle an den Platz!"
+			hint_lbl.text = "Kontrolle bereit: Knopf HALTEN" if Net.touch else "[F halten] Kontrolle: alle an den Platz!"
 			hint_lbl.add_theme_color_override("font_color", calm)
 	else:
 		role_lbl.text = "TEAM · Chef: %s" % (game.boss_name if game.boss_name != "" else "Herr Brunner")
@@ -800,7 +1180,7 @@ func _process(delta: float) -> void:
 		elif me["witnesses"] > 0:
 			hint_lbl.text = "%d %s dich – lass los, sonst wird gepetzt!" % [me["witnesses"], "sieht" if me["witnesses"] == 1 else "sehen"]
 		elif me["petzen"].size() > 0:
-			hint_lbl.text = "Petze unterwegs zum Chef! Aufhalten mit F"
+			hint_lbl.text = "Petze unterwegs zum Chef! Halte sie auf!" if Net.touch else "Petze unterwegs zum Chef! Aufhalten mit F"
 		elif me["boss_seen"]:
 			hint_lbl.text = "Der Chef ist in Sicht – siehe Karte"
 			hint_lbl.add_theme_color_override("font_color", Look.ORANGE.darkened(0.3))
@@ -818,7 +1198,12 @@ func _process(delta: float) -> void:
 	points_lbl.text = "%s Punkte" % _num(me["points"])
 	carry_lbl.text = ["", "In der Hand: Furzkissen", "In der Hand: Tacker"][me["carrying"]]
 	prompt_lbl.text = "" if game.fired else me["prompt"]
-	hold_bar.visible = me["hold"] > 0.0 and not game.fired
+	hold_bar.visible = me["hold"] > 0.0 and not game.fired and not Net.touch
+	if Net.touch:
+		# Die Aktionen stehen an den Knöpfen (touch.gd); hier nur, was sonst noch zu sagen ist
+		prompt_lbl.text = "" if game.fired else game.prompt_parts()[3]
+		_help_t -= delta
+		help_lbl.visible = _help_t > 0.0
 	hold_bar.value = me["hold"]
 	minimap.queue_redraw()
 

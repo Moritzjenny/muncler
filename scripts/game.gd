@@ -314,7 +314,7 @@ func _client_info() -> Dictionary:
 			cfg.save("user://einstellungen.cfg")
 	var size := get_viewport().get_visible_rect().size
 	return {"pid": pid, "code": office_code if office_code != "" else Net.code,
-		"platform": "bot" if Net.bot else OS.get_name().to_lower(), "lang": OS.get_locale_language(),
+		"platform": "bot" if Net.bot else OS.get_name().to_lower() + ("-touch" if Net.touch else ""), "lang": OS.get_locale_language(),
 		"screen": "%dx%d" % [int(size.x), int(size.y)], "touch": DisplayServer.is_touchscreen_available()}
 
 
@@ -1450,6 +1450,21 @@ func _c_snap(t: float, m: float, angry: bool, nd: PackedFloat32Array, pd: Packed
 
 
 # ---------- Eingaben der eigenen Figur ----------
+
+## Der Hinweistext zerlegt, für die Knöpfe auf dem Handy: [Benutzen, Halten, Feuern, übrige Hinweise]
+func prompt_parts() -> Array:
+	var out := ["", "", "", ""]
+	for part in str(me["prompt"]).split("     ", false):
+		if part.begins_with("[E] "):
+			out[0] = part.substr(4)
+		elif part.begins_with("[F halten] "):
+			out[1] = part.substr(11)
+		elif part.begins_with("[R halten] "):
+			out[2] = part.substr(11)
+		else:
+			out[3] = (out[3] + "  " + part).strip_edges()
+	return out
+
 
 func _local_input(delta: float) -> void:
 	if phase != "day" or player == null or fired:

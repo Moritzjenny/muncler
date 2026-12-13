@@ -17,6 +17,8 @@ extends Node
 ##   --lazy            zusammen mit --bot --solo: Der Bot lässt sich bei einem Streich sehen und bleibt
 ##                     dann stehen (prüft, ob der Computer-Chef dem Tipp nachgeht)
 ##   --nofire          der Computer-Chef feuert niemanden
+##   --touch           Bedienung mit den Fingern erzwingen (wie auf dem Handy), zum Ausprobieren am Computer
+##   --touchtest       zusammen mit --touch --solo: tippt und zieht von selbst und meldet, ob die Figur gehorcht
 
 const DEFAULT_PORT := 9080
 
@@ -33,6 +35,8 @@ var code := ""
 var mm_url := ""
 var rounds := 1
 var lazy := false
+var touch := false               # Handy oder Tablet: Daumen-Stick und Knöpfe statt Tastatur und Maus
+var touch_test := false
 
 
 func _ready() -> void:
@@ -59,8 +63,25 @@ func _ready() -> void:
 			mm_url = a.substr(5)
 		elif a.begins_with("--rounds="):
 			rounds = int(a.substr(9))
+	touch_test = args.has("--touchtest")
+	touch = _detect_touch(args)
 	if dedicated:
 		Engine.max_fps = 60
+
+
+## Wird mit den Fingern gespielt? Handys und Tablets melden sich im Browser unterschiedlich
+## (ein iPad gibt sich als Mac aus), darum zählt zusätzlich: Der Hauptzeiger ist ein Finger.
+func _detect_touch(args: PackedStringArray) -> bool:
+	if args.has("--touch"):
+		return true
+	if dedicated or bot:
+		return false
+	if OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("mobile"):
+		return true
+	if OS.has_feature("web"):
+		var r = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1 : 0")
+		return r != null and int(r) == 1
+	return false
 
 
 func host() -> Error:

@@ -2,15 +2,22 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muncler AG">
+<meta name="theme-color" content="#1b1526">
 <title>Muncler AG – unauffällig Mist bauen</title>
 <meta name="description" content="Ein lustiges Büro-Spiel: Streiche spielen, ohne aufzufallen.">
 <link rel="icon" href="index.icon.png">
 <style>
 html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body { color: #fff; background: #1b1526; overflow: hidden; touch-action: none;
+/* Handy: nichts scrollt, zoomt oder wird markiert; die Seite füllt genau den sichtbaren Bereich */
+html, body { height: 100%; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body { color: #fff; background: #1b1526; overflow: hidden; touch-action: none; position: fixed; inset: 0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
 #canvas:focus { outline: none; }
 #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 18px; background: #1b1526; transition: opacity .5s; z-index: 10; }
@@ -64,7 +71,7 @@ function fail(err) {
   clearInterval(ticker);
   msg.id = 'error';
   msg.textContent = 'Das Spiel konnte nicht starten: ' + (err && err.message ? err.message : err)
-    + ' – bitte mit einem aktuellen Chrome, Firefox oder Safari am Computer versuchen.';
+    + ' – bitte mit einem aktuellen Chrome, Firefox oder Safari versuchen.';
   console.error(err);
 }
 

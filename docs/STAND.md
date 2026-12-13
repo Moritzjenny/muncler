@@ -24,6 +24,11 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
   Steckbrief, Aufhalten und Umziehen, Feuern mit Rückkehr als Temporär, Fehlgriffe, Kontrolle, Fallen
   entschärfen, Kombos, Punkteliste über alle Tage, Karriere auf dem Gerät. Begründung: `docs/KONZEPT.md`.
   Alle Stellschrauben stehen oben in `scripts/game.gd` unter «Balance».
+- **Handy und Tablet** (`scripts/touch.gd`, `Net.touch`): Das Spiel erkennt Geräte mit Fingerbedienung
+  (Hauptzeiger ist ein Finger) und zeigt dann Daumen-Stick, Knöpfe mit Beschriftung und eine kompakte
+  Oberfläche, im Hoch- und im Querformat; beim Drehen wird die Oberfläche neu aufgebaut (`ui._rebuild`).
+  Die 3D-Welt wird dort gröber gerechnet (`scaling_3d_scale`), Texteingabe läuft über die Eingabe des
+  Browsers. Am Computer ändert sich nichts. Ausprobieren am Computer: `-- --touch`.
 - **Online-Mehrspieler** (bis 8 Spieler pro Büro): fester Spielserver auf Hetzner, niemand muss hosten.
   Kurze Tage (5½ Minuten) mit Sieger, danach automatisch der nächste Tag mit neuem Chef, spätes Einsteigen.
 - **Büros und Vermittler**: Auf dem Server laufen mehrere Büros (zurzeit 3). «Online spielen» bringt
@@ -61,6 +66,11 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
   Rückkehr als Temporär, Petzen, Aufhalten, Umziehen, Kontrolle, Entschärfen, Chef verlässt das Büro,
   privates Büro mit Warteraum); Computer-Chef geht Tipps nach und feuert; Statistik-Datenbank.
 - Geprüft per Bildschirmfoto: Anzeigen fürs Team, Anzeigen für den Chef, Feierabend-Tafel.
+- Handy-Bedienung, am Computer geprüft: Selbsttest mit nachgestellten Finger-Ereignissen (`--touchtest`:
+  aufstehen, gehen, rennen, umsehen, hüpfen, Streich halten), Bildschirmfotos im Hoch- und Querformat
+  (Menü, Warteraum, Team, Chef, Feierabend), Drehen mitten im Tag. **Nicht geprüft: ein echtes Handy.**
+  Offen sind dort vor allem: Läuft es flüssig? Startet es auf dem iPhone (Safari) überhaupt? Sind Stick
+  und Knöpfe gut erreichbar? Klappen Namenseingabe, Vollbild und «Link teilen»?
 - **Nicht geprüft**: wie es sich mit echten Menschen spielt. Die Balance (Chaos-Ziel, Dauer von Feuern
   und Kontrolle, Punkte) ist geschätzt, Bots teleportieren und sagen darüber wenig aus. Ebenfalls nicht
   geprüft: die Web-Version in einem echten Browser (Laden, Ton, Maus fangen, zwei Fenster) und wie die
@@ -91,7 +101,7 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 3. Mehr als 3 Büros brauchen einen grösseren Server (ein Büro ≈ 140 MB RAM).
 4. DNS: Für `play` gibt es keinen AAAA-Eintrag (nur IPv4). Das funktioniert.
 5. Später: Schalter «Chef spielt der Computer» im privaten Büro, zweiter Aufpasser ab 6 Spielern,
-   Touch-Steuerung, mehr Streiche, automatisches Deployment bei jedem Push.
+   mehr Streiche, automatisches Deployment bei jedem Push.
 
 ## So ist der Mehrspieler gebaut
 
