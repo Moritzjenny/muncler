@@ -1,0 +1,20 @@
+# Ein Büro der Muncler AG = ein Spielserver auf einem eigenen Port.
+# Liegt auf dem Server unter /etc/systemd/system/muncler@.service; gestartet wird z. B. muncler@9101.
+# Welche Büros es gibt, steht in muncler-match.service (MUNCLER_ROOMS).
+[Unit]
+Description=Muncler AG Büro %i
+After=network.target
+
+[Service]
+User=muncler
+WorkingDirectory=/opt/muncler/game
+ExecStart=/usr/local/bin/godot --headless --path /opt/muncler/game -- --server --port=%i --stats=/opt/muncler/stats/events-%i.jsonl
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/muncler
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

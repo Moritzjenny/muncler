@@ -127,7 +127,7 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
 
 <script>
 "use strict";
-// Daten kommen vom Spielserver: data/status.json (wer ist jetzt da) und api/summary
+// Daten kommen vom Statistik-Dienst: api/status (wer ist jetzt in welchem Büro) und api/summary
 // (Auswertung aus der Datenbank). Gespeichert werden Spitznamen, eine zufällige
 // Geräte-Kennung und Spielereignisse, keine IP-Adressen.
 
@@ -161,17 +161,23 @@ function table(id, heads, rows, onHead) {
 async function loadStatus() {
   const line = document.getElementById("live-line");
   try {
-    const res = await get("data/status.json");
+    const res = await get("api/status");
     if (res.status === 401) { logout("Bitte neu anmelden."); return; }
     const st = await res.json();
-    const age = Date.now() / 1000 - st.t;
-    if (age > 30) { line.textContent = `Der Spielserver meldet sich nicht (letztes Lebenszeichen ${when(st.t)}).`; table("live-table", [], []); document.getElementById("live").classList.add("error"); return; }
+    if (!st.rooms.length) { line.textContent = "Kein Büro meldet sich – der Spielserver läuft nicht."; table("live-table", [], []); document.getElementById("live").classList.add("error"); return; }
     document.getElementById("live").classList.remove("error");
-    const m = st.minute || 0;
-    line.textContent = `${st.players.length} online · ${PHASE[st.phase] || st.phase}` + (st.phase === "day" ? ` · Spielzeit ${pad(Math.floor(m / 60))}:${pad(m % 60)}` : "") + ` · Version ${st.version}`;
-    table("live-table", st.players.length ? [{ label: "Name" }, { label: "Status" }, { label: "Punkte", num: true }, { label: "Verdacht", num: true }, { label: "verbunden seit", num: true }] : [],
-      st.players.map(p => [p.name, p.fired ? "gefeuert" : p.in_day ? "spielt" : "wartet", p.points, p.suspicion + " %", dur(Date.now() / 1000 - p.since)]));
-    if (!st.players.length) document.getElementById("live-table").replaceChildren();
+    const rows = [];
+    let online = 0;
+    st.rooms.forEach(r => {
+      const m = r.minute || 0;
+      const kind = !r.players.length ? "leer" : r.code ? `privat (${r.code})` : "öffentlich";
+      const what = (PHASE[r.phase] || r.phase) + (r.phase === "day" ? ` · ${pad(Math.floor(m / 60))}:${pad(m % 60)}` : "");
+      online += r.players.length;
+      if (!r.players.length) rows.push([`Büro ${r.port}`, kind, "–", "–", "", "", ""]);
+      r.players.forEach(p => rows.push([`Büro ${r.port}`, kind, what, p.name, p.fired ? "gefeuert" : p.in_day ? "spielt" : "wartet", p.points, p.suspicion + " %"]));
+    });
+    line.textContent = `${online} online in ${st.rooms.filter(r => r.players.length).length} von ${st.rooms.length} Büros · Version ${st.rooms[0].version}`;
+    table("live-table", [{ label: "Büro" }, { label: "Art" }, { label: "Stand" }, { label: "Name" }, { label: "Status" }, { label: "Punkte", num: true }, { label: "Verdacht", num: true }], rows);
   } catch (e) { line.textContent = "Noch keine Daten vom Spielserver."; }
 }
 
@@ -180,7 +186,7 @@ function describe(e) {
     case "server_start": return "Server gestartet";
     case "join": return `${e.name} kommt ins Büro` + (e.platform ? ` (${e.platform})` : "");
     case "leave": return `${e.name} geht (${dur(e.seconds)}, ${e.points} Punkte)`;
-    case "kick": return e.reason === "full" ? "Jemand wurde abgewiesen: Büro voll" : `Jemand kam mit alter Version (${e.version})`;
+    case "kick": return e.reason === "full" ? "Jemand wurde abgewiesen: Büro voll" : e.reason === "code" ? "Jemand wollte ohne passenden Code in ein privates Büro" : `Jemand kam mit alter Version (${e.version})`;
     case "day_start": return `Arbeitstag beginnt mit ${e.players.join(", ")}`;
     case "day_end": return "Feierabend: " + e.results.map(r => `${r.name} ${r.points}${r.fired ? " (gefeuert)" : ""}`).join(", ");
     case "day_player": return `${e.name}: Tag vorbei – ${e.points} Punkte, ${e.dist} m gelaufen, ${e.jumps} Sprünge, höchster Verdacht ${e.max_sus} %`;
@@ -278,7 +284,7 @@ $("login").addEventListener("submit", async ev => {
   // Umlaute im Passwort richtig verpacken
   auth = btoa(String.fromCharCode(...new TextEncoder().encode($("user").value.trim() + ":" + $("pass").value)));
   try {
-    const res = await get("data/status.json");
+    const res = await get("api/status");
     if (res.status === 401) { auth = ""; $("login-msg").textContent = "Benutzer oder Passwort stimmt nicht."; return; }
     sessionStorage.setItem("muncler-admin", auth);
     $("login-msg").textContent = "";

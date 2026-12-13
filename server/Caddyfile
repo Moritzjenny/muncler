@@ -1,6 +1,7 @@
 # Liegt auf dem Server unter /etc/caddy/Caddyfile.
-# wss://play.muncler.ch        -> Spielserver (Godot, Port 9080)
-# https://play.muncler.ch/admin -> Admin-Seite (Anmeldeformular, Daten nur mit Login)
+# wss://play.muncler.ch/r/9101   -> Büro auf Port 9101 (Godot-Spielserver), ebenso 9102 …
+# https://play.muncler.ch/mm/…   -> Vermittler: in welchem Büro ist Platz?
+# https://play.muncler.ch/admin  -> Admin-Seite (Anmeldeformular, Daten nur mit Login)
 play.muncler.ch {
 	redir /admin /admin/
 	# Die Daten gibt es nur mit Benutzer und Passwort (die Seite selbst zeigt nur das Anmeldeformular)
@@ -24,7 +25,15 @@ play.muncler.ch {
 		root * /opt/muncler/www
 		file_server
 	}
+	@room path_regexp room ^/r/(91[0-9][0-9])$
+	handle @room {
+		reverse_proxy localhost:{re.room.1}
+	}
+	handle /mm/* {
+		reverse_proxy localhost:9082
+	}
 	handle {
-		reverse_proxy localhost:9080
+		# ältere Spielversionen verbinden sich noch hierhin und bekommen «bitte neu laden»
+		reverse_proxy localhost:9101
 	}
 }

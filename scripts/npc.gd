@@ -29,6 +29,11 @@ var _pause := 0.0            # bleibt kurz stehen und schaut sich um
 var _walk_vel := Vector3.ZERO
 var _leg_t := 0.0            # wie lange schon zum selben Wegpunkt unterwegs (Schutz gegen Hängenbleiben)
 var _leg_i := -1
+var _phase := 0.0            # jeder schlingert und trödelt in seinem eigenen Takt
+var _lingered := false       # hat vor dem Hinsetzen schon kurz gezögert
+var _fidget := 0.0           # steht am Platz kurz auf
+var _detour := Vector3.INF   # eigentliches Ziel, wenn zuerst ein Umweg gemacht wird
+var _via := Vector3.INF      # Wegpunkt, über den ein freies Ziel erreicht wird
 
 
 func setup(n: String, color: Color, acc: Array, acc_color: Color, boss := false) -> void:
@@ -37,8 +42,24 @@ func setup(n: String, color: Color, acc: Array, acc_color: Color, boss := false)
 	puppet = false
 	_t = randf() * 20.0
 	_pace = randf_range(0.88, 1.12)
+	_phase = randf() * TAU
 	setup_look(color, acc, acc_color, boss)
 	set_present(false)
+
+
+## Ist schon da, wenn der Tag beginnt: sitzt bereits am eigenen Pult
+func start_at_desk() -> void:
+	if desk_spot < 0 or schedule.is_empty():
+		return
+	var s: Dictionary = office.spots[desk_spot]
+	spot = desk_spot
+	activity = schedule[0]["kind"]
+	state = "at"
+	_sched_i = 0
+	position = s["pos"]
+	yaw = s["yaw"]
+	sitting = s["seat"]
+	set_present(true)
 
 
 func tick(delta: float, minute: float) -> void:
@@ -67,9 +88,21 @@ func tick(delta: float, minute: float) -> void:
 		_walk(delta)
 	vel = (position - prev) / maxf(delta, 0.001)
 
+	# Am Platz zwischendurch kurz aufstehen (strecken, umschauen) und wieder hinsetzen
+	if state == "at" and spot >= 0 and not is_boss:
+		if _fidget > 0.0:
+			_fidget -= delta
+			yaw = office.spots[spot]["yaw"] + sin(_t * 1.3) * 0.7
+			if _fidget <= 0.0:
+				yaw = office.spots[spot]["yaw"]
+				sitting = office.spots[spot]["seat"] and not game.spot_has_player(spot)
+		elif sitting and activity == "desk" and randf() < delta / 70.0:
+			sitting = false
+			_fidget = randf_range(2.0, 6.0)
+
 	# Was gerade gemacht wird
 	action = 0
-	if state == "at":
+	if state == "at" and _fidget <= 0.0:
 		match activity:
 			"desk", "boss_chair", "reception":
 				action = 1 if fmod(_t, 7.0) < 5.0 else 0
@@ -86,9 +119,13 @@ func tick(delta: float, minute: float) -> void:
 
 
 func _begin(kind: String) -> void:
+	var was_sitting := sitting
+	var arriving := state == "away"
 	_release()
 	activity = kind
 	sitting = false
+	_fidget = 0.0
+	_detour = Vector3.INF
 	if state == "away":
 		if kind == "home":
 			return
@@ -102,6 +139,10 @@ func _begin(kind: String) -> void:
 			_patrol_left = 5 if kind == "patrol" else 999
 			speed_mul = 1.5 if kind == "angry" else 1.0
 			dest = _patrol_point()
+		"wander":
+			# freie Pause: an ein paar beliebige Orte schlendern und dort herumstehen
+			_patrol_left = randi_range(2, 4)
+			dest = _hangout()
 		_:
 			var sid: int = game.claim(kind, self)
 			if sid < 0:
@@ -113,12 +154,20 @@ func _begin(kind: String) -> void:
 				spot = sid
 				dest = office.spots[sid]["pos"]
 	_hurry = not is_boss and kind != "home" and randf() < 0.14
+	# Manchmal zuerst ein Umweg: irgendwo hingehen, kurz herumstehen, erst dann zum Ziel
+	if not is_boss and not arriving and not _hurry and kind not in ["home", "angry", "patrol", "wander", "meetA", "meetB"] and randf() < 0.3:
+		_detour = dest
+		dest = _hangout()
 	_go(dest)
+	if was_sitting:
+		_pause = randf_range(0.3, 1.6)   # erst aufstehen, dann losgehen
 
 
 func _go(dest: Vector3) -> void:
-	var raw: PackedVector3Array = office.path_to(position, dest)
+	var raw: PackedVector3Array = office.path_to(position, _via if _via != Vector3.INF else dest)
+	_via = Vector3.INF
 	raw.append(dest)
+	_lingered = false
 	_path = _humanize(raw)
 	_path_i = 0
 	_leg_i = -1
@@ -165,6 +214,17 @@ func _walkable(a: Vector3, b: Vector3) -> bool:
 	return true
 
 
+## Ein beliebiger freier Ort im Grossraumbüro, etwas neben den üblichen Wegen
+func _hangout() -> Vector3:
+	for k in 6:
+		var p: Vector3 = office.astar.get_point_position(office.patrol_points.pick_random())
+		var q := p + Vector3(randf_range(-1.2, 1.2), 0, randf_range(-1.0, 1.0))
+		if _walkable(p, q):
+			_via = p
+			return q
+	return _patrol_point()
+
+
 func _patrol_point() -> Vector3:
 	return office.astar.get_point_position(office.patrol_points.pick_random())
 
@@ -199,7 +259,12 @@ func _walk(delta: float) -> void:
 	var dist := to.length()
 	var speed := SPEED * speed_mul * _pace * (2.0 if _hurry else 1.0)
 	if _path_i >= _path.size() - 2:
-		# die letzten Schritte zum Ziel: genau hingehen
+		# die letzten Schritte zum Ziel: genau hingehen. Vor dem Stuhl oft kurz stehen bleiben.
+		if not _lingered and dist < 0.8 and dist > 0.3 and _detour == Vector3.INF and spot >= 0 and office.spots[spot]["seat"]:
+			_lingered = true
+			if randf() < 0.75:
+				_pause = randf_range(0.3, 2.4)
+				return
 		var step := minf(speed, 3.0) * delta
 		if dist <= step:
 			position = Vector3(target.x, 0, target.z)
@@ -214,10 +279,15 @@ func _walk(delta: float) -> void:
 		# unterwegs: weich in Richtung des nächsten Punkts lenken, das gibt Bögen statt Ecken
 		if dist < 0.6:
 			_path_i += 1
-			if not _hurry and activity != "angry" and randf() < 0.035:
-				_pause = randf_range(0.7, 2.2)
 			return
-		_walk_vel = _walk_vel.lerp(to / dist * speed, 1.0 - exp(-7.0 * delta))
+		if not _hurry and activity != "angry" and randf() < delta * 0.02:
+			_pause = randf_range(0.6, 2.5)   # einfach mal stehen bleiben
+			return
+		var dir := to / dist
+		if dist > 1.5:
+			dir = dir.rotated(Vector3.UP, 0.26 * sin(_t * 1.7 + _phase) + 0.12 * sin(_t * 3.9 + _phase * 2.0))   # leicht schlingern
+		var pace := speed * (0.88 + 0.16 * sin(_t * 0.8 + _phase))
+		_walk_vel = _walk_vel.lerp(dir * pace, 1.0 - exp(-7.0 * delta))
 		position += _walk_vel * delta
 		if activity != "angry" and randf() < delta * 0.009:
 			game.npc_hop(self)   # ab und zu ein kleiner Hüpfer, wie echte Spieler
@@ -226,6 +296,13 @@ func _walk(delta: float) -> void:
 
 
 func _arrive() -> void:
+	if _detour != Vector3.INF:
+		# Umweg erreicht: kurz herumstehen, dann zum eigentlichen Ziel
+		var d := _detour
+		_detour = Vector3.INF
+		_go(d)
+		_pause = randf_range(2.0, 7.0)
+		return
 	state = "at"
 	match activity:
 		"home":
@@ -235,7 +312,11 @@ func _arrive() -> void:
 		"patrol", "angry", "wander":
 			_patrol_left -= 1
 			if _patrol_left > 0:
-				_go(_patrol_point())
+				_go(_hangout() if activity == "wander" else _patrol_point())
+				if activity == "wander":
+					_pause = randf_range(2.0, 8.0)
+				elif activity == "patrol":
+					_pause = randf_range(0.5, 3.0)
 			return
 	if spot >= 0:
 		var s: Dictionary = office.spots[spot]

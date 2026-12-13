@@ -5,11 +5,12 @@ lauter Kollegen, die genau gleich aussehen wie du. Halte dich an deinen Tagespla
 und lass dich nicht erwischen.
 
 Gebaut mit **Godot 4.8** (GDScript). Figuren, Büro, Töne und Musik entstehen komplett im Code.
-Online: **https://muncler.ch** (läuft im Browser). «Online spielen» verbindet mit dem Spielserver
-`wss://play.muncler.ch`: Alle landen im selben Büro, niemand muss hosten.
+Online: **https://muncler.ch** (läuft im Browser). «Online spielen» bringt dich ohne Warteraum ins
+nächstbeste Büro auf dem Spielserver, niemand muss hosten. Mit Freunden: «Privates Büro eröffnen» und
+den Link (`muncler.ch/?b=CODE`) weitergeben.
 
 Zu zweit testen: muncler.ch in **zwei Browser-Fenstern** öffnen (nicht zwei Tabs im selben Fenster:
-Tabs im Hintergrund werden vom Browser gebremst), in beiden «Online spielen», dann «Arbeitstag starten».
+Tabs im Hintergrund werden vom Browser gebremst) und in beiden «Online spielen».
 
 Die frühere Kochshow-Version liegt im Git-Tag `v0.1-kochshow`.
 
@@ -59,6 +60,7 @@ godot --headless --path . -- --bot --solo --showtime=60 --nofire
 # Mehrspieler lokal: ein Server und zwei Bots (jeweils eigenes Terminal)
 godot --headless --path . -- --server --port=9090 --showtime=70 --nofire
 godot --headless --path . -- --bot --join=ws://localhost:9090
+# (ohne Code ist das Büro öffentlich: der Tag startet sofort; mit --code=TEST gibt es den Warteraum)
 
 # Bildschirmfotos: Menü, mitten im Tag ("day" im Namen), feste Kamera von oben
 godot --path . -- --shot=/tmp/menu.png
@@ -95,4 +97,4 @@ Admin-Seite (wer war da, wie lange, was gemacht): https://muncler.ch/admin (Logi
 | `scripts/sfx.gd` | Töne und Musik (im Code erzeugt) |
 | `scripts/net.gd` | Startoptionen, Server starten, verbinden |
 | `admin/index.html` | Admin-Seite (liest die Ereignisse vom Spielserver) |
-| `server/` | Spielserver: systemd-Dienste, Caddy und `stats.py` (Ereignisse → SQLite, Abfragen der Admin-Seite) |
+| `server/` | Spielserver: systemd-Dienste, Caddy, `match.py` (Vermittler: welches Büro?) und `stats.py` (Ereignisse → SQLite, Admin-Seite) |

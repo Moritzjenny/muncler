@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Statistik-Dienst der Muncler AG (läuft auf dem Spielserver, braucht nur Python 3).
 
-Der Spielserver schreibt eine Zeile pro Ereignis nach events.jsonl. Dieser Dienst
+Jedes Büro (ein Spielserver pro Port) schreibt eine Zeile pro Ereignis nach events-<port>.jsonl
+und seinen Stand nach status-<port>.json. Dieser Dienst
   1. liest neue Zeilen laufend in eine SQLite-Datenbank (muncler.db) ein,
   2. beantwortet die Abfragen der Admin-Seite (nur lokal erreichbar, Caddy prüft das Login):
+       /admin/api/status              wer ist gerade in welchem Büro
        /admin/api/summary             Übersicht als JSON
        /admin/api/export/db           die ganze Datenbank als Datei
        /admin/api/export/<tabelle>.csv  eine Tabelle als CSV
@@ -11,6 +13,7 @@ Der Spielserver schreibt eine Zeile pro Ereignis nach events.jsonl. Dieser Diens
 Gespeichert werden Spitznamen, eine zufällige Geräte-Kennung und Spielereignisse. Keine IP-Adressen.
 """
 import csv
+import glob
 import io
 import json
 import os
@@ -21,7 +24,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.environ.get("MUNCLER_STATS", "/opt/muncler/stats")
-LOG = os.path.join(DIR, "events.jsonl")
+VERSION = "2"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
 DB = os.path.join(DIR, "muncler.db")
 PORT = int(os.environ.get("MUNCLER_STATS_PORT", "9081"))
 TABLES = ["sessions", "days", "day_players", "pranks", "reports", "positions", "events"]
@@ -36,10 +39,11 @@ CREATE INDEX IF NOT EXISTS events_e ON events (e);
 -- Ein Besuch: vom Verbinden bis zum Gehen
 CREATE TABLE IF NOT EXISTS sessions (
   sid TEXT PRIMARY KEY, pid TEXT, name TEXT, platform TEXT, lang TEXT, screen TEXT, touch INTEGER, version INTEGER,
-  start INTEGER, end INTEGER, seconds INTEGER, points INTEGER);
+  start INTEGER, end INTEGER, seconds INTEGER, points INTEGER, office INTEGER, private INTEGER);
 CREATE INDEX IF NOT EXISTS sessions_pid ON sessions (pid);
 -- Ein Arbeitstag (eine Runde)
-CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, start INTEGER, end INTEGER, players INTEGER, npcs INTEGER);
+CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, start INTEGER, end INTEGER, players INTEGER, npcs INTEGER,
+  office INTEGER, private INTEGER);
 -- Ein Spieler an einem Arbeitstag
 CREATE TABLE IF NOT EXISTS day_players (
   day TEXT, sid TEXT, pid TEXT, name TEXT, t INTEGER, how TEXT, points INTEGER, fired INTEGER, pranks INTEGER,
@@ -80,14 +84,16 @@ def apply(c, ev):
         return
     c.execute("INSERT INTO events (t, e, sid, pid, name, day, data) VALUES (?,?,?,?,?,?,?)",
               (t, e, sid, pid, name, day, json.dumps(ev, ensure_ascii=False)))
+    office = int(g("office", 0))
     if e == "server_start":
-        # Nach einem Neustart sind alle offenen Besuche zu Ende
-        c.execute("UPDATE sessions SET end = ?, seconds = ? - start WHERE end IS NULL", (t, t))
+        # Nach einem Neustart sind alle offenen Besuche in diesem Büro zu Ende
+        c.execute("UPDATE sessions SET end = ?, seconds = ? - start WHERE end IS NULL AND office = ?", (t, t, office))
     elif e == "join":
         if not sid:
             sid = "alt-%s-%d" % (name, t)
-        c.execute("INSERT OR REPLACE INTO sessions VALUES (?,?,?,?,?,?,?,?,?,NULL,NULL,NULL)",
-                  (sid, pid, name, g("platform", ""), g("lang", ""), g("screen", ""), int(bool(g("touch"))), g("version", 0), t))
+        c.execute("INSERT OR REPLACE INTO sessions VALUES (?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?,?)",
+                  (sid, pid, name, g("platform", ""), g("lang", ""), g("screen", ""), int(bool(g("touch"))), g("version", 0), t,
+                   office, int(bool(g("private")))))
     elif e == "leave":
         if sid:
             c.execute("UPDATE sessions SET end = ?, seconds = ?, points = ? WHERE sid = ?", (t, g("seconds", 0), g("points", 0), sid))
@@ -95,7 +101,8 @@ def apply(c, ev):
             c.execute("UPDATE sessions SET end = ?, seconds = ?, points = ? WHERE sid = (SELECT sid FROM sessions "
                       "WHERE name = ? AND end IS NULL ORDER BY start DESC LIMIT 1)", (t, g("seconds", 0), g("points", 0), name))
     elif e == "day_start":
-        c.execute("INSERT OR REPLACE INTO days VALUES (?,?,NULL,?,?)", (day, t, len(g("players", [])), g("npcs", 0)))
+        c.execute("INSERT OR REPLACE INTO days VALUES (?,?,NULL,?,?,?,?)",
+                  (day, t, len(g("players", [])), g("npcs", 0), office, int(bool(g("private")))))
     elif e == "day_end":
         c.execute("UPDATE days SET end = ? WHERE day = ?", (t, day))
     elif e == "day_player":
@@ -114,18 +121,17 @@ def apply(c, ev):
                   (t, day, sid, pid, name, g("target", ""), g("target_sid", ""), int(bool(g("correct"))), g("m", 0)))
 
 
-def ingest(c):
-    """Neue, vollständige Zeilen aus events.jsonl einlesen."""
-    if not os.path.exists(LOG):
-        return
-    row = c.execute("SELECT value FROM meta WHERE key = 'offset'").fetchone()
+def ingest_file(c, path):
+    """Neue, vollständige Zeilen aus einer Ereignis-Datei einlesen."""
+    key = "offset:" + os.path.basename(path)
+    row = c.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
     offset = int(row[0]) if row else 0
-    size = os.path.getsize(LOG)
+    size = os.path.getsize(path)
     if size < offset:
         offset = 0  # Datei wurde ersetzt
     if size == offset:
         return
-    with open(LOG, "rb") as f:
+    with open(path, "rb") as f:
         f.seek(offset)
         chunk = f.read()
     end = chunk.rfind(b"\n")
@@ -138,20 +144,47 @@ def ingest(c):
             apply(c, json.loads(line))
         except Exception as err:  # eine kaputte Zeile darf den Rest nicht aufhalten
             print("Zeile übersprungen:", err, flush=True)
-    c.execute("INSERT OR REPLACE INTO meta VALUES ('offset', ?)", (str(offset + end + 1),))
+    c.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, str(offset + end + 1)))
     c.commit()
+
+
+def prepare():
+    """Tabellen anlegen. Hat sich ihr Aufbau geändert, alles aus den Ereignis-Dateien neu einlesen."""
+    c = connect()
+    c.executescript("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);")
+    row = c.execute("SELECT value FROM meta WHERE key = 'schema'").fetchone()
+    if row is None or row[0] != VERSION:
+        for t in TABLES + ["meta"]:
+            c.execute("DROP TABLE IF EXISTS %s" % t)
+        c.executescript(SCHEMA)
+        c.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (VERSION,))
+    c.commit()
+    return c
 
 
 def ingest_loop():
-    c = connect()
-    c.executescript(SCHEMA)
-    c.commit()
+    c = prepare()
     while True:
         try:
-            ingest(c)
+            for path in sorted(glob.glob(os.path.join(DIR, "events*.jsonl"))):
+                ingest_file(c, path)
         except Exception as err:
             print("Einlesen fehlgeschlagen:", err, flush=True)
         time.sleep(2)
+
+
+def live():
+    """Stand aller Büros, die sich in der letzten halben Minute gemeldet haben."""
+    rooms = []
+    for path in sorted(glob.glob(os.path.join(DIR, "status-*.json"))):
+        try:
+            with open(path, encoding="utf-8") as f:
+                st = json.load(f)
+            if time.time() - st.get("t", 0) < 30:
+                rooms.append(st)
+        except (OSError, ValueError):
+            pass
+    return {"t": int(time.time()), "rooms": rooms}
 
 
 # Spieler = Geräte-Kennung, sonst (ohne Kennung) der Name
@@ -242,7 +275,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         try:
-            if path == "/admin/api/summary":
+            if path == "/admin/api/status":
+                self.reply(200, json.dumps(live(), ensure_ascii=False).encode(), "application/json; charset=utf-8")
+            elif path == "/admin/api/summary":
                 self.reply(200, json.dumps(summary(), ensure_ascii=False).encode(), "application/json; charset=utf-8")
             elif path == "/admin/api/export/db":
                 fd, tmp = tempfile.mkstemp(suffix=".db")
@@ -275,10 +310,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     os.makedirs(DIR, exist_ok=True)
-    first = connect()
-    first.executescript(SCHEMA)
-    first.commit()
-    first.close()
+    prepare().close()
     threading.Thread(target=ingest_loop, daemon=True).start()
     print("Statistik-Dienst auf Port %d, Daten in %s" % (PORT, DIR), flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

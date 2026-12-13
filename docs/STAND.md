@@ -18,16 +18,24 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 
 - **Neuer Look** (Spielzeugwelt): runde Formen, gedämpfte Pastellfarben, Schrift Fredoka, Büro als
   schwebende Insel im Himmel. Moritz fand die erste Fassung zu grell, darum bewusst gedämpft.
-- **Online-Mehrspieler** (bis 8 Spieler): fester Spielserver auf Hetzner, niemand muss hosten.
-  Lobby, Arbeitstag, Streiche treffen auch Mitspieler, Verpetzen (R), Rangliste, spätes Einsteigen.
+- **Online-Mehrspieler** (bis 8 Spieler pro Büro): fester Spielserver auf Hetzner, niemand muss hosten.
+  Arbeitstag, Streiche treffen auch Mitspieler, Verpetzen (R), Rangliste, spätes Einsteigen.
+- **Büros und Vermittler**: Auf dem Server laufen mehrere Büros (zurzeit 3). «Online spielen» bringt
+  einen ohne Warteraum ins nächstbeste öffentliche Büro; der Tag läuft dort von selbst und beginnt nach
+  der Rangliste neu. «Privates Büro eröffnen» gibt einen Code und Link (`muncler.ch/?b=CODE`) für Freunde,
+  dort gibt es den Warteraum mit «Arbeitstag starten». Siehe docs/DEPLOYMENT.md.
+- **Unauffälliger Start**: Zum Tagesbeginn sitzen die Spieler schon an ihrem Platz, gut die Hälfte der
+  Kollegen auch; der Rest kommt aus dem Lift. Nachzügler tauchen in einem Raum auf, in dem kein Mitspieler
+  ist (`game._hidden_spawn`). Grund: Vorher kamen alle Spieler zusammen aus dem Lift und waren enttarnt.
 - **Allein üben** (ohne Server) und in der Desktop-Version «Selber hosten» zum Testen.
 - **Sicht nur in den eigenen Raum**: andere Räume liegen unter getöntem Glas, Figuren und vorbereitete
   Streiche darin sind unsichtbar (`office.update_view`). Undurchsichtige Deckel habe ich verworfen: Sie
   verdeckten bei flacher Kamera die eigene Figur.
 - **Wegweiser** (`scripts/guide.gd`): eigener Platz markiert, Pfeil über dem Zielort, Pfeil am Boden.
 - **Kollegen laufen menschlicher** (`npc.gd`): kürzen Ecken ab, wo der direkte Weg frei ist, lenken in
-  Bögen, gehen unterschiedlich schnell, bleiben mal stehen, joggen manchmal und hüpfen selten. Grund:
-  Vorher liefen sie auf geraden Linien und echte Spieler fielen sofort auf.
+  Bögen und schlingern leicht, gehen unterschiedlich schnell, bleiben einfach mal stehen, machen Umwege,
+  zögern vor dem Hinsetzen, stehen am Platz kurz auf, haben «freie Pausen» zum Herumschlendern, joggen
+  manchmal und hüpfen selten. Grund: Vorher liefen sie auf geraden Linien und echte Spieler fielen sofort auf.
 - **Statistik in SQLite** (`server/stats.py`): viele Ereignisse, Tageszusammenfassung pro Spieler,
   Standort alle 5 s; Download als Datenbank oder CSV im Admin.
 - **Töne und Musik** (`scripts/sfx.gd`), Taste M schaltet stumm.

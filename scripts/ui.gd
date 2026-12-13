@@ -20,6 +20,11 @@ var url_edit: LineEdit
 var msg_lbl: Label
 var roster_box: VBoxContainer
 var lobby_hint: Label
+var lobby_title: Label
+var lobby_start: Button
+var invite_box: Control
+var invite_lbl: Label
+var code_edit: LineEdit
 var clock_lbl: Label
 var now_lbl: Label
 var next_lbl: Label
@@ -248,9 +253,29 @@ func _build_menu() -> void:
 	if cfg.load(SETTINGS) == OK:
 		name_edit.text = cfg.get_value("spieler", "name", "")
 
-	var online := _button("Online spielen", Look.PINK, 30)
-	online.pressed.connect(func(): _save_name(); game.join_game(Net.default_url(), name_edit.text))
+	var invited := Net.invite_code()
+	var online := _button("Online spielen" if invited == "" else "Ins Büro %s eintreten" % invited, Look.PINK, 30)
+	online.pressed.connect(func(): _save_name(); _clear_log(); game.play_online(name_edit.text, invited))
 	pv.add_child(online)
+	# Mit Freunden: eigenes Büro eröffnen (gibt einen Link zum Teilen) oder mit Code eintreten
+	var prow := _hbox(pv)
+	var own := _button("Privates Büro eröffnen", Look.PURPLE, 20)
+	own.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	own.pressed.connect(func(): _save_name(); _clear_log(); game.play_online(name_edit.text, "", true))
+	prow.add_child(own)
+	code_edit = _edit("Code", 8)
+	code_edit.custom_minimum_size = Vector2(120, 0)
+	code_edit.add_theme_font_size_override("font_size", 20)
+	prow.add_child(code_edit)
+	var enter := _button("Eintreten", Look.YELLOW, 20)
+	enter.pressed.connect(func():
+		_save_name()
+		if Net.clean_code(code_edit.text) == "":
+			msg_lbl.text = "Gib den Code ein, den du bekommen hast."
+		else:
+			_clear_log()
+			game.play_online(name_edit.text, code_edit.text))
+	prow.add_child(enter)
 	var solo := _button("Allein üben", Look.BLUE, 24)
 	solo.pressed.connect(func(): _save_name(); _clear_log(); game.play_solo(name_edit.text))
 	pv.add_child(solo)
@@ -313,18 +338,36 @@ func _build_lobby() -> void:
 	p.custom_minimum_size = Vector2(520, 0)
 	v.add_child(p)
 	var pv := _vbox(p, 12)
-	var h := _label("Wer ist heute im Büro?", 28, Look.INK, true)
-	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pv.add_child(h)
+	lobby_title = _label("Wer ist heute im Büro?", 28, Look.INK, true)
+	lobby_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv.add_child(lobby_title)
 	roster_box = _vbox(pv, 6)
+	# Privates Büro: Link zum Weitergeben
+	var ip := PanelContainer.new()
+	ip.add_theme_stylebox_override("panel", _box(Look.PURPLE.lightened(0.6), 14, 3, 3, 10))
+	pv.add_child(ip)
+	invite_box = ip
+	var iv := _vbox(ip, 6)
+	invite_lbl = _label("", 18, Look.INK, true)
+	invite_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	iv.add_child(invite_lbl)
+	var copy := _button("Link kopieren", Look.PURPLE, 18)
+	copy.pressed.connect(func():
+		var link := Net.invite_link(game.office_code)
+		DisplayServer.clipboard_set(link)
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("navigator.clipboard && navigator.clipboard.writeText(%s)" % JSON.stringify(link))
+		copy.text = "Kopiert!"
+		get_tree().create_timer(1.5).timeout.connect(func(): copy.text = "Link kopieren"))
+	iv.add_child(copy)
 	lobby_hint = _label("", 17, Color(Look.INK, 0.65))
 	lobby_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lobby_hint.autowrap_mode = TextServer.AUTOWRAP_WORD
 	lobby_hint.custom_minimum_size = Vector2(480, 0)
 	pv.add_child(lobby_hint)
-	var start := _button("Arbeitstag starten", Look.PINK, 30)
-	start.pressed.connect(func(): _clear_log(); game.request_start())
-	pv.add_child(start)
+	lobby_start = _button("Arbeitstag starten", Look.PINK, 30)
+	lobby_start.pressed.connect(func(): _clear_log(); game.request_start())
+	pv.add_child(lobby_start)
 	var back := _button("Zurück", Look.YELLOW, 20)
 	back.pressed.connect(func(): game.leave())
 	pv.add_child(back)
@@ -344,7 +387,14 @@ func _fill_roster() -> void:
 		row.add_child(l)
 		i += 1
 	var n: int = game.roster.size()
-	if n <= 1:
+	invite_box.visible = game.office_code != ""
+	lobby_start.visible = not game.public_office
+	lobby_title.text = "Gleich geht es los" if game.public_office else "Wer ist heute im Büro?"
+	if game.office_code != "":
+		invite_lbl.text = "Privates Büro · Code %s\n%s" % [game.office_code, Net.invite_link(game.office_code)]
+	if game.public_office:
+		lobby_hint.text = "Der nächste Arbeitstag beginnt in wenigen Sekunden …"
+	elif n <= 1:
 		lobby_hint.text = "Du bist allein hier. Schick den Link an Freunde – oder öffne die Seite in einem zweiten Fenster."
 	else:
 		lobby_hint.text = "%d Spieler bereit. Wer später kommt, steigt einfach mitten im Tag ein." % n
@@ -526,8 +576,10 @@ func _fill_end() -> void:
 		if p[3] > 0:
 			extra += " · %d lachten" % p[3]
 		end_text.append_text("• %s → %s: [b]+%d[/b][color=#7a6aa8]%s[/color]\n" % [p[0], p[4], p[1], extra])
-	if not game.solo:
-		end_text.append_text("\n[color=#7a6aa8]In 45 Sekunden geht es zurück in die Lobby.[/color]")
+	if game.public_office:
+		end_text.append_text("\n[color=#7a6aa8]Der nächste Arbeitstag beginnt in %d Sekunden.[/color]" % int(game.end_wait))
+	elif not game.solo:
+		end_text.append_text("\n[color=#7a6aa8]In %d Sekunden geht es zurück in die Lobby.[/color]" % int(game.end_wait))
 
 
 # ======================================================================
@@ -536,6 +588,8 @@ func _fill_end() -> void:
 
 func _refresh() -> void:
 	var p: String = game.phase
+	if p == "day" and end_panel.visible:
+		_clear_log()   # öffentliches Büro: der nächste Tag beginnt von selbst
 	menu.visible = p == "menu"
 	connecting.visible = p == "connecting"
 	lobby.visible = p == "lobby"
@@ -544,6 +598,9 @@ func _refresh() -> void:
 	get_viewport().gui_release_focus()
 	if p == "end":
 		_fill_end()
+		end_again.visible = not game.public_office
+	if p == "lobby":
+		_fill_roster()
 	if p == "day" and not game.fired:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif p != "day":

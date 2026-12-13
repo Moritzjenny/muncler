@@ -18,7 +18,7 @@ signal log_added(text: String)
 signal roster_changed
 signal net_message(text: String)
 
-const VERSION := 5
+const VERSION := 6
 const MAX_PLAYERS := 8
 const NpcScript := preload("res://scripts/npc.gd")
 const ActorScript := preload("res://scripts/actor.gd")
@@ -63,6 +63,7 @@ const ACTIVITY_NAMES := {
 	"desk": "Am Platz arbeiten", "meetA": "Meeting im Meetingraum A", "meetB": "Meeting im Meetingraum B",
 	"coffee": "Kaffeepause in der Küche", "snack": "Znüni in der Küche", "chat": "Schwatzen in der Küche",
 	"wc": "WC-Pause", "copy": "Kopieren im Kopierraum", "home": "Feierabend!",
+	"wander": "Freie Pause – beweg dich, wie du willst",
 }
 const CARRY_CODES := {"": 0, "cushion": 1, "stapler": 2}
 
@@ -95,6 +96,10 @@ var _end_t := 0.0
 var _dbg_t := 0.0
 var _pos_t := 0.0
 var _day_id := ""               # Kennung des laufenden Arbeitstags (für die Statistik)
+var office_code := ""           # privates Büro: nur wer den Code hat, kommt rein
+var public_office := false      # öffentliches Büro: kein Warteraum, der Tag läuft von selbst
+var end_wait := 45.0            # so lange bleibt die Rangliste stehen
+var _http: HTTPRequest = null
 
 # ---------- bei jedem Spieler ----------
 var my_slot := -1
@@ -138,7 +143,11 @@ func _ready() -> void:
 		if Net.solo:
 			play_solo("Bot")
 		else:
-			join_game(Net.default_url(), "Bot%d" % (randi() % 90 + 10))
+			var bot_name := "Bot%d" % (randi() % 90 + 10)
+			if Net.mm_url != "":
+				play_online(bot_name, Net.code, Net.code == "neu")
+			else:
+				join_game(Net.default_url(), bot_name)
 
 
 func _reset_me() -> void:
@@ -173,6 +182,48 @@ func host_game(nm: String) -> void:
 	_goto_lobby()
 
 
+## Über den Vermittler ins nächste freie Büro (ohne Code), in ein privates Büro (mit Code)
+## oder ein neues privates Büro eröffnen (create).
+func play_online(nm: String, code := "", create := false) -> void:
+	Net.leave()
+	_clear_world()
+	players.clear()
+	solo = false
+	my_name = _clean_name(nm)
+	office_code = ""
+	phase = "connecting"
+	phase_changed.emit()
+	if _http == null:
+		_http = HTTPRequest.new()
+		_http.timeout = 8.0
+		add_child(_http)
+		_http.request_completed.connect(_on_match)
+	_http.cancel_request()
+	var url := "%s/%s?v=%d" % [Net.match_url(), "new" if create else "join", VERSION]
+	if code != "":
+		url += "&code=" + Net.clean_code(code)
+	if _http.request(url) != OK:
+		leave()
+		net_message.emit("Der Server ist nicht erreichbar.")
+
+
+func _on_match(result: int, status: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if phase != "connecting":
+		return
+	var d = JSON.parse_string(body.get_string_from_utf8()) if result == HTTPRequest.RESULT_SUCCESS and status == 200 else null
+	if not d is Dictionary:
+		leave()
+		net_message.emit("Der Server ist nicht erreichbar.")
+		return
+	if not d.get("ok", false):
+		leave()
+		net_message.emit(str(d.get("error", "Das hat nicht geklappt.")))
+		return
+	var nm := my_name
+	join_game(str(d.get("url", "")), nm)
+	office_code = Net.clean_code(str(d.get("code", "")))
+
+
 func join_game(url: String, nm: String) -> void:
 	Net.leave()
 	_clear_world()
@@ -181,7 +232,7 @@ func join_game(url: String, nm: String) -> void:
 	solo = false
 	my_name = _clean_name(nm)
 	if Net.join(url) != OK:
-		authority = true
+		leave()
 		net_message.emit("Ungültige Adresse: %s" % url)
 		return
 	phase = "connecting"
@@ -189,6 +240,10 @@ func join_game(url: String, nm: String) -> void:
 
 
 func leave() -> void:
+	if _http:
+		_http.cancel_request()
+	office_code = ""
+	public_office = false
 	Net.leave()
 	_clear_world()
 	players.clear()
@@ -220,7 +275,8 @@ func _client_info() -> Dictionary:
 			cfg.set_value("spieler", "kennung", pid)
 			cfg.save("user://einstellungen.cfg")
 	var size := get_viewport().get_visible_rect().size
-	return {"pid": pid, "platform": "bot" if Net.bot else OS.get_name().to_lower(), "lang": OS.get_locale_language(),
+	return {"pid": pid, "code": office_code if office_code != "" else Net.code,
+		"platform": "bot" if Net.bot else OS.get_name().to_lower(), "lang": OS.get_locale_language(),
 		"screen": "%dx%d" % [int(size.x), int(size.y)], "touch": DisplayServer.is_touchscreen_available()}
 
 
@@ -317,6 +373,16 @@ func _s_hello(nm: String, version: int, info: Dictionary = {}) -> void:
 		_stat("kick", {"reason": "version", "version": version})
 		_kick(id, "Es gibt eine neue Version. Bitte die Seite neu laden.")
 		return
+	if Net.dedicated:
+		# Wer zuerst kommt, legt fest, was für ein Büro das ist: mit Code privat, ohne Code öffentlich
+		var code := Net.clean_code(str(info.get("code", "")))
+		if players.is_empty():
+			office_code = code
+			public_office = code == ""
+		elif code != office_code:
+			_stat("kick", {"reason": "code"})
+			_kick(id, "Dieses Büro ist privat." if code == "" else "Dieses Büro gibt es nicht mehr.")
+			return
 	if players.size() >= MAX_PLAYERS:
 		_stat("kick", {"reason": "full"})
 		_kick(id, "Das Büro ist voll (%d Spieler). Versuch es später nochmals." % MAX_PLAYERS)
@@ -328,11 +394,15 @@ func _s_hello(nm: String, version: int, info: Dictionary = {}) -> void:
 	players[id] = p
 	print("[+] %s (Platz %d), jetzt %d Spieler" % [p.nm, p.slot, players.size()])
 	_pstat(p, "join", {"platform": str(info.get("platform", "")).left(12), "lang": str(info.get("lang", "")).left(5),
-		"screen": str(info.get("screen", "")).left(11), "touch": bool(info.get("touch", false)), "version": version})
-	_c_welcome.rpc_id(id, p.slot, p.nm)
+		"screen": str(info.get("screen", "")).left(11), "touch": bool(info.get("touch", false)), "version": version,
+		"private": office_code != ""})
+	_c_welcome.rpc_id(id, p.slot, p.nm, office_code, public_office)
+	_write_status()
 	_all("_c_roster", [_roster()])
 	if phase == "day":
 		_join_running_day(p)
+	elif public_office and phase == "lobby":
+		start_day()
 	else:
 		_to(id, "_c_lobby", [_roster()])
 
@@ -355,25 +425,35 @@ func _on_peer_disconnected(id: int) -> void:
 	if p.desk_spot >= 0:
 		office.desks[office.spots[p.desk_spot]["desk"]]["owner"] = null
 	players.erase(id)
+	_status_t = 0.0
 	_all("_c_player_gone", [p.slot])
 	_all("_c_roster", [_roster()])
 	if players.is_empty():
 		_clear_world()
 		phase = "lobby"
+		office_code = ""
+		public_office = false
 	elif phase == "day" and not _anyone_in_day():
 		_end_day()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _c_welcome(slot: int, nm: String) -> void:
+func _c_welcome(slot: int, nm: String, code := "", is_public := false) -> void:
 	my_slot = slot
 	my_name = nm
+	office_code = code
+	public_office = is_public
+	if Net.bot:
+		print("[Bot %s] im Büro: Code «%s», öffentlich %s" % [nm, code, is_public])
 
 
 @rpc("authority", "call_remote", "reliable")
 func _c_kick(why: String) -> void:
 	leave()
 	net_message.emit(why)
+	if Net.bot:
+		print("[Bot] abgewiesen: %s" % why)
+		get_tree().quit()
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -400,7 +480,7 @@ func _goto_lobby() -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _s_start() -> void:
-	if authority and (phase == "lobby" or phase == "end") and _sender() != null:
+	if authority and not public_office and (phase == "lobby" or phase == "end") and _sender() != null:
 		start_day()
 
 
@@ -459,7 +539,7 @@ func start_day() -> void:
 	_clear_world()
 	minute = DAY_START
 	_time = 0.0
-	_day_id = "%x" % int(Time.get_unix_time_from_system())
+	_day_id = "%x%02x" % [int(Time.get_unix_time_from_system()), Net.port % 256]
 	var desk_spots: Array = office.by_kind["desk"].duplicate()
 	desk_spots.shuffle()
 	for p in players.values():
@@ -480,7 +560,11 @@ func start_day() -> void:
 		var n = _make_npc(names[i], Look.BODY_COLORS.pick_random(), _random_acc(), Color.from_hsv(randf(), 0.42, 0.88), false)
 		n.desk_spot = desk_spots[i]
 		office.desks[office.spots[n.desk_spot]["desk"]]["owner"] = n
-		n.schedule = _gen_schedule(DAY_START + randf_range(0.0, 40.0), mine, false)
+		# Gut die Hälfte sitzt schon am Platz, wenn der Tag beginnt (wie die Spieler), der Rest kommt aus dem Lift
+		var early := randf() < 0.55
+		n.schedule = _gen_schedule(DAY_START if early else DAY_START + randf_range(2.0, 40.0), mine, false)
+		if early:
+			n.start_at_desk()
 	var rec = _make_npc(names[NPC_COUNT], Color("ffafcc"), [1, 2], Color("cdb4db"), false)
 	rec.schedule = [{"start": DAY_START, "kind": "reception"}, {"start": 690.0, "kind": "coffee"},
 		{"start": 700.0, "kind": "reception"}, {"start": 870.0, "kind": "wc"}, {"start": 880.0, "kind": "reception"},
@@ -495,7 +579,7 @@ func start_day() -> void:
 		names_in.append(p.nm)
 		_to(p.id, "_c_day", [_day_setup(p)])
 	print("[Tag] startet mit %d Spieler(n): %s" % [players.size(), ", ".join(names_in)])
-	_stat("day_start", {"players": names_in, "npcs": npcs.size()})
+	_stat("day_start", {"players": names_in, "npcs": npcs.size(), "private": office_code != ""})
 
 
 func _make_npc(nm: String, color: Color, acc: Array, acc_color: Color, is_boss: bool):
@@ -523,8 +607,19 @@ func _enter_day(p: Dictionary, desk_spot: int, late: bool) -> void:
 		if m["start"] > minute + 20.0 and (my_meetings.is_empty() or randf() < 0.6):
 			my_meetings.append(m)
 	p.sched = _gen_schedule(maxf(minute, DAY_START), my_meetings, false)
-	p.pos = office.spots[office.by_kind["lift"][0]]["pos"] + Vector3(0.7 + 0.5 * (p.slot % 4), 0.1, -0.6 - 0.6 * int(p.slot / 4))
-	p.yaw = 0.0
+	p.in_day = false
+	p.sit_spot = -1
+	if late:
+		# Wer später kommt, taucht dort auf, wo gerade kein Mitspieler hinsieht
+		p.pos = _hidden_spawn()
+		p.yaw = randf() * TAU
+	else:
+		# Zum Tagesbeginn sitzen alle Spieler schon an ihrem Platz: niemand sieht, wer «neu hereinkommt»
+		var seat: Dictionary = office.spots[desk_spot]
+		p.pos = seat["pos"]
+		p.yaw = seat["yaw"]
+		p.sit_spot = desk_spot
+		sit_by_spot[desk_spot] = p.id
 	p.in_day = true
 	p.played = true
 	p.fired = false
@@ -536,7 +631,6 @@ func _enter_day(p: Dictionary, desk_spot: int, late: bool) -> void:
 	p.at_place = true
 	p.warned = false
 	p.carrying = ""
-	p.sit_spot = -1
 	p.hold = false
 	p.hold_t = 0.0
 	p.report = false
@@ -552,7 +646,34 @@ func _enter_day(p: Dictionary, desk_spot: int, late: bool) -> void:
 
 
 func _player_look(p: Dictionary) -> Array:
-	return [p.slot, p.color, p.acc, p.acc_color, p.pos]
+	return [p.slot, p.color, p.acc, p.acc_color, p.pos, p.yaw, p.sit_spot >= 0]
+
+
+## Ein Ort für Nachzügler: in einem Raum, in dem kein Mitspieler ist und in den keiner hineinsieht
+func _hidden_spawn() -> Vector3:
+	var humans: Array = []
+	for q in players.values():
+		if q.in_day and not q.fired:
+			humans.append(q)
+	var ids: PackedInt64Array = office.astar.get_point_ids()
+	for k in 60:
+		var pt: Vector3 = office.astar.get_point_position(ids[randi() % ids.size()])
+		var room: String = office.room_at(pt)
+		if room == "" or room == "Chefbüro":
+			continue
+		var ok := true
+		for q in humans:
+			if office.room_at(q.pos) == room or q.pos.distance_to(pt) < 7.0:
+				ok = false
+				break
+		if ok:
+			for n in npcs:
+				if n.present and n.position.distance_to(pt) < 0.9:
+					ok = false
+					break
+		if ok:
+			return pt + Vector3(0, 0.1, 0)
+	return office.spots[office.by_kind["lift"][0]]["pos"] + Vector3(0.7, 0.1, -0.6)
 
 
 func _day_setup(p: Dictionary) -> Dictionary:
@@ -620,7 +741,9 @@ func _c_day(setup: Dictionary) -> void:
 			player.game = self
 			players_root.add_child(player)
 			player.setup(look[1], look[2], look[3])
-			player.teleport(look[4], 0.0)
+			player.teleport(look[4], look[5])
+			if look[6]:
+				player.sit_at(look[4], look[5])
 			guide = GuideScript.new()
 			fx_root.add_child(guide)
 			guide.setup(self, office)
@@ -640,7 +763,7 @@ func _c_player_join(look: Array) -> void:
 	var a = ActorScript.new()
 	players_root.add_child(a)
 	a.setup_look(look[1], look[2], look[3])
-	a.net_apply(look[4], 0.0, false, 0, 0, true)
+	a.net_apply(look[4], look[5], look[6], 0, 0, true)
 	puppets[slot] = a
 
 
@@ -676,7 +799,7 @@ func _gen_schedule(arrive: float, meetings: Array, boss_plan: bool) -> Array:
 			kind = ["patrol", "patrol", "coffee"].pick_random()
 			dur = randf_range(15.0, 25.0)
 		else:
-			kind = ["coffee", "coffee", "coffee", "wc", "wc", "snack", "snack", "copy", "copy", "chat", "chat"].pick_random()
+			kind = ["coffee", "coffee", "coffee", "wc", "wc", "snack", "snack", "copy", "copy", "chat", "chat", "wander", "wander", "wander"].pick_random()
 			dur = randf_range(16.0, 28.0)
 			if not lunch and t > 700.0:
 				lunch = true
@@ -966,7 +1089,10 @@ func _physics_process(delta: float) -> void:
 	if phase == "end":
 		_end_t -= delta
 		if _end_t <= 0.0 and not solo:
-			_goto_lobby()
+			if public_office and not players.is_empty():
+				start_day()   # im öffentlichen Büro geht es von selbst weiter
+			else:
+				_goto_lobby()
 		return
 	if phase != "day":
 		return
@@ -1573,15 +1699,18 @@ func _end_day() -> void:
 		p.played = false
 	res.sort_custom(func(a, b): return a["points"] > b["points"])
 	phase = "end"
-	_end_t = 45.0
+	_end_t = 20.0 if public_office else 45.0
 	print("[Ende] %s" % [res.map(func(r): return "%s %d%s" % [r["name"], r["points"], " (gefeuert)" if r["fired"] else ""])])
 	_stat("day_end", {"results": res.map(func(r): return {"name": r["name"], "points": r["points"], "fired": r["fired"], "pranks": r["pranks"].size(), "reports": r["reports"]})})
-	_all("_c_end", [res])
+	_all("_c_end", [res, _end_t])
 
 
 @rpc("authority", "call_remote", "reliable")
-func _c_end(res: Array) -> void:
+func _c_end(res: Array, wait := 45.0) -> void:
 	results = res
+	end_wait = wait
+	_bot_ends += 1
+	_bot_quit = 0.0
 	phase = "end"
 	if player:
 		player.frozen = true
@@ -1638,13 +1767,16 @@ func _push(a: Vector3, b: Vector3) -> Vector3:
 
 ## Wer ist gerade da? Wird alle paar Sekunden in eine kleine Datei geschrieben.
 func _write_status() -> void:
+	if not Net.dedicated:
+		return
 	var list: Array = []
 	for p in players.values():
 		list.append({"name": p.nm, "points": p.points, "suspicion": int(p.suspicion), "in_day": p.in_day,
 			"fired": p.fired, "since": int(p.joined)})
-	var f := FileAccess.open(Net.stats_path.get_base_dir().path_join("status.json"), FileAccess.WRITE)
+	var f := FileAccess.open(Net.stats_path.get_base_dir().path_join("status-%d.json" % Net.port), FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"t": int(Time.get_unix_time_from_system()), "phase": phase,
+		f.store_string(JSON.stringify({"t": int(Time.get_unix_time_from_system()), "phase": phase, "port": Net.port,
+			"code": office_code, "public": public_office, "max": MAX_PLAYERS,
 			"minute": int(minute), "version": VERSION, "players": list}))
 		f.close()
 
@@ -1710,6 +1842,7 @@ func _stat(event: String, data := {}) -> void:
 	data["t"] = int(Time.get_unix_time_from_system())
 	data["e"] = event
 	data["online"] = players.size()
+	data["office"] = Net.port
 	f.store_line(JSON.stringify(data))
 	f.close()
 
@@ -1723,6 +1856,7 @@ var _bot_report := false
 var _bot_step := 0
 var _bot_t := 2.0
 var _bot_quit := 0.0
+var _bot_ends := 0
 var _status_t := 0.0
 
 
@@ -1743,10 +1877,12 @@ func _process(delta: float) -> void:
 			request_start()
 	elif phase == "end":
 		_bot_quit += delta
-		if _bot_quit > 2.0:
+		if _bot_quit > 2.0 and _bot_quit < 100.0:
+			_bot_quit = 100.0
 			var r := my_result()
 			print("[Bot %s] Ende: %s Punkte, %d Streiche" % [my_name, r.get("points", "?"), r.get("pranks", []).size()])
-			get_tree().quit()
+			if _bot_ends >= Net.rounds:
+				get_tree().quit()
 
 
 ## Jedes Bild: Server-Zeit gleichmässig mitzählen und festlegen, was du siehst

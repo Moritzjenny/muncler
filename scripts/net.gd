@@ -12,6 +12,9 @@ extends Node
 ##   --nofire          niemand wird gefeuert (zum Testen)
 ##   --shot=bild.png   Bildschirmfoto speichern und beenden
 ##   --stats=datei     Server: Ereignisse für das Admin-Panel in diese Datei schreiben
+##   --code=ABCDE      zusammen mit --bot: Code eines privaten Büros
+##   --mm=http://…     Adresse des Vermittlers (zum Testen), sonst https://play.muncler.ch/mm
+##   --rounds=2        zusammen mit --bot: so viele Arbeitstage spielen, dann beenden
 
 const DEFAULT_PORT := 9080
 
@@ -24,6 +27,9 @@ var join_url := ""
 var port := DEFAULT_PORT
 var show_time := 0.0
 var stats_path := "user://stats.jsonl"
+var code := ""
+var mm_url := ""
+var rounds := 1
 
 
 func _ready() -> void:
@@ -43,6 +49,12 @@ func _ready() -> void:
 			stats_path = a.substr(8)
 		elif a.begins_with("--join="):
 			join_url = a.substr(7)
+		elif a.begins_with("--code="):
+			code = a.substr(7)
+		elif a.begins_with("--mm="):
+			mm_url = a.substr(5)
+		elif a.begins_with("--rounds="):
+			rounds = int(a.substr(9))
 	if dedicated:
 		Engine.max_fps = 60
 
@@ -83,3 +95,37 @@ func default_url() -> String:
 			return "wss://play.%s" % host_name.trim_prefix("www.")
 		return "ws://%s:%d" % [host_name, DEFAULT_PORT]
 	return "ws://localhost:%d" % DEFAULT_PORT
+
+
+## Adresse des Vermittlers: er sagt, in welchem Büro noch Platz ist
+func match_url() -> String:
+	if mm_url != "":
+		return mm_url
+	if OS.has_feature("web"):
+		var host_name := str(JavaScriptBridge.eval("location.hostname"))
+		if str(JavaScriptBridge.eval("location.protocol")) == "https:":
+			return "https://play.%s/mm" % host_name.trim_prefix("www.")
+		return "http://%s:9082/mm" % host_name
+	return "https://play.muncler.ch/mm"
+
+
+## Code aus einem Einladungs-Link (…/?b=ABCDE), sonst leer
+func invite_code() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var c := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('b') || ''"))
+	return clean_code(c)
+
+
+func invite_link(c: String) -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("location.origin + location.pathname")) + "?b=" + c
+	return "https://muncler.ch/?b=" + c
+
+
+func clean_code(c: String) -> String:
+	var out := ""
+	for ch in c.to_upper():
+		if (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9"):
+			out += ch
+	return out.left(8)
