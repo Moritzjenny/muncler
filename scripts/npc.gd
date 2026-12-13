@@ -34,6 +34,20 @@ var _lingered := false       # hat vor dem Hinsetzen schon kurz gezögert
 var _fidget := 0.0           # steht am Platz kurz auf
 var _detour := Vector3.INF   # eigentliches Ziel, wenn zuerst ein Umweg gemacht wird
 var _via := Vector3.INF      # Wegpunkt, über den ein freies Ziel erreicht wird
+var gone := false            # vom Chef zu Unrecht gefeuert: geht heim und kommt nicht wieder
+var tip = null               # Petze: hat einen Streich gesehen und läuft zum Chef (Beschreibung des Täters)
+var _tip_t := 0.0
+var _repath_t := 0.0
+var _still_t := 0.0          # wird gerade in ein Gespräch verwickelt: bleibt stehen
+var _order_t := 0.0          # Kontrolle: bleibt so lange am Platz
+var _direct := false         # ohne Umweg ans Ziel
+# Nur der Chef (wenn ihn der Computer spielt): geht Tipps nach und feuert
+var _hunt = null             # Tipp, dem er gerade nachgeht
+var _prey_npc = null
+var _prey_player = null
+var _chase_t := 0.0
+var _near_t := 0.0
+var _lost_t := 0.0
 
 
 func setup(n: String, color: Color, acc: Array, acc_color: Color, boss := false) -> void:
@@ -65,6 +79,8 @@ func start_at_desk() -> void:
 func tick(delta: float, minute: float) -> void:
 	_t += delta
 	mark_cd -= delta
+	if gone and state == "away":
+		return
 	# Welcher Eintrag im Tagesplan gilt gerade?
 	var i := -1
 	for k in schedule.size():
@@ -72,16 +88,26 @@ func tick(delta: float, minute: float) -> void:
 			i = k
 		else:
 			break
-	if is_boss and game.boss_angry > 0.0 and activity != "angry" and state != "away":
-		_begin("angry")
-	elif is_boss and game.boss_angry <= 0.0 and activity == "angry":
-		_sched_i = -1
-		activity = ""
-		speed_mul = 1.0
-	if i != _sched_i and activity != "angry":
+	if _order_t > 0.0:
+		_order_t -= delta
+		if _order_t <= 0.0:
+			_sched_i = i if i >= 0 and schedule[i]["kind"] == activity else -1
+	var special: bool = activity == "petze" or activity == "hunt" or activity == "chase"
+	if is_boss and not special:
+		if game.boss_angry > 0.0 and activity != "angry" and state != "away":
+			_begin("angry")
+		elif game.boss_angry <= 0.0 and activity == "angry":
+			_sched_i = -1
+			activity = ""
+			speed_mul = 1.0
+	if i != _sched_i and activity != "angry" and not special and _order_t <= 0.0 and not gone:
 		_sched_i = i
 		if i >= 0:
 			_begin(schedule[i]["kind"])
+	if activity == "petze":
+		_petze_tick(delta)
+	elif is_boss and special:
+		_boss_tick(delta)
 
 	var prev := position
 	if state == "walk":
@@ -96,7 +122,7 @@ func tick(delta: float, minute: float) -> void:
 			if _fidget <= 0.0:
 				yaw = office.spots[spot]["yaw"]
 				sitting = office.spots[spot]["seat"] and not game.spot_has_player(spot)
-		elif sitting and activity == "desk" and randf() < delta / 70.0:
+		elif sitting and activity == "desk" and _order_t <= 0.0 and randf() < delta / 70.0:
 			sitting = false
 			_fidget = randf_range(2.0, 6.0)
 
@@ -118,12 +144,213 @@ func tick(delta: float, minute: float) -> void:
 				action = 7 if fmod(_t, 17.0) < 2.5 else 0
 
 
+# ---------- Petzen ----------
+
+## Hat einen Streich gesehen: rennt zum Chef und beschreibt den Täter
+func tattle(info: Dictionary) -> void:
+	if state == "away" or gone or activity == "petze":
+		return
+	_release()
+	tip = info
+	activity = "petze"
+	sitting = false
+	_fidget = 0.0
+	_detour = Vector3.INF
+	_order_t = 0.0
+	_hurry = false
+	speed_mul = 1.45
+	_tip_t = 0.0
+	_repath_t = 1.0
+	_go(game.boss_pos())
+	_pause = 0.7   # kurz stutzen, dann los
+
+
+## Hat es vergessen oder erledigt: zurück zum Tagesplan
+func calm() -> void:
+	tip = null
+	speed_mul = 1.0
+	activity = ""
+	_sched_i = -1
+
+
+## Wird gerade in ein Gespräch verwickelt
+func hold_still() -> void:
+	_still_t = 0.25
+
+
+func _petze_tick(delta: float) -> void:
+	_tip_t += delta
+	var bp: Vector3 = game.boss_pos()
+	if _tip_t > 45.0 or bp.x > 9000.0:
+		calm()
+		return
+	game._mark_npc(self, "!", Look.RED)
+	if _still_t > 0.0:
+		return
+	if Vector2(position.x - bp.x, position.z - bp.z).length() < 2.2 and _clear(global_position + Vector3(0, 1.3, 0), bp + Vector3.UP):
+		game.deliver_tip(self)
+		return
+	_repath_t -= delta
+	if _repath_t <= 0.0:
+		_repath_t = 1.0
+		_go(bp)
+
+
+## Der Chef hat (zu Unrecht) diesen Kollegen gefeuert: Er geht heim und kommt heute nicht wieder
+func fired_wrongly() -> void:
+	_release()
+	tip = null
+	gone = true
+	activity = "home"
+	sitting = false
+	speed_mul = 1.0
+	_order_t = 0.0
+	_fidget = 0.0
+	_detour = Vector3.INF
+	_go(office.spots[office.by_kind["lift"][0]]["pos"])
+	_pause = 1.2
+
+
+## Kontrolle des Chefs: sofort an den eigenen Platz und dort bleiben
+func order_to_desk(secs: float) -> void:
+	if state == "away" or gone or is_boss or desk_spot < 0 or activity == "petze":
+		return
+	_order_t = secs
+	if activity == "desk" and (state == "at" or spot == desk_spot):
+		return
+	_direct = true
+	_begin("desk")
+	_direct = false
+	_hurry = false
+	speed_mul = 1.35
+
+
+# ---------- Der Chef als Computer ----------
+
+## Geht einem Tipp nach: zuerst zum Tatort, dann sucht er die beschriebene Figur
+func hunt(info: Dictionary) -> void:
+	if not is_boss or state == "away" or Net.no_fire or activity == "chase":
+		return
+	_release()
+	sitting = false
+	_hunt = info
+	print("[Chef] geht einem Tipp nach (%s)" % info["room"])
+	activity = "hunt"
+	speed_mul = 1.4
+	_chase_t = 0.0
+	_go(info["pos"])
+
+
+## Hat einen Spieler beim Streich gesehen: geht direkt auf ihn los
+func chase_player(q: Dictionary) -> void:
+	if not is_boss or state == "away" or Net.no_fire or activity == "chase":
+		return
+	_release()
+	sitting = false
+	_prey_player = q
+	_prey_npc = null
+	print("[Chef] hat %s beim Streich gesehen" % q.nm)
+	_start_chase()
+
+
+func _start_chase() -> void:
+	activity = "chase"
+	speed_mul = 1.5
+	_chase_t = 0.0
+	_near_t = 0.0
+	_lost_t = 0.0
+	_repath_t = 0.0
+	_pause = 0.0
+
+
+func _give_up() -> void:
+	_hunt = null
+	_prey_npc = null
+	_prey_player = null
+	activity = ""
+	speed_mul = 1.0
+	_sched_i = -1
+
+
+## Am Tatort: Wer passt auf die Beschreibung? Der echte Kollege oder sein Doppelgänger?
+func _pick_suspect() -> void:
+	var best_s := -1.0
+	_prey_npc = null
+	_prey_player = null
+	for n in game.npcs:
+		if n == self or not n.present or n.gone:
+			continue
+		if game.same_look(n.get_meta("look"), _hunt["color"], _hunt["acc"], _hunt["acc_color"]) and notices(n.position + Vector3.UP, 14.0):
+			var s := randf() + (0.5 if office.room_at(n.position) == _hunt["room"] else 0.0)
+			if s > best_s:
+				best_s = s
+				_prey_npc = n
+				_prey_player = null
+	for q in game.players.values():
+		if not q.in_day or q.role != "team" or q.down_t > 0.0:
+			continue
+		if game.same_look([q.color, q.acc, q.acc_color], _hunt["color"], _hunt["acc"], _hunt["acc_color"]) and notices(q.pos + Vector3.UP, 14.0):
+			var s2 := randf() + (0.5 if office.room_at(q.pos) == _hunt["room"] else 0.0) + (0.5 if q.sprinting else 0.0)
+			if s2 > best_s:
+				best_s = s2
+				_prey_npc = null
+				_prey_player = q
+	if _prey_npc == null and _prey_player == null:
+		print("[Chef] findet am Tatort niemanden, der passt")
+		_give_up()
+	else:
+		print("[Chef] verdächtigt %s" % (_prey_player.nm if _prey_player != null else _prey_npc.npc_name + " (echter Kollege)"))
+		_start_chase()
+
+
+func _boss_tick(delta: float) -> void:
+	game._mark_npc(self, "!", Look.RED)
+	_chase_t += delta
+	if activity == "hunt":
+		if _chase_t > 25.0:
+			_give_up()
+		return   # weiter geht es bei der Ankunft am Tatort (_arrive)
+	var alive := false
+	var tp := Vector3.ZERO
+	if _prey_player != null:
+		alive = _prey_player.in_day and _prey_player.down_t <= 0.0
+		tp = _prey_player.pos
+	elif _prey_npc != null:
+		alive = _prey_npc.present and not _prey_npc.gone
+		tp = _prey_npc.position
+	if not alive or _chase_t > 20.0:
+		_give_up()
+		return
+	var d := Vector2(position.x - tp.x, position.z - tp.z).length()
+	# aus den Augen verloren? (nah dran zählt nicht: Möbel verdecken oft nur kurz die Sicht)
+	_lost_t = 0.0 if d < 6.0 or notices(tp + Vector3.UP, 14.0) else _lost_t + delta
+	if _lost_t > 3.5:
+		_give_up()
+		return
+	if d < 1.8:
+		_near_t += delta
+		_still_t = 0.2
+		yaw = lerp_angle(yaw, atan2(-(tp.x - position.x), -(tp.z - position.z)), 0.2)
+		if _near_t >= game.FIRE_HOLD:
+			var n = _prey_npc
+			var q = _prey_player
+			_give_up()
+			game.fire_figure(n, q)
+	else:
+		_near_t = maxf(0.0, _near_t - delta)
+		_repath_t -= delta
+		if _repath_t <= 0.0:
+			_repath_t = 0.4
+			_go(tp)
+
+
 func _begin(kind: String) -> void:
 	var was_sitting := sitting
 	var arriving := state == "away"
 	_release()
 	activity = kind
 	sitting = false
+	speed_mul = 1.0
 	_fidget = 0.0
 	_detour = Vector3.INF
 	if state == "away":
@@ -155,7 +382,7 @@ func _begin(kind: String) -> void:
 				dest = office.spots[sid]["pos"]
 	_hurry = not is_boss and kind != "home" and randf() < 0.14
 	# Manchmal zuerst ein Umweg: irgendwo hingehen, kurz herumstehen, erst dann zum Ziel
-	if not is_boss and not arriving and not _hurry and kind not in ["home", "angry", "patrol", "wander", "meetA", "meetB"] and randf() < 0.3:
+	if not is_boss and not arriving and not _hurry and not _direct and kind not in ["home", "angry", "patrol", "wander", "meetA", "meetB"] and randf() < 0.3:
 		_detour = dest
 		dest = _hangout()
 	_go(dest)
@@ -236,6 +463,10 @@ func _release() -> void:
 
 
 func _walk(delta: float) -> void:
+	if _still_t > 0.0:
+		_still_t -= delta
+		_walk_vel = Vector3.ZERO
+		return
 	if _pause > 0.0:
 		# kurz stehen bleiben und sich umsehen
 		_pause -= delta
@@ -280,7 +511,8 @@ func _walk(delta: float) -> void:
 		if dist < 0.6:
 			_path_i += 1
 			return
-		if not _hurry and activity != "angry" and randf() < delta * 0.02:
+		var busy: bool = _hurry or _order_t > 0.0 or activity in ["angry", "petze", "hunt", "chase", "home"]
+		if not busy and randf() < delta * 0.02:
 			_pause = randf_range(0.6, 2.5)   # einfach mal stehen bleiben
 			return
 		var dir := to / dist
@@ -289,7 +521,7 @@ func _walk(delta: float) -> void:
 		var pace := speed * (0.88 + 0.16 * sin(_t * 0.8 + _phase))
 		_walk_vel = _walk_vel.lerp(dir * pace, 1.0 - exp(-7.0 * delta))
 		position += _walk_vel * delta
-		if activity != "angry" and randf() < delta * 0.009:
+		if not busy and randf() < delta * 0.009:
 			game.npc_hop(self)   # ab und zu ein kleiner Hüpfer, wie echte Spieler
 	if _walk_vel.length() > 0.2:
 		yaw = lerp_angle(yaw, atan2(-_walk_vel.x, -_walk_vel.z), 1.0 - exp(-9.0 * delta))
@@ -302,6 +534,13 @@ func _arrive() -> void:
 		_detour = Vector3.INF
 		_go(d)
 		_pause = randf_range(2.0, 7.0)
+		return
+	if activity == "petze" or activity == "chase":
+		_walk_vel = Vector3.ZERO
+		return   # der Chef ist weitergegangen: gleich wird der Weg neu gesucht
+	if activity == "hunt":
+		_walk_vel = Vector3.ZERO
+		_pick_suspect()
 		return
 	state = "at"
 	match activity:

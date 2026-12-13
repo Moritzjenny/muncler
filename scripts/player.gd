@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## Die eigene Spielfigur: sieht aus wie alle anderen, läuft im Bürotempo,
-## kann rennen (auffällig!), springen (auffällig!), sitzen und etwas tragen.
+## Die eigene Spielfigur: sieht aus wie ein Kollege (oder ist der Chef), läuft im Bürotempo,
+## kann rennen, springen, sitzen und etwas tragen.
 ## Andere Figuren schieben einen weich weg, statt wie eine Wand zu blockieren.
 
 const Actor := preload("res://scripts/actor.gd")
@@ -24,6 +24,7 @@ var _carry: Node3D
 var _react_t := 0.0
 var _react_action := 0
 var _ring: MeshInstance3D
+var _big := false
 
 var cam_yaw := 0.0
 var cam_pitch := -0.95
@@ -32,7 +33,8 @@ var spring: SpringArm3D
 var camera: Camera3D
 
 
-func setup(color: Color, acc: Array, acc_color: Color) -> void:
+func setup(color: Color, acc: Array, acc_color: Color, big := false) -> void:
+	_big = big
 	collision_layer = 2
 	collision_mask = 1 | 16
 	var shape := CollisionShape3D.new()
@@ -42,9 +44,7 @@ func setup(color: Color, acc: Array, acc_color: Color) -> void:
 	shape.shape = cap
 	shape.position.y = 0.8
 	add_child(shape)
-	blob = Blob.new()
-	add_child(blob)
-	blob.build(color, acc, acc_color)
+	set_look(color, acc, acc_color)
 	# Ring am Boden, damit du dich unter den Kollegen wiederfindest (sehen nur du)
 	_ring = MeshInstance3D.new()
 	var tm := TorusMesh.new()
@@ -97,6 +97,18 @@ func teleport(pos: Vector3, yaw: float) -> void:
 	velocity = Vector3.ZERO
 	face_yaw = yaw
 	cam_yaw = yaw
+
+
+## Aussehen setzen oder wechseln (umziehen)
+func set_look(color: Color, acc: Array, acc_color: Color) -> void:
+	if blob:
+		remove_child(blob)
+		blob.queue_free()
+	blob = Blob.new()
+	add_child(blob)
+	blob.build(color, acc, acc_color)
+	if _big:
+		blob.scale = Vector3.ONE * 1.15
 
 
 func sit_at(pos: Vector3, yaw: float) -> void:

@@ -29,9 +29,12 @@ var _carry_node: Node3D
 var _carry_kind := 0
 var _fresh := true
 var _hop_t := 0.0
+var _tag: Label3D
+var _big := false
 
 
 func setup_look(color: Color, acc: Array, acc_color: Color, big := false) -> void:
+	_big = big
 	blob = Blob.new()
 	add_child(blob)
 	blob.build(color, acc, acc_color)
@@ -44,6 +47,31 @@ func setup_look(color: Color, acc: Array, acc_color: Color, big := false) -> voi
 	_mark.position.y = 2.4
 	_mark.visible = false
 	add_child(_mark)
+
+
+## Umgezogen: gleiche Figur, neues Aussehen
+func set_look(color: Color, acc: Array, acc_color: Color) -> void:
+	if blob:
+		remove_child(blob)
+		blob.queue_free()
+	blob = Blob.new()
+	add_child(blob)
+	blob.build(color, acc, acc_color)
+	if _big:
+		blob.scale = Vector3.ONE * 1.15
+
+
+## Kleines Schild über dem Kopf (Name eines Teammitglieds oder «CHEF»)
+func set_tag(text: String, color: Color) -> void:
+	if Net.dedicated:
+		return
+	if _tag == null:
+		_tag = Look.label3d(text, 44, color)
+		_tag.position.y = 2.05
+		add_child(_tag)
+	_tag.text = text
+	_tag.modulate = color
+	_tag.visible = text != ""
 
 
 ## Fragezeichen/Ausrufezeichen über dem Kopf

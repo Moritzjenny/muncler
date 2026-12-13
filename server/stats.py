@@ -24,10 +24,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.environ.get("MUNCLER_STATS", "/opt/muncler/stats")
-VERSION = "2"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
+VERSION = "3"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
 DB = os.path.join(DIR, "muncler.db")
 PORT = int(os.environ.get("MUNCLER_STATS_PORT", "9081"))
-TABLES = ["sessions", "days", "day_players", "pranks", "reports", "positions", "events"]
+TABLES = ["sessions", "days", "day_players", "pranks", "firings", "tips", "reports", "positions", "events"]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
@@ -43,12 +43,20 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS sessions_pid ON sessions (pid);
 -- Ein Arbeitstag (eine Runde)
 CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, start INTEGER, end INTEGER, players INTEGER, npcs INTEGER,
-  office INTEGER, private INTEGER);
+  office INTEGER, private INTEGER, boss TEXT, target INTEGER, chaos INTEGER, strikes INTEGER, winner TEXT, reason TEXT);
 -- Ein Spieler an einem Arbeitstag
 CREATE TABLE IF NOT EXISTS day_players (
   day TEXT, sid TEXT, pid TEXT, name TEXT, t INTEGER, how TEXT, points INTEGER, fired INTEGER, pranks INTEGER,
   reports INTEGER, prepared INTEGER, victim INTEGER, uses INTEGER, late INTEGER, seconds INTEGER, dist INTEGER,
-  sprint INTEGER, jumps INTEGER, absent INTEGER, max_sus INTEGER, end_sus INTEGER, rooms TEXT);
+  sprint INTEGER, jumps INTEGER, absent INTEGER, max_sus INTEGER, end_sus INTEGER, rooms TEXT,
+  role TEXT, won INTEGER, downs INTEGER, hits INTEGER, misses INTEGER, assists INTEGER, changes INTEGER);
+-- Der Chef feuert jemanden (correct = 1: ein Spieler, 0: ein echter Kollege = Fehlgriff; ai = 1: Computer-Chef)
+CREATE TABLE IF NOT EXISTS firings (
+  id INTEGER PRIMARY KEY, t INTEGER, day TEXT, boss TEXT, ai INTEGER, target TEXT, target_sid TEXT, correct INTEGER,
+  room TEXT, minute INTEGER);
+-- Eine Petze hat den Chef erreicht
+CREATE TABLE IF NOT EXISTS tips (
+  id INTEGER PRIMARY KEY, t INTEGER, day TEXT, by_npc TEXT, culprit TEXT, kind TEXT, room TEXT, minute INTEGER);
 CREATE TABLE IF NOT EXISTS pranks (
   id INTEGER PRIMARY KEY, t INTEGER, day TEXT, sid TEXT, pid TEXT, name TEXT, kind TEXT, victim TEXT, human INTEGER,
   alibi INTEGER, laughers INTEGER, points INTEGER, room TEXT, minute INTEGER);
@@ -101,16 +109,25 @@ def apply(c, ev):
             c.execute("UPDATE sessions SET end = ?, seconds = ?, points = ? WHERE sid = (SELECT sid FROM sessions "
                       "WHERE name = ? AND end IS NULL ORDER BY start DESC LIMIT 1)", (t, g("seconds", 0), g("points", 0), name))
     elif e == "day_start":
-        c.execute("INSERT OR REPLACE INTO days VALUES (?,?,NULL,?,?,?,?)",
-                  (day, t, len(g("players", [])), g("npcs", 0), office, int(bool(g("private")))))
+        c.execute("INSERT OR REPLACE INTO days VALUES (?,?,NULL,?,?,?,?,?,?,NULL,NULL,NULL,NULL)",
+                  (day, t, len(g("players", [])), g("npcs", 0), office, int(bool(g("private"))), g("boss", ""), g("target", 0)))
     elif e == "day_end":
-        c.execute("UPDATE days SET end = ? WHERE day = ?", (t, day))
+        c.execute("UPDATE days SET end = ?, chaos = ?, strikes = ?, winner = ?, reason = ? WHERE day = ?",
+                  (t, g("chaos"), g("strikes"), g("winner"), g("reason"), day))
     elif e == "day_player":
-        c.execute("INSERT INTO day_players VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        c.execute("INSERT INTO day_players VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (day, sid, pid, name, t, g("how", ""), g("points", 0), int(bool(g("fired"))), g("pranks", 0), g("reports", 0),
                    g("prepared", 0), g("victim", 0), g("uses", 0), int(bool(g("late"))), g("seconds", 0), g("dist", 0),
                    g("sprint", 0), g("jumps", 0), g("absent", 0), g("max_sus", 0), g("end_sus", 0),
-                   json.dumps(g("rooms", {}), ensure_ascii=False)))
+                   json.dumps(g("rooms", {}), ensure_ascii=False), g("role", ""), int(bool(g("won"))),
+                   g("downs", int(bool(g("fired")))), g("hits", 0), g("misses", 0), g("assists", 0), g("changes", 0)))
+    elif e == "fire":
+        c.execute("INSERT INTO firings (t, day, boss, ai, target, target_sid, correct, room, minute) VALUES (?,?,?,?,?,?,?,?,?)",
+                  (t, day, g("boss", ""), int(bool(g("ai"))), g("target", ""), g("target_sid", ""), int(bool(g("correct"))),
+                   g("room", ""), g("m", 0)))
+    elif e == "tip":
+        c.execute("INSERT INTO tips (t, day, by_npc, culprit, kind, room, minute) VALUES (?,?,?,?,?,?,?)",
+                  (t, day, g("by", ""), g("culprit", ""), g("kind", ""), g("room", ""), g("m", 0)))
     elif e == "prank":
         c.execute("INSERT INTO pranks (t, day, sid, pid, name, kind, victim, human, alibi, laughers, points, room, minute) "
                   "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -201,20 +218,18 @@ def summary():
     for r in q(f"SELECT {KEY} AS k, COUNT(*) AS sessions, SUM(COALESCE(seconds, ? - start)) AS seconds, "
                "MAX(COALESCE(end, start)) AS last, MIN(start) AS first FROM sessions GROUP BY k", now):
         players[r["k"]] = dict(r, name="", platform="", days=0, best=0, pranks=0, prepared=0, hits=0, misses=0, fired=0,
-                               dist=0, jumps=0, sprint=0, victim=0)
+                               dist=0, jumps=0, sprint=0, victim=0, wins=0, boss_days=0, assists=0)
     for r in q(f"SELECT {KEY} AS k, name, platform FROM sessions ORDER BY start"):
         players[r["k"]].update(name=r["name"], platform=r["platform"])
-    for r in q(f"SELECT {KEY} AS k, COUNT(*) AS days, MAX(points) AS best, SUM(fired) AS fired, SUM(dist) AS dist, "
-               "SUM(jumps) AS jumps, SUM(sprint) AS sprint, SUM(victim) AS victim, SUM(prepared) AS prepared "
-               "FROM day_players GROUP BY k"):
+    for r in q(f"SELECT {KEY} AS k, COUNT(*) AS days, MAX(points) AS best, SUM(downs) AS fired, SUM(dist) AS dist, "
+               "SUM(jumps) AS jumps, SUM(sprint) AS sprint, SUM(victim) AS victim, SUM(prepared) AS prepared, "
+               "SUM(won) AS wins, SUM(role = 'boss') AS boss_days, SUM(hits) AS hits, SUM(misses) AS misses, "
+               "SUM(assists) AS assists FROM day_players GROUP BY k"):
         if r["k"] in players:
             players[r["k"]].update({k: v or 0 for k, v in r.items() if k != "k"})
     for r in q(f"SELECT {KEY} AS k, COUNT(*) AS n FROM pranks GROUP BY k"):
         if r["k"] in players:
             players[r["k"]]["pranks"] = r["n"]
-    for r in q(f"SELECT {KEY} AS k, SUM(correct) AS hits, SUM(1 - correct) AS misses FROM reports GROUP BY k"):
-        if r["k"] in players:
-            players[r["k"]].update(hits=r["hits"] or 0, misses=r["misses"] or 0)
 
     rooms = {}
     for r in q("SELECT rooms FROM day_players"):
@@ -239,8 +254,12 @@ def summary():
             "seconds": one("SELECT SUM(COALESCE(seconds, ? - start)) FROM sessions", now),
             "days": one("SELECT COUNT(*) FROM days"),
             "pranks": one("SELECT COUNT(*) FROM pranks"),
-            "reports": one("SELECT COUNT(*) FROM reports"),
-            "fired": one("SELECT COUNT(*) FROM events WHERE e = 'fired'"),
+            "fired": one("SELECT COUNT(*) FROM firings WHERE correct = 1"),
+            "strikes": one("SELECT COUNT(*) FROM firings WHERE correct = 0"),
+            "tips": one("SELECT COUNT(*) FROM tips"),
+            "team_wins": one("SELECT COUNT(*) FROM days WHERE winner = 'team'"),
+            "boss_wins": one("SELECT COUNT(*) FROM days WHERE winner = 'boss'"),
+            "human_boss": one("SELECT COUNT(*) FROM days WHERE boss != ''"),
             "kicked_full": one("SELECT COUNT(*) FROM events WHERE e = 'kick' AND data LIKE '%\"full\"%'"),
             "events": one("SELECT COUNT(*) FROM events"),
             "positions": one("SELECT COUNT(*) FROM positions"),

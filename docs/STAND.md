@@ -7,8 +7,9 @@ aktualisieren.
 
 **Muncler AG – unauffällig Mist bauen.** Ein lustiges 3D-Büro-Spiel in Godot 4.8 (GDScript, alles aus
 einfachen Formen im Code, keine importierten Modelle, auch Töne und Musik entstehen im Code).
-Grossraumbüro mit Kollegen (NPCs), die einen Tagesplan haben. Du musst dich wie ein Kollege benehmen,
-heimlich Streiche spielen und darfst nicht auffallen. Mitspieler sehen genau gleich aus.
+Grossraumbüro mit Kollegen (NPCs), die einen Tagesplan haben. **Team gegen Chef**: Das Team stiftet
+heimlich Chaos (Streiche), jeder als Doppelgänger eines echten Kollegen; der Chef (ein Spieler, jeden Tag
+ein anderer, allein der Computer) sucht und feuert die Unruhestifter und fliegt bei drei Fehlgriffen selbst.
 Regeln und Steuerung: `README.md`. Spielidee: `docs/KONZEPT.md`. Server und Upload: `docs/DEPLOYMENT.md`.
 
 Moritz (Besitzer) schreibt Deutsch (Schweiz, «ss» statt «ß») und ist Godot-Anfänger. Mit ihm auf Deutsch
@@ -18,8 +19,13 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 
 - **Neuer Look** (Spielzeugwelt): runde Formen, gedämpfte Pastellfarben, Schrift Fredoka, Büro als
   schwebende Insel im Himmel. Moritz fand die erste Fassung zu grell, darum bewusst gedämpft.
+- **Neue Regeln «Team gegen Chef»** (Version 7, Dezember 2026; die alten Regeln «jeder für sich» mit
+  Tagesplan und Verdacht liegen im Git-Tag `v0.2-jeder-fuer-sich`): Chaos-Ziel, Doppelgänger, Petzen mit
+  Steckbrief, Aufhalten und Umziehen, Feuern mit Rückkehr als Temporär, Fehlgriffe, Kontrolle, Fallen
+  entschärfen, Kombos, Punkteliste über alle Tage, Karriere auf dem Gerät. Begründung: `docs/KONZEPT.md`.
+  Alle Stellschrauben stehen oben in `scripts/game.gd` unter «Balance».
 - **Online-Mehrspieler** (bis 8 Spieler pro Büro): fester Spielserver auf Hetzner, niemand muss hosten.
-  Arbeitstag, Streiche treffen auch Mitspieler, Verpetzen (R), Rangliste, spätes Einsteigen.
+  Kurze Tage (5½ Minuten) mit Sieger, danach automatisch der nächste Tag mit neuem Chef, spätes Einsteigen.
 - **Büros und Vermittler**: Auf dem Server laufen mehrere Büros (zurzeit 3). «Online spielen» bringt
   einen ohne Warteraum ins nächstbeste öffentliche Büro; der Tag läuft dort von selbst und beginnt nach
   der Rangliste neu. «Privates Büro eröffnen» gibt einen Code und Link (`muncler.ch/?b=CODE`) für Freunde,
@@ -31,7 +37,8 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 - **Sicht nur in den eigenen Raum**: andere Räume liegen unter getöntem Glas, Figuren und vorbereitete
   Streiche darin sind unsichtbar (`office.update_view`). Undurchsichtige Deckel habe ich verworfen: Sie
   verdeckten bei flacher Kamera die eigene Figur.
-- **Wegweiser** (`scripts/guide.gd`): eigener Platz markiert, Pfeil über dem Zielort, Pfeil am Boden.
+- **Markierungen** (`scripts/guide.gd`): eigener Platz (gross mit Pfeil am Boden bei einer Kontrolle),
+  rote «PETZE!»-Marken durch Wände, beim Chef ein Pfeil über der Figur, die R treffen würde.
 - **Kollegen laufen menschlicher** (`npc.gd`): kürzen Ecken ab, wo der direkte Weg frei ist, lenken in
   Bögen und schlingern leicht, gehen unterschiedlich schnell, bleiben einfach mal stehen, machen Umwege,
   zögern vor dem Hinsetzen, stehen am Platz kurz auf, haben «freie Pausen» zum Herumschlendern, joggen
@@ -39,7 +46,8 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 - **Statistik in SQLite** (`server/stats.py`): viele Ereignisse, Tageszusammenfassung pro Spieler,
   Standort alle 5 s; Download als Datenbank oder CSV im Admin.
 - **Töne und Musik** (`scripts/sfx.gd`), Taste M schaltet stumm.
-- **Admin-Seite** https://muncler.ch/admin (Login): wer war da, wie lange, Streiche, Verpetzen, live.
+- **Admin-Seite** https://muncler.ch/admin (Login): wer war da, wie lange, Streiche, Siege Team/Chef,
+  gefeuert und Fehlgriffe, live pro Büro mit Chaos-Stand.
 - **Keine unsichtbaren Hindernisse mehr**: Jede Kollision hat genau die Form des sichtbaren Teils,
   die Glaswände des Chefbüros haben Sockel und farbigen Abschluss, Figuren schieben sich weich weg
   statt zu blockieren.
@@ -48,18 +56,22 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 
 ## Geprüft und nicht geprüft
 
-- Geprüft mit Test-Bots ohne Grafik: allein; lokal ein Server mit zwei Bots; zwei Bots über
-  `wss://play.muncler.ch`. Streiche, Verpetzen, Rangliste, Statistik-Datei: ohne Skriptfehler.
-- Geprüft per Bildschirmfoto: Menü, Spielansicht, Ansicht eines verbundenen Mitspielers.
-- **Nicht geprüft**: die Web-Version in einem echten Browser (Laden, Ton, Maus fangen, zwei Fenster)
-  und wie die Töne klingen. Das muss Moritz ausprobieren.
+- Geprüft mit Test-Bots ohne Grafik (neue Regeln): allein gegen den Computer-Chef; ein Server mit zwei
+  und drei Bots über mehrere Tage (Chef wechselt, Feuern, Fehlgriffe bis zum Rauswurf des Chefs,
+  Rückkehr als Temporär, Petzen, Aufhalten, Umziehen, Kontrolle, Entschärfen, Chef verlässt das Büro,
+  privates Büro mit Warteraum); Computer-Chef geht Tipps nach und feuert; Statistik-Datenbank.
+- Geprüft per Bildschirmfoto: Anzeigen fürs Team, Anzeigen für den Chef, Feierabend-Tafel.
+- **Nicht geprüft**: wie es sich mit echten Menschen spielt. Die Balance (Chaos-Ziel, Dauer von Feuern
+  und Kontrolle, Punkte) ist geschätzt, Bots teleportieren und sagen darüber wenig aus. Ebenfalls nicht
+  geprüft: die Web-Version in einem echten Browser (Laden, Ton, Maus fangen, zwei Fenster) und wie die
+  Töne klingen. Das muss Moritz ausprobieren.
 
 ## Infrastruktur
 
 | Was | Wo | Stand |
 |---|---|---|
 | Webseite | https://muncler.ch (Hostpoint, Apache, Ordner `www/muncler.ch`) | läuft |
-| Spielserver | Hetzner Cloud, Server `muncler-play` (CPX02, Ubuntu 26.04), Dienst `muncler` | läuft |
+| Spielserver | Hetzner Cloud, Server `muncler-play` (CPX02, Ubuntu 26.04), Dienste `muncler@9101…9103`, `muncler-match` | läuft |
 | Spielserver-Adresse | `play.muncler.ch` → `78.18.12.196` | A-Eintrag gesetzt |
 | Admin-Seite | https://play.muncler.ch/admin/ (Caddy, Login), Dienst `muncler-stats` | läuft |
 | Code | github.com/Moritzjenny/muncler (öffentlich) | Branch `main` |
@@ -72,13 +84,14 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 
 ## Offen
 
-1. Moritz testet im Browser (zwei Fenster) und gibt Rückmeldung zu Look, Ton, Steuerung, Tempo.
-2. DNS: Für `play` gibt es im Moment keinen AAAA-Eintrag (nur IPv4). Das funktioniert. Wer will, trägt
-   bei Hostpoint AAAA `play` → `2a01:4f8:1c16:fe49::1` ein.
-3. Vor einem Reddit-Start: mehrere Büros gleichzeitig (im Moment ein Büro mit 8 Plätzen, weitere
-   Besucher bekommen «Das Büro ist voll»), Schutz vor Schummeln (Clients melden ihre Position selbst),
-   Statistik-Datei irgendwann aufräumen (wächst mit jeder Zeile).
-4. Später: Touch-Steuerung fürs Handy, mehr Streiche, automatisches Deployment bei jedem Push.
+1. Moritz spielt die neuen Regeln mit Freunden (am besten 3–5 Leute) und gibt Rückmeldung: Ist das
+   Chaos-Ziel zu leicht oder zu schwer? Ist der Chef zu stark? Macht beides Spass?
+2. Schutz vor Schummeln: Clients melden ihre Position selbst, und der Server schickt allen alle Figuren.
+   Wer als Chef ein zweites Fenster öffnet, könnte sein Team-Fenster zum Spicken benutzen.
+3. Mehr als 3 Büros brauchen einen grösseren Server (ein Büro ≈ 140 MB RAM).
+4. DNS: Für `play` gibt es keinen AAAA-Eintrag (nur IPv4). Das funktioniert.
+5. Später: Schalter «Chef spielt der Computer» im privaten Büro, zweiter Aufpasser ab 6 Spielern,
+   Touch-Steuerung, mehr Streiche, automatisches Deployment bei jedem Push.
 
 ## So ist der Mehrspieler gebaut
 
@@ -90,7 +103,7 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 - Figuren anderer werden leicht verzögert (0,11 s) genau zwischen zwei Positionen vom Server gezeichnet
   (`actor.gd`, Zeitstempel im Schnappschuss). Vorher liefen sie einem Ziel hinterher und ruckelten.
 - Spieler schicken 20× pro Sekunde ihre Position; der Server schickt 20× pro Sekunde alle Figuren
-  (`_c_snap`) und 10× den eigenen Stand (`_c_me`: Verdacht, Punkte, Hinweistext).
+  (`_c_snap`) und 10× den eigenen Stand (`_c_me`: Punkte, Chaos, Fehlgriffe, Petzen, Hinweistext).
 - `VERSION` in `game.gd` hochzählen, wenn sich am Netzwerk etwas ändert, und Server und Web zusammen
   neu veröffentlichen.
 
@@ -98,7 +111,7 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 
 ```bash
 godot --path .                                                   # spielen
-godot --headless --path . -- --bot --solo --showtime=60 --nofire # Testlauf allein
+godot --headless --path . -- --bot --solo --showtime=60          # Testlauf allein
 ./scripts/deploy-server.sh                                       # Spielserver aktualisieren
 ./scripts/build-web.sh && ./scripts/deploy.sh                    # Web-Version auf muncler.ch laden
 ```

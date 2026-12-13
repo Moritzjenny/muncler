@@ -68,9 +68,12 @@ aktualisieren, ohne das Spiel neu zu starten: `./scripts/deploy-server.sh --nur-
 - Der Dienst `muncler-stats` (`server/stats.py`, nur Python 3) liest diese Zeilen laufend in die
   SQLite-Datenbank `/opt/muncler/stats/muncler.db` ein und beantwortet die Admin-Seite unter
   `/admin/api/…` (Übersicht, Download der Datenbank, Tabellen als CSV).
-- Tabellen: `sessions` (Besuche), `days` (Arbeitstage), `day_players` (ein Spieler an einem Tag: Punkte,
-  Strecke, Sprünge, Rennen, Verdacht, Zeit pro Raum), `pranks`, `reports`, `positions` (alle 5 s der
-  Standort), `events` (alles andere roh als JSON).
+- Tabellen: `sessions` (Besuche), `days` (Arbeitstage: Chef, Chaos-Ziel, Chaos, Fehlgriffe, Sieger),
+  `day_players` (ein Spieler an einem Tag: Rolle, Sieg, Punkte, Strecke, Sprünge, Rennen, Zeit pro Raum),
+  `pranks`, `firings` (wen der Chef gefeuert hat, richtig oder Fehlgriff), `tips` (Petzen), `positions`
+  (alle 5 s der Standort), `events` (alles andere roh als JSON). `reports` stammt aus den alten Regeln.
+  Ändert sich der Aufbau, `VERSION` in `stats.py` hochzählen: Der Dienst baut die Datenbank dann beim
+  Start aus den Ereignis-Dateien neu auf.
 - Gespeichert werden Spitznamen, eine zufällige Geräte-Kennung (bleibt im Browser, erkennt Wiederkehrer),
   Plattform, Sprache, Fenstergrösse und Spielereignisse. **Keine IP-Adressen.**
 - Platz: grob 0,2 MB pro Spieler und Spielstunde. Die Datenbank lässt sich jederzeit neu aufbauen:

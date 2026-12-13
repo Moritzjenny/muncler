@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Alles, was flach über dem Spiel liegt: Menü, Lobby, Anzeigen im Spiel
-## (Uhr, Tagesplan, Verdacht, Punkte, Minikarte) und die Rangliste am Feierabend.
+## (Uhr, Rolle, Chaos-Balken, Steckbriefe, Punkteliste, Minikarte) und die Rangliste am Feierabend.
 ## Gleicher Look wie die Welt: weisse runde Tafeln, dunkler Rand, Bonbonfarben.
 
 @onready var game = $"../Game"
@@ -26,11 +26,24 @@ var invite_box: Control
 var invite_lbl: Label
 var code_edit: LineEdit
 var clock_lbl: Label
-var now_lbl: Label
-var next_lbl: Label
-var place_lbl: Label
-var sus_bar: ProgressBar
-var sus_lbl: Label
+var role_lbl: Label
+var hint_lbl: Label
+var sub_lbl: Label
+var chaos_bar: ProgressBar
+var chaos_lbl: Label
+var strike_lbl: Label
+var tips_panel: Control
+var tips_text: RichTextLabel
+var score_text: RichTextLabel
+var down_lbl: Label
+var help_lbl: Label
+var career_lbl: Label
+var end_sub: Label
+var end_career: RichTextLabel
+var end_bar: ProgressBar
+var end_count: Label
+var _tips_t := 0.0
+var _chaos_shown := 0.0
 var points_lbl: Label
 var carry_lbl: Label
 var log_box: VBoxContainer
@@ -67,6 +80,8 @@ func _ready() -> void:
 	game.banner.connect(_show_banner)
 	game.log_added.connect(_add_log)
 	game.roster_changed.connect(_fill_roster)
+	game.roster_changed.connect(_fill_scores)
+	game.tips_changed.connect(_fill_tips)
 	game.net_message.connect(func(t): msg_lbl.text = t)
 	Sfx.mute_changed.connect(func(m): mute_lbl.text = "[M] Ton ein" if m else "[M] Ton aus")
 	_refresh()
@@ -240,9 +255,9 @@ func _build_menu() -> void:
 	v.add_child(p)
 	var pv := _vbox(p, 12)
 	var d := _rich(600, 18)
-	d.append_text("Du bist ein ganz normaler Angestellter. [b]Ganz normal.[/b] Halte dich an deinen "
-		+ "Tagesplan, spiel heimlich Streiche und lass dich nicht erwischen. Alle Figuren sehen gleich aus: "
-		+ "Wer ist Kollege, wer ein Mitspieler? [b]Verpetze[/b] die anderen, bevor sie dich verpetzen.")
+	d.append_text("[b]Das Team[/b] stiftet heimlich Chaos im Büro, getarnt als ganz normale Kollegen. "
+		+ "[b]Der Chef[/b] versucht herauszufinden, wer von all den Figuren ein Unruhestifter ist – und feuert ihn. "
+		+ "Feuert er dreimal einen echten Kollegen, fliegt er selbst. Jeden Tag ist jemand anderes Chef.")
 	pv.add_child(d)
 	var row := _hbox(pv)
 	row.add_child(_label("Dein Name", 22, Look.INK, true))
@@ -253,6 +268,9 @@ func _build_menu() -> void:
 	if cfg.load(SETTINGS) == OK:
 		name_edit.text = cfg.get_value("spieler", "name", "")
 
+	career_lbl = _label("", 16, Look.PURPLE.darkened(0.35), true)
+	career_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv.add_child(career_lbl)
 	var invited := Net.invite_code()
 	var online := _button("Online spielen" if invited == "" else "Ins Büro %s eintreten" % invited, Look.PINK, 30)
 	online.pressed.connect(func(): _save_name(); _clear_log(); game.play_online(name_edit.text, invited))
@@ -296,7 +314,7 @@ func _build_menu() -> void:
 	msg_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	pv.add_child(msg_lbl)
-	var keys := _label("WASD gehen · Maus schauen · Shift rennen · Leertaste springen · E benutzen · F Streich · R verpetzen · M Ton",
+	var keys := _label("WASD gehen · Maus schauen · Shift rennen · Leertaste springen · E benutzen · F halten: Streich · R halten: feuern (Chef) · M Ton",
 		15, Color(Look.INK, 0.6))
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pv.add_child(keys)
@@ -389,15 +407,17 @@ func _fill_roster() -> void:
 	var n: int = game.roster.size()
 	invite_box.visible = game.office_code != ""
 	lobby_start.visible = not game.public_office
-	lobby_title.text = "Gleich geht es los" if game.public_office else "Wer ist heute im Büro?"
+	var soon: bool = game.public_office or game.lobby_soon
+	lobby_start.visible = not soon
+	lobby_title.text = "Gleich geht es los" if soon else "Wer ist heute im Büro?"
 	if game.office_code != "":
 		invite_lbl.text = "Privates Büro · Code %s\n%s" % [game.office_code, Net.invite_link(game.office_code)]
-	if game.public_office:
+	if soon:
 		lobby_hint.text = "Der nächste Arbeitstag beginnt in wenigen Sekunden …"
 	elif n <= 1:
-		lobby_hint.text = "Du bist allein hier. Schick den Link an Freunde – oder öffne die Seite in einem zweiten Fenster."
+		lobby_hint.text = "Du bist allein hier: Dann spielt der Computer den Chef. Schick den Link an Freunde – ab zwei Spielern ist jeden Tag jemand von euch der Chef."
 	else:
-		lobby_hint.text = "%d Spieler bereit. Wer später kommt, steigt einfach mitten im Tag ein." % n
+		lobby_hint.text = "%d Spieler bereit. Einer wird Chef, der Rest ist das Team – die Rolle wechselt jeden Tag. Wer später kommt, steigt einfach ein." % n
 
 
 # ======================================================================
@@ -415,42 +435,54 @@ func _build_hud() -> void:
 	var v := _vbox(m)
 	var top := _hbox(v)
 
-	# links: Uhr und Tagesplan
+	# links: Uhr, Rolle, Hinweis – darunter (nur beim Chef) die Steckbriefe
+	var leftcol := _vbox(top, 8)
+	leftcol.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var left := _panel()
 	left.custom_minimum_size = Vector2(370, 0)
-	left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	top.add_child(left)
+	leftcol.add_child(left)
 	var lv := _vbox(left, 2)
 	clock_lbl = _label("08:00", 44, Look.INK, true)
 	lv.add_child(clock_lbl)
-	now_lbl = _label("", 21, Look.INK, true)
-	now_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	now_lbl.custom_minimum_size = Vector2(336, 0)
-	lv.add_child(now_lbl)
-	place_lbl = _label("", 17, Look.GREEN.darkened(0.35), true)
-	place_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	place_lbl.custom_minimum_size = Vector2(336, 0)
-	lv.add_child(place_lbl)
-	next_lbl = _label("", 16, Color(Look.INK, 0.6))
-	lv.add_child(next_lbl)
+	role_lbl = _label("", 22, Look.INK, true)
+	role_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	role_lbl.custom_minimum_size = Vector2(336, 0)
+	lv.add_child(role_lbl)
+	hint_lbl = _label("", 17, Look.GREEN.darkened(0.35), true)
+	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	hint_lbl.custom_minimum_size = Vector2(336, 0)
+	lv.add_child(hint_lbl)
+	sub_lbl = _label("", 15, Color(Look.INK, 0.6))
+	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	sub_lbl.custom_minimum_size = Vector2(336, 0)
+	lv.add_child(sub_lbl)
+	var tp := _panel(Look.YELLOW.lightened(0.55))
+	tp.custom_minimum_size = Vector2(370, 0)
+	leftcol.add_child(tp)
+	tips_panel = tp
+	tips_text = _rich(336, 16)
+	tp.add_child(tips_text)
 
 	_spacer(top, true)
 
-	# Mitte: Verdacht
+	# Mitte: Chaos (das Ziel des Teams) und die Fehlgriffe des Chefs
 	var mid := _panel()
 	mid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(mid)
 	var mv := _vbox(mid, 6)
-	sus_lbl = _label("VERDACHT", 18, Look.INK, true)
-	sus_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mv.add_child(sus_lbl)
-	sus_bar = _bar(Look.RED, 320, 28)
-	sus_bar.max_value = 100
-	mv.add_child(sus_bar)
+	chaos_lbl = _label("CHAOS", 20, Look.INK, true)
+	chaos_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mv.add_child(chaos_lbl)
+	chaos_bar = _bar(Look.PINK, 360, 30)
+	chaos_bar.max_value = 1.0
+	mv.add_child(chaos_bar)
+	strike_lbl = _label("", 16, Color(Look.INK, 0.7), true)
+	strike_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mv.add_child(strike_lbl)
 
 	_spacer(top, true)
 
-	# rechts: Punkte, Tasche, Minikarte, Logbuch
+	# rechts: Punkte, Tasche, Minikarte, Punkteliste, Logbuch
 	var right := _panel()
 	right.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(right)
@@ -467,12 +499,16 @@ func _build_hud() -> void:
 	minimap.office = office
 	minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
 	rv.add_child(minimap)
+	score_text = _rich(246, 15)
+	rv.add_child(score_text)
 	log_box = _vbox(rv, 2)
 	mute_lbl = _label("[M] Ton aus", 14, Color(Look.INK, 0.5))
 	mute_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rv.add_child(mute_lbl)
 
 	_spacer(v, false)
+	down_lbl = _float("", 46, Look.RED)
+	v.add_child(down_lbl)
 	banner_lbl = _float("", 34)
 	banner_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	v.add_child(banner_lbl)
@@ -486,9 +522,54 @@ func _build_hud() -> void:
 	hold_bar = _bar(Look.YELLOW, 300, 20)
 	hold_bar.max_value = 1.0
 	hb.add_child(hold_bar)
-	var help := _float("WASD gehen · Shift rennen (auffällig) · Leertaste springen (auffällig) · E benutzen · F halten: Streich · R halten: verpetzen · Esc Maus frei",
-		15, Look.WHITE)
-	v.add_child(help)
+	help_lbl = _float("", 15, Look.WHITE)
+	v.add_child(help_lbl)
+
+
+func _num(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "'" + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+
+## Punkteliste aller Spieler in diesem Büro (gesamt, in Grün die Punkte von heute)
+func _fill_scores() -> void:
+	if score_text == null:
+		return
+	score_text.clear()
+	var list: Array = game.roster.duplicate()
+	list.sort_custom(func(a, b): return a[2] > b[2])
+	for r in list:
+		if r.size() < 5:
+			continue
+		var line := "%s%s  [b]%s[/b]" % [r[1], " (Chef)" if r[4] else "", _num(r[2])]
+		if r[3] != 0:
+			line += "  [color=#3f8f66]%s%d[/color]" % ["+" if r[3] > 0 else "", r[3]]
+		if r[0] == game.my_slot:
+			line = "[bgcolor=#ffe99a]" + line + " [/bgcolor]"
+		score_text.append_text("[right]" + line + "[/right]\n")
+
+
+## Steckbriefe: Was die Petzen dem Chef beschrieben haben
+func _fill_tips() -> void:
+	if tips_text == null:
+		return
+	tips_text.clear()
+	tips_text.append_text("[b]STECKBRIEFE[/b]\n")
+	if game.tips.is_empty():
+		tips_text.append_text("[color=#6b6280]Noch kein Tipp. Kollegen, die einen Streich sehen, kommen zu dir gerannt.[/color]")
+		return
+	for tip in game.tips:
+		var names: Array = []
+		for a in tip["acc"]:
+			names.append(game.ACC_NAMES[int(a) % game.ACC_NAMES.size()])
+		var age := int((Time.get_ticks_msec() - tip["t"]) / 1000.0)
+		tips_text.append_text("[bgcolor=#%s]      [/bgcolor][bgcolor=#%s]   [/bgcolor]  [b]%s[/b]\n[color=#6b6280]%s · %s · vor %d s[/color]\n" % [
+			(tip["color"] as Color).to_html(false), (tip["acc_color"] as Color).to_html(false),
+			" + ".join(names) if not names.is_empty() else "ohne Extras", tip["room"], tip["what"], age])
 
 
 func _show_banner(text: String, color: Color) -> void:
@@ -523,21 +604,31 @@ func _clear_log() -> void:
 func _build_end() -> void:
 	end_panel = _center()
 	var p := _panel()
-	p.custom_minimum_size = Vector2(640, 0)
+	p.custom_minimum_size = Vector2(680, 0)
 	end_panel.add_child(p)
-	var v := _vbox(p, 10)
+	var v := _vbox(p, 8)
 	end_title = _label("", 56, Look.INK, true)
 	end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(end_title)
-	end_text = _rich(600, 19)
+	end_sub = _label("", 19, Color(Look.INK, 0.7), true)
+	end_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	end_sub.autowrap_mode = TextServer.AUTOWRAP_WORD
+	end_sub.custom_minimum_size = Vector2(640, 0)
+	v.add_child(end_sub)
+	end_text = _rich(640, 19)
 	v.add_child(end_text)
+	end_career = _rich(640, 17)
+	v.add_child(end_career)
+	end_bar = _bar(Look.PURPLE, 640, 16)
+	end_bar.max_value = 1.0
+	v.add_child(end_bar)
+	end_count = _label("", 20, Look.PURPLE.darkened(0.3), true)
+	end_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(end_count)
 	end_again = _button("Neuer Arbeitstag", Look.PINK, 28)
 	end_again.pressed.connect(func():
 		_clear_log()
-		if game.solo:
-			game.play_solo(game.my_name)
-		else:
-			game.request_start())
+		game.play_solo(game.my_name))
 	v.add_child(end_again)
 	var back := _button("Zurück zum Menü", Look.YELLOW, 20)
 	back.pressed.connect(func(): game.leave())
@@ -546,40 +637,70 @@ func _build_end() -> void:
 
 func _fill_end() -> void:
 	var mine: Dictionary = game.my_result()
-	var was_fired: bool = mine.get("fired", false)
-	end_title.text = "GEFEUERT!" if was_fired else "FEIERABEND!"
-	end_title.add_theme_color_override("font_color", Look.RED.darkened(0.15) if was_fired else Look.INK)
+	var won: bool = mine.get("won", false)
+	if game.end_winner == "":
+		end_title.text = "FEIERABEND!"
+		end_title.add_theme_color_override("font_color", Look.INK)
+	elif mine.is_empty():
+		end_title.text = "DAS TEAM GEWINNT!" if game.end_winner == "team" else "DER CHEF GEWINNT!"
+		end_title.add_theme_color_override("font_color", Look.INK)
+	elif won:
+		end_title.text = "GEWONNEN!"
+		end_title.add_theme_color_override("font_color", Look.GREEN.darkened(0.4))
+	else:
+		end_title.text = "VERLOREN!"
+		end_title.add_theme_color_override("font_color", Look.RED.darkened(0.15))
+	var who := ""
+	if game.end_winner == "team":
+		who = "Das Team gewinnt: "
+	elif game.end_winner == "boss":
+		who = "Der Chef gewinnt: "
+	end_sub.text = "%s%s\nChaos %s von %s" % [who, game.end_reason, _num(game.me["chaos"]), _num(game.me["target"])]
 	end_text.clear()
 	if game.results.size() > 1:
 		var place := 1
 		for r in game.results:
-			var line := "%d.  [b]%s[/b]   %d Punkte" % [place, r["name"], r["points"]]
-			if r["fired"]:
-				line += "  [color=#d9485f](gefeuert)[/color]"
-			if r["reports"] > 0:
-				line += "  [color=#7a6aa8]· %d× richtig verpetzt[/color]" % r["reports"]
+			var line := "%d.  [b]%s[/b]%s   +%s heute  [color=#7a6aa8]· gesamt %s[/color]" % [place, r["name"],
+				" (Chef)" if r["role"] == "boss" else "", _num(r["points"]), _num(r["total"])]
+			if r["downs"] > 0:
+				line += "  [color=#d9485f]· %d× gefeuert[/color]" % r["downs"]
 			if r["slot"] == game.my_slot:
 				line = "[bgcolor=#ffe99a]" + line + "  ← du [/bgcolor]"
 			end_text.append_text(line + "\n")
 			place += 1
 		end_text.append_text("\n")
 	if mine.is_empty():
-		end_text.append_text("Du hast diesmal nur zugeschaut.")
-		return
-	end_text.append_text("[font_size=34][b]%d Punkte[/b][/font_size]\nTitel: [b]%s[/b]\n\n" % [mine["points"], game.rank_title(mine)])
-	if mine["pranks"].is_empty():
-		end_text.append_text("Keine Streiche. Sehr verdächtig unverdächtig.")
-	for p in mine["pranks"]:
-		var extra := ""
-		if p[2]:
-			extra += " · Alibi"
-		if p[3] > 0:
-			extra += " · %d lachten" % p[3]
-		end_text.append_text("• %s → %s: [b]+%d[/b][color=#7a6aa8]%s[/color]\n" % [p[0], p[4], p[1], extra])
-	if game.public_office:
-		end_text.append_text("\n[color=#7a6aa8]Der nächste Arbeitstag beginnt in %d Sekunden.[/color]" % int(game.end_wait))
-	elif not game.solo:
-		end_text.append_text("\n[color=#7a6aa8]In %d Sekunden geht es zurück in die Lobby.[/color]" % int(game.end_wait))
+		end_text.append_text("Du bist erst zum Feierabend gekommen. Gleich geht es weiter.")
+	else:
+		end_text.append_text("[font_size=34][b]+%s Punkte[/b][/font_size]\nTitel des Tages: [b]%s[/b]\n" % [_num(mine["points"]), game.rank_title(mine)])
+		if mine["role"] == "boss":
+			end_text.append_text("Richtig gefeuert: [b]%d[/b] · Fehlgriffe: [b]%d[/b]\n" % [mine["hits"], mine["misses"]])
+		else:
+			if mine["pranks"].is_empty():
+				end_text.append_text("Kein einziger Streich ging los. Morgen wird's besser!\n")
+			for p in mine["pranks"]:
+				var extra := ""
+				if p[2]:
+					extra += " · vor den Augen des Chefs"
+				if p[3] > 0:
+					extra += " · %d lachten" % p[3]
+				end_text.append_text("• %s → %s: [b]+%d[/b][color=#7a6aa8]%s[/color]\n" % [p[0], p[4], p[1], extra])
+	_fill_career(end_career, end_bar)
+	end_again.visible = game.solo
+	end_count.visible = not game.solo
+
+
+## Karriere-Zeile mit Fortschrittsbalken (im Menü und am Feierabend)
+func _fill_career(text: RichTextLabel, bar: ProgressBar) -> void:
+	var c: Dictionary = game.career()
+	text.clear()
+	var line := "Karriere: [b]%s[/b] · %s Punkte" % [c["title"], _num(c["points"])]
+	if c["next"] > 0:
+		line += "  [color=#7a6aa8]· noch %s bis «%s»[/color]" % [_num(c["next"] - c["points"]), c["next_title"]]
+		bar.value = float(c["points"] - c["from"]) / float(c["next"] - c["from"])
+	else:
+		bar.value = 1.0
+	text.append_text("[center]" + line + "[/center]")
 
 
 # ======================================================================
@@ -589,21 +710,32 @@ func _fill_end() -> void:
 func _refresh() -> void:
 	var p: String = game.phase
 	if p == "day" and end_panel.visible:
-		_clear_log()   # öffentliches Büro: der nächste Tag beginnt von selbst
+		_clear_log()   # der nächste Tag beginnt von selbst
 	menu.visible = p == "menu"
 	connecting.visible = p == "connecting"
 	lobby.visible = p == "lobby"
 	hud.visible = p == "day"
 	end_panel.visible = p == "end"
 	get_viewport().gui_release_focus()
+	if p == "menu":
+		var c: Dictionary = game.career()
+		career_lbl.text = "Karriere: %s · %s Punkte" % [c["title"], _num(c["points"])] if c["days"] > 0 else ""
+		career_lbl.visible = c["days"] > 0
 	if p == "end":
 		_fill_end()
-		end_again.visible = not game.public_office
 	if p == "lobby":
 		_fill_roster()
-	if p == "day" and not game.fired:
+	if p == "day":
+		_fill_scores()
+		_fill_tips()
+		_chaos_shown = 0.0
+		tips_panel.visible = game.my_role == "boss"
+		if game.my_role == "boss":
+			help_lbl.text = "WASD gehen · Shift rennen · E Fallen entschärfen · F halten: Kontrolle · R halten: feuern · Esc Maus frei"
+		else:
+			help_lbl.text = "WASD gehen · Shift rennen · Leertaste springen · E benutzen · F halten: Streich, Petze aufhalten, umziehen · Esc Maus frei"
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif p != "day":
+	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -621,54 +753,79 @@ func _process(delta: float) -> void:
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		banner_lbl.modulate.a = clampf(_banner_t, 0.0, 1.0)
+	if game.phase == "end":
+		end_count.text = "Nächster Arbeitstag in %d s – mit neuem Chef …" % int(ceil(game.end_left))
+		return
 	if game.phase != "day":
 		return
 	var me: Dictionary = game.me
 	var m := int(game.minute)
+	var is_boss: bool = game.my_role == "boss"
 	clock_lbl.text = "%02d:%02d" % [m / 60, m % 60]
 	click_lbl.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+
+	# Chaos-Balken (läuft weich hoch) und Fehlgriffe
+	var tg: float = maxf(1.0, me["target"])
+	_chaos_shown = lerpf(_chaos_shown, me["chaos"], 1.0 - exp(-6.0 * delta))
+	chaos_bar.value = clampf(_chaos_shown / tg, 0.0, 1.0)
+	chaos_lbl.text = "CHAOS  %s / %s" % [_num(me["chaos"]), _num(int(tg))]
+	var dots := ""
+	for i in game.MAX_STRIKES:
+		dots += "✗ " if i < me["strikes"] else "· "
+	strike_lbl.text = "Fehlgriffe des Chefs:  %s" % dots
+
+	# Rolle und der wichtigste Hinweis
+	var warn := Look.RED.darkened(0.2)
+	var calm := Look.GREEN.darkened(0.4)
+	if is_boss:
+		role_lbl.text = "DU BIST DER CHEF"
+		sub_lbl.text = "Nah an eine Figur heran und R halten: feuern. Drei Fehlgriffe, und du fliegst selbst."
+		if me["control"] > 0.0:
+			hint_lbl.text = "Kontrolle läuft: noch %d s. Wer rennt jetzt herum?" % int(ceil(me["control"]))
+			hint_lbl.add_theme_color_override("font_color", warn)
+		elif me["control_in"] > 0.0:
+			hint_lbl.text = "Kontrolle wieder möglich in %d s" % int(ceil(me["control_in"]))
+			hint_lbl.add_theme_color_override("font_color", Color(Look.INK, 0.6))
+		else:
+			hint_lbl.text = "[F halten] Kontrolle: alle an den Platz!"
+			hint_lbl.add_theme_color_override("font_color", calm)
+	else:
+		role_lbl.text = "TEAM · Chef: %s" % (game.boss_name if game.boss_name != "" else "Herr Brunner")
+		sub_lbl.text = "Fallen stellen, wenn niemand hinsieht. Punkte gibt es, wenn ein Opfer hineintappt."
+		hint_lbl.add_theme_color_override("font_color", warn)
+		if game.fired:
+			hint_lbl.text = "Gefeuert – gleich bist du als Temporär zurück"
+		elif me["control"] > 0.0:
+			hint_lbl.text = "KONTROLLE! Setz dich an einen Platz (noch %d s)" % int(ceil(me["control"]))
+		elif me["witnesses"] > 0:
+			hint_lbl.text = "%d %s dich – lass los, sonst wird gepetzt!" % [me["witnesses"], "sieht" if me["witnesses"] == 1 else "sehen"]
+		elif me["petzen"].size() > 0:
+			hint_lbl.text = "Petze unterwegs zum Chef! Aufhalten mit F"
+		elif me["boss_seen"]:
+			hint_lbl.text = "Der Chef ist in Sicht – siehe Karte"
+			hint_lbl.add_theme_color_override("font_color", Look.ORANGE.darkened(0.3))
+		else:
+			hint_lbl.text = "Niemand schaut. Stifte Chaos!"
+			hint_lbl.add_theme_color_override("font_color", calm)
+	down_lbl.visible = game.fired
 	if game.fired:
-		now_lbl.text = "Gefeuert – du schaust nur noch zu"
-		place_lbl.text = ""
-		next_lbl.text = ""
-		prompt_lbl.text = ""
-		hold_bar.visible = false
-		minimap.queue_redraw()
-		return
-	var cur: Dictionary = game.current_entry(game.my_sched)
-	now_lbl.text = "Jetzt: " + game.place_name(cur["kind"])
-	var nxt: Dictionary = game.next_entry(game.my_sched)
-	if nxt.is_empty():
-		next_lbl.text = ""
-	else:
-		var nm := int(nxt["start"])
-		next_lbl.text = "Danach %02d:%02d: %s" % [nm / 60, nm % 60, game.place_name(nxt["kind"])]
-	if me["at_place"]:
-		place_lbl.text = "Du bist am richtigen Ort."
-		place_lbl.add_theme_color_override("font_color", Look.GREEN.darkened(0.4))
-	elif me["absent_t"] < game.ABSENCE_GRACE:
-		place_lbl.text = "Nicht am Platz – noch %d s, bis es auffällt" % int(game.ABSENCE_GRACE - me["absent_t"])
-		place_lbl.add_theme_color_override("font_color", Look.ORANGE.darkened(0.25))
-	else:
-		place_lbl.text = "Nicht am Platz – die Kollegen wundern sich!"
-		place_lbl.add_theme_color_override("font_color", Look.RED.darkened(0.2))
-	sus_bar.value = me["suspicion"]
-	if me["witnesses"] > 0:
-		sus_lbl.text = "VERDACHT – %d %s dich!" % [me["witnesses"], "sieht" if me["witnesses"] == 1 else "sehen"]
-	elif game.boss_angry > 0.0:
-		sus_lbl.text = "VERDACHT – der Chef sucht den Täter!"
-	else:
-		sus_lbl.text = "VERDACHT"
-	points_lbl.text = "%d Punkte" % me["points"]
+		down_lbl.text = "GEFEUERT!\nzurück in %d s" % int(ceil(game.down_left))
+	_tips_t -= delta
+	if _tips_t <= 0.0 and is_boss:
+		_tips_t = 1.0
+		_fill_tips()
+
+	points_lbl.text = "%s Punkte" % _num(me["points"])
 	carry_lbl.text = ["", "In der Hand: Furzkissen", "In der Hand: Tacker"][me["carrying"]]
-	prompt_lbl.text = me["prompt"]
-	hold_bar.visible = me["hold"] > 0.0
+	prompt_lbl.text = "" if game.fired else me["prompt"]
+	hold_bar.visible = me["hold"] > 0.0 and not game.fired
 	hold_bar.value = me["hold"]
 	minimap.queue_redraw()
 
 
-## Kleine Karte: Räume, dein Zielort (gelb umrandet), du (weiss), der Chef (rot).
-## Mitspieler sind absichtlich nicht drauf.
+## Kleine Karte: Räume und du (weiss). Das Team sieht seine Mitglieder (grün), den eigenen Platz
+## (gelb) und den Chef (rot) – ihn aber nur, solange jemand aus dem Team ihn sieht; sonst bleibt
+## ein blasser Punkt, wo er zuletzt war. Der Chef sieht die Räume, aus denen ein Tipp kam.
 class Minimap extends Control:
 	var game
 	var office
@@ -677,32 +834,42 @@ class Minimap extends Control:
 		var s := size.x / 41.0
 		return Vector2((x + 20.5) * s, (z + 14.5) * s)
 
+	func _dot(p: Vector3, color: Color, r := 4.5) -> void:
+		draw_circle(_to_map(p.x, p.z), r + 2.0, Look.INK)
+		draw_circle(_to_map(p.x, p.z), r, color)
+
 	func _draw() -> void:
 		if office == null or game == null or game.player == null:
 			return
 		var s := size.x / 41.0
 		draw_style_box(_bg(), Rect2(Vector2.ZERO, Vector2(size.x, 29.0 * s)))
-		var cur: Dictionary = game.current_entry(game.my_sched)
-		var target_room: String = game.target_room(cur["kind"])
+		var is_boss: bool = game.my_role == "boss"
+		var hot := {}
+		if is_boss:
+			for tip in game.tips:
+				if Time.get_ticks_msec() - tip["t"] < 25000:
+					hot[tip["room"]] = true
 		for r in office.ROOMS:
 			var rect: Rect2 = office.ROOMS[r]
 			var rr := Rect2(_to_map(rect.position.x, rect.position.y), rect.size * s).grow(-1.5)
 			draw_rect(rr, (office.ROOM_LOOK[r][2] as Color).lightened(0.35))
-			if r == target_room and not game.fired:
+			if hot.has(r):
 				draw_rect(rr, Look.INK, false, 5.0)
-				draw_rect(rr, Look.YELLOW, false, 3.0)
-		if cur["kind"] == "desk" and game.my_desk_spot >= 0 and not game.fired:
-			var dp: Vector3 = office.spots[game.my_desk_spot]["pos"]
-			draw_circle(_to_map(dp.x, dp.z), 7.5, Look.INK)
-			draw_circle(_to_map(dp.x, dp.z), 5.5, Look.YELLOW)
-		var boss = game.boss_node()
-		if boss != null and boss.present:
-			draw_circle(_to_map(boss.position.x, boss.position.z), 6.5, Look.INK)
-			draw_circle(_to_map(boss.position.x, boss.position.z), 4.5, Look.RED)
+				draw_rect(rr, Look.RED, false, 3.0)
+		if not is_boss:
+			if game.my_desk_spot >= 0:
+				var dp: Vector3 = office.spots[game.my_desk_spot]["pos"]
+				_dot(dp, Look.YELLOW, 4.0)
+			for slot in game.puppets:
+				if slot != game.boss_slot and game.puppets[slot].present:
+					_dot(game.puppets[slot].position, Look.GREEN, 4.0)
+			if game.me["boss_seen"] and game.boss_view_pos() != Vector3.INF:
+				_dot(game.boss_view_pos(), Look.RED, 5.0)
+			elif game.boss_last_seen != Vector3.INF:
+				var lp: Vector3 = game.boss_last_seen
+				draw_circle(_to_map(lp.x, lp.z), 5.0, Color(Look.RED, 0.35))
 		if not game.fired:
-			var p: Vector3 = game.player.global_position
-			draw_circle(_to_map(p.x, p.z), 6.5, Look.INK)
-			draw_circle(_to_map(p.x, p.z), 4.5, Color.WHITE)
+			_dot(game.player.global_position, Color.WHITE)
 
 	func _bg() -> StyleBoxFlat:
 		var sb := StyleBoxFlat.new()

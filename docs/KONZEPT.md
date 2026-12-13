@@ -2,28 +2,35 @@
 
 ## Idee in einem Satz
 
-Im Grossraumbüro sehen alle gleich aus. Du musst dich wie ein braver NPC benehmen und trotzdem möglichst
-viele Streiche spielen, ohne dass es jemand merkt.
+Im Grossraumbüro sehen alle gleich aus: Das Team stiftet heimlich Chaos, der Chef sucht unter lauter
+Doppelgängern die Unruhestifter – und darf sich dabei nicht zu oft irren.
 
 ## Kern
 
-- **Tarnung**: Alle Figuren sehen gleich aus (Bohnen in Bürofarben, kleine Accessoires). Wer rennt,
-  springt oder nicht dort ist, wo er laut Plan sein sollte, fällt auf.
-- **Tagesplan**: Arbeiten am Platz, Meetings (9:30, 11:00, 14:00, 15:30), Kaffee, Znüni, WC, Kopierraum.
-  Die NPCs halten sich daran, du solltest es auch.
+- **Team gegen Chef** (asymmetrisch): Ein Spieler ist der Chef, alle anderen arbeiten zusammen. Die Rolle
+  wechselt jeden Tag, damit alle beides spielen. Allein spielt der Computer den Chef.
+- **Doppelgänger**: Jedes Teammitglied ist die genaue Kopie eines echten Kollegen. Der Chef kann also
+  nie am Aussehen allein entscheiden; er muss beobachten, wer sich wie ein Mensch benimmt.
 - **Streiche mit Verzögerung**: Vorbereiten ist riskant, das Auslösen passiert später durch das Opfer.
-  Wer dann ein Alibi hat (am geplanten Ort ist), bekommt doppelt.
-- **Verdacht**: NPCs haben ein Blickfeld (etwa 9 m, Wände und Trennwände blockieren). Der Chef sieht weiter
-  und reagiert 2,5× stärker. Bei 100 Verdacht ist man gefeuert.
+  Punkte gibt es erst dann – das hält die Spannung hoch und lässt Zeit zum Verschwinden.
+- **Petzen**: Kollegen, die eine Vorbereitung sehen, rennen zum Chef und liefern einen Steckbrief. Das
+  Team kann sie abfangen oder sich umziehen und so den echten Kollegen ans Messer liefern.
+- **Risiko für den Chef**: Drei gefeuerte Unschuldige, und er fliegt selbst. Feuern ist darum nie gratis.
+- **Kurze Runden**: Ein Tag dauert etwa 5½ Minuten und endet mit einem klaren Sieger. Danach geht es
+  sofort mit neuem Chef weiter («nur noch ein Tag»).
+- **Langzeit-Anreiz**: Punkteliste über alle Tage im Büro und eine Karriere mit Titeln, die auf dem
+  Gerät gespeichert bleibt.
 
-## Mehrspieler
+## Warum so (und nicht mehr jeder für sich)
 
-- 2–8 Spieler, alle sehen aus wie NPCs. Niemand weiss, welche Figur ein Mensch ist.
-- Streiche treffen auch Mitspieler (Kaffee versalzen, Furzkissen auf ihrem Stuhl).
-- **Verpetzen**: Man kann eine Figur beim Chef melden. Richtig geraten: der andere bekommt viel Verdacht,
-  man selbst Punkte. Falsch geraten (ein NPC): eigener Verdacht steigt.
-- Am Ende des Tages: Rangliste mit Punkten und Titeln («Büro-Legende» …).
-- Der Server rechnet alles (Uhr, Kollegen, Streiche, Verdacht, Punkte), die Spieler steuern nur ihre Figur.
+Die erste Fassung (Git-Tag `v0.2-jeder-fuer-sich`) hatte Tagesplan, Verdachtsbalken und gegenseitiges
+Verpetzen. Probleme: Der Tagesplan war Pflichtarbeit statt Spass, niemand hatte einen Grund, die anderen
+zu beobachten, und ein Tag hatte kein gemeinsames Ziel und keinen klaren Schluss. Mit Team gegen Chef
+haben alle jederzeit etwas zu tun, es gibt Absprachen und Ablenkungsmanöver, und jede Runde erzählt eine
+kleine Geschichte («er hat dreimal Heinz gefeuert!»).
+
+Die Punkteliste im Bild ist unbedenklich: Der Chef sieht Namen und Punkte, aber nicht, welche Figur zu
+welchem Namen gehört.
 
 ## Look
 
@@ -33,8 +40,10 @@ Alles, woran man anstösst, ist auch sichtbar.
 
 ## Ideen für später
 
-- Mehr Streiche: in die Ecke pinkeln, Drucker mit Konfetti füllen, Bürostuhl hochpumpen, Pudding in die
-  Schublade, Telefonhörer mit Klebeband.
-- Tagesaufträge («Bring den Chef zweimal zum Schreien»).
-- Kollegen mit Eigenschaften (Petze, Lacher, Kaffeejunkie).
-- Touch-Steuerung fürs Handy, mehrere Büros gleichzeitig (Räume), Modelle (CC0).
+- Schalter im privaten Büro: «Chef spielt der Computer» (reines Zusammenspiel).
+- Ab sechs Spielern ein zweiter Aufpasser (Assistent des Chefs).
+- Mehr Streiche: Drucker mit Konfetti füllen, Bürostuhl hochpumpen, Pudding in die Schublade,
+  Telefonhörer mit Klebeband.
+- Tagesaufträge («Erwische den Chef zweimal»), Kollegen mit Eigenschaften (Petze, Lacher, Kaffeejunkie).
+- Schutz vor Schummeln: Der Server schickt dem Chef nur, was er sehen darf.
+- Touch-Steuerung fürs Handy.

@@ -9,12 +9,14 @@ extends Node
 ##   --solo            zusammen mit --bot: allein spielen statt verbinden
 ##   --join=ws://…     Adresse für --bot
 ##   --showtime=90     Arbeitstag dauert nur so viele Sekunden (zum Testen)
-##   --nofire          niemand wird gefeuert (zum Testen)
 ##   --shot=bild.png   Bildschirmfoto speichern und beenden
 ##   --stats=datei     Server: Ereignisse für das Admin-Panel in diese Datei schreiben
 ##   --code=ABCDE      zusammen mit --bot: Code eines privaten Büros
 ##   --mm=http://…     Adresse des Vermittlers (zum Testen), sonst https://play.muncler.ch/mm
 ##   --rounds=2        zusammen mit --bot: so viele Arbeitstage spielen, dann beenden
+##   --lazy            zusammen mit --bot --solo: Der Bot lässt sich bei einem Streich sehen und bleibt
+##                     dann stehen (prüft, ob der Computer-Chef dem Tipp nachgeht)
+##   --nofire          der Computer-Chef feuert niemanden
 
 const DEFAULT_PORT := 9080
 
@@ -30,6 +32,7 @@ var stats_path := "user://stats.jsonl"
 var code := ""
 var mm_url := ""
 var rounds := 1
+var lazy := false
 
 
 func _ready() -> void:
@@ -38,6 +41,7 @@ func _ready() -> void:
 	bot = args.has("--bot")
 	solo = args.has("--solo")
 	no_fire = args.has("--nofire")
+	lazy = args.has("--lazy")
 	for a in args:
 		if a.begins_with("--port="):
 			port = int(a.get_slice("=", 1))

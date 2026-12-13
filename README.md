@@ -1,8 +1,8 @@
 # Muncler AG – unauffällig Mist bauen
 
-Ein lustiges Büro-Spiel: Du bist ein ganz normaler Angestellter im Grossraumbüro der Muncler AG, unter
-lauter Kollegen, die genau gleich aussehen wie du. Halte dich an deinen Tagesplan, spiel heimlich Streiche
-und lass dich nicht erwischen.
+Ein lustiges Büro-Spiel für 1 bis 8 Leute: **Das Team** stiftet heimlich Chaos im Grossraumbüro der
+Muncler AG, getarnt als ganz normale Kollegen. **Der Chef** versucht herauszufinden, welche der vielen
+gleich aussehenden Figuren die Unruhestifter sind, und feuert sie. Jeden Tag ist jemand anderes Chef.
 
 Gebaut mit **Godot 4.8** (GDScript). Figuren, Büro, Töne und Musik entstehen komplett im Code.
 Online: **https://muncler.ch** (läuft im Browser). «Online spielen» bringt dich ohne Warteraum ins
@@ -12,7 +12,8 @@ den Link (`muncler.ch/?b=CODE`) weitergeben.
 Zu zweit testen: muncler.ch in **zwei Browser-Fenstern** öffnen (nicht zwei Tabs im selben Fenster:
 Tabs im Hintergrund werden vom Browser gebremst) und in beiden «Online spielen».
 
-Die frühere Kochshow-Version liegt im Git-Tag `v0.1-kochshow`.
+Frühere Fassungen: Git-Tag `v0.2-jeder-fuer-sich` (jeder für sich, mit Tagesplan) und `v0.1-kochshow`
+(Kochshow).
 
 ## Spielen (lokal)
 
@@ -21,46 +22,74 @@ Godot öffnen → Projekt `muncler` → ▶️ (oder `F5`), oder im Terminal `go
 | Taste | Was |
 |---|---|
 | WASD / Pfeile | gehen |
-| Shift | rennen (auffällig!) |
-| Leertaste | springen (auffällig!) |
+| Shift | rennen |
+| Leertaste | springen |
 | Maus / Mausrad | umschauen / Kamera näher oder weiter |
-| E | benutzen: sitzen/aufstehen, Tacker nehmen, Furzkissen aus dem Spind |
-| F halten | Streich vorbereiten |
-| R halten | Figur neben dir beim Chef verpetzen (nur mit Mitspielern) |
+| E | benutzen: sitzen/aufstehen, Tacker nehmen, Furzkissen aus dem Spind · Chef: Falle entschärfen |
+| F halten | Team: Streich vorbereiten, Petze aufhalten, umziehen · Chef: Kontrolle ausrufen |
+| R halten | Chef: die Figur neben dir feuern |
 | M | Ton aus/ein |
 | Esc | Maus freigeben |
 
-## So läuft ein Arbeitstag (8:00–17:00, etwa 8 Minuten)
+## So läuft ein Arbeitstag (8:00–17:00, etwa 5½ Minuten)
 
-- **Tagesplan** oben links: am Platz arbeiten, Meetings, Kaffeepause, WC … Dein Platz ist im Büro gelb
-  markiert, ein grosser Pfeil zeigt auf den Zielort und ein kleiner Pfeil am Boden zeigt den Weg.
-- **Sicht**: Du siehst nur in den Raum, in dem du bist (und durch offene Türen und das Glas des
-  Chefbüros). Andere Räume liegen unter getöntem Glas, Figuren und Streiche darin sind unsichtbar.
-  Wer länger als 35 s nicht am richtigen Ort ist, fällt auf.
-- **Streiche** gehen erst los, wenn ein Opfer reintappt:
-  - Furzkissen (aus deinem Spind in der Garderobe) auf einen Stuhl legen
-  - Salz in die Kaffeemaschine (die nächsten 3 Kaffeetrinker)
-  - Tacker von einem Pult klauen und im Wackelpudding im Kühlschrank verstecken
-  - Den Bildschirm eines abwesenden Kollegen mit Post-its zukleben
-  - Eine «Überraschung» auf dem Chefpult (dann tobt der Chef und sucht den Täter)
-- **Punkte**: Grundwert, plus jeder Kollege, der lacht. Bist du beim Auslösen an deinem geplanten Ort:
-  **Alibi ×2**.
-- **Verdacht** steigt, wenn dich jemand beim Vorbereiten, Rennen oder Springen sieht (beim Chef viel
-  stärker). Bei 100: **GEFEUERT!** (Punkte halbiert). Kaffee trinken oder Znüni essen senkt den Verdacht.
-- **Mit Mitspielern**: Alle sehen aus wie Kollegen, ohne Namen. Streiche treffen auch Mitspieler (+100).
-  **Verpetzen**: richtig geraten = der andere bekommt +34 Verdacht und du 150 Punkte; war es ein echter
-  Kollege, steigt dein eigener Verdacht um 25. Wer später kommt, steigt mitten im Tag ein.
+**Rollen.** Ab zwei Spielern ist ein Mensch der Chef (jeden Tag der Nächste), alle anderen sind das Team.
+Allein oder beim Üben spielt der Computer den Chef («Herr Brunner»). Nach der Rangliste beginnt der
+nächste Tag von selbst.
+
+**Tarnung.** Jedes Teammitglied sieht haargenau so aus wie ein echter Kollege (sein Doppelgänger).
+Das Team erkennt sich an Namensschildern, der Chef sieht nur lauter gleiche Figuren.
+
+**Ziel des Teams: Chaos.** Streiche gehen erst los, wenn ein Opfer hineintappt, und füllen dann den
+Chaos-Balken (Ziel: 1000, plus 400 pro weiterem Teammitglied). Ist er voll, gewinnt das Team sofort.
+
+| Streich | Punkte |
+|---|---|
+| Furzkissen (aus dem Spind in der Garderobe) auf einen Stuhl legen | 120 |
+| Salz in die Kaffeemaschine (die nächsten 3 Kaffeetrinker) | 80 |
+| Tacker von einem Pult klauen und im Wackelpudding im Kühlschrank verstecken | 160 |
+| Bildschirm eines Kollegen mit Post-its zukleben | 90 |
+| Eine «Überraschung» auf dem Chefpult | 250 |
+
+Dazu: +25 für jeden Kollegen, der lacht · ×1,5, wenn es vor den Augen des Chefs passiert · +150, wenn es
+den Chef selbst erwischt · Kombo, wenn mehrere Streiche kurz nacheinander losgehen (jeder weitere +25 %, bis doppelt).
+
+**Petzen.** Sieht ein Kollege, wie du etwas vorbereitest, rennt er mit einem roten «!» zum Chef und
+beschreibt dich (Farbe, Accessoires, Raum). Das Team kann die Petze unterwegs aufhalten (F halten, +60)
+oder sich umziehen (F halten am Spind oder im WC): Danach passt der Steckbrief nur noch auf den armen
+echten Kollegen.
+
+**Ziel des Chefs: bis 17:00 den Laden im Griff behalten.**
+- **Feuern** (nah heran, R halten): Trifft es einen Spieler, verliert das Team 150 Chaos und der Spieler
+  setzt 14 s aus; dann kommt er als «Temporär» mit neuem Aussehen zurück. Trifft es einen echten
+  Kollegen, ist das ein **Fehlgriff** (+100 Chaos). Beim dritten Fehlgriff fliegt der Chef selbst, und
+  das Team gewinnt.
+- **Steckbriefe** der Petzen stehen links im Bild, der Raum des Tipps leuchtet auf der Karte.
+- **Fallen entschärfen** (E): Furzkissen und Post-its entfernen, Kaffeemaschine und Kühlschrank prüfen.
+- **Kontrolle** (F halten, alle 75 s): Alle Kollegen gehen für 14 s an ihren Platz. Wer jetzt noch
+  herumläuft, ist verdächtig.
+
+**Sicht.** Du siehst nur in den Raum, in dem du bist (und durch offene Türen und das Glas des
+Chefbüros). Das Team sieht den Chef auf der Karte nur, solange ihn ein Teammitglied im Blick hat.
+
+**Punkte und Karriere.** Rechts steht die Punkteliste aller Spieler im Büro (über alle Tage). Deine
+Punkte zählen ausserdem auf deine Karriere ein, die auf dem Gerät gespeichert bleibt: vom
+Praktikanten bis zum «Verwaltungsrat des Unfugs».
 
 ## Testen
 
 ```bash
-# Ein Bot spielt allein einen schnellen Tag (60 s), ohne Grafik
-godot --headless --path . -- --bot --solo --showtime=60 --nofire
+# Ein Bot spielt allein einen schnellen Tag (60 s) gegen den Computer-Chef, ohne Grafik
+godot --headless --path . -- --bot --solo --showtime=60
 
-# Mehrspieler lokal: ein Server und zwei Bots (jeweils eigenes Terminal)
-godot --headless --path . -- --server --port=9090 --showtime=70 --nofire
-godot --headless --path . -- --bot --join=ws://localhost:9090
+# Mehrspieler lokal: ein Server und zwei Bots (jeweils eigenes Terminal). Ab dem zweiten Tag ist
+# einer der Bots der Chef; --rounds=3 spielt drei Tage.
+godot --headless --path . -- --server --port=9090 --showtime=60
+godot --headless --path . -- --bot --join=ws://localhost:9090 --rounds=3
 # (ohne Code ist das Büro öffentlich: der Tag startet sofort; mit --code=TEST gibt es den Warteraum)
+
+# Prüfen, ob der Computer-Chef einem Tipp nachgeht und feuert
+godot --headless --path . -- --bot --solo --lazy --showtime=70
 
 # Bildschirmfotos: Menü, mitten im Tag ("day" im Namen), feste Kamera von oben
 godot --path . -- --shot=/tmp/menu.png
@@ -86,11 +115,11 @@ Admin-Seite (wer war da, wie lange, was gemacht): https://muncler.ch/admin (Logi
 |---|---|
 | `scripts/main.gd` | Start, Tasten, Himmel, Licht, Wolken, Menü-Kamera |
 | `scripts/office.gd` | das Büro: Insel, Räume, Möbel, Wegnetz, Orte (Stühle, Kaffee, WC …) |
-| `scripts/game.gd` | Spielregeln und Netzwerk: Tagesablauf, Streiche, Verdacht, Verpetzen, Punkte, Test-Bot |
+| `scripts/game.gd` | Spielregeln und Netzwerk: Rollen, Doppelgänger, Streiche, Chaos, Petzen, Feuern, Punkte, Test-Bot |
 | `scripts/actor.gd` | eine Figur, die der Server steuert (Kollege oder Mitspieler) |
-| `scripts/npc.gd` | Verhalten der Kollegen: Tagesplan, laufen, sitzen, sehen (nur auf dem Server) |
+| `scripts/npc.gd` | Verhalten der Kollegen: Tagesplan, laufen, sitzen, sehen, petzen; der Computer-Chef (nur auf dem Server) |
 | `scripts/player.gd` | deine Figur: gehen, rennen, sitzen, tragen, Kamera |
-| `scripts/guide.gd` | Wegweiser nur für dich: dein Platz, Zielort, Pfeil am Boden |
+| `scripts/guide.gd` | Markierungen nur für dich: dein Platz, Petzen, Ziel des Chefs |
 | `scripts/blob.gd` | die Bohnen-Figur mit Animation und Accessoires |
 | `scripts/look.gd` | der Look: Farben, Materialien, Umrisslinie, runde Formen, Schrift |
 | `scripts/ui.gd` | Menü, Lobby, Anzeigen im Spiel, Minikarte, Rangliste |
