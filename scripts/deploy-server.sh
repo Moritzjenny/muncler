@@ -8,6 +8,16 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SERVER="${SERVER_SSH:-root@play.muncler.ch}"
 
 ssh "$SERVER" "mkdir -p /opt/muncler/game /opt/muncler/www/admin /opt/muncler/stats"
+
+# Nur die Admin-Seite aktualisieren (das laufende Spiel wird nicht unterbrochen): --nur-admin
+if [ "${1:-}" = "--nur-admin" ]; then
+  rsync -az --exclude '.gdignore' "$ROOT/admin/" "$SERVER:/opt/muncler/www/admin/"
+  rsync -az "$ROOT/fonts/Fredoka.ttf" "$SERVER:/opt/muncler/www/admin/Fredoka.ttf"
+  rsync -az "$ROOT/server/Caddyfile" "$SERVER:/etc/caddy/Caddyfile"
+  ssh "$SERVER" 'caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && systemctl reload caddy && echo "Admin-Seite aktualisiert, Caddy: $(systemctl is-active caddy)"'
+  exit 0
+fi
+
 rsync -az --delete \
   --exclude '.git/' --exclude '.godot/' --exclude 'build/' --exclude 'docs/' --exclude 'web/' \
   --exclude 'admin/' --exclude 'server/' --exclude '.deploy.env' --exclude '.claude/' --exclude '.DS_Store' \

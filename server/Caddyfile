@@ -1,13 +1,19 @@
 # Liegt auf dem Server unter /etc/caddy/Caddyfile.
 # wss://play.muncler.ch        -> Spielserver (Godot, Port 9080)
-# https://play.muncler.ch/admin -> Admin-Seite mit Login
+# https://play.muncler.ch/admin -> Admin-Seite (Anmeldeformular, Daten nur mit Login)
 play.muncler.ch {
 	redir /admin /admin/
-	handle /admin/* {
+	# Die Daten gibt es nur mit Benutzer und Passwort (die Seite selbst zeigt nur das Anmeldeformular)
+	handle /admin/data/* {
 		basicauth {
 			# Benutzer und Passwort-Hash stehen nur auf dem Server (nicht im Repo)
 			import /etc/caddy/admin-benutzer
 		}
+		header Cache-Control "no-store"
+		root * /opt/muncler/www
+		file_server
+	}
+	handle /admin/* {
 		header Cache-Control "no-store"
 		root * /opt/muncler/www
 		file_server

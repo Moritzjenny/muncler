@@ -47,7 +47,9 @@ Einmalig eingerichtet (steht nicht im Skript): Ubuntu, Firewall (22/80/443), Cad
 
 ## Admin-Seite
 
-https://muncler.ch/admin leitet auf https://play.muncler.ch/admin/ weiter (Login über den Browser).
+https://muncler.ch/admin leitet auf https://play.muncler.ch/admin/ weiter. Die Seite zeigt ein
+Anmeldeformular; geschützt sind die Daten unter `/admin/data/` (Caddy `basicauth`). Nur die Admin-Seite
+aktualisieren, ohne das Spiel neu zu starten: `./scripts/deploy-server.sh --nur-admin`.
 
 - Der Spielserver schreibt eine Zeile pro Ereignis nach `/opt/muncler/stats/events.jsonl` (kommen, gehen,
   Streiche, Verpetzen, gefeuert, Tagesende) und alle 5 s `status.json` (wer ist gerade da).
