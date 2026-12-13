@@ -21,8 +21,9 @@ Header (COOP/COEP) nötig. Jeder normale Webspace mit HTTPS reicht.
 ./scripts/deploy.sh
 ```
 
-## Später: Mehrspieler-Server
+## Mehrspieler-Server (Hetzner)
 
-Für Online-Mehrspieler braucht es zusätzlich einen kleinen Server (VPS), auf dem
-`godot --headless -- --server` läuft, erreichbar als `wss://play.muncler.ch` (z. B. hinter Caddy).
+Server `muncler-play` (Hetzner Cloud, 78.18.12.196) ist eingerichtet: Firewall, Caddy, Godot 4.8.
+Caddy leitet `wss://play.muncler.ch` an den Godot-Server auf Port 9080 weiter. Der Spieldienst selbst
+kommt, sobald das Büro Mehrspieler kann. Details und offene Punkte: `docs/STAND.md`.
 Die Web-Version verbindet sich automatisch dorthin (`Net.default_url()`).
