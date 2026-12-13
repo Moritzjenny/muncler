@@ -1,0 +1,20 @@
+# Wird beim Web-Build nach build/web kopiert und mit hochgeladen (Apache bei Hostpoint).
+AddType application/wasm .wasm
+AddType application/octet-stream .pck
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/javascript application/javascript application/wasm application/octet-stream
+</IfModule>
+
+# Spielstand-Dateien nicht zwischenspeichern, damit neue Versionen sofort ankommen
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|wasm|pck)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Nur HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

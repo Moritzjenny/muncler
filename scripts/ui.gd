@@ -1,48 +1,33 @@
 extends CanvasLayer
-## Menüs und Anzeigen, alles im Code gebaut.
-## Phasen: menu (Verbinden), lobby (Warten), show (Sendung läuft), results (Auswertung).
+## Menü, HUD (Uhr, Tagesplan, Verdacht, Punkte, Minikarte) und Feierabend-Auswertung.
 
 @onready var game = $"../Game"
-@onready var studio = $"../Studio"
+@onready var office = $"../Office"
 
 var root: Control
 var menu: Control
-var lobby: Control
 var hud: Control
-var res_panel: Control
-var chat: Control
+var end_panel: Control
 
-var name_edit: LineEdit
-var addr_edit: LineEdit
-var status_lbl: Label
-var lobby_list: RichTextLabel
-var start_btn: Button
-var lobby_wait: Label
-
-var timer_lbl: Label
-var quote_bar: ProgressBar
-var quote_lbl: Label
-var recipe_lbl: RichTextLabel
-var hint_lbl: Label
+var clock_lbl: Label
+var now_lbl: Label
+var next_lbl: Label
+var place_lbl: Label
+var sus_bar: ProgressBar
+var sus_lbl: Label
+var points_lbl: Label
+var carry_lbl: Label
+var log_box: VBoxContainer
 var prompt_lbl: Label
+var hold_bar: ProgressBar
 var banner_lbl: Label
-var tv_cam: Camera3D
-var tv_title: Label
-var tv_next: Label
-var help_lbl: Label
-
-var res_title: Label
-var res_stars: Label
-var res_text: RichTextLabel
-
-var chat_log: RichTextLabel
-var chat_edit: LineEdit
+var minimap: Control
+var end_title: Label
+var end_text: RichTextLabel
 var _banner_t := 0.0
 
 
 func _ready() -> void:
-	if Net.dedicated:
-		return
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,30 +36,26 @@ func _ready() -> void:
 	root.theme = th
 	add_child(root)
 	_build_menu()
-	_build_lobby()
 	_build_hud()
-	_build_results()
-	_build_chat()
+	_build_end()
 	game.phase_changed.connect(_refresh)
-	game.players_changed.connect(_refresh_lobby)
-	game.status.connect(func(t): status_lbl.text = t)
-	game.chat_received.connect(func(t): chat_log.append_text(t + "\n"))
 	game.banner.connect(_show_banner)
-	game.results.connect(_show_results)
+	game.log_added.connect(_add_log)
 	_refresh()
 
 
 # ---------- Bauhilfen ----------
 
-func _panel(bg := Color(0.09, 0.07, 0.14, 0.88)) -> PanelContainer:
+func _panel(bg := Color(0.09, 0.08, 0.14, 0.85)) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.set_corner_radius_all(18)
-	sb.set_content_margin_all(16)
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(14)
 	sb.border_color = Color(0, 0, 0, 0.9)
 	sb.set_border_width_all(3)
 	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
 
 
@@ -89,17 +70,7 @@ func _label(text: String, size := 20, color := Color.WHITE) -> Label:
 	return l
 
 
-func _fullrect(margin := 16) -> MarginContainer:
-	var m := MarginContainer.new()
-	m.set_anchors_preset(Control.PRESET_FULL_RECT)
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, margin)
-	root.add_child(m)
-	return m
-
-
-func _vbox(parent: Control, sep := 8) -> VBoxContainer:
+func _vbox(parent: Control, sep := 6) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", sep)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -107,14 +78,30 @@ func _vbox(parent: Control, sep := 8) -> VBoxContainer:
 	return v
 
 
-func _rich(min_size: Vector2) -> RichTextLabel:
-	var r := RichTextLabel.new()
-	r.bbcode_enabled = true
-	r.fit_content = false
-	r.scroll_following = true
-	r.custom_minimum_size = min_size
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return r
+func _bar(color: Color, w := 260.0, h := 22.0) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = Vector2(w, h)
+	b.show_percentage = false
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(8)
+	b.add_theme_stylebox_override("fill", fill)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0, 0, 0, 0.5)
+	bg.set_corner_radius_all(8)
+	b.add_theme_stylebox_override("background", bg)
+	return b
+
+
+func _spacer(parent: Control, horizontal: bool) -> void:
+	var s := Control.new()
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if horizontal:
+		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(s)
 
 
 # ---------- Menü ----------
@@ -126,278 +113,195 @@ func _build_menu() -> void:
 	root.add_child(c)
 	menu = c
 	var p := _panel()
-	p.custom_minimum_size = Vector2(520, 0)
+	p.custom_minimum_size = Vector2(620, 0)
 	c.add_child(p)
 	var v := _vbox(p, 12)
-	var t := _label("MUNCLER", 72, Color("ffd23f"))
+	var t := _label("MUNCLER AG", 60, Color("ffd23f"))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var st := _label("LIVE AUF SENDUNG", 30, Color("ff4d6d"))
+	var st := _label("Unauffällig Mist bauen", 28, Color("72efdd"))
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(st)
-	var d := _label("Eine Kochshow, bei der nur zählt, was die Kamera sieht.\nHinter der Kamera darf es brennen.", 18, Color("e0e0ff"))
-	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var d := RichTextLabel.new()
+	d.bbcode_enabled = true
+	d.fit_content = true
+	d.custom_minimum_size = Vector2(580, 0)
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.add_theme_font_size_override("normal_font_size", 17)
+	d.add_theme_font_size_override("bold_font_size", 17)
+	d.append_text("Du bist ein ganz normaler Angestellter der Muncler AG. [b]Ganz normal.[/b]\n\n"
+		+ "• Halte dich an deinen [color=#ffd23f]Tagesplan[/color] (oben links), sonst fällst du auf.\n"
+		+ "• Spiel heimlich Streiche: Furzkissen (Spind in der Garderobe), Salz in den Kaffee, "
+		+ "Tacker in den Wackelpudding, Post-its, eine Überraschung auf dem Chefpult …\n"
+		+ "• Streiche gehen los, wenn jemand reintappt. Bist du dann brav an deinem Platz: [color=#72efdd]Alibi ×2[/color].\n"
+		+ "• Wenn dich jemand beim Vorbereiten, Rennen oder Springen sieht, steigt der [color=#ff4d6d]Verdacht[/color]. "
+		+ "Besonders beim Chef (Krawatte, Brille, grau).\n\n"
+		+ "[color=#bbbbdd]WASD gehen · Shift rennen · Maus schauen · Leertaste springen · E benutzen/sitzen · F halten: Streich · Esc Maus frei[/color]")
 	v.add_child(d)
-	v.add_child(_label("Dein Name", 16, Color("bbbbdd")))
-	name_edit = LineEdit.new()
-	name_edit.text = game.NAMES.pick_random()
-	name_edit.max_length = 16
-	v.add_child(name_edit)
-	v.add_child(_label("Server", 16, Color("bbbbdd")))
-	addr_edit = LineEdit.new()
-	addr_edit.text = Net.default_url()
-	v.add_child(addr_edit)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	v.add_child(h)
-	var b1 := Button.new()
-	b1.text = "Verbinden"
-	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b1.pressed.connect(func(): game.join(addr_edit.text.strip_edges(), name_edit.text))
-	h.add_child(b1)
-	if not OS.has_feature("web"):
-		var b2 := Button.new()
-		b2.text = "Selber hosten"
-		b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b2.pressed.connect(func(): game.host_local(name_edit.text))
-		h.add_child(b2)
-	status_lbl = _label("", 16, Color("ffb3c1"))
-	status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	v.add_child(status_lbl)
-
-
-# ---------- Lobby ----------
-
-func _build_lobby() -> void:
-	var m := _fullrect()
-	lobby = m
-	var v := _vbox(m)
-	var p := _panel()
-	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	p.custom_minimum_size = Vector2(460, 0)
-	v.add_child(p)
-	var inner := _vbox(p, 8)
-	var t := _label("STUDIO – PROBE", 34, Color("ffd23f"))
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	inner.add_child(t)
-	inner.add_child(_label("Rennt herum, werft Sachen, übt schon mal.", 16, Color("e0e0ff")))
-	lobby_list = _rich(Vector2(420, 110))
-	inner.add_child(lobby_list)
-	start_btn = Button.new()
-	start_btn.text = "Sendung starten!"
-	start_btn.add_theme_font_size_override("font_size", 24)
-	start_btn.pressed.connect(func(): game.request_start(); start_btn.release_focus())
-	inner.add_child(start_btn)
-	lobby_wait = _label("", 16, Color("bbbbdd"))
-	inner.add_child(lobby_wait)
-
-
-func _refresh_lobby() -> void:
-	if lobby_list == null:
-		return
-	lobby_list.clear()
-	var ids: Array = game.players.keys()
-	ids.sort()
-	for id in ids:
-		var info: Dictionary = game.players[id]
-		var col: String = Look.player_color(info["color"]).lightened(0.2).to_html(false)
-		var extra := ""
-		if id == game.leader:
-			extra = "  (Regie)"
-		if id == game.me():
-			extra += "  ← du"
-		lobby_list.append_text("[color=#%s]●[/color] %s %s – %s\n" % [col, game.esc(info["name"]), extra, Blob.HAT_NAMES[int(info["hat"]) % Blob.HAT_COUNT]])
-	var is_leader: bool = game.leader == game.me()
-	start_btn.visible = is_leader
-	lobby_wait.text = "" if is_leader else "Warte, bis die Regie die Sendung startet …"
+	var b := Button.new()
+	b.text = "Arbeitstag beginnen"
+	b.add_theme_font_size_override("font_size", 28)
+	b.pressed.connect(func(): game.start_day(); b.release_focus())
+	v.add_child(b)
 
 
 # ---------- HUD ----------
 
 func _build_hud() -> void:
-	var m := _fullrect(14)
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, 14)
+	root.add_child(m)
 	hud = m
 	var v := _vbox(m)
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(top)
 
-	# links: Rezept und Zeit
+	# links: Uhr und Tagesplan
 	var left := _panel()
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	left.custom_minimum_size = Vector2(340, 0)
+	left.custom_minimum_size = Vector2(380, 0)
+	left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(left)
-	var lv := _vbox(left, 6)
-	timer_lbl = _label("", 26, Color("ffd23f"))
-	lv.add_child(timer_lbl)
-	recipe_lbl = _rich(Vector2(310, 0))
-	recipe_lbl.fit_content = true
-	recipe_lbl.scroll_active = false
-	lv.add_child(recipe_lbl)
-	hint_lbl = _label("", 17, Color("ffb3c1"))
-	hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	hint_lbl.custom_minimum_size = Vector2(310, 0)
-	lv.add_child(hint_lbl)
+	var lv := _vbox(left, 4)
+	clock_lbl = _label("08:00", 40, Color("ffd23f"))
+	lv.add_child(clock_lbl)
+	now_lbl = _label("", 20, Color.WHITE)
+	now_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	now_lbl.custom_minimum_size = Vector2(350, 0)
+	lv.add_child(now_lbl)
+	place_lbl = _label("", 18, Color("80ed99"))
+	lv.add_child(place_lbl)
+	next_lbl = _label("", 16, Color("bbbbdd"))
+	lv.add_child(next_lbl)
 
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(spacer)
+	_spacer(top, true)
 
-	# Mitte: Einschaltquote
+	# Mitte: Verdacht
 	var mid := _panel()
-	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(mid)
 	var mv := _vbox(mid, 4)
-	quote_lbl = _label("EINSCHALTQUOTE", 18, Color("caf0f8"))
-	quote_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mv.add_child(quote_lbl)
-	quote_bar = ProgressBar.new()
-	quote_bar.custom_minimum_size = Vector2(300, 26)
-	quote_bar.show_percentage = false
-	quote_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("72efdd")
-	fill.set_corner_radius_all(8)
-	quote_bar.add_theme_stylebox_override("fill", fill)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0, 0, 0, 0.5)
-	bg.set_corner_radius_all(8)
-	quote_bar.add_theme_stylebox_override("background", bg)
-	mv.add_child(quote_bar)
+	sus_lbl = _label("VERDACHT", 18, Color("ffb3c1"))
+	sus_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mv.add_child(sus_lbl)
+	sus_bar = _bar(Color("ff4d6d"), 320, 26)
+	sus_bar.max_value = 100
+	mv.add_child(sus_bar)
 
-	var spacer2 := Control.new()
-	spacer2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(spacer2)
+	_spacer(top, true)
 
-	# rechts: Live-Bild der TV-Kamera
-	var right := _panel(Color(0.05, 0.03, 0.06, 0.92))
-	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# rechts: Punkte, Tasche, Minikarte, Logbuch
+	var right := _panel()
+	right.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(right)
 	var rv := _vbox(right, 4)
-	tv_title = _label("", 18, Color("ff4d6d"))
-	rv.add_child(tv_title)
-	var svc := SubViewportContainer.new()
-	svc.stretch = true
-	svc.custom_minimum_size = Vector2(384, 216)
-	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rv.add_child(svc)
-	var sv := SubViewport.new()
-	sv.size = Vector2i(384, 216)
-	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	svc.add_child(sv)
-	tv_cam = Camera3D.new()
-	tv_cam.current = true
-	sv.add_child(tv_cam)
-	tv_next = _label("", 16, Color("e0e0ff"))
-	rv.add_child(tv_next)
+	points_lbl = _label("0 Punkte", 30, Color("72efdd"))
+	points_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rv.add_child(points_lbl)
+	carry_lbl = _label("", 16, Color("ff8fab"))
+	carry_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rv.add_child(carry_lbl)
+	minimap = Minimap.new()
+	minimap.custom_minimum_size = Vector2(240, 170)
+	minimap.game = game
+	minimap.office = office
+	rv.add_child(minimap)
+	log_box = _vbox(rv, 2)
 
-	# Mitte: Banner
-	var sp := Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(sp)
-	banner_lbl = _label("", 34, Color.WHITE)
+	_spacer(v, false)
+	banner_lbl = _label("", 32, Color.WHITE)
 	banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner_lbl.add_theme_constant_override("outline_size", 12)
+	banner_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	v.add_child(banner_lbl)
-	var sp2 := Control.new()
-	sp2.custom_minimum_size = Vector2(0, 120)
-	sp2.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(sp2)
-	prompt_lbl = _label("", 22, Color("fff3b0"))
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 90)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(gap)
+	prompt_lbl = _label("", 24, Color("fff3b0"))
 	prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(prompt_lbl)
-	help_lbl = _label("WASD laufen · Maus schauen · Leertaste springen\nE nehmen/ablegen · F/Klick werfen · Q naschen\nEnter Chat · Esc Maus frei",
-		14, Color(1, 1, 1, 0.7))
-	help_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.add_child(help_lbl)
+	var hb := HBoxContainer.new()
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(hb)
+	hold_bar = _bar(Color("ffd23f"), 300, 14)
+	hold_bar.max_value = 1.0
+	hb.add_child(hold_bar)
+	var help := _label("WASD gehen · Shift rennen (auffällig) · Leertaste springen (auffällig) · E benutzen · F halten: Streich · Esc Maus frei",
+		14, Color(1, 1, 1, 0.65))
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(help)
 
 
 func _show_banner(text: String, color: Color) -> void:
 	banner_lbl.text = text
 	banner_lbl.add_theme_color_override("font_color", color)
 	banner_lbl.modulate.a = 1.0
-	_banner_t = 3.0
+	_banner_t = 3.5
 
 
-# ---------- Auswertung ----------
+func _add_log(text: String) -> void:
+	var l := _label(text, 15, Color("e0e0ff"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	log_box.add_child(l)
+	log_box.move_child(l, 0)
+	while log_box.get_child_count() > 5:
+		var last := log_box.get_child(log_box.get_child_count() - 1)
+		log_box.remove_child(last)
+		last.queue_free()
 
-func _build_results() -> void:
+
+# ---------- Feierabend ----------
+
+func _build_end() -> void:
 	var c := CenterContainer.new()
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(c)
-	res_panel = c
+	end_panel = c
 	var p := _panel()
-	p.custom_minimum_size = Vector2(560, 0)
+	p.custom_minimum_size = Vector2(600, 0)
 	c.add_child(p)
 	var v := _vbox(p, 10)
-	res_title = _label("SENDESCHLUSS!", 48, Color("ffd23f"))
-	res_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(res_title)
-	res_stars = _label("", 30, Color("ffd23f"))
-	res_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(res_stars)
-	res_text = _rich(Vector2(520, 220))
-	v.add_child(res_text)
-	var w := _label("Gleich geht's zurück ins Studio …", 16, Color("bbbbdd"))
-	w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(w)
+	end_title = _label("", 56, Color("ffd23f"))
+	end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(end_title)
+	end_text = RichTextLabel.new()
+	end_text.bbcode_enabled = true
+	end_text.fit_content = true
+	end_text.custom_minimum_size = Vector2(560, 0)
+	end_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(end_text)
+	var b := Button.new()
+	b.text = "Neuer Arbeitstag"
+	b.add_theme_font_size_override("font_size", 26)
+	b.pressed.connect(func(): _clear_log(); game.start_day(); b.release_focus())
+	v.add_child(b)
 
 
-func _show_results(data: Dictionary) -> void:
-	var stars: int = data["stars"]
-	res_stars.text = ["Abgesetzt! 0 von 3 Sternen", "1 von 3 Sternen", "2 von 3 Sternen", "3 von 3 Sternen – Kult!"][stars]
-	res_text.clear()
-	res_text.append_text("Durchschnittliche Einschaltquote: [b]%d%%[/b]\nGerichte serviert: [b]%d[/b]\n\n" % [int(data["avg"]), data["dishes"]])
-	var top_snack := ""
-	var top_n := 0
-	for r in data["rows"]:
-		var col: String = Look.player_color(r["color"]).lightened(0.2).to_html(false)
-		res_text.append_text("[color=#%s]%s[/color]: %d genascht, %d× erwischt\n" % [col, game.esc(r["name"]), r["snacks"], r["caught"]])
-		if r["snacks"] > top_n:
-			top_n = r["snacks"]
-			top_snack = r["name"]
-	if top_n > 0:
-		res_text.append_text("\n[color=#ffb703]Oberfresser: %s (%d Happen)[/color]" % [game.esc(top_snack), top_n])
+func _clear_log() -> void:
+	for ch in log_box.get_children():
+		ch.queue_free()
 
 
-# ---------- Chat ----------
-
-func _build_chat() -> void:
-	var m := _fullrect(14)
-	chat = m
-	var v := _vbox(m)
-	var sp := Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(sp)
-	var p := _panel(Color(0.05, 0.04, 0.08, 0.6))
-	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(p)
-	var inner := _vbox(p, 4)
-	chat_log = _rich(Vector2(380, 120))
-	chat_log.add_theme_font_size_override("normal_font_size", 16)
-	inner.add_child(chat_log)
-	chat_edit = LineEdit.new()
-	chat_edit.placeholder_text = "Enter: Chat schreiben"
-	chat_edit.custom_minimum_size = Vector2(380, 0)
-	chat_edit.max_length = 200
-	chat_edit.text_submitted.connect(_on_chat)
-	inner.add_child(chat_edit)
-
-
-func _on_chat(text: String) -> void:
-	if text.strip_edges() != "":
-		game.send_chat(text)
-	chat_edit.text = ""
-	chat_edit.release_focus()
-	if game.phase in ["lobby", "show"]:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _fill_end() -> void:
+	end_title.text = game.end_title
+	end_title.add_theme_color_override("font_color", Color("ff4d6d") if game.end_title == "GEFEUERT!" else Color("ffd23f"))
+	end_text.clear()
+	end_text.append_text("%s\n\n[font_size=34][color=#72efdd]%d Punkte[/color][/font_size]\nTitel: [b]%s[/b]\n\n" % [game.end_reason, game.points, game.rank_title()])
+	if game.pranks_done.is_empty():
+		end_text.append_text("Keine Streiche. Sehr verdächtig unverdächtig.")
+	for p in game.pranks_done:
+		var extra := ""
+		if p["alibi"]:
+			extra += " · Alibi"
+		if p["laughers"] > 0:
+			extra += " · %d lachten" % p["laughers"]
+		end_text.append_text("• %s → %s: [color=#72efdd]+%d[/color][color=#bbbbdd]%s[/color]\n" % [p["name"], p["victim"], p["pts"], extra])
 
 
 # ---------- Ablauf ----------
@@ -405,93 +309,117 @@ func _on_chat(text: String) -> void:
 func _refresh() -> void:
 	var p: String = game.phase
 	menu.visible = p == "menu"
-	lobby.visible = p == "lobby"
-	hud.visible = p in ["lobby", "show"]
-	res_panel.visible = p == "results"
-	chat.visible = p != "menu"
-	if p == "menu" or p == "results":
+	hud.visible = p == "day"
+	end_panel.visible = p == "end"
+	if p == "end":
+		_fill_end()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_refresh_lobby()
+	elif p == "day":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Net.dedicated or game.phase == "menu":
+	if game.phase != "day":
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			get_viewport().set_input_as_handled()
+	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ENTER and not chat_edit.has_focus():
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		chat_edit.grab_focus()
-		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
-	if Net.dedicated or root == null:
-		return
-	var showing: bool = game.phase == "show"
-	# Live-Bild
-	var cam: Array = studio.cam_transform(game.prev_shot, game.shot, game.pan_t)
-	tv_cam.global_transform = (cam[0] as Transform3D).translated_local(Vector3(0, 0, -0.8))
-	tv_cam.fov = cam[1]
-	tv_title.text = ("● LIVE – " if showing else "PROBE – ") + game.shot_name(game.shot)
-	if game.next_in < 3.5:
-		tv_next.text = "Kamera schwenkt gleich zu: %s (%d)" % [game.shot_name(game.next_shot), int(ceil(game.next_in))]
-		tv_next.add_theme_color_override("font_color", Color("ffd23f"))
-	else:
-		tv_next.text = "Danach: %s" % game.shot_name(game.next_shot)
-		tv_next.add_theme_color_override("font_color", Color("e0e0ff"))
-
-	quote_bar.get_parent().get_parent().visible = showing
-	timer_lbl.get_parent().get_parent().visible = showing
-	if showing:
-		var t := int(ceil(game.time_left))
-		timer_lbl.text = "Sendezeit %d:%02d" % [t / 60, t % 60]
-		quote_bar.value = game.quote
-		quote_lbl.text = "EINSCHALTQUOTE %d%%" % int(game.quote)
-		_update_recipe()
-		_update_hints()
-	prompt_lbl.text = game.prompt_text
-
 	if _banner_t > 0.0:
 		_banner_t -= delta
 		banner_lbl.modulate.a = clampf(_banner_t, 0.0, 1.0)
-
-
-func _update_recipe() -> void:
-	var r: Dictionary = game.recipe_info()
-	var need: Array = r["needs"].duplicate()
-	var txt := "[b]Rezept: %s[/b]\n" % r["name"]
-	var got: Array = []
-	for k in game.pot_items:
-		need.erase(k)
-		got.append("[color=#80ed99]%s ✓[/color]" % Items.label(k))
-	for k in need:
-		got.append(Items.label(k))
-	txt += ", ".join(got) + "\n"
-	match game.pot_state:
-		"cooking":
-			txt += "[color=#ffd23f]Kocht … %d%%[/color]" % int(game.pot_progress * 100.0)
-		"ready":
-			txt += "[color=#ff7b00]Fertig! Auf die Servierplatte – wenn die Kamera hinschaut![/color]"
+	if game.phase != "day":
+		return
+	var m := int(game.minute)
+	clock_lbl.text = "%02d:%02d" % [m / 60, m % 60]
+	var cur: Dictionary = game.current_entry(game.my_sched)
+	now_lbl.text = "Jetzt: " + game.place_name(cur["kind"])
+	var nxt: Dictionary = game.next_entry(game.my_sched)
+	if nxt.is_empty():
+		next_lbl.text = ""
+	else:
+		var nm := int(nxt["start"])
+		next_lbl.text = "Danach %02d:%02d: %s" % [nm / 60, nm % 60, game.place_name(nxt["kind"])]
+	if game.at_place:
+		place_lbl.text = "Du bist am richtigen Ort."
+		place_lbl.add_theme_color_override("font_color", Color("80ed99"))
+	elif game.absent_t < game.ABSENCE_GRACE:
+		place_lbl.text = "Nicht am Platz – noch %d s, bis es auffällt" % int(game.ABSENCE_GRACE - game.absent_t)
+		place_lbl.add_theme_color_override("font_color", Color("ffd23f"))
+	else:
+		place_lbl.text = "Nicht am Platz – die Kollegen wundern sich!"
+		place_lbl.add_theme_color_override("font_color", Color("ff4d6d"))
+	sus_bar.value = game.suspicion
+	if game.witnesses > 0:
+		sus_lbl.text = "VERDACHT – %d %s dich!" % [game.witnesses, "sieht" if game.witnesses == 1 else "sehen"]
+	elif game.boss_angry > 0.0:
+		sus_lbl.text = "VERDACHT – der Chef sucht den Täter!"
+	else:
+		sus_lbl.text = "VERDACHT"
+	points_lbl.text = "%d Punkte" % game.points
+	match game.carrying:
+		"cushion":
+			carry_lbl.text = "In der Hand: Furzkissen"
+		"stapler":
+			carry_lbl.text = "In der Hand: Tacker"
 		_:
-			txt += "Zutaten aus dem Backstage in den Topf!"
-	recipe_lbl.clear()
-	recipe_lbl.append_text(txt)
+			carry_lbl.text = ""
+	prompt_lbl.text = game.prompt_text
+	hold_bar.visible = game.hold_ratio > 0.0
+	hold_bar.value = game.hold_ratio
+	minimap.queue_redraw()
 
 
-func _update_hints() -> void:
-	var h: Array = game.hints
-	var lines: Array = []
-	if h.has("fire"):
-		lines.append("Feuer im Bild! Löschen!")
-	if h.has("mess"):
-		lines.append("Unordnung im Bild!")
-	if h.has("nohost"):
-		lines.append("Niemand moderiert! Stell dich aufs rote X.")
-	if h.has("host"):
-		lines.append("Moderation läuft – sehr gut.")
-	hint_lbl.text = "\n".join(lines)
+## Kleine Karte: Räume, dein Zielort (gelb), du (weiss), der Chef (rot)
+class Minimap extends Control:
+	var game
+	var office
+
+	func _to_map(x: float, z: float) -> Vector2:
+		var s := size.x / 41.0
+		return Vector2((x + 20.5) * s, (z + 14.5) * s)
+
+	func _draw() -> void:
+		if office == null or game == null or game.player == null:
+			return
+		var s := size.x / 41.0
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 29.0 * s)), Color(0, 0, 0, 0.45))
+		var cur: Dictionary = game.current_entry(game.my_sched)
+		var target_room := ""
+		match cur["kind"]:
+			"meetA":
+				target_room = "Meetingraum A"
+			"meetB":
+				target_room = "Meetingraum B"
+			"coffee", "snack", "chat":
+				target_room = "Küche"
+			"wc":
+				target_room = "WC"
+			"copy":
+				target_room = "Kopierraum"
+			"home":
+				target_room = "Empfang"
+		for r in office.ROOMS:
+			var rect: Rect2 = office.ROOMS[r]
+			var a := _to_map(rect.position.x, rect.position.y)
+			var rr := Rect2(a, rect.size * s)
+			var col: Color = office.ROOM_COLORS[r]
+			col.a = 0.55
+			draw_rect(rr.grow(-1.0), col)
+			if r == target_room:
+				draw_rect(rr.grow(-1.0), Color("ffd23f"), false, 3.0)
+		if cur["kind"] == "desk":
+			var dp: Vector3 = office.spots[game.my_desk_spot]["pos"]
+			draw_circle(_to_map(dp.x, dp.z), 6.0, Color("ffd23f"))
+		if game.boss and game.boss.visible:
+			var b: Vector3 = game.boss.global_position
+			draw_circle(_to_map(b.x, b.z), 5.0, Color("ff4d6d"))
+		var p: Vector3 = game.player.global_position
+		var pp := _to_map(p.x, p.z)
+		draw_circle(pp, 5.5, Color.WHITE)
+		var f := Vector2(-sin(game.player.face_yaw), -cos(game.player.face_yaw))
+		draw_line(pp, pp + f * 11.0, Color.WHITE, 2.0)

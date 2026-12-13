@@ -1,58 +1,33 @@
-# Spielkonzept: Muncler – Live auf Sendung
+# Konzept: Muncler AG
 
-## Die Idee in einem Satz
+## Idee in einem Satz
 
-Eine Live-Kochshow im Fernsehen, bei der **nur zählt, was die Kamera sieht**: Vorne lächeln und
-kochen, hinten brennt es.
+Im Grossraumbüro sehen alle gleich aus. Du musst dich wie ein braver NPC benehmen und trotzdem möglichst
+viele Streiche spielen, ohne dass es jemand merkt.
 
-## Warum es Spass macht
+## Kern
 
-- **Klarer Gegensatz:** schön aussehen vs. Chaos. Das erzeugt von selbst lustige Momente.
-- **Koop, weil man muss:** Einer moderiert vor der Kamera, andere holen Zutaten, einer löscht.
-  Die Kamera schwenkt, also muss man sich zurufen: «Kamera kommt zum Herd!»
-- **Heimlich naschen (der Muncler-Twist):** Alle sind hungrig. Naschen ist erlaubt, aber wer vor der
-  Kamera erwischt wird, kostet das Team Quote. Am Ende gibt es den Titel «Oberfresser».
-- **Wabbelige Figuren:** stolpern, werfen, fallen. Physik macht Pannen.
+- **Tarnung**: Alle Figuren sehen gleich aus (Bohnen in Bürofarben, kleine Accessoires). Wer rennt,
+  springt oder nicht dort ist, wo er laut Plan sein sollte, fällt auf.
+- **Tagesplan**: Arbeiten am Platz, Meetings (9:30, 11:00, 14:00, 15:30), Kaffee, Znüni, WC, Kopierraum.
+  Die NPCs halten sich daran, du solltest es auch.
+- **Streiche mit Verzögerung**: Vorbereiten ist riskant, das Auslösen passiert später durch das Opfer.
+  Wer dann ein Alibi hat (am geplanten Ort ist), bekommt doppelt.
+- **Verdacht**: NPCs haben ein Blickfeld (etwa 9 m, Wände und Trennwände blockieren). Der Chef sieht weiter
+  und reagiert 2,5× stärker. Bei 100 Verdacht ist man gefeuert.
 
-## Stand Prototyp (Version 0.1)
+## Mehrspieler (geplant)
 
-- Studio mit Set (Kochinsel, Herd, Servierplatte, Moderationsplatz), Backstage (Vorratsregale,
-  Abfall, Feuerlöscher), TV-Kamera und Publikum
-- 4 Rezepte (Tomatensuppe, Käsefondue, Fischknusperli, Rüeblitorte)
-- Kamera mit 3 Einstellungen, Live-Bild im HUD, rote Bildfläche am Boden
-- Einschaltquote: Moderation +, kochender Topf +, Gericht präsentiert ++; Feuer −, Unordnung −,
-  beim Naschen erwischt −−
-- Feuer (Anbrennen, Kurzschluss, breitet sich aus), Feuerlöscher
-- Online für 1–4 Spieler, Lobby mit Chat, Auswertung mit Sternen
+- 2–8 Spieler, alle sehen aus wie NPCs. Niemand weiss, welche Figur ein Mensch ist.
+- Streiche treffen auch Mitspieler (Kaffee versalzen, Furzkissen auf ihrem Stuhl).
+- **Verpetzen**: Man kann eine Figur beim Chef melden. Richtig geraten: der andere bekommt viel Verdacht,
+  man selbst Punkte. Falsch geraten (ein NPC): eigener Verdacht steigt.
+- Am Ende des Tages: Punkte, Titel («Büro-Legende», «Petze des Tages» …).
 
-## Ideen für danach
+## Ideen für später
 
-**Mehr Pannen**
-- Die Kulisse wackelt und muss festgehalten werden
-- Eine Ratte rennt durchs Bild
-- Ein Gast-Promi (Figur), der beim Probieren das Gesicht verzieht
-- Der Strom fällt aus, die Kamera zeigt nur Rauschen
-- Werbepause: 20 Sekunden Ruhe zum Aufräumen
-
-**Mehr Koop**
-- Schwere Dinge (Riesentopf, Hochzeitstorte) nur zu zweit tragbar
-- Zutaten müssen erst geschnitten/gewaschen werden (Kette: holen → schneiden → Topf)
-- Regieraum: ein Spieler sieht die Kamera-Planung und funkt durch
-
-**Mehr Sendungen (Level)**
-- Alphütte mit Fondue und Kühen
-- Sushi-Bar auf einem schaukelnden Schiff
-- Food-Truck auf dem Pass (fahrend!)
-- Das schlechte Restaurant «Chez Muncler» als eigene Sendung
-
-**Aussehen**
-- Bessere Modelle (CC0 von Kenney, Quaternius, KayKit) einbauen
-- Geräusche: Mampfen, Applaus, Feuer, Studio-Jingle
-- Schamhut für Ertappte
-
-## Technik und Betrieb (geplant)
-
-- Spiel als Web-Export auf **muncler.ch** (Hostpoint)
-- Spielserver (Godot ohne Grafik) auf einem kleinen VPS (z.B. Hetzner), erreichbar über
-  `wss://play.muncler.ch` (Caddy als Vermittler mit automatischem Zertifikat)
-- Automatisches Deployment bei jedem Push, wie bei sympto-ms
+- Mehr Streiche: in die Ecke pinkeln, Drucker mit Konfetti füllen, Bürostuhl hochpumpen, Pudding in die
+  Schublade, Telefonhörer mit Klebeband.
+- Tagesaufträge («Bring den Chef zweimal zum Schreien»).
+- Kollegen mit Eigenschaften (Petze, Lacher, Kaffeejunkie).
+- Sounds (Furz, Lachen, Bürogeräusche), Modelle von Kenney/Quaternius/KayKit (CC0).

@@ -52,6 +52,18 @@ static func mat(color: Color, with_outline := true, alpha := 1.0, glow := 0.0) -
 	return m
 
 
+## Matte Variante eines Materials (ohne Glanzlicht), zwischengespeichert
+static var _matte_cache := {}
+static func matte(m: StandardMaterial3D) -> StandardMaterial3D:
+	if _matte_cache.has(m):
+		return _matte_cache[m]
+	var c: StandardMaterial3D = m.duplicate()
+	c.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	c.next_pass = m.next_pass
+	_matte_cache[m] = c
+	return c
+
+
 ## Hilfsfunktion: ein Mesh mit Material an einen Knoten hängen.
 static func part(parent: Node3D, mesh: Mesh, color: Color, pos := Vector3.ZERO, rot := Vector3.ZERO,
 		scl := Vector3.ONE, with_outline := true) -> MeshInstance3D:

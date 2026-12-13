@@ -1,79 +1,73 @@
-# Muncler – Live auf Sendung
+# Muncler AG – unauffällig Mist bauen
 
-Koop-Chaos für 1–4 Spieler (online, auch im Browser): Ihr seid wabbelige Fernsehköche in einer
-Live-Kochshow. **Es zählt nur, was die TV-Kamera sieht.** Vor der Kamera wird elegant gekocht und
-moderiert, dahinter brennt es, fliegen Zutaten und wird heimlich genascht.
+Ein lustiges Büro-Spiel: Du bist ein ganz normaler Angestellter im Grossraumbüro der Muncler AG, unter
+lauter Kollegen, die genau gleich aussehen wie du. Halte dich an deinen Tagesplan, spiel heimlich Streiche
+und lass dich nicht erwischen.
 
-Gebaut mit **Godot 4.8** (GDScript), Figuren und Studio komplett aus einfachen Formen im Code.
+Gebaut mit **Godot 4.8** (GDScript). Figuren und Büro sind komplett aus einfachen Formen im Code gebaut.
+Online: **https://muncler.ch** (Web-Export, läuft im Browser).
+
+Aktueller Stand: **Einzelspieler-Prototyp**. Mehrspieler (Mitspieler tarnen sich als NPCs, man kann
+verpetzen) kommt später. Die Netzwerk-Grundlage liegt in `scripts/net.gd`. Die frühere Kochshow-Version
+liegt im Git-Tag `v0.1-kochshow`.
 
 ## Spielen (lokal)
 
-1. Godot öffnen → Projekt `muncler` importieren/öffnen → oben rechts ▶️ (oder `F5`).
-2. **Selber hosten** klicken. Du bist jetzt Server und Spieler zugleich.
-3. Zweites Fenster zum Mitspielen: im Godot-Editor *Debug → Customize Run Instances…* → 2 Instanzen,
-   oder im Terminal `godot --path .` und dort **Verbinden** (Adresse `ws://localhost:9080`).
-4. Mitspieler im gleichen WLAN: Adresse `ws://<IP-deines-Macs>:9080` eingeben.
-
-### Steuerung
+Godot öffnen → Projekt `muncler` → ▶️ (oder `F5`), oder im Terminal `godot --path .`.
 
 | Taste | Was |
 |---|---|
-| WASD / Pfeile | laufen |
-| Maus | umschauen (ins Bild klicken fängt die Maus, Esc gibt sie frei) |
-| Leertaste | springen |
-| E | Gegenstand nehmen / ablegen |
-| F oder Klick | werfen · mit Feuerlöscher: halten zum Löschen |
-| Q halten | heimlich naschen (nicht vor der Kamera!) |
-| Enter | Chat |
-| Mausrad | Kamera näher/weiter |
+| WASD / Pfeile | gehen |
+| Shift | rennen (auffällig!) |
+| Leertaste | springen (auffällig!) |
+| Maus / Mausrad | umschauen / Kamera näher oder weiter |
+| E | benutzen: sitzen/aufstehen, Tacker nehmen, Furzkissen aus dem Spind |
+| F halten | Streich vorbereiten |
+| Esc | Maus freigeben |
 
-### So läuft eine Sendung (5 Minuten)
+## So läuft ein Arbeitstag (8:00–17:00, etwa 8 Minuten)
 
-- **Rezept** oben links. Zutaten liegen **backstage** in den Regalen → in den **Topf** auf dem Herd
-  bringen (ablegen oder reinwerfen).
-- Fertiges Gericht auf die **Servierplatte** stellen, **während die Kamera hinschaut** → Applaus und Quote.
-- Bleibt es zu lange auf dem Herd: **es brennt**. Feuerlöscher hängen an den Seitenwänden.
-- Die TV-Kamera **schwenkt** alle 10–16 Sekunden (Herd · Moderation · Totale). Oben rechts siehst du
-  das Live-Bild, auf dem Boden die rote Bildfläche.
-- Jemand sollte auf dem roten **X moderieren**, wenn die Kamera dort ist, sonst sinkt die Quote.
-- Im Bild schlecht: Feuer, Zeug am Boden, Naschen. Wer beim Naschen gefilmt wird: **ERTAPPT!**
-- Am Ende: Sterne nach der durchschnittlichen Einschaltquote, dazu der Titel «Oberfresser».
-
-## Server ohne Grafik
-
-```bash
-godot --headless --path . -- --server            # Port 9080
-godot --headless --path . -- --server --port=9100
-```
+- **Tagesplan** oben links: am Platz arbeiten, Meetings, Kaffeepause, WC … Die Minikarte zeigt, wohin.
+  Wer länger als 35 s nicht am richtigen Ort ist, fällt auf.
+- **Streiche** gehen erst los, wenn ein Opfer reintappt:
+  - Furzkissen (aus deinem Spind in der Garderobe) auf einen Stuhl legen
+  - Salz in die Kaffeemaschine (die nächsten 3 Kaffeetrinker)
+  - Tacker von einem Pult klauen und im Wackelpudding im Kühlschrank verstecken
+  - Den Bildschirm eines abwesenden Kollegen mit Post-its zukleben
+  - Eine «Überraschung» auf dem Chefpult (dann tobt der Chef und sucht den Täter)
+- **Punkte**: Grundwert, plus jeder Kollege, der lacht. Bist du beim Auslösen an deinem geplanten Ort:
+  **Alibi ×2**.
+- **Verdacht** steigt, wenn dich jemand beim Vorbereiten, Rennen oder Springen sieht (beim Chef viel
+  stärker). Bei 100: **GEFEUERT!**
 
 ## Testen
 
 ```bash
-# Server + zwei Testspieler, kurze Sendung (60 s); der Server schreibt alle Ereignisse ins Terminal
-godot --headless --path . -- --server --showtime=60 &
-godot --headless --path . -- --bot &
-godot --headless --path . -- --bot &
+# Testlauf ohne Grafik: ein Bot spielt einen schnellen Tag (90 s) und legt alle Streiche
+godot --headless --path . -- --bot --showtime=90
 
-# Bildschirmfoto machen (verbindet sich mit localhost, wartet 6 s, speichert, beendet)
-godot --path . -- --shot=/tmp/bild.png
+# Bildschirmfotos (Menü bzw. mitten im Arbeitstag)
+godot --path . -- --shot=/tmp/menu.png
+godot --path . -- --shot=/tmp/day.png
 ```
 
-## Aufbau
+## Im Web veröffentlichen
 
-```
-main.tscn            Szene: Studio, Spieler, Gegenstände, Effekte, Spiellogik, Oberfläche
-scripts/net.gd       Autoload: Server/Verbindung, Startoptionen
-scripts/game.gd      Spiellogik und Netzwerk (Server rechnet, Clients zeigen an)
-scripts/studio.gd    Studio bauen, TV-Kamera (Einstellungen, "im Bild?"-Prüfung)
-scripts/player.gd    Spielfigur: eigene Steuerung + Kamera, fremde Figuren folgen dem Server
-scripts/blob.gd      Aussehen der Wabbelfigur, Feder-Animationen, Hüte
-scripts/item.gd      Gegenstand (Physik auf dem Server)
-scripts/items.gd     Alle Gegenstände und Rezepte
-scripts/fire.gd      Feuer-Effekt
-scripts/look.gd      Farben, Comic-Materialien mit Umriss, Hilfsfunktionen
-scripts/ui.gd        Menü, Lobby, HUD mit Live-Bild, Auswertung, Chat
-docs/KONZEPT.md      Spielidee und Ausbaupläne
+```bash
+./scripts/build-web.sh     # Web-Export nach build/web
+./scripts/deploy.sh        # per SSH zu Hostpoint hochladen (siehe docs/DEPLOYMENT.md)
 ```
 
-**Netzwerk:** WebSocket (funktioniert auch im Browser). Jeder steuert seine eigene Figur selbst,
-der Server rechnet Gegenstände, Topf, Feuer, Kamera und Quote und schickt 20× pro Sekunde den Stand.
+## Dateien
+
+| Datei | Was |
+|---|---|
+| `scripts/main.gd` | Start, Tasten, Licht, Menü-Kamera |
+| `scripts/office.gd` | das Büro: Räume, Möbel, Wegnetz, Orte (Stühle, Kaffee, WC …) |
+| `scripts/game.gd` | Spielregeln: Tagesablauf, Streiche, Verdacht, Punkte, Test-Bot |
+| `scripts/npc.gd` | ein Angestellter: Tagesplan, laufen, sitzen, sehen |
+| `scripts/player.gd` | deine Figur: gehen, rennen, sitzen, tragen, Kamera |
+| `scripts/blob.gd` | die Bohnen-Figur mit Animation und Accessoires |
+| `scripts/look.gd` | Comic-Look: Materialien, Umrisslinie, Formen |
+| `scripts/ui.gd` | Menü, HUD, Minikarte, Feierabend-Auswertung |
+| `scripts/net.gd` | Startoptionen und Netzwerk-Grundlage (für später) |
