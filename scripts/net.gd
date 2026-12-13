@@ -44,8 +44,7 @@ func _ready() -> void:
 		elif a.begins_with("--join="):
 			join_url = a.substr(7)
 	if dedicated:
-		Engine.max_fps = 30
-		Engine.physics_ticks_per_second = 30
+		Engine.max_fps = 60
 
 
 func host() -> Error:

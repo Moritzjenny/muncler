@@ -84,7 +84,7 @@ func can_control() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= event.relative.x * 0.004
-		cam_pitch = clampf(cam_pitch - event.relative.y * 0.003, -1.35, -0.4)
+		cam_pitch = clampf(cam_pitch - event.relative.y * 0.003, -1.35, -0.6)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			spring.spring_length = clampf(spring.spring_length - 0.5, 4.0, 16.0)

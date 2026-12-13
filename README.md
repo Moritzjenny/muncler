@@ -31,7 +31,10 @@ Godot öffnen → Projekt `muncler` → ▶️ (oder `F5`), oder im Terminal `go
 
 ## So läuft ein Arbeitstag (8:00–17:00, etwa 8 Minuten)
 
-- **Tagesplan** oben links: am Platz arbeiten, Meetings, Kaffeepause, WC … Die Minikarte zeigt, wohin.
+- **Tagesplan** oben links: am Platz arbeiten, Meetings, Kaffeepause, WC … Dein Platz ist im Büro gelb
+  markiert, ein grosser Pfeil zeigt auf den Zielort und ein kleiner Pfeil am Boden zeigt den Weg.
+- **Sicht**: Du siehst nur in den Raum, in dem du bist (und durch offene Türen und das Glas des
+  Chefbüros). Andere Räume liegen unter getöntem Glas, Figuren und Streiche darin sind unsichtbar.
   Wer länger als 35 s nicht am richtigen Ort ist, fällt auf.
 - **Streiche** gehen erst los, wenn ein Opfer reintappt:
   - Furzkissen (aus deinem Spind in der Garderobe) auf einen Stuhl legen
@@ -85,6 +88,7 @@ Admin-Seite (wer war da, wie lange, was gemacht): https://muncler.ch/admin (Logi
 | `scripts/actor.gd` | eine Figur, die der Server steuert (Kollege oder Mitspieler) |
 | `scripts/npc.gd` | Verhalten der Kollegen: Tagesplan, laufen, sitzen, sehen (nur auf dem Server) |
 | `scripts/player.gd` | deine Figur: gehen, rennen, sitzen, tragen, Kamera |
+| `scripts/guide.gd` | Wegweiser nur für dich: dein Platz, Zielort, Pfeil am Boden |
 | `scripts/blob.gd` | die Bohnen-Figur mit Animation und Accessoires |
 | `scripts/look.gd` | der Look: Farben, Materialien, Umrisslinie, runde Formen, Schrift |
 | `scripts/ui.gd` | Menü, Lobby, Anzeigen im Spiel, Minikarte, Rangliste |

@@ -21,6 +21,10 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 - **Online-Mehrspieler** (bis 8 Spieler): fester Spielserver auf Hetzner, niemand muss hosten.
   Lobby, Arbeitstag, Streiche treffen auch Mitspieler, Verpetzen (R), Rangliste, spätes Einsteigen.
 - **Allein üben** (ohne Server) und in der Desktop-Version «Selber hosten» zum Testen.
+- **Sicht nur in den eigenen Raum**: andere Räume liegen unter getöntem Glas, Figuren und vorbereitete
+  Streiche darin sind unsichtbar (`office.update_view`). Undurchsichtige Deckel habe ich verworfen: Sie
+  verdeckten bei flacher Kamera die eigene Figur.
+- **Wegweiser** (`scripts/guide.gd`): eigener Platz markiert, Pfeil über dem Zielort, Pfeil am Boden.
 - **Töne und Musik** (`scripts/sfx.gd`), Taste M schaltet stumm.
 - **Admin-Seite** https://muncler.ch/admin (Login): wer war da, wie lange, Streiche, Verpetzen, live.
 - **Keine unsichtbaren Hindernisse mehr**: Jede Kollision hat genau die Form des sichtbaren Teils,
@@ -70,6 +74,8 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
 - Namensregel in `scripts/game.gd`: `_s_…` läuft auf der Autorität (kommt von einem Spieler), `_c_…` läuft
   bei den Spielern. Helfer `_to()`, `_all()`, `_remote()`, `_srv()` rufen direkt auf, wenn Sender und
   Empfänger derselbe Rechner sind.
+- Figuren anderer werden leicht verzögert (0,11 s) genau zwischen zwei Positionen vom Server gezeichnet
+  (`actor.gd`, Zeitstempel im Schnappschuss). Vorher liefen sie einem Ziel hinterher und ruckelten.
 - Spieler schicken 20× pro Sekunde ihre Position; der Server schickt 20× pro Sekunde alle Figuren
   (`_c_snap`) und 10× den eigenen Stand (`_c_me`: Verdacht, Punkte, Hinweistext).
 - `VERSION` in `game.gd` hochzählen, wenn sich am Netzwerk etwas ändert, und Server und Web zusammen

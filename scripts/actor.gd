@@ -13,6 +13,13 @@ var present := true
 var puppet := true            # true: folgt den Daten vom Server
 var net_pos := Vector3.ZERO
 var net_yaw := 0.0
+var shown := true             # false: steht in einem Raum, in den du gerade nicht hineinsiehst
+
+## Laufende Server-Zeit (setzt game.gd). Figuren werden leicht verzögert gezeichnet, genau
+## zwischen zwei bekannten Positionen: so laufen sie gleichmässig statt zu ruckeln.
+static var net_clock := 0.0
+const NET_DELAY := 0.11
+var _buf: Array = []          # [[Zeit, Position, Blickrichtung], …]
 
 var _mark: Label3D
 var _mark_t := 0.0
@@ -58,20 +65,35 @@ func react(act: int, secs: float) -> void:
 
 func set_present(on: bool) -> void:
 	present = on
-	visible = on
+	visible = on and shown
 
 
-func net_apply(pos: Vector3, new_yaw: float, sit: bool, act: int, carry: int, is_present: bool) -> void:
-	net_pos = pos
-	net_yaw = new_yaw
+func set_shown(on: bool) -> void:
+	if on != shown:
+		shown = on
+		visible = present and shown
+
+
+func net_apply(pos: Vector3, new_yaw: float, sit: bool, act: int, carry: int, is_present: bool, stamp := -1.0) -> void:
+	if stamp < 0.0:
+		stamp = net_clock
 	sitting = sit
 	action = act
 	carrying = carry
-	if is_present != present or _fresh:
+	if is_present != present or _fresh or pos.distance_to(net_pos) > 4.0:
 		set_present(is_present)
 		position = pos
 		yaw = new_yaw
 		_fresh = false
+		_buf.clear()
+	if _buf.is_empty():
+		_buf.append([stamp, pos, new_yaw])
+	elif stamp > _buf[-1][0] and (pos != net_pos or new_yaw != net_yaw or stamp - _buf[-1][0] > 0.1):
+		_buf.append([stamp, pos, new_yaw])
+		if _buf.size() > 16:
+			_buf.pop_front()
+	net_pos = pos
+	net_yaw = new_yaw
 
 
 ## Was man in den Händen hält (1 Furzkissen, 2 Tacker)
@@ -91,13 +113,21 @@ func _process(delta: float) -> void:
 		return
 	if puppet:
 		var prev := position
-		var d := net_pos - position
-		if d.length() > 4.0:
-			position = net_pos
-		else:
-			position += d * (1.0 - exp(-14.0 * delta))
-		vel = (position - prev) / maxf(delta, 0.001)
-		yaw = lerp_angle(yaw, net_yaw, 1.0 - exp(-12.0 * delta))
+		var rt := net_clock - NET_DELAY
+		while _buf.size() >= 2 and _buf[1][0] <= rt:
+			_buf.pop_front()
+		if _buf.size() >= 2 and _buf[0][0] <= rt:
+			var a: Array = _buf[0]
+			var b: Array = _buf[1]
+			var f := clampf((rt - a[0]) / maxf(b[0] - a[0], 0.001), 0.0, 1.0)
+			position = (a[1] as Vector3).lerp(b[1], f)
+			yaw = lerp_angle(a[2], b[2], f)
+		elif not _buf.is_empty():
+			var k := 1.0 - exp(-14.0 * delta)
+			position = position.lerp(_buf[0][1], k)
+			yaw = lerp_angle(yaw, _buf[0][2], k)
+		var raw := (position - prev) / maxf(delta, 0.001)
+		vel = vel.lerp(raw, 1.0 - exp(-15.0 * delta))
 	if not visible:
 		return
 	var act := action

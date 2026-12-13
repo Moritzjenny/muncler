@@ -18,11 +18,12 @@ signal log_added(text: String)
 signal roster_changed
 signal net_message(text: String)
 
-const VERSION := 3
+const VERSION := 4
 const MAX_PLAYERS := 8
 const NpcScript := preload("res://scripts/npc.gd")
 const ActorScript := preload("res://scripts/actor.gd")
 const PlayerScript := preload("res://scripts/player.gd")
+const GuideScript := preload("res://scripts/guide.gd")
 
 # ---------- Balance ----------
 const DAY_START := 480.0          # 08:00
@@ -103,6 +104,9 @@ var roster: Array = []           # [[slot, name], …]
 var results: Array = []
 var fired := false
 var player = null                # eigene Figur
+var guide = null                 # Wegweiser zu deinem Platz und Zielort (nur für dich)
+var _net_latest := 0.0           # Zeitstempel der neusten Daten vom Server
+var _net_clock := 0.0            # laufende Server-Zeit, gleichmässig mitgezählt
 var puppets := {}                # slot -> Figur eines Mitspielers
 var npc_nodes: Array = []        # alle Kollegen (auf der Autorität dasselbe wie npcs)
 var boss_idx := -1
@@ -390,6 +394,11 @@ func _clear_world() -> void:
 	if player:
 		player.queue_free()
 		player = null
+	if guide:
+		guide.queue_free()
+		guide = null
+	_net_latest = 0.0
+	_net_clock = 0.0
 	for s in office.spots:
 		s["occupant"] = null
 	for sid in office.cushions:
@@ -398,7 +407,7 @@ func _clear_world() -> void:
 		office.set_postit(d["id"], false)
 		office.set_stapler(d["id"], true)
 		d["owner"] = null
-	office.boss_poop.visible = false
+	office.set_poop(false)
 	sit_by_spot.clear()
 	cushion_on.clear()
 	postits.clear()
@@ -564,7 +573,7 @@ func _c_day(setup: Dictionary) -> void:
 			office.set_postit(d, true)
 		for d in setup["staplers"]:
 			office.set_stapler(d, false)
-		office.boss_poop.visible = setup["poop"]
+		office.set_poop(setup["poop"])
 	minute = setup["minute"]
 	my_slot = setup["you"]
 	my_desk_spot = setup["desk"]
@@ -580,6 +589,9 @@ func _c_day(setup: Dictionary) -> void:
 			players_root.add_child(player)
 			player.setup(look[1], look[2], look[3])
 			player.teleport(look[4], 0.0)
+			guide = GuideScript.new()
+			fx_root.add_child(guide)
+			guide.setup(self, office)
 		else:
 			_c_player_join(look)
 	phase = "day"
@@ -668,6 +680,24 @@ func next_entry(sched: Array) -> Dictionary:
 
 func place_name(kind: String) -> String:
 	return ACTIVITY_NAMES.get(kind, kind)
+
+
+## In welchem Raum sollte man bei dieser Tätigkeit sein? ("" = am eigenen Platz)
+func target_room(kind: String) -> String:
+	match kind:
+		"meetA":
+			return "Meetingraum A"
+		"meetB":
+			return "Meetingraum B"
+		"coffee", "snack", "chat":
+			return "Küche"
+		"wc":
+			return "WC"
+		"copy":
+			return "Kopierraum"
+		"home":
+			return "Empfang"
+	return ""
 
 
 func boss_node():
@@ -799,7 +829,8 @@ func _popup(pos: Vector3, text: String, color: Color, size := 72, sfx := "") -> 
 
 @rpc("authority", "call_remote", "reliable")
 func _c_popup(pos: Vector3, text: String, color: Color, size: int, sfx: String) -> void:
-	Look.popup(fx_root, pos, text, color, size)
+	if office.is_revealed(pos):
+		Look.popup(fx_root, pos, text, color, size)
 	if sfx != "":
 		Sfx.play_at(sfx, pos, _ear())
 
@@ -811,7 +842,8 @@ func _c_laugh(list: PackedInt32Array) -> void:
 		if i < npc_nodes.size():
 			var n = npc_nodes[i]
 			n.react(5, randf_range(1.5, 3.0))
-			Look.popup(fx_root, n.position + Vector3.UP * 2.2, ["HAHA", "HIHI", "PRUST", "LOL"].pick_random(), Look.TEAL, 48)
+			if office.is_revealed(n.position):
+				Look.popup(fx_root, n.position + Vector3.UP * 2.2, ["HAHA", "HIHI", "PRUST", "LOL"].pick_random(), Look.TEAL, 48)
 			if first:
 				Sfx.play_at("laugh", n.position, _ear())
 				first = false
@@ -864,7 +896,7 @@ func _c_world(kind: String, id: int, on: bool) -> void:
 		"stapler":
 			office.set_stapler(id, on)
 		"poop":
-			office.boss_poop.visible = on
+			office.set_poop(on)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -899,6 +931,7 @@ func _physics_process(delta: float) -> void:
 	if phase != "day":
 		return
 	_time += delta
+	_net_latest = _time
 	minute += delta * (DAY_END - DAY_START) / (Net.show_time if Net.show_time > 0.0 else DAY_SECONDS)
 	boss_angry = maxf(0.0, boss_angry - delta)
 	for n in npcs:
@@ -916,7 +949,7 @@ func _physics_process(delta: float) -> void:
 		_interact(p, delta)
 		_suspicion_tick(p, delta)
 		if p.id != 1 and puppets.has(p.slot):
-			puppets[p.slot].net_apply(p.pos, p.yaw, p.sit_spot >= 0, p.action, CARRY_CODES[p.carrying], true)
+			puppets[p.slot].net_apply(p.pos, p.yaw, p.sit_spot >= 0, p.action, CARRY_CODES[p.carrying], true, _time)
 		if p.suspicion >= 100.0:
 			if Net.no_fire:
 				print("[Test] %s wäre jetzt gefeuert" % p.nm)
@@ -986,25 +1019,28 @@ func _send_snapshot() -> void:
 		if p.in_day:
 			var code: int = (1 if p.sit_spot >= 0 else 0) | (CARRY_CODES[p.carrying] << 1) | (p.action << 3)
 			pd.append_array(PackedFloat32Array([p.slot, p.pos.x, p.pos.y, p.pos.z, p.yaw, code]))
-	_remote("_c_snap", [minute, boss_angry > 0.0, nd, pd])
+	_remote("_c_snap", [_time, minute, boss_angry > 0.0, nd, pd])
 
 
 @rpc("authority", "call_remote", "unreliable")
-func _c_snap(m: float, angry: bool, nd: PackedFloat32Array, pd: PackedFloat32Array) -> void:
+func _c_snap(t: float, m: float, angry: bool, nd: PackedFloat32Array, pd: PackedFloat32Array) -> void:
 	if phase != "day":
 		return
+	if t <= _net_latest and t > _net_latest - 5.0:
+		return   # veraltetes Paket (kam nach einem neueren an)
+	_net_latest = t
 	minute = m
 	boss_angry = 1.0 if angry else 0.0
 	var count: int = mini(npc_nodes.size(), nd.size() / 4)
 	for i in count:
 		var code := int(nd[i * 4 + 3])
-		npc_nodes[i].net_apply(Vector3(nd[i * 4], 0, nd[i * 4 + 1]), nd[i * 4 + 2], code & 2 != 0, code >> 2, 0, code & 1 != 0)
+		npc_nodes[i].net_apply(Vector3(nd[i * 4], 0, nd[i * 4 + 1]), nd[i * 4 + 2], code & 2 != 0, code >> 2, 0, code & 1 != 0, t)
 	for k in pd.size() / 6:
 		var slot := int(pd[k * 6])
 		if slot == my_slot or not puppets.has(slot):
 			continue
 		var c := int(pd[k * 6 + 5])
-		puppets[slot].net_apply(Vector3(pd[k * 6 + 1], pd[k * 6 + 2], pd[k * 6 + 3]), pd[k * 6 + 4], c & 1 != 0, c >> 3, (c >> 1) & 3, true)
+		puppets[slot].net_apply(Vector3(pd[k * 6 + 1], pd[k * 6 + 2], pd[k * 6 + 3]), pd[k * 6 + 4], c & 1 != 0, c >> 3, (c >> 1) & 3, true, t)
 
 
 # ---------- Eingaben der eigenen Figur ----------
@@ -1521,7 +1557,7 @@ func rank_title(r: Dictionary) -> String:
 func separation(pos: Vector3) -> Vector3:
 	var push := Vector3.ZERO
 	for n in npc_nodes:
-		if n.visible:
+		if n.present:
 			push += _push(pos, n.position)
 	for s in puppets:
 		push += _push(pos, puppets[s].position)
@@ -1585,6 +1621,8 @@ func _process(delta: float) -> void:
 		if _status_t <= 0.0:
 			_status_t = 5.0
 			_write_status()
+	else:
+		_update_view(delta)
 	if not Net.bot:
 		return
 	if phase == "lobby":
@@ -1598,6 +1636,23 @@ func _process(delta: float) -> void:
 			var r := my_result()
 			print("[Bot %s] Ende: %s Punkte, %d Streiche" % [my_name, r.get("points", "?"), r.get("pranks", []).size()])
 			get_tree().quit()
+
+
+## Jedes Bild: Server-Zeit gleichmässig mitzählen und festlegen, was du siehst
+func _update_view(delta: float) -> void:
+	_net_clock += delta
+	var err := _net_latest - _net_clock
+	if absf(err) > 0.5:
+		_net_clock = _net_latest
+	else:
+		_net_clock += err * minf(1.0, delta * 2.0)
+	ActorScript.net_clock = _net_clock
+	var all: bool = phase != "day" or player == null or fired
+	office.update_view(player.global_position if player else Vector3.ZERO, all)
+	for n in npc_nodes:
+		n.set_shown(all or office.is_revealed(n.position))
+	for s in puppets:
+		puppets[s].set_shown(all or office.is_revealed(puppets[s].position))
 
 
 func _bot_tick(delta: float) -> void:
@@ -1655,7 +1710,7 @@ func _bot_tick(delta: float) -> void:
 				best = puppets[s]
 			if best == null:
 				for n in npc_nodes:
-					if n.visible and npc_nodes.find(n) != boss_idx:
+					if n.present and npc_nodes.find(n) != boss_idx:
 						best = n
 						break
 			if best != null:

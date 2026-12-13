@@ -59,6 +59,11 @@ var desks: Array = []         # {id, pos, seat, stapler, stapler_node, stapler_p
 var patrol_points: Array = [] # Punkte im Grossraum für Chef-Runden
 var cushions := {}            # spot-id -> Knoten (Furzkissen-Anzeige)
 var boss_poop: Node3D
+var lids := {}                # Raum -> Deckel (verdeckt Räume, in die du nicht hineinsiehst)
+var revealed := {}            # Raum -> sichtbar?
+var poop_on := false          # liegt etwas auf dem Chefpult?
+var _cushion_on := {}
+var _postit_on := {}
 var _line_ids := {}
 var _next_pt := 0
 
@@ -74,6 +79,7 @@ func _ready() -> void:
 	_build_kitchen()
 	_build_south()
 	_build_signs()
+	_build_lids()
 
 
 func room_color(room: String) -> Color:
@@ -645,8 +651,74 @@ func _build_signs() -> void:
 		signboard(Vector3(SOUTH_DOORS[r], 2.5, 8.0), r.to_upper(), room_color(r).lightened(0.15), 60)
 
 
+# ======================================================================
+# Sicht: Du siehst nur in den Raum, in dem du bist (und durch Türen und Glas)
+# ======================================================================
+
+func _build_lids() -> void:
+	if Net.dedicated:
+		return
+	# Getönte Glasdecke auf Wandhöhe: Möbel schimmern durch, Figuren und Streiche darunter sind versteckt
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.36, 0.32, 0.5, 0.5)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for r in ROOMS:
+		var rect: Rect2 = ROOMS[r]
+		var lid := MeshInstance3D.new()
+		lid.mesh = Look.box(Vector3(rect.size.x - 0.42, 0.04, rect.size.y - 0.42))
+		lid.material_override = m
+		lid.position = Vector3(rect.position.x + rect.size.x * 0.5, 1.63, rect.position.y + rect.size.y * 0.5)
+		lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lid.visible = false
+		add_child(lid)
+		lids[r] = lid
+		revealed[r] = true
+
+
+func _doors_of(room: String) -> Array:
+	var out: Array = []
+	for r in NORTH_DOORS:
+		if room == r or room == "Grossraumbüro":
+			out.append(Vector2(NORTH_DOORS[r], -5.0))
+	for r in SOUTH_DOORS:
+		if room == r or room == "Grossraumbüro":
+			out.append(Vector2(SOUTH_DOORS[r], 8.0))
+	return out
+
+
+## Legt fest, welche Räume von pos aus sichtbar sind. everything = alles zeigen (Menü, Zuschauer).
+func update_view(pos: Vector3, everything: bool) -> void:
+	var p2 := Vector2(pos.x, pos.z)
+	var here := room_at(pos)
+	for r in ROOMS:
+		var show: bool = everything or r == here
+		if not show and r == "Chefbüro":
+			show = (ROOMS[r] as Rect2).grow(2.2).has_point(p2)   # Glaswände: von nah sieht man hinein
+		if not show:
+			for d in _doors_of(r):
+				if p2.distance_to(d) < 1.8:
+					show = true
+					break
+		revealed[r] = show
+		if lids.has(r):
+			lids[r].visible = not show
+	# Vorbereitete Streiche sieht man nur in Räumen, in die man hineinsieht
+	for sid in cushions:
+		cushions[sid].visible = _cushion_on.get(sid, false) and is_revealed(spots[sid]["pos"])
+	for d in desks:
+		d["postit_node"].visible = _postit_on.get(d["id"], false) and is_revealed(d["pos"])
+	boss_poop.visible = poop_on and revealed["Chefbüro"]
+
+
+func is_revealed(pos: Vector3) -> bool:
+	var r := room_at(pos)
+	return r == "" or revealed.get(r, true)
+
+
 func set_postit(desk_id: int, on: bool) -> void:
-	desks[desk_id]["postit_node"].visible = on
+	_postit_on[desk_id] = on
+	desks[desk_id]["postit_node"].visible = on and is_revealed(desks[desk_id]["pos"])
 
 
 func set_stapler(desk_id: int, on: bool) -> void:
@@ -655,5 +727,11 @@ func set_stapler(desk_id: int, on: bool) -> void:
 
 
 func set_cushion(spot_id: int, on: bool) -> void:
+	_cushion_on[spot_id] = on
 	if cushions.has(spot_id):
-		cushions[spot_id].visible = on
+		cushions[spot_id].visible = on and is_revealed(spots[spot_id]["pos"])
+
+
+func set_poop(on: bool) -> void:
+	poop_on = on
+	boss_poop.visible = on and revealed.get("Chefbüro", true)

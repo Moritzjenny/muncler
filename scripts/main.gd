@@ -51,7 +51,7 @@ func _shot() -> void:
 		game.player.cam_yaw = 0.6
 	await get_tree().create_timer(0.3).timeout
 	get_viewport().get_texture().get_image().save_png(Net.shot_path)
-	print("Bild gespeichert: ", Net.shot_path)
+	print("Bild gespeichert: ", Net.shot_path, "  (Phase: ", game.phase, ")")
 	get_tree().quit()
 
 

@@ -623,20 +623,7 @@ class Minimap extends Control:
 		var s := size.x / 41.0
 		draw_style_box(_bg(), Rect2(Vector2.ZERO, Vector2(size.x, 29.0 * s)))
 		var cur: Dictionary = game.current_entry(game.my_sched)
-		var target_room := ""
-		match cur["kind"]:
-			"meetA":
-				target_room = "Meetingraum A"
-			"meetB":
-				target_room = "Meetingraum B"
-			"coffee", "snack", "chat":
-				target_room = "Küche"
-			"wc":
-				target_room = "WC"
-			"copy":
-				target_room = "Kopierraum"
-			"home":
-				target_room = "Empfang"
+		var target_room: String = game.target_room(cur["kind"])
 		for r in office.ROOMS:
 			var rect: Rect2 = office.ROOMS[r]
 			var rr := Rect2(_to_map(rect.position.x, rect.position.y), rect.size * s).grow(-1.5)
@@ -649,7 +636,7 @@ class Minimap extends Control:
 			draw_circle(_to_map(dp.x, dp.z), 7.5, Look.INK)
 			draw_circle(_to_map(dp.x, dp.z), 5.5, Look.YELLOW)
 		var boss = game.boss_node()
-		if boss != null and boss.visible:
+		if boss != null and boss.present:
 			draw_circle(_to_map(boss.position.x, boss.position.z), 6.5, Look.INK)
 			draw_circle(_to_map(boss.position.x, boss.position.z), 4.5, Look.RED)
 		if not game.fired:
