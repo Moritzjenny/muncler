@@ -110,7 +110,7 @@ godot --headless --path . -- --bot --join=ws://localhost:9090 --rounds=3
 godot --headless --path . -- --bot --solo --lazy --showtime=70
 
 # Handy-Bedienung am Computer ausprobieren (Fenster im Hochformat), und der Selbsttest dazu:
-# Er tippt und zieht wie ein Finger und meldet, ob die Figur gehorcht
+# Er tippt und zieht wie ein Finger (nummeriert wie auf einem iPhone) und meldet, ob die Figur gehorcht
 godot --path . --resolution 390x844 -- --touch
 godot --path . --resolution 390x844 -- --touch --touchtest --nofire --shot=/tmp/day_touch.png --shotwait=13
 

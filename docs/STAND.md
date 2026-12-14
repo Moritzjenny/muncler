@@ -1,4 +1,4 @@
-# Stand und Übergabe (13.12.2026)
+# Stand und Übergabe (14.12.2026)
 
 Diese Datei fasst zusammen, wo das Projekt steht und was als Nächstes kommt. Bei jedem grösseren Schritt
 aktualisieren.
@@ -29,6 +29,10 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
   Oberfläche, im Hoch- und im Querformat; beim Drehen wird die Oberfläche neu aufgebaut (`ui._rebuild`).
   Die 3D-Welt wird dort gröber gerechnet (`scaling_3d_scale`), Texteingabe läuft über die Eingabe des
   Browsers. Am Computer ändert sich nichts. Ausprobieren am Computer: `-- --touch`.
+  Achtung: Die Kennung eines Fingers (`event.index`) ist je nach Gerät irgendeine Zahl. Android zählt
+  0, 1, 2 …, das iPhone zählt ab einer Zufallszahl hoch, die bei etwa jedem zweiten Start des Browsers
+  negativ ist (so steht es im Quelltext von WebKit, `WKTouchEventsGestureRecognizer.mm`; Godot reicht die
+  Zahl unverändert weiter). `touch.gd` gibt darum jedem Finger eine eigene kleine Nummer (`_num_of`).
 - **Online-Mehrspieler** (bis 8 Spieler pro Büro): fester Spielserver auf Hetzner, niemand muss hosten.
   Kurze Tage (5½ Minuten) mit Sieger, danach automatisch der nächste Tag mit neuem Chef, spätes Einsteigen.
 - **Büros und Vermittler**: Auf dem Server laufen mehrere Büros (zurzeit 3). «Online spielen» bringt
@@ -67,10 +71,18 @@ reden, kurz und konkret. Er spielt das Spiel selbst und gibt Rückmeldungen.
   privates Büro mit Warteraum); Computer-Chef geht Tipps nach und feuert; Statistik-Datenbank.
 - Geprüft per Bildschirmfoto: Anzeigen fürs Team, Anzeigen für den Chef, Feierabend-Tafel.
 - Handy-Bedienung, am Computer geprüft: Selbsttest mit nachgestellten Finger-Ereignissen (`--touchtest`:
-  aufstehen, gehen, rennen, umsehen, hüpfen, Streich halten), Bildschirmfotos im Hoch- und Querformat
-  (Menü, Warteraum, Team, Chef, Feierabend), Drehen mitten im Tag. **Nicht geprüft: ein echtes Handy.**
-  Offen sind dort vor allem: Läuft es flüssig? Startet es auf dem iPhone (Safari) überhaupt? Sind Stick
-  und Knöpfe gut erreichbar? Klappen Namenseingabe, Vollbild und «Link teilen»?
+  aufstehen, gehen, rennen, umsehen, zwei Finger, hüpfen, Streich halten), Bildschirmfotos im Hoch- und
+  Querformat (Menü, Warteraum, Team, Chef, Feierabend), Drehen mitten im Tag.
+- Rückmeldung von Moritz (14.12.): Auf dem Handy liess sich der Stick nicht bedienen. Dazu passt ein
+  Fehler, der jetzt behoben ist: Der Stick hielt Finger mit negativer Kennung für «kein Finger» (siehe
+  oben); Knöpfe und Umsehen gingen trotzdem. Ob das auf seinem Gerät die Ursache war, ist noch nicht
+  bestätigt. Der Selbsttest nummeriert die Finger seither wie ein iPhone und hätte den Fehler so
+  gefunden. Zusätzlich geprüft: die gebaute Web-Version in Chromium mit Handy-Emulation, im Hoch- und
+  Querformat, mit Finger-Ereignissen des Browsers (Kennungen 0, 1 wie Android) und mit selbst erzeugten
+  (`new TouchEvent` auf dem Canvas, Kennungen wie auf dem iPhone): vor der Korrektur blieb der Stick tot,
+  danach läuft die Figur, auch mit einem zweiten Finger zum Umsehen.
+  **Nicht geprüft: die Korrektur auf einem echten Handy.** Offen sind dort ausserdem: Läuft es flüssig?
+  Sind Stick und Knöpfe gut erreichbar? Klappen Namenseingabe, Vollbild und «Link teilen»?
 - **Nicht geprüft**: wie es sich mit echten Menschen spielt. Die Balance (Chaos-Ziel, Dauer von Feuern
   und Kontrolle, Punkte) ist geschätzt, Bots teleportieren und sagen darüber wenig aus. Ebenfalls nicht
   geprüft: die Web-Version in einem echten Browser (Laden, Ton, Maus fangen, zwei Fenster) und wie die

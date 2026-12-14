@@ -15,11 +15,12 @@ const LOOK_Y := 0.0042
 var game
 var enabled := true            # false, solange ein Menü darüber liegt
 
-var _stick_id := -1
+var _stick_id := -1            # eigene Nummer des Fingers auf dem Stick (-1: keiner), ebenso _look_id, _pinch_id
 var _stick_origin := Vector2.ZERO
 var _stick_pos := Vector2.ZERO
 var _look_id := -1
 var _pinch_id := -1
+var _num_of := {}              # Kennung des Geräts -> eigene Nummer des Fingers (siehe _input)
 var _pos := {}                 # Finger -> letzte Position
 var _btn_of := {}              # Finger -> Knopf
 var _release := {}             # Eingabe -> Zeitpunkt zum Loslassen (auch ein ganz kurzes Antippen zählt)
@@ -63,6 +64,7 @@ func _drop_all() -> void:
 	_release.clear()
 	_btn_of.clear()
 	_pos.clear()
+	_num_of.clear()
 	_stick_id = -1
 	_look_id = -1
 	_pinch_id = -1
@@ -96,7 +98,7 @@ func _process(_delta: float) -> void:
 	var day: bool = game.phase == "day" and game.player != null
 	visible = day
 	if not day or not enabled:
-		if not _pos.is_empty() or not _release.is_empty() or _stick_id >= 0:
+		if not _num_of.is_empty() or not _pos.is_empty() or not _release.is_empty() or _stick_id >= 0:
 			_drop_all()
 		for b in _buttons.values():
 			b["on"] = false
@@ -151,16 +153,37 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## Jedes Gerät nummeriert die Finger anders: Android zählt 0, 1, 2 …, das iPhone (Safari) zählt ab einer
+## Zufallszahl hoch, die oft negativ ist. Darum bekommt hier jeder Finger eine eigene kleine Nummer
+## (0, 1, 2 …); im Rest der Datei heisst -1 «kein Finger». Vorher galt ein Finger mit negativer
+## Kennung als «kein Finger», und der Stick reagierte auf dem iPhone nicht.
 func _input(event: InputEvent) -> void:
 	if not visible or not enabled:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			_down(event.index, event.position)
-		else:
-			_up(event.index)
-	elif event is InputEventScreenDrag:
-		_drag(event.index, event.position)
+			_down(_new_number(event.index), event.position)
+		elif _num_of.has(event.index):
+			var id: int = _num_of[event.index]
+			_num_of.erase(event.index)
+			_up(id)
+	elif event is InputEventScreenDrag and _num_of.has(event.index):
+		_drag(_num_of[event.index], event.position)
+
+
+## Eigene Nummer für einen Finger, der eben aufgesetzt hat: die kleinste freie
+func _new_number(raw: int) -> int:
+	if _num_of.has(raw):
+		# Dieselbe Kennung setzt noch einmal auf: Das Loslassen davor ging verloren
+		var old: int = _num_of[raw]
+		_num_of.erase(raw)
+		_up(old)
+	var used := _num_of.values()
+	var n := 0
+	while used.has(n):
+		n += 1
+	_num_of[raw] = n
+	return n
 
 
 func _down(id: int, p: Vector2) -> void:
@@ -294,9 +317,13 @@ func _text_c(text: String, center: Vector2, fs: int, color: Color) -> void:
 
 # ---------- Selbsttest (--touchtest): schickt Finger-Ereignisse wie ein echtes Handy ----------
 
+# Der Test nummeriert die Finger wie ein iPhone: ab einer grossen negativen Zahl (siehe _input)
+const TEST_ID0 := -1794967296
+
+
 func _finger(id: int, p: Vector2, pressed: bool) -> void:
 	var e := InputEventScreenTouch.new()
-	e.index = id
+	e.index = TEST_ID0 + id
 	e.position = get_viewport().get_final_transform() * p
 	e.pressed = pressed
 	Input.parse_input_event(e)
@@ -304,7 +331,7 @@ func _finger(id: int, p: Vector2, pressed: bool) -> void:
 
 func _slide(id: int, from: Vector2, to: Vector2) -> void:
 	var e := InputEventScreenDrag.new()
-	e.index = id
+	e.index = TEST_ID0 + id
 	e.position = get_viewport().get_final_transform() * to
 	e.relative = get_viewport().get_final_transform().basis_xform(to - from)
 	Input.parse_input_event(e)
@@ -352,6 +379,19 @@ func _self_test() -> void:
 	await _wait(0.1)
 	_finger(2, l0 + Vector2(80, 10), false)
 	var turned: float = absf(pl.cam_yaw - yaw)
+	# (zwei Finger auseinanderziehen holt die Kamera näher; der Daumen bleibt dabei auf dem Stick)
+	var zoom: float = pl.spring.spring_length
+	var z0 := Vector2(size.x * 0.6, size.y * 0.3)
+	var z1 := Vector2(size.x * 0.8, size.y * 0.3)
+	_finger(5, z0, true)
+	_finger(6, z1, true)
+	await _wait(0.05)
+	_slide(6, z1, z1 + Vector2(70, 0))
+	await _wait(0.1)
+	_finger(6, z1 + Vector2(70, 0), false)
+	_finger(5, z0, false)
+	var zoomed: float = zoom - pl.spring.spring_length
+	pl.spring.spring_length = zoom
 	var jump: Vector2 = _buttons["jump"]["pos"]
 	_finger(3, jump, true)
 	await _wait(0.05)
@@ -361,10 +401,11 @@ func _self_test() -> void:
 	_finger(1, s0 + Vector2(95, -70), false)
 	await _wait(0.5)
 	var still: bool = pl.touch_move == Vector2.ZERO
-	print("[Touchtest] gehen: %.1f m (%s), rennen: %s, umsehen: %.2f (%s), hüpfen: %.2f m (%s), loslassen: %s" % [
+	print("[Touchtest] gehen: %.1f m (%s), rennen: %s, umsehen: %.2f (%s), zwei Finger: %.1f m näher (%s), hüpfen: %.2f m (%s), loslassen: %s" % [
 		walked, "ok" if walked > 0.3 and pushed > 0.5 and not ran_before else "FEHLER", "ok" if ran else "FEHLER",
-		turned, "ok" if turned > 0.2 else "FEHLER", up, "ok" if up > 0.25 else "FEHLER", "ok" if still else "FEHLER"])
-	ok = ok and walked > 0.3 and pushed > 0.5 and not ran_before and ran and turned > 0.2 and up > 0.25 and still
+		turned, "ok" if turned > 0.2 else "FEHLER", zoomed, "ok" if zoomed > 0.5 else "FEHLER",
+		up, "ok" if up > 0.25 else "FEHLER", "ok" if still else "FEHLER"])
+	ok = ok and walked > 0.3 and pushed > 0.5 and not ran_before and ran and turned > 0.2 and zoomed > 0.5 and up > 0.25 and still
 	# 4. HALTEN: zur Kaffeemaschine und Salz hinein (nur im Team)
 	if game.my_role == "team":
 		pl.teleport(game.office.COFFEE_POS + Vector3(0, 0.1, 0.5), 0.0)
