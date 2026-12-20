@@ -38,13 +38,14 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /aktionen.js` | was man womit gerade tun kann (Knöpfe im Browser, Prüfung auf dem Server) |
 | `… /form.js` | schneidbare Zutaten: konvexe Körper aus Ebenen; ein Schnitt ist eine weitere Ebene |
 | `… /sicht.js` | was der Gast auf dem Teller sieht, und daraus die Makel |
+| `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
 | `… /grundriss.js` | wo alles steht, Hindernisse |
 | `… /bau.js` | Modellbaukasten (kantige Formen) |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
 | `raum/` | Küche und Saal als Code; `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`) |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |
 | `web/`, `admin/` | Startseite, Titelbild, Admin-Seite |
-| `test/` | Prüfungen |
+| `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt |
 
 ### Netzwerk
 
@@ -54,3 +55,8 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 - Minispiele rechnen ihre Physik beim Spieler, der sie spielt. Das Ergebnis (Schnitte und Lage jedes Stücks) geht
   mit `stand` an alle. Ein Stück ist nur: Zutat, Sorte, Liste der Schnittebenen, Lage, Bräune, gar, Dreck.
 - `VERSION` in `daten.js` erhöhen, wenn Server und Browser neu zusammenpassen müssen.
+
+### Vor dem Hochladen
+
+`npm test`, dann `npm run bau`, dann `./scripts/deploy.sh` (Webseite) und, wenn sich `server/` oder Regeln geändert haben,
+`./scripts/deploy-server.sh`. Einzelheiten in `docs/DEPLOYMENT.md`. Zum Ausprobieren: `npm run dev`, http://localhost:8120.

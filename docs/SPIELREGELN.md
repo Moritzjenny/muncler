@@ -1,3 +1,110 @@
 # Spielregeln
 
-In Arbeit. Bis dahin gelten die Zahlen in `src/gemeinsam/daten.js` und der Ablauf in `src/gemeinsam/kueche.js`.
+Alle Zahlen stehen in `src/gemeinsam/daten.js`, der Ablauf in `src/gemeinsam/kueche.js`. Ändert sich dort etwas
+Wichtiges, hier nachführen.
+
+## Ein Abend
+
+- 19:00 bis 23:00 Uhr dauert **5½ Minuten** (330 s), danach werden die letzten Gäste noch fertig bedient. Dann kommt die Zeitung.
+- Angefangen wird mit **5 Sternen** (gezählt in halben). Bei 0 Sternen ist sofort Schluss: «SKANDAL!», Abend nochmals versuchen.
+- Wer den Abend übersteht, hat beim nächsten Mal Abend 2, 3, … Der erreichte Abend bleibt im Browser gespeichert.
+
+| Köche | Gäste gleichzeitig | neuer Gast alle | Geduld beim Bestellen | Geduld aufs Essen | Teller im Haus |
+|---|---|---|---|---|---|
+| 1 | 2 | 34 s | 70 s | 190 s | 4 |
+| 2 | 3 | 22 s | 70 s | 170 s | 5 |
+| 3 | 4 | 16 s | 70 s | 160 s | 6 |
+| 4 | 4 | 12 s | 70 s | 150 s | 6 |
+
+Der allererste Gast hat 60 s mehr beim Bestellen und 50 s mehr beim Essen. Aufs Essen wartet niemand gleich lang: am ersten
+Abend volle Geduld, danach jeden Abend 5 % weniger (nie unter 70 %).
+
+## Gerichte
+
+| Gericht | Preis | ab Abend | Was drauf muss |
+|---|---|---|---|
+| Steak Muncler | 48 | 1 | Steak gebraten, Kartoffel in 4 Stücken gebraten, Sauce |
+| Salade Élégante | 26 | 1 | Tomate in 4, Gurke in 5 Stücken, roh, Dressing |
+| Steak Royal | 46 | 2 | Steak gebraten, Karotte in 5 Stücken gekocht, Sauce |
+| Pot-au-feu 1897 | 34 | 2 | Karotte 4, Kartoffel 4, Zwiebel 3, alles im Topf, salzen |
+| Poêlée Grand-mère | 36 | 3 | Kartoffel 4, Karotte 4, Zwiebel 3, alles gebraten |
+
+## Wege und Knöpfe
+
+Laufen (WASD, Pfeile oder Daumen), `E` die naheliegende Aktion, `F` die zweite, `Q` packen und werfen, `Leertaste` Anlauf,
+`T` rufen, `Esc` Menü. Der goldene Pfeil zeigt, was gerade am meisten hilft. Er ist nur ein Vorschlag und lässt sich ausschalten.
+
+Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, Wein, den Hummer oder einen Kollegen.
+
+## Minispiele
+
+- **Schneiden:** Das Messer folgt der Maus oder dem Finger. Ein Zug ist ein Schnitt, genau dort, wo man zieht. Stücke kullern
+  weg und können vom Brett fallen.
+- **Braten:** Klicken oder tippen wendet ein Stück, Ziehen schiebt es, Schwenken wirft alles hoch (auch daneben). Hitze klein, mittel, gross.
+- **Kochen:** umrühren und salzen. 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
+- **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht.
+- **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen.
+
+Was jemand geschnitten, gebraten oder angerichtet hat, bleibt genau so liegen, und alle arbeiten damit weiter.
+
+### Garen
+
+- Zeit bis durch = 6400 × Dicke² (Dicke in Metern). Doppelt so dick heisst viermal so lange. Dicke ist `3 × Volumen / Oberfläche`.
+- Jede von sechs Seiten bräunt einzeln, dünne Stücke schneller. Grosse Hitze macht schneller braun als durch.
+- Am Pfannenrand ist es kühler, und was auf anderen Stücken liegt, bekommt kaum Hitze.
+
+| Wert | unter / ab | heisst |
+|---|---|---|
+| Garung | < 0.62 | innen roh |
+| Garung | > 2.3 | Steak zäh, Gekochtes matschig |
+| Bräune | > 1.65 | verbrannt |
+| Bräune | > 2.35, 3.5 s lang | **die Pfanne brennt** |
+
+Feuer springt nach 11 s auf die Nachbarplatte. Löschen: Löscher neben der Schwingtür holen und Knopf halten. Oder einen Kollegen
+darüberwerfen, das geht auch.
+
+## Der Gast
+
+Beim Servieren schaut er den Teller an. `sicht.js` schickt dafür von seinem Platz Strahlen auf den Teller: **Was er nicht sieht,
+gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
+
+| Makel | Abzug | Makel | Abzug |
+|---|---|---|---|
+| verbrannt, innen roh, vom Boden, fehlt, falsche Zutat, versalzen | 3 | ohne Salz, ertränkt in Sauce, ohne Sauce | 1.5 |
+| verkocht, zäh, Riesenstück | 2 | Petersilien-Wald | 1 |
+
+- Fällt ihm etwas auf, fragt er den, der serviert hat. Drei feine Namen stehen zur Wahl, einer passt («Röstung Vésuve» für
+  verbrannt). Richtig: nur noch 0.5 Abzug. Falsch: 1 Punkt zusätzlich weg. Zeit: 10 s.
+- **Geld:** ab Note 8 voller Preis, darunter 25 % plus 7 % je Punkt. **Trinkgeld:** 6 je vertuschtem Makel, 8 ab Note 9, bis 6 für Tempo.
+- **Sterne:** ab 8.5 +½, ab 6 nichts, ab 3 −½, darunter −1. Wer ungeduldig geht, kostet −1.
+- **Aurelius Feinzahn, Kritiker**, kommt ab Abend 3 einmal pro Abend (nach 150 s). Er hat 15 % weniger Geduld, zieht je Makel 0.5 mehr ab
+  und will danach sicher in die Küche.
+
+## Küchenbesichtigung
+
+Frühestens nach 95 s, höchstens alle 110 s. Beim ersten Mal kommt sicher einer, sobald 130 s um sind, danach eher, wenn er begeistert
+oder wütend war. Er spaziert eine feste Runde. Was er eine halbe Sekunde lang sieht, kostet:
+
+| Feuer, Hummer | Essen am Boden, Pfütze, Kohle in der Pfanne, Scherben |
+|---|---|
+| −1 Stern | −½ Stern |
+
+Gezählt werden höchstens vier Funde. Nichts gefunden: **+1 Stern und 30 Franken.** Was hilft:
+aufräumen, ihm im Saal Wein bringen (9 s), sich davorstellen (Körper verdecken die Sicht wirklich), ihn hinaustragen (−½ Stern).
+
+## Packen, rempeln, werfen
+
+- `Q` hebt einen Kollegen hoch, nochmals `Q` wirft ihn in Laufrichtung. Er prallt ab, rutscht weiter und haut andere um.
+  Wer getragen wird, strampelt sich mit neun Mal Drücken los.
+- Wurf in den Müll: steckt 2.6 s kopfüber drin. Ins Hummerbecken: Platsch, und der Hummer ist wach. Durch die Schwingtür: landet im Saal.
+- Anlauf in jemanden hinein: er fällt um und lässt alles fallen.
+- Auch Essen kann man werfen. Wer freie Hände hat, fängt es. Es landet auch in Pfanne, Topf, auf dem Brett oder im Müll.
+- Neugierige Gäste lassen sich packen und umrennen. Das kostet je −½ Stern.
+
+## Was sonst schiefgeht
+
+- **Pfützen:** Wer hineinläuft, fällt und lässt alles fallen. Nach dem Aufstehen hat man 1.6 s Ruhe. Mit dem Mopp in der Hand rutscht niemand aus.
+- **Teller kaputt:** Scherben am Boden, nach 18 s steht ein neuer Teller da.
+- **Hummer:** haut ab 60 s ab, frisst, was am Boden liegt, und geht nach 28 s in den Saal (−½ Stern, alle Gäste 15 s ungeduldiger).
+  Zurück im Becken gibt er 70 bis 130 s Ruhe.
+- Keine sauberen Teller mehr: abräumen und abwaschen.

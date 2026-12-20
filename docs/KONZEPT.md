@@ -25,6 +25,6 @@ Vornehm im Saal, trocken in den Meldungen, nie gemein. Niemand wird ausgelacht a
 
 ## Später vielleicht
 
-Würzen mit Salzstreuer, Kartoffeln schälen, Flambieren, Pfannkuchen, Wein einschenken, Tablett balancieren, Personal
+Kartoffeln schälen, Flambieren, Pfannkuchen, Sauce selber kochen, Tablett balancieren, Personal
 einstellen, Upgrades, Kampagne über sieben Abende, weitere Restaurants, Sprachchat, der durch die Schwingtür dumpf klingt.
 Zuerst muss der Kern zu zweit lustig sein.

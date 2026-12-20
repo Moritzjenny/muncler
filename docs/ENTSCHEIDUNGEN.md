@@ -24,10 +24,13 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 - Was man schneidet, bleibt genau so geschnitten, für alle sichtbar, bis auf den Teller. Es sieht dann meistens lustig schlecht aus.
 - Fleisch kann man verbraten oder, wenn es dick ist, innen roh lassen.
 - Teller abwaschen gehört dazu.
+- Die Kollegen arbeiten immer mit dem Ergebnis des vorigen Minispiels weiter. Im Mehrspieler darf es «der Einfachheit halber» erst
+  sichtbar werden, wenn das Minispiel fertig ist. (Gebaut ist es so, mit Zwischenständen als Zugabe, siehe Technik.)
 - Ausserhalb der Minispiele: Kollegen packen, rempeln, werfen. Muss nicht spielentscheidend sein.
 - In der Küche voller Krach, durch die Schwingtür «ZACK» ruhiger **Jazz**, und den Weltuntergang hört man nur noch schwach.
 - Gut aussehen und stimmig sein, aber nicht lahm. Soll auch auf dem Handy gehen.
 - Bilder in `docs/bilder/`: «so in der Art, muss ja nicht genau so sein».
+- «Ohne Test direkt bauen und deployen», danach schrittweise weitere Wünsche. Entscheidungen festhalten, damit ein anderer Agent übernehmen kann.
 - Ausgearbeitete Ideen des anderen Agenten (Kampagne, Personal, Upgrades, weitere Minispiele) sind Vorschläge, keine Pflicht.
 
 ## Grundsätze
@@ -44,6 +47,40 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 6. **Physik dort, wo sie Spass macht:** volle Physik in den Minispielen. In der Welt einfache Wurfbögen, weil viele
    Dinge, die überall gleich herumfliegen müssen, online das Schwierigste sind.
 
+## Spielgefühl
+
+| Entscheid | Grund |
+|---|---|
+| Man trägt immer nur ein Ding, jede Station hat höchstens zwei Knöpfe (`E`, `F`) | auf dem Handy bedienbar, und Hektik entsteht durch Wege statt durch Menüs |
+| Liegt Verschiedenes auf dem Brett oder im Topf, kann man sich eine Sorte herauspicken | sonst landet Fremdes auf dem Teller, ohne dass man etwas dafür kann |
+| Der goldene Pfeil schlägt den nächsten Schritt vor (`hinweis.js`), abschaltbar | Moritz will Anweisungen «mach A, B, C»; Neulinge sollen ohne Anleitung durchkommen |
+| **Ein Plan für alle Köche:** `planen()` teilt Teller und Portionen den Bestellungen zu, gleich für alle. «Nimm das» heisst es nur, wenn klar ist, wohin damit (`wohin()`) | vorher hoben sich Hinweise gegenseitig auf (nehmen, zurücklegen, nehmen …). Bei mehreren Köchen bekommt jede Aufgabe, wer am nächsten steht, und der eigene letzte Hinweis hat Vorrang, damit der Pfeil nicht flattert |
+| Der Topf kocht ohne Aufsicht, die Pfanne nicht | so gibt es beim Eintopf etwas zu tun, und beim Braten Angst |
+| Nach einem Sturz 1.6 s Schonzeit | sonst rutscht man in derselben Pfütze endlos aus |
+| Stehende Kollegen schiebt man nicht weg, nur mit Anlauf | sonst drängt man sich beim Arbeiten dauernd vom Brett |
+| Kollegen werfen löscht Feuer, weckt den Hummer, landet im Müll | Werfen muss nicht nötig sein, aber es soll immer etwas passieren |
+| Sieht der Gast nichts, gibt es **+1 Stern**; hinausgetragen kostet nur ½ | hinaustragen soll eine lustige Notlösung sein, nicht die beste |
+| Nur nette Skandale: Zeitung am Schluss, sofort «Nochmals versuchen» | verlieren soll zum Lachen sein |
+
+## Bild
+
+| Entscheid | Grund |
+|---|---|
+| Weiche Modelle aus Code, warmes Kerzenlicht, leichter Dunst | Moritz mochte das am Dorf; Modelle von anderen Seiten sind nicht nötig und wären schwer |
+| Blick schräg von oben, die Schwingtür immer hinten in der Mitte | so kennt man sich in beiden Räumen sofort aus |
+| Im Hochformat rückt die Kamera weiter weg und steiler | sonst sieht man auf dem Handy nur die eigene Mütze |
+| Im Titelbild verschwindet die Schrift an der Wand | sonst steht «Muncler Cuisine» zweimal im Bild |
+
+## Ton
+
+Alles wird im Browser erzeugt (`ton.js`), es gibt keine Tondateien.
+
+- Beide Räume klingen **immer**, der andere aber durch die Tür: leiser und dumpf (Tiefpass bei rund 500 Hz). Beim Durchgehen wird umgeblendet, ZACK.
+- Küche: Schlagzeug, Bläser und Geklapper werden mit der Hektik dichter. Wenn es brennt, piept der **Rauchmelder**, und im Saal hört
+  man ihn ganz leise. Das ist der Witz.
+- Saal: ruhiges Jazztrio (Klavier, Bass, Besen).
+- Gemischt wurde nach Messung, nicht nach Gehör: Küche im Chaos rund 8 dB lauter als der Saal. **Ob es gut klingt, muss ein Mensch sagen.**
+
 ## Technik
 
 | Entscheid | Grund |
@@ -54,5 +91,11 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 | Licht vorgerechnet (`raum/backen.mjs`) | sieht weich und warm aus, kostet auf dem Handy nichts |
 | Küche und Saal sind zwei Bühnen, beide mit Blick auf die Schwingtür | so zeigen es die Konzeptbilder; beim Durchgehen wird umgeblendet |
 | Server in Node, dieselbe Regel-Datei im Browser | allein spielen braucht keinen Server, und es gibt nur eine Wahrheit |
-| Physik rechnet der Spieler, der das Minispiel spielt | kein Ruckeln, der Server bleibt klein (1 CPU, 1 GB) |
+| Physik rechnet nur der Spieler, der das Minispiel spielt. Das Ergebnis geht an alle, ein paar Mal pro Sekunde auch der Zwischenstand | kein Ruckeln, der Server bleibt klein (1 CPU, 1 GB). Fallen Zwischenstände aus, fehlt nichts: es zählt das Ergebnis |
+| Werfen und Packen rechnet der Server | beide Seiten müssen sich einig sein, wer wo landet; einfache Bögen reichen |
+| Ein Weg, ein Port: `/kueche` auf 9110 | eine Verbindung für alles, der Vermittler des Dorfes ist nicht mehr nötig |
+| Nach einem Neustart des Servers: gleicher Code, aber zurück in der Lobby | der Zustand liegt nur im Arbeitsspeicher; ein Abend dauert keine sechs Minuten |
+| Dateien mit Fingerabdruck im Namen, ein Jahr im Browser behalten | beim zweiten Besuch lädt fast nichts mehr |
+| Der Entwicklungsserver schaut jede Sekunde nach Änderungen | `fs.watch` ist nicht überall verlässlich |
+| Prüfungen mit Blechköchen, die den Hinweisen folgen | ein ganzer Abend ist in Sekunden durchgespielt; hängt einer fest, stimmt etwas mit Hinweis oder Regeln nicht |
 | Herd: Zeit bis durch ∝ Dicke², Bräune je Seite | dünne Stücke verbrennen zuerst, dicke bleiben innen roh, ohne Sonderregeln |
