@@ -241,11 +241,11 @@ export function braunVon(b, n) {
   for (let a = 0; a < 3; a++) s += n[a] * n[a] * (n[a] > 0 ? b[a * 2] : b[a * 2 + 1]);
   return s;
 }
-/** Bräunt die Seite, die in Richtung n (lokal) zeigt. */
-export function braeunen(b, n, menge) {
+/** Bräunt die Seite, die in Richtung n (lokal) zeigt. bremse(Bräune): Faktor für schon dunkle Seiten */
+export function braeunen(b, n, menge, bremse = () => 1) {
   let v = 0;
   for (let a = 0; a < 3; a++) v += n[a] ** 4;
-  for (let a = 0; a < 3; a++) { const i = n[a] > 0 ? a * 2 : a * 2 + 1; b[i] = Math.min(3, b[i] + (menge * n[a] * n[a]) / v); }
+  for (let a = 0; a < 3; a++) { const i = n[a] > 0 ? a * 2 : a * 2 + 1; b[i] = Math.min(3, b[i] + (bremse(b[i]) * menge * n[a] * n[a]) / v); }
 }
 
 export function neuesStueck(i, z, v) { return { i, z, v, s: [], k: 0, b: [0, 0, 0, 0, 0, 0], d: 0, p: [0, 0, 0], q: [0, 0, 0, 1] }; }

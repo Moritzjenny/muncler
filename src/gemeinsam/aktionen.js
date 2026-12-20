@@ -1,6 +1,6 @@
 // Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
-import { STATIONEN, RAUM } from './grundriss.js';
+import { STATIONEN } from './grundriss.js';
 import { ZUTATEN } from './daten.js';
 
 export const MAX_TEILE = 26;
@@ -121,7 +121,6 @@ export function bestesZiel(z, sp) {
   if (z.hummer.los) pruefe('h', 0.5);
   return best;
 }
-export const tuerOrt = (raum) => ({ x: RAUM[raum].tuer, z: RAUM[raum].z0 });
 
 /** Wen könnte man packen? { wen } oder { gast } oder null */
 export function packbar(z, sp) {

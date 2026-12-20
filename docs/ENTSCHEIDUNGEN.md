@@ -61,6 +61,9 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 | Kollegen werfen löscht Feuer, weckt den Hummer, landet im Müll | Werfen muss nicht nötig sein, aber es soll immer etwas passieren |
 | Sieht der Gast nichts, gibt es **+1 Stern**; hinausgetragen kostet nur ½ | hinaustragen soll eine lustige Notlösung sein, nicht die beste |
 | Nur nette Skandale: Zeitung am Schluss, sofort «Nochmals versuchen» | verlieren soll zum Lachen sein |
+| **Feuer kommt langsam und mit Ansage:** erst Qualm mit Warnzeichen und Piepsen, dann Brand. Gelöscht ist gelöscht, die Platte ist aus | Moritz: «das kann man fast nicht handeln allein». Vorher brannte es nach 25 s, und das verkohlte Essen fing 3 s nach dem Löschen wieder an |
+| **Der Hummer haut höchstens ein- bis zweimal am Abend ab** und klettert notfalls selbst zurück ins Becken | Moritz: «haut mir etwas zu oft ab, ist sehr mühsam». Vorher bis zu viermal, und er blieb weg, bis ihn jemand fing |
+| Zeiten für Pannen hängen von der Anzahl Köche ab, allein ist es am gemütlichsten | allein muss man alles selber machen; zu viert darf es krachen |
 
 ## Bild
 
@@ -68,7 +71,9 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 |---|---|
 | Weiche Modelle aus Code, warmes Kerzenlicht, leichter Dunst | Moritz mochte das am Dorf; Modelle von anderen Seiten sind nicht nötig und wären schwer |
 | Runde Silhouetten, anliegende Kleidung und weiche Schattierung nur für Figuren | Gemeinsame Eckpunkte sparen Speicher. Gesichter und Stoff wirken runder, der Raum und die Zutaten behalten ihre Kanten. |
-| Blick schräg von oben, die Schwingtür immer hinten in der Mitte | so kennt man sich in beiden Räumen sofort aus |
+| Blick schräg von oben, in beiden Räumen gleich. **Die Schwingtür ist in der Küche oben und im Saal unten im Bild** | Moritz: Der Saal war «wie auf dem Kopf», das dreht «auch die Steuerung». Jetzt liegt der Saal einfach oberhalb der Küche, und dieselbe Taste führt durch die Tür weiter |
+| Wand, Schwingtür und Durchreiche vorne im Saal sind auf Knie- bis Hüfthöhe abgeschnitten, davor liegt ein Streifen Küchenboden | sie stehen zwischen Kamera und Gästen; so sieht man darüber hinweg und weiss doch, wo es in die Küche geht |
+| Gäste kommen hinten in der Mitte herein: Windfang mit rotem Vorhang und Blick auf die Nacht | Schriftzug, Ente und goldener Rahmen wie im Konzeptbild bleiben; der Vorhang verhindert, dass man den Eingang für die Küchentür hält |
 | Im Hochformat rückt die Kamera weiter weg und steiler | sonst sieht man auf dem Handy nur die eigene Mütze |
 | Im Titelbild verschwindet die Schrift an der Wand | sonst steht «Muncler Cuisine» zweimal im Bild |
 
@@ -79,7 +84,7 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 - Früher liefen zwei unterschiedliche Stücke gleichzeitig. Der Galopp bis 208 BPM war beim Kochen zu hektisch.
   Küche und Saal teilen sich die Akkordwechsel. Auf einen Takt Swing im Saal (94 BPM) kommen zwei kurze Walzertakte in der Küche (141 BPM).
 - Die Küche hat eine eigene Melodie auf Holzstäben. Bass und gezupfte Gitarre spielen im Dreiertakt. Bei Pannen klappert es etwas mehr.
-  Der Rauchmelder bleibt auch durch die geschlossene Tür leise hörbar.
+  Der Rauchmelder bleibt auch durch die geschlossene Tür leise hörbar. Bei Qualm piepst er einzeln, bei Feuer dreifach.
 - Im Saal spielen Klavier, gehender Kontrabass und Besen. Im zweiten Durchgang übernimmt die Gitarre acht Takte.
 - Der Nachbarraum ist gedämpft und leiser. Die Regler für Musik und Effekte bleiben getrennt.
 
@@ -91,7 +96,8 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Zutaten als Schnitt von Ebenen | beliebig oft schneidbar, ein Stück braucht nur ein paar Zahlen im Netz, überall gleich |
 | Rapier 0.14 (nicht neuer) | 0,5 MB statt 1,2 MB, kann alles Nötige; lädt im Hintergrund |
 | Licht vorgerechnet (`raum/backen.mjs`) | sieht weich und warm aus, kostet auf dem Handy nichts |
-| Küche und Saal sind zwei Bühnen, beide mit Blick auf die Schwingtür | so zeigen es die Konzeptbilder; beim Durchgehen wird umgeblendet |
+| Küche und Saal sind zwei Bühnen mit derselben Blickrichtung | nur ein Raum wird gezeichnet; beim Durchgehen beginnt der Blick nah an der Tür und geht dann auf |
+| Wo die Schwingtür ist und in welche Richtung es hineingeht, steht nur in `RAUM` (`tuerZ`, `hinein`). Alle anderen fragen `vorTuer()` und `hinterTuer()` | so lässt sich ein Raum drehen, ohne überall Zahlen zu suchen |
 | Server in Node, dieselbe Regel-Datei im Browser | allein spielen braucht keinen Server, und es gibt nur eine Wahrheit |
 | Physik rechnet nur der Spieler, der das Minispiel spielt. Das Ergebnis geht an alle, ein paar Mal pro Sekunde auch der Zwischenstand | kein Ruckeln, der Server bleibt klein (1 CPU, 1 GB). Fallen Zwischenstände aus, fehlt nichts: es zählt das Ergebnis |
 | Werfen und Packen rechnet der Server | beide Seiten müssen sich einig sein, wer wo landet; einfache Bögen reichen |

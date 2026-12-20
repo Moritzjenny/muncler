@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 10;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
+export const VERSION = 11;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -37,7 +37,11 @@ export const HERD = {
   stufen: [0, 0.5, 1, 1.75], kernStufen: [0, 0.72, 1, 1.3],    // Hitze klein, mittel, gross: braun wird es schneller als durch
   randBraun: 0.35, randKern: 0.7,                              // am kühlen Rand der Pfanne
   kochen: 0.8,           // Topf: so viel langsamer als die Pfanne, dafür von allen Seiten
-  feuerAb: 2.35, feuerNach: 3.5,                               // so verbrannt, so lange: dann brennt die Pfanne
+  bremse: [[1.65, 0.35], [1.1, 0.6]],                          // was schon dunkel ist, wird langsamer schwarz: [ab so viel Bräune, nur noch so schnell]
+  // Feuer, Zahlen je Anzahl Köche: Ab feuerAb qualmt die Pfanne, und erst nach so vielen Sekunden Qualm (bei mittlerer Hitze) brennt
+  // sie. Nach «springt» Sekunden greift der Brand auf den Nachbarn über. Allein hat man für alles am meisten Zeit.
+  feuerAb: 2.35, feuerNach: [0, 22, 14, 11, 10], springt: [0, 32, 20, 15, 13],
+  nachFeuer: 2.1,        // Löschen schaltet die Platte aus und kühlt das Essen auf höchstens diese Bräune: nichts fängt gleich wieder an
   ueberkochen: 34,       // Sekunden ohne Umrühren, bis der Topf überkocht
 };
 export const GAR = { roh: 0.62, zart: 0.8, trocken: 1.75, matsch: 2.3, blass: 0.3, dunkel: 1.35, verbrannt: 1.65 };
@@ -50,7 +54,9 @@ export const ABEND = {
   geduldBestellen: 70, geduldEssen: [0, 190, 170, 160, 150],
   essen: 9, teller: [0, 4, 5, 6, 6],
   kontrolleNach: 95, kontrollePause: 110,      // frühestens so spät will ein Gast in die Küche
-  hummerNach: 60,
+  // Hummer: höchstens so oft pro Abend (je Anzahl Köche), frühestens nach ab bis ab + dazu Sekunden, danach mindestens pause Ruhe.
+  // Nach «bummelt» Sekunden schaut er in den Saal, bleibt dort imSaal Sekunden und klettert dann von selbst zurück ins Becken.
+  hummer: { mal: [0, 1, 1, 2, 2], ab: 120, dazu: 80, pause: 90, bummelt: [0, 45, 35, 28, 28], imSaal: 12 },
 };
 export const STERNE = 10;                      // halbe Sterne
 

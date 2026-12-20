@@ -1,13 +1,24 @@
-// Grundriss: wo alles steht. Räume: 'k' Küche, 's' Saal. Beide haben die Schwingtür in der Rückwand
-// und werden immer von vorne gezeigt. x nach rechts, z nach vorne (zur Kamera), y nach oben. Masse in Metern.
+// Grundriss: wo alles steht. Räume: 'k' Küche, 's' Saal. Beide werden immer von vorne gezeigt:
+// x nach rechts, z nach vorne (zur Kamera), y nach oben. Masse in Metern.
+// Der Saal liegt hinter der Küche. Die Schwingtür ist in der Küche oben im Bild und im Saal unten:
+// Wer nach oben hinausläuft, läuft im Saal einfach weiter nach oben. Die Tasten ändern ihre Richtung nie.
 
 export const THEKE = 0.74;          // Höhe der Arbeitsflächen
 export const TISCH = 0.6;           // Höhe der Tische im Saal
 
 export const RAUM = {
-  k: { x0: -4.8, x1: 4.8, z0: -3.4, z1: 3.3, tuer: 2.95, tuerBreite: 1.6 },
-  s: { x0: -5.6, x1: 5.6, z0: -3.6, z1: 4.0, tuer: 0, tuerBreite: 1.7 },
+  // tuer, tuerZ: Mitte der Schwingtür; hinein: in welche Richtung (z) es von dort in den Raum geht
+  k: { x0: -4.8, x1: 4.8, z0: -3.4, z1: 3.3, tuer: 2.95, tuerZ: -3.4, hinein: 1, tuerBreite: 1.6 },
+  s: { x0: -5.6, x1: 5.6, z0: -3.6, z1: 3.5, tuer: 0, tuerZ: 3.5, hinein: -1, tuerBreite: 1.7 },
 };
+/** Der Punkt vor der Schwingtür, so viele Meter im Raum drin */
+export const vorTuer = (raum, weit = 0) => { const w = RAUM[raum]; return { x: w.tuer, z: Math.round((w.tuerZ + w.hinein * weit) * 1000) / 1000 }; };
+/** So viele Meter ist z von der Wand mit der Schwingtür weg */
+export const hinterTuer = (raum, z) => (z - RAUM[raum].tuerZ) * RAUM[raum].hinein;
+// Der Eingang für die Gäste in der Rückwand des Saals: verdeckt im Windfang, in seiner Mitte, im Saal drin
+export const EINGANG = [[1.8, -4.45], [0, -4.45], [0, -3.05]];
+// Der Flügel: Ort, Drehung und wo der Pianist sitzt
+export const FLUEGEL = { x: -3.95, z: -2.65, dreh: -1.85, hocker: 1.15 };
 
 // Stationen: ort = Mitte des Gefässes oder der Sache, h = Höhe, dreh = Blickrichtung der Vorderseite
 export const STATIONEN = {
@@ -36,14 +47,15 @@ export const STATIONEN = {
   loescher: { raum: 'k', art: 'loescher', x: 1.72, z: -3.2, h: 0.55 },
   mopp: { raum: 'k', art: 'mopp', x: 4.2, z: -3.1, h: 0.6 },
   // Saal
-  tisch1: { raum: 's', art: 'tisch', nr: 1, x: -2.5, z: -0.65, h: TISCH },
-  tisch2: { raum: 's', art: 'tisch', nr: 2, x: 2.9, z: -0.65, h: TISCH },
-  tisch3: { raum: 's', art: 'tisch', nr: 3, x: -3.1, z: 2.1, h: TISCH },
-  tisch4: { raum: 's', art: 'tisch', nr: 4, x: 3.1, z: 2.1, h: TISCH },
-  luke1: { raum: 's', art: 'luke', pass: 'pass1', x: 2.35, z: -3.42, h: 0.75 },
-  luke2: { raum: 's', art: 'luke', pass: 'pass2', x: 3.1, z: -3.42, h: 0.75 },
-  luke3: { raum: 's', art: 'luke', pass: 'pass3', x: 3.85, z: -3.42, h: 0.75 },
-  wein: { raum: 's', art: 'wein', x: 5.1, z: 0.65, h: 0.75 },
+  tisch1: { raum: 's', art: 'tisch', nr: 1, x: -2.45, z: -1.35, h: TISCH },
+  tisch2: { raum: 's', art: 'tisch', nr: 2, x: 2.6, z: -1.35, h: TISCH },
+  tisch3: { raum: 's', art: 'tisch', nr: 3, x: -3.15, z: 1.2, h: TISCH },
+  tisch4: { raum: 's', art: 'tisch', nr: 4, x: 3.15, z: 1.2, h: TISCH },
+  // die Durchreiche rechts neben der Schwingtür: dieselben Teller wie auf pass1 bis pass3
+  luke1: { raum: 's', art: 'luke', pass: 'pass1', x: 1.6, z: 3.3, h: 0.75 },
+  luke2: { raum: 's', art: 'luke', pass: 'pass2', x: 2.25, z: 3.3, h: 0.75 },
+  luke3: { raum: 's', art: 'luke', pass: 'pass3', x: 2.9, z: 3.3, h: 0.75 },
+  wein: { raum: 's', art: 'wein', x: 5.1, z: -0.55, h: 0.75 },
 };
 for (const id in STATIONEN) STATIONEN[id].id = id;
 
@@ -58,9 +70,8 @@ export const HINDERNISSE = {
     rund: [[1.42, 0.75, 0.22], [1.72, -3.25, 0.16], [4.2, -3.2, 0.16]],
   },
   s: {
-    eckig: [[1.95, -3.6, 4.25, -3.2], [4.75, 0.2, 5.6, 1.1], [-5.6, -3.6, -3.5, -1.5]],
-    rund: [[-2.5, -0.65, 0.6], [2.9, -0.65, 0.6], [-3.1, 2.1, 0.6], [3.1, 2.1, 0.6], [-1.45, -3.35, 0.22], [1.45, -3.35, 0.22],
-      [-2.5, -1.45, 0.24], [2.9, -1.45, 0.24], [-3.1, 1.3, 0.24], [3.1, 1.3, 0.24]],
+    eckig: [[1.12, 3.06, 3.38, 3.5], [4.75, -1.0, 5.6, -0.1], [-5.6, -3.6, -3.05, -1.75], [2.3, -3.6, 3.9, -3.17]],       // Durchreiche, Weinwagen, Flügel, Anrichte
+    rund: [[-1.45, -3.35, 0.22], [1.45, -3.35, 0.22], ...['tisch1', 'tisch2', 'tisch3', 'tisch4'].flatMap((t) => [[STATIONEN[t].x, STATIONEN[t].z, 0.6], [STATIONEN[t].x, STATIONEN[t].z - STUHL, 0.24]])],
   },
 };
 

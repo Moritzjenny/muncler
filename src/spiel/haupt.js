@@ -8,8 +8,8 @@ import { Ton } from './ton.js';
 import { Titelszene } from './titelszene.js';
 import { MINIS } from './minispiele.js';
 import { ladePhysik, physikDa, setzen } from './physik.js';
-import { STATIONEN, RAUM, freihalten, PFANNEN } from '../gemeinsam/grundriss.js';
-import { TEMPO, FARBEN, RUFE, MAKEL } from '../gemeinsam/daten.js';
+import { STATIONEN, RAUM, freihalten, vorTuer, hinterTuer, PFANNEN } from '../gemeinsam/grundriss.js';
+import { TEMPO, FARBEN, RUFE, MAKEL, HERD } from '../gemeinsam/daten.js';
 import { bestesZiel, packbar, ortVon } from '../gemeinsam/aktionen.js';
 import { hinweis } from '../gemeinsam/hinweis.js';
 
@@ -20,7 +20,7 @@ const werte = { musik: 0.55, effekte: 0.8, hinweise: true, ...ladenLassen('werte
 
 const ton = new Ton(), welt = new Welt($('leinwand')), ui = new Oberflaeche(welt, ton); let stand = new Stand(), netz = null, code = null, mini = null, zu = null, titel = true, szene = null, ziel = null, packt = null, tipp = null, gedrueckt = null, haltUhr = 0;
 Object.assign(ton.werte, { musik: werte.musik, effekte: werte.effekte });
-const ich = { id: null, raum: null, x: 0, z: 0, w: Math.PI, g: 0, vx: 0, vz: 0, spurt: 0, ruhe: 0, fremd: false, spiegel: null, tuer: 0, ort: 0, schritt: 0 };
+const ich = { id: null, raum: null, x: 0, z: 0, w: Math.PI, g: 0, vx: 0, vz: 0, spurt: 0, ruhe: 0, fremd: false, tuer: 0, ort: 0, schritt: 0 };
 const sende = (m) => netz?.sende(m), jetzt = () => performance.now() / 1000;
 
 // ---------- Laden: zuerst das Menü, der Rest im Hintergrund ----------
@@ -84,10 +84,10 @@ for (const [id, an, aus] of [['t-eins', () => druecken($('t-eins').was, true), (
 
 function bewegen(dt) {
   const s = stand.selbst; if (!s) return; const o = stand.orte.sp.get(s.id); ich.id = s.id; ich.ruhe -= dt;
-  if (s.raum !== ich.raum) { const erst = ich.raum === null, r = eingabe.richtung(); ich.raum = s.raum; ich.x = s.x; ich.z = s.z; ich.w = s.w; ich.vx = 0; ich.vz = 0; ich.spiegel = !erst && r.l > 0.2 && r.z < 0 ? { ...r } : null; welt.zeigeRaum(s.raum, true); ton.raum(s.raum); ich.tuer = jetzt(); }
+  if (s.raum !== ich.raum) { if (ich.raum === null) ich.vx = ich.vz = 0; ich.raum = s.raum; ich.x = s.x; ich.z = s.z; ich.w = s.w; welt.zeigeRaum(s.raum, true); ton.raum(s.raum); ich.tuer = jetzt(); }      // mit demselben Schwung weiter: Oben in der Küche geht es unten im Saal hinein
   ich.fremd = !!(s.traeger || s.fliegt || s.liegt > 0); if (ich.fremd) { if (o) { const p = stand.ort(o); ich.x = p.x; ich.z = p.z; ich.w = p.w; } ich.spurt = 0; ich.vx = ich.vz = 0; ich.g = 0; return; }
   if (mini || s.mini) { ich.g = 0; const m = STATIONEN[s.mini || mini.z]; ich.w = Math.atan2(m.x - ich.x, m.z - ich.z); ich.vx = ich.vz = 0; } else {
-    let { x, z, l } = ui.offen && !ui.frageTaste ? { x: 0, z: 0, l: 0 } : eingabe.richtung(); if (ich.spiegel) { const p = ich.spiegel; if (l > 0.2 && (x * p.x + z * p.z) / (l * p.l) > 0.75) z = -z; else ich.spiegel = null; }      // durch die Tür: dieselbe Taste führt weiter in den Raum
+    const { x, z, l } = ui.offen && !ui.frageTaste ? { x: 0, z: 0, l: 0 } : eingabe.richtung();
     const traegt = ['koch', 'gast'].includes(s.hand?.art) ? 0.75 : 1; let zx = x * TEMPO * traegt, zz = z * TEMPO * traegt; if (ich.spurt > 0) { ich.spurt -= dt; zx = Math.sin(ich.w) * 7.4; zz = Math.cos(ich.w) * 7.4; } else if (l > 0.08) { let d = ((Math.atan2(x, z) - ich.w + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; ich.w += d * Math.min(1, dt * 15); }
     const u = Math.min(1, dt * (ich.spurt > 0 ? 30 : 13)); ich.vx += (zx - ich.vx) * u; ich.vz += (zz - ich.vz) * u; ich.x += ich.vx * dt; ich.z += ich.vz * dt; const p = freihalten(ich.raum, ich);
     for (const [id, a] of stand.orte.sp) { if (id === s.id || a.raum !== ich.raum || a.l === 2 || a.l >= 10 || !stand.z.sp[id]?.da) continue; const q = stand.ort(a), dx = ich.x - q.x, dz = ich.z - q.z, d = Math.hypot(dx, dz); if (ich.spurt > 0 && d < 0.62 && !ich.gerempelt) { ich.gerempelt = true; ich.spurt = 0.06; sende({ t: 'rempeln', wen: id }); } if (d > 0.46 || d < 0.001) continue;
@@ -95,7 +95,7 @@ function bewegen(dt) {
       const nx = dx / d, nz = dz / d, gegen = ich.vx * nx + ich.vz * nz; if (gegen < 0) { ich.vx -= nx * gegen; ich.vz -= nz * gegen; p.x -= nx * gegen * dt; p.z -= nz * gegen * dt; } if (l > 0.08) { const k = Math.min(0.46 - d, dt); p.x += nx * k; p.z += nz * k; } else if (d < 0.32) p.x += (s.id < id ? -0.6 : 0.6) * dt; freihalten(ich.raum, ich); }
     if (ich.spurt > 0 && !ich.gerempelt) for (const [id, a] of stand.orte.ga) if (a.raum === ich.raum && a.g && !a.l) { const q = stand.ort(a); if (Math.hypot(ich.x - q.x, ich.z - q.z) < 0.6) { ich.gerempelt = true; sende({ t: 'rempeln', gast: id }); } }
     const v = Math.hypot(ich.vx, ich.vz); ich.g = ich.spurt > 0 ? 2 : v > 0.35 ? 1 : 0; if (ich.g && (ich.schritt += v * dt) > 0.95) { ich.schritt = 0; ton.klang('schritt'); }
-    const w = RAUM[ich.raum]; if (Math.abs(ich.x - w.tuer) < w.tuerBreite * 0.5 && ich.z < w.z0 + 0.42 && ich.vz < -0.4 && jetzt() - ich.tuer > 0.45) { ich.tuer = jetzt(); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); sende({ t: 'tuer' }); }
+    const w = RAUM[ich.raum]; if (Math.abs(ich.x - w.tuer) < w.tuerBreite * 0.5 && hinterTuer(ich.raum, ich.z) < 0.42 && ich.vz * w.hinein < -0.4 && jetzt() - ich.tuer > 0.45) { ich.tuer = jetzt(); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); sende({ t: 'tuer' }); }
   }
   ich.ort += dt; const sig = `${ich.x.toFixed(2)}${ich.z.toFixed(2)}${ich.w.toFixed(1)}${ich.g}`; if (ich.ort > 0.066 && (sig !== ich.sig || ich.ort > 0.7)) { ich.ort = 0; ich.sig = sig; sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); }
 }
@@ -138,22 +138,24 @@ function verdrahten() {
 }
 
 // ---------- Anzeigen je Bild ----------
-let langsam = 0;
+let langsam = 0, qualmt = [], brennt = [];
 const kopfOrt = (f, h = 1.62) => (f?.visible ? welt.schirm(f.position.x, f.position.y + h, f.position.z) : null);
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
     langsam = 0.2; ui.kopf(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hinweis(z, hier, tipp) : null; ui.hinweis(tipp?.text || ''); ui.lobby(z.phase === 'warten' && netz && !netz.allein ? z : null, code, `${location.origin}/#${code}`, () => sende({ t: 'start' }));
     const gast = Object.values(z.gaeste).find((g) => ['zurKueche', 'inKueche'].includes(g.zustand)); if (gast) { const l = []; if (PFANNEN.concat('topf').some((p) => z.gef[p].feuer > 0)) l.push('Feuer löschen'); if (Object.values(z.boden).some((b) => b.raum === 'k')) l.push('Boden aufräumen'); if (Object.values(z.pfuetzen).some((p) => p.raum === 'k')) l.push('Pfützen wischen'); if (z.hummer.los) l.push('Hummer fangen'); ui.alarm(gast.zustand === 'inKueche' ? 'KÜCHENBESICHTIGUNG!' : 'JEMAND WILL IN DIE KÜCHE!', l.length ? l.join(' · ') : 'Alles sauber. Lächeln!'); } else ui.alarm(null);
-    const feuer = PFANNEN.concat('topf').filter((p) => z.gef[p].feuer > 0).length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
+    qualmt = PFANNEN.filter((p) => z.gef[p].hitze && !z.gef[p].feuer && z.gef[p].teile.some((t) => Math.max(...t.b) > HERD.feuerAb)); brennt = PFANNEN.concat('topf').filter((p) => z.gef[p].feuer > 0); const feuer = brennt.length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer, qualmt.length); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
   }
   if (gedrueckt?.a === 'loeschen' && (haltUhr -= dt) < 0) { haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
   ziel = packt = null; if (!mini && !s.mini && !ich.fremd && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' ? bestesZiel(z, hier) : null; packt = packbar(z, hier); }
   if (ziel) { const o = ortVon(z, ziel.id), st = STATIONEN[ziel.id]; ui.knoepfe(welt.schirm(o.x, st ? st.h + (['tisch'].includes(st.art) ? 1.15 : 0.38) : ziel.id[0] === 'g' ? 1.8 : 0.5, o.z), ziel.aktionen); } else if (packt) { const f = packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast); ui.knoepfe(kopfOrt(f, 1.85), [{ a: 'packen', text: `${packt.name} packen`, taste: 'Q' }]); } else ui.knoepfe(null, []);
   if (ui.touch) { const b = $('t-packen'), t = s.traeger ? 'Zappeln!' : s.hand ? 'Werfen' : 'Packen'; if (b.textContent !== t) b.textContent = t; b.style.opacity = s.hand || packt || s.traeger ? 1 : 0.45; $('daumen').hidden = !!mini || (ui.offen && !ui.frageTaste); $('stick').hidden = !!mini; }
   { const p = packt && (packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast)); welt.ring.visible = !!p; if (p) welt.ring.position.set(p.position.x, 0.02, p.position.z); }
-  { const P = welt.pfeil; let o = null; if (tipp && !mini) { const t = ortVon(z, tipp.ziel), st = STATIONEN[tipp.ziel]; if (t) o = t.raum === ich.raum ? [t.x, (st ? st.h : 0.2) + (st?.art === 'tisch' ? 1.75 : 0.62), t.z] : [RAUM[ich.raum].tuer, 2.25, RAUM[ich.raum].z0 + 0.15]; if (o && ziel?.id === tipp.ziel) o = null; } P.visible = !!o; if (o) { P.position.set(o[0], o[1] + Math.sin(welt.zeit * 5) * 0.07, o[2]); P.rotation.y = welt.zeit * 2; } }
+  { const P = welt.pfeil; let o = null; if (tipp && !mini) { const t = ortVon(z, tipp.ziel), st = STATIONEN[tipp.ziel]; if (t) o = t.raum === ich.raum ? [t.x, (st ? st.h : 0.2) + (st?.art === 'tisch' ? 1.75 : 0.62), t.z] : [vorTuer(ich.raum).x, ich.raum === 's' ? 1.5 : 2.25, vorTuer(ich.raum, ich.raum === 's' ? -0.08 : 0.15).z]; if (o && ziel?.id === tipp.ziel) o = null; } P.visible = !!o; if (o) { P.position.set(o[0], o[1] + Math.sin(welt.zeit * 5) * 0.07, o[2]); P.rotation.y = welt.zeit * 2; } }
   const l = [];
+  // Qualm und Feuer: in der Küche über der Pfanne, im Saal über der Schwingtür (allein merkt man es sonst zu spät)
+  if (ich.raum === 'k') for (const p of qualmt) { const q = STATIONEN[p]; l.push({ id: 'q' + p, p: welt.schirm(q.x, q.h + 0.5, q.z), klasse: 'zeichen eilig', zeichen: 'qualm' }); } else if (qualmt.length || brennt.length) { const t = vorTuer('s', -0.08); l.push({ id: 'qs', p: welt.schirm(t.x - 0.91, 1.14, t.z), klasse: 'zeichen eilig', zeichen: brennt.length ? 'feuer' : 'qualm' }); }
   for (const [id, f] of welt.figuren) if (id !== ich.id && f.visible && z.sp[id] && id !== packt?.wen) l.push({ id: 'n' + id, p: kopfOrt(f, 1.72), klasse: 'namen', text: z.sp[id].name, f: '#' + FARBEN[z.sp[id].farbe].schuerze.toString(16).padStart(6, '0') });
   for (const [id, f] of welt.gaeste) { const g = z.gaeste[id]; if (!g || !f.visible || ui.blasen.some((b) => b.wer === 'g:' + id)) continue; const eilig = (stand.orte.ga.get(id)?.ged ?? 100) < 35 ? ' eilig' : ''; if (g.zustand === 'bestellen') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen' + eilig, text: '!', nr: STATIONEN[g.tisch].nr }); else if (g.zustand === 'wartet') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen ruhig' + eilig, nr: STATIONEN[g.tisch].nr, bild: g.gericht === 'salat' ? 'tomate' : g.gericht.startsWith('steak') ? 'steak' : 'karotte' }); }
   ui.schilder_(mini ? [] : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });

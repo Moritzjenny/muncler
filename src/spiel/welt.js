@@ -1,10 +1,11 @@
 // Die Bühne: zwei Räume, alles Bewegliche darin, Kamera und Licht.
 import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D } from 'three';
-import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL } from '../gemeinsam/grundriss.js';
+import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL, FLUEGEL } from '../gemeinsam/grundriss.js';
 import { raumAusDatei, raumStoff, schaltbar } from './raum.js';
 import { Figur, Hummer, bodenschatten } from './figuren.js';
 import { Haufen, TellerBild, tellerNetz, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
+import { HERD } from '../gemeinsam/daten.js';
 import * as G from './geraete.js';
 
 const hilf = new Object3D();
@@ -23,7 +24,7 @@ export function dingBild(ding) {
 }
 function mitte(h) { let x = 0, z = 0, n = 0, y = 9; for (const m of h.netze.values()) { x += m.position.x; z += m.position.z; n++; } if (!n) return; for (const m of h.netze.values()) { m.geometry.computeBoundingSphere(); y = Math.min(y, m.position.y - m.geometry.boundingSphere.radius * 0.6); } h.position.set(-x / n, 0, -z / n); }
 
-// Schriftzug und Ente über der Tür im Saal: alles ohne Holzmaserung in diesem Bereich, ohne die goldene Leiste am Balken
+// Schriftzug und Ente über dem Eingang im Saal: alles ohne Holzmaserung in diesem Bereich, ohne die goldene Leiste am Balken
 const GOLDSCHRIFT = (d, muster) => muster === 0 && d.every(([x, y, z]) => z > -3.59 && z < -3.2 && y > 2.29 && Math.abs(x) < (y < 2.72 ? 1.39 : 0.66)) && !d.every(([, y]) => y > 3 && y < 3.05);
 
 export class Welt {
@@ -32,7 +33,7 @@ export class Welt {
     r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; this.guete = Math.min(window.devicePixelRatio || 1, 2); r.setPixelRatio(this.guete);
     this.szene = new Scene(); this.szene.background = HINTERGRUND; this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
     this.himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.1); this.sonne = new DirectionalLight(0xfff0d4, 2.3); this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.radius = 3.5; this.sonne.shadow.bias = -0.0008; this.sonne.shadow.normalBias = 0.004; Object.assign(this.sonne.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.3, far: 5 }); this.sonne.shadow.intensity = 0; this.szene.add(this.himmel, this.sonne, this.sonne.target);
-    this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff() }; this.raum = 'k';
+    this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; this.raum = 'k';
     this.teilchen = new Teilchen(); this.szene.add(this.teilchen);
     this.figuren = new Map(); this.gaeste = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
     this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0;
@@ -50,24 +51,28 @@ export class Welt {
     { const q = STATIONEN.topf, g = gr(k, q.x, PFANNE_H, q.z), h = new Haufen(), w = G.kochwasser(); g.add(G.kochtopf(), h, w); this.gef.topf = { g, p: g, h, w }; }
     this.gas = new InstancedMesh(new ConeGeometry(0.017, 0.1, 5).translate(0, 0.05, 0), new MeshBasicMaterial(), 64); this.gas.frustumCulled = false; for (let i = 0; i < 64; i++) this.gas.setColorAt(i, new Color(i % 2 ? 0x3d8bff : 0x8ed2ff)); this.gas.count = 0; k.add(this.gas);
     for (const id of ['brett1', 'brett2']) { const q = STATIONEN[id], g = gr(k, q.x, q.h + 0.001, q.z), h = new Haufen(), m = G.messer(); m.rotation.set(Math.PI / 2, 0, 0.12); m.position.set(0.16, 0.008, -0.2); g.add(h, m); this.gef[id] = { g, h, m }; }
-    for (const id of ['pass1', 'pass2', 'pass3']) { const q = STATIONEN[id], l = STATIONEN[id.replace('pass', 'luke')], a = new TellerBild(), b = new TellerBild(); a.position.set(q.x, THEKE + 0.002, q.z); b.position.set(l.x, 0.747, l.z + 0.22); a.visible = b.visible = false; k.add(a); s.add(b); this.gef[id] = { teller: a, spiegel: b, ort: q }; }
+    for (const id of ['pass1', 'pass2', 'pass3']) { const q = STATIONEN[id], l = STATIONEN[id.replace('pass', 'luke')], a = new TellerBild(), b = new TellerBild(); a.position.set(q.x, THEKE + 0.002, q.z); b.position.set(l.x, 0.747, l.z); a.visible = b.visible = false; k.add(a); s.add(b); this.gef[id] = { teller: a, spiegel: b, ort: q }; }
     { const q = STATIONEN.spuele, g = gr(k, q.x, 0.545, q.z), h = new Haufen(), t = gr(g); g.add(h); this.gef.spuele = { g, h, t, n: -1 }; }
     this.stapel = gr(k, STATIONEN.teller.x, THEKE, STATIONEN.teller.z); this.stapelN = -1;
     const ort = (o, id, y) => { const q = STATIONEN[id]; o.position.set(q.x, y, q.z); k.add(o); return o; };
     this.loescher = ort(G.loescher(), 'loescher', 0.42); this.mopp = ort(G.mopp(), 'mopp', 0.05); this.mopp.rotation.x = -0.06; this.eimer = ort(G.muelleimer(), 'muell', 0); this.becken = ort(G.becken(), 'becken', THEKE); this.beckenHummer = new Hummer(); this.beckenHummer.children[0].visible = false; this.becken.add(this.beckenHummer);
     this.hummer = new Hummer(); this.szene.add(this.hummer); this.hummer.visible = false;
-    // Schwingtüren: in beiden Räumen dieselben zwei Flügel, schwingen mit Feder
-    this.glas = { k: new MeshBasicMaterial({ color: 0x7a2018 }), s: new MeshBasicMaterial({ color: 0xe9cfae }) }; this.tuer = {};
-    for (const r of ['k', 's']) { const w = RAUM[r], b = w.tuerBreite / 2 - 0.006, a = gr(this.raeume[r], w.tuer - w.tuerBreite / 2, 0, w.z0), c = gr(this.raeume[r], w.tuer + w.tuerBreite / 2, 0, w.z0); a.add(G.tuerfluegel(b, 2.04, this.glas[r])); const f = G.tuerfluegel(b, 2.04, this.glas[r]); f.rotation.y = Math.PI; c.add(f); this.tuer[r] = { a, c, w: 0, v: 0 }; }
+    // Schwingtüren: in beiden Räumen dieselben zwei Flügel, schwingen mit Feder. Im Saal stehen sie vorne im Bild und sind darum halbhoch
+    this.glas = { k: new MeshBasicMaterial({ color: 0x7a2018 }) }; this.tuer = {};
+    for (const r of ['k', 's']) { const w = RAUM[r], b = w.tuerBreite / 2 - 0.006, z = r === 's' ? w.tuerZ + 0.08 : w.tuerZ, blatt = () => (r === 's' ? G.halberFluegel(b, 0.74) : G.tuerfluegel(b, 2.04, this.glas.k)), a = gr(this.raeume[r], w.tuer - w.tuerBreite / 2, 0, z), c = gr(this.raeume[r], w.tuer + w.tuerBreite / 2, 0, z), f = blatt(); a.add(blatt()); f.rotation.y = Math.PI; c.add(f); this.tuer[r] = { a, c, w: 0, v: 0, hin: w.hinein }; }
     for (const id of ['tisch1', 'tisch2', 'tisch3', 'tisch4']) { const q = STATIONEN[id], t = new TellerBild(); t.position.set(q.x, TISCH + 0.004, q.z - 0.22); t.visible = false; s.add(t); this.tische[id] = t; }
     this.pianist = new Figur('pianist'); s.add(this.pianist);
+    // Vorne endet die Fensterwand. Daneben steht eine Blende im Dunkel des Hintergrunds, sonst sähe man auf breiten Bildschirmen aussen die Häuser
+    { const w = RAUM.s, b = new Mesh(new PlaneGeometry(6, 5), new MeshBasicMaterial({ color: HINTERGRUND })); b.position.set(w.x0 - 3, 2.4, w.z1 + 0.16); s.add(b); }
     this.pfeil = gr(this.szene); { const m = new MeshBasicMaterial({ color: 0xffc93c, depthTest: false, transparent: true }), a = new Mesh(new CylinderGeometry(0.16, 0, 0.26, 4), m), b = new Mesh(new CylinderGeometry(0.06, 0.06, 0.2, 4), m); b.position.y = 0.22; a.renderOrder = b.renderOrder = 9; this.pfeil.add(a, b); this.pfeil.visible = false; }
     this.ring = new Mesh(new RingGeometry(0.34, 0.4, 28), new MeshBasicMaterial({ color: 0xffe7a8, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.02; this.ring.visible = false; this.szene.add(this.ring);
     this.schattenfang = new Mesh(new PlaneGeometry(3, 3), new ShadowMaterial({ color: 0x2a0f04, opacity: 0.5 })); this.schattenfang.rotation.x = -Math.PI / 2; this.schattenfang.receiveShadow = true; this.schattenfang.visible = false; this.schattenfang.renderOrder = 1; this.szene.add(this.schattenfang);
   }
   zeigeRaum(raum, hart) {
     if (raum === this.raum && !hart) return; this.raum = raum; this.raeume.k.visible = raum === 'k'; this.raeume.s.visible = raum === 's'; this.himmel.intensity = raum === 'k' ? 2.1 : 1.75; this.sonne.intensity = raum === 'k' ? 2.3 : 1.9; this.sonne.color.set(raum === 'k' ? 0xfff0d4 : 0xffdcae);
-    const w = RAUM[raum]; this.kamIst.von.set(w.tuer * 0.75, 3.4, w.z0 + 7.6); this.kamIst.nach.set(w.tuer * 0.8, 0.8, w.z0 + 1.2); this.teilchen.matt.l = []; this.teilchen.hell.l = [];
+    // Der Blick beginnt nah bei der Tür und geht dann auf
+    if (raum === 's') { this.kamIst.von.set(0, 3.7, RAUM.s.z1 + 4.7); this.kamIst.nach.set(0, 0.8, RAUM.s.z1 - 2.6); } else { const w = RAUM.k; this.kamIst.von.set(w.tuer * 0.75, 3.4, w.z0 + 7.6); this.kamIst.nach.set(w.tuer * 0.8, 0.8, w.z0 + 1.2); }
+    this.teilchen.matt.l = []; this.teilchen.hell.l = [];
   }
 
   // ---------- Zustand übernehmen ----------
@@ -97,7 +102,7 @@ export class Welt {
   schritt(dt, stand, ich) {
     this.zeit += dt; const z = stand.z, t = this.zeit; this.uebernehmen(stand);
     if (z) {
-      const brand = Object.values(z.gef).filter((g) => g.feuer > 0).length; this.panik += ((brand ? 1 : 0) - this.panik) * Math.min(1, dt * 2); const fl = 0.9 + 0.1 * Math.sin(t * 19) * Math.sin(t * 7.3); this.stoff.k.uniforms.toenung.value.setRGB(1 + this.panik * 0.12 * fl, 1 - this.panik * 0.1 * fl, 1 - this.panik * 0.2 * fl); this.glas.s.color.setRGB(0.83 + this.panik * 0.17, 0.62 - this.panik * 0.4 * fl, 0.42 - this.panik * 0.38);
+      const brand = Object.values(z.gef).filter((g) => g.feuer > 0).length; this.panik += ((brand ? 1 : 0) - this.panik) * Math.min(1, dt * 2); const fl = 0.9 + 0.1 * Math.sin(t * 19) * Math.sin(t * 7.3); this.stoff.k.uniforms.toenung.value.setRGB(1 + this.panik * 0.12 * fl, 1 - this.panik * 0.1 * fl, 1 - this.panik * 0.2 * fl);
       for (const [id, f] of this.figuren) {
         const s = z.sp[id], o = stand.orte.sp.get(id); if (!s) continue; const selbst = id === ich?.id; let p = o ? stand.ort(o) : { x: s.x, y: 0, z: s.z, w: s.w }, l = o?.l || 0, g = o?.g || 0, raum = o?.raum || s.raum; if (selbst && !ich.fremd) { p = { x: ich.x, y: 0, z: ich.z, w: ich.w }; g = ich.g; raum = s.raum; l = 0; }
         if (s.traeger) { const tr = this.figuren.get(s.traeger); if (tr) { p = { x: tr.position.x, y: 1.28, z: tr.position.z, w: tr.w + Math.PI / 2 }; l = 2; raum = z.sp[s.traeger]?.raum || raum; } }
@@ -115,25 +120,25 @@ export class Welt {
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
       if (this.raum === 'k') this.herd(z, dt, t);
     }
-    if (this.raum === 's') { const w = 0.42 + Math.PI; this.pianist.schritt(dt, { x: -4.45 + Math.sin(0.42) * 1.15, y: 0.08, z: -2.45 + Math.cos(0.42) * 1.15, w, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } else this.beckenHummer.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
-    for (const r of ['k', 's']) { const d = this.tuer[r]; d.v += (-d.w * 42 - d.v * 2.6) * dt; d.w = Math.max(-1.9, Math.min(1.9, d.w + d.v * dt)); d.a.rotation.y = -d.w; d.c.rotation.y = d.w; }
+    if (this.raum === 's') { const { x, z: fz, dreh, hocker } = FLUEGEL; this.pianist.schritt(dt, { x: x + Math.sin(dreh) * hocker, y: 0.08, z: fz + Math.cos(dreh) * hocker, w: dreh + Math.PI, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } else this.beckenHummer.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
+    for (const r of ['k', 's']) { const d = this.tuer[r]; d.v += (-d.w * 42 - d.v * 2.6) * dt; d.w = Math.max(-1.9, Math.min(1.9, d.w + d.v * dt)); d.a.rotation.y = -d.w * d.hin; d.c.rotation.y = d.w * d.hin; }
     this.teilchen.schritt(dt); this.kameraSchritt(dt);
   }
   herd(z, dt, t) {
-    { let n = 0; for (const id of [...PFANNEN, 'topf']) { const g = z.gef[id], q = STATIONEN[id], st = g.hitze || 2, r = id === 'topf' ? 0.2 : 0.235; if (g.feuer > 0 || (!g.teile.length && this.mini?.z !== id)) continue; for (let i = 0; i < 16; i++) { const w = (i / 16) * Math.PI * 2; hilf.position.set(q.x + Math.cos(w) * r, PFANNE_H - 0.035, q.z + Math.sin(w) * r); hilf.rotation.set(0, -w, -0.75, 'YXZ'); const h = (0.5 + st * 0.3) * (0.82 + 0.2 * Math.sin(t * 23 + i * 5.1)); hilf.scale.set(1, h, 1); hilf.updateMatrix(); this.gas.setMatrixAt(n++, hilf.matrix); } } this.gas.count = n; this.gas.instanceMatrix.needsUpdate = true; }
-    for (const id of PFANNEN) { const g = z.gef[id], b = this.gef[id], q = STATIONEN[id]; if (g.feuer > 0) { this.teilchen.flammen(id, q.x, PFANNE_H + 0.03, q.z, g.feuer, dt); continue; } if (!g.teile.length) continue; const heiss = Math.max(0, ...g.teile.flatMap((s) => s.b)); if (this.mini?.z !== id) this.teilchen.blasen(id, q.x, PFANNE_H + 0.01, q.z, 0.2, 0.5, dt); this.teilchen.rauch(id, q.x, PFANNE_H + 0.06, q.z, heiss > 1.6 ? 1.6 : 0.35, dt, heiss > 1.6); b.p.position.y = heiss > 1.4 && this.mini?.z !== id ? Math.random() * 0.004 : b.p.position.y; }
+    { let n = 0; for (const id of [...PFANNEN, 'topf']) { const g = z.gef[id], q = STATIONEN[id], st = g.hitze, r = id === 'topf' ? 0.2 : 0.235; if (g.feuer > 0 || !st || (!g.teile.length && this.mini?.z !== id)) continue; for (let i = 0; i < 16; i++) { const w = (i / 16) * Math.PI * 2; hilf.position.set(q.x + Math.cos(w) * r, PFANNE_H - 0.035, q.z + Math.sin(w) * r); hilf.rotation.set(0, -w, -0.75, 'YXZ'); const h = (0.5 + st * 0.3) * (0.82 + 0.2 * Math.sin(t * 23 + i * 5.1)); hilf.scale.set(1, h, 1); hilf.updateMatrix(); this.gas.setMatrixAt(n++, hilf.matrix); } } this.gas.count = n; this.gas.instanceMatrix.needsUpdate = true; }
+    for (const id of PFANNEN) { const g = z.gef[id], b = this.gef[id], q = STATIONEN[id]; if (g.feuer > 0) { this.teilchen.flammen(id, q.x, PFANNE_H + 0.03, q.z, g.feuer, dt); continue; } if (!g.teile.length) continue; const heiss = Math.max(0, ...g.teile.flatMap((s) => s.b)); const qualm = g.hitze && heiss > HERD.feuerAb; if (g.hitze && this.mini?.z !== id) this.teilchen.blasen(id, q.x, PFANNE_H + 0.01, q.z, 0.2, 0.5, dt); this.teilchen.rauch(id, q.x, PFANNE_H + 0.06, q.z, !g.hitze ? 0.5 : qualm ? 3 : heiss > 1.6 ? 1.4 : 0.35, dt, heiss > 1.6); b.p.position.y = heiss > 1.4 && this.mini?.z !== id ? Math.random() * 0.004 : b.p.position.y; }
     const g = z.gef.topf, b = this.gef.topf, q = STATIONEN.topf; if (g.feuer > 0) this.teilchen.flammen('topf', q.x, PFANNE_H + 0.25, q.z, g.feuer, dt); else { const l = g.teile.length ? Math.min(1, (g.ruhe || 0) / 30) : 0; b.w.position.y = G.TOPF_WASSER + l * 0.09; if (g.teile.length) { this.teilchen.blasen('topf', q.x, PFANNE_H + b.w.position.y, q.z, 0.17, 0.7 + l, dt, FARBE.WEISS); this.teilchen.rauch('topf', q.x, PFANNE_H + 0.3, q.z, 0.8 + l, dt); } }
   }
 
   // ---------- Kamera ----------
   kameraZiel(ich, dt) {
-    const k = this.kam; if (this.mini) { this.mini.kamera(k, this.seite); return; } const s = this.raum === 's', breit = this.seite, w = RAUM[this.raum]; k.hart = 5; k.fov = 40; k.nah = 0.1;
+    const k = this.kam; if (this.mini) { this.mini.kamera(k, this.seite); return; } const s = this.raum === 's', breit = this.seite, w = RAUM[this.raum], vor = s ? 0.5 : 0; k.hart = 5; k.fov = s ? 43 : 40; k.nah = 0.1;      // im Saal weiter zurück und etwas weiter: Unten soll die Schwingtür ins Bild
     // Auf schmalen Bildschirmen passt nicht der ganze Raum ins Bild: dann fährt die Kamera mit
     const eng = Math.max(0, Math.min(1, (1.72 - breit) / 1.0)), px = ich ? ich.x : 0, pz = ich ? ich.z : 0, dist = 1 - eng * 0.2 + (breit < 0.8 ? 0.06 : 0), grenz = (s ? 5.6 : 4.8) - 3.9 * Math.min(1, breit / 1.9) * dist;
-    const x = eng > 0.02 ? Math.max(-grenz, Math.min(grenz, px)) * (0.15 + 0.85 * eng) : px * 0.1, zz = pz * (0.06 + eng * 0.32); k.von.set(x, 5.3 * dist + eng * 0.25, (s ? 8.8 : 8.0) * dist + zz); k.nach.set(x, 0.6, (s ? -0.4 : -0.6) + zz);
+    const x = eng > 0.02 ? Math.max(-grenz, Math.min(grenz, px)) * (0.15 + 0.85 * eng) : px * 0.1, zz = pz * (0.06 + eng * 0.32); k.von.set(x, 5.3 * dist + eng * 0.25, (s ? 8.8 : 8.0) * dist + vor + zz); k.nach.set(x, 0.6, (s ? -0.4 : -0.6) + vor + zz);
     // Handy im Hochformat: weiter weg und steiler von oben, sonst sieht man nur einen Streifen der Küche
-    const hoch = Math.max(0, Math.min(1, (0.95 - breit) / 0.4)); if (hoch > 0) { const halb = 13 * Math.tan(0.4) * breit, g = Math.max(0, (s ? 5.9 : 5.1) - halb), hx = Math.max(-g, Math.min(g, px)), hz = pz * 0.22, m = (a, b) => a + (b - a) * hoch; k.fov = m(40, 45.8); k.von.set(m(k.von.x, hx), m(k.von.y, 9.9), m(k.von.z, (s ? 8.6 : 8) + hz)); k.nach.set(m(k.nach.x, hx), m(k.nach.y, 0.1), m(k.nach.z, (s ? -0.1 : -0.3) + hz)); }
-    if (w && this.titel) { k.von.set(Math.sin(this.zeit * 0.12) * 0.7, 2.6, 6.4); k.nach.set(Math.sin(this.zeit * 0.09) * 0.4, 1.25, -2.6); k.fov = breit < 1 ? 62 : 44; k.hart = 2; }
+    const hoch = Math.max(0, Math.min(1, (0.95 - breit) / 0.4)); if (hoch > 0) { const halb = 13 * Math.tan(0.4) * breit, g = Math.max(0, (s ? 5.9 : 5.1) - halb), hx = Math.max(-g, Math.min(g, px)), hz = pz * 0.22, m = (a, b) => a + (b - a) * hoch; k.fov = m(k.fov, 45.8); k.von.set(m(k.von.x, hx), m(k.von.y, 9.9), m(k.von.z, (s ? 8.6 : 8) + hz)); k.nach.set(m(k.nach.x, hx), m(k.nach.y, 0.1), m(k.nach.z, (s ? -0.1 : -0.3) + hz)); }
+    if (w && this.titel) { k.von.set(Math.sin(this.zeit * 0.12) * 0.7, 2.6, 5.95); k.nach.set(Math.sin(this.zeit * 0.09) * 0.4, 1.25, -3.05); k.fov = breit < 1 ? 62 : 44; k.hart = 2; }
   }
   kameraSchritt(dt) {
     const i = this.kamIst, k = this.kam, u = 1 - Math.exp(-k.hart * dt); i.von.lerp(k.von, u); i.nach.lerp(k.nach, u); i.fov += (k.fov - i.fov) * u; i.nah = (i.nah ?? 0.1) + ((k.nah ?? 0.1) - (i.nah ?? 0.1)) * u; this.wackel = Math.max(0, this.wackel - dt * 1.6); const w = this.wackel ** 2 * 0.09, t = this.zeit; this.kamera.position.set(i.von.x + Math.sin(t * 41) * w, i.von.y + Math.sin(t * 53) * w, i.von.z); if (Math.abs(this.kamera.fov - i.fov) > 0.01 || Math.abs(this.kamera.near - i.nah) > 0.004) { this.kamera.near = i.nah; this.kamera.fov = i.fov; this.kamera.updateProjectionMatrix(); } this.kamera.lookAt(i.nach);
@@ -153,6 +158,7 @@ export class Welt {
     switch (m.e) {
       case 'tuer': for (const r of ['k', 's']) this.tuer[r].v += (m.raum === r ? 7.5 : -7.5) * (m.wucht || 1); break;
       case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = dingBild(m.f.ding); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t }); } break;
+      case 'qualm': if (hier) T.puff(q.x, y + 0.1, q.z, 10, FARBE.GRAU, 1.2); break;
       case 'zisch': if (hier) T.puff(q.x, y, q.z, 7, FARBE.HELL, 0.7); break;
       case 'platsch': if (hier) T.spritzer(q.x, y + 0.15, q.z, FARBE.WASSER, m.gross ? 40 : 14, m.gross ? 2 : 1); break;
       case 'kochtUeber': if (this.raum === 'k') T.spritzer(STATIONEN.topf.x, 1.1, STATIONEN.topf.z, FARBE.WEISS, 24, 1.1); break;

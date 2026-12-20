@@ -1,5 +1,5 @@
 // Ein Spieler aus Blech: folgt den Hinweisen und spielt die Minispiele vereinfacht nach (ohne Bild und ohne Physik).
-import { RAUM, STATIONEN, freihalten } from '../../src/gemeinsam/grundriss.js';
+import { RAUM, STATIONEN, freihalten, vorTuer } from '../../src/gemeinsam/grundriss.js';
 import { hinweis, zuGross } from '../../src/gemeinsam/hinweis.js';
 import { ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
 import { zerteilen, koerper, drehMal, drehungUm } from '../../src/gemeinsam/form.js';
@@ -23,7 +23,7 @@ export class Roboter {
   schritt(dt) {
     const s = this.s, z = this.k.z; if (!s || z.phase !== 'abend') return; if (this.antwort && (this.antwort.zeit -= dt) < 0) { this.tu({ t: 'name', i: this.antwort.i }); this.antwort = null; } if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return;
     if (s.mini) { this.mini(s, z, dt); return; } const h = hinweis(z, s, this.ziel); this.ziel = h; if (!h) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }
-    const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const w = RAUM[s.raum]; if (Math.hypot(s.x - w.tuer, s.z - w.z0) < 0.7) { this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(w.tuer, w.z0 + 0.5, dt); return; }
+    const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const t = vorTuer(s.raum), p = vorTuer(s.raum, 0.5); if (Math.hypot(s.x - t.x, s.z - t.z) < 0.7) { this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(p.x, p.z, dt); return; }
     if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
   }
   geh(x, z, dt) {

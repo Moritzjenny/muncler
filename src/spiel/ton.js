@@ -124,8 +124,9 @@ export class Ton {
       this.klang(wahl(['klirr', 'topfdeckel', 'klopf', 'hack']), Z(0.1, 0.22) + this.hektik * 0.09, 'k');
       this.geklapper = c.currentTime + Z(1.7, 3.8) * (1 - this.hektik * 0.32);
     }
-    // Rauchmelder: in der Küche nicht zu überhören, im Saal nur noch ein feines Piepsen hinter der Tür
-    if (this.brennt && this.piep < bis) { const t = Math.max(c.currentTime, this.piep || 0) + 0.02; for (const d of [0, 0.16, 0.32]) { this.ton_(t + d, 2090, 2090, 0.1, 0.078, 'triangle', this.kanal.k.effekt); if (this.wo === 's') this.ton_(t + d, 2090, 2090, 0.1, 0.009, 'sine', this.kanal.s.effekt); } this.piep = t + 1.25; }
+    // Rauchmelder: in der Küche nicht zu überhören, im Saal nur noch ein feines Piepsen hinter der Tür.
+    // Wenn es erst qualmt, piepst er einzeln und langsamer: Dann ist noch Zeit
+    if (this.brennt && this.piep < bis) { const t = Math.max(c.currentTime, this.piep || 0) + 0.02, feuer = this.brennt > 1; for (const d of feuer ? [0, 0.16, 0.32] : [0]) { this.ton_(t + d, 2090, 2090, 0.1, 0.078, 'triangle', this.kanal.k.effekt); if (this.wo === 's') this.ton_(t + d, 2090, 2090, 0.1, feuer ? 0.009 : 0.013, 'sine', this.kanal.s.effekt); } this.piep = t + (feuer ? 1.25 : 1.9); }
     if (this.gemurmel < bis) { if (Math.random() < 0.3) this.klang('glas', 0.14, 's'); else this.rede(wahl(Object.keys(STIMME).slice(0, 8)), 'mamu la romi na wenu', 's', 0.05); this.gemurmel = c.currentTime + Z(1.2, 3.6); }
     const b = this.stufen.kochen; if (b > 0 && this.blubb < bis) { this.klang('blubb', b * Z(0.15, 0.4)); this.blubb = c.currentTime + Z(0.05, 0.28) / (0.4 + b); }
   }
@@ -133,7 +134,7 @@ export class Ton {
   braten(x) { if (!this.c) return; this.hin(this.dauer.braten.gain, x * 0.5); this.hin(this.dauer.fett.gain, x * 0.05); }
   kochen(x) { if (this.c) this.stufen.kochen = x; }
   giessen(x) { if (this.c && this.giesst !== x) { this.giesst = x; this.hin(this.dauer.giessen.gain, x * 0.3, 0.03); } }
-  herd(pfannen, feuer) { if (!this.c) return; if (feuer && !this.brennt) this.piep = this.c.currentTime + 1.6; this.brennt = feuer > 0; const s = pfannen + '/' + feuer; if (s === this.herdSig) return; this.herdSig = s; this.hin(this.dauer.herd.gain, Math.min(0.34, pfannen * 0.13)); this.hin(this.dauer.feuer.gain, Math.min(1.4, feuer * 0.8)); }
+  herd(pfannen, feuer, qualm = 0) { if (!this.c) return; const warnt = feuer ? 2 : qualm ? 1 : 0; if (warnt > (this.brennt || 0)) this.piep = this.c.currentTime + (feuer ? 1.6 : 0.3); this.brennt = warnt; const s = pfannen + '/' + feuer; if (s === this.herdSig) return; this.herdSig = s; this.hin(this.dauer.herd.gain, Math.min(0.34, pfannen * 0.13)); this.hin(this.dauer.feuer.gain, Math.min(1.4, feuer * 0.8)); }
 
   // ---------- einzelne Klänge ----------
   ton_(t, f0, f1, dauer, laut, art = 'sine', ziel) { const c = this.c, o = c.createOscillator(), g = c.createGain(); o.type = art; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dauer); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); o.connect(g).connect(ziel); o.start(t); o.stop(t + dauer + 0.03); }

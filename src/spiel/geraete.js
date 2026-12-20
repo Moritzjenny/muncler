@@ -71,6 +71,11 @@ export function becken() {
   const g = new Group(); g.add(bauen((b) => { b.mit(F.gold); const x = 0.36, z = 0.22, h = 0.36; for (const y of [0, h]) { b.kasten(-x, y, -z, x, y + 0.025, -z + 0.025, 0.004); b.kasten(-x, y, z - 0.025, x, y + 0.025, z, 0.004); b.kasten(-x, y, -z, -x + 0.025, y + 0.025, z, 0.004); b.kasten(x - 0.025, y, -z, x, y + 0.025, z, 0.004); } for (const a of [-x, x - 0.025]) for (const c of [-z, z - 0.025]) b.kasten(a, 0, c, a + 0.025, h, c + 0.025, 0.004); b.mit(stoff(0xe2c48a)).kasten(-x + 0.02, 0.01, -z + 0.02, x - 0.02, 0.04, z - 0.02, 0.01); b.mit(F.blatt); for (const [a, c] of [[-0.25, -0.1], [0.22, 0.05]]) for (let i = 0; i < 4; i++) b.bei(a + i * 0.018, 0.04 + i * 0.045, c, () => { b.mass(0.5, 1.2, 0.3); b.kugel(0.04, 0, 0.1, i); }); }));
   const w = new Mesh(new BoxGeometry(0.69, 0.27, 0.41), new MeshPhongMaterial({ color: 0x8fd3dd, transparent: true, opacity: 0.36, shininess: 120, specular: 0xffffff, depthWrite: false })); w.position.y = 0.17; w.renderOrder = 2; g.add(w); return g;
 }
+/** Derselbe Flügel von der Saalseite aus: abgeschnitten wie die Wand daneben, damit man darüber hinweg in den Saal sieht */
+export const halberFluegel = (breite, hoehe) => bauen((b) => {
+  const v = 0.025; b.mit(F.gruen).kasten(0, 0.015, -v, breite, hoehe, v, 0.004); b.mit(F.gold).kasten(0, hoehe, -v - 0.012, breite, hoehe + 0.028, v + 0.012, 0.007);
+  for (const s of [1, -1]) { const z0 = s > 0 ? v : -v - 0.012, z1 = s > 0 ? v + 0.012 : -v; b.kasten(0.03, 0.03, z0, breite - 0.03, 0.27, z1, 0.004); b.in(() => { if (s < 0) { b.schieb(breite, 0, 0); b.drehY(Math.PI); } b.rahmen(0.06, 0.33, breite - 0.06, hoehe - 0.06, v, 0.018, 0.01, 0.003); }); }
+}, false);
 /** Ein Flügel der Schwingtür. Scharnier bei x=0, Blatt nach +x (breite), Vorderseite +z */
 export const tuerfluegel = (breite, hoehe, glas) => {
   const g = new Group(); g.add(bauen((b) => {

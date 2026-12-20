@@ -14,7 +14,7 @@ void main() {
 const RAUM_FS = `
 precision highp float;
 varying vec3 vF; varying vec3 vP; varying float vM;
-uniform vec3 toenung; uniform float panik;
+uniform vec3 toenung; uniform float panik; uniform float vorne;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float rausch(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float linie(float x, float b) { float d = abs(fract(x - 0.5) - 0.5), w = fwidth(x); return 1.0 - smoothstep(b, b + w * 1.5 + 0.0001, d) ; }
@@ -31,11 +31,14 @@ void main() {
   else if (m == 7) { vec2 k = q; k.x /= 0.16; float b = floor(k.x); c *= 0.84 + 0.2 * maserung(vec2(q.y + b * 3.1, q.x)) + 0.08 * hash(vec2(b, 2.0)); c *= 1.0 - 0.35 * linie(k.x, 0.02); }
   else if (m == 8) { vec2 k = vec2(q.x / 0.17 + floor(q.y / 0.075) * 0.37, q.y / 0.075); vec2 z = floor(k); c *= 0.88 + 0.13 * hash(z) + 0.1 * maserung(q + z * 0.37); c *= 1.0 - 0.22 * max(linie(k.x, 0.02), linie(k.y, 0.03)); }
   c *= toenung;
+  // Boden vor der Saaltür: Dort beginnt die Küche. Hell ist nur der Fleck gleich hinter der Tür, der Rest versinkt im Dunkeln
+  if (vP.z > vorne && vP.y < 0.01) c = mix(c, vec3(0.141, 0.078, 0.055), smoothstep(0.1, 1.45, length(vec2(max(0.0, abs(vP.x) - 0.75) * 0.9, vP.z - vorne))));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-export function raumStoff() {
-  return new ShaderMaterial({ vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: { toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 } } });
+/** vorne: ab dieser Tiefe (z) läuft der Boden ins Dunkle aus */
+export function raumStoff(vorne = 99) {
+  return new ShaderMaterial({ vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: { toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 }, vorne: { value: vorne } } });
 }
 
 export function raumAusDatei(puffer, stoff) {

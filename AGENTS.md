@@ -39,7 +39,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /form.js` | schneidbare Zutaten: konvexe Körper aus Ebenen; ein Schnitt ist eine weitere Ebene |
 | `… /sicht.js` | was der Gast auf dem Teller sieht, und daraus die Makel |
 | `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
-| `… /grundriss.js` | wo alles steht, Hindernisse |
+| `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (in der Küche ist die Tür oben im Bild, im Saal unten) |
 | `… /bau.js` | Modellbaukasten (kantige Formen) |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
 | `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |

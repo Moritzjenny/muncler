@@ -58,10 +58,24 @@ Was jemand geschnitten, gebraten oder angerichtet hat, bleibt genau so liegen, u
 | Garung | < 0.62 | innen roh |
 | Garung | > 2.3 | Steak zäh, Gekochtes matschig |
 | Bräune | > 1.65 | verbrannt |
-| Bräune | > 2.35, 3.5 s lang | **die Pfanne brennt** |
+| Bräune | > 2.35 | **die Pfanne qualmt**, bald brennt sie |
 
-Feuer springt nach 11 s auf die Nachbarplatte. Löschen: Löscher neben der Schwingtür holen und Knopf halten. Oder einen Kollegen
-darüberwerfen, das geht auch.
+Was schon dunkel ist, wird langsamer schwarz: ab 1.1 noch mit 60 % Tempo, ab 1.65 mit 35 %.
+
+### Feuer
+
+Erst qualmt es: Warnzeichen über der Pfanne (im Saal über der Schwingtür), Meldung, der Rauchmelder piepst einzeln. Wer dann nichts tut,
+hat ein Feuer. Allein hat man für alles am meisten Zeit:
+
+| Köche | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Sekunden Qualm, bis es brennt (mittlere Hitze; gross: gut halb so lang) | 22 | 14 | 11 | 10 |
+| Sekunden, bis das Feuer auf die Nachbarplatte springt | 32 | 20 | 15 | 13 |
+
+Ein vergessenes Steak brennt damit bei mittlerer Hitze nach rund 58 s (allein) bis 46 s (zu viert), bei grosser nach 32 bis 25 s.
+Löschen: Löscher neben der Schwingtür holen und Knopf halten. Oder einen Kollegen darüberwerfen, das geht auch.
+**Gelöscht ist gelöscht:** Die Platte ist danach aus, und das Verkohlte fängt nicht von selbst wieder an. Sie geht wieder an, sobald man
+etwas Neues hineinlegt oder weiterbrät.
 
 ## Der Gast
 
@@ -105,6 +119,8 @@ aufräumen, ihm im Saal Wein bringen (9 s), sich davorstellen (Körper verdecken
 
 - **Pfützen:** Wer hineinläuft, fällt und lässt alles fallen. Nach dem Aufstehen hat man 1.6 s Ruhe. Mit dem Mopp in der Hand rutscht niemand aus.
 - **Teller kaputt:** Scherben am Boden, nach 18 s steht ein neuer Teller da.
-- **Hummer:** haut ab 60 s ab, frisst, was am Boden liegt, und geht nach 28 s in den Saal (−½ Stern, alle Gäste 15 s ungeduldiger).
-  Zurück im Becken gibt er 70 bis 130 s Ruhe.
+- **Hummer:** haut frühestens nach 120 bis 200 s ab, höchstens **einmal** am Abend (ab drei Köchen zweimal). Wer allein kocht, hat ihn nie
+  gleichzeitig mit einem Feuer oder einer Küchenbesichtigung am Hals. Er frisst, was am Boden liegt. Fängt ihn niemand, geht er nach 45 s
+  (zu zweit 35, sonst 28) in den Saal: −½ Stern, alle Gäste 15 s ungeduldiger. Nach 12 s hat er genug gesehen und klettert von selbst
+  zurück ins Becken. Danach gibt er 90 bis 150 s Ruhe. Nur wer einen Kollegen ins Becken wirft, weckt ihn sofort.
 - Keine sauberen Teller mehr: abräumen und abwaschen.

@@ -21,14 +21,15 @@ export const LICHT = {
     ],
   },
   saal: {
-    auge: [0, 5.4, 9.0], kameras: [...weit(5.8, 9.4), ...nah('s'), [0, 1.6, 4.2], [0, 2.2, 6]], belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    auge: [0, 5.4, 9.3], kameras: [...weit(5.8, 9.9), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 4.2], [0, 2.4, 6.2]], belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
     grund: [0.2, 0.125, 0.08],
     himmel: (x, y, z, aus) => { const k = 0.2 + 0.4 * Math.max(0, y) + 0.34 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0); aus[0] = k; aus[1] = k * 0.76; aus[2] = k * 0.56; },
     lampen: [
       ...[-2.5, 2.5].map((x) => ({ ort: [x, 2.5, -1.2], radius: 0.4, farbe: WARM, staerke: 4.2, frei: 0.75 })),
       ...['tisch1', 'tisch2', 'tisch3', 'tisch4'].map((t) => ({ ort: [S[t].x - 0.36, S[t].h + 0.22, S[t].z + 0.2], radius: 0.05, farbe: KERZE, staerke: 0.13, frei: 0.14, weich: 0.02 })),
-      ...[[-1.15, 1.95, -3.38], [1.15, 1.95, -3.38], [-3, 2.05, -3.38], [4.95, 2.05, -3.38], [5.4, 2, -2.2], [5.4, 2, 0.65], [5.4, 2, 3.2]].map((o) => ({ ort: o, radius: 0.12, farbe: KERZE, staerke: 0.32, frei: 0.2, weich: 0.05 })),
-      { ort: [3.1, 1.5, -3.9], radius: 0.4, farbe: [1, 0.85, 0.65], staerke: 0.3, frei: 0.4 },
+      ...[[-1.15, 1.95, -3.38], [1.15, 1.95, -3.38], [-3, 2.05, -3.38], [4.75, 2.05, -3.38], [5.4, 2, -2.2], [5.4, 2, 0.65], [5.4, 2, 3.2], [2.8, 1.15, -3.2], [3.4, 1.15, -3.2]].map((o) => ({ ort: o, radius: 0.12, farbe: KERZE, staerke: 0.32, frei: 0.2, weich: 0.05 })),
+      { ort: [0, 1.9, -4.5], radius: 0.25, farbe: WARM, staerke: 1.1, frei: 0.3 },                  // Lampe im Windfang
+      { ort: [0.4, 1.7, 4.7], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.4, frei: 0.5 },       // heller Schein aus der Küche
     ],
   },
 };
