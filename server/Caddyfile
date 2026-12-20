@@ -1,19 +1,18 @@
 # Liegt auf dem Server unter /etc/caddy/Caddyfile.
-# wss://play.muncler.ch/r/9101   -> das Dorf auf Port 9101 (Godot-Spielserver)
-# https://play.muncler.ch/mm/…   -> Vermittler: mit welchem Dorf verbinden?
-# https://play.muncler.ch/admin  -> Admin-Seite (Anmeldeformular, Daten nur mit Login)
+# wss://play.muncler.ch/kueche    -> Spielserver der Muncler Cuisine (Node, Port 9110)
+# https://play.muncler.ch/admin   -> Admin-Seite (Anmeldeformular, Daten nur mit Login)
 play.muncler.ch {
 	redir /admin /admin/
 	# Die Daten gibt es nur mit Benutzer und Passwort (die Seite selbst zeigt nur das Anmeldeformular)
 	handle /admin/api/* {
 		basicauth {
+			# Benutzer und Passwort-Hash stehen nur auf dem Server (nicht im Repo)
 			import /etc/caddy/admin-benutzer
 		}
 		reverse_proxy localhost:9081
 	}
 	handle /admin/data/* {
 		basicauth {
-			# Benutzer und Passwort-Hash stehen nur auf dem Server (nicht im Repo)
 			import /etc/caddy/admin-benutzer
 		}
 		header Cache-Control "no-store"
@@ -25,15 +24,11 @@ play.muncler.ch {
 		root * /opt/muncler/www
 		file_server
 	}
-	@room path_regexp room ^/r/(91[0-9][0-9])$
-	handle @room {
-		reverse_proxy localhost:{re.room.1}
-	}
-	handle /mm/* {
-		reverse_proxy localhost:9082
+	@kueche path /kueche /kueche/*
+	handle @kueche {
+		reverse_proxy localhost:9110
 	}
 	handle {
-		# ältere Spielversionen verbinden sich noch hierhin und bekommen «bitte neu laden»
-		reverse_proxy localhost:9101
+		respond "Hier ist nur die Hintertür. Vorne geht es zu Tisch: https://muncler.ch" 404
 	}
 }

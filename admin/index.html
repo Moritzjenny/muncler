@@ -4,57 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Muncler – Vogtei</title>
+<title>Muncler Cuisine – Direktionsbüro</title>
 <style>
-@font-face { font-family: "Fredoka"; src: url("Fredoka.ttf"); font-weight: 300 700; }
-:root {
-  --ink: #2a1f3d; --white: #f7f4fa; --bg: #ddd6ee; --soft: #e9e3f4; --muted: #7a6f93;
-  --pink: #f092b4; --blue: #86c5ea; --yellow: #f5d06f; --green: #93d3ae; --purple: #b5a5e3; --red: #ec8585;
-}
+@font-face { font-family: Bitter; src: url(bitter.woff2) format("woff2"); font-weight: 700; }
+:root { --ink: #2b1c10; --paper: #fbf3dd; --soft: #eadfbe; --muted: #7b6740; --green: #173b27; --gold: #d9a233; --red: #a32a20; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.4 "Fredoka", system-ui, sans-serif; }
-header { padding: 26px 20px 8px; text-align: center; }
-h1 { margin: 0; font-size: 46px; font-weight: 700; color: var(--yellow);
-  text-shadow: -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 3px 3px 0 var(--ink), 0 6px 0 var(--ink); }
-header p { margin: 6px 0 0; color: var(--muted); }
+html { background: #0e2418; }
+body { margin: 0; background: radial-gradient(circle at 50% -10%, #28583b, #0e2418 70%) fixed; color: var(--ink); font: 700 16px/1.4 Bitter, Georgia, serif; }
+header { padding: 26px 20px 8px; text-align: center; color: #ffe7ad; }
+h1 { margin: 0; font-size: 42px; letter-spacing: .04em; color: #f3c65b; }
+header p { margin: 6px 0 0; color: #e9d7a8; }
 main { max-width: 1180px; margin: 0 auto; padding: 14px 16px 60px; display: grid; gap: 18px; }
-.card { background: var(--white); border: 3px solid var(--ink); border-bottom-width: 7px; border-radius: 22px; padding: 16px 18px; overflow-x: auto; }
-h2 { margin: 0 0 10px; font-size: 22px; font-weight: 700; }
+.card { background: var(--paper); border: 2px solid var(--gold); border-radius: 12px; padding: 16px 18px; overflow-x: auto; box-shadow: 0 6px 20px #0007; }
+h2 { margin: 0 0 10px; font-size: 22px; color: var(--green); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.tile { border: 3px solid var(--ink); border-radius: 16px; padding: 10px 12px; }
-.tile b { display: block; font-size: 30px; font-weight: 700; line-height: 1.1; }
-.tile span { font-size: 14px; }
+.tile { border: 2px solid #d9c48c; border-radius: 10px; padding: 10px 12px; background: #fffaea; }
+.tile b { display: block; font-size: 30px; line-height: 1.1; color: var(--green); }
+.tile span { font-size: 14px; color: var(--muted); }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
-th, td { text-align: left; padding: 6px 10px; border-bottom: 2px solid var(--soft); white-space: nowrap; }
-th { font-weight: 700; cursor: pointer; user-select: none; }
-th:hover { color: var(--muted); }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--soft); white-space: nowrap; }
+th { color: var(--muted); cursor: pointer; user-select: none; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 8px; vertical-align: -1px; }
 .muted { color: var(--muted); }
 .feed { max-height: 420px; overflow-y: auto; font-size: 15px; }
-.feed div { padding: 4px 0; border-bottom: 2px solid var(--soft); }
+.feed div { padding: 4px 0; border-bottom: 1px solid var(--soft); }
 .feed time { color: var(--muted); margin-right: 10px; font-variant-numeric: tabular-nums; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
-.error { background: #fbe3e3; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
+.error { background: #f7dcd3; }
 #login { max-width: 420px; margin: 30px auto; }
-#login label { display: block; font-weight: 700; margin: 10px 0 4px; }
-#login input { width: 100%; font: inherit; font-size: 20px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #f1ebfb; color: var(--ink); }
-#login input:focus { outline: none; background: #fff6cf; }
-button { font: inherit; font-weight: 700; font-size: 20px; color: var(--ink); background: var(--pink); border: 3px solid var(--ink); border-bottom-width: 7px; border-radius: 16px; padding: 10px 18px; cursor: pointer; }
-button:hover { filter: brightness(1.08); }
-button:active { border-bottom-width: 3px; margin-top: 4px; }
-#downloads button { font-size: 15px; padding: 6px 12px; margin: 0 8px 8px 0; background: var(--blue); border-bottom-width: 5px; }
+#login label { display: block; margin: 10px 0 4px; }
+#login input { width: 100%; font: inherit; font-size: 20px; padding: 10px 12px; border: 2px solid #c9ae6b; border-radius: 9px; background: #fffdf4; color: var(--ink); }
+#login input:focus { outline: 3px solid #e3ac3580; }
+button { font: inherit; font-size: 19px; color: #fff3d0; background: linear-gradient(#26573b, #123020); border: 2px solid var(--gold); border-radius: 10px; padding: 9px 18px; cursor: pointer; }
+button:hover { filter: brightness(1.12); }
+#downloads button { font-size: 15px; padding: 6px 12px; margin: 0 8px 8px 0; }
 #login button { width: 100%; margin-top: 16px; }
-#login-msg { color: #c2475a; font-weight: 700; min-height: 1.4em; margin: 10px 0 0; }
-#logout { font-size: 15px; padding: 5px 12px; background: var(--yellow); border-bottom-width: 5px; margin-top: 10px; }
+#login-msg { color: var(--red); min-height: 1.4em; margin: 10px 0 0; }
+#logout { font-size: 15px; padding: 5px 12px; margin-top: 10px; }
 [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <header>
-  <h1>MUNCLER</h1>
-  <p>Vogtei von Munkelbach · wer war da, wie lange, und was haben sie angestellt</p>
+  <h1>MUNCLER CUISINE</h1>
+  <p>Direktionsbüro · wer hat gekocht, und was haben sie vertuscht</p>
   <button id="logout" hidden>Abmelden</button>
 </header>
 <form class="card" id="login" hidden>
@@ -63,7 +57,7 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
   <input id="user" autocomplete="username" value="admin">
   <label for="pass">Passwort</label>
   <input id="pass" type="password" autocomplete="current-password">
-  <button type="submit">Rein in die Vogtei</button>
+  <button type="submit">Eintreten</button>
   <p id="login-msg"></p>
 </form>
 <main id="board" hidden>
@@ -89,18 +83,23 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
       <table id="days"></table>
     </section>
     <section class="card">
-      <h2>Wie weit kommen Neue im Einstieg?</h2>
-      <table id="quests"></table>
+      <h2>Was schiefgeht</h2>
+      <table id="flaws"></table>
     </section>
   </div>
 
   <section class="card">
-    <h2>Geräte</h2>
+    <h2>Letzte Abende</h2>
+    <table id="evenings"></table>
+  </section>
+
+  <section class="card">
+    <h2>Geräte (zusammen gespielt)</h2>
     <table id="platforms"></table>
   </section>
 
   <section class="card">
-    <h2>Letzte Besuche</h2>
+    <h2>Letzte Besuche (zusammen gespielt)</h2>
     <table id="sessions"></table>
   </section>
 
@@ -120,11 +119,10 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
 
 <script>
 "use strict";
-// Daten kommen vom Statistik-Dienst: api/status (wer ist jetzt im Dorf) und api/summary
+// Daten kommen vom Statistik-Dienst: api/status (wer kocht gerade) und api/summary
 // (Auswertung aus der Datenbank). Gespeichert werden Spitznamen, eine zufällige
 // Geräte-Kennung und Spielereignisse, keine IP-Adressen.
 
-const TILE_COLORS = ["var(--pink)", "var(--blue)", "var(--yellow)", "var(--green)", "var(--purple)", "var(--red)", "var(--blue)", "var(--green)"];
 let sortKey = "last", sortDir = -1, last = null;
 
 // Anmeldung: Benutzer und Passwort gehen bei jeder Abfrage verschlüsselt (HTTPS) an den Server.
@@ -138,6 +136,8 @@ const pad = n => String(n).padStart(2, "0");
 const dur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${pad(m)} min` : m ? `${m} min ${pad(s % 60)} s` : `${s} s`; };
 const day = t => { const d = new Date(t * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
 const clock = t => { const d = new Date(t * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const pannen = n => n === 1 ? "1 Panne" : `${n} Pannen`;
+const sterne = n => (n / 2).toLocaleString("de-CH") + " ★";
 const when = t => `${day(t)} ${clock(t)}`;
 
 function table(id, heads, rows, onHead) {
@@ -155,23 +155,31 @@ async function loadStatus() {
     const res = await get("api/status");
     if (res.status === 401) { logout("Bitte neu anmelden."); return; }
     const st = await res.json();
-    if (!st.rooms.length) { line.textContent = "Das Dorf meldet sich nicht – der Spielserver läuft nicht."; table("live-table", [], []); document.getElementById("live").classList.add("error"); return; }
+    if (!st.rooms.length) { line.textContent = "Der Spielserver meldet sich nicht."; table("live-table", [], []); document.getElementById("live").classList.add("error"); return; }
     document.getElementById("live").classList.remove("error");
-    const list = st.rooms.flatMap(r => r.players);
-    line.textContent = `${list.length} im Dorf · Version ${st.rooms[0].version}`;
-    table("live-table", [{ label: "Name" }, { label: "da seit", num: true }, { label: "Gold", num: true }],
-      list.map(p => [p.name, dur(st.t - p.since), p.gold]));
+    const list = st.rooms.flatMap(r => r.kuechen), n = list.reduce((a, k) => a + k.leute.length, 0);
+    line.textContent = `${n} ${n === 1 ? "Koch" : "Köche"} in ${list.length} ${list.length === 1 ? "Küche" : "Küchen"} · Version ${st.rooms[0].version}`;
+    table("live-table", [{ label: "Küche" }, { label: "Köche" }, { label: "Lage" }, { label: "Sterne", num: true }, { label: "Kasse", num: true }, { label: "offen seit", num: true }],
+      list.map(k => [k.code, k.leute.map(p => p.name).join(", "), { warten: "wartet", abend: `Abend ${k.abend} läuft`, ende: `nach Abend ${k.abend}` }[k.phase] || k.phase, sterne(k.sterne), `Fr. ${k.geld}`, dur(st.t - k.seit)]));
   } catch (e) { line.textContent = "Noch keine Daten vom Spielserver."; }
 }
 
 function describe(e) {
   switch (e.e) {
     case "server_start": return `Server gestartet (Version ${e.version})`;
-    case "join": return `${e.name} kommt ins Dorf` + (e.platform ? ` (${e.platform})` : "");
-    case "leave": return `${e.name} geht (${dur(e.seconds)}, ${e.points} Gold)`;
-    case "note": return `${e.name} schlägt einen Zettel an: ` + (e.kind === "text" ? "freier Text" : e.true ? "wahres Gerücht" : "erfundenes Gerücht");
-    case "treasure": return `${e.name} gräbt einen Schatz aus (+${e.value} Gold)`;
-    case "quest": return `${e.name} erledigt Auftrag ${e.nr + 1} (${e.what})`;
+    case "join": return `${e.name} kommt in die Küche ${e.raum}` + (e.platform ? ` (${e.platform})` : "");
+    case "leave": return `${e.name} geht nach Hause (${dur(e.seconds)})`;
+    case "abend": return `Küche ${e.raum}: Abend ${e.abend} beginnt mit ${e.koeche} ${e.koeche === 1 ? "Koch" : "Köchen"}`;
+    case "abendEnde": return `Küche ${e.raum}: Abend ${e.abend} vorbei, ${sterne(e.sterne)}, Fr. ${e.geld}, ${e.bedient} Gäste satt, ${pannen(e.vertuscht)} vertuscht` + (e.zu ? " · GESCHLOSSEN" : "");
+    case "allein": return `${e.name} kocht allein (Abend ${e.abend})`;
+    case "alleinEnde": return `${e.name} hat Abend ${e.abend} allein geschafft: ${sterne(e.sterne)}, ${e.bedient} Gäste satt, ${pannen(e.vertuscht)} vertuscht`;
+    case "feuer": return `Küche ${e.raum}: FEUER`;
+    case "geloescht": return `${e.name} löscht das Feuer`;
+    case "poloesch": return `${e.name} löscht das Feuer mit dem Hintern`;
+    case "gastGepackt": return `${e.name} trägt einen Gast hinaus`;
+    case "kontrolle": return `Küche ${e.raum}: Besichtigung, ${e.funde} Funde`;
+    case "entdeckt": return `Küche ${e.raum}: Gast bemerkt «${e.art}»`;
+    case "gegangen": return `Küche ${e.raum}: Ein Gast ist hungrig gegangen`;
   }
   return e.e;
 }
@@ -179,28 +187,30 @@ function describe(e) {
 function render(d) {
   last = d;
   const T = d.totals;
-  const tiles = [[T.players, "verschiedene Spieler"], [T.sessions, "Besuche"], [dur(T.seconds), "Spielzeit"], [T.sessions ? dur(T.seconds / T.sessions) : "–", "pro Besuch"],
-    [T.quests, "Aufträge erledigt"], [T.notes, "Zettel angeschlagen"], [T.lies, "davon erfunden"], [T.treasures, "Schätze gefunden"]];
+  const tiles = [[T.players, "verschiedene Köche"], [T.evenings, "Abende fertig gespielt"], [T.stars + " ★", "im Schnitt"], [T.served, "Gäste satt"],
+    [T.covered, "Pannen vertuscht"], [T.fires, "Brände (zusammen)"], [T.carried, "Gäste hinausgetragen"], [T.solo, "Abende allein begonnen"], [T.sessions, "Besuche zusammen"], [dur(T.seconds), "Spielzeit zusammen"]];
   const box = document.getElementById("tiles"); box.replaceChildren();
-  tiles.forEach((t, i) => { const e = el("div", undefined, "tile"); e.style.background = `color-mix(in srgb, ${TILE_COLORS[i]} 45%, white)`; e.append(el("b", String(t[0])), el("span", t[1])); box.append(e); });
+  tiles.forEach(t => { const e = el("div", undefined, "tile"); e.append(el("b", String(t[0])), el("span", t[1])); box.append(e); });
 
   const players = d.players.slice().sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * sortDir);
-  table("players", [{ label: "Name", key: "name" }, { label: "Besuche", key: "sessions", num: true }, { label: "Spielzeit", key: "seconds", num: true },
-    { label: "meistes Gold", key: "gold", num: true }, { label: "Aufträge", key: "quests", num: true }, { label: "Zettel", key: "notes", num: true },
-    { label: "Lügen", key: "lies", num: true }, { label: "Schätze", key: "treasures", num: true },
+  table("players", [{ label: "Name", key: "name" }, { label: "Besuche zusammen", key: "sessions", num: true }, { label: "Spielzeit zusammen", key: "seconds", num: true },
+    { label: "allein begonnen", key: "solo", num: true }, { label: "allein bis Abend", key: "best", num: true },
     { label: "Gerät", key: "platform" }, { label: "zuerst da", key: "first", num: true }, { label: "zuletzt da", key: "last", num: true }],
-    players.map(p => [p.name, p.sessions, dur(p.seconds), p.gold, p.quests, p.notes, p.lies, p.treasures, p.platform || "–", when(p.first), when(p.last)]),
+    players.map(p => [p.name || "–", p.sessions, dur(p.seconds), p.solo, p.best || "–", p.platform || "–", when(p.first), when(p.last)]),
     key => { if (sortKey === key) sortDir = -sortDir; else { sortKey = key; sortDir = (key === "name" || key === "platform") ? 1 : -1; } render(last); });
 
-  table("days", [{ label: "Datum" }, { label: "Spieler", num: true }, { label: "Besuche", num: true }, { label: "Spielzeit", num: true }],
-    d.per_day.map(r => [r.d.split("-").reverse().join("."), r.players, r.sessions, dur(r.seconds)]));
+  table("days", [{ label: "Datum" }, { label: "Köche", num: true }, { label: "zusammen", num: true }, { label: "allein", num: true }, { label: "Abende fertig", num: true }],
+    d.per_day.map(r => [r.d.split("-").reverse().join("."), r.players, r.sessions, r.solo, r.evenings]));
 
-  table("quests", [{ label: "Auftrag", num: true }, { label: "Was" }, { label: "Spieler", num: true }], d.quests.map(r => [r.nr + 1, r.what, r.n]));
+  table("flaws", [{ label: "Makel (zusammen gespielt)" }, { label: "Gast sah es", num: true }, { label: "vertuscht", num: true }], d.flaws.map(r => [r.art, r.offen, r.vertuscht]));
+
+  table("evenings", [{ label: "Wann" }, { label: "Küche" }, { label: "Abend", num: true }, { label: "Sterne", num: true }, { label: "Kasse", num: true }, { label: "satt", num: true }, { label: "davongelaufen", num: true }, { label: "vertuscht", num: true }],
+    d.evenings.map(r => [when(r.t), r.e === "alleinEnde" ? `${r.name} (allein)` : r.raum, r.abend, sterne(r.sterne), `Fr. ${r.geld}`, r.bedient, r.gegangen ?? "–", r.vertuscht]));
 
   table("platforms", [{ label: "Gerät" }, { label: "Besuche", num: true }], d.platforms.map(r => [r.platform || "unbekannt", r.n]));
 
-  table("sessions", [{ label: "Name" }, { label: "Gerät" }, { label: "gekommen" }, { label: "Dauer", num: true }, { label: "Gold", num: true }],
-    d.sessions.map(r => [r.name, r.platform || "–", when(r.start), r.end ? dur(r.seconds) : "noch da", r.end ? r.gold : "–"]));
+  table("sessions", [{ label: "Name" }, { label: "Gerät" }, { label: "gekommen" }, { label: "Dauer", num: true }],
+    d.sessions.map(r => [r.name, r.platform || "–", when(r.start), r.end ? dur(r.seconds) : "noch da"]));
 
   document.getElementById("db-line").textContent = `In der Datenbank: ${T.events} Ereignisse.`;
   const feed = document.getElementById("feed"); feed.replaceChildren();

@@ -1,62 +1,39 @@
 #!/usr/bin/env bash
-# Lädt das Spiel auf den Spielserver und startet das Dorf neu.
-# Adresse des Servers: SERVER_SSH in .deploy.env (nicht im Repo), sonst root@play.muncler.ch.
+# Lädt den Spielserver hoch und startet ihn neu. Wer gerade spielt, wird kurz getrennt und verbindet sich von selbst
+# wieder (die Küche fängt dann aber neu an). Adresse des Servers: SERVER_SSH in .deploy.env (nicht im Repo).
+#   scripts/deploy-server.sh              alles
+#   scripts/deploy-server.sh --nur-admin  nur Admin-Seite und Statistik, das Spiel läuft weiter
 # Einmalige Einrichtung des Servers: siehe docs/DEPLOYMENT.md.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 [ -f "$ROOT/.deploy.env" ] && source "$ROOT/.deploy.env"
 SERVER="${SERVER_SSH:-root@play.muncler.ch}"
-# Die Dörfer (Ports) stehen in server/muncler-match.service
-ROOMS="$(sed -n 's/^Environment=MUNCLER_ROOMS=//p' "$ROOT/server/muncler-match.service" | tr ',' ' ')"
+NUR_ADMIN=0; [ "${1:-}" = "--nur-admin" ] && NUR_ADMIN=1
+[ $NUR_ADMIN = 1 ] || [ -f "$ROOT/build/server/muncler-server.mjs" ] || { echo "Zuerst «npm run bau» ausführen." >&2; exit 1; }
 
-ssh "$SERVER" "mkdir -p /opt/muncler/game /opt/muncler/www/admin /opt/muncler/stats /opt/muncler/statsd /opt/muncler/speicher"
-
-# Admin-Seite, Statistik, Vermittler und Caddy
-rsync -az --exclude '.gdignore' "$ROOT/admin/" "$SERVER:/opt/muncler/www/admin/"
-rsync -az "$ROOT/fonts/Fredoka.ttf" "$SERVER:/opt/muncler/www/admin/Fredoka.ttf"
+ssh "$SERVER" "mkdir -p /opt/muncler/cuisine /opt/muncler/www/admin /opt/muncler/stats /opt/muncler/statsd"
+rsync -az "$ROOT/admin/index.html" "$ROOT/web/bitter.woff2" "$SERVER:/opt/muncler/www/admin/"
+rsync -az "$ROOT/server/stats.py" "$SERVER:/opt/muncler/statsd/"
 rsync -az "$ROOT/server/Caddyfile" "$SERVER:/etc/caddy/Caddyfile"
-rsync -az "$ROOT/server/stats.py" "$ROOT/server/match.py" "$SERVER:/opt/muncler/statsd/"
-rsync -az "$ROOT/server/muncler-stats.service" "$ROOT/server/muncler-match.service" "$ROOT/server/muncler@.service" "$SERVER:/etc/systemd/system/"
+rsync -az "$ROOT/server/muncler-stats.service" "$ROOT/server/muncler-cuisine.service" "$SERVER:/etc/systemd/system/"
+[ $NUR_ADMIN = 1 ] || rsync -az "$ROOT/build/server/muncler-server.mjs" "$SERVER:/opt/muncler/cuisine/"
 
-# Nur diese Teile aktualisieren (laufende Spiele werden nicht unterbrochen): --nur-admin
-if [ "${1:-}" = "--nur-admin" ]; then
-  ssh "$SERVER" 'chown -R muncler:muncler /opt/muncler/statsd /opt/muncler/stats /opt/muncler/www
-systemctl daemon-reload
-systemctl enable --quiet muncler-stats muncler-match
-systemctl restart muncler-stats muncler-match
-caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && systemctl reload caddy
-sleep 1
-echo "Statistik: $(systemctl is-active muncler-stats)   Vermittler: $(systemctl is-active muncler-match)   Caddy: $(systemctl is-active caddy)"'
-  exit 0
-fi
-
-rsync -az --delete \
-  --exclude '.git/' --exclude '.godot/' --exclude 'build/' --exclude 'docs/' --exclude 'web/' \
-  --exclude 'admin/' --exclude 'server/' --exclude '.deploy.*' --exclude '.claude/' --exclude '.DS_Store' \
-  --exclude 'addons/' --exclude '.mcp*' --exclude '.godot_mcp*' --exclude 'dorf/werkzeug/' --exclude 'dorf/test/' \
-  "$ROOT/" "$SERVER:/opt/muncler/game/"
-
-ssh "$SERVER" "ROOMS='$ROOMS' bash -s" <<'REMOTE'
+ssh "$SERVER" "NUR_ADMIN=$NUR_ADMIN bash -s" <<'REMOTE'
 set -e
+command -v node >/dev/null || { echo "Node.js fehlt auf dem Server: apt install nodejs" >&2; exit 1; }
 ln -sfn /opt/muncler/stats /opt/muncler/www/admin/data
-chown -R muncler:muncler /opt/muncler
+chown -R muncler:muncler /opt/muncler/cuisine /opt/muncler/statsd /opt/muncler/stats /opt/muncler/www
 chmod 755 /opt/muncler /opt/muncler/www /opt/muncler/www/admin /opt/muncler/stats
-# Der Editor-Helfer ist nur lokal installiert (nicht auf dem Server)
-sed -i '/godot_mcp/d' /opt/muncler/game/project.godot
-sudo -u muncler /usr/local/bin/godot --headless --path /opt/muncler/game --import >/dev/null 2>&1 || true
+chown root:root /etc/caddy/Caddyfile /etc/systemd/system/muncler-stats.service /etc/systemd/system/muncler-cuisine.service
+chmod 644 /etc/caddy/Caddyfile /etc/systemd/system/muncler-stats.service /etc/systemd/system/muncler-cuisine.service
 systemctl daemon-reload
-units="muncler-stats muncler-match"
-# Dörfer anhalten, die es nicht mehr gibt
-for u in $(systemctl list-units --all --plain --no-legend 'muncler@*' | awk '{print $1}'); do
-  p="${u#muncler@}"; p="${p%.service}"
-  case " $ROOMS " in *" $p "*) ;; *) systemctl disable --now --quiet "$u" && echo "Dorf $p angehalten";; esac
-done
-for r in $ROOMS; do units="$units muncler@$r"; done
-systemctl enable --quiet $units
-systemctl restart $units
-caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && systemctl reload caddy
-sleep 3
-for r in $ROOMS; do echo "Dorf $r: $(systemctl is-active muncler@$r)"; done
-echo "Statistik: $(systemctl is-active muncler-stats)   Vermittler: $(systemctl is-active muncler-match)   Caddy: $(systemctl is-active caddy)"
+# Das frühere Spiel (Dorf und Vermittler) anhalten. Seine Dateien und Spielstände bleiben liegen.
+for u in $(systemctl list-units --all --plain --no-legend 'muncler@*' 'muncler-match*' | awk '{print $1}'); do systemctl disable --now --quiet "$u" && echo "Altes Spiel angehalten: $u"; done
+systemctl enable --quiet muncler-stats muncler-cuisine
+systemctl restart muncler-stats
+[ "$NUR_ADMIN" = 1 ] || systemctl restart muncler-cuisine
+caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && systemctl reload caddy || { echo "Caddy-Einstellung ungültig" >&2; exit 1; }
+sleep 2
+echo "Spielserver: $(systemctl is-active muncler-cuisine) ($(curl -s localhost:9110/kueche/gesund || echo keine Antwort))   Statistik: $(systemctl is-active muncler-stats)   Caddy: $(systemctl is-active caddy)"
 free -m | awk 'NR==2 {print "Arbeitsspeicher: " $3 " MB belegt, " $7 " MB frei"}'
 REMOTE

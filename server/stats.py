@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Statistik-Dienst von Muncler (läuft auf dem Spielserver, braucht nur Python 3).
 
-Das Dorf schreibt eine Zeile pro Ereignis nach events-<port>.jsonl und seinen Stand nach
+Der Spielserver schreibt eine Zeile pro Ereignis nach events-<port>.jsonl und seinen Stand nach
 status-<port>.json. Dieser Dienst
   1. liest neue Zeilen laufend in eine SQLite-Datenbank (muncler.db) ein,
   2. beantwortet die Abfragen der Admin-Seite (nur lokal erreichbar, Caddy prüft das Login):
-       /admin/api/status              wer ist gerade im Dorf
+       /admin/api/status              wer kocht gerade
        /admin/api/summary             Übersicht als JSON
        /admin/api/export/db           die ganze Datenbank als Datei
        /admin/api/export/<tabelle>.csv  eine Tabelle als CSV
@@ -24,8 +24,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.environ.get("MUNCLER_STATS", "/opt/muncler/stats")
-VERSION = "4"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
-FIRST = 9       # Version des Spiels, mit der Munkelbach angefangen hat
+VERSION = "5"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
+FIRST = 10      # Version des Spiels, mit der die Muncler Cuisine angefangen hat
 DB = os.path.join(DIR, "muncler.db")
 PORT = int(os.environ.get("MUNCLER_STATS_PORT", "9081"))
 TABLES = ["sessions", "events"]
@@ -40,7 +40,7 @@ CREATE INDEX IF NOT EXISTS events_e ON events (e);
 -- Ein Besuch: vom Verbinden bis zum Gehen
 CREATE TABLE IF NOT EXISTS sessions (
   sid TEXT PRIMARY KEY, pid TEXT, name TEXT, platform TEXT, lang TEXT, screen TEXT, touch INTEGER, version INTEGER,
-  start INTEGER, end INTEGER, seconds INTEGER, gold INTEGER, port INTEGER);
+  start INTEGER, end INTEGER, seconds INTEGER, geld INTEGER, port INTEGER);
 CREATE INDEX IF NOT EXISTS sessions_pid ON sessions (pid);
 """
 
@@ -67,7 +67,7 @@ def apply(c, ev):
                   (sid, pid, name, str(g("platform", "")), str(g("lang", "")), str(g("screen", "")), int(bool(g("touch"))),
                    int(g("version", 0)), t, port))
     elif e == "leave":
-        c.execute("UPDATE sessions SET end = ?, seconds = ?, gold = ? WHERE sid = ?", (t, g("seconds", 0), g("points", 0), sid))
+        c.execute("UPDATE sessions SET end = ?, seconds = ?, geld = ? WHERE sid = ?", (t, g("seconds", 0), g("points", 0), sid))
 
 
 def ingest_file(c, path):
@@ -86,8 +86,8 @@ def ingest_file(c, path):
     end = chunk.rfind(b"\n")
     if end < 0:
         return
-    # In den Dateien stehen vorne noch Ereignisse früherer Spiele: erst ab dem ersten Start von Munkelbach zählen
-    neu = c.execute("SELECT 1 FROM meta WHERE key = ?", ("munkelbach:" + key,)).fetchone() is not None
+    # In den Dateien stehen vorne noch Ereignisse früherer Spiele: erst ab dem ersten Start der Muncler Cuisine zählen
+    neu = c.execute("SELECT 1 FROM meta WHERE key = ?", ("cuisine:" + key,)).fetchone() is not None
     for line in chunk[:end].split(b"\n"):
         if not line.strip():
             continue
@@ -95,7 +95,7 @@ def ingest_file(c, path):
             ev = json.loads(line)
             if not neu and ev.get("e") == "server_start" and int(ev.get("version", 0)) >= FIRST:
                 neu = True
-                c.execute("INSERT OR REPLACE INTO meta VALUES (?, '1')", ("munkelbach:" + key,))
+                c.execute("INSERT OR REPLACE INTO meta VALUES (?, '1')", ("cuisine:" + key,))
             if neu:
                 apply(c, ev)
         except Exception as err:  # eine kaputte Zeile darf den Rest nicht aufhalten
@@ -130,7 +130,7 @@ def ingest_loop():
 
 
 def live():
-    """Stand des Dorfes, falls es sich in der letzten halben Minute gemeldet hat."""
+    """Stand des Spielservers, falls er sich in der letzten halben Minute gemeldet hat."""
     rooms = []
     for path in sorted(glob.glob(os.path.join(DIR, "status-*.json"))):
         try:
@@ -151,36 +151,55 @@ def summary():
     count = lambda e: one("SELECT COUNT(*) FROM events WHERE e = ?", e)
 
     players = {}
-    for r in q("SELECT pid, COUNT(*) AS sessions, SUM(COALESCE(seconds, ? - start)) AS seconds, MAX(gold) AS gold, "
+    leer = lambda pid: dict(pid=pid, name="", platform="", sessions=0, seconds=0, solo=0, best=0, first=now, last=0)
+    for r in q("SELECT pid, COUNT(*) AS sessions, SUM(COALESCE(seconds, ? - start)) AS seconds, "
                "MAX(COALESCE(end, start)) AS last, MIN(start) AS first FROM sessions GROUP BY pid", now):
-        players[r["pid"]] = dict(r, name="", platform="", gold=r["gold"] or 0, notes=0, lies=0, treasures=0, quests=0)
+        players[r["pid"]] = dict(leer(r["pid"]), **r)
+    # Alleinspielen läuft ganz im Browser: Davon kommen nur Anfang und Ende eines Abends an
+    for r in q("SELECT pid, name, t, e, json_extract(data, '$.abend') AS abend, json_extract(data, '$.touch') AS touch "
+               "FROM events WHERE e IN ('allein', 'alleinEnde') ORDER BY id"):
+        p = players.setdefault(r["pid"], leer(r["pid"]))
+        p["solo"] += r["e"] == "allein"
+        p["name"], p["platform"] = r["name"], "handy" if r["touch"] else "computer"
+        p["best"] = max(p["best"], r["abend"] or 0)
+        p["first"], p["last"] = min(p["first"], r["t"]), max(p["last"], r["t"])
     for r in q("SELECT pid, name, platform FROM sessions ORDER BY start"):
         players[r["pid"]].update(name=r["name"], platform=r["platform"])
-    for col, where in (("notes", "e = 'note'"), ("lies", "e = 'note' AND json_extract(data, '$.kind') != 'text' AND NOT json_extract(data, '$.true')"),
-                       ("treasures", "e = 'treasure'"), ("quests", "e = 'quest'")):
-        for r in q("SELECT pid, COUNT(*) AS n FROM events WHERE %s GROUP BY pid" % where):
-            if r["pid"] in players:
-                players[r["pid"]][col] = r["n"]
+
+    evenings = q("SELECT t, e, name, json_extract(data, '$.raum') AS raum, json_extract(data, '$.abend') AS abend, "
+                 "json_extract(data, '$.sterne') AS sterne, json_extract(data, '$.geld') AS geld, "
+                 "json_extract(data, '$.bedient') AS bedient, json_extract(data, '$.gegangen') AS gegangen, "
+                 "json_extract(data, '$.vertuscht') AS vertuscht, json_extract(data, '$.zu') AS zu "
+                 "FROM events WHERE e IN ('abendEnde', 'alleinEnde') ORDER BY id DESC")
+    flaws = {}
+    for r in q("SELECT data FROM events WHERE e = 'teller'"):
+        d = json.loads(r["data"])
+        for art in ("offen", "vertuscht"):
+            for m in d.get(art) or []:
+                flaws.setdefault(m, {"art": m, "offen": 0, "vertuscht": 0})[art] += 1
+    summe = lambda k: sum(x[k] or 0 for x in evenings)
 
     out = {
         "now": now,
         "totals": {
             "players": len(players),
             "sessions": one("SELECT COUNT(*) FROM sessions"),
+            "solo": count("allein"),
             "seconds": one("SELECT SUM(COALESCE(seconds, ? - start)) FROM sessions", now),
-            "notes": count("note"), "lies": sum(p["lies"] for p in players.values()),
-            "treasures": count("treasure"), "quests": count("quest"),
+            "evenings": len(evenings), "stars": round(summe("sterne") / 2 / len(evenings), 1) if evenings else 0,
+            "served": summe("bedient"), "covered": summe("vertuscht"),
+            "fires": count("feuer"), "carried": count("gastGepackt"),
             "events": one("SELECT COUNT(*) FROM events"),
         },
         "players": list(players.values()),
-        "per_day": q("SELECT date(start, 'unixepoch', 'localtime') AS d, COUNT(*) AS sessions, COUNT(DISTINCT pid) AS players, "
-                     "SUM(COALESCE(seconds, ? - start)) AS seconds FROM sessions GROUP BY d ORDER BY d DESC LIMIT 60", now),
-        # wie weit kommen neue Spieler im Einstieg?
-        "quests": q("SELECT json_extract(data, '$.nr') AS nr, json_extract(data, '$.what') AS what, COUNT(DISTINCT pid) AS n "
-                    "FROM events WHERE e = 'quest' GROUP BY nr, what ORDER BY nr LIMIT 30"),
+        "per_day": q("SELECT date(t, 'unixepoch', 'localtime') AS d, COUNT(DISTINCT NULLIF(pid, '')) AS players, SUM(e = 'join') AS sessions, "
+                     "SUM(e = 'allein') AS solo, SUM(e IN ('abendEnde', 'alleinEnde')) AS evenings FROM events "
+                     "WHERE e IN ('join', 'allein', 'alleinEnde', 'abendEnde') GROUP BY d ORDER BY d DESC LIMIT 60"),
+        "evenings": evenings[:40],
+        "flaws": sorted(flaws.values(), key=lambda x: -x["offen"] - x["vertuscht"]),
         "platforms": q("SELECT platform, COUNT(*) AS n FROM sessions GROUP BY platform ORDER BY n DESC"),
-        "sessions": q("SELECT name, platform, start, end, seconds, gold FROM sessions ORDER BY start DESC LIMIT 40"),
-        "feed": [json.loads(r["data"]) for r in q("SELECT data FROM events ORDER BY id DESC LIMIT 250")],
+        "sessions": q("SELECT name, platform, start, end, seconds FROM sessions ORDER BY start DESC LIMIT 40"),
+        "feed": [json.loads(r["data"]) for r in q("SELECT data FROM events WHERE e != 'teller' ORDER BY id DESC LIMIT 200")],
     }
     c.close()
     return out
