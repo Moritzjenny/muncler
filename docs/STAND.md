@@ -1,18 +1,30 @@
 # Stand
 
-Stand: 20.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 12.
+Stand: 20.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 13.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Fünf Gerichte, fünf Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen) | fertig |
+| Neun Gerichte, fünf Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen) | fertig |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
 | Packen, werfen, rempeln, losstrampeln | fertig |
+| Acht Überraschungen zur Wahl, Sonderwünsche, Titel, Rekord | fertig, von Moritz noch nicht gespielt |
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
-## Neu in Version 12 (nach der zweiten Rückmeldung von Moritz)
+## Neu in Version 13: Kein Abend wie der andere
+
+Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, steht in `ENTSCHEIDUNGEN.md`.
+
+- **Drei Karten vor jedem Abend**, alle stimmen ab: Vollmond, Frisch gebohnert, Riesengemüse, Zwillingstreffen, Nachtzug, Fünf Espresso,
+  Verknotete Schürzen (ab zwei Köchen), Stromausfall. Ab Abend 6 zwei davon gleichzeitig.
+- **Sonderwünsche** der Gäste, neun Stück, und **vier neue Gerichte** an den Abenden 4 bis 7.
+- **Zeitung:** ein Titel für jeden Koch, Rekord, Titelsammlung, was morgen neu ist.
+- Der goldene Pfeil widerspricht sich nicht mehr, wenn zwei Gäste dieselbe Zutat verschieden klein wollen.
+- Statistik: zeigt, welche Überraschungen gewählt werden und wie diese Abende ausgehen. Automatische Testbesuche zählen nicht mehr mit.
+
+## Version 12 (nach der zweiten Rückmeldung von Moritz)
 
 - **Sterne** ändern sich erst, wenn der Gast den Teller gesehen hat, und die Meldung nennt Tisch und Grund. Wer bestellen will, hat einen
   Zettel, meldet sich vorher und wartet rund doppelt so lang.
@@ -30,23 +42,30 @@ Stand: 20.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 12.
 
 ## Was geprüft ist
 
-- `npm test`: 65 Prüfungen, darunter 36 ganze Abende mit 1 bis 4 Blechköchen. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 101 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
 - In Chrome und Safari (Playwright), auch im Handyformat: Titel, Lobby, alle Minispiele, alle Gerichte mit echten Tasten und Mauszügen.
+- Version 13 ebenso: Karten, jede Überraschung in beiden Räumen, jeder Wunsch mit der Maus, Laufen auf Seife, Mond und Espresso, zu zweit
+  mit Gleichstand und Gummiband. Alle 28 Paare von Überraschungen mit geübten und umständlichen Blechköchen.
 - Auf dem echten Server: zu zweit mit Code, Menü nach 0.2 bis 0.9 s, alles geladen nach 0.5 bis 1 s.
 - Verbindung weg und wieder da, Server neu gestartet, Seite neu geladen.
 
 ## Was man noch nicht weiss
 
 - Zu zweit lustig ist es: vier Abende am Stück, «richtig cool», «recht witzig» (20.12.2026, noch mit Version 11). Aber: **«Wiederholt sich dann
-  aber immer ein bisschen».** Nach Abend 3 kam nichts Neues mehr. Das ist jetzt die wichtigste Baustelle.
+  aber immer ein bisschen».** Version 13 ist die Antwort darauf, gespielt hat sie noch niemand. Zu beobachten: Welche Überraschungen werden
+  gewählt, welche gemieden (Admin-Seite)? Wird nach der Zeitung gleich weitergespielt? Macht das Gummiband Spass oder nervt es?
 - Ob ein Abend für Menschen zu schwer oder zu leicht ist. Blechköche holen immer fast alle Sterne. Zum Schrauben: `ABEND` und `HERD`
   in `daten.js` (viele Zahlen stehen dort je Anzahl Köche).
 - Wie es auf einem alten Handy läuft.
 
 ## Ideen für danach (erst nach Rückmeldung)
+
+Passend zu Version 13: ein stiller Abend («Baby schläft am Nebentisch», Lärm vermeiden), eine Saison von sieben Abenden mit Gala am Schluss,
+verdientes Geld für unnütze Anschaffungen, Minispiele mit neuem Werkzeug (Crêpe werfen, Torte zu zweit tragen, Soufflé, das nicht
+erschrecken darf). Ausserdem:
 
 Sauce selber kochen, Kartoffeln schälen, Flambieren, Pfannkuchen wenden, Tablett balancieren, mehr Gerichte und Gäste,
 Küche ausbauen mit dem verdienten Geld, Sprachchat, der durch die Schwingtür dumpf klingt.

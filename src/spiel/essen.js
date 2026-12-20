@@ -1,7 +1,7 @@
 // So sehen Zutaten, Sauce und Petersilie aus. Die Form kommt aus form.js, hier kommen Farbe, Bräune und Muster dazu.
 import { BufferGeometry, BufferAttribute, Mesh, Group, MeshPhongMaterial, InstancedMesh, IcosahedronGeometry, Matrix4, Color, Object3D, MeshLambertMaterial, DoubleSide } from 'three';
-import { koerper, braunVon, SCHNITT } from '../gemeinsam/form.js';
-import { ZUTATEN } from '../gemeinsam/daten.js';
+import { koerper, braunVon, SCHNITT, massstab, RIESE } from '../gemeinsam/form.js';
+import { ZUTATEN, RIESIG } from '../gemeinsam/daten.js';
 import { DRECK_GITTER } from '../gemeinsam/sicht.js';
 import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
@@ -16,6 +16,7 @@ const GOLD = rgb(0xc07a2c), DUNKEL = rgb(0x4a2610), KOHLE = rgb(0x17110e), FLEIS
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const glatt = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+// Im Muster steht typ für die Zutat, ab 10 ist es dieselbe als Riesengemüse: gleiches Muster, nur grösser
 export const ESSEN = new MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 38, specular: 0x5a4636 });
 ESSEN.onBeforeCompile = (s) => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 info; varying vec4 vInfo; varying vec3 vOrt; varying vec3 vNl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvInfo = info; vOrt = position; vNl = normal;');
@@ -27,7 +28,7 @@ float en(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(er(i), er(i + vec3(1, 0, 0)), f.x), mix(er(i + vec3(0, 1, 0)), er(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(er(i + vec3(0, 0, 1)), er(i + vec3(1, 0, 1)), f.x), mix(er(i + vec3(0, 1, 1)), er(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 float punkte(vec3 p, float g, float dichte, float r) { vec3 q = p / g, c = floor(q); if (er(c + 7.0) > dichte) return 0.0; vec3 m = c + 0.5 + (vec3(er(c + 11.0), er(c + 23.0), er(c + 37.0)) - 0.5) * 0.5; float d = length(q - m); return 1.0 - smoothstep(r * 0.75, r, d); }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
-{ int typ = int(vInfo.x + 0.5); float braun = vInfo.y, dreck = vInfo.z, schnitt = vInfo.w; vec3 o = vOrt, c = diffuseColor.rgb; float flach = abs(vNl.y);
+{ int typ = int(vInfo.x + 0.5); float braun = vInfo.y, dreck = vInfo.z, schnitt = vInfo.w; vec3 o = vOrt, c = diffuseColor.rgb; float flach = abs(vNl.y); if (typ > 9) { typ -= 10; o /= ${RIESIG.mal.toFixed(2)}; }
   float rr = length(o.yz);
   if (typ == 1) { c *= 0.9 + 0.22 * en(o * 70.0); if (schnitt < 0.5 && braun < 0.5) { float m = en(o * vec3(38.0, 10.0, 22.0)); c = mix(c, vec3(0.86, 0.55, 0.5), smoothstep(0.66, 0.78, m) * 0.55 * (1.0 - braun)); }
     if (flach > 0.6 && schnitt < 0.5) { float a = abs(fract((o.x + o.z * 0.9) / 0.058) - 0.5), b = abs(fract((o.x - o.z * 0.9) / 0.058) - 0.5); float g = 1.0 - smoothstep(0.07, 0.12, min(a, b)); c = mix(c, vec3(0.045, 0.02, 0.012), g * smoothstep(0.35, 0.9, braun) * 0.82); } }
@@ -38,7 +39,7 @@ float punkte(vec3 p, float g, float dichte, float r) { vec3 q = p / g, c = floor
   else if (typ == 6) { if (schnitt < 0.5) { float w = abs(fract(atan(o.z, o.x) / 6.2832 * 16.0) - 0.5); c *= 0.9 + 0.2 * smoothstep(0.1, 0.4, w); } else { float r3 = length(vec3(o.x, o.y * 0.85, o.z)); float l = abs(fract(r3 / 0.0115) - 0.5); c = mix(c, c * vec3(0.72, 0.6, 0.68), 1.0 - smoothstep(0.05, 0.13, l)); } }
   if (braun > 1.1) c *= mix(1.0, 0.55 + 0.75 * en(o * 120.0), smoothstep(1.1, 1.8, braun));
   if (braun > 0.25 && braun < 1.7 && typ != 1) c = mix(c, c * vec3(0.6, 0.42, 0.3), smoothstep(0.55, 0.8, en(o * 48.0)) * smoothstep(0.25, 1.0, braun) * 0.55);
-  if (dreck > 0.02) { vec3 z = floor(o / ${DRECK_GITTER}); float h = er(z); if (h < dreck * 0.42) { vec3 q = fract(o / ${DRECK_GITTER}) - 0.5; float d = 1.0 - smoothstep(0.26, 0.46, length(q.xz) * 0.8 + abs(q.y) * 0.5 + 0.12 * en(o * 300.0)); c = mix(c, h < dreck * 0.14 ? vec3(0.23, 0.22, 0.2) : vec3(0.1, 0.065, 0.04), d * 0.92); } }
+  if (dreck > 0.02) { o = vOrt; vec3 z = floor(o / ${DRECK_GITTER}); float h = er(z); if (h < dreck * 0.42) { vec3 q = fract(o / ${DRECK_GITTER}) - 0.5; float d = 1.0 - smoothstep(0.26, 0.46, length(q.xz) * 0.8 + abs(q.y) * 0.5 + 0.12 * en(o * 300.0)); c = mix(c, h < dreck * 0.14 ? vec3(0.23, 0.22, 0.2) : vec3(0.1, 0.065, 0.04), d * 0.92); } }
   diffuseColor.rgb = c; }`);
 };
 
@@ -63,7 +64,7 @@ export function stueckNetz(st) {
   g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('normal', new BufferAttribute(no, 3));
   g.setAttribute('color', new BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('info', new BufferAttribute(new Float32Array(n * 4), 4));
   const m = new Mesh(g, ESSEN); m.castShadow = m.receiveShadow = true; m.userData = { k, schluessel: k.schluessel };
-  if (!st.s.length && st.z === 'karotte') m.add(anhang('karotte', (b) => b.bei(0.155 * [1, 0.9, 1.1][st.v], 0, 0, () => gruenzeug(b)))); if (!st.s.length && st.z === 'tomate') m.add(anhang('tomate', (b) => b.bei(0, 0.066, 0, () => stern(b))));
+  if (!st.s.length && ['karotte', 'tomate'].includes(st.z)) { const a = st.z === 'karotte' ? anhang('karotte', (b) => gruenzeug(b)) : anhang('tomate', (b) => stern(b)), g = massstab(st.v); a.scale.setScalar(g); if (st.z === 'karotte') a.position.x = 0.155 * [1, 0.9, 1.1][st.v % RIESE] * g; else a.position.y = 0.066 * g; m.add(a); }
   faerben(m, st); return m;
 }
 const anhaenge = new Map();
@@ -71,7 +72,7 @@ function anhang(name, fn) { if (!anhaenge.has(name)) anhaenge.set(name, bauen(fn
 
 export function faerben(m, st) {
   const neu = st.k.toFixed(2) + st.b.map((x) => x.toFixed(2)).join() + st.d.toFixed(2); if (m.userData.stand === neu) return; m.userData.stand = neu;
-  const c = m.geometry.attributes.color, o = m.geometry.attributes.info, t = TYP[st.z]; let i = 0;
+  const c = m.geometry.attributes.color, o = m.geometry.attributes.info, t = TYP[st.z] + (st.v >= RIESE ? 10 : 0); let i = 0;
   for (const f of m.userData.k.flaechen) {
     const b = braunVon(st.b, f.n), q = facette(st, f, b), n = (f.p.length - 2) * 3;
     for (let j = 0; j < n; j++, i++) { c.array.set(q, i * 3); o.array[i * 4] = t; o.array[i * 4 + 1] = b; o.array[i * 4 + 2] = st.d; o.array[i * 4 + 3] = f.art; }

@@ -2,7 +2,8 @@
 // kann ihm auffallen. Darum hilft es wirklich, die verbrannte Seite nach unten zu drehen, Sauce drüber
 // zu giessen oder Petersilie davor zu legen.
 import { strahl, koerper, braunVon, HAUT } from './form.js';
-import { GAR, GERICHTE, ZUTATEN, MAKEL } from './daten.js';
+import { GAR, ZUTATEN, MAKEL, WUENSCHE } from './daten.js';
+import { rezept, pruefe } from './wuensche.js';
 
 export const TELLER_R = 0.27;
 const N = 30, BLICK = [0, -0.83, 0.558];       // der Gast sitzt hinten (−z) und schaut schräg hinunter
@@ -48,14 +49,15 @@ export function sicht(teller) {
 }
 
 /** Ein Makel in Worten: «Kartoffel verbrannt», «ohne Sauce» */
-export const nenne = (m) => `${m.z ? ZUTATEN[m.z].name + ' ' : ''}${MAKEL[m.art].was}`;
+export const nenne = (m) => (m.wunsch ? WUENSCHE[m.wunsch].was : `${m.z ? ZUTATEN[m.z].name + ' ' : ''}${MAKEL[m.art].was}`);
 
 /**
- * Alle Makel eines Tellers für ein Gericht: [{ art, z, sichtbar }]. sichtbar = der Gast merkt es.
- * Unsichtbare Makel sind vertuscht, dafür gibt es Trinkgeld.
+ * Alle Makel eines Tellers für einen Gast: [{ art, z, sichtbar }]. sichtbar = der Gast merkt es.
+ * Unsichtbare Makel sind vertuscht, dafür gibt es Trinkgeld. gast: { gericht, teile, wunsch, zeichen } oder nur der Name des Gerichts.
+ * dunkel: Bei Kerzenlicht fällt ihm nur auf, was gross genug ist. Was beim Wunsch fehlt, steht in liste.wunsch (siehe wuensche.js).
  */
-export function makel(teller, gericht) {
-  const g = GERICHTE[gericht], s = sicht(teller), liste = [], teile = teller.teile;
+export function makel(teller, gast, dunkel = false) {
+  const wer = typeof gast === 'string' ? { gericht: gast } : gast, w = wer.wunsch, g = rezept(wer), s = sicht(teller), liste = [], teile = teller.teile, ab = dunkel ? [9, 22, 14] : [5, 5, 2];
   const dazu = (art, z, sichtbar) => { const da = liste.find((m) => m.art === art); if (!da) liste.push({ art, z, sichtbar }); else if (sichtbar && !da.sichtbar) { da.sichtbar = true; da.z = z; } };
   for (const t of g.teile) {
     const st = teile.filter((x) => x.z === t.z), menge = st.reduce((a, x) => a + koerper(x).anteil, 0);
@@ -69,13 +71,15 @@ export function makel(teller, gericht) {
     }
   }
   for (const x of teile) {
-    if (!g.teile.some((t) => t.z === x.z)) dazu('falsch', x.z, (s.stuecke[x.z] || 0) > 5);
-    if (x.b.some((v) => v > GAR.verbrannt)) dazu('verbrannt', x.z, (s.verbrannt[x.z] || 0) > 5);
-    if (x.d > 0.1) dazu('dreck', x.z, (s.dreck[x.z] || 0) > 2);
+    if (!g.teile.some((t) => t.z === x.z)) dazu('falsch', x.z, (s.stuecke[x.z] || 0) > ab[0]);
+    if (x.b.some((v) => v > GAR.verbrannt)) dazu('verbrannt', x.z, (s.verbrannt[x.z] || 0) > ab[1]);
+    if (x.d > 0.1) dazu('dreck', x.z, (s.dreck[x.z] || 0) > ab[2]);
   }
   if (teller.salz > 46) dazu('salz', null, true); else if (g.salz && teller.salz < 4) dazu('fad', null, true);
-  if (s.sauce > s.strahlen * 0.5) dazu('sauce', null, true);
-  if (g.sauce && !teller.sauce.length) dazu('trockenteller', null, true);
-  if (teller.gruen.length > 7) dazu('gruen', null, true);
+  // Was sonst ein Makel wäre, kann genau der Wunsch sein
+  if (s.sauce > s.strahlen * 0.5 && w !== 'see') dazu('sauce', null, true);
+  if (g.sauce && !teller.sauce.length && w !== 'ohnesauce') dazu('trockenteller', null, true);
+  if (teller.gruen.length > 7 && w !== 'gruen') dazu('gruen', null, true);
+  if (w) { liste.wunsch = pruefe(teller, wer, s.sauce / s.strahlen); if (!liste.wunsch.ok) liste.push({ art: 'wunsch', z: null, sichtbar: true, wunsch: w }); }
   return liste;
 }

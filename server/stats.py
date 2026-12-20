@@ -17,6 +17,7 @@ import glob
 import io
 import json
 import os
+import re
 import sqlite3
 import tempfile
 import threading
@@ -24,7 +25,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.environ.get("MUNCLER_STATS", "/opt/muncler/stats")
-VERSION = "5"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
+VERSION = "6"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
 FIRST = 10      # Version des Spiels, mit der die Muncler Cuisine angefangen hat
 DB = os.path.join(DIR, "muncler.db")
 PORT = int(os.environ.get("MUNCLER_STATS_PORT", "9081"))
@@ -70,6 +71,20 @@ def apply(c, ev):
         c.execute("UPDATE sessions SET end = ?, seconds = ?, geld = ? WHERE sid = ?", (t, g("seconds", 0), g("points", 0), sid))
 
 
+def testbesuch(c, ev):
+    """Automatische Testbesuche zählen nicht mit. Sie heissen «Test 1», «Test 2» … (vorher, nur am 20.12.2026: Ada, Bruno, Probe).
+    Ereignisse ohne Namen (Feuer, Teller, Ende des Abends) gehören zur Küche: Die ist ein Test, bis jemand anderes dazukommt."""
+    name, raum = str(ev.get("name", "")), str(ev.get("raum", ""))
+    test = re.fullmatch(r"Test \d+", name) is not None or (
+        name in ("Ada", "Bruno", "Probe") and time.strftime("%Y-%m-%d", time.gmtime(int(ev.get("t", 0)))) == "2026-12-20")
+    if raum and ev.get("e") == "join":
+        if test:
+            c.execute("INSERT OR IGNORE INTO meta VALUES (?, '1')", ("test:" + raum,))
+        else:
+            c.execute("DELETE FROM meta WHERE key = ?", ("test:" + raum,))
+    return test or (bool(raum) and c.execute("SELECT 1 FROM meta WHERE key = ?", ("test:" + raum,)).fetchone() is not None)
+
+
 def ingest_file(c, path):
     """Neue, vollständige Zeilen aus einer Ereignis-Datei einlesen."""
     key = "offset:" + os.path.basename(path)
@@ -96,7 +111,7 @@ def ingest_file(c, path):
             if not neu and ev.get("e") == "server_start" and int(ev.get("version", 0)) >= FIRST:
                 neu = True
                 c.execute("INSERT OR REPLACE INTO meta VALUES (?, '1')", ("cuisine:" + key,))
-            if neu:
+            if neu and not testbesuch(c, ev):
                 apply(c, ev)
         except Exception as err:  # eine kaputte Zeile darf den Rest nicht aufhalten
             print("Zeile übersprungen:", err, flush=True)
@@ -169,7 +184,8 @@ def summary():
     evenings = q("SELECT t, e, name, json_extract(data, '$.raum') AS raum, json_extract(data, '$.abend') AS abend, "
                  "json_extract(data, '$.sterne') AS sterne, json_extract(data, '$.geld') AS geld, "
                  "json_extract(data, '$.bedient') AS bedient, json_extract(data, '$.gegangen') AS gegangen, "
-                 "json_extract(data, '$.vertuscht') AS vertuscht, json_extract(data, '$.zu') AS zu "
+                 "json_extract(data, '$.vertuscht') AS vertuscht, json_extract(data, '$.erfuellt') AS erfuellt, "
+                 "json_extract(data, '$.motto') AS motto, json_extract(data, '$.zu') AS zu "
                  "FROM events WHERE e IN ('abendEnde', 'alleinEnde') ORDER BY id DESC")
     flaws = {}
     for r in q("SELECT data FROM events WHERE e = 'teller'"):
@@ -178,6 +194,13 @@ def summary():
             for m in d.get(art) or []:
                 flaws.setdefault(m, {"art": m, "offen": 0, "vertuscht": 0})[art] += 1
     summe = lambda k: sum(x[k] or 0 for x in evenings)
+    # Was wählen die Köche, und wie gehen diese Abende aus? Vor Version 13 gab es noch keine Wahl (motto fehlt).
+    mottos = {}
+    for x in evenings:
+        for m in (x["motto"] or "normal").split("+") if x["motto"] is not None else []:
+            y = mottos.setdefault(m, {"motto": m, "n": 0, "sterne": 0})
+            y["n"] += 1
+            y["sterne"] += x["sterne"] or 0
 
     out = {
         "now": now,
@@ -196,6 +219,7 @@ def summary():
                      "SUM(e = 'allein') AS solo, SUM(e IN ('abendEnde', 'alleinEnde')) AS evenings FROM events "
                      "WHERE e IN ('join', 'allein', 'alleinEnde', 'abendEnde') GROUP BY d ORDER BY d DESC LIMIT 60"),
         "evenings": evenings[:40],
+        "mottos": sorted(mottos.values(), key=lambda x: -x["n"]),
         "flaws": sorted(flaws.values(), key=lambda x: -x["offen"] - x["vertuscht"]),
         "platforms": q("SELECT platform, COUNT(*) AS n FROM sessions GROUP BY platform ORDER BY n DESC"),
         "sessions": q("SELECT name, platform, start, end, seconds FROM sessions ORDER BY start DESC LIMIT 40"),

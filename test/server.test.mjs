@@ -28,6 +28,6 @@ test('Höchstens vier Köche, falscher Code, alte Version, fremde Herkunft', asy
 });
 test('Müll und Dauerfeuer legen den Server nicht lahm', async () => {
   const a = await verbinde(); await bis(() => a.z, 'drin'); for (const m of ['', '{', '[]', 'null', '"x"', '{"t":"tun","z":"__proto__"}', '{"t":"stand","z":"brett1","teile":[[[]]]}', '{"t":1}']) a.ws.send(m); a.ws.send(Buffer.from([1, 2, 3])); for (let i = 0; i < 3000; i++) a.sende({ t: 'o', r: 'k', x: i, z: i, w: 0, g: 1 });
-  const b = await verbinde({ name: 'Danach' }); await bis(() => b.z, 'andere können weiter spielen'); const g = await verbinde(null); g.ws.send('x'.repeat(60000)); await bis(() => g.zu, 'zu grosse Nachricht trennt'); assert.equal(await (await fetch(H + '/gesund')).text(), 'ok'); a.ws.close(); b.ws.close();
+  const b = await verbinde({ name: 'Danach' }); await bis(() => b.z, 'andere können weiter spielen'); const g = await verbinde(null); g.ws.send('x'.repeat(60000)); await bis(() => g.zu, 'zu grosse Nachricht trennt'); assert.equal(await (await fetch(H + '/gesund')).text(), `ok ${VERSION}`, 'daran erkennt das Hochladen, ob Server und Webseite zusammenpassen'); a.ws.close(); b.ws.close();
 });
 test.after(() => S.zu());

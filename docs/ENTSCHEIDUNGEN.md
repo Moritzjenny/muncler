@@ -31,6 +31,8 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 - Gut aussehen und stimmig sein, aber nicht lahm. Soll auch auf dem Handy gehen.
 - Bilder in `docs/bilder/`: «so in der Art, muss ja nicht genau so sein».
 - «Ohne Test direkt bauen und deployen», danach schrittweise weitere Wünsche. Entscheidungen festhalten, damit ein anderer Agent übernehmen kann.
+- Nach vier Abenden zu zweit: «richtig cool», «recht witzig», aber «wiederholt sich dann aber immer ein bisschen», und er sei überfragt, wie
+  man es länger unterhaltsam macht. Die Antwort darauf ist Version 13 (siehe «Kein Abend wie der andere»).
 - Ausgearbeitete Ideen des anderen Agenten (Kampagne, Personal, Upgrades, weitere Minispiele) sind Vorschläge, keine Pflicht.
 
 ## Grundsätze
@@ -46,6 +48,35 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 5. **Klein anfangen:** eine Küche, ein Saal, wenige Gerichte. Erst wenn der Kern lustig ist, kommt mehr dazu.
 6. **Physik dort, wo sie Spass macht:** volle Physik in den Minispielen. In der Welt einfache Wurfbögen, weil viele
    Dinge, die überall gleich herumfliegen müssen, online das Schwierigste sind.
+
+## Kein Abend wie der andere
+
+**Warum es sich wiederholte** (aus der Rückmeldung und der Statistik der vier Abende): Nach Abend 3 kam nichts Neues mehr. Und wer besser wird,
+erlebt *weniger*: Die Teller bekamen fast nur noch Note 10, also keine Pannen, keine Ausreden, keine Skandale. Können machte das Spiel langweiliger.
+
+Darum gilt: **Können darf nie zur Routine werden.** Nicht mehr Gäste oder weniger Zeit machen es länger lustig, sondern Abende, an denen dieselben
+Handgriffe plötzlich anders gehen.
+
+| Entscheid | Grund |
+|---|---|
+| Jeder Abend ab dem zweiten hat eine Überraschung, die **Physik oder Körper** verändert (Mond, Seife, Zug, Espresso, Gummiband, Dunkelheit, Riesengemüse) | die Physik ist das, was lustig ist. Ein neues Verhalten gilt für alle Minispiele und Gerichte auf einmal, ein neues Gericht nur für sich |
+| Die Köche **wählen aus drei Karten und stimmen ab**, bei Gleichstand das Los | schon das Aushandeln ist lustig, und man ist selber schuld. Eine Karte für einen normalen Abend liegt immer dabei |
+| Wer Schwieriges wählt, bekommt mehr Geld, und die Gäste haben mehr Geduld | es soll wilder werden, nicht strenger. Mit Blechköchen geprüft, einzeln und in allen 28 Paaren: geübte holen 5 Sterne, umständliche allein im Schnitt 4.7. Am schwierigsten sind Paare mit «Fünf Espresso» (3.7) |
+| Ab Abend 6 zwei auf einmal | aus 8 Überraschungen werden 28 verschiedene Abende (allein 21), ohne neuen Inhalt. Vorher lernt man jede einzeln kennen |
+| **Sonderwünsche** der Gäste (Turm, Herz, Monogramm, Gesicht …) | dasselbe Gericht ist jedes Mal eine andere Aufgabe, und das Ergebnis sieht man auf dem Foto in der Zeitung |
+| Vier neue Gerichte, eines je Abend von 4 bis 7 | etwas, worauf man sich freut. Sie brauchen nur vorhandene Zutaten und Minispiele |
+| **Ein Titel für jeden Koch**, Rekord, Titelsammlung, Vorschau auf morgen | zu zweit redet man danach darüber, wer der «Saucenbaron» war. Und es gibt einen Grund, noch einen Abend zu beginnen |
+
+Was dabei gemessen wurde:
+
+- **Turm:** Ein hingeworfener Teller ist von selbst 12 bis 20 cm hoch. Darum hat jedes Gericht sein eigenes Ziel, das von selbst fast nie
+  erreicht wird und mit ruhiger Hand gut. Suppen, Frites und Carpaccio haben keines. Bei «Frisch gebohnert» wünscht sich niemand einen Turm.
+- **«Alles in einem Kreis»** war als Wunsch geplant und ist gestrichen: Die Stücke brauchen mehr Platz, als ein hübscher Kreis hergibt.
+- **Nachtzug:** In der ersten Fassung flog über die Hälfte aus der Pfanne. Jetzt hüpft alles, verloren geht fast nichts.
+- **Gummiband:** Wer arbeitet, hält den anderen fest. Zieht der weiter, reisst es einen nach einer halben Sekunde aus der Arbeit. Anfangs
+  riss es nie, dann kam der Kollege gar nicht zu den hinteren Tischen.
+- **Hinweise:** Wollen zwei Gäste dieselbe Zutat verschieden klein, zählt nur die Bestellung, der das Stück gehört. Sonst schickte der Pfeil
+  einen endlos zwischen «nehmen» und «aufs Brett» hin und her.
 
 ## Spielgefühl
 
@@ -110,5 +141,8 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Nach einem Neustart des Servers: gleicher Code, aber zurück in der Lobby | der Zustand liegt nur im Arbeitsspeicher; ein Abend dauert keine sechs Minuten |
 | Dateien mit Fingerabdruck im Namen, ein Jahr im Browser behalten | beim zweiten Besuch lädt fast nichts mehr |
 | Der Entwicklungsserver schaut jede Sekunde nach Änderungen | `fs.watch` ist nicht überall verlässlich |
+| Was ein Motto ändert, steht an zwei Orten: Regeln in `kueche.js` (`this.hat('mond')`, `this.mal('lohn')`), Figur, Bild und Ton in `abend.js` | so bleibt der Rest des Spiels frei von Sonderfällen. Ein neues Motto ist ein Eintrag in `MOTTOS`, ein Bild in `bildchen.js` und die Wirkung an einem der beiden Orte |
+| Ob ein Wunsch erfüllt ist, rechnet `wuensche.js` aus der Lage der Stücke, im Browser (Anzeige) und auf dem Server (Wertung) gleich | es zählt genau das, was man beim Anrichten gesehen hat |
+| Hochladen: zuerst der Server, dann die Webseite. Die Skripte bauen selbst und vergleichen die Versionen | bei Version 12 lief einige Minuten die neue Seite mit dem alten Server, und zu zweit ging nichts |
 | Prüfungen mit Blechköchen, die den Hinweisen folgen | ein ganzer Abend ist in Sekunden durchgespielt; hängt einer fest, stimmt etwas mit Hinweis oder Regeln nicht |
 | Herd: Zeit bis durch ∝ Dicke², Bräune je Seite | dünne Stücke verbrennen zuerst, dicke bleiben innen roh, ohne Sonderregeln |

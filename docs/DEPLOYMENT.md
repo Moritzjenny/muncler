@@ -12,15 +12,16 @@ Repo und gehört nie hinein. Im Repo, in Meldungen und in Commits stehen auch ke
 
 ```bash
 npm test                       # muss ohne Fehler durchlaufen
-npm run bau                    # packt nach build/web und build/server
-./scripts/deploy.sh            # Webseite
-./scripts/deploy-server.sh     # nur wenn sich server/ oder die Regeln in src/gemeinsam geändert haben
+./scripts/deploy-server.sh     # zuerst der Server, wenn sich server/ oder die Regeln in src/gemeinsam geändert haben
+./scripts/deploy.sh            # dann die Webseite
 ```
 
 - **Haben sich Regeln oder Nachrichten so geändert, dass alt und neu nicht zusammenpassen:** `VERSION` in `src/gemeinsam/daten.js` erhöhen
   und beides hochladen, zuerst den Server. Wer noch die alte Seite offen hat, wird gebeten, neu zu laden.
 - Nach einem Neustart des Servers verbinden sich alle von selbst wieder, mit demselben Code. Die Küche beginnt in der Lobby.
-- Danach kurz prüfen: `curl https://play.muncler.ch/kueche/gesund` muss `ok` sagen, und einmal zu zweit mit Code spielen.
+- Danach kurz prüfen: `curl https://play.muncler.ch/kueche/gesund` muss `ok` und die Version sagen, und einmal zu zweit mit Code spielen.
+- Vorher nachsehen, ob gerade jemand spielt (Admin-Seite): Der Neustart des Servers beendet laufende Abende.
+- Beide Skripte bauen selbst frisch. `deploy.sh` bricht ab, wenn der Spielserver noch mit einer anderen `VERSION` läuft.
 - Beim ersten Mal und nach Änderungen in `raum/`: `npm run raum` (rechnet das Licht, rund eine halbe Minute).
 
 ## Wie die Webseite schnell bleibt
@@ -58,4 +59,4 @@ Daten unter `/admin/api/` und `/admin/data/` (Caddy `basicauth`). Nur diese Seit
 - Gespeichert werden Spitzname, eine zufällige Geräte-Kennung, Plattform, Sprache, Fenstergrösse und Spielereignisse. **Keine IP-Adressen.**
 - Benutzername und Passwort-Hash stehen nur auf dem Server (`/etc/caddy/admin-benutzer`), das Passwort in einer Datei, die nur root lesen
   kann. Neues Passwort: auf dem Server `caddy hash-password`, Hash in der Datei ersetzen, `systemctl reload caddy`.
-- «Ada» und «Bruno» in der Statistik vom 20.12.2026 sind automatische Testbesuche.
+- Automatische Testbesuche heissen «Test 1», «Test 2» …; `stats.py` zählt sie nicht mit (auch nicht die vom 20.12.2026: «Ada», «Bruno», «Probe»).

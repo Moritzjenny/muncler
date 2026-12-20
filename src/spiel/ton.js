@@ -1,6 +1,6 @@
 // Musik und Geräusche entstehen im Browser. An der Schwingtür wechseln die
 // Perspektiven, die Band spielt im selben Takt weiter.
-import { spieleTakt, TAKT } from './musik.js';
+import { spieleTakt, setzeTempo, TAKT } from './musik.js';
 
 const Z = (a, b) => a + Math.random() * (b - a), wahl = (l) => l[Math.floor(Math.random() * l.length)], hz = (n) => 440 * 2 ** ((n - 69) / 12);
 
@@ -11,7 +11,7 @@ const VOKAL = { a: [800, 1250], e: [420, 2000], i: [300, 2300], o: [450, 850], u
 const DURCH = { k: [1.5, 0.21, 520], s: [1, 0.15, 420] };
 
 export class Ton {
-  constructor() { this.c = null; this.werte = { musik: 0.55, effekte: 0.8 }; this.wo = 's'; this.hektik = 0; this.an = true; this.spieler = { k: null, s: null }; }
+  constructor() { this.c = null; this.werte = { musik: 0.55, effekte: 0.8 }; this.wo = 's'; this.hektik = 0; this.hoch = 1; this.an = true; this.spieler = { k: null, s: null }; }
   /** Erst nach dem ersten Klick oder Tastendruck erlaubt der Browser Ton */
   start() {
     if (this.c) { if (this.c.state === 'suspended' && this.an) this.c.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -21,7 +21,7 @@ export class Ton {
     const hall = (dauer, hell) => { const l = Math.floor(c.sampleRate * dauer), b = c.createBuffer(2, l, c.sampleRate); for (let q = 0; q < 2; q++) { const x = b.getChannelData(q); let t = 0; for (let i = 0; i < l; i++) { t += (Math.random() * 2 - 1 - t) * hell; x[i] = t * (1 - i / l) ** 2.6; } } const v = c.createConvolver(); v.buffer = b; return v; };
     const raum = (dauer, hell, nass) => { const ein = c.createGain(), tief = c.createBiquadFilter(), aus = c.createGain(), v = hall(dauer, hell), w = c.createGain(); tief.type = 'lowpass'; tief.frequency.value = 18000; tief.Q.value = 0.3; w.gain.value = nass; ein.connect(tief); ein.connect(v); v.connect(w).connect(tief); tief.connect(aus).connect(this.haupt); const m = c.createGain(), f = c.createGain(); m.connect(ein); f.connect(ein); return { ein, tief, aus, musik: m, effekt: f }; };
     this.kanal = { k: raum(0.45, 0.5, 0.35), s: raum(1.7, 0.28, 0.5) }; this.nah = c.createGain(); this.nah.connect(this.haupt); const ui = c.createGain(); ui.gain.value = 0.25; this.nah.connect(ui).connect(this.kanal.k.ein);
-    this.dauer = { braten: this.schleife(this.knister, 'bandpass', 5200, 0.5), fett: this.schleife(this.rausch, 'highpass', 6500, 0.4), herd: this.schleife(this.knister, 'bandpass', 4200, 0.6, this.kanal.k.effekt), feuer: this.schleife(this.knister, 'lowpass', 900, 0.6, this.kanal.k.effekt), abzug: this.schleife(this.rausch, 'lowpass', 150, 0.5, this.kanal.k.effekt), giessen: this.schleife(this.rausch, 'bandpass', 700, 2), saal: this.schleife(this.rausch, 'bandpass', 420, 0.7, this.kanal.s.effekt) }; this.dauer.abzug.gain.value = 0.1; this.dauer.saal.gain.value = 0.012;
+    this.dauer = { braten: this.schleife(this.knister, 'bandpass', 5200, 0.5), fett: this.schleife(this.rausch, 'highpass', 6500, 0.4), herd: this.schleife(this.knister, 'bandpass', 4200, 0.6, this.kanal.k.effekt), feuer: this.schleife(this.knister, 'lowpass', 900, 0.6, this.kanal.k.effekt), abzug: this.schleife(this.rausch, 'lowpass', 150, 0.5, this.kanal.k.effekt), giessen: this.schleife(this.rausch, 'bandpass', 700, 2), zug: this.schleife(this.rausch, 'lowpass', 85, 0.8), schiene: this.schleife(this.rausch, 'bandpass', 1500, 0.4), saal: this.schleife(this.rausch, 'bandpass', 420, 0.7, this.kanal.s.effekt) }; this.dauer.abzug.gain.value = 0.1; this.dauer.saal.gain.value = 0.012;
     this.setze(); this.raum(this.wo, true); this.stufen = { kochen: 0 }; this.instrumente(); this.takt = { t: c.currentTime + 0.3, n: 0 };
     setInterval(() => this.vorausplanen(), 70); this.geklapper = c.currentTime + 2; this.gemurmel = c.currentTime + 1; this.blubb = 0;
   }
@@ -34,6 +34,17 @@ export class Ton {
 
   /** Die Schwingtür ist kurz offen: Der andere Raum schwappt herein */
   tuerOffen() { if (!this.c) return; const q = this.wo === 'k' ? 's' : 'k', k = this.kanal[q], t = this.c.currentTime, [, l, zu] = DURCH[q]; for (const [p, a, b] of [[k.tief.frequency, 3800, zu], [k.aus.gain, 0.75, l]]) { p.cancelScheduledValues(t); p.setTargetAtTime(a, t, 0.02); p.setTargetAtTime(b, t + 0.3, 0.12); } }
+
+  /** Was der Abend am Ton ändert: wie schnell die Band spielt und wie hoch alle reden */
+  stimmung(tempo, hoch) { setzeTempo(tempo); this.hoch = hoch; }
+  /** Nachtzug: zuerst läutet es, dann rumpelt er mit Pfiff unter dem Haus durch */
+  zug(ab, dauer) {
+    if (!this.c || this.c.state !== 'running') return; const c = this.c, t = c.currentTime + 0.02, z = this.nah, g = this.dauer.zug.gain, d = this.dauer.schiene.gain;
+    for (let i = 0; i < ab / 0.28 - 1; i++) this.glocke(t + i * 0.28, i % 2 ? 1180 : 1320, 0.34, 0.15, z, [1, 2.1]);
+    g.cancelScheduledValues(t); g.setTargetAtTime(0.35, t + ab * 0.4, 0.8); g.setTargetAtTime(1.7, t + ab, 0.2); g.setTargetAtTime(0, t + ab + dauer * 0.82, 0.45); d.cancelScheduledValues(t); d.setTargetAtTime(0.5, t + ab, 0.15); d.setTargetAtTime(0, t + ab + dauer * 0.8, 0.4);
+    for (const [a, l] of [[0.1, 0.9], [1.15, 0.5]]) for (const [f, s] of [[311, 0.13], [370, 0.12], [466, 0.1]]) { this.ton_(t + ab + a, f, f * 0.985, l, s, 'sawtooth', z); this.ton_(t + ab + a + l * 0.9, f * 0.985, f * 0.9, 0.2, s * 0.5, 'sawtooth', z); }
+    for (let i = 0; i < dauer / 0.34; i++) for (const [a, l] of [[0, 0.75], [0.1, 0.5]]) { this.wisch(t + ab + i * 0.34 + a, l, z, 480, 0.07, 1.2); this.ton_(t + ab + i * 0.34 + a, 95, 55, 0.08, l * 0.8, 'sine', z); }
+  }
 
   // ---------- Musik ----------
   instrumente() {
@@ -175,6 +186,9 @@ export class Ton {
       case 'schlecht': [58, 57, 56].forEach((n, i) => this.note('klavier', n, t + i * 0.13, 0.5 * k, z)); break;
       case 'ende': [[60, 64, 67], [62, 65, 69], [64, 67, 72], [67, 72, 76, 84]].forEach((l, i) => l.forEach((n) => this.note('klavier', n, t + i * 0.2, 0.36, z))); break;
       case 'knabber': for (let i = 0; i < 4; i++) W(i * 0.09, 0.17, 3000, 0.035, 2); break;
+      case 'boing': this.ton_(t, 150, 330, 0.1, 0.34 * k, 'triangle', z); for (let i = 0; i < 5; i++) this.ton_(t + 0.1 + i * 0.07, 330 - i * 22, 250 - i * 14, 0.07, (0.3 - i * 0.05) * k, 'triangle', z); break;
+      case 'karte': W(0, 0.35, 2600, 0.07, 0.7); this.ton_(t + 0.03, 210, 130, 0.06, 0.3 * k, 'sine', z); break;
+      case 'trommel': for (let i = 0; i < 16; i++) W(i * 0.075, 0.1 + i * 0.016, 900, 0.06, 1.2); this.glocke(t + 1.25, 1046, 0.9, 0.2 * k, z); break;
       case 'schritt': W(0, 0.06, Z(350, 520), 0.05, 1); break;
       case 'kreisch': this.ton_(t, 900, 1500, 0.5, 0.2 * k, 'sawtooth', z); this.ton_(t + 0.04, 1120, 1750, 0.45, 0.15 * k, 'sawtooth', z); break;
     }
@@ -182,7 +196,7 @@ export class Ton {
   }
   /** Gebrabbel: Die Leute sprechen ihren Text in Unsinnssilben, jede Figur mit eigener Stimme */
   rede(figur, text, raum = 's', laut = 0.5) {
-    if (!this.c || this.c.state !== 'running') return; const c = this.c, z = raum === 'nah' ? this.nah : this.kanal[raum].effekt, f0 = STIMME[figur] || 160, v = (text.toLowerCase().match(/[aeiouöüä]+/g) || ['a']).slice(0, 13), frage = /\?\s*$/.test(text), laut_ = /!/.test(text) ? 1.25 : 1; let t = c.currentTime + 0.02; const g = c.createGain(); g.gain.value = laut * laut_ * 2.8; g.connect(z);
+    if (!this.c || this.c.state !== 'running') return; const c = this.c, z = raum === 'nah' ? this.nah : this.kanal[raum].effekt, f0 = (STIMME[figur] || 160) * this.hoch, v = (text.toLowerCase().match(/[aeiouöüä]+/g) || ['a']).slice(0, 13), frage = /\?\s*$/.test(text), laut_ = /!/.test(text) ? 1.25 : 1; let t = c.currentTime + 0.02; const g = c.createGain(); g.gain.value = laut * laut_ * 2.8; g.connect(z);
     v.forEach((s, i) => { const [a, b] = VOKAL[s[0]], d = Z(0.07, 0.11) * (f0 < 130 ? 1.2 : 1), o = c.createOscillator(), h = c.createGain(), u = i / v.length, f = f0 * laut_ * (1 + Math.sin(i * 2.1) * 0.12 + (frage ? u * 0.5 : 0.12 - u * 0.25)); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.linearRampToValueAtTime(f * 1.05, t + d); for (const [fr, l] of [[a, 0.9], [b, 0.5]]) { const q = c.createBiquadFilter(); q.type = 'bandpass'; q.frequency.value = fr * (f0 > 180 ? 1.12 : 1); q.Q.value = 6; const w = c.createGain(); w.gain.value = l; o.connect(q).connect(w).connect(h); } h.gain.setValueAtTime(0.0001, t); h.gain.linearRampToValueAtTime(1, t + 0.018); h.gain.setValueAtTime(1, t + d * 0.6); h.gain.linearRampToValueAtTime(0.0001, t + d); h.connect(g); o.start(t); o.stop(t + d + 0.02); t += d + (Math.random() < 0.2 ? 0.05 : 0.012); });
   }
 }

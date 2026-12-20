@@ -7,6 +7,8 @@
 // Stück: { i, z: Zutat, v: Sorte, s: [nx,ny,nz,d, …] Schnitte als ganze Zahlen, k: Kern gar, b: [6] braun je Seite,
 //          d: Dreck, p: [x,y,z], q: [x,y,z,w] }   (p und q: Lage im Gefäss)
 
+import { RIESIG } from './daten.js';
+
 export const N_TEILER = 1000;    // Schnitt-Richtung in Tausendsteln
 export const D_TEILER = 10000;   // Schnitt-Abstand in Zehntelmillimetern
 const EPS = 1e-7;
@@ -160,13 +162,16 @@ function ebenen(z, v) {
   return aus;
 }
 
+// Sorten ab RIESE sind dieselben Formen in gross (Riesengemüse): v = 11 ist die Sorte 1, nur grösser
+export const RIESE = 10;
+export const massstab = (v) => (v >= RIESE ? RIESIG.mal : 1);
 const grundformen = new Map();
 export function grundform(z, v) {
   const schluessel = z + v;
   let g = grundformen.get(schluessel);
   if (!g) {
-    const e = ebenen(z, v);
-    let f = wuerfel(0.5);
+    const mal = massstab(v), e = ebenen(z, v % RIESE).map(([n, d]) => [n, d * mal]);
+    let f = wuerfel(0.5 * mal);
     for (const [n, d] of e) f = abschneiden(f, n, d, HAUT);
     g = { ebenen: e, flaechen: f, ...messen(f) };
     grundformen.set(schluessel, g);
@@ -198,6 +203,8 @@ export function koerper(st) {
 }
 
 export const MAX_SCHNITTE = 14;
+/** Ist ein Stück dabei, das für dieses Gericht viel zu gross ist? teil: { stuecke, hoechst } aus dem Rezept */
+export const zuGross = (l, teil) => teil.stuecke > 1 && l.some((t) => koerper(t).anteil > (teil.hoechst || Math.max(0.5, 1.9 / teil.stuecke)));
 
 /** Schneidet ein Stück entlang einer Ebene im Gefäss (n·x = d). Ergebnis: zwei Stücke oder null (daneben, zu dünn). */
 export function zerteilen(st, n, d, mindest = 0.012) {

@@ -7,7 +7,9 @@ Wichtiges, hier nachführen.
 
 - 19:00 bis 23:00 Uhr dauert **5½ Minuten** (330 s), danach werden die letzten Gäste noch fertig bedient. Dann kommt die Zeitung.
 - Angefangen wird mit **5 Sternen** (gezählt in halben). Bei 0 Sternen ist sofort Schluss: «SKANDAL!», Abend nochmals versuchen.
-- Wer den Abend übersteht, hat beim nächsten Mal Abend 2, 3, … Der erreichte Abend bleibt im Browser gespeichert.
+- Wer den Abend übersteht, hat beim nächsten Mal Abend 2, 3, … Der erreichte Abend bleibt im Browser gespeichert, ebenso der
+  höchste Tagesumsatz («Neuer Rekord!») und die eigene Titelsammlung.
+- Ab Abend 2 wird vorher gewählt, was heute anders ist (siehe unten).
 
 | Köche | Gäste gleichzeitig | neuer Gast alle | Geduld beim Bestellen | Geduld aufs Essen | Teller im Haus |
 |---|---|---|---|---|---|
@@ -32,6 +34,52 @@ Minispiel. Bei 35 % Restgeduld kommt für alle eine Meldung mit Ton: «Tisch 2 w
 | Steak Royal | 46 | 2 | Steak gebraten, Karotte in 5 Stücken gekocht, Sauce |
 | Pot-au-feu 1897 | 34 | 2 | Karotte 4, Kartoffel 4, Zwiebel 3, alles im Topf, salzen |
 | Poêlée Grand-mère | 36 | 3 | Kartoffel 4, Karotte 4, Zwiebel 3, alles gebraten |
+| Tartare 1897 | 52 | 4 | Steak roh in 8, Zwiebel roh in 4 Stücken |
+| Steak Frites | 58 | 5 | Steak gebraten, Kartoffel in 10 Stücken gebraten, Sauce |
+| Potage Rouge | 38 | 6 | Tomate 4, Karotte 3, Zwiebel 2, alles im Topf, salzen |
+| Carpaccio Vert | 34 | 7 | Gurke in 10 feinen Scheiben, Tomate in 4, roh, Dressing |
+
+## Was heute anders ist
+
+Ab Abend 2 liegen vor jedem Abend **drei Karten** auf dem Tisch, dazu «Ein ganz normaler Abend, bitte». Jeder Koch hat eine Stimme
+(Tippen oder Tasten 1 bis 4), umentscheiden geht. Haben alle gewählt, gewinnt die Karte mit den meisten Stimmen, bei Gleichstand lost
+das Spiel. Nach der ersten Stimme wartet es höchstens 20 s auf die anderen. Es liegen immer die Karten da, die man am längsten nicht
+hatte, die von gestern zuletzt. **Ab Abend 6 hat jede Karte zwei Überraschungen.** Die Zuschläge multiplizieren sich.
+
+| Karte | ab | Gäste zahlen | Geduld | Was anders ist |
+|---|---|---|---|---|
+| Vollmond | 2 | +20 % | +10 % | Schwerkraft ein Drittel, in den Minispielen und beim Laufen und Werfen |
+| Frisch gebohnert | 2 | +30 % | +15 % | Man gleitet weiter (gut 1½ m) und prallt an Möbeln ab; wer mit Anlauf hineinrutscht, fällt um. Auch auf dem Brett und Teller rutscht alles |
+| Riesengemüse | 2 | +20 % | +40 % | Gemüse anderthalbmal so gross, anderthalbmal so viele Stücke auf dem Zettel |
+| Zwillingstreffen | 3 | +20 % | +35 % | Gäste kommen zusammen, sehen gleich aus und bestellen dasselbe |
+| Der Nachtzug | 3 | +30 % | +15 % | Erste Fahrt nach 22 bis 38 s, dann alle 42 bis 58 s. 3.4 s vorher läutet es, dann bebt es 5.5 s: Wer läuft, stolpert, und in Pfanne und Teller hüpft alles. Stehen und arbeiten ist sicher |
+| Fünf Espresso | 3 | +30 % | −15 % | Gehtempo ×1.6, Gäste kommen und essen schneller, die Hand zittert in den Minispielen |
+| Verknotete Schürzen | 3, ab 2 Köchen | +50 % | +40 % | Ein Gummiband verbindet die Köche, auch durch die Schwingtür. Frei sind 5 m, dann zieht es; ab 1.4 m Dehnung reisst es jemanden aus dem Minispiel (die Arbeit bleibt liegen) |
+| Stromausfall | 4 | +30 % | +15 % | Nur Kerzenlicht um den Koch und in den Minispielen um die eigene Hand. Der Gast sieht auch weniger |
+
+## Sonderwünsche
+
+Ab Abend 2 will fast jeder zweite Gast etwas dazu (45 %, dann 55 %, ab Abend 4 60 %; der Kritiker nie). Der Wunsch steht rot auf dem Zettel,
+und beim Anrichten zeigt die Zeile oben, wie weit man ist.
+
+| Wunsch | erfüllt, wenn |
+|---|---|
+| Hoch gestapelt | der Turm hoch genug ist: Steak Muncler 18 cm, Salade 19, Steak Royal 14, Poêlée 19, Tartare 14.5 (Riesengemüse ×1.35) |
+| Ein lachendes Gesicht | Augen und Mund liegen (Sauce, Petersilie oder Gemüse) |
+| Herz oder Monogramm aus Sauce | drei Viertel der goldenen Punkte bedeckt sind und daneben noch Teller zu sehen ist |
+| Nichts darf sich berühren | zwischen allen Stücken Luft ist |
+| Ganz viel Petersilie | neun Zweige darauf liegen (der «Petersilien-Wald» zählt dann nicht als Makel) |
+| Es muss schwimmen / OHNE Sauce | 42 % des Tellers voll Sauce sind / kein Tropfen darauf ist |
+| Alles ganz klein | doppelt so viele Stücke, keines zu gross |
+
+Am zweiten Abend gibt es nur die leichten (Gesicht, Petersilie, schwimmen, ohne Sauce). Erfüllt: Note +1 und 14 Franken Trinkgeld.
+Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem feinen Namen herausreden kann.
+
+## Zeitung und Titel
+
+Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
+mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Dekoration»). Es gibt 19, und jeder Browser sammelt
+die eigenen. Dazu steht da, was morgen neu ist.
 
 ## Wege und Knöpfe
 
@@ -104,11 +152,12 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
 | Makel | Abzug | Makel | Abzug |
 |---|---|---|---|
 | verbrannt, innen roh, vom Boden, fehlt, nicht bestellt, versalzen | 3 | ohne Salz, ertränkt in Sauce, ohne Sauce | 1.5 |
-| verkocht, zäh, riesengross | 2 | Petersilien-Wald | 1 |
+| verkocht, zäh, riesengross, Sonderwunsch vergessen | 2 | Petersilien-Wald | 1 |
 
 - Fällt ihm etwas auf, fragt er den, der serviert hat. Drei feine Namen stehen zur Wahl, einer passt («Röstung Vésuve» für
   verbrannt). Richtig: nur noch 0.5 Abzug. Falsch: 1 Punkt zusätzlich weg. Zeit: 10 s.
-- **Geld:** ab Note 8 voller Preis, darunter 25 % plus 7 % je Punkt. **Trinkgeld:** 6 je vertuschtem Makel, 8 ab Note 9, bis 6 für Tempo.
+- **Geld:** ab Note 8 voller Preis, darunter 25 % plus 7 % je Punkt. **Trinkgeld:** 6 je vertuschtem Makel, 8 ab Note 9, 14 für einen erfüllten
+  Wunsch, bis 6 für Tempo. Alles mal den Zuschlag des Abends.
 - **Sterne:** ab 8.5 +½, ab 6 nichts, ab 3 −½, darunter −1. Sie ändern sich genau dann, wenn der Gast den Teller angeschaut hat (rund
   2½ s nach dem Servieren oder gleich nach der Antwort), und die Meldung sagt, wer und warum: «Tisch 1 hat es gemerkt: Kartoffel verbrannt».
 - Wer ungeduldig geht, kostet −1. Hat niemand seine Bestellung aufgenommen, nur −½.

@@ -2,14 +2,15 @@
 import { koerper } from '../gemeinsam/form.js';
 import { Welt } from './welt.js';
 import { Stand, Allein, Zusammen } from './netz.js';
-import { Oberflaeche, TASTEN, $ } from './oberflaeche.js';
+import { Oberflaeche, TASTEN, $, wunschText } from './oberflaeche.js';
+import { Abend } from './abend.js';
 import { Eingabe } from './eingabe.js';
 import { Ton } from './ton.js';
 import { Titelszene } from './titelszene.js';
 import { MINIS } from './minispiele.js';
 import { ladePhysik, physikDa, setzen } from './physik.js';
 import { STATIONEN, RAUM, freihalten, vorTuer, hinterTuer, PFANNEN } from '../gemeinsam/grundriss.js';
-import { TEMPO, FARBEN, RUFE, MAKEL, HERD } from '../gemeinsam/daten.js';
+import { FARBEN, RUFE, MAKEL, HERD, MOTTOS } from '../gemeinsam/daten.js';
 import { bestesZiel, packbar, ortVon } from '../gemeinsam/aktionen.js';
 import { hinweis, aufgaben } from '../gemeinsam/hinweis.js';
 
@@ -18,7 +19,7 @@ const ladenLassen = (k, sonst) => { try { return JSON.parse(localStorage.getItem
 const ich_ = { name: ladenLassen('name', ''), farbe: ladenLassen('farbe', Math.floor(Math.random() * 4)), abend: ladenLassen('abend', 1), geraet: ladenLassen('geraet', null) || [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('') }; merken('geraet', ich_.geraet);
 const werte = { musik: 0.55, effekte: 0.8, hinweise: true, ...ladenLassen('werte', {}) };
 
-const ton = new Ton(), welt = new Welt($('leinwand')), ui = new Oberflaeche(welt, ton); let stand = new Stand(), netz = null, code = null, mini = null, zu = null, titel = true, szene = null, ziel = null, packt = null, tipp = null, gedrueckt = null, haltUhr = 0;
+const ton = new Ton(), welt = new Welt($('leinwand')), ui = new Oberflaeche(welt, ton), abend = new Abend(welt, ton, ui); let stand = new Stand(), netz = null, code = null, mini = null, zu = null, titel = true, szene = null, ziel = null, packt = null, tipp = null, gedrueckt = null, haltUhr = 0;
 Object.assign(ton.werte, { musik: werte.musik, effekte: werte.effekte });
 const ich = { id: null, raum: null, x: 0, z: 0, w: Math.PI, g: 0, vx: 0, vz: 0, spurt: 0, ruhe: 0, fremd: false, tuer: 0, ort: 0, schritt: 0 };
 const sende = (m) => netz?.sende(m), jetzt = () => performance.now() / 1000;
@@ -58,18 +59,18 @@ function betreten(neu) {
   for (const [, f] of welt.figuren) welt.szene.remove(f); welt.figuren.clear(); for (const [, f] of welt.gaeste) welt.szene.remove(f); welt.gaeste.clear(); verdrahten();
 }
 function verlassen() {
-  miniZu(false); netz?.ende(); netz = null; ui.fensterZu(); ui.lobby(null); ui.alarm(null); ui.hinweis(''); ui.verbindung(null); ui.knoepfe(null, []); ui.schilder_([]); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); ui.tasten(false); ton.pause(false); ton.hektik = 0; ton.herd(0, 0); welt.pfeil.visible = welt.ring.visible = false; for (const [, f] of welt.figuren) welt.szene.remove(f); welt.figuren.clear(); for (const [, f] of welt.gaeste) welt.szene.remove(f); welt.gaeste.clear(); welt.panik = 0;
+  miniZu(false); netz?.ende(); netz = null; ui.karten(null); ui.fensterZu(); abend.setze([]); ui.lobby(null); ui.alarm(null); ui.hinweis(''); ui.verbindung(null); ui.knoepfe(null, []); ui.schilder_([]); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); ui.tasten(false); ton.pause(false); ton.hektik = 0; ton.herd(0, 0); welt.pfeil.visible = welt.ring.visible = false; for (const [, f] of welt.figuren) welt.szene.remove(f); welt.figuren.clear(); for (const [, f] of welt.gaeste) welt.szene.remove(f); welt.gaeste.clear(); welt.panik = 0;
   titel = true; code = null; if (location.hash) history.replaceState(null, '', location.pathname); $('uhr').hidden = true; $('menueknopf').hidden = true; szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); ton.raum('s'); document.body.classList.add('titel', 'buehne'); menueText(); offene();
 }
-const menue = () => { if (titel || ui.offen) return; if (netz.allein) { netz.pause = true; ton.pause(true); } const zurueck = () => { ui.fensterZu(); netz.pause = false; ton.pause(false); }; ui.menue({ code, werte, weiter: zurueck, menue: () => { zurueck(); verlassen(); }, setze: (k, x) => { werte[k] = x; merken('werte', werte); if (k !== 'hinweise') { if (netz.allein) ton.pause(false); ton.setze(k, x); ton.klang('klick'); } } }); }; $('menueknopf').onclick = menue;
+const menue = () => { if (titel || (ui.offen && !ui.kartenE)) return; if (netz.allein) { netz.pause = true; ton.pause(true); } const zurueck = () => { ui.fensterZu(); netz.pause = false; ton.pause(false); }; ui.menue({ code, werte, weiter: zurueck, menue: () => { zurueck(); verlassen(); }, setze: (k, x) => { werte[k] = x; merken('werte', werte); if (k !== 'hinweise') { if (netz.allein) ton.pause(false); ton.setze(k, x); ton.klang('klick'); } } }); }; $('menueknopf').onclick = menue;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (netz?.allein) { netz.pause = true; } ton.pause(true); } else { if (netz && !ui.offen) netz.pause = false; ton.pause(false); } });
 
 // ---------- Eigene Figur ----------
 const eingabe = new Eingabe($('leinwand'), {
-  imMini: () => !!mini, zeiger: (a, x, y, e) => { ton.start(); mini?.zeiger(a, x, y, e); }, rad: (d) => mini?.rad(d),
+  imMini: () => !!mini, zeiger: (a, x, y, e) => { ton.start(); mini?.zeiger(a, ...abend.zittern(a, x, y), e); }, rad: (d) => mini?.rad(d),
   taste: (k, an, e) => {
     ton.start(); if (titel) return; if (an && ui.frageTaste && /^Digit[1-6]$/.test(k)) { ui.frageTaste(+k[5] - 1); return; }
-    if (an && k === 'Escape') { if (mini) fertig(); else if (ui.offen && !ui.frageBis && stand.z?.phase === 'abend' && !ui.frageTaste) { ui.fensterZu(); if (netz) netz.pause = false; ton.pause(false); } else menue(); return; }
+    if (an && k === 'Escape') { if (ui.kartenE) return; if (mini) fertig(); else if (ui.offen && !ui.frageBis && stand.z?.phase === 'abend' && !ui.frageTaste) { ui.fensterZu(); if (netz) netz.pause = false; ton.pause(false); } else menue(); return; }
     if (mini) { if (an && (k === 'KeyE' || k === 'Enter')) { if (e?.target?.tagName !== 'BUTTON') fertig(); } else mini.taste(k, an); return; } if (ui.offen && !ui.frageTaste) return;
     const s = stand.selbst; if (an && s?.traeger) { sende({ t: 'zappeln' }); ton.klang('wusch', 0.3); return; }
     const n = TASTEN.indexOf(k.slice(3)); if (n >= 0 && k.startsWith('Key')) druecken(an ? ziel?.aktionen[n] : null, an); if (!an) return; if (k === 'KeyQ') packen(); if (k === 'Space' || k === 'ShiftLeft' || k === 'ShiftRight') spurten(); if (k === 'KeyT') rufen();
@@ -79,18 +80,19 @@ function druecken(a, an) { if (!an) { gedrueckt = null; return; } if (!a || !zie
 ui.klick = (a, an) => druecken(a, an);
 function packen() { const s = stand.selbst; if (!s || s.liegt > 0) return; if (s.traeger) { sende({ t: 'zappeln' }); return; } if (s.hand) sende({ t: 'wurf', w: ich.w }); else if (packt) sende({ t: 'packen', ...(packt.wen ? { wen: packt.wen } : { gast: packt.gast }) }); }
 function spurten() { if (ich.ruhe > 0 || ich.fremd) return; ich.spurt = 0.34; ich.ruhe = 1.1; ich.gerempelt = false; ton.klang('wusch', 0.5); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: 2 }); }
-function rufen() { if (!ui.frageTaste) ui.rufliste((i) => sende({ t: 'ruf', i })); else if (!ui.frageBis) { ui.fensterZu(); ui.frageTaste = null; } }
+function rufen() { if (ui.kartenE) return; if (!ui.frageTaste) ui.rufliste((i) => sende({ t: 'ruf', i })); else if (!ui.frageBis) { ui.fensterZu(); ui.frageTaste = null; } }
 for (const [id, an, aus] of [['t-eins', () => druecken($('t-eins').was, true), () => druecken(null, false)], ['t-zwei', () => druecken($('t-zwei').was, true), () => druecken(null, false)], ['t-packen', () => packen()], ['t-spurt', () => { if (stand.selbst?.traeger) sende({ t: 'zappeln' }); else spurten(); }], ['t-ruf', () => rufen()]]) { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); ton.start(); an(); }); if (aus) for (const x of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(x, aus); }
 
 function bewegen(dt) {
   const s = stand.selbst; if (!s) return; const o = stand.orte.sp.get(s.id); ich.id = s.id; ich.ruhe -= dt;
   if (s.raum !== ich.raum) { if (ich.raum === null) ich.vx = ich.vz = 0; ich.raum = s.raum; ich.x = s.x; ich.z = s.z; ich.w = s.w; welt.zeigeRaum(s.raum, true); ton.raum(s.raum); ich.tuer = jetzt(); }      // mit demselben Schwung weiter: Oben in der Küche geht es unten im Saal hinein
   ich.fremd = !!(s.traeger || s.fliegt || s.liegt > 0); if (ich.fremd) { if (o) { const p = stand.ort(o); ich.x = p.x; ich.z = p.z; ich.w = p.w; } ich.spurt = 0; ich.vx = ich.vz = 0; ich.g = 0; return; }
-  if (mini || s.mini) { ich.g = 0; const m = STATIONEN[s.mini || mini.z]; ich.w = Math.atan2(m.x - ich.x, m.z - ich.z); ich.vx = ich.vz = 0; } else {
-    const { x, z, l } = ui.offen && !ui.frageTaste ? { x: 0, z: 0, l: 0 } : eingabe.richtung();
+  if (mini || s.mini) { if (mini && abend.ziehen(dt, stand, ich, true)) { fertig(); ui.ruf('Mitgerissen!', 'schlecht'); ton.klang('boing'); return; } ich.g = 0; const m = STATIONEN[s.mini || mini.z]; ich.w = Math.atan2(m.x - ich.x, m.z - ich.z); ich.vx = ich.vz = 0; } else {
+    const { x, z, l } = ui.offen && (!ui.frageTaste || ui.kartenE) ? { x: 0, z: 0, l: 0 } : eingabe.richtung(), TEMPO = abend.tempo;
     const traegt = ['koch', 'gast'].includes(s.hand?.art) ? 0.75 : 1; let zx = x * TEMPO * traegt, zz = z * TEMPO * traegt; if (ich.spurt > 0) { ich.spurt -= dt; zx = Math.sin(ich.w) * 7.4; zz = Math.cos(ich.w) * 7.4; } else if (l > 0.08) { let d = ((Math.atan2(x, z) - ich.w + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; ich.w += d * Math.min(1, dt * 15); }
-    const u = Math.min(1, dt * (ich.spurt > 0 ? 30 : 13)); ich.vx += (zx - ich.vx) * u; ich.vz += (zz - ich.vz) * u; ich.x += ich.vx * dt; ich.z += ich.vz * dt; const p = freihalten(ich.raum, ich);
-    for (const [id, a] of stand.orte.sp) { if (id === s.id || a.raum !== ich.raum || a.l === 2 || a.l >= 10 || !stand.z.sp[id]?.da) continue; const q = stand.ort(a), dx = ich.x - q.x, dz = ich.z - q.z, d = Math.hypot(dx, dz); if (ich.spurt > 0 && d < 0.62 && !ich.gerempelt) { ich.gerempelt = true; ich.spurt = 0.06; sende({ t: 'rempeln', wen: id }); } if (d > 0.46 || d < 0.001) continue;
+    const u = Math.min(1, dt * (ich.spurt > 0 ? 30 : abend.griff)); ich.vx += (zx - ich.vx) * u; ich.vz += (zz - ich.vz) * u; abend.ziehen(dt, stand, ich, false); ich.x += ich.vx * dt; ich.z += ich.vz * dt; const x0 = ich.x, z0 = ich.z, p = freihalten(ich.raum, ich), an = abend.abprallen(ich, x0, z0);
+    if (an?.wucht > 5.2 && jetzt() - (ich.gestuerzt || 0) > 1.5) { ich.gestuerzt = jetzt(); sende({ t: 'sturz', x: an.x, z: an.z }); }
+    for (const [id, a] of stand.orte.sp) { if (id === s.id || a.raum !== ich.raum || a.l === 2 || a.l >= 10 || !stand.z.sp[id]?.da) continue; const q = stand.ort(a), dx = ich.x - q.x, dz = ich.z - q.z, d = Math.hypot(dx, dz); if (ich.spurt > 0 && d < 0.62 && !ich.gerempelt) { ich.gerempelt = true; ich.spurt = 0.06; sende({ t: 'rempeln', wen: id }); } if (d < 0.56 && d > 0.001 && -(ich.vx * dx + ich.vz * dz) / d > abend.rempeltAb && jetzt() - (ich.stiess || 0) > 0.8) { ich.stiess = jetzt(); sende({ t: 'rempeln', wen: id }); ich.vx *= -0.4; ich.vz *= -0.4; } if (d > 0.46 || d < 0.001) continue;
       // Nicht durcheinander hindurchlaufen, sondern entlangrutschen. Wer steht, bleibt stehen: Sonst schieben sich zwei wegen der Netzverzögerung gegenseitig davon
       const nx = dx / d, nz = dz / d, gegen = ich.vx * nx + ich.vz * nz; if (gegen < 0) { ich.vx -= nx * gegen; ich.vz -= nz * gegen; p.x -= nx * gegen * dt; p.z -= nz * gegen * dt; } if (l > 0.08) { const k = Math.min(0.46 - d, dt); p.x += nx * k; p.z += nz * k; } else if (d < 0.32) p.x += (s.id < id ? -0.6 : 0.6) * dt; freihalten(ich.raum, ich); }
     if (ich.spurt > 0 && !ich.gerempelt) for (const [id, a] of stand.orte.ga) if (a.raum === ich.raum && a.g && !a.l) { const q = stand.ort(a); if (Math.hypot(ich.x - q.x, ich.z - q.z) < 0.6) { ich.gerempelt = true; sende({ t: 'rempeln', gast: id }); } }
@@ -103,7 +105,7 @@ function bewegen(dt) {
 // ---------- Minispiele ----------
 /** Was der Knopf «Herausnehmen» mitnimmt: alles, oder liegt Verschiedenes drin, nur die Sorte, die gerade gebraucht wird */
 function mitnehmen(id) { const s = stand.selbst, a = s && aufgaben(stand.z, { ...s, mini: null, hand: null }).find((x) => x.ziel === id && x.a.startsWith('nehmen')); return a?.a || 'nehmen'; }
-function miniZu(melden) { if (!mini) return; const id = mini.z, raus = mini.raus ? mitnehmen(id) : null; mini.ende(); mini = null; welt.mini = null; ui.miniZu(); stand.geaendert.add('gef/' + id); if (melden) { zu = id; sende({ t: 'mini', an: false, fertig: true, raus }); ton.klang(STATIONEN[id].art === 'pass' ? 'ding' : 'legt'); } }
+function miniZu(melden) { if (!mini) return; const id = mini.z, raus = mini.raus ? mitnehmen(id) : null, fuer = mini.fuer; mini.ende(); mini = null; welt.mini = null; ui.miniZu(); stand.geaendert.add('gef/' + id); if (melden) { zu = id; sende({ t: 'mini', an: false, fertig: true, raus, fuer }); ton.klang(STATIONEN[id].art === 'pass' ? 'ding' : 'legt'); } }
 const fertig = () => miniZu(true);
 function miniPruefen() {
   const id = stand.selbst?.mini || null; if (!id) zu = null; if (mini && mini.z !== id) miniZu(false); if (!id || mini || zu === id) return; if (!physikDa()) return;
@@ -119,7 +121,7 @@ function setzenPruefen() {
 const KLANG = { fertig: ['ding'], nimmt: ['nimmt', 0.7], legt: ['legt', 0.7], klirr: ['klirr', 0.8], zisch: ['zisch', 0.8], platsch: ['platsch', 0.8], muell: ['muell'], loescht: ['schaum'], wischt: ['schrubb'], gefangen: ['gepackt'], scherben: ['scherben'], bonk: ['bonk'], rutsch: ['rutsch'], plumps: ['plumps'], umgehauen: ['bonk'], eimer: ['topfdeckel'], prall: ['bonk'], aufschlag: ['plumps'], treffer: ['bonk'], geworfen: ['hui'], gepackt: ['gepackt'], zappelt: ['wusch', 0.4], frei: ['hui', 0.6], poloesch: ['zisch'], feuer: ['feuer'], kochtUeber: ['zisch'], knabbert: ['knabber', 0.6], sauber: ['ding', 0.5], zahlt: ['geld'], serviert: ['ding', 0.6], wurf: ['wusch', 0.7], kreisch: ['kreisch', 0.6], hummer: ['topfdeckel'], alarm: ['alarm', 0.7] };
 function verdrahten() {
   const st = stand, ort = (m) => m.raum || STATIONEN[m.z]?.raum || st.z.sp[m.wer]?.raum || st.z.gaeste[m.g]?.raum || null; let sagtZuletzt = {};
-  st.auf('alles', () => { ui.alteSterne = null; if (st.z.phase === 'abend') { ui.fensterZu(); ui.lobby(null); } });
+  st.auf('alles', () => { ui.alteSterne = null; if (st.z.phase === 'abend') { ui.karten(null); ui.fensterZu(); ui.lobby(null); } });
   st.auf('e', (m) => {
     if (st !== stand) return; welt.ereignis(m, st); const r = ort(m), k = KLANG[m.e]; if (k && !(mini && m.wer === ich.id && ['platsch', 'sauber'].includes(m.e))) ton.klang(k[0], k[1] ?? 1, r && r !== ich.raum ? r : null);
     switch (m.e) {
@@ -127,13 +129,13 @@ function verdrahten() {
       case 'sagt': { const g = st.z.gaeste[m.g]; if (!g) break; sagtZuletzt[m.g] = m.text; ui.blase('g:' + m.g, m.text, m.zeit); ton.rede(g.figur, m.text, g.raum, 0.55); break; }
       case 'ruf': { const s = st.z.sp[m.wer]; if (!s) break; ui.blase('s:' + m.wer, RUFE[m.i], 2.4); if (s.raum !== ich.raum) ui.meldung(`${s.name}: ${RUFE[m.i]}`); ton.rede('koch' + s.farbe, RUFE[m.i], s.raum, 0.8); break; }
       case 'stern': ui.sternAendert(m.n > 0); ui.meldung(`${m.n > 0 ? '+' : '−'}${Math.abs(m.n) / 2 === 0.5 ? '½' : Math.abs(m.n) / 2} Stern${Math.abs(m.n) > 2 ? 'e' : ''}: ${m.warum}`, m.n > 0 ? 'gut' : 'schlecht'); ton.klang(m.n > 0 ? 'sternplus' : 'sternminus'); break;
-      case 'meldung': ui.meldung(m.text, m.art); if (m.art === 'warnung') ton.klang('frage', 0.8); break; case 'sitzt': if (ich.raum === 'k') ton.klang('glas', 0.8); break; case 'bestellung': ton.klang('ding', 0.8); break; case 'gast': ton.klang('glas', 0.5, 's'); break;
+      case 'meldung': ui.meldung(m.text, m.art); if (m.art === 'warnung') ton.klang('frage', 0.8); break; case 'sitzt': if (ich.raum === 'k') ton.klang('glas', 0.8); break; case 'bestellung': ton.klang('ding', 0.8); if (m.wunsch) { const g = st.z.gaeste[m.g]; if (g) ui.meldung(`Tisch ${STATIONEN[g.tisch].nr} wünscht sich: ${wunschText(g)}`, 'wunsch'); } break; case 'erfuellt': { const g = st.z.gaeste[m.g]; ton.klang('gut'); if (g) ui.meldung(`Wunsch erfüllt: ${wunschText(g)}. ${g.name} ist gerührt.`, 'gut'); break; } case 'zug': abend.zugKommt(m); break; case 'gast': ton.klang('glas', 0.5, 's'); break;
       case 'serviert': if (m.vertuscht?.length) { ui.meldung(`Vertuscht: ${m.vertuscht.map((a) => MAKEL[a].was).join(', ')}. Der Gast ahnt nichts.`, 'gut'); ton.klang('gut'); } break;
       case 'ueberzeugt': ton.klang('gut'); ui.ruf('Aaah!'); break; case 'durchschaut': ton.klang('schlecht'); break; case 'sauer': ton.klang('schlecht'); break; case 'deckt': ui.meldung('Gut gedeckt! Der Gast sieht nur deinen Rücken.', 'gut'); break;
       case 'zahlt': { const g = st.z.gaeste[m.g]; if (g?.raum === ich.raum) ui.ruf(`+${m.n}`); break; } case 'entwarnung': ui.alarm(null); if (!m.funde && !m.getragen) ui.ruf('Blitzsauber!'); break;
       case 'kommt': if (netz && !netz.allein) { ui.meldung(`${m.name} kommt in die Küche.`); ton.klang('frage'); } break; case 'geht': ui.meldung(`${m.name} ist gegangen.`); break;
-      case 'bonk': case 'umgehauen': if (m.wer === ich.id) ui.ruf('BONK!'); break; case 'eimer': if (m.wer === ich.id) ui.ruf('Deckel drauf!'); break; case 'poloesch': ui.ruf('Mit dem Po gelöscht!'); break; case 'start': ui.ruf(`Abend ${m.abend}`); ton.klang('ende'); break;
-      case 'ende': ton.klang('ende'); ui.alarm(null); if (ui.frageTaste) { ui.fensterZu(); ui.frageTaste = null; } setTimeout(() => { if (st === stand && st.z?.ende) { const e = st.z.ende; if (!e.zu && e.abend + 1 > ich_.abend) { ich_.abend = e.abend + 1; merken('abend', ich_.abend); } if (netz?.allein) melde('alleinEnde', { abend: e.abend, sterne: e.sterne, geld: e.geld, bedient: e.bedient, vertuscht: e.vertuscht, entdeckt: e.entdeckt, gegangen: e.gegangen, braende: e.braende, sekunden: Math.round(st.z.t) }); ui.zeitung(e, { weiter: () => { ui.fensterZu(); sende({ t: 'start' }); }, menue: verlassen }); } }, 900); break;
+      case 'bonk': case 'umgehauen': if (m.wer === ich.id) ui.ruf('BONK!'); break; case 'eimer': if (m.wer === ich.id) ui.ruf('Deckel drauf!'); break; case 'poloesch': ui.ruf('Mit dem Po gelöscht!'); break; case 'start': { const l = m.motto || []; ton.klang('ende'); if (l.length) ui.ansage(l[0], `Abend ${m.abend}: ${l.map((x) => MOTTOS[x].name).join(' + ')}`, l.map((x) => MOTTOS[x].text).join(' '), 4.2 + l.length); else ui.ruf(`Abend ${m.abend}`); break; }
+      case 'ende': ton.klang('ende'); ui.alarm(null); if (ui.frageTaste) { ui.fensterZu(); ui.frageTaste = null; } setTimeout(() => { if (st === stand && st.z?.ende) { const e = st.z.ende; if (!e.zu && e.abend + 1 > ich_.abend) { ich_.abend = e.abend + 1; merken('abend', ich_.abend); } if (netz?.allein) melde('alleinEnde', { abend: e.abend, sterne: e.sterne, geld: e.geld, bedient: e.bedient, vertuscht: e.vertuscht, entdeckt: e.entdeckt, erfuellt: e.erfuellt, motto: (e.motto || []).join('+'), gegangen: e.gegangen, braende: e.braende, sekunden: Math.round(st.z.t) }); const alt = ladenLassen('rekord', 0), rekord = e.geld > alt && alt > 0; if (e.geld > alt) merken('rekord', e.geld); const mein = e.titel?.find((t) => t.von === st.ich), da = ladenLassen('titel', []), neu = !!mein && !da.includes(mein.id); if (neu) merken('titel', [...da, mein.id]); ui.zeitung(e, { rekord, bester: alt, sammlung: { mein, neu, da: neu ? [...da, mein.id] : da }, weiter: () => { ui.fensterZu(); sende({ t: 'start' }); }, menue: verlassen }); } }, 900); break;
     }
   });
   st.auf('frage', (m) => { ton.klang('frage'); ui.frage({ ...m, text: sagtZuletzt[m.g] }, st.z.gaeste[m.g]?.name || 'Der Gast', (i) => sende({ t: 'name', i })); });
@@ -145,12 +147,12 @@ const kopfOrt = (f, h = 1.62) => (f?.visible ? welt.schirm(f.position.x, f.posit
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
-    langsam = 0.2; ui.kopf(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hinweis(z, hier, tipp) : null; ui.hinweis(tipp?.text || ''); ui.lobby(z.phase === 'warten' && netz && !netz.allein ? z : null, code, `${location.origin}/#${code}`, () => sende({ t: 'start' }));
+    langsam = 0.2; ui.kopf(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hinweis(z, hier, tipp) : null; ui.hinweis(tipp?.text || ''); ui.karten(z.phase === 'wahl' && ui.fensterArt !== 'menue' ? z : null, s.id, (k) => sende({ t: 'stimme', k })); ui.lobby(z.phase === 'warten' && netz && !netz.allein ? z : null, code, `${location.origin}/#${code}`, () => sende({ t: 'start' }));
     const gast = Object.values(z.gaeste).find((g) => ['zurKueche', 'inKueche'].includes(g.zustand)); if (gast) { const l = []; if (PFANNEN.concat('topf').some((p) => z.gef[p].feuer > 0)) l.push('Feuer löschen'); if (Object.values(z.boden).some((b) => b.raum === 'k')) l.push('Boden aufräumen'); if (Object.values(z.pfuetzen).some((p) => p.raum === 'k')) l.push('Pfützen wischen'); if (z.hummer.los) l.push('Hummer fangen'); ui.alarm(gast.zustand === 'inKueche' ? 'KÜCHENBESICHTIGUNG!' : 'JEMAND WILL IN DIE KÜCHE!', l.length ? l.join(' · ') : 'Alles sauber. Lächeln!'); } else ui.alarm(null);
     qualmt = PFANNEN.filter((p) => z.gef[p].hitze && !z.gef[p].feuer && z.gef[p].teile.some((t) => Math.max(...t.b) > HERD.feuerAb)); brennt = PFANNEN.concat('topf').filter((p) => z.gef[p].feuer > 0); const feuer = brennt.length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer, qualmt.length); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
   }
   if (gedrueckt?.a === 'loeschen' && (haltUhr -= dt) < 0) { haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
-  ziel = packt = null; if (!mini && !s.mini && !ich.fremd && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' ? bestesZiel(z, hier) : null; packt = packbar(z, hier); }
+  ziel = packt = null; if (!mini && !s.mini && !ich.fremd && !ui.kartenE && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' ? bestesZiel(z, hier) : null; packt = packbar(z, hier); }
   if (ziel) { const o = ortVon(z, ziel.id), st = STATIONEN[ziel.id]; ui.knoepfe(welt.schirm(o.x, st ? st.h + (['tisch'].includes(st.art) ? 1.15 : 0.38) : ziel.id[0] === 'g' ? 1.8 : 0.5, o.z), ziel.aktionen); } else if (packt) { const f = packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast); ui.knoepfe(kopfOrt(f, 1.85), [{ a: 'packen', text: `${packt.name} packen`, taste: 'Q' }]); } else ui.knoepfe(null, []);
   if (ui.touch) { const b = $('t-packen'), t = s.traeger ? 'Zappeln!' : s.hand ? 'Werfen' : 'Packen'; if (b.textContent !== t) b.textContent = t; b.style.opacity = s.hand || packt || s.traeger ? 1 : 0.45; $('daumen').hidden = !!mini || (ui.offen && !ui.frageTaste); $('stick').hidden = !!mini; }
   { const p = packt && (packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast)); welt.ring.visible = !!p; if (p) welt.ring.position.set(p.position.x, 0.02, p.position.z); }
@@ -159,7 +161,7 @@ function anzeigen(dt) {
   // Qualm und Feuer: in der Küche über der Pfanne, im Saal über der Schwingtür (allein merkt man es sonst zu spät)
   if (ich.raum === 'k') for (const p of qualmt) { const q = STATIONEN[p]; l.push({ id: 'q' + p, p: welt.schirm(q.x, q.h + 0.5, q.z), klasse: 'zeichen eilig', zeichen: 'qualm' }); } else if (qualmt.length || brennt.length) { const t = vorTuer('s', -0.08); l.push({ id: 'qs', p: welt.schirm(t.x - 0.91, 1.14, t.z), klasse: 'zeichen eilig', zeichen: brennt.length ? 'feuer' : 'qualm' }); }
   for (const [id, f] of welt.figuren) if (id !== ich.id && f.visible && z.sp[id] && id !== packt?.wen) l.push({ id: 'n' + id, p: kopfOrt(f, 1.72), klasse: 'namen', text: z.sp[id].name, f: '#' + FARBEN[z.sp[id].farbe].schuerze.toString(16).padStart(6, '0') });
-  for (const [id, f] of welt.gaeste) { const g = z.gaeste[id]; if (!g || !f.visible || ui.blasen.some((b) => b.wer === 'g:' + id)) continue; const eilig = (stand.orte.ga.get(id)?.ged ?? 100) < 35 ? ' eilig' : ''; if (g.zustand === 'bestellen') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen' + eilig, text: '!', nr: STATIONEN[g.tisch].nr }); else if (g.zustand === 'wartet') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen ruhig' + eilig, nr: STATIONEN[g.tisch].nr, bild: g.gericht === 'salat' ? 'tomate' : g.gericht.startsWith('steak') ? 'steak' : 'karotte' }); }
+  for (const [id, f] of welt.gaeste) { const g = z.gaeste[id]; if (!g || !f.visible || ui.blasen.some((b) => b.wer === 'g:' + id)) continue; const eilig = (stand.orte.ga.get(id)?.ged ?? 100) < 35 ? ' eilig' : ''; if (g.zustand === 'bestellen') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen' + eilig, text: '!', nr: STATIONEN[g.tisch].nr }); else if (g.zustand === 'wartet') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen ruhig' + eilig, nr: STATIONEN[g.tisch].nr, bild: g.gericht === 'salat' ? 'tomate' : /steak|frites|tatar/.test(g.gericht) ? 'steak' : g.gericht === 'carpaccio' ? 'gurke' : g.gericht === 'suppe' ? 'tomate' : 'karotte' }); }
   ui.schilder_(mini ? mini.schilder() : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });
 }
 
@@ -167,9 +169,9 @@ function anzeigen(dt) {
 let alt = performance.now(), langsamBild = 0, bilder = 0;
 function bild(t) {
   requestAnimationFrame(bild); const roh = (t - alt) / 1000, dt = Math.min(0.05, Math.max(0.001, roh)); alt = t;
-  if (titel) { if (szene) { szene.schritt(dt); welt.kameraZiel(null, dt); welt.schritt(dt, szene.stand, null); welt.bild(); } } else if (stand.z && stand.ich) { if (!netz) return; netz.schritt(dt); bewegen(dt); miniPruefen(); setzenPruefen(); if (!netz.pause) mini?.schritt(dt); welt.kameraZiel(ich, dt); welt.schritt(netz.pause ? 0.0001 : dt, stand, ich); anzeigen(dt); welt.bild(); }
+  if (titel) { if (szene) { szene.schritt(dt); welt.kameraZiel(null, dt); welt.schritt(dt, szene.stand, null); welt.bild(); } } else if (stand.z && stand.ich) { if (!netz) return; netz.schritt(dt); abend.setze(stand.z.phase === 'abend' ? stand.z.motto : []); bewegen(dt); miniPruefen(); if (mini && abend.zeiger?.x !== undefined && abend.hat('espresso') && !ui.touch) mini.zeiger('bewegt', ...abend.zittern('bewegt', abend.zeiger.x, abend.zeiger.y), {}); setzenPruefen(); if (!netz.pause) mini?.schritt(dt); welt.kameraZiel(ich, dt); welt.schritt(netz.pause ? 0.0001 : dt, stand, ich); abend.schritt(netz.pause ? 0.0001 : dt, stand, ich); anzeigen(dt); welt.bild(); }
   // Läuft es nicht flüssig, wird das Bild etwas gröber statt ruckelig
   if (roh < 0.2) { langsamBild += (roh - langsamBild) * 0.04; if (++bilder % 90 === 0) { const g = welt.guete; if (langsamBild > 0.024 && g > 0.7) welt.guete = Math.max(0.7, g * 0.82); else if (langsamBild < 0.0172 && g < Math.min(devicePixelRatio || 1, 2) && bilder % 540 === 0) welt.guete = Math.min(Math.min(devicePixelRatio || 1, 2), g * 1.15); if (g !== welt.guete) { welt.r.setPixelRatio(welt.guete); welt.groesse(); } } }
 }
 requestAnimationFrame(bild);
-if (LOKAL) Object.assign(window, { M: { welt, ui, ton, ich, eingabe, get stand() { return stand; }, get netz() { return netz; }, get mini() { return mini; }, get tipp() { return tipp; }, get ziel() { return ziel; }, get bilder() { return bilder; }, get tempo() { return langsamBild; }, STATIONEN, freihalten, ortVon, anteil: (t) => koerper(t).anteil } });
+if (LOKAL) Object.assign(window, { M: { welt, ui, ton, abend, ich, eingabe, get stand() { return stand; }, get netz() { return netz; }, get mini() { return mini; }, get tipp() { return tipp; }, get ziel() { return ziel; }, get bilder() { return bilder; }, get tempo() { return langsamBild; }, STATIONEN, freihalten, ortVon, anteil: (t) => koerper(t).anteil } });

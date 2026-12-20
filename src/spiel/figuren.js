@@ -184,7 +184,8 @@ export class Figur extends Group {
     this.t = Math.random() * 9; this.gang = 0; this.lauf = 0; this.blinzel = 1.4 + Math.random() * 2; this.alt = null; this.vel = [0, 0, 0]; this.w = 0; this.mundAuf = 0; this.braueZiel = 0;
   }
   /**
-   * o: { x, y, z, w, geht, rennt, traegt, sitzt, isst, schaut, liegt, getragen, fliegt, arbeitet, panik, freut, sauer, klavier, redet }
+   * o: { x, y, z, w, geht, rennt, traegt, sitzt, isst, schaut, liegt, getragen, fliegt, arbeitet, panik, freut, sauer, klavier, redet,
+   *      mond: hüpft weit und langsam, zittert: zu viel Espresso }
    */
   schritt(dt, o) {
     dt = Math.min(dt, 0.05); if (!dt) return; this.t += dt; const t = this.t, y = o.y || 0;
@@ -207,12 +208,14 @@ export class Figur extends Group {
     const tempo = Math.hypot(this.vel[0], this.vel[2]), geht = o.geht && !o.liegt && !o.fliegt && !o.getragen && !o.sitzt, los = o.fliegt || o.getragen;
     // Anlaufen und ausrollen. Der Gang bleibt auch bei einem Spurt lesbar.
     this.lauf += ((geht ? Math.min(1, tempo * 0.56) : 0) - this.lauf) * anteil;
-    this.gang += dt * Math.min(18, 5.8 + tempo * 2.25) * this.lauf;
+    this.gang += dt * Math.min(18, 5.8 + tempo * 2.25) * this.lauf * (o.mond ? 0.42 : 1);
     const g = Math.sin(this.gang) * this.lauf, schub = Math.cos(this.gang) * this.lauf;
     const atmen = Math.sin(t * 2.2) * 0.007 * (1 - this.lauf), f = this.f;
     f.huepf.hin(0, dt, o.huepf ? 2.2 : 0);
-    this.huefte.position.y = this.d.beine + atmen + schub*schub*0.028 + (o.sitzt ? 0.12 : 0)
+    this.huefte.position.y = this.d.beine + atmen + schub*schub*(o.mond ? 0.34 : 0.028) + (o.sitzt ? 0.12 : 0) + (o.mond && !o.sitzt ? Math.sin(t * 1.7) * 0.03 + 0.03 : 0)
       + Math.max(-0.1, f.huepf.x) + (o.panik ? Math.abs(Math.sin(t * 13)) * 0.04 : 0);
+    this.huefte.position.x = o.zittert && !o.liegt ? Math.sin(t * 61) * 0.011 : 0; this.huefte.position.z = o.zittert && !o.liegt ? Math.sin(t * 53) * 0.008 : 0;
+    if (o.mond) { const s2 = Math.max(0.45, 1 - schub*schub*0.4); this.schatten.scale.set(s2 * sg, s2 * sg, 1); }
     this.huefte.scale.set(1 - f.huepf.x * 0.5, 1 + f.huepf.x * 0.8, 1 - f.huepf.x * 0.5);
     const tragen = o.traegt && o.traegt !== 'koch';
     const neigung = this.lauf * (o.rennt ? 0.42 : 0.16) * (tragen ? 0.45 : 1);
@@ -264,6 +267,9 @@ export class Figur extends Group {
     });
   }
 }
+
+/** Stromausfall: Jeder Koch trägt eine Kerze auf der Mütze */
+export const kerze = () => bauen((b) => { b.mit(stoff(0xf0b03c, { art: 'glanz' })).dreh([[0.07, 0], [0.085, 0.012], [0.03, 0.02]], 12, { boden: true }); b.mit(stoff(0xfdf3dc)).dreh([[0.03, 0.015], [0.03, 0.15], [0.02, 0.158], [0, 0.16]], 10); b.mit(stoff(0xffc04a, { leucht: 4 })).bei(0, 0.2, 0, () => { b.mass(0.6, 1.3, 0.6); b.kugel(0.034, 1, 0); }); b.mit(stoff(0xfff3c0, { leucht: 4 })).bei(0, 0.188, 0.01, () => { b.mass(0.6, 1, 0.6); b.kugel(0.02, 1, 0); }); });
 
 // ---------- Hummer ----------
 export class Hummer extends Group {

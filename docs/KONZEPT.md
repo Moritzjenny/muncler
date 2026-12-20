@@ -17,7 +17,9 @@ schiefging) → servieren → der Gast schaut genau hin, vielleicht fragt er →
 2. **Physik.** Stücke kullern, rutschen, fliegen aus der Pfanne. Kollegen kann man packen und werfen.
 3. **Der Gegensatz.** Küche laut und hektisch, Saal ruhig und vornehm.
 4. **Die Küchenbesichtigung.** «Ich muss dem Küchenchef persönlich danken!» Dann haben alle Panik.
-5. **Schuldfragen.** «WER HAT DENN DIESE KARTOFFEL GESCHNITTEN?!» «Mach einfach Sauce drüber!»
+5. **Jeder Abend ist anders verrückt.** Mal ist Vollmond und alles schwebt, mal seid ihr mit Gummiband zusammengebunden. Wer gut
+   kocht, soll trotzdem in Schwierigkeiten kommen.
+6. **Schuldfragen.** «WER HAT DENN DIESE KARTOFFEL GESCHNITTEN?!» «Mach einfach Sauce drüber!»
 
 ## Ton
 
@@ -27,4 +29,4 @@ Vornehm im Saal, trocken in den Meldungen, nie gemein. Niemand wird ausgelacht a
 
 Kartoffeln schälen, Flambieren, Pfannkuchen, Sauce selber kochen, Tablett balancieren, Personal
 einstellen, Upgrades, Kampagne über sieben Abende, weitere Restaurants, Sprachchat, der durch die Schwingtür dumpf klingt.
-Zuerst muss der Kern zu zweit lustig sein.
+Der Kern ist zu zweit lustig (vier Abende am Stück). Jetzt zählt, dass er es lange bleibt.

@@ -1,9 +1,10 @@
 // Ein Spieler aus Blech: folgt den Hinweisen und spielt die Minispiele vereinfacht nach (ohne Bild und ohne Physik).
 import { RAUM, STATIONEN, freihalten, vorTuer } from '../../src/gemeinsam/grundriss.js';
-import { hinweis, zuGross, bratStand, allesGar } from '../../src/gemeinsam/hinweis.js';
+import { hinweis, planen, bratStand, allesGar } from '../../src/gemeinsam/hinweis.js';
 import { ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
-import { zerteilen, koerper, drehMal, drehungUm } from '../../src/gemeinsam/form.js';
-import { GERICHTE, ABEND } from '../../src/gemeinsam/daten.js';
+import { zerteilen, koerper, drehMal, drehungUm, zuGross } from '../../src/gemeinsam/form.js';
+import { ABEND } from '../../src/gemeinsam/daten.js';
+import { rezept, vorlage } from '../../src/gemeinsam/wuensche.js';
 
 let nr = 5000000;
 /** Wegsuche auf einem Raster; um Pfützen macht der Blechkoch einen Bogen */
@@ -21,24 +22,36 @@ export class Roboter {
   tu(m) { this.k.befehl(this.id, m); }
   frage(m) { this.antwort = { zeit: 1.2, i: this.kennt ? this.k.fragen[this.id].richtig : Math.floor(this.k.r() * 3) }; }
   schritt(dt) {
-    const s = this.s, z = this.k.z; if (!s || z.phase !== 'abend') return; if (this.antwort && (this.antwort.zeit -= dt) < 0) { this.tu({ t: 'name', i: this.antwort.i }); this.antwort = null; } if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return;
+    const s = this.s, z = this.k.z; if (!s || z.phase !== 'abend') return; if (this.k.bebt && !s.mini) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; } if (this.antwort && (this.antwort.zeit -= dt) < 0) { this.tu({ t: 'name', i: this.antwort.i }); this.antwort = null; } if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return;
     if (s.mini) { this.mini(s, z, dt); return; } const h = hinweis(z, s, this.ziel); this.ziel = h; if (!h) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }
     const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const t = vorTuer(s.raum), p = vorTuer(s.raum, 0.5); if (Math.hypot(s.x - t.x, s.z - t.z) < 0.7) { this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(p.x, p.z, dt); return; }
     if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
   }
   geh(x, z, dt) {
     const s = this.s, pf = s.hand?.art === 'mopp' ? [] : Object.values(this.k.z.pfuetzen).filter((p) => p.raum === s.raum), sig = `${s.raum}${x.toFixed(1)}${z.toFixed(1)}${pf.length}`; if (sig !== this.sig || (this.wegUhr -= dt) < 0) { this.sig = sig; this.wegUhr = 1; this.pfad = weg(s.raum, s, { x, z }, pf) || []; }
-    while (this.pfad.length && Math.hypot(this.pfad[0][0] - s.x, this.pfad[0][1] - s.z) < 0.13) this.pfad.shift(); const [tx, tz] = this.pfad[0] || [x, z], l = Math.hypot(tx - s.x, tz - s.z), v = Math.min(1, (this.tempo * dt) / (l || 1)), p = freihalten(s.raum, { x: s.x + (tx - s.x) * v, z: s.z + (tz - s.z) * v });
+    while (this.pfad.length && Math.hypot(this.pfad[0][0] - s.x, this.pfad[0][1] - s.z) < 0.13) this.pfad.shift(); const [tx, tz] = this.pfad[0] || [x, z], l = Math.hypot(tx - s.x, tz - s.z), v = Math.min(1, (this.tempo * (this.k.hat('espresso') ? 1.4 : 1) * dt) / (l || 1)), p = freihalten(s.raum, { x: s.x + (tx - s.x) * v, z: s.z + (tz - s.z) * v });
     this.tu({ t: 'o', r: s.raum, x: p.x, z: p.z, w: Math.atan2(x - s.x, z - s.z), g: 1 });
   }
   mini(s, z, dt) {
     this.miniZeit += dt; const id = s.mini, g = z.gef[id], art = STATIONEN[id].art, zu = (f) => { this.tu({ t: 'mini', an: false, fertig: f }); this.pause = 0.2; };
-    if (art === 'brett') { if (this.miniZeit < 1) return; this.miniZeit = 0; const soll = Object.values(z.gaeste).filter((q) => q.zustand === 'wartet').flatMap((q) => GERICHTE[q.gericht].teile).filter((t) => t.stuecke > 1), offen = soll.flatMap((t) => { const l = g.teile.filter((x) => x.z === t.z); return l.length && (l.length < t.stuecke || zuGross(l, t)) ? l : []; }), st = offen.sort((a, b) => koerper(b).anteil - koerper(a).anteil)[0]; if (!st || g.teile.length >= MAX_TEILE) return zu(); const k = koerper(st), w = this.k.r() * 3.14, n = [Math.cos(w), 0, Math.sin(w)], m = k.mitte, schief = (this.k.r() - 0.5) * 0.02, t = zerteilen(st, n, n[0] * (st.p[0] + m[0]) + n[2] * (st.p[2] + m[2]) + schief); if (!t) return; t[1].i = nr++; this.tu({ t: 'stand', z: id, schnitt: true, teile: [...g.teile.filter((x) => x !== st), ...t].map((x) => ({ i: x.i, von: t.includes(x) ? st.i : x.i, s: x.s, p: x.p, q: x.q })) }); return; }
+    if (art === 'brett') { if (this.miniZeit < 1) return; this.miniZeit = 0; const soll = Object.values(z.gaeste).filter((q) => q.zustand === 'wartet').flatMap((q) => rezept(q).teile).filter((t) => t.stuecke > 1), offen = soll.flatMap((t) => { const l = g.teile.filter((x) => x.z === t.z); return l.length && (l.length < t.stuecke || zuGross(l, t)) ? l : []; }), st = offen.sort((a, b) => koerper(b).anteil - koerper(a).anteil)[0]; if (!st || g.teile.length >= MAX_TEILE) return zu(); const k = koerper(st), w = this.k.r() * 3.14, n = [Math.cos(w), 0, Math.sin(w)], m = k.mitte, schief = (this.k.r() - 0.5) * 0.02, t = zerteilen(st, n, n[0] * (st.p[0] + m[0]) + n[2] * (st.p[2] + m[2]) + schief); if (!t) return; t[1].i = nr++; this.tu({ t: 'stand', z: id, schnitt: true, teile: [...g.teile.filter((x) => x !== st), ...t].map((x) => ({ i: x.i, von: t.includes(x) ? st.i : x.i, s: x.s, p: x.p, q: x.q })) }); return; }
     if (art === 'pfanne') { if (!g.teile.length) return zu(); const max = Math.max(...g.teile.map((t) => Math.max(...t.b))), gar = g.teile.every((t) => t.k > 0.72); if (gar || this.miniZeit > 60) return zu(); if (this.miniZeit > (this.wende || 0) + (this.schlampig ? 14 : 4.5)) { this.wende = this.miniZeit; this.tu({ t: 'stand', z: id, teile: g.teile.map((t) => ({ i: t.i, p: t.p, q: drehMal(drehungUm([this.k.r() - 0.5, 0, this.k.r() - 0.5], Math.PI * (t.z === 'steak' ? 1 : 0.6)), t.q) })) }); if (max > 1.1) this.tu({ t: 'hitze', z: id, s: 1 }); } return; }
     this.wende = 0; if (art === 'topf') { if (g.teile.every((t) => t.k > 0.75)) { this.tu({ t: 'stand', z: id, teile: [], salz: 12 }); return zu(); } if (this.miniZeit % 3 < dt) this.tu({ t: 'stand', z: id, teile: [], ruehrt: true }); return; }
+    if (art === 'pass' && this.miniZeit >= 3) { const g0 = planen(z).teller.find((p) => p.wo === id)?.b?.g, w = g0?.wunsch && richteAn(g.teller, g0); if (w) { this.tu({ t: 'stand', z: id, salz: g.teller.salz, ...w }); this.tu({ t: 'mini', an: false, fertig: true, fuer: g0.id }); this.pause = 0.2; return; } }
     if (art === 'pass') { if (this.miniZeit < 3) return; const sauce = []; const schlimm = g.teller.teile.filter((t) => Math.max(...t.b) > 1.5 || t.d > 0.1); for (const t of schlimm.length ? schlimm : g.teller.teile.slice(0, 1)) for (let i = 0; i < 12; i++) sauce.push([t.p[0] * 1000 + Math.cos(i * 2.4) * Math.sqrt(i) * 16, t.p[1] * 1000 + 26, t.p[2] * 1000 + Math.sin(i * 2.4) * Math.sqrt(i) * 16, 26]); this.tu({ t: 'stand', z: id, teile: [], sauce, gruen: [[-110, 4, -70, 10]], salz: g.teller.salz }); return zu(true); }
     if (art === 'spuele') { if (this.miniZeit > 2.5) { this.miniZeit = 0; this.tu(g.teile.length ? { t: 'sauber', teile: true } : { t: 'sauber' }); if (g.teile.length || g.schmutzig < 1) zu(); } }
   }
+}
+
+/** Erfüllt einen Sonderwunsch so, wie es ein geschickter Mensch mit Physik auch könnte: neue Lage der Stücke, Sauce und Petersilie */
+export function richteAn(teller, g) {
+  const teile = teller.teile, rund = (n, r, h) => Array.from({ length: n }, (_, i) => [Math.cos(i * 2.4) * Math.sqrt((i + 0.5) / n) * r, h, Math.sin(i * 2.4) * Math.sqrt((i + 0.5) / n) * r].map(Math.round)), gleich = teile.map((t) => ({ i: t.i, p: t.p, q: t.q })), normal = rund(12, 70, 40).map((p) => [...p, 24]), v = vorlage(g.wunsch, g.zeichen);
+  if (v) return { teile: gleich, sauce: v.map(([x, z]) => [Math.round(x * 1000), 30, Math.round(z * 1000), 18]), gruen: [] };
+  if (g.wunsch === 'gruen') return { teile: gleich, sauce: normal, gruen: rund(11, 150, 40).map((p) => [...p, 10]) };
+  if (g.wunsch === 'see') return { teile: gleich, sauce: rund(85, 235, 45).map((p) => [...p, 36]), gruen: [] };
+  if (g.wunsch === 'turm') { let y = 0; return { teile: teile.slice().sort((a, b) => koerper(b).volumen - koerper(a).volumen).map((t) => { const k = koerper(t), p = [-k.mitte[0], y - k.min[1], -k.mitte[2]]; y += k.max[1] - k.min[1]; return { i: t.i, p, q: [0, 0, 0, 1] }; }), sauce: normal, gruen: [] }; }
+  if (g.wunsch === 'abstand') return { teile: teile.map((t, i) => { const m = koerper(t).mitte, w = (i / Math.max(1, teile.length - 1)) * 6.283, r = t.z === 'steak' || !i ? 0 : 0.21; return { i: t.i, p: [Math.cos(w) * r - m[0], 0.04, Math.sin(w) * r - m[2]], q: [0, 0, 0, 1] }; }), sauce: normal, gruen: [] };
+  return { teile: gleich, sauce: g.wunsch === 'ohnesauce' ? [] : normal, gruen: [] };
 }
 
 /**
@@ -56,7 +69,7 @@ export class Anfaenger extends Roboter {
   mini(s, z, dt) {
     const id = s.mini, g = z.gef[id], art = STATIONEN[id].art; this.drin += dt;
     if (art === 'brett') { if (this.drin > 3 * this.lang) super.mini(s, z, (dt * 0.4) / this.lang); return; } if (art === 'spuele') { super.mini(s, z, dt * 0.5); return; }
-    if (art === 'pass') { if (this.drin > 13 * this.lang) super.mini(s, z, 3); return; } if (art !== 'pfanne') { super.mini(s, z, dt); return; }
+    if (art === 'pass') { if (this.drin > (z.gaeste && Object.values(z.gaeste).some((x) => x.wunsch) ? 20 : 13) * this.lang) super.mini(s, z, 3); return; } if (art !== 'pfanne') { super.mini(s, z, dt); return; }
     if (this.drin < 2) return; if (!g.teile.length || allesGar(g.teile, 'gebraten')) { this.tu({ t: 'mini', an: false, fertig: true, raus: g.teile.length ? 'nehmen' : null }); this.pause = 1; return; }
     const t = g.teile.find((x) => bratStand(x) === 'eilt') || g.teile.find((x) => bratStand(x) === 'wenden'); if (!t || this.drin < this.naechste) return; this.naechste = this.drin + 1;
     this.tu({ t: 'stand', z: id, teile: [{ i: t.i, p: t.p, q: drehMal(drehungUm([this.k.r() - 0.5, 0, this.k.r() - 0.5], Math.PI * (t.z === 'steak' ? 1 : 0.6)), t.q) }] });

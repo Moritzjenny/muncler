@@ -9,7 +9,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 [ -f "$ROOT/.deploy.env" ] && source "$ROOT/.deploy.env"
 SERVER="${SERVER_SSH:-root@play.muncler.ch}"
 NUR_ADMIN=0; [ "${1:-}" = "--nur-admin" ] && NUR_ADMIN=1
-[ $NUR_ADMIN = 1 ] || [ -f "$ROOT/build/server/muncler-server.mjs" ] || { echo "Zuerst «npm run bau» ausführen." >&2; exit 1; }
+# Immer frisch bauen: Ein alter Bau mit alter VERSION sperrt sonst alle aus, die zusammen spielen wollen.
+[ $NUR_ADMIN = 1 ] || (cd "$ROOT" && node scripts/bau.mjs >/dev/null)
 
 ssh "$SERVER" "mkdir -p /opt/muncler/cuisine /opt/muncler/www/admin /opt/muncler/stats /opt/muncler/statsd"
 rsync -az "$ROOT/admin/index.html" "$ROOT/web/bitter.woff2" "$SERVER:/opt/muncler/www/admin/"

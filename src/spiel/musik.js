@@ -1,6 +1,8 @@
 // «Nach dem Service» in F. Der Saal spielt Swing und die Küche einen Walzer.
-const VIERTEL = 60 / 94;
-export const TAKT = 4 * VIERTEL;
+let VIERTEL = 60 / 94;
+export let TAKT = 4 * VIERTEL;
+/** 1 = wie immer. Mit fünf Espresso spielt die Band schneller, bei Vollmond langsamer. */
+export function setzeTempo(mal) { VIERTEL = 60 / 94 / mal; TAKT = 4 * VIERTEL; }
 
 // Linke Hand ohne Grundton. Terz und Septime wandern meist nur um einen Halbton.
 const GRIFF = {

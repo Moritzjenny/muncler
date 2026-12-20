@@ -38,10 +38,12 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /aktionen.js` | was man womit gerade tun kann (Knöpfe im Browser, Prüfung auf dem Server) |
 | `… /form.js` | schneidbare Zutaten: konvexe Körper aus Ebenen; ein Schnitt ist eine weitere Ebene |
 | `… /sicht.js` | was der Gast auf dem Teller sieht, und daraus die Makel |
+| `… /wuensche.js` | Sonderwünsche der Gäste (Turm, Herz, Monogramm …): ob der Teller sie erfüllt, und das Rezept einer Bestellung (`rezept(g)`) |
 | `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
 | `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (in der Küche ist die Tür oben im Bild, im Saal unten) |
 | `… /bau.js` | Modellbaukasten (kantige Formen) |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
+| `src/spiel/abend.js` | was heute anders ist (Mond, Seife, Gummiband …), soweit es die eigene Figur, Bild und Ton betrifft |
 | `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |
 | `raum/` | Küche und Saal als Code; `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`) |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |
@@ -51,6 +53,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 ### Netzwerk
 
 - Der Server entscheidet. Der Browser schickt Wünsche (`{t:'tun', z:'brett1', a:'nehmen'}`), `Kueche.befehl` prüft sie.
+- `z.phase`: `warten` (Lobby) → `wahl` (drei Karten, ab Abend 2) → `abend` → `ende` (Zeitung). Was heute anders ist, steht in `z.motto`.
 - Zustand `z` ist eine einfache Datenstruktur. Geändertes mit `this.neu('gef/brett1')` vormerken, dann geht es an alle.
 - Beim Alleinspielen läuft dieselbe `Kueche` im Browser, ohne Server.
 - Minispiele rechnen ihre Physik beim Spieler, der sie spielt. Das Ergebnis (Schnitte und Lage jedes Stücks) geht
@@ -59,5 +62,5 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 
 ### Vor dem Hochladen
 
-`npm test`, dann `npm run bau`, dann `./scripts/deploy.sh` (Webseite) und, wenn sich `server/` oder Regeln geändert haben,
-`./scripts/deploy-server.sh`. Einzelheiten in `docs/DEPLOYMENT.md`. Zum Ausprobieren: `npm run dev`, http://localhost:8120.
+`npm test`, dann **zuerst** `./scripts/deploy-server.sh` (wenn sich `server/` oder Regeln geändert haben), danach `./scripts/deploy.sh`
+(Webseite). Beide bauen selbst. Vorher nachsehen, ob gerade jemand spielt. Einzelheiten in `docs/DEPLOYMENT.md`. Zum Ausprobieren: `npm run dev`, http://localhost:8120.

@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 12;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
+export const VERSION = 13;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -22,13 +22,18 @@ export const ZUTATEN = {
 };
 
 // ---------- Gerichte ----------
-// teile: Zutat, Zubereitung (roh, gebraten, gekocht), Anzahl Stücke, in die sie geschnitten wird
+// teile: Zutat, Zubereitung (roh, gebraten, gekocht), Anzahl Stücke, in die sie geschnitten wird, hoechst: so gross darf ein Stück
+// sein (Anteil am Ganzen, sonst die Hälfte). zeit: so viel länger als üblich warten die Gäste darauf
 export const GERICHTE = {
-  steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 48, ab: 1, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
-  salat: { name: 'Salade Élégante', zusatz: 'mit Tomate, Gurke und Dressing', preis: 26, ab: 1, sauce: true, teile: [{ z: 'tomate', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 5 }] },
-  steak_karotte: { name: 'Steak Royal', zusatz: 'an gekochten Karotten', preis: 46, ab: 2, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'karotte', art: 'gekocht', stuecke: 5 }] },
-  eintopf: { name: 'Pot-au-feu 1897', zusatz: 'Karotte, Kartoffel und Zwiebel aus einem Topf', preis: 34, ab: 2, sauce: false, salz: true, teile: [{ z: 'karotte', art: 'gekocht', stuecke: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 4 }, { z: 'zwiebel', art: 'gekocht', stuecke: 3 }] },
-  pfanne: { name: 'Poêlée Grand-mère', zusatz: 'Kartoffel, Karotte und Zwiebel gebraten', preis: 36, ab: 3, sauce: false, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 4 }, { z: 'karotte', art: 'gebraten', stuecke: 4 }, { z: 'zwiebel', art: 'gebraten', stuecke: 3 }] },
+  steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 48, ab: 1, sauce: true, turm: 0.18, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
+  salat: { name: 'Salade Élégante', zusatz: 'mit Tomate, Gurke und Dressing', preis: 26, ab: 1, sauce: true, turm: 0.19, teile: [{ z: 'tomate', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 5 }] },
+  steak_karotte: { name: 'Steak Royal', zusatz: 'an gekochten Karotten', preis: 46, ab: 2, sauce: true, turm: 0.14, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'karotte', art: 'gekocht', stuecke: 5 }] },
+  eintopf: { name: 'Pot-au-feu 1897', zusatz: 'Karotte, Kartoffel und Zwiebel aus einem Topf', preis: 34, ab: 2, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'karotte', art: 'gekocht', stuecke: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 4 }, { z: 'zwiebel', art: 'gekocht', stuecke: 3 }] },
+  pfanne: { name: 'Poêlée Grand-mère', zusatz: 'Kartoffel, Karotte und Zwiebel gebraten', preis: 36, ab: 3, sauce: false, zeit: 1.2, turm: 0.19, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 4 }, { z: 'karotte', art: 'gebraten', stuecke: 4 }, { z: 'zwiebel', art: 'gebraten', stuecke: 3 }] },
+  tatar: { name: 'Tartare 1897', zusatz: 'rohes Steak, klein gehackt, mit Zwiebel', preis: 52, ab: 4, sauce: false, turm: 0.145, teile: [{ z: 'steak', art: 'roh', stuecke: 8, hoechst: 0.25 }, { z: 'zwiebel', art: 'roh', stuecke: 4 }] },
+  frites: { name: 'Steak Frites', zusatz: 'mit einem Berg Pommes', preis: 58, ab: 5, sauce: true, zeit: 1.15, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 10, hoechst: 0.2 }] },
+  suppe: { name: 'Potage Rouge', zusatz: 'Tomate, Karotte und Zwiebel aus dem Topf', preis: 38, ab: 6, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'karotte', art: 'gekocht', stuecke: 3 }, { z: 'zwiebel', art: 'gekocht', stuecke: 2 }] },
+  carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 34, ab: 7, sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
 // ---------- Kochen ----------
@@ -65,6 +70,44 @@ export const ABEND = {
 };
 export const STERNE = 10;                      // halbe Sterne
 
+// ---------- Kein Abend wie der andere ----------
+// Ab dem zweiten Abend liegen drei Karten auf dem Tisch, und alle Köche stimmen ab. ab: frühester Abend, koeche: so viele braucht es
+// mindestens, lohn: so viel mehr zahlen die Gäste, geduld: so viel länger warten sie. Ab KARTEN.doppelt hat jede Karte zwei davon.
+export const MOTTOS = {
+  mond: { name: 'Vollmond', text: 'Alles ist federleicht. Auch Kartoffeln, Steaks und Köche.', zeile: 'Schwerelos gut: «Mein Steak schwebte. Ich auch.»', ab: 2, lohn: 1.2, geduld: 1.1 },
+  seife: { name: 'Frisch gebohnert', text: 'Der Boden glänzt, und nichts bleibt, wo es ist. Bremsen sind ausverkauft.', zeile: 'Glanzleistung! So sauber war der Boden noch nie. So nah sah ihn die Mannschaft auch noch nie.', ab: 2, lohn: 1.3, geduld: 1.15 },
+  riesen: { name: 'Riesengemüse', text: 'Der Bauer hat es dieses Jahr übertrieben.', zeile: 'Gast von Karotte eingeklemmt. «Es war mir eine Ehre.»', ab: 2, lohn: 1.2, geduld: 1.4 },
+  zwillinge: { name: 'Zwillingstreffen', text: 'Sie kommen zusammen, sehen gleich aus und bestellen dasselbe. Gleichzeitig.', zeile: 'Reporter sieht doppelt: «Und beide waren zufrieden. Glaube ich.»', ab: 3, lohn: 1.2, geduld: 1.35 },
+  zug: { name: 'Der Nachtzug', text: 'Er fährt direkt unter der Küche durch. Wenn es läutet: stehen bleiben!', zeile: 'Der Nachtzug hatte keine Verspätung. Das Essen schon.', ab: 3, lohn: 1.3, geduld: 1.15 },
+  espresso: { name: 'Fünf Espresso', text: 'Alle sind hellwach, auch die Gäste. Nur die Hände zittern ein wenig.', zeile: 'Schnellster Service der Stadt! Der Koch war schon wieder weg, bevor er da war.', ab: 3, lohn: 1.3, geduld: 0.85, pause: 0.78 },
+  band: { name: 'Verknotete Schürzen', text: 'Jemand hat euch zusammengebunden. Mit Gummiband.', zeile: 'Selten sah man eine Küche, die so zusammenhält. Es blieb ihr nichts anderes übrig.', ab: 3, koeche: 2, lohn: 1.5, geduld: 1.4, pause: 1.2 },
+  dunkel: { name: 'Stromausfall', text: 'Heute nur Kerzenlicht. Ihr seht fast nichts. Die Gäste zum Glück auch nicht.', zeile: 'Dinner im Dunkeln: «Ich weiss nicht, was ich gegessen habe, aber es war köstlich.»', ab: 4, lohn: 1.3, geduld: 1.15 },
+};
+export const KARTEN = { ab: 2, doppelt: 6, frist: 20, pause: 2.6, pauseEinig: 1.1 };      // frist: so lange wartet die Wahl nach der ersten Stimme auf die anderen
+export const MOND = 3.3;                       // Fallbeschleunigung bei Vollmond (sonst 9.8)
+// Nachtzug: erste Fahrt nach ab bis ab + dazu Sekunden, danach alle pause bis pause + dazu. Es läutet vorwarnung Sekunden vorher und bebt dauer Sekunden.
+// Wer dann läuft, stolpert im Schnitt nach stolpern Sekunden.
+export const ZUG = { ab: 22, dazu: 16, pause: 42, vorwarnung: 3.4, dauer: 5.5, stolpern: 1.1 };
+export const ESPRESSO = { tempo: 1.6, essen: 0.6 };      // Gehtempo, Essenszeit
+export const RIESIG = { mal: 1.5, stuecke: 1.5, hoechst: 0.3 };       // so viel grösser ist das Gemüse, so viel mehr Stücke stehen auf dem Zettel
+export const BAND = { lang: 5, zug: 24, reisst: 1.4 };                // so lang ist das Gummiband ohne zu ziehen, so stark zieht es, ab so viel Dehnung reisst es jemanden aus der Arbeit
+
+// ---------- Sonderwünsche ----------
+// Was ein Gast ausser dem Gericht noch will. Ob der Teller es hergibt, prüft wuensche.js. kurz: auf dem Zettel, tu: Hinweis beim
+// Anrichten, sagt: beim Bestellen, danke: erfüllt, was, frage und namen wie bei MAKEL (nicht erfüllt). leicht: kommt schon am zweiten Abend
+export const WUENSCHE = {
+  turm: { kurz: 'Hoch gestapelt', tu: 'Hoch stapeln!', sagt: ['Und bitte HOCH gestapelt, ich bin Architekt!', 'Und je höher, desto besser!'], danke: ['Was für ein Turm!', 'Den darf man gar nicht essen!'], was: 'kein Turm', frage: ['Das nennen Sie einen Turm?', 'Der Turm ist wohl umgefallen?'], namen: ['Bungalow-Küche', 'Turm, liegend serviert', 'Erdgeschoss «Chic»'] },
+  gesicht: { kurz: 'Ein lachendes Gesicht', tu: 'Ein Gesicht machen!', leicht: true, sagt: ['Und mein Teller soll mich ANLACHEN!', 'Und bitte mit einem Gesicht drauf!'], danke: ['Es lacht mich an! Ich lache zurück!', 'Der Teller mag mich!'], was: 'kein Gesicht', frage: ['Und wo ist das Gesicht?', 'Warum schaut mein Teller so böse?'], namen: ['Abstrakte Phase', 'Es schläft schon', 'Selbstporträt des Kochs'] },
+  herz: { kurz: 'Ein Herz aus Sauce', tu: 'Ein Herz aus Sauce malen!', sagt: ['Und ein Herz dazu, es ist unser Hochzeitstag!', 'Und bitte mit etwas Liebe. Sichtbar.'], danke: ['Ein HERZ! Für MICH!', 'Ich nehme den Teller mit nach Hause!'], was: 'kein Herz', frage: ['Und wo ist die Liebe?', 'Das soll ein Herz sein?'], namen: ['Herz, anatomisch korrekt', 'Gebrochenes Herz der Saison', 'Liebe auf den zweiten Blick'] },
+  monogramm: { kurz: 'Monogramm aus Sauce', tu: 'Den Buchstaben mit Sauce malen!', sagt: ['Und mein Monogramm, wie im Grand Hotel!', 'Und mit meinem Anfangsbuchstaben, bitte.'], danke: ['Mein Monogramm! Wie auf meinen Servietten!', 'Endlich ein Haus mit Stil!'], was: 'ohne Monogramm', frage: ['Und mein Monogramm?', 'Welcher Buchstabe soll das sein?'], namen: ['Handschrift des Arztes', 'Inkognito-Service', 'Chiffre «X»'] },
+  abstand: { kurz: 'Nichts darf sich berühren', tu: 'Alles auseinanderschieben!', sagt: ['Aber NICHTS darf sich berühren!', 'Und bitte mit Abstand. Alles.'], danke: ['Ordnung! Endlich Ordnung!', 'Jedes Stück hat sein Zimmer!'], was: 'berührt sich', frage: ['Die berühren sich ja!', 'Was machen die zwei da miteinander?'], namen: ['Tanz der Aromen', 'Gemüse in einer festen Beziehung', 'Gruppenbild mit Steak'] },
+  gruen: { kurz: 'Ganz viel Petersilie', tu: 'Petersilie, viel Petersilie!', leicht: true, sagt: ['Und Petersilie! VIEL Petersilie!', 'Und so grün wie möglich, bitte!'], danke: ['Ein Wald! Ein WALD!', 'Da wohnt sicher ein Reh!'], was: 'zu wenig Petersilie', frage: ['Und wo ist der Wald?', 'Das nennen Sie grün?'], namen: ['Petersilie, unsichtbar', 'Herbstlaub, schon gefallen', 'Grün nach innen'] },
+  see: { kurz: 'Es muss schwimmen', tu: 'Alles in Sauce ertränken!', leicht: true, sagt: ['Und Sauce! Es soll SCHWIMMEN!', 'Und nicht sparen mit der Sauce!'], danke: ['Ich brauche einen Schnorchel!', 'Land unter! Wunderbar!'], was: 'zu wenig Sauce', frage: ['Das soll schwimmen?', 'Und wo ist der Rest der Sauce?'], namen: ['Ebbe', 'See, ausgetrocknet', 'Sauce «Désert»'] },
+  ohnesauce: { kurz: 'OHNE Sauce', tu: 'Keine Sauce nehmen!', leicht: true, sagt: ['Aber OHNE Sauce, ich bin misstrauisch!', 'Und keine Sauce! Ich will sehen, was ich esse!'], danke: ['Endlich sieht man, was man isst!', 'Ehrliche Küche!'], was: 'doch mit Sauce', frage: ['Ich sagte OHNE Sauce!', 'Was ist das Braune?'], namen: ['Luft, stark eingekocht', 'Schatten vom Steak', 'Tau der Provence'] },
+  fein: { kurz: 'Alles ganz klein', tu: 'Nur ganz kleine Stücke!', sagt: ['Und bitte ganz klein geschnitten!', 'Aber fein, ich habe einen kleinen Mund!'], danke: ['So fein! Haben Sie eine Lupe benutzt?', 'Wie für ein Vögelchen!'], was: 'zu grob', frage: ['Das soll klein sein?', 'Wie gross ist denn Ihr Mund?'], namen: ['Fein, in der Grossfassung', 'Mikro-Küche, vergrössert', 'Miniatur «Elefant»'] },
+};
+export const WUNSCH = { chance: [0, 0, 0.45, 0.55, 0.6], turmRiesen: 1.35, gruen: 9, see: 0.42, deckt: 0.75, luft: 0.003, trinkgeld: 14 };      // chance je Abend; turmRiesen: So viel höher muss der Turm aus Riesengemüse sein, see: Anteil Sauce, deckt: so viel der Vorlage muss gemalt sein
+
 // ---------- Makel und ihre feinen Namen ----------
 // Wer den Namen zum richtigen Makel sagt, hat die Panne in eine Spezialität verwandelt.
 export const MAKEL = {
@@ -81,6 +124,7 @@ export const MAKEL = {
   sauce: { was: 'ertränkt', frage: ['Schwimmt da etwas unter der Sauce?', 'Habe ich Suppe bestellt?'], namen: ['Sauce en abondance', 'Im eigenen See serviert', 'Bain de sauce'] },
   trockenteller: { was: 'ohne Sauce', frage: ['Wo ist denn die Sauce?'], namen: ['Sauce auf Anfrage', 'Sauce, unsichtbar', 'Jus imaginaire'] },
   gruen: { was: 'Petersilien-Wald', frage: ['Ist das ein Gericht oder ein Gebüsch?'], namen: ['Jardin sauvage', 'Waldspaziergang', 'Forêt du persil'] },
+  wunsch: { was: 'Sonderwunsch vergessen', frage: ['Und mein Sonderwunsch?'], namen: ['Überraschung ohne Überraschung', 'Wunsch, schwebend'] },      // der genaue Text kommt aus WUENSCHE
 };
 
 export const LOB = ['Magnifique!', 'Ein Gedicht!', 'Ich weine gleich!', 'Das schmeckt nach Paris!', 'Fünf Sterne!', 'Meine Grossmutter wäre neidisch!'];
@@ -96,9 +140,9 @@ export const STAUNEN = ['Gehört das zum Programm?', 'Bravo! Zugabe!', 'Flog da 
 export const RUFE = ['Hilfe!', 'Feuer!', 'Essen ist fertig!', 'Er kommt in die Küche!', 'Wer hat DAS geschnitten?!', 'Einfach Sauce drüber!'];
 
 export const GAESTE = [
-  { name: 'Baron von Schmatz', figur: 'baron' }, { name: 'Madame Pomponette', figur: 'madame' }, { name: 'Herr Direktor Klunker', figur: 'direktor' },
-  { name: 'Gräfin Trüffel', figur: 'graefin' }, { name: 'Monsieur Baguette', figur: 'monsieur' }, { name: 'Tante Adelheid', figur: 'tante' },
-  { name: 'Professor Gaumenfroh', figur: 'professor' }, { name: 'Signora Profiterole', figur: 'signora' },
+  { name: 'Baron von Schmatz', figur: 'baron', zeichen: 'S' }, { name: 'Madame Pomponette', figur: 'madame', zeichen: 'P' }, { name: 'Herr Direktor Klunker', figur: 'direktor', zeichen: 'K' },
+  { name: 'Gräfin Trüffel', figur: 'graefin', zeichen: 'T' }, { name: 'Monsieur Baguette', figur: 'monsieur', zeichen: 'B' }, { name: 'Tante Adelheid', figur: 'tante', zeichen: 'A' },
+  { name: 'Professor Gaumenfroh', figur: 'professor', zeichen: 'G' }, { name: 'Signora Profiterole', figur: 'signora', zeichen: 'P' },
 ];
 export const KRITIKER = { name: 'Aurelius Feinzahn, Kritiker', figur: 'kritiker' };
 
@@ -106,4 +150,29 @@ export const KRITIKER = { name: 'Aurelius Feinzahn, Kritiker', figur: 'kritiker'
 export const UNORDNUNG = {
   feuer: { text: 'ES BRENNT!', sterne: 2, sieht: 'Feuer' }, hummer: { text: 'Ist das ein HUMMER?', sterne: 2, sieht: 'einen Hummer' }, boden: { text: 'Das Essen liegt am Boden!', sterne: 1, sieht: 'Essen am Boden' },
   pfuetze: { text: 'Hier ist alles nass!', sterne: 1, sieht: 'eine Pfütze' }, kohle: { text: 'Was war das einmal?', sterne: 1, sieht: 'Kohle in der Pfanne' }, scherben: { text: 'Scherben!', sterne: 1, sieht: 'Scherben' },
+};
+export const IMZUG = ['Ah, der 19 Uhr 42. Pünktlich.', 'Halten Sie Ihr Glas fest, Teuerste.', 'Das Haus hat eben Temperament.', 'Man gewöhnt sich daran.'];
+
+// ---------- Titel am Ende des Abends ----------
+// Jeder Koch bekommt den Titel, der am besten zu seinem Abend passt. mal: so viel davon ist an einem Abend normal; je weiter darüber, desto eher.
+export const TITEL = {
+  scherben: { titel: 'Tellerschreck', text: (n) => `${n} Teller zerdeppert`, mal: 1.4 },
+  sturz: { titel: 'Bodenprüfer', text: (n) => `${n}× den Boden aus der Nähe geprüft`, mal: 3 },
+  geflogen: { titel: 'Flugkoch', text: (n) => `${n}× durch die Küche geflogen`, mal: 1.8 },
+  wirft: { titel: 'Meister im Kollegenweitwurf', text: (n) => `${n}× jemanden geworfen`, mal: 1.8 },
+  rempelt: { titel: 'Die Abrissbirne', text: (n) => `${n}× jemanden umgerannt`, mal: 2 },
+  schnitte: { titel: 'Die Axt im Haus', text: (n) => `${n} Schnitte, davon ein paar gerade`, mal: 26 },
+  sauce: { titel: 'Saucenbaron', text: (n) => `${Math.max(1, Math.round(n / 40))} Liter Sauce vergossen`, mal: 110 },
+  gruen: { titel: 'Förster', text: (n) => `${n} Zweige Petersilie angepflanzt`, mal: 9 },
+  braende: { titel: 'Feuerteufel', text: (n) => (n > 1 ? `${n} Brände gelegt` : 'Einen Brand gelegt, einen schönen'), mal: 0.7 },
+  geloescht: { titel: 'Feuerwehr mit Schürze', text: (n) => (n > 1 ? `${n} Brände gelöscht` : 'Das Haus steht noch'), mal: 0.8 },
+  gelogen: { titel: 'Oberlügner', text: (n) => `${n}× gelogen, ${n}× geglaubt`, mal: 1.8 },
+  ertappt: { titel: 'Schlechteste Ausrede', text: (n) => `${n}× gelogen, niemand hat es geglaubt`, mal: 1.8 },
+  erfuellt: { titel: 'Wunschfee', text: (n) => `${n} ${n > 1 ? 'Sonderwünsche' : 'Sonderwunsch'} erfüllt`, mal: 1.8 },
+  abwasch: { titel: 'Tellerwäscher, bald Millionär', text: (n) => `${n} Teller geschrubbt`, mal: 5 },
+  serviert: { titel: 'Oberkellner', text: (n) => `${n} Teller serviert`, mal: 4.5 },
+  boden: { titel: 'Fünf-Sekunden-Regel', text: (n) => `${n}× etwas vom Boden aufgehoben`, mal: 2.5 },
+  hummer: { titel: 'Hummerflüsterer', text: (n) => `${n}× den Hummer überredet`, mal: 0.9 },
+  weg: { titel: 'Marathonkoch', text: (n) => `${(n / 1000).toFixed(1).replace('.', ',')} km gelaufen`, mal: 750 },
+  faul: { titel: 'Dekoration', text: (n) => `${Math.round(n / 6) / 10 < 1.5 ? `${Math.round(n)} Sekunden` : `${Math.round(n / 60)} Minuten`} herumgestanden`.replace('.', ','), mal: 130 },
 };
