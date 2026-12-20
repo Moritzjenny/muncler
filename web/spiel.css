@@ -43,6 +43,7 @@ input::placeholder { color: #a58f62; }
 #koeche button img { position: absolute; left: 50%; top: 4%; height: 108%; transform: translateX(-50%); }
 #koeche button i { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 6px; border-radius: 4px; background: var(--f); }
 #koeche button[aria-checked=true] { border-color: var(--f); box-shadow: 0 0 0 3px #fff8, 0 3px 10px #0005; }
+#abendwahl > div { flex: 1; display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center; } #abendwahl b { text-align: center; font-size: 1.25em; line-height: 1; white-space: nowrap; } #abendwahl button { padding: 0 0 .14em; font-size: 1.7em; line-height: .8; } #abendwahl .aus { opacity: .35; }
 #wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 1.12em; }
 #wahl button { padding: .62em .3em; }
 #beitreten input { text-transform: uppercase; letter-spacing: .25em; text-align: center; max-width: 9em; }
@@ -61,7 +62,10 @@ body:not(.laedt) #laden { opacity: 0; }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
   #titel { align-items: flex-end; } #karte { gap: 7px; padding: 12px 16px 9px; width: 400px; font-size: 15px; } #spruch { display: none; } #kopf { right: 430px; top: 12vh; } #logo { width: min(90%, 420px); } #koeche button { aspect-ratio: 1.5; }
+  /* Handy quer: Name und Abend teilen sich eine Zeile, sonst ist die Karte zu hoch */
+  #karte { grid-template-columns: repeat(2, minmax(0, 1fr)); } #name { min-width: 0; } #abendwahl > div { grid-template-columns: 1fr auto 1fr; gap: 8px; } #karte > * { grid-column: 1 / 3; order: 1; } #karte > :first-child { order: 0; } #karte > #abendwahl { grid-column: 2; order: 0; } #karte:has(#abendwahl:not([hidden])) > :first-child { grid-column: 1; } #karte:has(#abendwahl:not([hidden])) > :first-child span, #abendwahl span { display: none; } #a-zahl::before { content: 'Abend '; }
 }
+@media (max-height: 350px) and (min-aspect-ratio: 1/1) { #offene button:nth-child(n + 3) { display: none; } }
 
 /* ---------- Während des Spiels ---------- */
 #schirm, #mini, #rufe { position: fixed; inset: 0; pointer-events: none; }

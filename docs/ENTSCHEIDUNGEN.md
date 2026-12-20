@@ -66,6 +66,7 @@ Handgriffe plötzlich anders gehen.
 | **Sonderwünsche** der Gäste (Turm, Herz, Monogramm, Gesicht …) | dasselbe Gericht ist jedes Mal eine andere Aufgabe, und das Ergebnis sieht man auf dem Foto in der Zeitung |
 | Vier neue Gerichte, eines je Abend von 4 bis 7 | etwas, worauf man sich freut. Sie brauchen nur vorhandene Zutaten und Minispiele |
 | **Ein Titel für jeden Koch**, Rekord, Titelsammlung, Vorschau auf morgen | zu zweit redet man danach darüber, wer der «Saucenbaron» war. Und es gibt einen Grund, noch einen Abend zu beginnen |
+| Der Abend lässt sich auf der Startseite wählen | Moritz wunderte sich über den Knopf «Allein · Abend 4»: Der Stand gilt auch für das Spiel mit Freunden. Und wer mit neuen Leuten spielt, will vielleicht bei Abend 1 beginnen |
 
 Was dabei gemessen wurde:
 

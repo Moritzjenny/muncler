@@ -9,6 +9,8 @@ Wichtiges, hier nachführen.
 - Angefangen wird mit **5 Sternen** (gezählt in halben). Bei 0 Sternen ist sofort Schluss: «SKANDAL!», Abend nochmals versuchen.
 - Wer den Abend übersteht, hat beim nächsten Mal Abend 2, 3, … Der erreichte Abend bleibt im Browser gespeichert, ebenso der
   höchste Tagesumsatz («Neuer Rekord!») und die eigene Titelsammlung.
+- Auf der Startseite wählt man unter «Welcher Abend?», womit es weitergeht: von 1 bis zum höchsten erreichten. Das gilt für allein und mit
+  Freunden. Wer in eine andere Küche kommt, spielt deren Abend.
 - Ab Abend 2 wird vorher gewählt, was heute anders ist (siehe unten).
 
 | Köche | Gäste gleichzeitig | neuer Gast alle | Geduld beim Bestellen | Geduld aufs Essen | Teller im Haus |
