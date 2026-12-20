@@ -101,6 +101,8 @@ Was dabei gemessen wurde:
 | Beim Braten zeigt ein Rand um jedes Stück, was zu tun ist (golden, rot, grün), und der Knopf heisst am Schluss «Herausnehmen» | Moritz: «die sind sofort verbrannt was mach ich da falsch». Nichts: Es ging zu schnell (schwarz nach 16 s), und die Unterseite sieht man nicht |
 | Wer wendet, bekommt auch eine andere Seite: Der Wurf wird in einer Kopie der Physik vorausgerechnet (`Physik.wenden`) | Keile fielen gern auf dieselbe Seite zurück, dann half Klicken nichts. Schwenken bleibt Zufall, das ist der Spass daran |
 | Das Zeichen auf einem Stück gehört immer zu diesem Stück, auch wenn ein anderes davorliegt | sonst klickt man und wendet das falsche |
+| Die Pfanne ist in der Physik genau so gross wie im Bild und hat massive Wände (`ring` in `physik.js`). Sie bewegt sich in festen Rechenschritten und nie schneller als 1,8 m/s, und der Wender schiebt nicht über den Rand hinaus | Moritz: «das Steak ist manchmal durch die Pfanne gefallen, komisch, wie ein Bug». Der Rand war ein 2,4 cm dünnes Blech, fast 5 cm weiter innen als der sichtbare: Das Steak drückte sich mit der Kante hindurch und wurde dann durch den Boden gezogen. Bei einem Ruckler sprang die Pfanne ausserdem in einem Satz durchs Essen |
+| Beim Verlassen der Pfanne kommt sie zurück auf die Flamme, und es wird gewartet, bis alles liegt (`Braten.absetzen`) | sonst hinge für die anderen ein Stück in der Luft oder die Pfanne stünde schief |
 
 ## Bild
 
@@ -147,3 +149,6 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Hochladen: zuerst der Server, dann die Webseite. Die Skripte bauen selbst und vergleichen die Versionen | bei Version 12 lief einige Minuten die neue Seite mit dem alten Server, und zu zweit ging nichts |
 | Prüfungen mit Blechköchen, die den Hinweisen folgen | ein ganzer Abend ist in Sekunden durchgespielt; hängt einer fest, stimmt etwas mit Hinweis oder Regeln nicht |
 | Herd: Zeit bis durch ∝ Dicke², Bräune je Seite | dünne Stücke verbrennen zuerst, dicke bleiben innen roh, ohne Sonderregeln |
+| Für die Physik hat jedes Stück eine leicht andere Form als im Bild: Jede grössere Fläche behält vier weit auseinanderliegende Ecken, die übrigen rücken um Bruchteile eines Millimeters nach innen (`huelle` in `physik.js`) | Rapier stützt eine Fläche nur auf ihre ersten vier Ecken. Eine Schnittfläche hat ein Dutzend, und die ersten vier liegen nebeneinander: Jedes vierte Kartoffelviertel kippte darüber hinaus, steckte mit einer Ecke im Boden und zappelte. Zusätzliche kleine Körper als Füsse halfen auch, kosteten aber das Vierfache an Rechenzeit |
+| In Pfanne, Teller und Brett rechnet die Physik zwei- bis viermal je Sechzigstelsekunde (`Physik.fein`); kommt das Gerät nicht nach, einmal | Was gedreht durch die Luft fliegt, schlägt mit einer Kante auf und tauchte kurz bis 4 cm in den Boden ein. Das Vorausrechnen beim Wenden bleibt grob: gleich treffsicher, ein Viertel der Zeit |
+| Browser-Proben laufen unsichtbar und stumm (auch Safari: der Weg zum Lautsprecher wird in der Probe gekappt) | Moritz sitzt am selben Computer und hörte die Spielmusik der Proben |

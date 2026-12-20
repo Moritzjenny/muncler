@@ -2,11 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeRapier } from './hilfe/rapier.mjs';
-import { neuesStueck, zerteilen, dreheZurueck, braeunen, braunVon } from '../src/gemeinsam/form.js';
+import { neuesStueck, zerteilen, dreheZurueck, drehe, braeunen, braunVon, koerper, ecken } from '../src/gemeinsam/form.js';
 import { bratStand } from '../src/gemeinsam/hinweis.js';
 import { GAR } from '../src/gemeinsam/daten.js';
 
 const { Physik, setzen } = await ladeRapier(), unten = (t) => dreheZurueck(t.q, [0, -1, 0]);
+/** Schwerpunkt eines Stücks im Gefäss. t.p ist nur der Ursprung der ganzen Zutat: Bei einer Scheibe vom Rand liegt er weit daneben */
+const mitte = (t) => { const c = drehe(t.q, koerper(t).mitte); return [t.p[0] + c[0], t.p[1] + c[1], t.p[2] + c[2]]; };
 /** Schneidet eine Zutat und lässt die Stücke in die Pfanne fallen */
 function pfanne(z, schnitte, v) {
   let l = [neuesStueck(1, z, v % 3)]; for (const [w, d] of schnitte) l = l.flatMap((t) => zerteilen(t, [Math.cos(w + v * 0.07), 0, Math.sin(w + v * 0.07)], d + 0.002) || [t]); l = l.map((t, i) => ({ ...t, i: i + 1, p: [Math.sin(v + i * 2) * 0.09, 0.05, Math.cos(v * 2 + i) * 0.09] }));
@@ -15,6 +17,23 @@ function pfanne(z, schnitte, v) {
 for (const [name, z, schnitte, mind] of [['Kartoffelviertel', 'kartoffel', [[0, 0], [Math.PI / 2, 0]], 0.93], ['Kartoffelscheiben', 'kartoffel', [[0, 0], [0, 0.04], [0, -0.04]], 0.8], ['Steak', 'steak', [], 1]]) test(`Wenden heisst wenden: ${name}`, () => {
   let gut = 0, alle = 0, draussen = 0;
   for (let v = 0; v < 16; v++) { const { w, l } = pfanne(z, schnitte, v); for (const t of l) braeunen(t.b, unten(t), 0.8);
-    for (const t of l) { if (!['wenden', 'eilt'].includes(bratStand(t))) continue; w.wenden(w.koerper.get(t.i)); for (let i = 0; i < 66; i++) w.schritt(1 / 60); alle++; if (braunVon(t.b, unten(t)) < GAR.wenden) gut++; if (Math.hypot(t.p[0], t.p[2]) > 0.4) draussen++; } w.frei(); }
+    for (const t of l) { if (!['wenden', 'eilt'].includes(bratStand(t))) continue; w.wenden(w.koerper.get(t.i)); for (let i = 0; i < 66; i++) w.schritt(1 / 60); alle++; if (braunVon(t.b, unten(t)) < GAR.wenden) gut++; const m = mitte(t); if (Math.hypot(m[0], m[2]) > 0.4 || m[1] < -0.004) draussen++; } w.frei(); }
   assert.ok(alle >= 14, `gewendet: ${alle}`); assert.ok(gut / alle >= mind, `${gut} von ${alle} Stücken liegen auf einer helleren Seite`); assert.ok(draussen <= 1, `aus der Pfanne gefallen: ${draussen}`);
+});
+
+// Das Steak fiel manchmal durch die Pfanne: Ihr Rand war in der Physik ein dünnes Blech weiter innen als der sichtbare, und breite Stücke drückten sich hindurch.
+/** Tiefste Ecke eines Stücks über dem Pfannenboden. Was über dem Rand hängt, zählt nicht */
+const tiefste = (t) => { let m = 9; const E = ecken(koerper(t)); for (let j = 0; j < E.length; j += 3) { const c = drehe(t.q, [E[j], E[j + 1], E[j + 2]]); if (Math.hypot(t.p[0] + c[0], t.p[2] + c[2]) < 0.23) m = Math.min(m, t.p[1] + c[1]); } return m; };
+test('Nichts fällt durch den Pfannenboden, und nichts bleibt darin stecken', () => {
+  let durch = 0, steckt = 0, alle = 0;
+  for (const [z, schnitte] of [['steak', []], ['steak', [[0, 0]]], ['kartoffel', [[0, 0], [Math.PI / 2, 0]]]]) for (let v = 0; v < 5; v++) {
+    const { w, l } = pfanne(z, schnitte, v); let zeit = 0;
+    // nach jedem Schritt: Liegt der Schwerpunkt eines Stücks unter dem Boden der Pfanne (dort, wo sie gerade ist)?
+    const rechne = (n, vor) => { for (let i = 0; i < n; i++) { w.schritt(1 / 60, vor); const o = w.fest.translation(); for (const t of l) { const m = mitte(t); if (Math.hypot(m[0] - o.x, m[2] - o.z) < 0.24 && m[1] - o.y < -0.004) durch++; } } };
+    for (const t of l) { w.wenden(w.koerper.get(t.i)); rechne(40); }
+    for (const e of w.koerper.values()) { const p = e.b.translation(); e.b.setLinvel({ x: -p.x * 0.7, y: 2.6, z: -p.z * 0.7 }, true); e.b.setAngvel({ x: -11, y: 1, z: 3 }, true); } rechne(70);      // schwenken
+    rechne(50, (h) => { zeit += h; w.fest.setNextKinematicTranslation({ x: Math.sin(zeit * 13) * 0.13 * Math.max(0, 1 - zeit / 0.8), y: 0, z: 0 }); }); rechne(60, () => w.fest.setNextKinematicTranslation({ x: 0, y: 0, z: 0 }));      // rütteln, dann Ruhe
+    for (const t of l) { const m = mitte(t); if (Math.hypot(m[0], m[2]) > 0.23 || m[1] < -0.004) continue; alle++; if (tiefste(t) < -0.006) steckt++; } w.frei();
+  }
+  assert.equal(durch, 0, `Schwerpunkt unter dem Pfannenboden: ${durch} Mal`); assert.ok(alle >= 20, `noch in der Pfanne: ${alle}`); assert.equal(steckt, 0, `${steckt} von ${alle} Stücken stecken mit einer Ecke im Boden`);
 });

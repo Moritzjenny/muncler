@@ -24,6 +24,13 @@ Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, st
 - Der goldene Pfeil widerspricht sich nicht mehr, wenn zwei Gäste dieselbe Zutat verschieden klein wollen.
 - Statistik: zeigt, welche Überraschungen gewählt werden und wie diese Abende ausgehen. Automatische Testbesuche zählen nicht mehr mit.
 
+## Nachbesserung: Pfanne (20.12.2026, nur Webseite)
+
+- **Nichts fällt mehr durch die Pfanne.** Sie ist in der Physik so gross wie im Bild und massiv, bewegt sich gleichmässig, und der Wender
+  schiebt nicht über den Rand. Stücke stecken nicht mehr mit einer Ecke im Boden und liegen ruhig. Nachgemessen in je 400 Versuchen
+  (wenden, schwenken, schieben, rütteln, bei 20 bis 120 Bildern pro Sekunde und mit Rucklern): vorher bis zu 229 Durchfaller, jetzt keiner.
+  Wer fest schwenkt oder rüttelt, wirft weiterhin etwas hinaus: Das ist Absicht.
+
 ## Version 12 (nach der zweiten Rückmeldung von Moritz)
 
 - **Sterne** ändern sich erst, wenn der Gast den Teller gesehen hat, und die Meldung nennt Tisch und Grund. Wer bestellen will, hat einen
@@ -42,10 +49,10 @@ Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, st
 
 ## Was geprüft ist
 
-- `npm test`: 104 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 105 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
-  3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
+  3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
 - In Chrome und Safari (Playwright), auch im Handyformat: Titel, Lobby, alle Minispiele, alle Gerichte mit echten Tasten und Mauszügen.
 - Version 13 ebenso: Karten, jede Überraschung in beiden Räumen, jeder Wunsch mit der Maus, Laufen auf Seife, Mond und Espresso, zu zweit
   mit Gleichstand und Gummiband. Alle 28 Paare von Überraschungen mit geübten und umständlichen Blechköchen.
