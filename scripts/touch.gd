@@ -2,7 +2,8 @@ extends Control
 ## Bedienung mit den Fingern (Handy und Tablet). Am Computer gibt es diese Ebene nicht.
 ##   links unten ziehen    Daumen-Stick: gehen; weit hinausziehen: rennen
 ##   sonst ziehen          umsehen (mit zwei Fingern: Kamera näher oder weiter)
-##   runde Knöpfe rechts   BENUTZEN (antippen), HALTEN (gedrückt halten), FEUERN (nur Chef), HÜPFEN
+##   runde Knöpfe rechts   BENUTZEN (antippen), HALTEN (gedrückt halten), KONTROLLE (nur Aufpasser),
+##                         HÜPFEN (Aufpasser: KAMERA, schaltet durch die Überwachungskameras)
 ## Die Knöpfe drücken dieselben Eingaben wie die Tasten E, F, R und Leertaste. Darum weiss der Rest
 ## des Spiels nichts von dieser Datei; nur die Laufrichtung geht direkt an die Figur (player.gd).
 
@@ -35,7 +36,7 @@ func _ready() -> void:
 	_buttons = {
 		"use": {"action": "use", "text": "BENUTZEN", "color": Look.YELLOW, "r": 38.0},
 		"hold": {"action": "prank", "text": "HALTEN", "color": Look.PINK, "r": 38.0},
-		"fire": {"action": "report", "text": "FEUERN", "color": Look.RED, "r": 38.0},
+		"fire": {"action": "report", "text": "KONTROLLE", "color": Look.BLUE, "r": 38.0},
 		"jump": {"action": "jump", "text": "HÜPFEN", "color": Look.BLUE, "r": 27.0},
 	}
 	for b in _buttons.values():
@@ -105,7 +106,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 		return
 	_layout()
-	if game.fired:
+	if game.busted:
 		# Gefeuert: nur noch umsehen, bis die Figur zurück ist
 		for b in _buttons.values():
 			if b["on"]:
@@ -125,10 +126,15 @@ func _process(_delta: float) -> void:
 	hold["on"] = parts[1] != ""
 	hold["caption"] = parts[1]
 	var fire: Dictionary = _buttons["fire"]
-	fire["on"] = game.my_role == "boss"
+	fire["on"] = game.my_role == "guard"
 	fire["dim"] = parts[2] == ""
 	fire["caption"] = parts[2]
-	_buttons["jump"]["on"] = not game.player.sitting
+	var jb: Dictionary = _buttons["jump"]
+	var guard: bool = game.my_role == "guard"
+	if not _held("jump"):
+		jb["action"] = "cams" if guard else "jump"
+		jb["text"] = "KAMERA" if guard else "HÜPFEN"
+	jb["on"] = guard or not game.player.sitting
 	# Ein Knopf, der unter dem Finger verschwindet, wird losgelassen
 	for id in _btn_of:
 		var b: Dictionary = _buttons[_btn_of[id]]
@@ -195,7 +201,7 @@ func _down(id: int, p: Vector2) -> void:
 			_release.erase(b["action"])
 			Input.action_press(b["action"])
 			return
-	if _stick_id < 0 and _in_stick_zone(p) and not game.fired:
+	if _stick_id < 0 and _in_stick_zone(p) and not game.busted:
 		_stick_id = id
 		_stick_origin = Vector2(maxf(p.x, STICK_R + 12.0), minf(p.y, size.y - STICK_R - 12.0))
 		_stick_pos = p
@@ -224,11 +230,11 @@ func _drag(id: int, p: Vector2) -> void:
 			var d0 := before.distance_to(o)
 			var d1 := p.distance_to(o)
 			if d0 > 10.0 and d1 > 10.0:
-				pl.spring.spring_length = clampf(pl.spring.spring_length * d0 / d1, 4.0, 16.0)
+				pl.spring.spring_length = clampf(pl.spring.spring_length * d0 / d1, pl.ZOOM_MIN, pl.ZOOM_MAX)
 		else:
 			var rel := p - before
 			pl.cam_yaw -= rel.x * LOOK_X
-			pl.cam_pitch = clampf(pl.cam_pitch - rel.y * LOOK_Y, -1.35, -0.6)
+			pl.cam_pitch = clampf(pl.cam_pitch - rel.y * LOOK_Y, pl.PITCH_MIN, pl.PITCH_MAX)
 
 
 func _up(id: int) -> void:
@@ -251,7 +257,7 @@ func _held(key: String) -> bool:
 
 
 func _draw() -> void:
-	if game == null or game.phase != "day" or game.player == null or not enabled or game.fired:
+	if game == null or game.phase != "day" or game.player == null or not enabled or game.busted:
 		return
 	# Daumen-Stick
 	var active := _stick_id >= 0
@@ -406,20 +412,26 @@ func _self_test() -> void:
 		turned, "ok" if turned > 0.2 else "FEHLER", zoomed, "ok" if zoomed > 0.5 else "FEHLER",
 		up, "ok" if up > 0.25 else "FEHLER", "ok" if still else "FEHLER"])
 	ok = ok and walked > 0.3 and pushed > 0.5 and not ran_before and ran and turned > 0.2 and zoomed > 0.5 and up > 0.25 and still
-	# 4. HALTEN: zur Kaffeemaschine und Salz hinein (nur im Team)
-	if game.my_role == "team":
-		pl.teleport(game.office.COFFEE_POS + Vector3(0, 0.1, 0.5), 0.0)
+	# 4. HALTEN: an ein Regal und etwas einstecken (nur Langfinger)
+	if game.my_role == "thief":
+		var shelves: Array = game.mall.by_kind["shelf"]
+		var sp: Vector3 = Vector3.ZERO
+		for sid in shelves:
+			if int(game.mall.ITEMS[game.mall.spots[sid]["item"]]["vol"]) <= 2:
+				sp = game.mall.spots[sid]["pos"]
+				break
+		pl.teleport(sp + Vector3(0, 0.1, 0), 0.0)
 		await _wait(0.7)
 		var hold: Dictionary = _buttons["hold"]
 		print("[Touchtest] Knopf HALTEN: «%s»" % hold["caption"])
 		_finger(4, hold["pos"], true)
-		await _wait(1.0)
+		await _wait(0.8)
 		var mid: float = game.me["hold"]
-		await _wait(2.4)
+		await _wait(1.6)
 		_finger(4, hold["pos"], false)
 		await _wait(0.4)
-		var done: bool = _buttons["hold"]["caption"] != "Salz in die Kaffeemaschine"
-		print("[Touchtest] halten: Fortschritt %.2f, Streich vorbereitet: %s" % [mid, "ok" if mid > 0.1 and done else "FEHLER"])
+		var done: bool = game.me["bag"].size() > 0
+		print("[Touchtest] halten: Fortschritt %.2f, eingesteckt: %s" % [mid, "ok" if mid > 0.1 and done else "FEHLER"])
 		ok = ok and mid > 0.1 and done
 	print("[Touchtest] %s" % ("ALLES OK" if ok else "ES GAB FEHLER"))
 	if Net.shot_path == "":

@@ -8,17 +8,18 @@ extends Node
 ##   --bot             Testspieler, der sich selbst steuert (verbindet sich mit dem Server)
 ##   --solo            zusammen mit --bot: allein spielen statt verbinden
 ##   --join=ws://…     Adresse für --bot
-##   --showtime=90     Arbeitstag dauert nur so viele Sekunden (zum Testen)
+##   --showtime=90     Einkaufstag dauert nur so viele Sekunden (zum Testen)
 ##   --shot=bild.png   Bildschirmfoto speichern und beenden
 ##   --stats=datei     Server: Ereignisse für das Admin-Panel in diese Datei schreiben
-##   --code=ABCDE      zusammen mit --bot: Code eines privaten Büros
+##   --code=ABCDE      zusammen mit --bot: Code eines privaten Centers
 ##   --mm=http://…     Adresse des Vermittlers (zum Testen), sonst https://play.muncler.ch/mm
-##   --rounds=2        zusammen mit --bot: so viele Arbeitstage spielen, dann beenden
-##   --lazy            zusammen mit --bot --solo: Der Bot lässt sich bei einem Streich sehen und bleibt
-##                     dann stehen (prüft, ob der Computer-Chef dem Tipp nachgeht)
-##   --nofire          der Computer-Chef feuert niemanden
+##   --rounds=2        zusammen mit --bot: so viele Einkaufstage spielen, dann beenden
+##   --lazy            zusammen mit --bot --solo: Der Bot tut nichts (als Aufpasser: misst, wie viel
+##                     die Langfinger-Bots allein schaffen)
+##   --role=thief      Rolle wünschen (thief oder guard), allein oder für Tests
+##   --nofire          die Computer-Aufpasser kontrollieren niemanden
 ##   --touch           Bedienung mit den Fingern erzwingen (wie auf dem Handy), zum Ausprobieren am Computer
-##   --touchtest       zusammen mit --touch --solo: tippt und zieht von selbst und meldet, ob die Figur gehorcht
+##   --touchtest       zusammen mit --touch: tippt und zieht von selbst und meldet, ob die Figur gehorcht
 
 const DEFAULT_PORT := 9080
 
@@ -35,6 +36,7 @@ var code := ""
 var mm_url := ""
 var rounds := 1
 var lazy := false
+var role_pref := ""                # --role=guard oder --role=thief: diese Rolle (zum Testen)
 var touch := false               # Handy oder Tablet: Daumen-Stick und Knöpfe statt Tastatur und Maus
 var touch_test := false
 
@@ -61,6 +63,8 @@ func _ready() -> void:
 			code = a.substr(7)
 		elif a.begins_with("--mm="):
 			mm_url = a.substr(5)
+		elif a.begins_with("--role="):
+			role_pref = a.substr(7)
 		elif a.begins_with("--rounds="):
 			rounds = int(a.substr(9))
 	touch_test = args.has("--touchtest")
@@ -122,7 +126,7 @@ func default_url() -> String:
 	return "ws://localhost:%d" % DEFAULT_PORT
 
 
-## Adresse des Vermittlers: er sagt, in welchem Büro noch Platz ist
+## Adresse des Vermittlers: er sagt, in welchem Center noch Platz ist
 func match_url() -> String:
 	if mm_url != "":
 		return mm_url

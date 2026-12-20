@@ -1,7 +1,7 @@
 class_name Blob
 extends Node3D
 ## Wabbelfigur im Bohnen-Stil: runder Körper, helles Gesichtsfeld mit Knopfaugen,
-## Stummelarme und -beine, dazu Büro-Accessoires. Alles aus einfachen Formen und
+## Stummelarme und -beine, dazu Accessoires. Alles aus einfachen Formen und
 ## im Code animiert (Federn statt Animationsdateien), darum wirkt alles weich.
 ##
 ## Aktionen: 0 nichts, 1 tippen/werkeln, 2 essen, 3 tragen, 4 trinken,

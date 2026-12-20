@@ -7,7 +7,9 @@ extends Node3D
 ##   --view=x,y,z,tx,ty,tz  feste Kamera am Ort x,y,z mit Blick auf tx,ty,tz
 ##   --scale3d=0.5          3D-Welt gröber rechnen (auf dem Handy passiert das von selbst)
 ##   --rotate               zusammen mit --shot: Fenster auf halber Wartezeit drehen (Hoch-/Querformat)
-## Enthält der Name des Fotos "lobby", wird ein Büro gehostet (Warteraum).
+##   --noui                 ohne Menü und Anzeigen (nur die 3D-Welt, für Bildschirmfotos)
+##   --at=x,z,grad          zusammen mit --shot=…day…: eigene Figur dorthin stellen
+## Enthält der Name des Fotos "lobby", wird ein Center gehostet (Warteraum).
 
 @onready var game = $Game
 
@@ -40,6 +42,8 @@ func _ready() -> void:
 			if v.size() == 6:
 				_fixed_view = true
 				_menu_cam.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]), Vector3.UP)
+	if OS.get_cmdline_user_args().has("--noui"):
+		$UI.visible = false
 	if Net.shot_path != "":
 		_shot()
 
@@ -48,7 +52,10 @@ func _shot() -> void:
 	if "day" in Net.shot_path and not Net.bot:
 		await get_tree().create_timer(1.0).timeout
 		game.play_solo("Foto")
-		game.player.cam_yaw = 0.6
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--at="):   # zum Ausprobieren: --at=x,z,Blickrichtung (Grad)
+				var v := a.substr(5).split_floats(",")
+				game.player.teleport(Vector3(v[0], 0.1, v[1]), deg_to_rad(v[2]))
 	elif "lobby" in Net.shot_path:
 		await get_tree().create_timer(1.0).timeout
 		game.host_game("Foto")
@@ -66,8 +73,7 @@ func _shot() -> void:
 	if _fixed_view:
 		_menu_cam.current = true
 	elif game.player:
-		game.player.cam_pitch = -0.95
-		game.player.cam_yaw = 0.6
+		game.player.cam_pitch = -0.32
 	await get_tree().create_timer(0.3).timeout
 	get_viewport().get_texture().get_image().save_png(Net.shot_path)
 	print("Bild gespeichert: ", Net.shot_path, "  (Phase: ", game.phase, ")")
@@ -93,6 +99,7 @@ func _setup_input() -> void:
 	_key("use", [KEY_E])
 	_key("prank", [KEY_F])
 	_key("report", [KEY_R])
+	_key("cams", [KEY_C, KEY_Q])
 	_key("mute", [KEY_M])
 
 
@@ -102,7 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _setup_world() -> void:
-	# Pastellhimmel rundherum: Das Büro schwebt als Insel in den Wolken
+	# Pastellhimmel rundherum: Das Center schwebt als Insel in den Wolken
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color("bcdcf3")
 	sky_mat.sky_horizon_color = Color("f5eef4")

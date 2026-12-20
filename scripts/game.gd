@@ -1,14 +1,19 @@
 extends Node
-## Spiellogik «Muncler AG».
+## Spiellogik «Muncler Center» – Langfinger gegen Ladendetektive.
 ##
-## Ein Arbeitstag (8–17 Uhr) dauert gut 5 Minuten. Einer ist der CHEF (ab zwei Spielern ein Mensch,
-## die Rolle wechselt jeden Tag; sonst der Computer). Alle anderen sind das TEAM: Sie sehen aus wie
-## echte Kollegen (jeder ist der Doppelgänger von einem) und stiften gemeinsam Chaos mit Streichen.
-##   Team gewinnt:  Chaos-Ziel erreicht – oder der Chef feuert drei echte Kollegen.
-##   Chef gewinnt:  Feierabend, bevor das Ziel erreicht ist.
-## Streiche sind Fallen: Punkte gibt es erst, wenn ein Opfer hineintappt. Sieht ein Kollege beim
-## Vorbereiten zu, rennt er als Petze zum Chef und beschreibt den Täter. Das Team kann die Petze
-## aufhalten oder sich umziehen. Wer gefeuert wird, kommt kurz darauf als Temporär zurück.
+## Ein Einkaufstag (9–19 Uhr) dauert 5 Minuten. Die einen sind LANGFINGER, die anderen AUFPASSER
+## (Ladendetektive in Zivil). Alle sehen aus wie ganz normale Kundschaft (jeder Mensch ist der
+## Doppelgänger einer echten Kundin oder eines echten Kunden), dazwischen viele brave Figuren.
+##   Langfinger: Ware einstecken (Tasche) oder offen in den Korb legen, an der Kasse scannen – oder
+##               mogeln –, in der Kabine Etiketten entfernen, umziehen und mit der Beute hinaus.
+##               Die Tasche füllt sich sichtbar; ein Fernseher passt gar nicht hinein.
+##   Aufpasser:  sehen den Kassenzettel jeder Figur und wie voll ihre Tasche ist, schauen durch die
+##               Überwachungskameras, bekommen Tipps von Kundschaft, die etwas gesehen hat, und
+##               machen Taschenkontrollen. Wer jemand Unschuldigen kontrolliert, zahlt drauf.
+##   Langfinger gewinnen: Beute-Ziel erreicht – oder die Aufpasser kontrollieren drei Unschuldige.
+##   Aufpasser gewinnen:  Ladenschluss, bevor das Ziel erreicht ist.
+## Fehlen Menschen, spielt der Computer mit: Langfinger-Bots, ein Detektiv in Zivil und immer
+## Herr Brunner vom Sicherheitsdienst in Uniform (Alarm am Ausgang, Ausreisser bei der Stichprobe).
 ##
 ## Netzwerk: Ein Rechner ist die "Autorität" und rechnet alles (der Server, der Gastgeber oder
 ## beim Alleinspielen der eigene Rechner). Die anderen steuern nur ihre Figur und zeigen an,
@@ -23,7 +28,7 @@ signal roster_changed
 signal net_message(text: String)
 signal tips_changed
 
-const VERSION := 7
+const VERSION := 8
 const MAX_PLAYERS := 8
 const NpcScript := preload("res://scripts/npc.gd")
 const ActorScript := preload("res://scripts/actor.gd")
@@ -31,57 +36,48 @@ const PlayerScript := preload("res://scripts/player.gd")
 const GuideScript := preload("res://scripts/guide.gd")
 
 # ---------- Balance ----------
-const DAY_START := 480.0          # 08:00
-const DAY_END := 1020.0           # 17:00
-const DAY_SECONDS := 330.0        # echte Sekunden pro Arbeitstag: kurze Runden
-const PLAN_STRETCH := 480.0 / DAY_SECONDS   # Kollegen bleiben (in Spielminuten) entsprechend länger bei einer Sache
-const NPC_COUNT := 16             # Kollegen an Pulten (dazu Empfang und, wenn kein Mensch Chef ist, der Chef)
-const LOCKER_COOLDOWN := 30.0
-const REFRESH_COOLDOWN := 12.0
+const DAY_START := 540.0          # 09:00
+const DAY_END := 1140.0           # 19:00
+const DAY_SECONDS := 300.0        # echte Sekunden pro Einkaufstag
+const SHOPPERS := 16              # brave Kundschaft
+const BAG_MAX := 8                # so viel Platz hat die Tasche (Kaugummi 1 … Konsole 3)
+const BASKET_MAX := 8
 const SEE_RANGE := 9.0
-const BOSS_RANGE := 13.0
-# Chef
-const FIRE_HOLD := 0.9            # so lange muss der Chef R halten
-const FIRE_RANGE := 2.4
-const FIRE_COOLDOWN := 4.0
-const MAX_STRIKES := 3            # so viele echte Kollegen darf der Chef feuern, dann fliegt er selbst
-const CONTROL_TIME := 14.0        # «Alle an den Platz!»
-const CONTROL_COOLDOWN := 75.0
-# Team
-const RESPAWN := 14.0             # Sekunden, bis ein Gefeuerter als Temporär zurückkommt
-const CHANGE_COOLDOWN := 25.0     # Umziehen
-const CHAOS_BASE := 1000          # Chaos-Ziel für einen allein …
-const CHAOS_PER_MATE := 400       # … und für jedes weitere Teammitglied
-const CHAOS_FIRED := -150         # Team verliert Chaos, wenn jemand gefeuert wird
-const CHAOS_STRIKE := 100         # Fehlgriff des Chefs: die Belegschaft ist empört
-const P_FIRE := 200               # Chef: richtig gefeuert
-const P_STRIKE := -100            # Chef: echten Kollegen gefeuert
-const P_DEFUSE := 50              # Chef: Falle entschärft
-const P_TALK := 60                # Team: Petze aufgehalten
-const P_WIN := 300                # Bonus für die Sieger
-const HOLDS := {"talk": 1.3, "change": 2.2, "control": 1.0}
-const BOSS_LOOK := [Color("5c677d"), [0, 1], Color("d62828")]
+const CHECK_HOLD := 1.0           # so lange muss ein Aufpasser R halten
+const CHECK_RANGE := 2.2
+const CHECK_COOLDOWN := 3.0
+const MAX_STRIKES := 3            # so viele Unschuldige dürfen die Aufpasser kontrollieren
+const GLACE_TIME := 14.0          # Durchsage «Gratis-Glace beim Brunnen!»
+const GLACE_COOLDOWN := 70.0
+const BAN_TIME := 13.0            # Hausverbot nach dem Erwischtwerden
+const CHANGE_COOLDOWN := 20.0
+const STICH_P := 0.25             # Stichprobe an der Kasse
+const STICH_TIME := 5.0
+const ALARM_TIME := 12.0
+const DOOR_TIME := 7.0
+const CAM_DELAY := 5.0            # so lange, bis jemand die Aufnahme angeschaut hat
+const TARGET_BASE := 300          # Beute-Ziel …
+const TARGET_HUMAN := 600         # … plus pro Mensch bei den Langfingern
+const TARGET_AI := 300            # … plus pro Langfinger-Bot
+const BUST_FINE := 100            # Busse, wenn jemand erwischt wird
+const SORRY := 100                # Gutschein für Unschuldige, die kontrolliert wurden
+const P_CATCH := 150
+const P_WRONG := -100
+const P_TALK := 40
+const P_WIN := 300
+const FRECH_MUL := 1.5            # vor den Augen eines Aufpassers eingesteckt
+const RECEIPT_BONUS := 0.2        # mit Kassenzettel als Tarnung
+const HOLDS := {"talk": 1.3, "mogel": 2.0, "announce": 1.0}
+const SECURITY_LOOK := [Color("5d6b84"), [5, 2], Color("2e2a3a")]
 const ACC_NAMES := ["Krawatte", "Brille", "Headset", "Haarbüschel", "Fliege", "Badge", "Mütze"]
 const FAR := Vector3(9999, 0, 9999)
-const MEETINGS := [
-	{"kind": "meetA", "start": 570.0, "end": 650.0},
-	{"kind": "meetB", "start": 800.0, "end": 880.0},
-]
-const PRANKS := {
-	"cushion": {"name": "Furzkissen", "pts": 120, "hold": 1.2, "sfx": "fart"},
-	"coffee": {"name": "Salz im Kaffee", "pts": 80, "hold": 2.5, "sfx": "oops"},
-	"pudding": {"name": "Tacker im Wackelpudding", "pts": 160, "hold": 2.0, "sfx": "oops"},
-	"postit": {"name": "Post-it-Attacke", "pts": 90, "hold": 3.0, "sfx": "oops"},
-	"poop": {"name": "Überraschung auf dem Chefpult", "pts": 250, "hold": 3.5, "sfx": "scream"},
-}
 const NAMES := ["Sandra", "Beat", "Reto", "Monika", "Urs", "Fabienne", "Jürg", "Priska", "Dani", "Corinne",
-	"Thomas", "Nadine", "Marco", "Brigitte", "Stefan", "Andrea", "Pascal", "Ursula", "Heinz", "Melanie"]
-## Karriere: wächst mit jedem gespielten Tag (bleibt auf dem Gerät gespeichert)
-const CAREER := [[0, "Praktikant·in"], [1500, "Sachbearbeiter·in"], [5000, "Teamleiter·in"], [12000, "Abteilungsschreck"],
-	[25000, "Chaos-Beauftragte·r"], [50000, "Büro-Legende"], [100000, "Verwaltungsrat des Unfugs"]]
-const CARRY_CODES := {"": 0, "cushion": 1, "stapler": 2}
+	"Heinz", "Vreni", "Marco", "Nadine", "Ruedi", "Sabine", "Thomas", "Erika", "Kurt", "Lea", "Pascal", "Yvonne",
+	"Hansruedi", "Doris", "Luca", "Jasmin", "Peter", "Rita"]
+const CAREER := [[0, "Gelegenheitskundschaft"], [1500, "Schnäppchenjäger·in"], [5000, "Stammkundschaft"], [12000, "Center-Profi"],
+	[25000, "Phantom vom Center"], [50000, "Legende der Rolltreppe"], [100000, "Schrecken aller Kaufhäuser"]]
 
-@onready var office = $"../Office"
+@onready var mall = $"../Mall"
 @onready var npcs_root: Node3D = $"../NPCs"
 @onready var players_root: Node3D = $"../Players"
 @onready var fx_root: Node3D = $"../FX"
@@ -90,74 +86,74 @@ var phase := "menu"              # menu, connecting, lobby, day, end
 var authority := true            # dieser Rechner rechnet das Spiel
 var solo := false
 var minute := DAY_START
-var boss_angry := 0.0
 
 # ---------- nur auf der Autorität ----------
 var players := {}                # Peer-Nummer -> Spielerdaten
 var npcs: Array = []
-var boss = null                  # der Chef, wenn ihn der Computer spielt
-var boss_id := 0                 # Peer-Nummer des Spielers, der heute Chef ist (0 = Computer)
-var sit_by_spot := {}            # Spot -> Peer-Nummer
-var cushion_on := {}             # Spot -> wer es gelegt hat
-var salt_left := 0
-var salt_owner := 0
-var pudding_owner := 0           # 0 = keine Falle
-var postits := {}                # Pult -> wer es war
-var poop_owner := 0
-var chaos := 0                   # so viel Chaos hat das Team heute gestiftet
-var target := 0                  # so viel braucht es zum Sieg
-var strikes := 0                 # Fehlgriffe des Chefs
-var control_ready := 0.0         # ab wann der Chef wieder eine Kontrolle ausrufen kann
-var _control_t := 0.0            # Kontrolle läuft noch so lange
-var _combo := 0
-var _combo_t := -99.0
+var security = null              # Herr Brunner (immer Computer)
+var detective = null             # Detektiv in Zivil (nur ohne menschliche Aufpasser)
+var aufsicht = null              # Kassenaufsicht
+var sit_by_spot := {}            # Sitzplatz -> Peer-Nummer
+var beute := 0                   # so viel haben die Langfinger heute hinausgebracht
+var target := 0
+var strikes := 0                 # Unschuldige kontrolliert
+var glace_ready := 0.0
+var _glace_t := 0.0
+var _cam_tips: Array = []        # Aufnahmen, die gleich angeschaut werden
 var _pending: Array = []         # [Sieger, Grund]: der Tag endet beim nächsten Schritt
 var _day_n := 0
 var _scores_dirty := false
 var _scores_t := 0.0
-var _seen := false               # sieht gerade jemand aus dem Team den Chef?
 var _time := 0.0
 var _snap_t := 0.0
 var _me_t := 0.0
+var _rc_t := 0.0
 var _end_t := 0.0
 var _dbg_t := 0.0
 var _pos_t := 0.0
-var _day_id := ""               # Kennung des laufenden Arbeitstags (für die Statistik)
-var office_code := ""           # privates Büro: nur wer den Code hat, kommt rein
-var public_office := false      # öffentliches Büro: kein Warteraum, der Tag läuft von selbst
-var end_wait := 18.0            # so lange bleibt die Rangliste stehen
+var _watch_t := 0.0
+var _ai_glace_t := 60.0
+var _day_id := ""
+var _wrong: Array = []           # Fehlkontrollen: [Aufpasser, Opfer]
+var _best_item := []             # [Wer, Ware, Wert]
+var _bot_loot := {}              # Bot-Name -> Beute
+var office_code := ""            # privates Center: nur wer den Code hat, kommt rein
+var public_office := false       # öffentliches Center: kein Warteraum, der Tag läuft von selbst
+var end_wait := 18.0
 var _http: HTTPRequest = null
 
 # ---------- bei jedem Spieler ----------
 var my_slot := -1
 var my_name := ""
-var my_role := "team"            # team oder boss
-var my_desk_spot := -1
-var boss_slot := -1              # Platznummer des menschlichen Chefs (−1 = Computer)
-var boss_name := ""
-var me := {}                     # eigener Stand: Punkte, Chaos, Hinweise …
-var roster: Array = []           # [[slot, name, Punkte gesamt, Punkte heute, ist Chef], …]
+var my_role := "thief"           # thief oder guard
+var me := {}                     # eigener Stand: Punkte, Tasche, Hinweise …
+var roster: Array = []           # [[slot, name, Punkte gesamt, Punkte heute, Rolle (nur eigene Seite)], …]
 var results: Array = []
-var end_winner := ""             # team, boss oder "" (niemand)
+var awards: Array = []
+var end_winner := ""             # thief, guard oder "" (niemand)
 var end_reason := ""
 var end_left := 0.0
 var career_gain := 0
-var lobby_soon := false          # im Warteraum: der nächste Tag beginnt von selbst
-var tips: Array = []             # Steckbriefe (nur der Chef bekommt sie)
-var boss_last_seen := Vector3.INF
-var fired := false               # gerade gefeuert: kommt gleich als Temporär zurück
+var lobby_soon := false
+var tips: Array = []             # Steckbriefe (nur Aufpasser)
+var busted := false              # gerade erwischt: Hausverbot, gleich zurück
 var down_left := 0.0
 var player = null                # eigene Figur
-var guide = null                 # Markierungen nur für dich (dein Platz, Petzen, wen du feuerst)
-var _net_latest := 0.0           # Zeitstempel der neusten Daten vom Server
-var _net_clock := 0.0            # laufende Server-Zeit, gleichmässig mitgezählt
+var guide = null
+var _net_latest := 0.0
+var _net_clock := 0.0
 var puppets := {}                # slot -> Figur eines Mitspielers
-var npc_nodes: Array = []        # alle Kollegen (auf der Autorität dasselbe wie npcs)
-var boss_idx := -1
+var npc_nodes: Array = []        # alle Figuren (auf der Autorität dasselbe wie npcs)
+var mates_npc := {}              # Bots auf deiner Seite (idx -> Name)
+var security_idx := -1
+var receipts_npc := PackedInt32Array()
+var receipts_pl := {}            # slot -> Kassenzettel
 var _sent_hold := false
 var _sent_report := false
+var _sent_cam := -1
 var _state_t := 0.0
 var _last_witnesses := 0
+var _spect_t := 0.0
 
 
 func _ready() -> void:
@@ -188,9 +184,10 @@ func _ready() -> void:
 
 
 func _reset_me() -> void:
-	me = {"points": 0, "carrying": 0, "hold": 0.0, "witnesses": 0, "prompt": "", "action": 0,
-		"chaos": 0, "target": 1, "strikes": 0, "boss_seen": false, "control": 0.0, "control_in": 0.0,
-		"petzen": PackedInt32Array(), "aim": -1}
+	me = {"points": 0, "carry": 0, "hold": 0.0, "witnesses": 0, "prompt": "", "action": 0,
+		"beute": 0, "target": 1, "strikes": 0, "watched": false, "glace": 0.0, "glace_in": 0.0,
+		"petzen": PackedInt32Array(), "aim": -1, "bag": [], "basket": [], "receipt": 0, "alarm": 0.0, "stich": 0.0,
+		"loot": 0}
 
 
 # ======================================================================
@@ -202,7 +199,8 @@ func play_solo(nm: String) -> void:
 	authority = true
 	solo = true
 	my_name = _clean_name(nm)
-	players = {1: _new_player(1, my_name)}
+	if not players.has(1):
+		players = {1: _new_player(1, my_name)}
 	my_slot = players[1].slot
 	start_day()
 
@@ -220,8 +218,8 @@ func host_game(nm: String) -> void:
 	_goto_lobby()
 
 
-## Über den Vermittler ins nächste freie Büro (ohne Code), in ein privates Büro (mit Code)
-## oder ein neues privates Büro eröffnen (create).
+## Über den Vermittler ins nächste freie Center (ohne Code), in ein privates (mit Code)
+## oder ein neues privates eröffnen (create).
 func play_online(nm: String, code := "", create := false) -> void:
 	Net.leave()
 	_clear_world()
@@ -339,7 +337,6 @@ func _clean_name(nm: String) -> String:
 # Senden (mit Abkürzung, wenn Sender und Empfänger derselbe Rechner sind)
 # ======================================================================
 
-## An einen Spieler (Peer-Nummer 1 = die eigene Figur auf der Autorität)
 func _to(peer: int, method: StringName, args: Array = []) -> void:
 	if peer == 1:
 		callv(method, args)
@@ -352,14 +349,12 @@ func _all(method: StringName, args: Array = []) -> void:
 		_to(id, method, args)
 
 
-## An alle Spieler auf anderen Rechnern
 func _remote(method: StringName, args: Array = []) -> void:
 	for id in players.keys():
 		if id != 1:
 			_to(id, method, args)
 
 
-## Vom Spieler an die Autorität
 func _srv(method: StringName, args: Array = []) -> void:
 	if authority:
 		callv(method, args)
@@ -370,6 +365,13 @@ func _srv(method: StringName, args: Array = []) -> void:
 func _sender():
 	var id := multiplayer.get_remote_sender_id()
 	return players.get(id if id != 0 else 1)
+
+
+## An alle Menschen einer Seite (thief / guard)
+func _side(role: String, method: StringName, args: Array = [], except := 0) -> void:
+	for q in players.values():
+		if q.in_day and q.role == role and q.id != except:
+			_to(q.id, method, args)
 
 
 # ======================================================================
@@ -383,25 +385,41 @@ func _new_player(id: int, nm: String) -> Dictionary:
 	var slot := 0
 	while slot in used:
 		slot += 1
-	# boss_last = heute: Wer neu dazukommt, stellt sich in der Chef-Reihenfolge hinten an
 	return {"id": id, "slot": slot, "nm": nm, "joined": Time.get_unix_time_from_system(), "pid": "", "sid": "", "st": {},
 		"last_pos": Vector3.ZERO, "was_floor": true,
-		"pos": Vector3.ZERO, "yaw": 0.0, "on_floor": true, "sprinting": false,
-		"in_day": false, "played": false, "role": "team", "down_t": 0.0, "downs": 0, "twin": -1,
+		"pos": Vector3.ZERO, "yaw": 0.0, "look_yaw": 0.0, "on_floor": true, "sprinting": false,
+		"in_day": false, "played": false, "role": "thief", "down_t": 0.0, "downs": 0, "twin": -1,
 		"color": Color.WHITE, "acc": [], "acc_color": Color.WHITE,
-		"desk_spot": -1, "points": 0, "total": 0, "wins": 0, "boss_last": _day_n, "pranks": [], "hits": 0, "misses": 0,
-		"carrying": "", "sit_spot": -1,
-		"hold": false, "hold_t": 0.0, "report": false, "report_t": 0.0, "report_ready": 0.0, "fire_key": -1,
-		"locker_ready": 0.0, "refresh_ready": 0.0, "change_ready": 0.0, "busy_t": 0.0, "busy_action": 0,
+		"points": 0, "total": 0, "wins": 0, "guard_last": _day_n, "solo_role": "",
+		"basket": [], "bag": [], "receipt": 0, "alarm_t": 0.0, "zone": "in", "stich_t": 0.0, "stich_pos": Vector3.ZERO,
+		"loot": 0, "steals": [], "hits": 0, "misses": 0, "cctv": -1, "watched": false, "sit_spot": -1,
+		"hold": false, "hold_t": 0.0, "hold_kind": "", "report": false, "report_t": 0.0, "report_ready": 0.0, "check_key": -1,
+		"change_ready": 0.0, "busy_t": 0.0, "busy_action": 0,
 		"action": 0, "prompt": "", "ratio": 0.0, "witnesses": 0, "aim": -1}
 
 
 func _roster() -> Array:
 	var out: Array = []
 	for q in players.values():
-		out.append([q.slot, q.nm, q.total + maxi(q.points, 0), q.points, phase == "day" and q.id == boss_id])
+		out.append([q.slot, q.nm, q.total + maxi(q.points, 0), q.points, q.role if phase == "day" and q.in_day else ""])
 	out.sort_custom(func(a, b): return a[0] < b[0])
 	return out
+
+
+## Rangliste für einen Spieler: Die Rolle der anderen Seite bleibt geheim
+func _roster_for(p: Dictionary) -> Array:
+	var out: Array = []
+	for r in _roster():
+		var x: Array = r.duplicate()
+		if x[4] != "" and x[4] != p.role:
+			x[4] = ""
+		out.append(x)
+	return out
+
+
+func _send_roster() -> void:
+	for q in players.values():
+		_to(q.id, "_c_roster", [_roster_for(q)])
 
 
 func name_of(slot: int) -> String:
@@ -421,18 +439,17 @@ func _s_hello(nm: String, version: int, info: Dictionary = {}) -> void:
 		_kick(id, "Es gibt eine neue Version. Bitte die Seite neu laden.")
 		return
 	if Net.dedicated:
-		# Wer zuerst kommt, legt fest, was für ein Büro das ist: mit Code privat, ohne Code öffentlich
 		var code := Net.clean_code(str(info.get("code", "")))
 		if players.is_empty():
 			office_code = code
 			public_office = code == ""
 		elif code != office_code:
 			_stat("kick", {"reason": "code"})
-			_kick(id, "Dieses Büro ist privat." if code == "" else "Dieses Büro gibt es nicht mehr.")
+			_kick(id, "Dieses Center ist privat." if code == "" else "Dieses Center gibt es nicht mehr.")
 			return
 	if players.size() >= MAX_PLAYERS:
 		_stat("kick", {"reason": "full"})
-		_kick(id, "Das Büro ist voll (%d Spieler). Versuch es später nochmals." % MAX_PLAYERS)
+		_kick(id, "Das Center ist voll (%d Spieler). Versuch es später nochmals." % MAX_PLAYERS)
 		return
 	var p := _new_player(id, _clean_name(nm))
 	var pid := str(info.get("pid", "")).to_lower()
@@ -445,7 +462,7 @@ func _s_hello(nm: String, version: int, info: Dictionary = {}) -> void:
 		"private": office_code != ""})
 	_c_welcome.rpc_id(id, p.slot, p.nm, office_code, public_office)
 	_write_status()
-	_all("_c_roster", [_roster()])
+	_send_roster()
 	if phase == "day":
 		_join_running_day(p)
 	elif public_office and phase == "lobby":
@@ -469,30 +486,17 @@ func _on_peer_disconnected(id: int) -> void:
 	_summary(p, "left", false)
 	_pstat(p, "leave", {"seconds": int(Time.get_unix_time_from_system() - p.joined), "points": p.total + p.points})
 	_free_seat(p)
-	if p.desk_spot >= 0:
-		office.desks[office.spots[p.desk_spot]["desk"]]["owner"] = null
-	var was_boss: bool = phase == "day" and id == boss_id
 	players.erase(id)
 	_status_t = 0.0
 	_all("_c_player_gone", [p.slot])
-	_all("_c_roster", [_roster()])
+	_send_roster()
 	if players.is_empty():
 		_clear_world()
 		phase = "lobby"
 		office_code = ""
 		public_office = false
-	elif phase == "day":
-		if was_boss:
-			_end_day("team", "Der Chef hat das Büro verlassen.")
-		elif not _any_team():
-			_end_day("", "Alle anderen sind gegangen.")
-
-
-func _any_team() -> bool:
-	for p in players.values():
-		if p.in_day and p.role == "team":
-			return true
-	return false
+	elif phase == "day" and not _anyone_in_day():
+		_end_day("", "Alle anderen sind gegangen.")
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -502,7 +506,7 @@ func _c_welcome(slot: int, nm: String, code := "", is_public := false) -> void:
 	office_code = code
 	public_office = is_public
 	if Net.bot:
-		print("[Bot %s] im Büro: Code «%s», öffentlich %s" % [nm, code, is_public])
+		print("[Bot %s] im Center: Code «%s», öffentlich %s" % [nm, code, is_public])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -552,8 +556,9 @@ func _clear_world() -> void:
 		n.queue_free()
 	npc_nodes.clear()
 	npcs.clear()
-	boss = null
-	boss_idx = -1
+	security = null
+	detective = null
+	aufsicht = null
 	for s in puppets:
 		puppets[s].queue_free()
 	puppets.clear()
@@ -565,36 +570,27 @@ func _clear_world() -> void:
 		guide = null
 	_net_latest = 0.0
 	_net_clock = 0.0
-	for s in office.spots:
+	for s in mall.spots:
 		s["occupant"] = null
-	for sid in office.cushions:
-		office.set_cushion(sid, false)
-	for d in office.desks:
-		office.set_postit(d["id"], false)
-		office.set_stapler(d["id"], true)
-		d["owner"] = null
-	office.set_poop(false)
+	mall.close_doors(0.0)
 	sit_by_spot.clear()
-	cushion_on.clear()
-	postits.clear()
-	salt_left = 0
-	pudding_owner = 0
-	poop_owner = 0
-	boss_angry = 0.0
-	fired = false
+	mates_npc.clear()
+	receipts_npc = PackedInt32Array()
+	receipts_pl.clear()
+	busted = false
 	down_left = 0.0
-	chaos = 0
+	beute = 0
 	target = 0
 	strikes = 0
-	_control_t = 0.0
-	control_ready = 0.0
-	_combo = 0
-	_combo_t = -99.0
+	_glace_t = 0.0
+	glace_ready = 0.0
+	_cam_tips.clear()
 	_pending = []
-	_seen = false
+	_wrong.clear()
+	_best_item = []
+	_bot_loot.clear()
 	tips.clear()
 	tips_changed.emit()
-	boss_last_seen = Vector3.INF
 	_reset_me()
 
 
@@ -607,148 +603,173 @@ func _random_acc() -> Array:
 	return a
 
 
+func _random_look() -> Array:
+	return [Look.BODY_COLORS.pick_random(), _random_acc(), Color.from_hsv(randf(), 0.35, 0.8)]
+
+
+## Wer ist heute was? Allein: abwechselnd. Ab zwei Menschen: einer Aufpasser (ab sechs zwei),
+## wer am längsten nicht dran war. Der Rest klaut.
+func _assign_roles() -> void:
+	var list: Array = players.values()
+	for p in list:
+		p.role = "thief"
+	if list.size() == 1:
+		var p0: Dictionary = list[0]
+		if Net.role_pref in ["thief", "guard"]:
+			p0.role = Net.role_pref
+		else:
+			p0.role = "thief" if p0.solo_role != "thief" else "guard"
+		p0.solo_role = p0.role
+		return
+	var n_guard := 2 if list.size() >= 6 else 1
+	list.shuffle()
+	list.sort_custom(func(a, b): return a.guard_last < b.guard_last)
+	for i in n_guard:
+		list[i].role = "guard"
+		list[i].guard_last = _day_n
+
+
 func start_day() -> void:
 	_clear_world()
 	minute = DAY_START
 	_time = 0.0
 	_day_n += 1
 	_day_id = "%x%02x" % [int(Time.get_unix_time_from_system()), Net.port % 256]
-	# Wer ist heute Chef? Ab zwei Spielern ein Mensch (wer am längsten nicht dran war), sonst der Computer.
-	boss_id = 0
-	if players.size() >= 2 and not solo:
-		var cands: Array = players.values()
-		cands.shuffle()
-		cands.sort_custom(func(a, b): return a.boss_last < b.boss_last)
-		boss_id = cands[0].id
-		cands[0].boss_last = _day_n
-	control_ready = 25.0
-
-	var desk_spots: Array = office.by_kind["desk"].duplicate()
-	desk_spots.shuffle()
-	var my_desks := {}
+	_assign_roles()
+	glace_ready = 20.0
+	_ai_glace_t = randf_range(50.0, 90.0)
+	var n_thief := 0
+	var n_guard := 0
 	for p in players.values():
-		p.in_day = false
-		if p.id != boss_id:
-			my_desks[p.id] = desk_spots.pop_back()
-
+		if p.role == "guard":
+			n_guard += 1
+		else:
+			n_thief += 1
 	var names: Array = NAMES.duplicate()
 	names.shuffle()
-	var meeting_people: Array = []
-	for m in MEETINGS:
-		var ids: Array = range(NPC_COUNT)
-		ids.shuffle()
-		meeting_people.append(ids.slice(0, 5))
-	for i in NPC_COUNT:
-		var mine: Array = []
-		for mi in MEETINGS.size():
-			if i in meeting_people[mi]:
-				mine.append(MEETINGS[mi])
-		var n = _make_npc(names[i], Look.BODY_COLORS.pick_random(), _random_acc(), Color.from_hsv(randf(), 0.42, 0.88), false)
-		n.desk_spot = desk_spots[i]
-		office.desks[office.spots[n.desk_spot]["desk"]]["owner"] = n
-		# Gut die Hälfte sitzt schon am Platz, wenn der Tag beginnt (wie das Team), der Rest kommt aus dem Lift
-		var early := randf() < 0.55
-		n.schedule = _gen_schedule(DAY_START if early else DAY_START + randf_range(2.0, 40.0), mine, false)
-		if early:
-			n.start_at_desk()
-	var rec = _make_npc(names[NPC_COUNT], Color("ffafcc"), [1, 2], Color("cdb4db"), false)
-	rec.schedule = [{"start": DAY_START, "kind": "reception"}, {"start": 690.0, "kind": "coffee"},
-		{"start": 715.0, "kind": "reception"}, {"start": 870.0, "kind": "wc"}, {"start": 895.0, "kind": "reception"},
-		{"start": DAY_END, "kind": "home"}]
-	if boss_id == 0:
-		boss = _make_npc("Herr Brunner", BOSS_LOOK[0], BOSS_LOOK[1], BOSS_LOOK[2], true)
-		boss.schedule = _gen_schedule(DAY_START + 25.0, [MEETINGS[0]], true)
-		boss_idx = boss.idx
-
+	# brave Kundschaft
+	for i in SHOPPERS:
+		var lk := _random_look()
+		var n = _make_npc(names.pop_back(), lk[0], lk[1], lk[2], "shopper")
+		if i < 11:
+			n.start_inside()
+		else:
+			n.away_t = randf_range(2.0, 40.0)   # kommt später
+	# Personal
+	var cafe = _make_npc("Frau Graf", Color("e9d8c4"), [1], Color("8e4c5c"), "staff")
+	cafe.start_inside()
+	aufsicht = _make_npc("Frau Meier", Color("a8b6d6"), [5, 1], Color("5d6b84"), "aufsicht")
+	aufsicht.start_inside()
+	security = _make_npc("Herr Brunner", SECURITY_LOOK[0], SECURITY_LOOK[1], SECURITY_LOOK[2], "security")
+	security.team = "guard"
+	security.start_inside()
+	# Computer-Mitspieler
+	if n_guard == 0:
+		var lk2 := _random_look()
+		detective = _make_npc(names.pop_back(), lk2[0], lk2[1], lk2[2], "detective")
+		detective.team = "guard"
+		detective.start_inside()
+	var n_ai := clampi(3 - n_thief, 1, 3)
+	for i in n_ai:
+		var lk3 := _random_look()
+		var t = _make_npc(names.pop_back(), lk3[0], lk3[1], lk3[2], "thief")
+		t.team = "thief"
+		if i == 0:
+			t.start_inside()
+		else:
+			t.away_t = randf_range(5.0, 30.0)
 	for p in players.values():
-		_enter_day(p, my_desks.get(p.id, -1), false)
+		_enter_day(p, false)
 	target = _target()
 	phase = "day"
 	var names_in: Array = []
 	for p in players.values():
-		names_in.append(p.nm)
+		names_in.append("%s (%s)" % [p.nm, "Aufpasser" if p.role == "guard" else "Langfinger"])
 		_to(p.id, "_c_day", [_day_setup(p)])
-	_all("_c_roster", [_roster()])
-	var b_name: String = players[boss_id].nm if boss_id != 0 else ""
-	print("[Tag] startet mit %d Spieler(n): %s · Chef: %s · Ziel %d" % [players.size(), ", ".join(names_in), b_name if b_name != "" else "Computer", target])
-	_stat("day_start", {"players": names_in, "npcs": npcs.size(), "private": office_code != "", "boss": b_name, "target": target})
+	_send_roster()
+	print("[Tag] startet mit %d Spieler(n): %s · Bots: %d Langfinger%s · Ziel %d" % [players.size(), ", ".join(names_in), n_ai,
+		", Detektiv" if detective != null else "", target])
+	_stat("day_start", {"players": names_in, "npcs": npcs.size(), "private": office_code != "", "target": target,
+		"bots": n_ai, "detective": detective != null,
+		"guards": ", ".join(players.values().filter(func(q): return q.role == "guard").map(func(q): return q.nm))})
 
 
 func _target() -> int:
-	var n := 0
+	var h := 0
+	var a := 0
 	for p in players.values():
-		if p.in_day and p.role == "team":
-			n += 1
-	return maxi(target, CHAOS_BASE + CHAOS_PER_MATE * maxi(0, n - 1))
+		if p.in_day and p.role == "thief":
+			h += 1
+	for n in npcs:
+		if n.kind == "thief":
+			a += 1
+	return maxi(target, TARGET_BASE + TARGET_HUMAN * h + TARGET_AI * a)
 
 
-func _make_npc(nm: String, color: Color, acc: Array, acc_color: Color, is_boss: bool):
+func _make_npc(nm: String, color: Color, acc: Array, acc_color: Color, k: String):
 	var npc = NpcScript.new()
-	npc.office = office
+	npc.mall = mall
 	npc.game = self
 	npc.idx = npcs.size()
 	npcs_root.add_child(npc)
-	npc.setup(nm, color, acc, acc_color, is_boss)
-	npc.set_meta("look", [color, acc, acc_color, is_boss])
+	npc.setup(nm, color, acc, acc_color, k)
+	npc.set_meta("look", [color, acc, acc_color, k == "security"])
 	npcs.append(npc)
 	npc_nodes.append(npc)
+	if k == "security":
+		npc.set_tag("SECURITY", Look.WHITE)
 	return npc
 
 
-## Ein Spieler kommt in den Tag: als Chef oder als Teammitglied (Doppelgänger eines Kollegen)
-func _enter_day(p: Dictionary, desk_spot: int, late: bool) -> void:
-	p.role = "boss" if p.id == boss_id else "team"
-	p.desk_spot = desk_spot
+## Ein Spieler kommt in den Tag: getarnt als Doppelgänger einer braven Kundin / eines Kunden
+func _enter_day(p: Dictionary, late: bool) -> void:
 	p.in_day = false
 	p.sit_spot = -1
 	p.twin = -1
-	var seat_id := desk_spot
-	if p.role == "boss":
-		p.color = BOSS_LOOK[0]
-		p.acc = BOSS_LOOK[1].duplicate()
-		p.acc_color = BOSS_LOOK[2]
-		seat_id = office.by_kind["boss_chair"][0]
-	else:
-		office.desks[office.spots[desk_spot]["desk"]]["owner"] = p.id
-		_give_twin(p)
+	_give_twin(p)
 	if late:
-		# Wer später kommt, taucht dort auf, wo der Chef gerade nicht hinsieht
-		p.pos = _hidden_spawn()
-		p.yaw = randf() * TAU
+		p.pos = _spawn_outside()
+		p.yaw = 0.0
 	else:
-		# Zum Tagesbeginn sitzen alle schon an ihrem Platz: niemand sieht, wer «neu hereinkommt»
-		var seat: Dictionary = office.spots[seat_id]
-		p.pos = seat["pos"]
-		p.yaw = seat["yaw"]
-		p.sit_spot = seat_id
-		sit_by_spot[seat_id] = p.id
+		var sp := _spawn_inside()
+		p.pos = sp[0]
+		p.yaw = sp[1]
 	p.in_day = true
 	p.played = true
 	p.down_t = 0.0
 	p.downs = 0
 	p.points = 0
-	p.pranks = []
+	p.loot = 0
+	p.steals = []
 	p.hits = 0
 	p.misses = 0
-	p.carrying = ""
+	_empty(p)
+	p.zone = "out" if late else "in"
+	p.cctv = -1
 	p.hold = false
 	p.hold_t = 0.0
 	p.report = false
 	p.report_t = 0.0
 	p.report_ready = 0.0
-	p.fire_key = -1
+	p.check_key = -1
 	p.aim = -1
-	p.locker_ready = 0.0
-	p.refresh_ready = 0.0
 	p.change_ready = 0.0
 	p.busy_t = 0.0
 	p.last_pos = p.pos
 	p.was_floor = true
 	p.st = {"t0": _time, "late": late, "dist": 0.0, "sprint": 0.0, "jumps": 0, "rooms": {}, "uses": 0,
-		"prepared": 0, "victim": 0, "assists": 0, "changes": 0, "done": false}
+		"steals": 0, "banked": 0, "checks": 0, "changes": 0, "untags": 0, "pays": 0, "mogel": 0, "done": false}
 
 
-## Neues Aussehen: genau wie ein echter Kollege, den noch kein anderer Spieler kopiert
+func _empty(c) -> void:
+	c.basket = []
+	c.bag = []
+	c.receipt = 0
+	c.alarm_t = 0.0
+	c.stich_t = 0.0
+
+
+## Neues Aussehen: genau wie eine brave Figur, die noch kein anderer Spieler kopiert
 func _give_twin(p: Dictionary) -> void:
 	var taken: Array = []
 	for q in players.values():
@@ -757,7 +778,7 @@ func _give_twin(p: Dictionary) -> void:
 	var pool: Array = []
 	var here: Array = []
 	for n in npcs:
-		if n.idx < NPC_COUNT and n.idx != p.twin and not n.idx in taken and not n.gone:
+		if n.kind == "shopper" and n.idx != p.twin and not n.idx in taken and not n.gone:
 			pool.append(n)
 			if n.present:
 				here.append(n)
@@ -765,9 +786,10 @@ func _give_twin(p: Dictionary) -> void:
 		pool = here
 	if pool.is_empty():
 		p.twin = -1
-		p.color = Look.BODY_COLORS.pick_random()
-		p.acc = _random_acc()
-		p.acc_color = Color.from_hsv(randf(), 0.42, 0.88)
+		var lk := _random_look()
+		p.color = lk[0]
+		p.acc = lk[1]
+		p.acc_color = lk[2]
 		return
 	var n = pool.pick_random()
 	var look: Array = n.get_meta("look")
@@ -781,70 +803,57 @@ func same_look(look: Array, color: Color, acc: Array, acc_color: Color) -> bool:
 	return look[0] == color and look[1] == acc and look[2] == acc_color
 
 
-func _player_look(p: Dictionary) -> Array:
-	return [p.slot, p.color, p.acc, p.acc_color, p.pos, p.yaw, p.sit_spot >= 0, p.role == "boss", p.down_t > 0.0]
+## Aussehen eines Spielers für einen Betrachter (mate: gleiche Seite, darf den Namen sehen)
+func _player_look(p: Dictionary, viewer: Dictionary) -> Array:
+	return [p.slot, p.color, p.acc, p.acc_color, p.pos, p.yaw, p.sit_spot >= 0, p.role == viewer.role, p.down_t > 0.0]
 
 
-## Ein Ort für Nachzügler und Zurückgekehrte: nicht im Raum des Chefs und weit weg von ihm
-func _hidden_spawn() -> Vector3:
-	var bp := boss_pos()
-	var b_room: String = office.room_at(bp)
-	var ids: PackedInt64Array = office.astar.get_point_ids()
-	for k in 60:
-		var pt: Vector3 = office.astar.get_point_position(ids[randi() % ids.size()])
-		var room: String = office.room_at(pt)
-		if room == "" or room == "Chefbüro" or room == b_room or pt.distance_to(bp) < 9.0:
-			continue
-		var ok := true
+## Irgendwo drinnen, nicht zu nah bei anderen: [Ort, Blickrichtung]
+func _spawn_inside() -> Array:
+	for k in 40:
+		var sid: int = mall.by_kind[["shelf", "shelf", "window", "fountain"].pick_random()].pick_random()
+		var pt: Vector3 = mall.spots[sid]["pos"] + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.3, 0.3))
+		var ok: bool = mall.clear_at(pt, 0.4)
+		for q in players.values():
+			if q.in_day and q.pos.distance_to(pt) < 6.0:
+				ok = false
 		for n in npcs:
 			if n.present and n.position.distance_to(pt) < 0.9:
 				ok = false
-				break
 		if ok:
-			return pt + Vector3(0, 0.1, 0)
-	return office.spots[office.by_kind["lift"][0]]["pos"] + Vector3(0.7, 0.1, -0.6)
+			return [pt + Vector3(0, 0.1, 0), mall.spots[sid]["yaw"]]
+	return [mall.hall_point() + Vector3(0, 0.1, 0), 0.0]
 
 
-## Wo ist der Chef? (auf der Autorität; FAR = nicht im Büro)
-func boss_pos() -> Vector3:
-	if boss_id != 0:
-		var b = players.get(boss_id)
-		return b.pos if b != null and b.in_day else FAR
-	return boss.position if boss != null and boss.state != "away" else FAR
+## Draussen auf dem Parkplatz (wer später kommt oder Hausverbot hatte)
+func _spawn_outside() -> Vector3:
+	var p: Vector3 = mall.spots[mall.by_kind["park"].pick_random()]["pos"]
+	return p + Vector3(randf_range(-1.0, 1.0), 0.1, randf_range(-0.6, 0.6))
 
 
 func _day_setup(p: Dictionary) -> Dictionary:
 	var nl: Array = []
+	var mates := {}
 	for n in npcs:
 		nl.append(n.get_meta("look"))
+		if n.team == p.role and n.kind != "security":
+			mates[n.idx] = n.npc_name
 	var pl: Array = []
 	for q in players.values():
 		if q.in_day:
-			pl.append(_player_look(q))
-	var gone: Array = []
-	for d in office.desks:
-		if not d["stapler"]:
-			gone.append(d["id"])
-	return {"minute": minute, "you": p.slot, "role": p.role, "desk": p.desk_spot, "npcs": nl, "boss": boss_idx,
-		"boss_slot": players[boss_id].slot if boss_id != 0 else -1, "boss_name": players[boss_id].nm if boss_id != 0 else "",
-		"target": target, "players": pl, "cushions": cushion_on.keys(), "postits": postits.keys(), "staplers": gone,
-		"poop": poop_owner != 0}
+			pl.append(_player_look(q, p))
+	return {"minute": minute, "you": p.slot, "role": p.role, "npcs": nl, "mates": mates, "security": security.idx if security != null else -1,
+		"target": target, "players": pl, "doors": mall.doors_closed}
 
 
 func _join_running_day(p: Dictionary) -> void:
-	var free: Array = []
-	for sid in office.by_kind["desk"]:
-		if office.desks[office.spots[sid]["desk"]]["owner"] == null:
-			free.append(sid)
-	if free.is_empty():
-		_to(p.id, "_c_lobby", [_roster(), true])
-		return
-	_enter_day(p, free.pick_random(), true)
+	p.role = "thief"
+	_enter_day(p, true)
 	target = _target()
 	_to(p.id, "_c_day", [_day_setup(p)])
 	for q in players.values():
 		if q.id != p.id:
-			_to(q.id, "_c_player_join", [_player_look(p)])
+			_to(q.id, "_c_player_join", [_player_look(p, q)])
 	_scores_dirty = true
 
 
@@ -857,50 +866,41 @@ func _c_day(setup: Dictionary) -> void:
 			npcs_root.add_child(a)
 			a.setup_look(look[0], look[1], look[2], look[3])
 			a.set_present(false)
+			if look[3]:
+				a.set_tag("SECURITY", Look.WHITE)
 			npc_nodes.append(a)
-		boss_idx = setup["boss"]
-		for sid in setup["cushions"]:
-			office.set_cushion(sid, true)
-		for d in setup["postits"]:
-			office.set_postit(d, true)
-		for d in setup["staplers"]:
-			office.set_stapler(d, false)
-		office.set_poop(setup["poop"])
 	minute = setup["minute"]
 	my_slot = setup["you"]
 	my_role = setup["role"]
-	my_desk_spot = setup["desk"]
-	boss_slot = setup["boss_slot"]
-	boss_name = setup["boss_name"]
-	fired = false
+	mates_npc = setup["mates"]
+	security_idx = setup["security"]
+	busted = false
 	_reset_me()
 	me["target"] = setup["target"]
 	_sent_hold = false
 	_sent_report = false
-	if boss_idx >= 0 and boss_idx < npc_nodes.size():
-		npc_nodes[boss_idx].set_tag("CHEF", Look.RED)
+	_sent_cam = -1
+	for i in mates_npc:
+		if i < npc_nodes.size():
+			npc_nodes[i].set_tag("%s (Bot)" % mates_npc[i], Look.GREEN)
 	for look in setup["players"]:
 		if look[0] == my_slot:
 			player = PlayerScript.new()
 			player.game = self
 			players_root.add_child(player)
-			player.setup(look[1], look[2], look[3], look[7])
+			player.setup(look[1], look[2], look[3])
 			player.teleport(look[4], look[5])
-			if look[6]:
-				player.sit_at(look[4], look[5])
 			guide = GuideScript.new()
 			fx_root.add_child(guide)
-			guide.setup(self, office)
+			guide.setup(self, mall)
 		else:
 			_c_player_join(look)
 	phase = "day"
 	phase_changed.emit()
-	if my_role == "boss":
-		banner.emit("DU BIST DER CHEF! Finde die Unruhestifter unter den Kollegen und feuere sie.", Look.RED)
-	elif boss_slot >= 0:
-		banner.emit("Du bist im TEAM. Chef ist heute %s. Stiftet zusammen %d Chaos!" % [boss_name, setup["target"]], Look.YELLOW)
+	if my_role == "guard":
+		banner.emit("DU BIST AUFPASSER! Finde die Langfinger unter der Kundschaft – Taschenkontrolle mit R.", Look.BLUE)
 	else:
-		banner.emit("Stifte %d Chaos, bevor Feierabend ist – und lass dich nicht vom Chef erwischen!" % setup["target"], Look.YELLOW)
+		banner.emit("Du bist LANGFINGER. Bringt zusammen %s Fr. Beute raus – unauffällig!" % _fr(setup["target"]), Look.YELLOW)
 	Sfx.play("start")
 
 
@@ -911,12 +911,10 @@ func _c_player_join(look: Array) -> void:
 		return
 	var a = ActorScript.new()
 	players_root.add_child(a)
-	a.setup_look(look[1], look[2], look[3], look[7])
+	a.setup_look(look[1], look[2], look[3])
 	a.net_apply(look[4], look[5], look[6], 0, 0, not look[8])
 	if look[7]:
-		a.set_tag("CHEF", Look.RED)
-	elif my_role == "team":
-		a.set_tag(name_of(slot), Look.GREEN)   # das Team erkennt sich, der Chef sieht nur Kollegen
+		a.set_tag(name_of(slot), Look.GREEN)   # die eigene Seite erkennt sich
 	puppets[slot] = a
 
 
@@ -930,7 +928,20 @@ func _c_look(slot: int, color: Color, acc: Array, acc_color: Color) -> void:
 		puppets[slot].set_look(color, acc, acc_color)
 
 
-## Ein Mitspieler wurde gefeuert: seine Figur verschwindet, bis er als Temporär zurückkommt
+## Ein Langfinger-Bot kommt nach dem Hausverbot mit neuem Aussehen zurück
+func npc_new_look(n) -> void:
+	var lk := _random_look()
+	n.set_meta("look", [lk[0], lk[1], lk[2], false])
+	n.set_look(lk[0], lk[1], lk[2])
+	_remote("_c_npc_look", [n.idx, lk[0], lk[1], lk[2]])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_npc_look(i: int, color: Color, acc: Array, acc_color: Color) -> void:
+	if i < npc_nodes.size():
+		npc_nodes[i].set_look(color, acc, acc_color)
+
+
 @rpc("authority", "call_remote", "reliable")
 func _c_player_out(slot: int) -> void:
 	if puppets.has(slot):
@@ -941,13 +952,14 @@ func _c_player_out(slot: int) -> void:
 func _c_player_back(look: Array) -> void:
 	var slot: int = look[0]
 	if slot == my_slot:
-		fired = false
+		busted = false
 		down_left = 0.0
 		if player:
 			player.set_look(look[1], look[2], look[3])
 			player.set_gone(false)
+			player.view_cctv(-1, mall.CAMERAS)
 			player.teleport(look[4], look[5])
-		banner.emit("Du bist zurück – als Temporär mit neuem Aussehen. Weiter geht's!", Look.GREEN)
+		banner.emit("Du bist zurück – mit neuem Aussehen, draussen auf dem Parkplatz. Weiter geht's!", Look.GREEN)
 		Sfx.play("pop")
 	elif puppets.has(slot):
 		puppets[slot].set_look(look[1], look[2], look[3])
@@ -961,61 +973,100 @@ func _c_player_gone(slot: int) -> void:
 		puppets.erase(slot)
 
 
-func _gen_schedule(arrive: float, meetings: Array, boss_plan: bool) -> Array:
-	var out: Array = []
-	var ms: Array = meetings.duplicate()
-	ms.sort_custom(func(a, b): return a["start"] < b["start"])
-	var t := arrive
-	var mi := 0
-	var work := true
-	var lunch := false
-	while t < DAY_END - 5.0:
-		var next_m = ms[mi] if mi < ms.size() else null
-		if next_m != null and t >= next_m["start"] - 1.0:
-			out.append({"start": maxf(t, next_m["start"]), "kind": next_m["kind"]})
-			t = next_m["end"]
-			mi += 1
-			work = true
-			continue
-		var kind: String
-		var dur: float
-		if work:
-			kind = "boss_chair" if boss_plan else "desk"
-			dur = randf_range(30.0, 70.0) * PLAN_STRETCH
-		elif boss_plan:
-			kind = ["patrol", "patrol", "coffee"].pick_random()
-			dur = randf_range(15.0, 25.0) * PLAN_STRETCH
-		else:
-			kind = ["coffee", "coffee", "coffee", "wc", "wc", "snack", "snack", "copy", "copy", "chat", "chat", "wander", "wander", "wander"].pick_random()
-			dur = randf_range(16.0, 28.0) * PLAN_STRETCH
-			if not lunch and t > 700.0:
-				lunch = true
-				kind = ["chat", "snack"].pick_random()
-				dur = 30.0 * PLAN_STRETCH
-		work = not work
-		out.append({"start": t, "kind": kind})
-		t += dur
-		if next_m != null and t > next_m["start"]:
-			t = next_m["start"]
-	if out.is_empty():
-		out.append({"start": arrive, "kind": "desk"})
-	out.append({"start": DAY_END, "kind": "home"})
-	return out
+# ======================================================================
+# Ware, Tasche, Korb
+# ======================================================================
+
+func _info(key: String) -> Dictionary:
+	return mall.ITEMS.get(key, {"name": "Eigenes", "value": 0, "tag": false, "color": Color.WHITE, "vol": 2})
 
 
-## Wo ist der Chef? (bei jedem Spieler; INF = nicht zu sehen)
-func boss_view_pos() -> Vector3:
-	if boss_idx >= 0 and boss_idx < npc_nodes.size():
-		return npc_nodes[boss_idx].position if npc_nodes[boss_idx].present else Vector3.INF
-	if boss_slot == my_slot and player:
-		return player.global_position
-	if puppets.has(boss_slot) and puppets[boss_slot].present:
-		return puppets[boss_slot].position
-	return Vector3.INF
+func items_vol(keys: Array) -> int:
+	var v := 0
+	for k in keys:
+		v += int(_info(k)["vol"])
+	return v
+
+
+func bag_vol(c) -> int:
+	var v := 0
+	for e in c.bag:
+		v += int(_info(e[0])["vol"])
+	return v
+
+
+static func _level(v: int) -> int:
+	if v <= 0:
+		return 0
+	if v <= 2:
+		return 1
+	if v <= 5:
+		return 2
+	return 3
+
+
+## Was man von aussen sieht (siehe actor.carry_mesh)
+func carry_code(c) -> int:
+	var code := _level(bag_vol(c)) | (_level(items_vol(c.basket)) << 2)
+	for e in c.bag:
+		if int(_info(e[0])["vol"]) >= 4:
+			code |= 16
+	for k in c.basket:
+		if int(_info(k)["vol"]) >= 4:
+			code |= 16
+	return code
+
+
+func has_unpaid(c) -> bool:
+	for e in c.bag:
+		if not e[1]:
+			return true
+	return false
+
+
+func has_tag(c) -> bool:
+	for e in c.bag:
+		if not e[1] and e[2]:
+			return true
+	return false
+
+
+func _unpaid_value(c) -> int:
+	var v := 0
+	for e in c.bag:
+		if not e[1]:
+			v += int(_info(e[0])["value"])
+	return v
+
+
+func steal_time(key: String) -> float:
+	return 0.6 + 0.45 * float(_info(key)["vol"])
+
+
+func _fr(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "'" + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+
+## Wie verdächtig sieht eine Figur aus? (für den Computer-Detektiv: volle Tasche, kleiner Kassenzettel)
+func suspicion(c) -> float:
+	var lvl := _level(bag_vol(c))
+	var s := lvl * 1.4
+	if c.receipt <= 0:
+		s += 1.0
+	elif c.receipt < 25 * lvl:
+		s += 0.5
+	if c.alarm_t > 0.0:
+		s += 10.0
+	return s
 
 
 # ======================================================================
-# Orte belegen (für die Kollegen)
+# Orte belegen
 # ======================================================================
 
 func spot_has_player(sid: int) -> bool:
@@ -1023,10 +1074,10 @@ func spot_has_player(sid: int) -> bool:
 
 
 func claim(kind: String, npc) -> int:
-	if kind == "desk":
-		return npc.desk_spot
-	for sid in office.by_kind.get(kind, []):
-		var s: Dictionary = office.spots[sid]
+	var ids: Array = mall.by_kind.get(kind, []).duplicate()
+	ids.shuffle()
+	for sid in ids:
+		var s: Dictionary = mall.spots[sid]
 		if s["occupant"] == null and not sit_by_spot.has(sid):
 			s["occupant"] = npc
 			return sid
@@ -1034,147 +1085,106 @@ func claim(kind: String, npc) -> int:
 
 
 func release(sid: int, npc) -> void:
-	if office.spots[sid]["occupant"] == npc:
-		office.spots[sid]["occupant"] = null
+	if mall.spots[sid]["occupant"] == npc:
+		mall.spots[sid]["occupant"] = null
 
 
-## Ein Kollege ist an seinem Ziel angekommen: tappt er in eine Falle?
-func on_arrive(npc, sid: int) -> void:
-	var s: Dictionary = office.spots[sid]
-	var at := npc.global_position as Vector3
-	if sit_by_spot.has(sid):
-		var q = players.get(sit_by_spot[sid])
-		_react_npc(npc, 7, 3.0)
-		_popup(at + Vector3.UP * 2.2, "DAS IST MEIN PLATZ!", Look.PINK, 56)
-		if q != null:
-			_to(q.id, "_c_banner", ["%s: «Du sitzt auf meinem Platz!» Das fällt auf …" % npc.npc_name, Look.PINK, "uhoh"])
-		return
-	if cushion_on.has(sid):
-		var who: int = cushion_on[sid]
-		cushion_on.erase(sid)
-		_world("cushion", sid, false)
-		_trigger("cushion", who, "PFFRRRZZ!", at, npc.npc_name, npc, null)
-		return
-	match s["kind"]:
-		"coffee":
-			if salt_left > 0:
-				salt_left -= 1
-				_trigger("coffee", salt_owner, "BLÄÄH! SALZ?!", at, npc.npc_name, npc, null)
-		"snack":
-			if pudding_owner != 0:
-				var o := pudding_owner
-				pudding_owner = 0
-				_trigger("pudding", o, "AUA! EIN TACKER?!", at, npc.npc_name, npc, null)
-		"desk":
-			var d: int = s["desk"]
-			if postits.has(d):
-				var o2: int = postits[d]
-				postits.erase(d)
-				_world("postit", d, false)
-				_trigger("postit", o2, "WAS ZUM …?!", at, npc.npc_name, npc, null)
-		"boss_chair":
-			if poop_owner != 0:
-				var o3 := poop_owner
-				poop_owner = 0
-				_world("poop", 0, false)
-				_trigger("poop", o3, "WER WAR DAS?!!", at, npc.npc_name, npc, null)
-				boss_angry = 40.0
+# ======================================================================
+# Wer sieht wen?
+# ======================================================================
 
-
-## Ein Streich geht los. Opfer ist ein Kollege (v_npc) oder ein Spieler (v_player).
-## Die Punkte gehen an den, der die Falle gestellt hat, und zählen als Chaos für das Team.
-func _trigger(kind: String, owner_id: int, text: String, at: Vector3, v_name: String, v_npc, v_player) -> void:
-	var info: Dictionary = PRANKS[kind]
-	if v_npc != null:
-		_react_npc(v_npc, 6, 2.5)
-	elif v_player != null:
-		_all("_c_react", [1, v_player.slot, 6, 2.5])
-	_popup(at + Vector3.UP * 2.3, text, Look.ORANGE, 90, info["sfx"])
-	var laughers := PackedInt32Array()
+## Kundschaft und Personal, die diesen Punkt gerade sehen (keine Langfinger-Bots)
+func _witnesses(pos: Vector3, self_npc = null) -> Array:
+	var eye := pos + Vector3.UP
+	var out: Array = []
 	for n in npcs:
-		if n == v_npc or n.is_boss:
+		if n == self_npc or not n.present or n.gone or n.activity == "petze" or n.team == "thief":
 			continue
-		if n.notices(at + Vector3.UP, 10.0):
-			n.react(5, randf_range(1.5, 3.0))
-			laughers.append(n.idx)
-	if not laughers.is_empty():
-		_c_laugh(laughers)
-		_remote("_c_laugh", [laughers])
-	var p = players.get(owner_id)
-	var self_hit: bool = v_player != null and v_player.id == owner_id
-	var room: String = office.room_at(at)
-	if p != null and p.in_day and p.role == "team" and not self_hit:
-		var pts: int = info["pts"] + laughers.size() * 25
-		var extras: Array = []
-		if laughers.size() > 0:
-			extras.append("%d lachen" % laughers.size())
-		var on_boss: bool = (v_player != null and v_player.role == "boss") or (v_npc != null and v_npc.is_boss)
-		var bold := _boss_watching(at)
-		if on_boss:
-			pts += 150
-			extras.append("den Chef erwischt!")
-		elif bold:
-			pts = int(pts * 1.5)
-			extras.append("vor den Augen des Chefs ×1,5")
-		# Kombo: mehrere Streiche kurz hintereinander
-		_combo = _combo + 1 if _time - _combo_t < 12.0 else 0
-		_combo_t = _time
-		if _combo > 0:
-			pts = int(pts * (1.0 + 0.25 * mini(_combo, 4)))
-			extras.append("Kombo ×%d" % (_combo + 1))
-		p.points += pts
-		p.pranks.append([info["name"], pts, bold, laughers.size(), v_name])
-		var t := "%s erwischt %s! +%d" % [info["name"], v_name, pts]
-		if not extras.is_empty():
-			t += " (%s)" % ", ".join(extras)
-		_to(p.id, "_c_banner", [t, Look.GREEN, "ding"])
-		for q in players.values():
-			if q.in_day and q.role == "team":
-				_to(q.id, "_c_log", ["+%d  %s: %s → %s" % [pts, p.nm, info["name"], v_name]])
-		_to_boss("_c_log", ["Streich im Raum «%s»: +%d Chaos" % [room, pts]])
-		print("[Streich] %s: %s" % [p.nm, t])
-		_pstat(p, "prank", {"kind": kind, "points": pts, "victim": v_name, "human": v_player != null, "alibi": bold,
-			"laughers": laughers.size(), "room": room, "victim_sid": v_player.sid if v_player != null else "",
-			"combo": _combo, "m": int(minute)})
-		if v_player != null:
-			v_player.st["victim"] = v_player.st.get("victim", 0) + 1
-		_add_chaos(pts)
-	elif self_hit:
-		_to(owner_id, "_c_banner", ["Selber reingetappt … das gibt keine Punkte.", Look.PINK, ""])
-	if boss != null and v_npc != boss and boss.notices(at + Vector3.UP, BOSS_RANGE):
-		boss_angry = maxf(boss_angry, 25.0)
+		var r := 11.0 if n.team == "guard" else SEE_RANGE
+		if n.sees(eye, r):
+			out.append(n)
+	return out
 
 
-## Sieht der Chef gerade hin? (Bonus für dreiste Streiche)
-func _boss_watching(at: Vector3) -> bool:
-	if boss_id != 0:
-		var b = players.get(boss_id)
-		if b == null or not b.in_day:
-			return false
-		var d := Vector2(b.pos.x - at.x, b.pos.z - at.z).length()
-		return d < 3.0 or (d < 11.0 and office.room_at(b.pos) == office.room_at(at))
-	return boss != null and boss.notices(at + Vector3.UP, BOSS_RANGE)
+func npc_witness_count(self_npc) -> int:
+	var c := 0
+	for n in _witnesses(self_npc.position, self_npc):
+		if n.team != "guard":
+			c += 1
+	return c
 
 
-func _add_chaos(n: int) -> void:
-	chaos = maxi(0, chaos + n)
-	_scores_dirty = true
-	if phase == "day" and chaos >= target and _pending.is_empty():
-		_pending = ["team", "Das Büro versinkt im Chaos!"]
+## Sieht ein Aufpasser-Bot (Detektiv, Herr Brunner) diese Figur?
+func ai_guard_sees(n) -> bool:
+	for g in [detective, security]:
+		if g != null and g.present and g != n and g.sees(n.position + Vector3.UP, 11.0):
+			return true
+	return false
 
 
-func _to_boss(method: StringName, args: Array = []) -> void:
-	if boss_id != 0 and players.has(boss_id):
-		_to(boss_id, method, args)
+## Schaut ein menschlicher Aufpasser gerade hierher (mit eigenen Augen oder durch eine Kamera)?
+func human_guard_sees(pos: Vector3) -> bool:
+	var eye := pos + Vector3.UP
+	for g in players.values():
+		if not g.in_day or g.role != "guard" or g.down_t > 0.0:
+			continue
+		if g.cctv >= 0 and g.cctv < mall.CAMERAS.size():
+			if mall.cam_sees(g.cctv, eye):
+				return true
+			continue
+		var to := Vector2(pos.x - g.pos.x, pos.z - g.pos.z)
+		if to.length() > 14.0:
+			continue
+		var fwd := Vector2(-sin(g.look_yaw), -cos(g.look_yaw))
+		if to.length() > 1.5 and to.normalized().dot(fwd) < 0.55:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(g.pos + Vector3(0, 1.5, 0), eye, 1)
+		if mall.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+			return true
+	return false
 
 
-func _team(method: StringName, args: Array = [], except := 0) -> void:
-	for q in players.values():
-		if q.in_day and q.role == "team" and q.id != except:
-			_to(q.id, method, args)
+## Ist ein Aufpasser (Mensch oder Bot) in der Nähe? (für den Frech-Bonus)
+func _guard_near(pos: Vector3, r := 6.0) -> bool:
+	for g in players.values():
+		if g.in_day and g.role == "guard" and g.down_t <= 0.0 and g.pos.distance_to(pos) < r:
+			return true
+	for g in [detective, security]:
+		if g != null and g.present and g.position.distance_to(pos) < r:
+			return true
+	return false
 
 
-# ---------- Ereignisse an alle ----------
+## Wohin rennt eine Petze? Zum nächsten Aufpasser.
+func guard_pos_near(pos: Vector3) -> Vector3:
+	var best := FAR
+	var bd := INF
+	for g in players.values():
+		if g.in_day and g.role == "guard" and g.down_t <= 0.0:
+			var d: float = g.pos.distance_to(pos)
+			if d < bd:
+				bd = d
+				best = g.pos
+	if best == FAR:
+		for g in [detective, security]:
+			if g != null and g.present:
+				var d2: float = g.position.distance_to(pos)
+				if d2 < bd:
+					bd = d2
+					best = g.position
+	return best
+
+
+func _human_guards() -> bool:
+	for g in players.values():
+		if g.in_day and g.role == "guard":
+			return true
+	return false
+
+
+# ======================================================================
+# Ereignisse an alle
+# ======================================================================
 
 func _popup(pos: Vector3, text: String, color: Color, size := 72, sfx := "") -> void:
 	_c_popup(pos, text, color, size, sfx)
@@ -1183,24 +1193,11 @@ func _popup(pos: Vector3, text: String, color: Color, size := 72, sfx := "") -> 
 
 @rpc("authority", "call_remote", "reliable")
 func _c_popup(pos: Vector3, text: String, color: Color, size: int, sfx: String) -> void:
-	if office.is_revealed(pos):
-		Look.popup(fx_root, pos, text, color, size)
+	if Net.dedicated:
+		return
+	Look.popup(fx_root, pos, text, color, size)
 	if sfx != "":
 		Sfx.play_at(sfx, pos, _ear())
-
-
-@rpc("authority", "call_remote", "reliable")
-func _c_laugh(list: PackedInt32Array) -> void:
-	var first := true
-	for i in list:
-		if i < npc_nodes.size():
-			var n = npc_nodes[i]
-			n.react(5, randf_range(1.5, 3.0))
-			if office.is_revealed(n.position):
-				Look.popup(fx_root, n.position + Vector3.UP * 2.2, ["HAHA", "HIHI", "PRUST", "LOL"].pick_random(), Look.TEAL, 48)
-			if first:
-				Sfx.play_at("laugh", n.position, _ear())
-				first = false
 
 
 func _react_npc(n, act: int, secs: float) -> void:
@@ -1238,25 +1235,6 @@ func _c_mark(i: int, text: String, color: Color) -> void:
 		npc_nodes[i].mark(text, color)
 
 
-## Etwas im Büro ändert sich sichtbar (Furzkissen, Post-its, Tacker, Häufchen)
-func _world(kind: String, id: int, on: bool) -> void:
-	_c_world(kind, id, on)
-	_remote("_c_world", [kind, id, on])
-
-
-@rpc("authority", "call_remote", "reliable")
-func _c_world(kind: String, id: int, on: bool) -> void:
-	match kind:
-		"cushion":
-			office.set_cushion(id, on)
-		"postit":
-			office.set_postit(id, on)
-		"stapler":
-			office.set_stapler(id, on)
-		"poop":
-			office.set_poop(on)
-
-
 @rpc("authority", "call_remote", "reliable")
 func _c_banner(text: String, color: Color, sfx: String) -> void:
 	banner.emit(text, color)
@@ -1267,6 +1245,13 @@ func _c_banner(text: String, color: Color, sfx: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _c_log(text: String) -> void:
 	log_added.emit(text)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_alarm(pos: Vector3) -> void:
+	mall.alarm()
+	mall.close_doors(DOOR_TIME)
+	Sfx.play_at("alarm", pos, _ear())
 
 
 func _ear() -> Vector3:
@@ -1287,23 +1272,28 @@ func _physics_process(delta: float) -> void:
 			if players.is_empty():
 				_goto_lobby()
 			else:
-				start_day()   # es geht von selbst weiter, mit neuem Chef
+				start_day()
 		return
 	if phase != "day":
 		return
 	_time += delta
 	_net_latest = _time
 	minute += delta * (DAY_END - DAY_START) / (Net.show_time if Net.show_time > 0.0 else DAY_SECONDS)
-	boss_angry = maxf(0.0, boss_angry - delta)
-	_control_t = maxf(0.0, _control_t - delta)
+	_glace_t = maxf(0.0, _glace_t - delta)
 	for n in npcs:
 		n.tick(delta, minute)
+		if n.present and n.is_customer():
+			_customer_tick(n, n.position, delta)
+			n.carrying = carry_code(n)
+			n.set_alarm(n.alarm_t > 0.0)
 	if player and players.has(1) and players[1].in_day and players[1].down_t <= 0.0:
 		var lp: Dictionary = players[1]
 		lp.pos = player.global_position
 		lp.yaw = player.face_yaw
+		lp.look_yaw = player.cam_yaw
 		lp.on_floor = player.is_on_floor()
 		lp.sprinting = player.sprinting
+		lp.cctv = player.cctv
 	for p in players.values():
 		if not p.in_day:
 			continue
@@ -1313,19 +1303,28 @@ func _physics_process(delta: float) -> void:
 				_respawn(p)
 			continue
 		_track(p, delta)
+		if p.role == "thief":
+			_customer_tick(p, p.pos, delta)
 		_interact(p, delta)
 		if p.id != 1 and puppets.has(p.slot):
-			puppets[p.slot].net_apply(p.pos, p.yaw, p.sit_spot >= 0, p.action, CARRY_CODES[p.carrying], true, _time)
-	# Die «Überraschung» auf dem Chefpult: Ein menschlicher Chef entdeckt sie, sobald er an sein Pult kommt
-	if poop_owner != 0 and boss_id != 0:
-		var b = players.get(boss_id)
-		if b != null and b.in_day and Vector2(b.pos.x - office.BOSS_DESK.x, b.pos.z - office.BOSS_DESK.z).length() < 2.6:
-			var o := poop_owner
-			poop_owner = 0
-			_world("poop", 0, false)
-			_trigger("poop", o, "WER WAR DAS?!!", b.pos, b.nm, null, b)
-	_seen = _boss_in_sight()
-	# Stand an die Spieler schicken
+			puppets[p.slot].net_apply(p.pos, p.yaw, p.sit_spot >= 0, p.action, carry_code(p), true, _time, p.alarm_t > 0.0)
+	# Wird ein Langfinger beobachtet? (sagt nicht, von wem)
+	_watch_t -= delta
+	if _watch_t <= 0.0:
+		_watch_t = 0.3
+		for p in players.values():
+			if p.in_day and p.role == "thief" and p.down_t <= 0.0:
+				p.watched = human_guard_sees(p.pos) or _ai_guard_sees_pos(p.pos)
+	# Aufnahmen der Überwachungskameras werden angeschaut
+	while not _cam_tips.is_empty() and _cam_tips[0]["t"] <= _time:
+		var ct: Dictionary = _cam_tips.pop_front()
+		_send_tip(ct["tip"], mall.camera_name(ct["cam"]))
+	# Ohne menschliche Aufpasser macht Herr Brunner ab und zu selbst eine Durchsage
+	if not _human_guards():
+		_ai_glace_t -= delta
+		if _ai_glace_t <= 0.0:
+			_ai_glace_t = randf_range(80.0, 120.0)
+			_announce({})
 	if players.has(1):
 		_c_me(_me_state(players[1]))
 	_pos_t -= delta
@@ -1333,14 +1332,18 @@ func _physics_process(delta: float) -> void:
 		_pos_t = 5.0
 		for p in players.values():
 			if p.in_day and p.down_t <= 0.0:
-				_pstat(p, "pos", {"x": snappedf(p.pos.x, 0.1), "z": snappedf(p.pos.z, 0.1), "room": office.room_at(p.pos),
-					"role": p.role, "m": int(minute), "sit": p.sit_spot >= 0, "carry": p.carrying})
+				_pstat(p, "pos", {"x": snappedf(p.pos.x, 0.1), "z": snappedf(p.pos.z, 0.1), "room": mall.room_at(p.pos),
+					"role": p.role, "m": int(minute), "bag": bag_vol(p), "cctv": p.cctv})
 	_me_t -= delta
 	if _me_t <= 0.0:
 		_me_t = 0.1
 		for p in players.values():
 			if p.id != 1:
 				_c_me.rpc_id(p.id, _me_state(p))
+	_rc_t -= delta
+	if _rc_t <= 0.0:
+		_rc_t = 0.5
+		_send_receipts()
 	_snap_t -= delta
 	if _snap_t <= 0.0:
 		_snap_t = 0.05
@@ -1349,16 +1352,16 @@ func _physics_process(delta: float) -> void:
 	if _scores_dirty and _scores_t <= 0.0:
 		_scores_dirty = false
 		_scores_t = 0.5
-		_all("_c_roster", [_roster()])
-	if Net.show_time > 0.0 and Net.dedicated:
+		_send_roster()
+	if Net.show_time > 0.0 and Net.dedicated or OS.get_cmdline_user_args().has("--debug"):
 		_dbg_t += delta
 		if _dbg_t > 10.0:
 			_dbg_t = 0.0
 			var st := {}
 			for n in npcs:
-				var k: String = "%s/%s" % [n.state, n.activity]
+				var k: String = "%s/%s" % [n.kind, n.activity if n.state != "away" else "weg"]
 				st[k] = st.get(k, 0) + 1
-			print("[%02d:%02d] Chaos %d/%d, Fehlgriffe %d  %s" % [int(minute) / 60, int(minute) % 60, chaos, target, strikes, st])
+			print("[%02d:%02d] Beute %d/%d, Fehlkontrollen %d  %s" % [int(minute) / 60, int(minute) % 60, beute, target, strikes, st])
 	if not _pending.is_empty():
 		_end_day(_pending[0], _pending[1])
 	elif minute >= DAY_END:
@@ -1367,14 +1370,9 @@ func _physics_process(delta: float) -> void:
 		_end_day("", "")
 
 
-## Sieht gerade jemand aus dem Team den Chef? Dann erscheint er für das ganze Team auf der Karte.
-func _boss_in_sight() -> bool:
-	var bp := boss_pos()
-	if bp.x > 9000.0:
-		return false
-	var room: String = office.room_at(bp)
-	for p in players.values():
-		if p.in_day and p.role == "team" and p.down_t <= 0.0 and (office.room_at(p.pos) == room or p.pos.distance_to(bp) < 5.0):
+func _ai_guard_sees_pos(pos: Vector3) -> bool:
+	for g in [detective, security]:
+		if g != null and g.present and g.sees(pos + Vector3.UP, 11.0):
 			return true
 	return false
 
@@ -1386,29 +1384,74 @@ func _anyone_in_day() -> bool:
 	return false
 
 
+## Für jede Figur mit Tasche: Ausgang, Alarm, Beute, Stichprobe
+func _customer_tick(c, pos: Vector3, delta: float) -> void:
+	if c.alarm_t > 0.0:
+		c.alarm_t = maxf(0.0, c.alarm_t - delta)
+	# Stichprobe an der Kasse
+	if c.stich_t > 0.0:
+		var sp: Vector3 = c.stich_pos if c is Dictionary else mall.spots[c.stich_spot]["pos"] if c.stich_spot >= 0 else pos
+		if Vector2(pos.x - sp.x, pos.z - sp.z).length() > 2.3:
+			c.stich_t = 0.0
+			_ran_away(c, pos)
+		else:
+			c.stich_t -= delta
+			if c.stich_t <= 0.0:
+				_stich_done(c, pos)
+	# Ausgang: hinaus durch die Diebstahlsicherung, drinnen ist man wieder «in»
+	var z := pos.z
+	match c.zone:
+		"in":
+			if z > mall.GATE_Z + 0.25:
+				c.zone = "gate"
+				if has_tag(c) or not c.basket.is_empty():
+					_alarm(c, pos)
+		"gate":
+			if z < mall.GATE_Z - 0.5:
+				c.zone = "in"
+			elif z > mall.OUTSIDE_Z + 0.3:
+				c.zone = "out"
+		"out":
+			if z < mall.OUTSIDE_Z - 0.3:
+				c.zone = "back"
+		"back":
+			if z < mall.GATE_Z - 0.5:
+				c.zone = "in"
+			elif z > mall.OUTSIDE_Z + 0.3:
+				c.zone = "out"
+	if c.zone == "out" and c.alarm_t <= 0.0 and (has_unpaid(c) or not c.basket.is_empty()):
+		_bank(c)
+	elif c.zone == "out" and c.alarm_t <= 0.0 and (not c.bag.is_empty()) and c is Dictionary:
+		# nur Bezahltes: ins Auto damit, die Tasche ist wieder leer
+		c.bag = []
+		c.receipt = 0
+
+
+# ---------- Stand an die Spieler ----------
+
 func _me_state(p: Dictionary) -> Array:
 	var petzen := PackedInt32Array()
-	if p.role == "team":
+	if p.role == "thief":
 		for n in npcs:
 			if n.activity == "petze":
 				petzen.append(n.idx)
-	return [p.points, CARRY_CODES[p.carrying], p.ratio, p.witnesses, p.prompt, p.action, chaos, target, strikes,
-		_seen and p.role == "team", _control_t, maxf(0.0, control_ready - _time), petzen, p.aim]
+	return [p.points, carry_code(p), p.ratio, p.witnesses, p.prompt, p.action, beute, target, strikes,
+		p.watched and p.role == "thief", _glace_t, maxf(0.0, glace_ready - _time), petzen, p.aim,
+		p.bag, p.basket, p.receipt, p.alarm_t, p.stich_t, p.loot]
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _c_me(a: Array) -> void:
-	me = {"points": a[0], "carrying": a[1], "hold": a[2], "witnesses": a[3], "prompt": a[4], "action": a[5],
-		"chaos": a[6], "target": a[7], "strikes": a[8], "boss_seen": a[9], "control": a[10], "control_in": a[11],
-		"petzen": a[12], "aim": a[13]}
-	if player and not fired:
+	me = {"points": a[0], "carry": a[1], "hold": a[2], "witnesses": a[3], "prompt": a[4], "action": a[5],
+		"beute": a[6], "target": a[7], "strikes": a[8], "watched": a[9], "glace": a[10], "glace_in": a[11],
+		"petzen": a[12], "aim": a[13], "bag": a[14], "basket": a[15], "receipt": a[16], "alarm": a[17], "stich": a[18],
+		"loot": a[19]}
+	if player and not busted:
 		player.set_carry(a[1])
 		player.action = a[5]
 	if a[3] > 0 and _last_witnesses == 0:
 		Sfx.play("uhoh", -6.0)
 	_last_witnesses = a[3]
-	if a[9]:
-		boss_last_seen = boss_view_pos()
 
 
 func _send_snapshot() -> void:
@@ -1419,39 +1462,63 @@ func _send_snapshot() -> void:
 		nd[i * 4] = n.position.x
 		nd[i * 4 + 1] = n.position.z
 		nd[i * 4 + 2] = n.yaw
-		nd[i * 4 + 3] = float((1 if n.present else 0) | (2 if n.sitting else 0) | (n.action << 2))
+		nd[i * 4 + 3] = float((1 if n.present else 0) | (2 if n.sitting else 0) | (n.action << 2) | (n.carrying << 6)
+			| (2048 if n.alarm_t > 0.0 else 0))
 	var pd := PackedFloat32Array()
 	for p in players.values():
 		if p.in_day and p.down_t <= 0.0:
-			var code: int = (1 if p.sit_spot >= 0 else 0) | (CARRY_CODES[p.carrying] << 1) | (p.action << 3)
+			var code: int = (1 if p.sit_spot >= 0 else 0) | (carry_code(p) << 1) | (p.action << 6) | (1024 if p.alarm_t > 0.0 else 0)
 			pd.append_array(PackedFloat32Array([p.slot, p.pos.x, p.pos.y, p.pos.z, p.yaw, code]))
-	_remote("_c_snap", [_time, minute, boss_angry > 0.0, nd, pd])
+	_remote("_c_snap", [_time, minute, nd, pd])
 
 
 @rpc("authority", "call_remote", "unreliable")
-func _c_snap(t: float, m: float, angry: bool, nd: PackedFloat32Array, pd: PackedFloat32Array) -> void:
+func _c_snap(t: float, m: float, nd: PackedFloat32Array, pd: PackedFloat32Array) -> void:
 	if phase != "day":
 		return
 	if t <= _net_latest and t > _net_latest - 5.0:
-		return   # veraltetes Paket (kam nach einem neueren an)
+		return
 	_net_latest = t
 	minute = m
-	boss_angry = 1.0 if angry else 0.0
 	var count: int = mini(npc_nodes.size(), nd.size() / 4)
 	for i in count:
 		var code := int(nd[i * 4 + 3])
-		npc_nodes[i].net_apply(Vector3(nd[i * 4], 0, nd[i * 4 + 1]), nd[i * 4 + 2], code & 2 != 0, code >> 2, 0, code & 1 != 0, t)
+		npc_nodes[i].net_apply(Vector3(nd[i * 4], 0, nd[i * 4 + 1]), nd[i * 4 + 2], code & 2 != 0, (code >> 2) & 15,
+			(code >> 6) & 31, code & 1 != 0, t, code & 2048 != 0)
 	for k in pd.size() / 6:
 		var slot := int(pd[k * 6])
 		if slot == my_slot or not puppets.has(slot):
 			continue
 		var c := int(pd[k * 6 + 5])
-		puppets[slot].net_apply(Vector3(pd[k * 6 + 1], pd[k * 6 + 2], pd[k * 6 + 3]), pd[k * 6 + 4], c & 1 != 0, c >> 3, (c >> 1) & 3, true, t)
+		puppets[slot].net_apply(Vector3(pd[k * 6 + 1], pd[k * 6 + 2], pd[k * 6 + 3]), pd[k * 6 + 4], c & 1 != 0, (c >> 6) & 15,
+			(c >> 1) & 31, true, t, c & 1024 != 0)
+
+
+## Kassenzettel aller Figuren mit Tasche (nur an die Aufpasser)
+func _send_receipts() -> void:
+	var nr := PackedInt32Array()
+	nr.resize(npcs.size())
+	for i in npcs.size():
+		var n = npcs[i]
+		nr[i] = n.receipt if n.present and n.is_customer() and n.team != "guard" and (n.receipt > 0 or not n.bag.is_empty()) else -1
+	var pr := PackedInt32Array()
+	for p in players.values():
+		if p.in_day and p.role == "thief" and p.down_t <= 0.0 and (p.receipt > 0 or not p.bag.is_empty()):
+			pr.append_array(PackedInt32Array([p.slot, p.receipt]))
+	_side("guard", "_c_receipts", [nr, pr])
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _c_receipts(nr: PackedInt32Array, pr: PackedInt32Array) -> void:
+	receipts_npc = nr
+	receipts_pl.clear()
+	for k in pr.size() / 2:
+		receipts_pl[pr[k * 2]] = pr[k * 2 + 1]
 
 
 # ---------- Eingaben der eigenen Figur ----------
 
-## Der Hinweistext zerlegt, für die Knöpfe auf dem Handy: [Benutzen, Halten, Feuern, übrige Hinweise]
+## Der Hinweistext zerlegt, für die Knöpfe auf dem Handy: [Benutzen, Halten, Kontrolle, übrige Hinweise]
 func prompt_parts() -> Array:
 	var out := ["", "", "", ""]
 	for part in str(me["prompt"]).split("     ", false):
@@ -1466,14 +1533,37 @@ func prompt_parts() -> Array:
 	return out
 
 
+## Nächste Überwachungskamera (Aufpasser; nach der letzten wieder die eigene Sicht)
+func next_cam() -> void:
+	if player == null or my_role != "guard" or busted:
+		return
+	var i: int = player.cctv + 1
+	if i >= mall.CAMERAS.size():
+		i = -1
+	player.view_cctv(i, mall.CAMERAS)
+	Sfx.play("click", -4.0)
+
+
 func _local_input(delta: float) -> void:
-	if phase != "day" or player == null or fired:
+	if phase != "day" or player == null:
+		return
+	if busted:
+		# Hausverbot: Bis zur Rückkehr durch die Kameras zuschauen
+		_spect_t -= delta
+		if _spect_t <= 0.0:
+			_spect_t = 4.0
+			player.view_cctv((player.cctv + 1) % mall.CAMERAS.size(), mall.CAMERAS)
 		return
 	var can: bool = player.can_control()
 	if Net.bot:
 		_bot_tick(delta)
 	elif can and Input.is_action_just_pressed("use"):
 		_srv("_s_use")
+	if can and Input.is_action_just_pressed("cams"):
+		next_cam()
+	if player.cctv != _sent_cam:
+		_sent_cam = player.cctv
+		_srv("_s_cam", [_sent_cam])
 	var hold: bool = (can and Input.is_action_pressed("prank")) or _bot_hold
 	if hold != _sent_hold:
 		_sent_hold = hold
@@ -1486,16 +1576,17 @@ func _local_input(delta: float) -> void:
 		_state_t -= delta
 		if _state_t <= 0.0:
 			_state_t = 0.05
-			_s_state.rpc_id(1, player.global_position, player.face_yaw, (1 if player.is_on_floor() else 0) | (2 if player.sprinting else 0))
+			_s_state.rpc_id(1, player.global_position, player.face_yaw, (1 if player.is_on_floor() else 0) | (2 if player.sprinting else 0), player.cam_yaw)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
-func _s_state(pos: Vector3, yaw: float, code: int) -> void:
+func _s_state(pos: Vector3, yaw: float, code: int, look_yaw := 0.0) -> void:
 	var p = _sender()
 	if p == null or not p.in_day or p.sit_spot >= 0 or p.down_t > 0.0:
 		return
 	p.pos = pos
 	p.yaw = yaw
+	p.look_yaw = look_yaw
 	p.on_floor = code & 1 != 0
 	p.sprinting = code & 2 != 0
 
@@ -1512,6 +1603,15 @@ func _s_report(on: bool) -> void:
 	var p = _sender()
 	if p != null:
 		p.report = on
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _s_cam(i: int) -> void:
+	var p = _sender()
+	if p != null and p.role == "guard":
+		p.cctv = i
+		if i >= 0:
+			_pstat(p, "cctv", {"cam": i, "m": int(minute)})
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -1536,15 +1636,13 @@ func _c_stand() -> void:
 		player.stand()
 
 
-# ---------- Benutzen und Streiche ----------
+# ---------- Was kann man hier tun? ----------
 
 func _find_target(p: Dictionary) -> Dictionary:
 	if p.sit_spot >= 0:
 		return {"type": "seat", "spot": p.sit_spot}
 	var pos: Vector3 = p.pos
-	var team: bool = p.role == "team"
-	if team:
-		# Eine Petze in Reichweite geht vor
+	if p.role == "thief":
 		var bn = null
 		var bdn := 1.9
 		for n in npcs:
@@ -1556,153 +1654,152 @@ func _find_target(p: Dictionary) -> Dictionary:
 		if bn != null:
 			return {"type": "petze", "npc": bn}
 	var best := {}
-	var bd := 1.3
-	for s in office.spots:
-		if s["seat"]:
+	var bd := 99.0
+	var reach := {"kasse": 1.0, "cabin": 0.9, "shelf": 1.25, "bench": 0.9, "cafe": 0.9}
+	for k in reach:
+		if p.role == "guard" and k not in ["bench", "cafe"]:
+			continue
+		for sid in mall.by_kind.get(k, []):
+			var s: Dictionary = mall.spots[sid]
 			var d := Vector2(pos.x - s["pos"].x, pos.z - s["pos"].z).length()
-			if d < bd:
+			if d < reach[k] and d < bd:
 				bd = d
-				best = {"type": "seat", "spot": s["id"]}
-	var fixed: Array = [["coffee", office.COFFEE_POS + Vector3(0, 0, 0.5)], ["fridge", office.FRIDGE_POS + Vector3(-1.1, 0, 0)]]
-	if team:
-		for dk in office.desks:
-			if dk["stapler"]:
-				var d2 := Vector2(pos.x - dk["stapler_pos"].x, pos.z - dk["stapler_pos"].z).length()
-				if d2 < bd:
-					bd = d2
-					best = {"type": "stapler", "desk": dk["id"]}
-		fixed.append(["bossdesk", office.BOSS_DESK + Vector3(0, 0, 1.15)])
-		fixed.append(["locker", office.LOCKER_POS])
-		for sid in office.by_kind["wc"]:
-			fixed.append(["wc", office.spots[sid]["pos"]])
-	for c in fixed:
-		var cp: Vector3 = c[1]
-		var d3 := Vector2(pos.x - cp.x, pos.z - cp.z).length()
-		if d3 < bd:
-			bd = d3
-			best = {"type": c[0]}
+				best = {"type": "seat" if s["seat"] else k, "spot": sid}
 	return best
 
 
 func _npc_on_spot(sid: int) -> bool:
-	var s: Dictionary = office.spots[sid]
-	var occ = s["occupant"]
-	if occ != null and occ.state == "at" and occ.spot == sid:
-		return true
-	if s["kind"] == "desk":
-		var who = office.desks[s["desk"]]["owner"]
-		if who is Object and who.state == "at" and who.spot == sid:
-			return true
-	return false
+	var occ = mall.spots[sid]["occupant"]
+	return occ != null and occ.state == "at" and occ.spot == sid
 
 
-func _boss_at_desk() -> bool:
-	return boss != null and boss.spot >= 0 and office.spots[boss.spot]["kind"] == "boss_chair" and boss.state == "at"
+## Teuerste Ware im Korb, die in die Tasche passt
+func _pocketable(p: Dictionary) -> String:
+	var best := ""
+	var bv := -1
+	for k in p.basket:
+		var info := _info(k)
+		if int(info["vol"]) <= 3 and bag_vol(p) + int(info["vol"]) <= BAG_MAX and int(info["value"]) > bv:
+			bv = int(info["value"])
+			best = k
+	return best
 
 
-## Was geht mit E (benutzen) und F (halten)? Liefert [E-Art, E-Text, F-Art, F-Text]
+func _most_valuable(keys: Array) -> String:
+	var best := ""
+	var bv := -1
+	for k in keys:
+		if int(_info(k)["value"]) > bv:
+			bv = int(_info(k)["value"])
+			best = k
+	return best
+
+
+## Was geht mit E (benutzen) und F (halten)? Liefert [E-Art, E-Text, F-Art, F-Text, F-Ware]
 func _options(p: Dictionary, t: Dictionary) -> Array:
 	var e_kind := ""
 	var e_text := ""
 	var f_kind := ""
 	var f_text := ""
-	var is_boss: bool = p.role == "boss"
+	var f_item := ""
+	var thief: bool = p.role == "thief"
 	match t.get("type", ""):
 		"petze":
 			f_kind = "talk"
-			f_text = "Petze in ein Gespräch verwickeln"
+			f_text = "Petze ablenken"
 		"seat":
 			var sid: int = t["spot"]
-			var s: Dictionary = office.spots[sid]
 			var taken: bool = _npc_on_spot(sid) or (sit_by_spot.has(sid) and sit_by_spot[sid] != p.id)
 			if p.sit_spot == sid:
 				e_kind = "stand"
 				e_text = "Aufstehen"
-			elif is_boss and cushion_on.has(sid):
-				e_kind = "defuse_cushion"
-				e_text = "Furzkissen entfernen"
-			elif is_boss and s["kind"] == "desk" and postits.has(s["desk"]):
-				e_kind = "defuse_postit"
-				e_text = "Post-its abreissen"
 			elif not taken:
 				e_kind = "sit"
 				e_text = "Hinsetzen"
-			if not is_boss and p.sit_spot < 0 and not taken:
-				if p.carrying == "cushion" and not cushion_on.has(sid):
-					f_kind = "cushion"
-					f_text = "Furzkissen unterlegen"
-				elif p.carrying == "" and s["kind"] == "desk" and sid != p.desk_spot and not postits.has(s["desk"]):
-					if office.desks[s["desk"]]["owner"] != null:
-						f_kind = "postit"
-						f_text = "Bildschirm mit Post-its zukleben"
-		"stapler":
-			if p.carrying == "":
-				e_kind = "stapler"
-				e_text = "Tacker einstecken"
-		"coffee":
-			if is_boss:
-				e_kind = "check_coffee"
-				e_text = "Kaffeemaschine prüfen"
+		"kasse":
+			if p.stich_t > 0.0:
+				e_text = "(Stichprobe – kurz warten!)"
+			elif p.basket.is_empty():
+				e_text = "(Kasse: zuerst Ware in den Korb legen)"
 			else:
-				if _time >= p.refresh_ready:
-					e_kind = "drink"
-					e_text = "Kaffee trinken (gute Tarnung)"
-				if salt_left == 0:
-					f_kind = "coffee"
-					f_text = "Salz in die Kaffeemaschine"
-		"fridge":
-			if is_boss:
-				e_kind = "check_fridge"
-				e_text = "Kühlschrank prüfen"
-			else:
-				if _time >= p.refresh_ready:
-					e_kind = "snack"
-					e_text = "Znüni nehmen (gute Tarnung)"
-				if p.carrying == "stapler" and pudding_owner == 0:
-					f_kind = "pudding"
-					f_text = "Tacker im Wackelpudding verstecken"
-		"bossdesk":
-			if poop_owner == 0 and not _boss_at_desk():
-				f_kind = "poop"
-				f_text = "Eine «Überraschung» hinterlassen"
-		"locker":
-			if p.carrying == "":
-				if _time >= p.locker_ready:
-					e_kind = "locker"
-					e_text = "Furzkissen aus dem Spind holen"
-				else:
-					e_text = "(Spind leer, noch %d s)" % int(ceil(p.locker_ready - _time))
+				var total := 0
+				for k in p.basket:
+					total += int(_info(k)["value"])
+				e_kind = "pay"
+				e_text = "Scannen und bezahlen (%d Artikel, %s Fr.)" % [p.basket.size(), _fr(total)]
+				f_kind = "mogel"
+				f_item = _most_valuable(p.basket)
+				f_text = "Mogeln: %s nicht scannen" % _info(f_item)["name"]
+		"cabin":
 			if _time >= p.change_ready:
-				f_kind = "change"
-				f_text = "Umziehen (neues Aussehen)"
+				e_kind = "change"
+				e_text = "Umziehen (neues Aussehen)"
 			else:
-				f_text = "(Umziehen wieder in %d s)" % int(ceil(p.change_ready - _time))
-		"wc":
-			if _time >= p.change_ready:
-				f_kind = "change"
-				f_text = "Umziehen (neues Aussehen)"
+				e_text = "(Umziehen wieder in %d s)" % int(ceil(p.change_ready - _time))
+			var n_tag := 0
+			for e in p.bag:
+				if not e[1] and e[2]:
+					n_tag += 1
+			if n_tag > 0:
+				f_kind = "untag"
+				f_text = "Etiketten entfernen (%d)" % n_tag
+		"shelf":
+			var key: String = mall.spots[t["spot"]]["item"]
+			var info := _info(key)
+			var nm: String = info["name"]
+			var vol := int(info["vol"])
+			if items_vol(p.basket) + vol <= BASKET_MAX:
+				e_kind = "basket"
+				e_text = "In den Korb: %s (%s Fr.)" % [nm, _fr(info["value"])]
 			else:
-				f_text = "(Umziehen wieder in %d s)" % int(ceil(p.change_ready - _time))
-	if is_boss and f_kind == "" and p.sit_spot < 0:
-		if _time >= control_ready:
-			f_kind = "control"
-			f_text = "Kontrolle: alle an den Platz!"
-	return [e_kind, e_text, f_kind, f_text]
+				e_text = "(Korb voll)"
+			if vol >= 4:
+				f_text = "(%s passt nicht in die Tasche – Korb und Kasse!)" % nm
+			elif bag_vol(p) + vol > BAG_MAX:
+				f_text = "(Tasche voll)"
+			else:
+				f_kind = "steal"
+				f_item = key
+				f_text = "Einstecken: %s (%s Fr.%s)" % [nm, _fr(info["value"]), ", Etikett" if info["tag"] else ""]
+	if thief and f_kind == "" and f_text == "" and p.sit_spot < 0 and not p.basket.is_empty():
+		var k2 := _pocketable(p)
+		if k2 != "":
+			f_kind = "pocket"
+			f_item = k2
+			f_text = "Aus dem Korb einstecken: %s" % _info(k2)["name"]
+	if not thief and f_kind == "" and p.sit_spot < 0:
+		if _time >= glace_ready:
+			f_kind = "announce"
+			f_text = "Durchsage: Gratis-Glace beim Brunnen!"
+	return [e_kind, e_text, f_kind, f_text, f_item]
 
 
-## Wen würde der Chef jetzt feuern? Die nächste Figur in Reichweite: [Kollege, Spieler]
-func _report_target(p: Dictionary) -> Array:
+func _hold_need(kind: String, item: String, p: Dictionary) -> float:
+	match kind:
+		"steal", "pocket":
+			return steal_time(item)
+		"untag":
+			var n := 0
+			for e in p.bag:
+				if not e[1] and e[2]:
+					n += 1
+			return 0.8 + 0.6 * n
+	return HOLDS.get(kind, 1.0)
+
+
+## Wen würde ein Aufpasser jetzt kontrollieren? Die nächste Figur in Reichweite: [Bot/NPC, Spieler]
+func _check_target(p: Dictionary) -> Array:
 	var best: Array = []
-	var bd := FIRE_RANGE
+	var bd := CHECK_RANGE
 	var pos: Vector3 = p.pos
 	for n in npcs:
-		if n.present and not n.is_boss and not n.gone:
+		if n.present and not n.gone and n.is_customer() and n.team != "guard":
 			var d := Vector2(pos.x - n.position.x, pos.z - n.position.z).length()
 			if d < bd:
 				bd = d
 				best = [n, null]
 	for q in players.values():
-		if q.in_day and q.id != p.id and q.role == "team" and q.down_t <= 0.0:
+		if q.in_day and q.id != p.id and q.role == "thief" and q.down_t <= 0.0:
 			var d2 := Vector2(pos.x - q.pos.x, pos.z - q.pos.z).length()
 			if d2 < bd:
 				bd = d2
@@ -1722,56 +1819,61 @@ func _interact(p: Dictionary, delta: float) -> void:
 		p.busy_t -= delta
 		p.action = p.busy_action
 	if f_kind != "" and p.hold:
+		if p.hold_kind != f_kind:
+			p.hold_kind = f_kind
+			p.hold_t = 0.0
 		p.hold_t += delta
-		p.action = 7 if f_kind == "talk" or f_kind == "control" else 1
+		p.action = 7 if f_kind in ["talk", "announce"] else 1
 		if f_kind == "talk":
 			t["npc"].hold_still()
-		elif PRANKS.has(f_kind):
-			# Wer sieht gerade zu? Die bekommen ein Fragezeichen – und einer von ihnen wird petzen.
-			for n in _witnesses(p):
+		elif f_kind in ["steal", "pocket", "mogel"]:
+			# Wer sieht gerade zu? Fragezeichen – und einer von ihnen wird petzen.
+			for n in _witnesses(p.pos):
+				if f_kind == "mogel" and n.position.distance_to(p.pos) > 4.5 and n.kind != "aufsicht":
+					continue
 				p.witnesses += 1
-				_mark_npc(n, "!" if n.is_boss else "?", Look.RED if n.is_boss else Look.YELLOW)
-				if n.is_boss and p.hold_t > 0.4:
-					n.chase_player(p)
-		var need: float = PRANKS[f_kind]["hold"] if PRANKS.has(f_kind) else HOLDS[f_kind]
+				var ai_guard: bool = n.team == "guard"
+				_mark_npc(n, "!" if ai_guard else "?", Look.RED if ai_guard else Look.YELLOW)
+				if ai_guard and p.hold_t > 0.4:
+					n.chase(null, p)
+		var need := _hold_need(f_kind, o[4], p)
 		p.ratio = p.hold_t / need
 		if p.hold_t >= need:
 			p.hold_t = 0.0
 			p.ratio = 0.0
-			_do(p, f_kind, t)
+			_do(p, f_kind, t, o[4])
 	else:
 		p.hold_t = 0.0
-		if p.action == 0 and p.sit_spot >= 0 and office.spots[p.sit_spot]["kind"] in ["desk", "boss_chair"]:
-			p.action = 1   # am Pult sitzen = tippen (gute Tarnung)
+		p.hold_kind = ""
 
-	# Der Chef feuert: nah an eine Figur heran und R halten
+	# Taschenkontrolle: nah an eine Figur heran und R halten
 	var r_text := ""
-	if p.role == "boss" and p.sit_spot < 0 and p.hold_t <= 0.0:
-		var rt := _report_target(p)
+	if p.role == "guard" and p.sit_spot < 0 and p.hold_t <= 0.0:
+		var rt := _check_target(p)
 		if not rt.is_empty():
 			var key: int = rt[0].idx if rt[0] != null else 1000 + rt[1].slot
-			if key != p.fire_key:
-				p.fire_key = key
+			if key != p.check_key:
+				p.check_key = key
 				p.report_t = 0.0
 			p.aim = key
 			if _time < p.report_ready:
 				r_text = "(kurz durchatmen …)"
 			else:
-				r_text = "[R halten] Diese Figur feuern"
+				r_text = "[R halten] Taschenkontrolle"
 				if p.report:
 					p.report_t += delta
 					p.action = 7
-					p.ratio = p.report_t / FIRE_HOLD
-					if p.report_t >= FIRE_HOLD:
+					p.ratio = p.report_t / CHECK_HOLD
+					if p.report_t >= CHECK_HOLD:
 						p.report_t = 0.0
 						p.ratio = 0.0
-						p.report_ready = _time + FIRE_COOLDOWN
-						fire_figure(rt[0], rt[1], p)
+						p.report_ready = _time + CHECK_COOLDOWN
+						check_figure(rt[0], rt[1], p)
 				else:
 					p.report_t = 0.0
 		else:
 			p.report_t = 0.0
-			p.fire_key = -1
+			p.check_key = -1
 	else:
 		p.report_t = 0.0
 
@@ -1780,34 +1882,25 @@ func _interact(p: Dictionary, delta: float) -> void:
 		lines.append(o[1] if o[1].begins_with("(") else "[E] " + o[1])
 	if o[3] != "":
 		lines.append(o[3] if o[3].begins_with("(") else "[F halten] " + o[3])
-	if p.carrying != "" and t.is_empty():
-		lines.append("[E] %s wegstecken" % ("Furzkissen" if p.carrying == "cushion" else "Tacker"))
 	if r_text != "":
 		lines.append(r_text)
 	p.prompt = "     ".join(lines)
 
 
-## Welche Kollegen sehen diesen Spieler gerade?
-func _witnesses(p: Dictionary) -> Array:
-	var eye: Vector3 = p.pos + Vector3.UP
-	var out: Array = []
-	for n in npcs:
-		if n.present and not n.gone and n.activity != "petze" and n.sees(eye, BOSS_RANGE if n.is_boss else SEE_RANGE):
-			out.append(n)
-	return out
-
-
-## F fertig gehalten
-func _do(p: Dictionary, kind: String, t: Dictionary) -> void:
+func _do(p: Dictionary, kind: String, t: Dictionary, item: String) -> void:
 	match kind:
 		"talk":
 			_intercept(p, t["npc"])
-		"change":
-			_change(p)
-		"control":
-			_control(p)
-		_:
-			_prepare(p, kind, t)
+		"steal":
+			_steal(p, item, false)
+		"pocket":
+			_steal(p, item, true)
+		"mogel":
+			_pay(p, t["spot"], true)
+		"untag":
+			_untag(p)
+		"announce":
+			_announce(p)
 
 
 func _free_seat(p: Dictionary) -> void:
@@ -1818,196 +1911,195 @@ func _free_seat(p: Dictionary) -> void:
 
 func _use(p: Dictionary, t: Dictionary, o: Array) -> void:
 	var e_kind: String = o[0]
-	if e_kind == "":
-		if t.is_empty() and p.carrying != "":
-			_used(p, "putaway")
-			p.carrying = ""
-		return
 	match e_kind:
 		"stand":
 			_free_seat(p)
 			_to(p.id, "_c_stand")
-			_used(p, "stand")
 		"sit":
 			var sid: int = t["spot"]
-			_used(p, "sit_own" if sid == p.desk_spot else "sit")
-			var s: Dictionary = office.spots[sid]
+			var s: Dictionary = mall.spots[sid]
 			p.sit_spot = sid
 			sit_by_spot[sid] = p.id
 			p.pos = s["pos"]
 			p.yaw = s["yaw"]
 			_to(p.id, "_c_sit", [s["pos"], s["yaw"]])
-			# In eine Falle gesetzt?
-			if cushion_on.has(sid):
-				var who: int = cushion_on[sid]
-				cushion_on.erase(sid)
-				_world("cushion", sid, false)
-				_trigger("cushion", who, "PFFRRRZZ!", p.pos, p.nm, null, p)
-			elif sid == p.desk_spot and postits.has(s["desk"]):
-				var o2: int = postits[s["desk"]]
-				postits.erase(s["desk"])
-				_world("postit", s["desk"], false)
-				_trigger("postit", o2, "WAS ZUM …?!", p.pos, p.nm, null, p)
-		"defuse_cushion":
-			cushion_on.erase(t["spot"])
-			_world("cushion", t["spot"], false)
-			_defused(p, "Furzkissen")
-		"defuse_postit":
-			var d: int = office.spots[t["spot"]]["desk"]
-			postits.erase(d)
-			_world("postit", d, false)
-			_defused(p, "Post-its")
-		"stapler":
-			p.carrying = "stapler"
-			_used(p, "stapler")
-			office.set_stapler(t["desk"], false)
-			_remote("_c_world", ["stapler", t["desk"], false])
-		"locker":
-			p.carrying = "cushion"
-			p.locker_ready = _time + LOCKER_COOLDOWN
-			_used(p, "locker")
-		"drink":
-			p.refresh_ready = _time + REFRESH_COOLDOWN
-			p.busy_t = 2.5
-			p.busy_action = 4
-			_used(p, "coffee")
-			if salt_left > 0 and salt_owner != p.id:
-				salt_left -= 1
-				_trigger("coffee", salt_owner, "BLÄÄH! SALZ?!", p.pos, p.nm, null, p)
-		"snack":
-			p.refresh_ready = _time + REFRESH_COOLDOWN
-			p.busy_t = 2.5
-			p.busy_action = 2
-			_used(p, "snack")
-			if pudding_owner != 0 and pudding_owner != p.id:
-				var o3 := pudding_owner
-				pudding_owner = 0
-				_trigger("pudding", o3, "AUA! EIN TACKER?!", p.pos, p.nm, null, p)
-		"check_coffee":
-			p.busy_t = 1.2
+			_used(p, "sit")
+		"basket":
+			var key: String = mall.spots[t["spot"]]["item"]
+			p.basket.append(key)
+			p.busy_t = 0.7
 			p.busy_action = 1
-			if salt_left > 0:
-				salt_left = 0
-				_defused(p, "Salz in der Kaffeemaschine")
-			else:
-				_to(p.id, "_c_log", ["Kaffeemaschine: alles in Ordnung."])
-		"check_fridge":
-			p.busy_t = 1.2
-			p.busy_action = 1
-			if pudding_owner != 0:
-				pudding_owner = 0
-				_defused(p, "Tacker im Wackelpudding")
-			else:
-				_to(p.id, "_c_log", ["Kühlschrank: alles in Ordnung."])
+			_to(p.id, "_c_log", ["In den Korb: %s" % _info(key)["name"]])
+			_used(p, "basket")
+		"pay":
+			_pay(p, t["spot"], false)
+		"change":
+			_change(p)
 
 
-## Der Chef hat eine Falle gefunden und entschärft
-func _defused(p: Dictionary, what: String) -> void:
-	p.points += P_DEFUSE
-	_scores_dirty = true
-	_to(p.id, "_c_banner", ["%s entschärft! +%d" % [what, P_DEFUSE], Look.GREEN, "ding"])
-	_to(p.id, "_c_log", ["+%d  entschärft: %s" % [P_DEFUSE, what]])
-	_team("_c_log", ["Der Chef hat eine Falle gefunden: %s" % what])
-	_pstat(p, "defuse", {"what": what, "room": office.room_at(p.pos), "m": int(minute)})
+# ---------- Klauen, Kasse, Kabine ----------
+
+## Ein Spieler steckt etwas ein (vom Regal oder aus dem Korb)
+func _steal(p: Dictionary, key: String, from_basket: bool) -> void:
+	var info := _info(key)
+	if from_basket:
+		p.basket.erase(key)
+	var frech := _guard_near(p.pos)
+	p.bag.append([key, false, bool(info["tag"]), frech])
+	var seen := _after_steal(p.pos, p.color, p.acc, p.acc_color, p.slot, key, null, p)
+	var t := "Eingesteckt: %s (%s Fr.)" % [info["name"], _fr(info["value"])]
+	var col := Look.YELLOW
+	var sfx := "pop"
+	if seen[0] != "":
+		t += " – %s hat dich gesehen und rennt zu den Aufpassern! Ablenken (F) oder umziehen." % seen[0]
+		col = Look.RED
+		sfx = "uhoh"
+	elif seen[1]:
+		t += " – Achtung, eine Kamera hat dich gefilmt!"
+		col = Look.ORANGE
+		sfx = "uhoh"
+	else:
+		t += " – niemand hat's gesehen."
+		if frech:
+			t += " Frech, so nah beim Aufpasser: ×1,5!"
+	if info["tag"]:
+		t += " Etikett noch dran!"
+	_to(p.id, "_c_banner", [t, col, sfx])
+	p.st["steals"] = p.st.get("steals", 0) + 1
+	_pstat(p, "steal", {"item": key, "value": info["value"], "room": mall.room_at(p.pos), "basket": from_basket,
+		"witness": seen[0] != "", "camera": seen[1], "frech": frech, "m": int(minute)})
 
 
-func _prepare(p: Dictionary, kind: String, t: Dictionary) -> void:
-	match kind:
-		"cushion":
-			cushion_on[t["spot"]] = p.id
-			_world("cushion", t["spot"], true)
-			p.carrying = ""
-		"postit":
-			var d: int = office.spots[t["spot"]]["desk"]
-			postits[d] = p.id
-			_world("postit", d, true)
-		"coffee":
-			salt_left = 3
-			salt_owner = p.id
-		"pudding":
-			pudding_owner = p.id
-			p.carrying = ""
-		"poop":
-			poop_owner = p.id
-			_world("poop", 0, true)
-	# Hat ein Kollege zugesehen? Dann rennt der Nächste zum Chef und beschreibt den Täter.
+## Langfinger-Bot steckt etwas ein
+func npc_steal(n, key: String) -> void:
+	var info := _info(key)
+	n.bag.append([key, false, bool(info["tag"]), _guard_near(n.position)])
+	var look: Array = n.get_meta("look")
+	_after_steal(n.position, look[0], look[1], look[2], -1, key, n, null)
+
+
+## Wer hat es gesehen? Petze losschicken, Aufpasser-Bots greifen ein, Kamera merkt es sich.
+## Liefert [Name der Petze oder "", Kamera hat gefilmt]
+func _after_steal(pos: Vector3, color: Color, acc: Array, acc_color: Color, slot: int, key: String, self_npc, p) -> Array:
+	var room: String = mall.room_at(pos)
+	var info := {"color": color, "acc": acc.duplicate(), "acc_color": acc_color, "room": room, "pos": pos, "slot": slot,
+		"what": _info(key)["name"], "npc": self_npc.idx if self_npc != null else -1}
 	var snitch = null
 	var sd := 999.0
-	var seen := 0
-	if boss_pos().x < 9000.0:
-		for n in _witnesses(p):
-			if n.is_boss:
-				continue
-			seen += 1
-			var dn: float = n.position.distance_to(p.pos)
-			if dn < sd:
-				sd = dn
-				snitch = n
-	var nm: String = PRANKS[kind]["name"]
-	_to(p.id, "_c_log", ["Vorbereitet: %s" % nm])
-	if snitch != null:
-		snitch.tattle({"color": p.color, "acc": p.acc.duplicate(), "acc_color": p.acc_color, "room": office.room_at(p.pos),
-			"pos": p.pos, "slot": p.slot, "kind": kind})
-		_to(p.id, "_c_banner", ["%s hat dich gesehen und rennt zum Chef! Halt die Petze auf (F) oder zieh dich um." % snitch.npc_name, Look.RED, "uhoh"])
-		_team("_c_log", ["Petze unterwegs: %s will %s verpfeifen!" % [snitch.npc_name, p.nm]], p.id)
+	for n in _witnesses(pos, self_npc):
+		if n.team == "guard":
+			n.chase(self_npc, p)
+			continue
+		if n.kind == "aufsicht":
+			continue
+		var dn: float = n.position.distance_to(pos)
+		if dn < sd:
+			sd = dn
+			snitch = n
+	if snitch != null and guard_pos_near(pos).x < 9000.0:
+		snitch.tattle(info)
+		_side("thief", "_c_log", ["Petze unterwegs: %s hat etwas gesehen!" % snitch.npc_name])
 	else:
-		_to(p.id, "_c_banner", ["%s vorbereitet – niemand hat's gesehen." % nm, Look.YELLOW, "pop"])
-	print("[Vorbereitet] %s: %s%s" % [p.nm, nm, " (Petze: %s)" % snitch.npc_name if snitch != null else ""])
-	p.st["prepared"] = p.st.get("prepared", 0) + 1
-	_pstat(p, "prepare", {"kind": kind, "room": office.room_at(p.pos), "witnesses": seen, "m": int(minute)})
+		snitch = null
+	var cam: int = mall.camera_sees(pos + Vector3.UP)
+	if cam >= 0:
+		_cam_tips.append({"t": _time + CAM_DELAY, "tip": info, "cam": cam})
+	return [snitch.npc_name if snitch != null else "", cam >= 0]
 
 
-## Eine Petze hat den Chef erreicht und beschreibt, wen sie gesehen hat
-func deliver_tip(n) -> void:
-	var tip: Dictionary = n.tip
-	n.calm()
-	_react_npc(n, 7, 2.5)
-	_popup(n.position + Vector3.UP * 2.3, "CHEF! CHEF!", Look.RED, 64, "uhoh")
-	var what: String = PRANKS[tip["kind"]]["name"]
-	if boss_id != 0:
-		_to_boss("_c_tip", [tip["color"], tip["acc"], tip["acc_color"], tip["room"], n.npc_name, what])
-	elif boss != null:
-		boss.hunt(tip)
-	var q = null
-	for x in players.values():
-		if x.slot == tip["slot"]:
-			q = x
-	if q != null and q.in_day:
-		if same_look([q.color, q.acc, q.acc_color], tip["color"], tip["acc"], tip["acc_color"]):
-			_to(q.id, "_c_banner", ["%s hat dem Chef dein Aussehen beschrieben. Zieh dich schnell um!" % n.npc_name, Look.RED, "uhoh"])
+## An der Kasse: alles scannen – oder beim Mogeln das Teuerste nicht
+func _pay(c, sid: int, mogel: bool) -> Dictionary:
+	var skip := _most_valuable(c.basket) if mogel else ""
+	var total := 0
+	for k in c.basket:
+		if k == skip:
+			c.bag.append([k, false, bool(_info(k)["tag"]), false])
+			skip = "#"
 		else:
-			_to(q.id, "_c_banner", ["%s hat dich verpfiffen – aber du siehst längst anders aus." % n.npc_name, Look.GREEN, ""])
-	print("[Petze] %s meldet %s" % [n.npc_name, q.nm if q != null else "?"])
-	_stat("tip", {"by": n.npc_name, "culprit": q.nm if q != null else "", "kind": tip["kind"], "room": tip["room"], "m": int(minute)})
+			total += int(_info(k)["value"])
+			c.bag.append([k, true, false, false])
+	c.basket = []
+	c.receipt += total
+	var pos: Vector3 = c.pos if c is Dictionary else c.position
+	var res := {"total": total, "stich": false}
+	if c is Dictionary:
+		c.busy_t = 1.2
+		c.busy_action = 1
+		var t := "Bezahlt: %s Fr." % _fr(total)
+		if mogel:
+			t = "Gemogelt! Bezahlt nur %s Fr." % _fr(total)
+		_to(c.id, "_c_banner", [t, Look.GREEN if not mogel else Look.YELLOW, "kaching"])
+		c.st["pays" if not mogel else "mogel"] = c.st.get("pays" if not mogel else "mogel", 0) + 1
+		_pstat(c, "pay", {"total": total, "mogel": mogel, "m": int(minute)})
+	# Stichprobe: zufällig – oder sicher, wenn die Kassenaufsicht das Mogeln gesehen hat
+	var caught_eye := false
+	if mogel and aufsicht != null and aufsicht.present and aufsicht.sees(pos + Vector3.UP, 7.0):
+		caught_eye = true
+	if caught_eye or randf() < STICH_P:
+		_start_stich(c, sid, pos, caught_eye)
+		res["stich"] = true
+	return res
 
 
-@rpc("authority", "call_remote", "reliable")
-func _c_tip(color: Color, acc: Array, acc_color: Color, room: String, who: String, what: String) -> void:
-	tips.push_front({"color": color, "acc": acc, "acc_color": acc_color, "room": room, "who": who, "what": what,
-		"t": Time.get_ticks_msec()})
-	while tips.size() > 4:
-		tips.pop_back()
-	tips_changed.emit()
-	banner.emit("Tipp von %s: verdächtige Figur im Raum «%s»! Steckbrief links." % [who, room], Look.YELLOW)
-	Sfx.play("ding")
+func npc_pay(n, mogel: bool) -> void:
+	_pay(n, n.spot, mogel)
 
 
-## Ein Teammitglied hat eine Petze aufgehalten
-func _intercept(p: Dictionary, n) -> void:
-	if n.tip == null:
-		return
-	n.calm()
-	_react_npc(n, 7, 3.0)
-	_popup(n.position + Vector3.UP * 2.2, "ACH, EGAL …", Look.TEAL, 56, "pop")
-	p.points += P_TALK
-	p.st["assists"] = p.st.get("assists", 0) + 1
-	_to(p.id, "_c_banner", ["Petze aufgehalten! %s hat alles vergessen. +%d" % [n.npc_name, P_TALK], Look.GREEN, "ding"])
-	_team("_c_log", ["+%d  %s hat die Petze %s aufgehalten" % [P_TALK, p.nm, n.npc_name]])
-	_pstat(p, "intercept", {"npc": n.npc_name, "room": office.room_at(p.pos), "m": int(minute)})
-	_add_chaos(P_TALK)
+func _start_stich(c, sid: int, pos: Vector3, seen: bool) -> void:
+	c.stich_t = STICH_TIME
+	if c is Dictionary:
+		c.stich_pos = pos
+		_to(c.id, "_c_banner", ["STICHPROBE! %s Bleib an der Kasse stehen …" % ("Die Aufsicht hat genau hingeschaut." if seen else "Zufällig ausgewählt."), Look.ORANGE, "uhoh"])
+	else:
+		c.stich_spot = sid
+	_popup(pos + Vector3.UP * 2.3, "STICHPROBE", Look.ORANGE, 52, "ding")
+	if aufsicht != null:
+		aufsicht.go_check(pos + Vector3(1.0, 0, -0.4))
 
 
-## Umziehen: neuer Doppelgänger. Alte Steckbriefe passen dann nur noch auf den echten Kollegen.
+func _stich_done(c, pos: Vector3) -> void:
+	if has_unpaid(c):
+		_popup(pos + Vector3.UP * 2.3, "ERTAPPT!", Look.RED, 80, "fired")
+		check_figure(c if not c is Dictionary else null, c if c is Dictionary else null, {}, "Stichprobe")
+	else:
+		_popup(pos + Vector3.UP * 2.3, "ALLES OK", Look.GREEN, 52, "pop")
+		if c is Dictionary:
+			_to(c.id, "_c_banner", ["Stichprobe bestanden. Danke für den Einkauf!", Look.GREEN, ""])
+
+
+## Vor der Stichprobe davongelaufen: Herr Brunner kommt
+func _ran_away(c, pos: Vector3) -> void:
+	c.alarm_t = ALARM_TIME
+	_popup(pos + Vector3.UP * 2.3, "HALT! STICHPROBE!", Look.RED, 70, "uhoh")
+	if security != null:
+		security.chase(c if not c is Dictionary else null, c if c is Dictionary else null, true)
+	_side("guard", "_c_banner", ["Jemand ist vor der Stichprobe davongelaufen! (rot markiert)", Look.RED, "uhoh"])
+	if c is Dictionary:
+		_to(c.id, "_c_banner", ["Du bist vor der Stichprobe weggelaufen – jetzt bist du markiert!", Look.RED, "uhoh"])
+	else:
+		c.flee()
+
+
+func _untag(p: Dictionary) -> void:
+	var n := 0
+	for e in p.bag:
+		if not e[1] and e[2]:
+			e[2] = false
+			n += 1
+	p.busy_t = 0.6
+	p.busy_action = 1
+	p.st["untags"] = p.st.get("untags", 0) + n
+	_to(p.id, "_c_banner", ["%d Etikett%s entfernt – jetzt piepst nichts mehr." % [n, "" if n == 1 else "e"], Look.GREEN, "pop"])
+	_pstat(p, "untag", {"n": n, "room": mall.room_at(p.pos), "m": int(minute)})
+
+
+func npc_untag(n) -> void:
+	for e in n.bag:
+		if not e[1] and e[2]:
+			e[2] = false
+
+
+## Umziehen in der Kabine: neuer Doppelgänger. Alte Steckbriefe passen dann nur noch aufs Original.
 func _change(p: Dictionary) -> void:
 	p.change_ready = _time + CHANGE_COOLDOWN
 	p.busy_t = 0.8
@@ -2017,149 +2109,354 @@ func _change(p: Dictionary) -> void:
 	_all("_c_look", [p.slot, p.color, p.acc, p.acc_color])
 	var like: String = npcs[p.twin].npc_name if p.twin >= 0 else "niemand sonst"
 	_to(p.id, "_c_banner", ["Umgezogen! Du siehst jetzt aus wie %s." % like, Look.GREEN, "pop"])
-	_pstat(p, "change", {"room": office.room_at(p.pos), "m": int(minute)})
+	_pstat(p, "change", {"room": mall.room_at(p.pos), "m": int(minute)})
 
 
-## Kontrolle des Chefs: Alle Kollegen gehen an ihren Platz. Wer jetzt noch herumrennt, fällt auf.
-func _control(p: Dictionary) -> void:
-	control_ready = _time + CONTROL_COOLDOWN
-	_control_t = CONTROL_TIME
-	for n in npcs:
-		n.order_to_desk(CONTROL_TIME)
-	_popup(p.pos + Vector3.UP * 2.6, "ALLE AN DEN PLATZ!", Look.RED, 80, "uhoh")
-	_to(p.id, "_c_banner", ["Kontrolle! Alle Kollegen gehen an ihren Platz – wer rennt jetzt noch herum?", Look.YELLOW, ""])
-	_team("_c_banner", ["KONTROLLE! Der Chef ruft alle an den Platz. Schnell hinsetzen!", Look.RED, "uhoh"])
-	print("[Kontrolle] %s ruft alle an den Platz" % p.nm)
-	_pstat(p, "control", {"m": int(minute)})
+# ---------- Ausgang ----------
+
+## Die Diebstahlsicherung piepst: Türen zu, Herr Brunner rennt los
+func _alarm(c, pos: Vector3) -> void:
+	c.alarm_t = ALARM_TIME
+	mall.alarm()
+	mall.close_doors(DOOR_TIME)
+	_remote("_c_alarm", [pos])
+	if not Net.dedicated and player:
+		Sfx.play_at("alarm", pos, _ear())
+	_popup(pos + Vector3.UP * 2.4, "PIEP PIEP PIEP!", Look.RED, 90)
+	if security != null:
+		security.chase(c if not c is Dictionary else null, c if c is Dictionary else null, true)
+	var why := "Etikett" if has_tag(c) else "Korb nicht bezahlt"
+	_side("guard", "_c_banner", ["ALARM am Ausgang (%s)! Die Türen sind zu – schnapp dir die rot markierte Figur!" % why, Look.RED, ""])
+	if c is Dictionary:
+		_to(c.id, "_c_banner", ["ALARM (%s)! Die Türen gehen zu – lauf weg, tauch unter, Etiketten ab!" % why, Look.RED, ""])
+		_side("thief", "_c_log", ["Alarm bei %s!" % c.nm], c.id)
+		_pstat(c, "alarm", {"why": why, "m": int(minute)})
+	else:
+		_side("thief", "_c_log", ["Alarm bei %s (Bot)!" % c.npc_name])
+		c.flee()
+	_stat("alarm", {"who": c.nm if c is Dictionary else c.npc_name, "bot": not c is Dictionary, "why": why, "m": int(minute)})
 
 
-# ---------- Feuern ----------
+## Draussen mit Ware, die niemand bezahlt hat: Beute!
+func _bank(c) -> void:
+	var total := 0
+	var names: Array = []
+	var frech := false
+	var best_v := 0
+	var best_k := ""
+	var loot: Array = []
+	for e in c.bag:
+		if not e[1]:
+			loot.append([e[0], e[3]])
+	for k in c.basket:
+		loot.append([k, false])
+	for l in loot:
+		var v := int(_info(l[0])["value"])
+		if l[1]:
+			v = int(v * FRECH_MUL)
+			frech = true
+		total += v
+		names.append(_info(l[0])["name"])
+		if v > best_v:
+			best_v = v
+			best_k = l[0]
+	var cover: bool = c.receipt > 0
+	if cover:
+		total = int(total * (1.0 + RECEIPT_BONUS))
+	c.bag = []
+	c.basket = []
+	c.receipt = 0
+	if total <= 0:
+		return
+	beute += total
+	_scores_dirty = true
+	var who: String = c.nm if c is Dictionary else c.npc_name
+	if _best_item.is_empty() or best_v > int(_best_item[2]):
+		_best_item = [who + ("" if c is Dictionary else " (Bot)"), _info(best_k)["name"], best_v]
+	var extra: Array = []
+	if frech:
+		extra.append("frech ×1,5")
+	if cover:
+		extra.append("mit Kassenzettel +20 %")
+	var ex := " (%s)" % ", ".join(extra) if not extra.is_empty() else ""
+	if c is Dictionary:
+		c.points += total
+		c.loot += total
+		c.steals.append([", ".join(names), total])
+		c.st["banked"] = c.st.get("banked", 0) + total
+		_to(c.id, "_c_banner", ["BEUTE! +%s Fr. – %s%s" % [_fr(total), ", ".join(names), ex], Look.GREEN, "kaching"])
+		_pstat(c, "bank", {"value": total, "items": names, "frech": frech, "cover": cover, "m": int(minute)})
+	else:
+		_bot_loot[c.npc_name] = _bot_loot.get(c.npc_name, 0) + total
+		_stat("bank", {"name": c.npc_name, "bot": true, "value": total, "items": names, "m": int(minute)})
+	_side("thief", "_c_log", ["+%s Fr.  %s: %s" % [_fr(total), who, ", ".join(names)]])
+	_side("guard", "_c_log", ["Inventur: %s fehlt! (−%s Fr.)" % [", ".join(names), _fr(total)]])
+	print("[Beute] %s: +%d (%s)%s" % [who, total, ", ".join(names), ex])
+	if phase == "day" and beute >= target and _pending.is_empty():
+		_pending = ["thief", "Genug Beute rausgebracht!"]
 
 
-## Der Chef feuert eine Figur: n = Kollege oder q = Spieler. by = der Chef als Spieler ({} = Computer).
-func fire_figure(n, q, by: Dictionary = {}) -> void:
-	var b_name: String = by.nm if not by.is_empty() else "Herr Brunner"
-	if q != null:
-		q.down_t = RESPAWN
-		q.downs += 1
-		q.carrying = ""
-		q.hold_t = 0.0
-		_free_seat(q)
-		_popup(q.pos + Vector3.UP * 2.2, "GEFEUERT!", Look.RED, 96, "fired")
-		_all("_c_player_out", [q.slot])
-		_to(q.id, "_c_fired", [RESPAWN])
-		if not by.is_empty():
-			by.points += P_FIRE
-			by.hits += 1
-			_to(by.id, "_c_banner", ["Volltreffer! %s war ein Unruhestifter. +%d" % [q.nm, P_FIRE], Look.GREEN, "ding"])
-			_to(by.id, "_c_log", ["+%d  %s gefeuert" % [P_FIRE, q.nm]])
-		_team("_c_banner", ["%s wurde gefeuert! %d Chaos" % [q.nm, CHAOS_FIRED], Look.RED, ""], q.id)
-		_team("_c_log", ["%d  %s wurde gefeuert" % [CHAOS_FIRED, q.nm]])
-		print("[Gefeuert] %s (von %s)" % [q.nm, b_name])
-		_stat("fire", {"boss": b_name, "ai": by.is_empty(), "target": q.nm, "target_sid": q.sid, "correct": true,
-			"room": office.room_at(q.pos), "m": int(minute)})
-		_add_chaos(CHAOS_FIRED)
-	elif n != null:
-		strikes += 1
-		_popup(n.position + Vector3.UP * 2.2, "WAS?! ICH?!", Look.PINK, 72, "scream")
-		_react_npc(n, 6, 2.0)
-		n.fired_wrongly()
-		if not by.is_empty():
-			by.points = maxi(0, by.points + P_STRIKE)
-			by.misses += 1
-			_to(by.id, "_c_banner", ["Fehlgriff! %s war ein echter Kollege. (%d von %d)" % [n.npc_name, strikes, MAX_STRIKES], Look.RED, "uhoh"])
-			_to(by.id, "_c_log", ["%d  Fehlgriff: %s" % [P_STRIKE, n.npc_name]])
-		_team("_c_banner", ["Der Chef hat %s gefeuert – Fehlgriff %d von %d! +%d Chaos" % [n.npc_name, strikes, MAX_STRIKES, CHAOS_STRIKE], Look.GREEN, "ding"])
-		for x in players.values():
-			if x.in_day and x.twin == n.idx:
-				_to(x.id, "_c_log", ["Dein Doppelgänger %s ist weg. Zieh dich besser um!" % n.npc_name])
-		print("[Fehlgriff] %s feuert %s (%d/%d)" % [b_name, n.npc_name, strikes, MAX_STRIKES])
-		_stat("fire", {"boss": b_name, "ai": by.is_empty(), "target": n.npc_name, "target_sid": "", "correct": false,
-			"room": office.room_at(n.position), "m": int(minute)})
-		_add_chaos(CHAOS_STRIKE)
-		if strikes >= MAX_STRIKES and (_pending.is_empty() or _pending[0] != "team"):
-			_pending = ["team", "Der Chef hat drei Unschuldige gefeuert – jetzt fliegt er selbst!"]
+## Eine Figur ist auf dem Parkplatz angekommen und fährt heim
+func npc_left(n) -> void:
+	if has_unpaid(n) or not n.basket.is_empty():
+		_bank(n)
+	n.bag.clear()
+	n.basket.clear()
+	n.receipt = 0
 
 
-## Wer gefeuert wurde, kommt als Temporär zurück: neues Aussehen, anderer Ort
-func _respawn(p: Dictionary) -> void:
-	p.down_t = 0.0
-	_give_twin(p)
-	p.pos = _hidden_spawn()
-	p.yaw = randf() * TAU
-	p.change_ready = _time + 8.0
-	p.last_pos = p.pos
-	_all("_c_player_back", [_player_look(p)])
+# ---------- Petzen, Kameras, Durchsage ----------
+
+func deliver_tip(n) -> void:
+	var tip: Dictionary = n.tip
+	n.calm()
+	_react_npc(n, 7, 2.5)
+	_popup(n.position + Vector3.UP * 2.3, "DA HAT JEMAND GEKLAUT!", Look.RED, 56, "uhoh")
+	_send_tip(tip, n.npc_name)
+	var q = null
+	for x in players.values():
+		if x.slot == tip["slot"]:
+			q = x
+	if q != null and q.in_day:
+		if same_look([q.color, q.acc, q.acc_color], tip["color"], tip["acc"], tip["acc_color"]):
+			_to(q.id, "_c_banner", ["%s hat dich bei den Aufpassern beschrieben. Zieh dich schnell um!" % n.npc_name, Look.RED, "uhoh"])
+		else:
+			_to(q.id, "_c_banner", ["%s hat dich verpfiffen – aber du siehst längst anders aus." % n.npc_name, Look.GREEN, ""])
+	_stat("tip", {"by": n.npc_name, "culprit": q.nm if q != null else "", "what": tip["what"], "room": tip["room"], "m": int(minute)})
+
+
+## Steckbrief an die menschlichen Aufpasser – oder ein Bot geht der Sache nach
+func _send_tip(tip: Dictionary, who: String) -> void:
+	if _human_guards():
+		_side("guard", "_c_tip", [tip["color"], tip["acc"], tip["acc_color"], tip["room"], who, tip["what"]])
+		return
+	var hunter = detective if detective != null and detective.present else security
+	if hunter != null:
+		hunter.hunt(tip)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _c_fired(secs: float) -> void:
-	fired = true
+func _c_tip(color: Color, acc: Array, acc_color: Color, room: String, who: String, what: String) -> void:
+	tips.push_front({"color": color, "acc": acc, "acc_color": acc_color, "room": room, "who": who, "what": what,
+		"t": Time.get_ticks_msec()})
+	while tips.size() > 4:
+		tips.pop_back()
+	tips_changed.emit()
+	banner.emit("%s: Jemand hat %s eingesteckt (%s)! Steckbrief links." % [who, what, room], Look.YELLOW)
+	Sfx.play("ding")
+
+
+func _intercept(p: Dictionary, n) -> void:
+	if n.tip == null:
+		return
+	n.calm()
+	_react_npc(n, 7, 3.0)
+	_popup(n.position + Vector3.UP * 2.2, "ACH, EGAL …", Look.TEAL, 56, "pop")
+	p.points += P_TALK
+	_to(p.id, "_c_banner", ["Petze abgelenkt! %s hat alles vergessen. +%d" % [n.npc_name, P_TALK], Look.GREEN, "ding"])
+	_side("thief", "_c_log", ["%s hat die Petze %s abgelenkt" % [p.nm, n.npc_name]])
+	_pstat(p, "intercept", {"npc": n.npc_name, "room": mall.room_at(p.pos), "m": int(minute)})
+
+
+## Durchsage: Gratis-Glace beim Brunnen. Die Kundschaft geht hin – wer weiter einkauft, fällt auf.
+func _announce(p: Dictionary) -> void:
+	glace_ready = _time + GLACE_COOLDOWN
+	_glace_t = GLACE_TIME
+	for n in npcs:
+		n.glace(GLACE_TIME)
+	_popup(mall.FOUNTAIN + Vector3.UP * 3.0, "GRATIS-GLACE!", Look.PINK, 90, "ding")
+	if not p.is_empty():
+		_to(p.id, "_c_banner", ["Durchsage! Die Kundschaft geht zum Brunnen – wer kauft jetzt noch ein?", Look.YELLOW, ""])
+		_side("guard", "_c_log", ["%s macht eine Durchsage" % p.nm], p.id)
+		_pstat(p, "announce", {"m": int(minute)})
+	_side("thief", "_c_banner", ["DURCHSAGE: Gratis-Glace beim Brunnen! Alle gehen hin – wer jetzt noch einkauft, fällt auf.", Look.PINK, "ding"])
+
+
+# ---------- Taschenkontrolle ----------
+
+## Eine Figur wird kontrolliert: n = Bot/NPC oder q = Spieler. by = Aufpasser als Spieler ({} = Computer).
+## how: "Stichprobe" = zufällige Kontrolle an der Kasse (ohne Fehlkontrolle)
+func check_figure(n, q, by: Dictionary = {}, how := "", ai_name := "") -> void:
+	var c = q if q != null else n
+	if c == null:
+		return
+	var pos: Vector3 = q.pos if q != null else n.position
+	var b_name: String = by.nm if not by.is_empty() else ai_name if ai_name != "" else "Frau Meier"
+	var guilty: bool = has_unpaid(c) or (c.alarm_t > 0.0 and not c.basket.is_empty())
+	var who: String = q.nm if q != null else n.npc_name
+	if guilty:
+		var value := _unpaid_value(c)
+		for k in c.basket:
+			value += int(_info(k)["value"])
+		_popup(pos + Vector3.UP * 2.3, "ERWISCHT!", Look.RED, 96, "fired")
+		beute = maxi(0, beute - BUST_FINE)
+		_scores_dirty = true
+		if q != null:
+			q.down_t = BAN_TIME
+			q.downs += 1
+			q.hold_t = 0.0
+			_empty(q)
+			_free_seat(q)
+			_all("_c_player_out", [q.slot])
+			_to(q.id, "_c_busted", [BAN_TIME, value, b_name])
+			_side("thief", "_c_banner", ["%s wurde erwischt! −%d Fr. Busse" % [q.nm, BUST_FINE], Look.RED, ""], q.id)
+		else:
+			_side("thief", "_c_log", ["%s (Bot) wurde erwischt" % n.npc_name])
+			n.busted()
+		if not by.is_empty():
+			var pts := P_CATCH + value / 2
+			by.points += pts
+			by.hits += 1
+			_to(by.id, "_c_banner", ["Volltreffer! Ware für %s Fr. sichergestellt. +%d" % [_fr(value), pts], Look.GREEN, "ding"])
+			_side("guard", "_c_log", ["%s hat %s erwischt (%s Fr.)" % [by.nm, who, _fr(value)]])
+			_pstat(by, "check", {"correct": true, "target": who, "bot": q == null, "value": value, "room": mall.room_at(pos), "m": int(minute)})
+		else:
+			_side("guard", "_c_log", ["%s hat %s erwischt (%s Fr.)" % [b_name, "jemanden" if q == null else who, _fr(value)]])
+		print("[Erwischt] %s (von %s, %s)" % [who, b_name, how if how != "" else "Kontrolle"])
+		_stat("bust", {"by": b_name, "ai": by.is_empty(), "target": who, "bot": q == null, "value": value, "how": how,
+			"room": mall.room_at(pos), "m": int(minute)})
+		return
+	if how == "Stichprobe":
+		return
+	# Unschuldig kontrolliert!
+	strikes += 1
+	beute += SORRY
+	_scores_dirty = true
+	_wrong.append([b_name, who])
+	_popup(pos + Vector3.UP * 2.3, "FRECHHEIT!", Look.PINK, 80, "scream")
+	_all("_c_banner", ["%s war KEIN Dieb! Fehlkontrolle %d von %d" % [who, strikes, MAX_STRIKES], Look.PINK, ""])
+	if q != null:
+		q.points += SORRY
+		_to(q.id, "_c_banner", ["Zu Unrecht kontrolliert – deine Tasche war sauber! +%d Gutschein" % SORRY, Look.GREEN, "ding"])
+	else:
+		_react_npc(n, 6, 2.0)
+		if n.kind == "shopper":
+			n.wronged()
+			for x in players.values():
+				if x.in_day and x.twin == n.idx:
+					_to(x.id, "_c_log", ["Dein Doppelgänger %s geht beleidigt heim. Zieh dich besser um!" % n.npc_name])
+	if not by.is_empty():
+		by.points += P_WRONG
+		by.misses += 1
+		_pstat(by, "check", {"correct": false, "target": who, "bot": q == null, "value": 0, "room": mall.room_at(pos), "m": int(minute)})
+	_side("thief", "_c_log", ["Fehlkontrolle! +%d Fr. Gutschein für euch" % SORRY])
+	print("[Fehlkontrolle] %s kontrolliert %s (%d/%d)" % [b_name, who, strikes, MAX_STRIKES])
+	_stat("bust", {"by": b_name, "ai": by.is_empty(), "target": who, "bot": q == null, "value": 0, "wrong": true,
+		"room": mall.room_at(pos), "m": int(minute)})
+	if strikes >= MAX_STRIKES and _pending.is_empty():
+		_pending = ["thief", "Drei Unschuldige kontrolliert – die Aufpasser sind gefeuert!"]
+	elif beute >= target and _pending.is_empty():
+		_pending = ["thief", "Genug Beute – dank der Gutscheine für Unschuldige!"]
+
+
+## Nach dem Hausverbot: neues Aussehen, draussen auf dem Parkplatz
+func _respawn(p: Dictionary) -> void:
+	p.down_t = 0.0
+	_give_twin(p)
+	p.pos = _spawn_outside()
+	p.yaw = PI
+	p.zone = "out"
+	p.change_ready = _time + 6.0
+	p.last_pos = p.pos
+	for q in players.values():
+		_to(q.id, "_c_player_back", [_player_look(p, q)])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _c_busted(secs: float, value: int, by: String) -> void:
+	busted = true
 	down_left = secs
+	_spect_t = 0.0
 	if player:
 		player.stand()
 		player.set_gone(true)
-	banner.emit("GEFEUERT! In %d Sekunden bist du als Temporär zurück." % int(secs), Look.RED)
+	banner.emit("ERWISCHT von %s! Ware für %s Fr. ist weg. Hausverbot: %d s – schau so lange durch die Kameras." % [by, _fr(value), int(secs)], Look.RED)
+	Sfx.play("fired")
 
 
-# ---------- Feierabend ----------
+# ---------- Ladenschluss ----------
 
-## 17 Uhr: Was noch herumliegt, wird entdeckt. Dann wird abgerechnet.
 func _closing_time() -> void:
-	if poop_owner != 0:
-		var o := poop_owner
-		poop_owner = 0
-		_world("poop", 0, false)
-		_trigger("poop", o, "WER WAR DAS?!!", office.BOSS_DESK, "die Putzequipe", null, null)
-	if chaos >= target:
-		_end_day("team", "Das Büro versinkt im Chaos!")
+	if beute >= target:
+		_end_day("thief", "Genug Beute rausgebracht!")
 	else:
-		_end_day("boss", "Der Chef hat den Laden im Griff behalten.")
+		_end_day("guard", "Ladenschluss, und zu wenig Beute draussen.")
 
 
-## winner: "team", "boss" oder "" (niemand, z. B. weil alle gegangen sind)
+## winner: "thief", "guard" oder "" (niemand)
 func _end_day(winner: String, reason: String) -> void:
 	_pending = []
-	var team_n := 0
-	for p in players.values():
-		if p.played and p.role == "team":
-			team_n += 1
 	var res: Array = []
 	for p in players.values():
 		var won: bool = p.played and winner != "" and p.role == winner
 		if won:
-			var bonus: int = P_WIN + (60 * team_n if p.role == "boss" else 0)
-			p.points += bonus
+			p.points += P_WIN
 			p.wins += 1
 		if p.in_day:
 			_summary(p, "end", won)
 		if p.played:
 			res.append({"slot": p.slot, "name": p.nm, "role": p.role, "points": p.points, "total": p.total + p.points,
-				"won": won, "downs": p.downs, "pranks": p.pranks, "hits": p.hits, "misses": p.misses})
+				"won": won, "downs": p.downs, "steals": p.steals, "loot": p.loot, "hits": p.hits, "misses": p.misses})
 			p.total += p.points
 			p.points = 0
 		p.in_day = false
 		p.played = false
 	res.sort_custom(func(a, b): return a["points"] > b["points"])
+	awards = _awards(res)
 	phase = "end"
 	_end_t = 18.0
-	print("[Ende] Sieger: %s (%s) Chaos %d/%d  %s" % [winner if winner != "" else "niemand", reason, chaos, target,
-		res.map(func(r): return "%s %d%s" % [r["name"], r["points"], " (Chef)" if r["role"] == "boss" else ""])])
-	_stat("day_end", {"day": _day_id, "winner": winner, "reason": reason, "chaos": chaos, "target": target, "strikes": strikes,
-		"results": res.map(func(r): return {"name": r["name"], "role": r["role"], "points": r["points"], "won": r["won"],
-			"fired": r["downs"] > 0, "pranks": r["pranks"].size(), "reports": r["hits"]})})
-	_all("_c_end", [res, _end_t, winner, reason, chaos, target])
-	_all("_c_roster", [_roster()])
+	print("[Ende] Sieger: %s (%s) Beute %d/%d  %s" % [winner if winner != "" else "niemand", reason, beute, target,
+		res.map(func(r): return "%s %d%s" % [r["name"], r["points"], " (Aufpasser)" if r["role"] == "guard" else ""])])
+	_stat("day_end", {"day": _day_id, "winner": winner, "reason": reason, "beute": beute, "target": target, "strikes": strikes,
+		"bots": _bot_loot, "results": res.map(func(r): return {"name": r["name"], "role": r["role"], "points": r["points"], "won": r["won"],
+			"busted": r["downs"], "loot": r["loot"], "hits": r["hits"], "misses": r["misses"]})})
+	_all("_c_end", [res, _end_t, winner, reason, beute, target, awards])
+	_send_roster()
+
+
+## Auszeichnungen und die grosse Enthüllung: Wer war alles Langfinger?
+func _awards(res: Array) -> Array:
+	var out: Array = []
+	var thieves: Array = []
+	for r in res:
+		if r["role"] == "thief":
+			thieves.append("%s %s Fr." % [r["name"], _fr(r["loot"])])
+	for n in npcs:
+		if n.kind == "thief":
+			thieves.append("%s (Bot) %s Fr." % [n.npc_name, _fr(_bot_loot.get(n.npc_name, 0))])
+	out.append("Die Langfinger waren: " + ", ".join(thieves))
+	var best_thief := {}
+	var best_guard := {}
+	var most_busted := {}
+	for r in res:
+		if r["role"] == "thief" and r["loot"] > 0 and (best_thief.is_empty() or r["loot"] > best_thief["loot"]):
+			best_thief = r
+		if r["role"] == "guard" and r["hits"] > 0 and (best_guard.is_empty() or r["hits"] > best_guard["hits"]):
+			best_guard = r
+		if r["downs"] >= 2 and (most_busted.is_empty() or r["downs"] > most_busted["downs"]):
+			most_busted = r
+	if not best_thief.is_empty():
+		out.append("Meisterdieb·in: %s (%s Fr.)" % [best_thief["name"], _fr(best_thief["loot"])])
+	if not _best_item.is_empty():
+		out.append("Dreistester Klau: %s mit %s (%s Fr.)" % _best_item)
+	if not best_guard.is_empty():
+		out.append("Adlerauge: %s (%d erwischt)" % [best_guard["name"], best_guard["hits"]])
+	for w in _wrong.slice(0, 2):
+		out.append("Peinlichste Kontrolle: %s hat %s durchsucht – unschuldig!" % w)
+	if not most_busted.is_empty():
+		out.append("Stammgast beim Hausverbot: %s (%d×)" % [most_busted["name"], most_busted["downs"]])
+	return out
 
 
 @rpc("authority", "call_remote", "reliable")
-func _c_end(res: Array, wait := 18.0, winner := "", reason := "", c := 0, tg := 0) -> void:
+func _c_end(res: Array, wait := 18.0, winner := "", reason := "", b := 0, tg := 0, aw: Array = []) -> void:
 	results = res
+	awards = aw
 	end_wait = wait
 	end_left = wait
 	end_winner = winner
 	end_reason = reason
-	me["chaos"] = c
+	me["beute"] = b
 	me["target"] = tg
 	_bot_ends += 1
 	_bot_quit = 0.0
@@ -2167,10 +2464,11 @@ func _c_end(res: Array, wait := 18.0, winner := "", reason := "", c := 0, tg := 
 	career_gain = maxi(0, int(mine.get("points", 0)))
 	if not mine.is_empty() and not Net.bot:
 		_career_add(career_gain, mine.get("won", false))
-	fired = false
+	busted = false
 	phase = "end"
 	if player:
 		player.frozen = true
+		player.view_cctv(-1, mall.CAMERAS)
 	phase_changed.emit()
 	Sfx.play("end" if not mine.get("won", false) else "ding")
 
@@ -2182,27 +2480,27 @@ func my_result() -> Dictionary:
 	return {}
 
 
-## Titel für diesen einen Tag
 func rank_title(r: Dictionary) -> String:
-	if r.get("role", "team") == "boss":
+	if r.get("role", "thief") == "guard":
 		if r.get("misses", 0) >= 2:
-			return "Blindes Huhn mit Krawatte"
+			return "Blindes Huhn mit Funkgerät"
 		if r.get("hits", 0) >= 3:
-			return "Eiserner Besen"
-		return "Chef vom Dienst"
-	var pts: int = r.get("points", 0)
+			return "Adlerauge vom Dienst"
+		if r.get("hits", 0) >= 1:
+			return "Ladendetektiv·in mit Riecher"
+		return "Hat schön aufgepasst"
+	var loot: int = r.get("loot", 0)
 	if r.get("downs", 0) >= 2:
-		return "Dauergast im Personalbüro"
-	if pts >= 1000:
-		return "Chaos-Legende"
-	if pts >= 500:
-		return "Unruhestifter·in mit Talent"
-	if pts >= 150:
-		return "Praktikant·in mit Potenzial"
-	return "Unauffällig … zu unauffällig"
+		return "Stammgast beim Hausverbot"
+	if loot >= 1200:
+		return "Phantom vom Center"
+	if loot >= 500:
+		return "Langfinger mit Talent"
+	if loot >= 100:
+		return "Gelegenheitsdieb·in"
+	return "Ehrliche Haut … leider"
 
 
-## Karriere: alle Punkte, die je auf diesem Gerät erspielt wurden
 func career() -> Dictionary:
 	var cfg := ConfigFile.new()
 	cfg.load("user://einstellungen.cfg")
@@ -2231,7 +2529,6 @@ func _career_add(pts: int, won: bool) -> void:
 # Hilfen für die eigene Figur
 # ======================================================================
 
-## Andere Figuren schieben weich weg (statt wie eine Wand zu blockieren)
 func separation(pos: Vector3) -> Vector3:
 	var push := Vector3.ZERO
 	for n in npc_nodes:
@@ -2254,7 +2551,6 @@ func _push(a: Vector3, b: Vector3) -> Vector3:
 # Statistik (nur auf dem Server): eine Zeile pro Ereignis, für das Admin-Panel
 # ======================================================================
 
-## Wer ist gerade da? Wird alle paar Sekunden in eine kleine Datei geschrieben.
 func _write_status() -> void:
 	if not Net.dedicated:
 		return
@@ -2266,26 +2562,25 @@ func _write_status() -> void:
 	if f:
 		f.store_string(JSON.stringify({"t": int(Time.get_unix_time_from_system()), "phase": phase, "port": Net.port,
 			"code": office_code, "public": public_office, "max": MAX_PLAYERS,
-			"minute": int(minute), "version": VERSION, "chaos": chaos, "target": target, "strikes": strikes, "players": list}))
+			"minute": int(minute), "version": VERSION, "beute": beute, "target": target, "strikes": strikes, "players": list}))
 		f.close()
 
 
-## Ereignis eines Spielers (mit Name, Besuchs-Kennung und Geräte-Kennung)
 func _pstat(p: Dictionary, event: String, data := {}) -> void:
 	if not Net.dedicated:
 		return
 	data["name"] = p.nm
 	data["sid"] = p.sid
 	data["pid"] = p.pid
+	data["role"] = p.role
 	_stat(event, data)
 
 
 func _used(p: Dictionary, what: String) -> void:
 	p.st["uses"] = p.st.get("uses", 0) + 1
-	_pstat(p, "use", {"what": what, "room": office.room_at(p.pos), "m": int(minute)})
+	_pstat(p, "use", {"what": what, "room": mall.room_at(p.pos), "m": int(minute)})
 
 
-## Läuft für jeden Spieler jeden Schritt mit: Strecke, Rennen, Sprünge, Aufenthalt pro Raum …
 func _track(p: Dictionary, delta: float) -> void:
 	var st: Dictionary = p.st
 	var d := Vector2(p.pos.x - p.last_pos.x, p.pos.z - p.last_pos.z).length()
@@ -2297,11 +2592,10 @@ func _track(p: Dictionary, delta: float) -> void:
 	if p.was_floor and not p.on_floor and p.sit_spot < 0:
 		st["jumps"] += 1
 	p.was_floor = p.on_floor
-	var room: String = office.room_at(p.pos)
+	var room: String = mall.room_at(p.pos)
 	st["rooms"][room] = st["rooms"].get(room, 0.0) + delta
 
 
-## Zusammenfassung eines Spielers für diesen Arbeitstag (einmal: am Ende oder beim Gehen)
 func _summary(p: Dictionary, how: String, won: bool) -> void:
 	var st: Dictionary = p.st
 	if st.is_empty() or st.get("done", true) or not Net.dedicated:
@@ -2310,10 +2604,9 @@ func _summary(p: Dictionary, how: String, won: bool) -> void:
 	var rooms := {}
 	for r in st["rooms"]:
 		rooms[r] = int(st["rooms"][r])
-	_pstat(p, "day_player", {"how": how, "role": p.role, "won": won, "points": p.points, "fired": p.downs > 0, "downs": p.downs,
-		"pranks": p.pranks.size(), "reports": p.hits, "hits": p.hits, "misses": p.misses,
-		"prepared": st["prepared"], "victim": st["victim"], "uses": st["uses"], "late": st["late"],
-		"assists": st["assists"], "changes": st["changes"],
+	_pstat(p, "day_player", {"how": how, "won": won, "points": p.points, "busted": p.downs, "loot": p.loot,
+		"hits": p.hits, "misses": p.misses, "steals": st["steals"], "banked": st["banked"], "untags": st["untags"],
+		"pays": st["pays"], "mogel": st["mogel"], "uses": st["uses"], "late": st["late"], "changes": st["changes"],
 		"seconds": int(_time - st["t0"]), "dist": int(st["dist"]), "sprint": int(st["sprint"]), "jumps": st["jumps"],
 		"rooms": rooms})
 
@@ -2336,7 +2629,7 @@ func _stat(event: String, data := {}) -> void:
 
 
 # ======================================================================
-# Testspieler (--bot): spielt automatisch Streiche und verpetzt
+# Anzeige bei jedem Spieler und Testspieler (--bot)
 # ======================================================================
 
 var _bot_hold := false
@@ -2368,12 +2661,17 @@ func _process(delta: float) -> void:
 		if _bot_quit > 2.0 and _bot_quit < 100.0:
 			_bot_quit = 100.0
 			var r := my_result()
-			print("[Bot %s] Ende: %s Punkte, %d Streiche" % [my_name, r.get("points", "?"), r.get("pranks", []).size()])
+			print("[Bot %s] Ende (%s): %s Punkte, Beute %s, erwischt %s" % [my_name, r.get("role", "?"), r.get("points", "?"),
+				r.get("loot", "?"), r.get("hits", "?")])
+			for a in awards:
+				print("   ", a)
 			if _bot_ends >= Net.rounds:
 				get_tree().quit()
+			elif solo:
+				play_solo(my_name)
 
 
-## Jedes Bild: Server-Zeit gleichmässig mitzählen und festlegen, was du siehst
+## Jedes Bild: Server-Zeit gleichmässig mitzählen; Aufpasser sehen die Kassenzettel in der Nähe
 func _update_view(delta: float) -> void:
 	_net_clock += delta
 	end_left = maxf(0.0, end_left - delta)
@@ -2384,12 +2682,28 @@ func _update_view(delta: float) -> void:
 	else:
 		_net_clock += err * minf(1.0, delta * 2.0)
 	ActorScript.net_clock = _net_clock
-	var all: bool = phase != "day" or player == null
-	office.update_view(player.global_position if player else Vector3.ZERO, all)
-	for n in npc_nodes:
-		n.set_shown(all or office.is_revealed(n.position))
+	if phase != "day" or player == null:
+		return
+	var guard := my_role == "guard"
+	var cam: int = player.cctv
+	var eye: Vector3 = player.global_position
+	for i in npc_nodes.size():
+		var n = npc_nodes[i]
+		var r: int = receipts_npc[i] if guard and i < receipts_npc.size() else -1
+		n.set_receipt(_receipt_text(r) if r >= 0 and _near_view(n.position, eye, cam) else "")
 	for s in puppets:
-		puppets[s].set_shown(all or office.is_revealed(puppets[s].position))
+		var r2: int = receipts_pl.get(s, -1) if guard else -1
+		puppets[s].set_receipt(_receipt_text(r2) if r2 >= 0 and _near_view(puppets[s].position, eye, cam) else "")
+
+
+func _near_view(p: Vector3, eye: Vector3, cam: int) -> bool:
+	if cam >= 0:
+		return p.distance_to(mall.CAMERAS[cam][0]) < mall.CAM_RANGE + 2.0
+	return p.distance_to(eye) < 9.0
+
+
+func _receipt_text(r: int) -> String:
+	return "Kassenzettel: %s Fr." % _fr(r) if r > 0 else "kein Kassenzettel"
 
 
 func _bot_tick(delta: float) -> void:
@@ -2400,36 +2714,27 @@ func _bot_tick(delta: float) -> void:
 	_bot_hold = false
 	_bot_report = false
 	if player.sitting:
-		_srv("_s_use")   # zuerst aufstehen
+		_srv("_s_use")
 		_bot_t = 0.5
 		return
 	var up := Vector3(0, 0.1, 0)
-	if Net.lazy and authority:
-		# Test: Sobald der Chef im Büro ist, wird der nächste Kollege zur Petze. Der Bot bleibt stehen.
-		if _bot_step == 0 and boss != null and boss.state != "away":
-			var me_p: Dictionary = players[1]
-			var best = null
-			for n in npcs:
-				if n.present and not n.is_boss and (best == null or n.position.distance_to(me_p.pos) < best.position.distance_to(me_p.pos)):
-					best = n
-			if best != null:
-				_bot_step = 1
-				print("[Test] %s soll petzen, Doppelgänger ist %s" % [best.npc_name, npcs[me_p.twin].npc_name])
-				best.tattle({"color": me_p.color, "acc": me_p.acc.duplicate(), "acc_color": me_p.acc_color,
-					"room": office.room_at(me_p.pos), "pos": me_p.pos, "slot": me_p.slot, "kind": "postit"})
+	if my_role == "guard" and Net.lazy:
+		# Test: Aufpasser tut nichts (misst, wie viel die Langfinger-Bots allein schaffen)
+		player.teleport(Vector3(18.0, 0.1, 21.5), 0.0)
+		_bot_t = 30.0
 		return
-	if my_role == "boss":
-		# Testchef: stellt sich neben eine Figur und feuert sie; ab und zu eine Kontrolle; prüft den Kaffee
-		match _bot_step % 6:
+	if my_role == "guard":
+		# Test-Aufpasser: stellt sich neben eine Figur und kontrolliert sie, ab und zu eine Durchsage
+		match _bot_step % 5:
 			0:
 				var cands: Array = []
 				for s in puppets:
 					if puppets[s].present:
 						cands.append(puppets[s])
-				if cands.is_empty() or randf() < 0.35:
+				if cands.is_empty() or randf() < 0.5:
 					cands = []
 					for n in npc_nodes:
-						if n.present:
+						if n.present and n.carrying & 3 >= 2:
 							cands.append(n)
 				if not cands.is_empty():
 					player.teleport(cands.pick_random().position + Vector3(0.9, 0.1, 0), 0.0)
@@ -2437,70 +2742,44 @@ func _bot_tick(delta: float) -> void:
 				_bot_report = true
 				_bot_t = 1.5
 			2:
-				if _bot_step % 24 == 2:
-					player.teleport(office.COFFEE_POS + Vector3(3.0, 0.1, 3.0), 0.0)
+				if _bot_step % 20 == 2:
+					player.teleport(mall.FOUNTAIN + Vector3(4.0, 0.1, 0), 0.0)
 					_bot_hold = true
 					_bot_t = 1.5
 			3:
-				player.teleport(office.COFFEE_POS + Vector3(0, 0.1, 0.5), 0.0)
+				next_cam()
 			4:
-				_srv("_s_use")
-			5:
 				_bot_t = 2.0
 		_bot_step += 1
 		return
-	# Petze unterwegs? Hinlaufen und aufhalten
+	# Petze unterwegs? Hinlaufen und ablenken
 	var pz: PackedInt32Array = me["petzen"]
-	if pz.size() > 0 and pz[0] < npc_nodes.size() and not fired:
+	if pz.size() > 0 and pz[0] < npc_nodes.size():
 		player.teleport(npc_nodes[pz[0]].position + Vector3(0.8, 0.1, 0.0), 0.0)
 		_bot_hold = true
 		_bot_t = 1.8
 		return
-	var desk: Vector3 = office.spots[my_desk_spot]["pos"]
-	var other: Dictionary = office.desks[(office.spots[my_desk_spot]["desk"] + 3 + _bot_step) % office.desks.size()]
-	match _bot_step % 18:
-		0:
-			player.teleport(office.LOCKER_POS + up, 0.0)
-		1:
-			_srv("_s_use")
-		2:
-			player.teleport(office.spots[office.by_kind["meetA"][(my_slot + _bot_step / 18) % 6]]["pos"] + up, 0.0)
-		3:
+	# Test-Langfinger: Regal – einstecken – Kabine – Etiketten ab – raus
+	var shelves: Array = mall.by_kind["shelf"]
+	match _bot_step % 10:
+		0, 2:
+			player.teleport(mall.spots[shelves[(randi() % shelves.size())]]["pos"] + up, 0.0)
+		1, 3:
 			_bot_hold = true
-			_bot_t = 1.8
+			_bot_t = 2.2
 		4:
-			player.teleport(office.COFFEE_POS + Vector3(0, 0.1, 0.5), 0.0)
+			var cab: Array = mall.by_kind["cabin"]
+			player.teleport(mall.spots[cab[randi() % cab.size()]]["pos"] + up, 0.0)
 		5:
 			_bot_hold = true
-			_bot_t = 3.0
-		6:
-			player.teleport(other["stapler_pos"] + up, 0.0)
-		7:
-			_srv("_s_use")
-		8:
-			player.teleport(office.FRIDGE_POS + Vector3(-1.1, 0.1, 0), 0.0)
-		9:
-			_bot_hold = true
-			_bot_t = 2.5
-		10:
-			player.teleport(office.spots[other["seat"]]["pos"] + up, 0.0)
-		11:
-			_bot_hold = true
 			_bot_t = 3.5
-		12:
-			player.teleport(office.BOSS_DESK + Vector3(0, 0.1, 1.15), 0.0)
-		13:
-			_bot_hold = true
-			_bot_t = 4.0
-		14:
-			# umziehen im Spind
-			player.teleport(office.LOCKER_POS + up, 0.0)
-		15:
-			_bot_hold = true
-			_bot_t = 2.8
-		16:
-			player.teleport(desk + up, 0.0)
-		17:
-			_srv("_s_use")
-			_bot_t = 6.0
+		6:
+			player.teleport(Vector3(-5.3, 0.1, 12.5), 0.0)
+		7:
+			player.teleport(Vector3(-5.3, 0.1, 14.6), 0.0)
+		8:
+			player.teleport(Vector3(-5.0, 0.1, 17.0), 0.0)
+			_bot_t = 2.0
+		9:
+			player.teleport(Vector3(-5.0, 0.1, 10.0), 0.0)
 	_bot_step += 1

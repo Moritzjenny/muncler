@@ -10,7 +10,7 @@ signal mute_changed(muted: bool)
 const RATE := 22050
 const MUSIC_RATE := 16000
 const BPM := 104.0
-const NAMES := ["click", "pop", "jump", "sit", "ding", "uhoh", "fart", "laugh", "oops", "scream", "fired", "start", "end"]
+const NAMES := ["click", "pop", "jump", "sit", "ding", "uhoh", "fart", "laugh", "oops", "scream", "fired", "start", "end", "kaching", "alarm"]
 
 var muted := false
 var _streams := {}
@@ -135,6 +135,10 @@ func _make(sound: String) -> AudioStreamWAV:
 				[196.0, 1.08, 0.8]], 1.2, 0.35, 0.7) * 0.45, 0.25)
 		"fart":
 			return _render(0.8, _fart, 0.22)
+		"kaching":
+			return _render(0.7, _kaching)
+		"alarm":
+			return _render(1.6, _alarm, 0.15)
 		"laugh":
 			return _render(0.95, _laugh)
 		"oops":
@@ -142,6 +146,17 @@ func _make(sound: String) -> AudioStreamWAV:
 		"scream":
 			return _render(1.0, _scream, 0.35)
 	return null
+
+
+## Kasse: kurzes Klacken, dann zwei helle Glöckchen
+func _kaching(t: float) -> float:
+	return randf_range(-1.0, 1.0) * exp(-t * 90.0) * 0.5 + _tune(t, [[1568.0, 0.05, 0.6], [2093.0, 0.12, 0.55]], 6.0) * 0.45
+
+
+## Diebstahlsicherung: schnelles Hoch-Tief-Piepsen
+func _alarm(t: float) -> float:
+	var f := 1800.0 if fmod(t, 0.22) < 0.11 else 1350.0
+	return sin(TAU * f * t) * (0.6 if fmod(t, 0.11) < 0.09 else 0.0) * 0.4
 
 
 func _fart(t: float) -> float:
@@ -201,7 +216,7 @@ func _wav(data: PackedByteArray, rate: int, loop: bool) -> AudioStreamWAV:
 
 
 # ======================================================================
-# Musik: eine gemütliche Büro-Schleife (8 Takte), wird beim Start ausgerechnet
+# Musik: eine gemütliche Einkaufs-Schleife (8 Takte), wird beim Start ausgerechnet
 # ======================================================================
 
 func _hz(midi: int) -> float:

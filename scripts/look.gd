@@ -1,24 +1,28 @@
 class_name Look
 extends RefCounted
-## Der Look aus einem Guss: runde Spielzeug-Formen, Bonbonfarben, dunkle Umrisse,
-## eine runde Schrift. Alles, was im Spiel zu sehen ist, holt Farben und Formen von hier.
+## Der Look aus einem Guss: kantige Lowpoly-Formen (jede Fläche hat ihren eigenen Farbton),
+## gedämpfte Pastellfarben, dunkle Umrisse nur an den Figuren, eine runde Schrift.
+## Alles, was im Spiel zu sehen ist, holt Farben und Formen von hier.
 
-const INK := Color("2a1f3d")          # Umrisse und Schrift (dunkles Violett statt Schwarz)
-const WHITE := Color("f7f4fa")
-const PINK := Color("f092b4")
-const BLUE := Color("86c5ea")
-const YELLOW := Color("f5d06f")
-const GREEN := Color("93d3ae")
-const PURPLE := Color("b5a5e3")
-const ORANGE := Color("f2b07c")
-const RED := Color("ec8585")
-const TEAL := Color("86cfc4")
+const INK := Color("2e2a3a")          # Umrisse und Schrift (dunkles Violettgrau statt Schwarz)
+const WHITE := Color("f2efe9")
+const PINK := Color("d9a3b3")
+const BLUE := Color("9bbcd3")
+const YELLOW := Color("e3c98e")
+const GREEN := Color("a2c4ad")
+const PURPLE := Color("b3aacb")
+const ORANGE := Color("dcb08f")
+const RED := Color("d48e8a")
+const TEAL := Color("98c2ba")
 const CANDY := [PINK, BLUE, YELLOW, GREEN, PURPLE, ORANGE, RED, TEAL]
 ## Körperfarben der Figuren
 const BODY_COLORS := [
-	Color("ec8585"), Color("86c5ea"), Color("f5d06f"), Color("93d3ae"), Color("b5a5e3"), Color("f2b07c"),
-	Color("f092b4"), Color("86cfc4"), Color("e6b58f"), Color("a9c98f"), Color("dba3a8"), Color("a9bfe8"),
+	Color("d48e8a"), Color("9bbcd3"), Color("e3c98e"), Color("a2c4ad"), Color("b3aacb"), Color("dcb08f"),
+	Color("d9a3b3"), Color("98c2ba"), Color("cfae93"), Color("aebf98"), Color("c9a0a4"), Color("a8b6d6"),
+	Color("8f9bb0"), Color("c2b9a6"),
 ]
+
+const OUTLINES := false             # dunkle Umrisse (aus: ruhiger und schneller)
 
 static var _cache := {}
 static var _mesh_cache := {}
@@ -34,7 +38,7 @@ static func outline() -> ShaderMaterial:
 		sh.code = """shader_type spatial;
 render_mode unshaded, cull_front;
 uniform float grow = 0.022;
-void vertex() { VERTEX += NORMAL * grow; }
+void vertex() { vec3 n = COLOR.a < 0.5 ? COLOR.rgb * 2.0 - 1.0 : NORMAL; VERTEX += normalize(n) * grow; }
 void fragment() { ALBEDO = vec3(0.165, 0.12, 0.24); }
 """
 		_outline = ShaderMaterial.new()
@@ -58,17 +62,36 @@ static func _mat(color: Color, with_outline: bool, alpha: float, glow: float, sh
 		return _cache[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(color.r, color.g, color.b, alpha)
-	m.roughness = 0.55
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	m.specular_mode = BaseMaterial3D.SPECULAR_TOON if shiny else BaseMaterial3D.SPECULAR_DISABLED
+	m.roughness = 0.8 if shiny else 1.0
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	m.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX if shiny else BaseMaterial3D.SPECULAR_DISABLED
+	if shiny:
+		m.metallic_specular = 0.15
 	if alpha < 1.0:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if glow > 0.0:
 		m.emission_enabled = true
 		m.emission = color
 		m.emission_energy_multiplier = glow
-	if with_outline and alpha >= 1.0:
+	if with_outline and alpha >= 1.0 and OUTLINES:
 		m.next_pass = outline()
+	_cache[key] = m
+	return m
+
+
+## Material für zusammengefasste Grafik: Die Farbe steckt in den Ecken (Vertex-Farben).
+## glow > 0: leuchtet (ohne Licht und Schatten), für Lampen und Bildschirme.
+static func vcol(glow := 0.0) -> StandardMaterial3D:
+	var key := "vcol|%.2f" % glow
+	if _cache.has(key):
+		return _cache[key]
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	if glow > 0.0:
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_cache[key] = m
 	return m
 
@@ -89,7 +112,7 @@ static func checker(a: Color, b: Color, tile := 1.0) -> StandardMaterial3D:
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true
 	m.uv1_scale = Vector3.ONE * (0.5 / tile)
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_cache[key] = m
 	return m
@@ -126,27 +149,28 @@ static func part(parent: Node3D, mesh: Mesh, color: Color, pos := Vector3.ZERO, 
 	return mi
 
 
-static func sphere(r: float) -> SphereMesh:
+static func sphere(r: float) -> Mesh:
 	var key := "sph|%.3f" % r
 	if not _mesh_cache.has(key):
 		var s := SphereMesh.new()
 		s.radius = r
 		s.height = r * 2.0
-		s.radial_segments = 24
-		s.rings = 12
-		_mesh_cache[key] = s
+		s.radial_segments = 10
+		s.rings = 6
+		_mesh_cache[key] = _faceted(s)
 	return _mesh_cache[key]
 
 
-static func cyl(top: float, bottom: float, h: float) -> CylinderMesh:
+static func cyl(top: float, bottom: float, h: float) -> Mesh:
 	var key := "cyl|%.3f|%.3f|%.3f" % [top, bottom, h]
 	if not _mesh_cache.has(key):
 		var c := CylinderMesh.new()
 		c.top_radius = top
 		c.bottom_radius = bottom
 		c.height = h
-		c.radial_segments = 24
-		_mesh_cache[key] = c
+		c.radial_segments = 8
+		c.rings = 1
+		_mesh_cache[key] = _faceted(c)
 	return _mesh_cache[key]
 
 
@@ -156,17 +180,56 @@ static func box(size: Vector3) -> BoxMesh:
 	return b
 
 
-static func capsule(r: float, h: float) -> CapsuleMesh:
+static func capsule(r: float, h: float) -> Mesh:
 	var key := "cap|%.3f|%.3f" % [r, h]
 	if not _mesh_cache.has(key):
 		var c := CapsuleMesh.new()
 		c.radius = r
 		c.height = maxf(h, r * 2.0)
-		_mesh_cache[key] = c
+		c.radial_segments = 10
+		c.rings = 3
+		_mesh_cache[key] = _faceted(c)
 	return _mesh_cache[key]
 
 
-## Quader mit runden Kanten und Ecken: die Grundform für Wände und Möbel.
+## Lowpoly: Jedes Dreieck bekommt seine eigene Normale, so sieht man die Flächen.
+## Die runde Normale bleibt in COLOR gespeichert (Alpha 0 als Kennzeichen), damit der Umriss geschlossen bleibt.
+static func _faceted(src: PrimitiveMesh) -> ArrayMesh:
+	var arr: Array = src.get_mesh_arrays()
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var count := idx.size() if idx.size() > 0 else v.size()
+	var ov := PackedVector3Array()
+	var on := PackedVector3Array()
+	var oc := PackedColorArray()
+	for t in range(0, count - 2, 3):
+		var k := [t, t + 1, t + 2]
+		if idx.size() > 0:
+			k = [idx[t], idx[t + 1], idx[t + 2]]
+		var a: Vector3 = v[k[0]]
+		var fn := (v[k[1]] - a).cross(v[k[2]] - a)
+		if fn.length_squared() < 1e-14:
+			continue
+		fn = fn.normalized()
+		if fn.dot(n[k[0]] + n[k[1]] + n[k[2]]) < 0.0:
+			fn = -fn
+		for i in k:
+			ov.append(v[i])
+			on.append(fn)
+			var sn: Vector3 = n[i] * 0.5 + Vector3(0.5, 0.5, 0.5)
+			oc.append(Color(sn.x, sn.y, sn.z, 0.0))
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = ov
+	out[Mesh.ARRAY_NORMAL] = on
+	out[Mesh.ARRAY_COLOR] = oc
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	return m
+
+
+## Quader mit abgeschrägten Kanten (Lowpoly): die Grundform für Wände und Möbel.
 static func rbox(size: Vector3, r := 0.08) -> ArrayMesh:
 	var h := size * 0.5
 	r = clampf(r, 0.005, minf(h.x, minf(h.y, h.z)) - 0.001)
@@ -201,10 +264,10 @@ static func rbox(size: Vector3, r := 0.08) -> ArrayMesh:
 
 
 static func _rbox_coords(hh: float, r: float) -> Array:
-	var out: Array = [-hh, -hh + r * 0.3, -hh + r * 0.65, -hh + r]
+	var out: Array = [-hh, -hh + r]
 	if hh - r > -hh + r + 0.0005:
 		out.append(hh - r)
-	out.append_array([hh - r * 0.65, hh - r * 0.3, hh])
+	out.append(hh)
 	return out
 
 
@@ -220,8 +283,12 @@ static func _rbox_tri(st: SurfaceTool, a: Array, b: Array, c: Array) -> void:
 	var nsum: Vector3 = a[1] + b[1] + c[1]
 	if cross.dot(nsum) > 0.0:
 		order = [a, c, b]
+		cross = -cross
+	var fn := -cross.normalized()
 	for vert in order:
-		st.set_normal(vert[1])
+		var sn: Vector3 = vert[1] * 0.5 + Vector3(0.5, 0.5, 0.5)
+		st.set_color(Color(sn.x, sn.y, sn.z, 0.0))
+		st.set_normal(fn)
 		st.add_vertex(vert[0])
 
 

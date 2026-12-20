@@ -1,5 +1,5 @@
 extends Node3D
-## Eine Figur, die nicht von diesem Rechner aus gesteuert wird: ein Kollege (NPC) oder
+## Eine Figur, die nicht von diesem Rechner aus gesteuert wird: Kundschaft, Personal (NPC) oder
 ## ein Mitspieler. Der Server schickt Position und Zustand, die Figur gleitet weich dorthin.
 ## npc.gd baut darauf auf und ergänzt das Verhalten (läuft nur auf dem Server).
 
@@ -8,7 +8,8 @@ var yaw := 0.0
 var vel := Vector3.ZERO
 var sitting := false
 var action := 0
-var carrying := 0             # 0 nichts, 1 Furzkissen, 2 Tacker
+var carrying := 0             # was sichtbar getragen wird (siehe carry_mesh)
+var alarm := false            # hat die Diebstahlsicherung ausgelöst
 var present := true
 var puppet := true            # true: folgt den Daten vom Server
 var net_pos := Vector3.ZERO
@@ -30,6 +31,8 @@ var _carry_kind := 0
 var _fresh := true
 var _hop_t := 0.0
 var _tag: Label3D
+var _receipt: Label3D
+var _alarm_lbl: Label3D
 var _big := false
 
 
@@ -59,6 +62,8 @@ func set_look(color: Color, acc: Array, acc_color: Color) -> void:
 	blob.build(color, acc, acc_color)
 	if _big:
 		blob.scale = Vector3.ONE * 1.15
+	_carry_node = null
+	_carry_kind = -1
 
 
 ## Kleines Schild über dem Kopf (Name eines Teammitglieds oder «CHEF»)
@@ -72,6 +77,33 @@ func set_tag(text: String, color: Color) -> void:
 	_tag.text = text
 	_tag.modulate = color
 	_tag.visible = text != ""
+
+
+## Kassenzettel über dem Kopf (sehen nur die Aufpasser)
+func set_receipt(text: String) -> void:
+	if Net.dedicated:
+		return
+	if _receipt == null:
+		_receipt = Look.label3d("", 34, Color("f2efe9"))
+		_receipt.position.y = 2.32
+		_receipt.outline_size = 10
+		add_child(_receipt)
+	_receipt.text = text
+	_receipt.visible = text != ""
+
+
+func set_alarm(on: bool) -> void:
+	if on == alarm:
+		return
+	alarm = on
+	if Net.dedicated:
+		return
+	if _alarm_lbl == null:
+		_alarm_lbl = Look.label3d("ALARM!", 70, Look.RED)
+		_alarm_lbl.no_depth_test = true
+		_alarm_lbl.position.y = 2.75
+		add_child(_alarm_lbl)
+	_alarm_lbl.visible = on
 
 
 ## Fragezeichen/Ausrufezeichen über dem Kopf
@@ -108,9 +140,10 @@ func set_shown(on: bool) -> void:
 		visible = present and shown
 
 
-func net_apply(pos: Vector3, new_yaw: float, sit: bool, act: int, carry: int, is_present: bool, stamp := -1.0) -> void:
+func net_apply(pos: Vector3, new_yaw: float, sit: bool, act: int, carry: int, is_present: bool, stamp := -1.0, alarmed := false) -> void:
 	if stamp < 0.0:
 		stamp = net_clock
+	set_alarm(alarmed)
 	sitting = sit
 	action = act
 	carrying = carry
@@ -130,15 +163,38 @@ func net_apply(pos: Vector3, new_yaw: float, sit: bool, act: int, carry: int, is
 	net_yaw = new_yaw
 
 
-## Was man in den Händen hält (1 Furzkissen, 2 Tacker)
-static func carry_mesh(kind: int) -> Node3D:
+## Was man sichtbar trägt. code: Bit 0–1 Füllstand der Tasche (0 keine … 3 randvoll),
+## Bit 2–3 Korb (0 keiner … 3 voll), Bit 4 ein grosser Karton (Fernseher) unter dem Arm.
+## Hängt am Körper der Figur (dreht sich mit).
+static func carry_mesh(code: int) -> Node3D:
 	var n := Node3D.new()
-	n.top_level = true
-	if kind == 1:
-		Look.part(n, Look.sphere(0.2), Look.PINK, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.32, 0.9))
-		Look.part(n, Look.cyl(0.03, 0.05, 0.12), Look.PINK, Vector3(0, 0, -0.2), Vector3(PI / 2, 0, 0))
-	else:
-		Look.part(n, Look.rbox(Vector3(0.26, 0.1, 0.1), 0.03), Look.RED)
+	var bag_l := code & 3
+	var bas_l := (code >> 2) & 3
+	if bag_l > 0:
+		# Einkaufstüte an der rechten Seite: je voller, desto dicker
+		var k: float = [0.0, 0.75, 1.0, 1.3][bag_l]
+		var bag := Look.part(n, Look.rbox(Vector3(0.34, 0.4, 0.2 * k + 0.04), 0.05), Color("d8c3a5"), Vector3(0.52, 0.42 + 0.04 * k, 0.05), Vector3(0, 0, 0.12), Vector3.ONE, true, false)
+		bag.scale = Vector3(1.0, 0.75 + 0.25 * k, 1.0)
+		Look.part(n, Look.box(Vector3(0.03, 0.22, 0.03)), Color("8a6550"), Vector3(0.5, 0.72 + 0.04 * k, 0.05), Vector3(0, 0, 0.12), Vector3.ONE, false, false)
+		if bag_l == 3:
+			# randvoll: oben schaut etwas heraus
+			Look.part(n, Look.box(Vector3(0.12, 0.14, 0.1)), Look.BLUE, Vector3(0.5, 0.72, 0.02), Vector3(0, 0.3, 0.2), Vector3.ONE, false, false)
+			Look.part(n, Look.box(Vector3(0.1, 0.18, 0.08)), Look.PINK, Vector3(0.62, 0.72, 0.1), Vector3(0, -0.4, -0.1), Vector3.ONE, false, false)
+	if bas_l > 0:
+		# Einkaufskorb an der linken Hand, mit bunter Ware
+		var basket := Node3D.new()
+		basket.position = Vector3(-0.55, 0.55, -0.12)
+		n.add_child(basket)
+		Look.part(basket, Look.box(Vector3(0.34, 0.2, 0.26)), Look.RED, Vector3.ZERO, Vector3.ZERO, Vector3.ONE, true, false)
+		Look.part(basket, Look.box(Vector3(0.03, 0.2, 0.03)), Look.RED.darkened(0.2), Vector3(0, 0.18, 0), Vector3.ZERO, Vector3.ONE, false, false)
+		var cols := [Look.YELLOW, Look.BLUE, Look.GREEN, Look.PURPLE, Look.ORANGE, Look.TEAL]
+		for i in bas_l * 2:
+			Look.part(basket, Look.box(Vector3(0.1, 0.1 + 0.03 * (i % 3), 0.09)), cols[i % cols.size()],
+				Vector3(-0.1 + 0.1 * (i % 3), 0.1 + 0.06 * (i / 3), -0.05 + 0.1 * (i % 2)), Vector3.ZERO, Vector3.ONE, false, false)
+	if code & 16 != 0:
+		# grosser Karton vor dem Bauch
+		Look.part(n, Look.rbox(Vector3(0.8, 0.55, 0.2), 0.03), Color("cdb48f"), Vector3(0, 0.85, -0.58), Vector3.ZERO, Vector3.ONE, true, false)
+		Look.part(n, Look.box(Vector3(0.6, 0.36, 0.01)), Color("3a3946"), Vector3(0, 0.88, -0.69), Vector3.ZERO, Vector3.ONE, false, false)
 	return n
 
 
@@ -176,7 +232,7 @@ func _process(delta: float) -> void:
 	if _react_t > 0.0:
 		_react_t -= delta
 		act = _react_action
-	elif carrying > 0 and act == 0 and not sitting:
+	elif carrying & 16 != 0 and act == 0 and not sitting:
 		act = 3
 	if _mark_t > 0.0:
 		_mark_t -= delta
@@ -192,8 +248,4 @@ func _process(delta: float) -> void:
 			_carry_node = null
 		if carrying > 0:
 			_carry_node = carry_mesh(carrying)
-			add_child(_carry_node)
-	if _carry_node:
-		var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
-		_carry_node.global_position = global_position + Vector3(0, 1.05, 0) + fwd * 0.55
-		_carry_node.rotation.y = yaw
+			blob.add_child(_carry_node)

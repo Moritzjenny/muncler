@@ -1,6 +1,8 @@
 extends CharacterBody3D
-## Die eigene Spielfigur: sieht aus wie ein Kollege (oder ist der Chef), läuft im Bürotempo,
-## kann rennen, springen, sitzen und etwas tragen.
+## Die eigene Spielfigur: sieht aus wie ganz normale Kundschaft, läuft im Einkaufstempo,
+## kann rennen, springen, sitzen und trägt Tasche und Korb.
+## Die Kamera hängt tief hinter der Figur (unter der Decke) und rückt an Wände und Regale heran.
+## Aufpasser können durch die Überwachungskameras schauen (cctv).
 ## Andere Figuren schieben einen weich weg, statt wie eine Wand zu blockieren.
 
 const Actor := preload("res://scripts/actor.gd")
@@ -10,7 +12,11 @@ const ACCEL := 12.0
 const AIR_ACCEL := 3.0
 const JUMP_VELOCITY := 5.0
 const GRAVITY := 15.0
-const SPAWN := Vector3(-5.0, 0.2, 12.0)
+const SPAWN := Vector3(-4.5, 0.2, 17.0)
+const PITCH_MIN := -0.85
+const PITCH_MAX := 0.3
+const ZOOM_MIN := 1.6
+const ZOOM_MAX := 6.0
 
 var game
 var blob: Blob
@@ -31,10 +37,13 @@ var touch_move := Vector2.ZERO
 var touch_sprint := false
 
 var cam_yaw := 0.0
-var cam_pitch := -0.95
+var cam_pitch := -0.32
 var cam_pivot: Node3D
 var spring: SpringArm3D
 var camera: Camera3D
+var cctv := -1                   # Überwachungskamera, durch die gerade geschaut wird (−1: keine)
+var cctv_cam: Camera3D
+var cctv_list: Array = []
 
 
 func setup(color: Color, acc: Array, acc_color: Color, big := false) -> void:
@@ -69,13 +78,22 @@ func setup(color: Color, acc: Array, acc_color: Color, big := false) -> void:
 	cam_pivot.top_level = true
 	add_child(cam_pivot)
 	spring = SpringArm3D.new()
-	spring.spring_length = 8.0
-	spring.collision_mask = 0
+	spring.spring_length = 3.4
+	spring.collision_mask = 1 | 64  # Wände, Regale, Decke, Pflanzen (nicht Glas)
+	spring.margin = 0.18
+	var probe := SphereShape3D.new()
+	probe.radius = 0.2
+	spring.shape = probe
 	cam_pivot.add_child(spring)
 	camera = Camera3D.new()
-	camera.fov = 62.0
+	camera.fov = 70.0
+	camera.near = 0.08
 	spring.add_child(camera)
 	camera.current = true
+	cctv_cam = Camera3D.new()
+	cctv_cam.fov = 78.0
+	cctv_cam.top_level = true
+	add_child(cctv_cam)
 
 
 func can_control() -> bool:
@@ -88,12 +106,29 @@ func can_control() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= event.relative.x * 0.004
-		cam_pitch = clampf(cam_pitch - event.relative.y * 0.003, -1.35, -0.6)
+		cam_pitch = clampf(cam_pitch - event.relative.y * 0.003, PITCH_MIN, PITCH_MAX)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			spring.spring_length = clampf(spring.spring_length - 0.5, 4.0, 16.0)
+			spring.spring_length = clampf(spring.spring_length - 0.4, ZOOM_MIN, ZOOM_MAX)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			spring.spring_length = clampf(spring.spring_length + 0.5, 4.0, 16.0)
+			spring.spring_length = clampf(spring.spring_length + 0.4, ZOOM_MIN, ZOOM_MAX)
+
+
+## Durch eine Überwachungskamera schauen (i = −1: wieder die eigene Sicht)
+func view_cctv(i: int, cams: Array) -> void:
+	cctv_list = cams
+	cctv = i
+	if i >= 0 and i < cams.size():
+		var c: Array = cams[i]
+		cctv_cam.look_at_from_position(c[0], c[1], Vector3.UP)
+		cctv_cam.current = true
+	else:
+		cctv = -1
+		camera.current = true
+
+
+func current_camera() -> Camera3D:
+	return cctv_cam if cctv >= 0 else camera
 
 
 func teleport(pos: Vector3, yaw: float) -> void:
@@ -113,6 +148,10 @@ func set_look(color: Color, acc: Array, acc_color: Color) -> void:
 	blob.build(color, acc, acc_color)
 	if _big:
 		blob.scale = Vector3.ONE * 1.15
+	_carry = null
+	var c := carrying
+	carrying = -1
+	set_carry(c)
 
 
 func sit_at(pos: Vector3, yaw: float) -> void:
@@ -142,16 +181,16 @@ func set_gone(gone: bool) -> void:
 		set_carry(0)
 
 
-func set_carry(kind: int) -> void:
-	if kind == carrying:
+func set_carry(code: int) -> void:
+	if code == carrying:
 		return
-	carrying = kind
+	carrying = code
 	if _carry:
 		_carry.queue_free()
 		_carry = null
-	if kind > 0:
-		_carry = Actor.carry_mesh(kind)
-		add_child(_carry)
+	if code > 0 and blob:
+		_carry = Actor.carry_mesh(code)
+		blob.add_child(_carry)
 
 
 func _physics_process(delta: float) -> void:
@@ -183,6 +222,8 @@ func _physics_process(delta: float) -> void:
 			blob.jump()
 			Sfx.play("jump", -8.0)
 		move_and_slide()
+		if dir.length() > 0.1 and cctv >= 0 and not frozen:
+			view_cctv(-1, cctv_list)   # losgehen: zurück in die eigene Sicht
 		if dir.length() > 0.1:
 			face_yaw = lerp_angle(face_yaw, atan2(-dir.x, -dir.z), 1.0 - exp(-10.0 * delta))
 		if global_position.y < -6.0:
@@ -191,7 +232,7 @@ func _physics_process(delta: float) -> void:
 	if _react_t > 0.0:
 		_react_t -= delta
 		act = _react_action
-	elif _carry and act == 0 and not sitting:
+	elif carrying > 0 and carrying & 16 != 0 and act == 0 and not sitting:
 		act = 3
 	blob.sitting = sitting
 	blob.rotation.y = face_yaw
@@ -204,10 +245,10 @@ func _process(_delta: float) -> void:
 		var vs := get_viewport().get_visible_rect().size
 		var portrait := vs.y > vs.x
 		camera.keep_aspect = Camera3D.KEEP_WIDTH if portrait else Camera3D.KEEP_HEIGHT
-		camera.fov = 54.0 if portrait else 62.0
-	cam_pivot.global_position = global_position + Vector3(0, 1.2, 0)
+		camera.fov = 62.0 if portrait else 70.0
+		cctv_cam.keep_aspect = camera.keep_aspect
+	cam_pivot.global_position = global_position + Vector3(0, 1.55, 0)
 	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0.0)
-	if _carry:
-		var fwd := Vector3(-sin(face_yaw), 0, -cos(face_yaw))
-		_carry.global_position = global_position + Vector3(0, 1.05, 0) + fwd * 0.55
-		_carry.rotation.y = face_yaw
+	# Rückt die Kamera ganz nah heran (Wand im Rücken), wird die eigene Figur ausgeblendet
+	if blob and not frozen:
+		blob.visible = spring.get_hit_length() > 0.75 or cctv >= 0

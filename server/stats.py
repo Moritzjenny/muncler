@@ -110,17 +110,17 @@ def apply(c, ev):
                       "WHERE name = ? AND end IS NULL ORDER BY start DESC LIMIT 1)", (t, g("seconds", 0), g("points", 0), name))
     elif e == "day_start":
         c.execute("INSERT OR REPLACE INTO days VALUES (?,?,NULL,?,?,?,?,?,?,NULL,NULL,NULL,NULL)",
-                  (day, t, len(g("players", [])), g("npcs", 0), office, int(bool(g("private"))), g("boss", ""), g("target", 0)))
+                  (day, t, len(g("players", [])), g("npcs", 0), office, int(bool(g("private"))), g("boss", g("guards", "")), g("target", 0)))
     elif e == "day_end":
         c.execute("UPDATE days SET end = ?, chaos = ?, strikes = ?, winner = ?, reason = ? WHERE day = ?",
-                  (t, g("chaos"), g("strikes"), g("winner"), g("reason"), day))
+                  (t, g("chaos", g("beute")), g("strikes"), g("winner"), g("reason"), day))
     elif e == "day_player":
         c.execute("INSERT INTO day_players VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                  (day, sid, pid, name, t, g("how", ""), g("points", 0), int(bool(g("fired"))), g("pranks", 0), g("reports", 0),
+                  (day, sid, pid, name, t, g("how", ""), g("points", 0), int(bool(g("fired", g("busted")))), g("pranks", g("banked", 0)), g("reports", 0),
                    g("prepared", 0), g("victim", 0), g("uses", 0), int(bool(g("late"))), g("seconds", 0), g("dist", 0),
                    g("sprint", 0), g("jumps", 0), g("absent", 0), g("max_sus", 0), g("end_sus", 0),
                    json.dumps(g("rooms", {}), ensure_ascii=False), g("role", ""), int(bool(g("won"))),
-                   g("downs", int(bool(g("fired")))), g("hits", 0), g("misses", 0), g("assists", 0), g("changes", 0)))
+                   g("downs", g("busted", int(bool(g("fired"))))), g("hits", 0), g("misses", 0), g("assists", 0), g("changes", 0)))
     elif e == "fire":
         c.execute("INSERT INTO firings (t, day, boss, ai, target, target_sid, correct, room, minute) VALUES (?,?,?,?,?,?,?,?,?)",
                   (t, day, g("boss", ""), int(bool(g("ai"))), g("target", ""), g("target_sid", ""), int(bool(g("correct"))),
