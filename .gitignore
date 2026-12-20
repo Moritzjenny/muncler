@@ -1,13 +1,16 @@
-.godot/
-/export/
+node_modules/
 /build/
 *.tmp
 .DS_Store
 .deploy.env
 .deploy.known_hosts
 
-# Godot MCP Pro: nur lokal (gekaufte Lizenz, Pfade auf diesem Mac)
-/addons/godot_mcp/
+# wird mit «npm run raum» erzeugt (Licht backen)
+/web/raum-*.bin
+
+# Reste vom früheren Godot-Projekt auf Moritz' Mac (Editor-Plugin ist eine gekaufte Lizenz, nie einchecken)
+/.godot/
+/addons/
 /.mcp.json
 /.godot_mcp/
 /.mcp/

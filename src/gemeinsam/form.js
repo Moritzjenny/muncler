@@ -1,0 +1,251 @@
+// Formen der Zutaten: echte, schneidbare Körper.
+//
+// Jede Zutat ist ein konvexer Körper, beschrieben durch Ebenen (n·x <= d). Ein Messerschnitt ist einfach
+// eine weitere Ebene. Ein Stück braucht darum nur wenige Zahlen (Zutat, Sorte, Schnitte) und sieht bei allen
+// Mitspielern genau gleich aus. Server und Browser benutzen dieselbe Datei.
+//
+// Stück: { i, z: Zutat, v: Sorte, s: [nx,ny,nz,d, …] Schnitte als ganze Zahlen, k: Kern gar, b: [6] braun je Seite,
+//          d: Dreck, p: [x,y,z], q: [x,y,z,w] }   (p und q: Lage im Gefäss)
+
+export const N_TEILER = 1000;    // Schnitt-Richtung in Tausendsteln
+export const D_TEILER = 10000;   // Schnitt-Abstand in Zehntelmillimetern
+const EPS = 1e-7;
+
+export const HAUT = 0, SCHNITT = 1;
+
+// ---------- kleine Rechenhilfen ----------
+
+export function zufall(samen) {           // wiederholbarer Zufall: gleicher Samen, gleiche Zahlen
+  let a = (samen * 2654435761) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const punkt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const laenge = (a) => Math.hypot(a[0], a[1], a[2]);
+export function einheit(a) { const l = laenge(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+
+export function drehe(q, v) {             // Vektor mit einer Drehung (Quaternion) drehen
+  const [x, y, z, w] = q, [a, b, c] = v;
+  const tx = 2 * (y * c - z * b), ty = 2 * (z * a - x * c), tz = 2 * (x * b - y * a);
+  return [a + w * tx + y * tz - z * ty, b + w * ty + z * tx - x * tz, c + w * tz + x * ty - y * tx];
+}
+export const dreheZurueck = (q, v) => drehe([-q[0], -q[1], -q[2], q[3]], v);
+export function drehMal(a, b) {
+  return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+    a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+}
+export function drehungUm(achse, w) { const s = Math.sin(w / 2), a = einheit(achse); return [a[0] * s, a[1] * s, a[2] * s, Math.cos(w / 2)]; }
+
+// ---------- Schneiden ----------
+
+function wuerfel(r) {
+  const f = [];
+  for (let a = 0; a < 3; a++) for (const s of [1, -1]) {
+    const n = [0, 0, 0]; n[a] = s;
+    const u = (a + 1) % 3, w = (a + 2) % 3, p = [];
+    for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = [0, 0, 0]; q[a] = s * r; q[u] = i * r * s; q[w] = j * r; p.push(q); }
+    f.push({ p, n, art: HAUT });
+  }
+  return f;
+}
+
+/** Behält den Teil mit n·x <= d und schliesst die Schnittfläche. */
+export function abschneiden(flaechen, n, d, art) {
+  const neu = [], naht = [];
+  for (const f of flaechen) {
+    const p = f.p, k = p.length, s = p.map((x) => punkt(n, x) - d);
+    let drin = false, draussen = false;
+    for (const x of s) { if (x > EPS) draussen = true; else if (x < -EPS) drin = true; }
+    if (!drin) { if (!draussen) return flaechen.slice(); continue; }
+    for (let i = 0; i < k; i++) if (Math.abs(s[i]) <= EPS) naht.push(p[i]);
+    if (!draussen) { neu.push(f); continue; }
+    const q = [];
+    for (let i = 0; i < k; i++) {
+      const j = (i + 1) % k, a = p[i], b = p[j];
+      if (s[i] <= EPS) q.push(a);
+      if ((s[i] < -EPS && s[j] > EPS) || (s[i] > EPS && s[j] < -EPS)) {
+        const t = s[i] / (s[i] - s[j]), x = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        q.push(x); naht.push(x);
+      }
+    }
+    if (q.length >= 3) neu.push({ p: q, n: f.n, art: f.art });
+  }
+  const rand = [];
+  for (const x of naht) if (!rand.some((y) => Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]) < 1e-6)) rand.push(x);
+  if (rand.length >= 3) {
+    const m = [0, 0, 0];
+    for (const x of rand) for (let a = 0; a < 3; a++) m[a] += x[a] / rand.length;
+    const u = einheit(kreuz(Math.abs(n[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0], n)), w = kreuz(n, u);
+    const winkel = (x) => { const r = [x[0] - m[0], x[1] - m[1], x[2] - m[2]]; return Math.atan2(punkt(r, w), punkt(r, u)); };
+    rand.sort((a, b) => winkel(a) - winkel(b));
+    neu.push({ p: rand, n: [n[0], n[1], n[2]], art });
+  }
+  return neu;
+}
+
+/** Volumen, Oberfläche, Schwerpunkt und Ausdehnung. */
+export function messen(flaechen) {
+  let vol = 0, fl = 0;
+  const m = [0, 0, 0], min = [9, 9, 9], max = [-9, -9, -9];
+  for (const { p } of flaechen) {
+    for (const x of p) for (let a = 0; a < 3; a++) { if (x[a] < min[a]) min[a] = x[a]; if (x[a] > max[a]) max[a] = x[a]; }
+    for (let i = 2; i < p.length; i++) {
+      const a = p[0], b = p[i - 1], c = p[i], v = punkt(a, kreuz(b, c)) / 6;
+      vol += v;
+      for (let k = 0; k < 3; k++) m[k] += v * (a[k] + b[k] + c[k]) / 4;
+      fl += laenge(kreuz([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]])) / 2;
+    }
+  }
+  return { volumen: vol, oberflaeche: fl, mitte: vol > 1e-12 ? m.map((x) => x / vol) : [0, 0, 0], min, max };
+}
+
+// ---------- Grundformen ----------
+// Eine Grundform ist die Hülle um ein paar Kugeln/Ellipsoide; für jede Richtung gibt es eine Facette.
+
+const huelle = (teile) => (n) => Math.max(...teile.map(([x, y, z, a, b = a, c = a]) =>
+  n[0] * x + n[1] * y + n[2] * z + Math.sqrt((a * n[0]) ** 2 + (b * n[1]) ** 2 + (c * n[2]) ** 2)));
+
+function rundum(anzahl, r) {             // gleichmässig verteilte Richtungen, leicht verwackelt
+  const aus = [], g = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < anzahl; i++) {
+    const y = 1 - (2 * (i + 0.5)) / anzahl, s = Math.sqrt(1 - y * y), w = i * g;
+    aus.push(einheit([s * Math.cos(w) + (r() - 0.5) * 0.28, y + (r() - 0.5) * 0.28, s * Math.sin(w) + (r() - 0.5) * 0.28]));
+  }
+  return aus;
+}
+function laengs(seiten, breiten, r) {    // Richtungen für längliche Dinge entlang der x-Achse
+  const aus = [];
+  breiten.forEach((b, j) => {
+    const l = (b * Math.PI) / 180, k = Math.abs(b) > 70 ? Math.ceil(seiten / 2) : seiten;
+    for (let i = 0; i < k; i++) {
+      const w = ((i + (j % 2) * 0.5) / k) * 2 * Math.PI + (r() - 0.5) * 0.12;
+      aus.push([Math.sin(l), Math.cos(l) * Math.cos(w), Math.cos(l) * Math.sin(w)]);
+    }
+  });
+  return aus;
+}
+
+export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2 };
+export const STEAK_DICKE = [0.042, 0.052, 0.062, 0.078];     // «wenn's fett ist» dauert es länger
+
+function ebenen(z, v) {
+  const r = zufall(v * 97 + z.length * 13 + z.charCodeAt(1));
+  const aus = [];
+  const mit = (richtungen, h, unruhe) => { for (const n of richtungen) aus.push([n, h(n) * (1 - r() * unruhe)]); };
+  if (z === 'kartoffel') {
+    const g = [1, 0.92, 1.08, 0.98][v];
+    mit(rundum(74, r), huelle([[-0.034 * g, 0, 0.004 * (v - 1), 0.083 * g, 0.073 * g, 0.076 * g], [0.044 * g, 0, 0, 0.086 * g, 0.08 * g, 0.085 * g]]), 0.035);
+  } else if (z === 'tomate') mit(rundum(54, r), huelle([[0, 0, 0, 0.079 + v * 0.005, 0.068, 0.079 + v * 0.005]]), 0.03);
+  else if (z === 'zwiebel') mit(rundum(52, r), huelle([[0, 0, 0, 0.072, 0.068, 0.072], [0, 0.05, 0, 0.024]]), 0.03);
+  else if (z === 'karotte') {
+    const l = [1, 0.9, 1.1][v];
+    mit(laengs(10, [-80, -45, -14, -9, -5, 12, 45, 80], r), huelle([[-0.165 * l, 0, 0, 0.016], [0, 0, 0, 0.043], [0.125 * l, 0, 0, 0.052]]), 0.02);
+  } else if (z === 'gurke') mit(laengs(10, [-80, -45, -4, 4, 45, 80], r), huelle([[-0.15, 0, 0, 0.04], [0, 0, 0.004, 0.047], [0.15, 0, 0, 0.041]]), 0.015);
+  else if (z === 'steak') {
+    const t = STEAK_DICKE[v] / 2, f = 0.011, w2 = Math.SQRT1_2, h = huelle([[-0.052, 0, 0.004, 0.092], [0.062, 0, -0.008, 0.074], [0.02, 0, 0.03, 0.066]]);
+    const k = 17;
+    aus.push([[0, 1, 0], t], [[0, -1, 0], t]);
+    for (let i = 0; i < k; i++) {
+      const a = ((i + (r() - 0.5) * 0.35) / k) * 2 * Math.PI, n = [Math.cos(a), 0, Math.sin(a)], d = h(n) * (1 - r() * 0.02);
+      aus.push([n, d], [[n[0] * w2, w2, n[2] * w2], (d + t - f) * w2], [[n[0] * w2, -w2, n[2] * w2], (d + t - f) * w2]);
+    }
+  }
+  return aus;
+}
+
+const grundformen = new Map();
+export function grundform(z, v) {
+  const schluessel = z + v;
+  let g = grundformen.get(schluessel);
+  if (!g) {
+    const e = ebenen(z, v);
+    let f = wuerfel(0.5);
+    for (const [n, d] of e) f = abschneiden(f, n, d, HAUT);
+    g = { ebenen: e, flaechen: f, ...messen(f) };
+    grundformen.set(schluessel, g);
+  }
+  return g;
+}
+
+// ---------- Stücke ----------
+
+const koerperCache = new Map();
+/** Der fertige Körper eines Stücks: Flächen, Volumen, Schwerpunkt, «Dicke» (wie lange Hitze bis innen braucht). */
+export function koerper(st) {
+  const schluessel = st.z + st.v + '|' + st.s.join(',');
+  let k = koerperCache.get(schluessel);
+  if (!k) {
+    const g = grundform(st.z, st.v);
+    let f = g.flaechen;
+    for (let i = 0; i < st.s.length; i += 4) {
+      const n = einheit([st.s[i], st.s[i + 1], st.s[i + 2]]);
+      f = abschneiden(f, n, st.s[i + 3] / D_TEILER, SCHNITT);
+    }
+    k = { schluessel, flaechen: f, ...messen(f) };
+    k.dicke = k.oberflaeche > 0 ? (3 * k.volumen) / k.oberflaeche : 0;
+    k.anteil = k.volumen / g.volumen;
+    if (koerperCache.size > 3000) koerperCache.clear();
+    koerperCache.set(schluessel, k);
+  }
+  return k;
+}
+
+export const MAX_SCHNITTE = 14;
+
+/** Schneidet ein Stück entlang einer Ebene im Gefäss (n·x = d). Ergebnis: zwei Stücke oder null (daneben, zu dünn). */
+export function zerteilen(st, n, d, mindest = 0.012) {
+  if (st.s.length / 4 >= MAX_SCHNITTE) return null;
+  const l = dreheZurueck(st.q, n), e = d - punkt(n, st.p);
+  const g = l.map((x) => Math.round(x * N_TEILER)), m = Math.hypot(...g) / N_TEILER, ed = Math.round((e * D_TEILER) / (m * laenge(l) || 1) * m);
+  const a = { ...st, s: [...st.s, g[0], g[1], g[2], ed], b: [...st.b] };
+  const b = { ...st, s: [...st.s, -g[0], -g[1], -g[2], -ed], b: [...st.b] };
+  const ka = koerper(a), kb = koerper(b);
+  if (ka.anteil < mindest || kb.anteil < mindest) return null;
+  return [a, b];
+}
+
+/** Alle Eckpunkte (für die Physik-Hülle). */
+export function ecken(k) {
+  const aus = [], da = new Set();
+  for (const f of k.flaechen) for (const x of f.p) {
+    const s = Math.round(x[0] * 5000) + ',' + Math.round(x[1] * 5000) + ',' + Math.round(x[2] * 5000);
+    if (!da.has(s)) { da.add(s); aus.push(x[0], x[1], x[2]); }
+  }
+  return new Float32Array(aus);
+}
+
+/** Wo trifft ein Strahl das Stück? (Ursprung o, Richtung r im Gefäss). Ergebnis {t, n (lokal), art} oder null. */
+export function strahl(st, o, r) {
+  const lo = dreheZurueck(st.q, [o[0] - st.p[0], o[1] - st.p[1], o[2] - st.p[2]]), lr = dreheZurueck(st.q, r);
+  let rein = -1e9, raus = 1e9, n = null, art = HAUT;
+  for (const f of koerper(st).flaechen) {
+    const a = punkt(f.n, lr), b = punkt(f.n, f.p[0]) - punkt(f.n, lo);
+    if (Math.abs(a) < 1e-9) { if (b < 0) return null; continue; }
+    const t = b / a;
+    if (a < 0) { if (t > rein) { rein = t; n = f.n; art = f.art; } } else if (t < raus) raus = t;
+    if (rein > raus) return null;
+  }
+  return n && raus > 0 ? { t: rein, n, art, ort: [lo[0] + lr[0] * rein, lo[1] + lr[1] * rein, lo[2] + lr[2] * rein] } : null;
+}
+
+/** Wie braun ist die Seite mit der Richtung n (lokal)? b = [+x,-x,+y,-y,+z,-z] */
+export function braunVon(b, n) {
+  let s = 0;
+  for (let a = 0; a < 3; a++) s += n[a] * n[a] * (n[a] > 0 ? b[a * 2] : b[a * 2 + 1]);
+  return s;
+}
+/** Bräunt die Seite, die in Richtung n (lokal) zeigt. */
+export function braeunen(b, n, menge) {
+  let v = 0;
+  for (let a = 0; a < 3; a++) v += n[a] ** 4;
+  for (let a = 0; a < 3; a++) { const i = n[a] > 0 ? a * 2 : a * 2 + 1; b[i] = Math.min(3, b[i] + (menge * n[a] * n[a]) / v); }
+}
+
+export function neuesStueck(i, z, v) { return { i, z, v, s: [], k: 0, b: [0, 0, 0, 0, 0, 0], d: 0, p: [0, 0, 0], q: [0, 0, 0, 1] }; }

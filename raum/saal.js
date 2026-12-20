@@ -1,0 +1,188 @@
+// Der Speisesaal, nach den Konzeptbildern 2 und 6: Holz, Gold, roter Teppich, Nacht vor den Fenstern.
+import { F } from './farben.js';
+import { RAUM, TISCH, STUHL, TISCHE, STATIONEN as S } from '../src/gemeinsam/grundriss.js';
+import { aussen, ente, vase, rosen, leuchter, vorhang, kerze, teller } from './teile.js';
+import { schrift } from './schrift.js';
+import { stoff, MUSTER } from '../src/gemeinsam/bau.js';
+import { zufall } from '../src/gemeinsam/form.js';
+
+const R = RAUM.s, H = 3.3, P2 = Math.PI / 2, V = 5.0;
+
+export function saal(b) {
+  boden(b); rueckwand(b); linkeWand(b); rechteWand(b);
+  for (const id of TISCHE) b.bei(S[id].x, 0, S[id].z, () => tisch(b, S[id].nr));
+  b.bei(-4.45, 0, -2.45, () => fluegel(b));
+  b.bei(S.wein.x, 0, S.wein.z, () => weinwagen(b));
+  aussen(b, R, H + 0.3, V);
+  for (const x of [-2.5, 2.5]) b.bei(x, H + 0.35, -1.2, () => kronleuchter(b));
+  b.bei(5.15, 0, -1.2, () => palme(b, 1)); b.bei(-5.15, 0, 3.3, () => palme(b, 5)); b.bei(5.15, 0, 3.4, () => palme(b, 8));
+}
+
+function boden(b) {
+  const g = 1.0;
+  b.mit(F.teppich);
+  for (let x = R.x0; x < R.x1 - 0.01; x += g) for (let z = R.z0; z < V; z += g) { const c = Math.min(R.x1, x + g); b.flaeche([[x, 0, z + g], [c, 0, z + g], [c, 0, z], [x, 0, z]]); }
+  const y = 0.003, linie = (x0, z0, x1, z1) => b.flaeche([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]]);
+  b.mit(F.teppichGold);
+  for (const [r, d] of [[0, 0.035], [0.13, 0.02]]) {
+    const x0 = -1.75 + r, x1 = 1.75 - r, z0 = -2.75 + r, z1 = 3.5 - r;
+    for (let z = z0; z < z1; z += 0.5) { linie(x0, z, x0 + d, Math.min(z1, z + 0.5)); linie(x1 - d, z, x1, Math.min(z1, z + 0.5)); }
+    for (let x = x0; x < x1 - 0.01; x += 0.5) { linie(x, z0, Math.min(x1, x + 0.5), z0 + d); linie(x, z1 - d, Math.min(x1, x + 0.5), z1); }
+  }
+  for (const [x, z] of [[-1.4, -2.4], [1.4, -2.4], [-1.4, 3.15], [1.4, 3.15]]) { const r = 0.13; linie(x - r, z - r, x + r, z - r + 0.02); linie(x - r, z + r - 0.02, x + r, z + r); linie(x - r, z - r, x - r + 0.02, z + r); linie(x + r - 0.02, z - r, x + r, z + r); }
+}
+
+/** Holztäfer mit Goldrahmen, Wand bei z=0 von x0 bis x1 */
+function taefer(b, x0, x1, n) {
+  const w = (x1 - x0) / n, holz = stoff(0x8f4b29, { muster: MUSTER.holzX }), hell = stoff(0x9c5530, { muster: MUSTER.holzX });
+  b.mit(holz);
+  for (let i = 0; i < n; i++) b.flaeche([[x0 + i * w, 0, 0], [x0 + (i + 1) * w, 0, 0], [x0 + (i + 1) * w, H, 0], [x0 + i * w, H, 0]]);
+  b.mit(F.holzDunkel).kasten(x0, 0, 0, x1, 0.16, 0.05, 0.01); b.mit(F.goldMatt).kasten(x0, 0.9, 0, x1, 0.935, 0.045, 0.006); b.kasten(x0, 0.16, 0, x1, 0.175, 0.052, 0.003);
+  for (let i = 0; i < n; i++) {
+    const a = x0 + i * w + 0.1, c = x0 + (i + 1) * w - 0.1; if (c - a < 0.15) continue;
+    b.mit(hell).kasten(a, 0.28, 0, c, 0.8, 0.018, 0.012); b.kasten(a, 1.06, 0, c, H - 0.4, 0.018, 0.012);
+    b.mit(F.goldMatt).rahmen(a + 0.03, 1.1, c - 0.03, H - 0.44, 0.014, 0.022, 0.014, 0.004); b.rahmen(a + 0.03, 0.32, c - 0.03, 0.76, 0.014, 0.018, 0.012, 0.004);
+  }
+  b.mit(F.holzDunkel).kasten(x0, H - 0.26, 0, x1, H, 0.12, 0.02); b.mit(F.gold).kasten(x0, H - 0.29, 0, x1, H - 0.255, 0.1, 0.008); b.mit(F.holz).kasten(x0, H, 0, x1, H + 0.3, 0.2, 0.03); b.mit(F.gold).kasten(x0, H + 0.28, 0, x1, H + 0.31, 0.22, 0.008);
+}
+
+function rueckwand(b) {
+  const t0 = -R.tuerBreite / 2, t1 = -t0, th = 2.12;
+  b.bei(0, 0, R.z0, () => {
+    taefer(b, R.x0, t0 - 0.5, 4); taefer(b, t1 + 0.5, 1.95, 1); taefer(b, 4.25, R.x1, 1);
+    const holz = stoff(0x8f4b29, { muster: MUSTER.holzX });
+    b.mit(holz); for (const [a, c] of [[t0 - 0.5, t0], [t1, t1 + 0.5]]) b.flaeche([[a, 0, 0], [c, 0, 0], [c, H, 0], [a, H, 0]]);
+    b.flaeche([[t0, th, 0], [t1, th, 0], [t1, H, 0], [t0, H, 0]]);
+    b.mit(F.holzDunkel).kasten(t0 - 0.5, H - 0.26, 0, t1 + 0.5, H, 0.12, 0.02); b.mit(F.gold).kasten(t0 - 0.5, H - 0.29, 0, t1 + 0.5, H - 0.255, 0.1, 0.008); b.mit(F.holz).kasten(t0 - 0.5, H, 0, t1 + 0.5, H + 0.3, 0.2, 0.03);
+    // Türrahmen, dahinter ein Schimmer Küche
+    b.mit(F.gold).kasten(t0 - 0.13, 0, -0.06, t0, th + 0.02, 0.08, 0.018); b.kasten(t1, 0, -0.06, t1 + 0.13, th + 0.02, 0.08, 0.018); b.kasten(t0 - 0.13, th, -0.06, t1 + 0.13, th + 0.14, 0.08, 0.02);
+    const kueche = stoff(0xf2dcc6, { leucht: 0.55, muster: MUSTER.kacheln }); b.mit(kueche).flaeche([[-1.6, 0, -1.4], [1.6, 0, -1.4], [1.6, 2.6, -1.4], [-1.6, 2.6, -1.4]]);
+    for (let i = -2; i < 2; i++) for (let j = 0; j < 2; j++) { b.mit((i + j) & 1 ? F.bodenGruen : F.bodenHell).flaeche([[i * 0.8, 0.001, -j * 0.8], [(i + 1) * 0.8, 0.001, -j * 0.8], [(i + 1) * 0.8, 0.001, -(j + 1) * 0.8], [i * 0.8, 0.001, -(j + 1) * 0.8]]); }
+    // Schriftzug und Ente
+    b.bei(0, 2.4, 0.05, () => { b.mit(F.gold); schrift(b, 'MUNCLER CUISINE', 0.235, 0.035, 0.07); });
+    b.mit(F.gold).kasten(-0.75, 2.315, 0.03, 0.75, 2.327, 0.05, 0.003); b.bei(0, 2.321, 0.05, () => { b.drehZ(Math.PI / 4); b.kasten(-0.03, -0.03, -0.01, 0.03, 0.03, 0.02, 0.005); });
+    b.bei(0, 2.94, 0.1, () => { b.mass(0.78); ente(b); });
+    // Leuchter und Blumen
+    for (const x of [-1.15, 1.15]) b.bei(x, 1.75, 0.02, () => leuchter(b)); for (const x of [-3.0, 4.95]) b.bei(x, 1.85, 0.02, () => leuchter(b));
+    for (const x of [-1.45, 1.45]) b.bei(x, 0, 0.27, () => { b.mit(F.holz).kasten(-0.2, 0, -0.2, 0.2, 0.62, 0.2, 0.02); b.mit(F.holzDunkel).kasten(-0.24, 0.6, -0.24, 0.24, 0.67, 0.24, 0.015); b.kasten(-0.23, 0, -0.23, 0.23, 0.08, 0.23, 0.015); b.mit(F.goldMatt).rahmen(-0.14, 0.15, 0.14, 0.53, 0.196, 0.014, 0.012, 0.003); b.bei(0, 0.67, 0, () => { vase(b, 0.34, 0.15); b.bei(0, 0.45, 0, () => rosen(b, 0.25, 22, 4)); }); });
+    durchreiche(b);
+  });
+}
+
+function durchreiche(b) {
+  const x0 = 1.95, x1 = 4.25, y0 = 0.92, y1 = 1.95, holz = stoff(0x8f4b29, { muster: MUSTER.holzX });
+  b.mit(holz); const w = (a, c, u, v) => b.flaeche([[a, u, 0], [c, u, 0], [c, v, 0], [a, v, 0]]); w(x0, x1, 0, y0); w(x0, x1, y1, H);
+  b.mit(F.holzDunkel).kasten(x0, H - 0.26, 0, x1, H, 0.12, 0.02); b.mit(F.gold).kasten(x0, H - 0.29, 0, x1, H - 0.255, 0.1, 0.008); b.mit(F.holz).kasten(x0, H, 0, x1, H + 0.3, 0.2, 0.03);
+  b.mit(F.gold); b.rahmen(x0, y0, x1, y1 + 0.02, -0.04, 0.07, 0.1, 0.015);
+  b.mit(stoff(0xf2dcc6, { leucht: 0.6, muster: MUSTER.kacheln })).flaeche([[x0 - 0.4, 0.6, -0.9], [x1 + 0.4, 0.6, -0.9], [x1 + 0.4, 2.3, -0.9], [x0 - 0.4, 2.3, -0.9]]); b.mit(F.stein).kasten(x0, 0.7, -0.9, x1, 0.75, 0, 0.004);
+  b.mit(F.gruen).kasten(x0, 0.06, 0, x1, 0.69, 0.36, 0.01); b.mit(F.goldMatt); for (let i = 0; i < 3; i++) b.rahmen(x0 + 0.06 + i * 0.75, 0.14, x0 + 0.7 + i * 0.75, 0.62, 0.35, 0.02, 0.014, 0.004);
+  b.mit(F.stein).kasten(x0 - 0.03, 0.69, -0.05, x1 + 0.03, 0.745, 0.42, 0.012); b.mit(F.gold).kasten(x0 - 0.035, 0.7, 0.41, x1 + 0.035, 0.735, 0.43, 0.005);
+}
+
+function linkeWand(b) {
+  b.bei(R.x0, 0, 0, () => {
+    b.drehY(P2);                                      // x zeigt nach hinten, z in den Raum
+    taefer(b, 2.95, 3.6, 1); taefer(b, -0.1, 0.4, 1); taefer(b, -5.0, -2.95, 2);
+    for (const m of [1.68, -1.52]) fenster(b, m, 1.22);
+  });
+}
+function fenster(b, m, hb) {
+  const y0 = 0.5, yb = 2.1, y1 = yb + 0.95, n = 10, holz = stoff(0x8f4b29, { muster: MUSTER.holzX });
+  const bogen = Array.from({ length: n + 1 }, (_, i) => { const w = Math.PI - (i / n) * Math.PI; return [m + Math.cos(w) * hb, yb + Math.sin(w) * (y1 - yb)]; });
+  b.mit(holz); b.flaeche([[m - hb, 0, 0], [m + hb, 0, 0], [m + hb, y0, 0], [m - hb, y0, 0]]);
+  for (let i = 0; i < n; i++) b.flaeche([[bogen[i][0], bogen[i][1], 0], [bogen[i + 1][0], bogen[i + 1][1], 0], [bogen[i + 1][0], H, 0], [bogen[i][0], H, 0]]);
+  b.mit(F.holzDunkel).kasten(m - hb, H - 0.26, 0, m + hb, H, 0.12, 0.02); b.mit(F.holz).kasten(m - hb, H, 0, m + hb, H + 0.3, 0.2, 0.03);
+  // Nacht, Häuser, Fensterchen
+  const r = zufall(Math.round(m * 10 + 40));
+  for (let i = 0; i < 6; i++) { const a = y0 + i * 0.5, f = 0.6 + i * 0.12; b.mit(stoff([0.25 * f + 0.06, 0.24 * f + 0.02, 0.55 * f + 0.04], { leucht: 0.8 })).flaeche([[m - 1.9, a, -1.2], [m + 1.9, a, -1.2], [m + 1.9, a + 0.5, -1.2], [m - 1.9, a + 0.5, -1.2]]); }
+  for (let i = 0; i < 5; i++) {
+    const x = m - 1.6 + i * 0.72, w = 0.5 + r() * 0.25, h = 1.35 + r() * 0.75;
+    b.mit(F.nachtHaus).kasten(x, 0, -1.1, x + w, h, -0.9, 0); b.mit(stoff(0x30346a, { leucht: 0.3 })).prisma([[x - 0.03, h], [x + w + 0.03, h], [x + w * 0.8, h + 0.3], [x + w * 0.2, h + 0.3]], -1.1, -0.88);
+    for (let k = 0; k < 5; k++) if (r() < 0.6) { const fx = x + 0.08 + (k % 2) * (w * 0.5), fy = 0.75 + Math.floor(k / 2) * 0.42; b.mit(F.fensterlicht).flaeche([[fx, fy, -0.89], [fx + 0.12, fy, -0.89], [fx + 0.12, fy + 0.18, -0.89], [fx, fy + 0.18, -0.89]]); }
+  }
+  b.mit(F.schwarzMatt).kasten(m - hb, y0, -0.03, m + hb, y0 + 0.05, 0.05, 0.006); b.kasten(m - 0.02, y0, -0.02, m + 0.02, y1, 0.02, 0.003);
+  for (const x of [-0.62, 0.62]) b.kasten(m + x - 0.014, y0, -0.02, m + x + 0.014, yb + 0.75, 0.015, 0); for (const y of [1.05, 1.6, yb]) b.kasten(m - hb, y - 0.014, -0.02, m + hb, y + 0.014, 0.015, 0);
+  b.rohr(bogen.map(([x, y]) => [x, y, 0]), 0.035, 5);
+  vorhang(b, m - hb - 0.28, m - 0.1, 0.06, H - 0.2, 1.15, -1); vorhang(b, m + 0.1, m + hb + 0.28, 0.06, H - 0.2, 1.15, 1);
+  b.mit(F.rotDunkel); for (let i = 0; i < 4; i++) { const a = m - hb - 0.25 + i * (hb * 2 + 0.5) / 4, w = (hb * 2 + 0.5) / 4; b.flaeche([[a, H - 0.2, 0.2], [a + w * 0.15, H - 0.45, 0.24], [a + w * 0.5, H - 0.58, 0.27], [a + w * 0.85, H - 0.45, 0.24], [a + w, H - 0.2, 0.2]]); }
+  b.mit(F.gold).kasten(m - hb - 0.35, H - 0.22, 0.04, m + hb + 0.35, H - 0.15, 0.3, 0.01);
+}
+
+function rechteWand(b) {
+  b.bei(R.x1, 0, 0, () => {
+    b.drehY(-P2); taefer(b, R.z0, V, 6);              // x zeigt nach vorne, z in den Raum
+    // Bild der Gründer-Ente
+    b.bei(-0.75, 1.85, 0.03, () => { b.mit(F.gold).rahmen(-0.5, -0.62, 0.5, 0.62, 0, 0.1, 0.08, 0.02); b.mit(stoff(0x3a2420)).kasten(-0.42, -0.54, 0, 0.42, 0.54, 0.03, 0); b.bei(0.02, -0.03, 0.06, () => { b.mass(1.05); ente(b, F.gold, false); }); });
+    for (const x of [-2.2, 0.65, 3.2]) b.bei(x, 1.8, 0.02, () => leuchter(b));
+  });
+}
+
+function tisch(b, nr) {
+  b.mit(F.holzDunkel).zylinder(0.3, 0.2, 0.06, 10); 
+  const n = 20, p = (i, r, y, w) => { const a = (i / n) * Math.PI * 2, q = r * (1 + (i % 2 ? w : -w)); return [Math.cos(a) * q, y, -Math.sin(a) * q]; };
+  b.mit(F.tuch); const ringe = [[0.66, 0.14, 0.045], [0.625, 0.36, 0.03], [0.6, TISCH - 0.02, 0.006], [0.585, TISCH, 0]];
+  for (let j = 1; j < 4; j++) for (let i = 0; i < n; i++) { const [r0, y0, w0] = ringe[j - 1], [r1, y1, w1] = ringe[j]; b.flaeche([p(i, r0, y0, w0), p(i + 1, r0, y0, w0), p(i + 1, r1, y1, w1)]); b.flaeche([p(i, r0, y0, w0), p(i + 1, r1, y1, w1), p(i, r1, y1, w1)]); }
+  b.flaeche(Array.from({ length: n }, (_, i) => p(i, 0.585, TISCH, 0)));
+  b.bei(0, TISCH, 0, () => {
+    b.bei(-0.36, 0, 0.2, () => lampe(b)); b.bei(0.37, 0, 0.18, () => { vase(b, 0.12, 0.055); b.bei(0, 0.165, 0, () => rosen(b, 0.085, 9, nr)); });
+    b.bei(0.36, 0, -0.16, () => weinglas(b)); b.mit(F.gold); for (const [x, l] of [[-0.35, 0.2], [0.29, 0.2]]) b.kasten(x - 0.008, 0, -0.33, x + 0.008, 0.008, -0.33 + l, 0.002);
+    b.mit(stoff(0xe9d9c0)).kasten(-0.47, 0, -0.3, -0.39, 0.02, -0.12, 0.006);
+  });
+  b.bei(0, 0, -STUHL, () => stuhl(b)); 
+}
+export function lampe(b) {
+  b.mit(F.gold).dreh([[0.06, 0], [0.062, 0.015], [0.018, 0.035], [0.022, 0.07], [0.012, 0.1], [0.012, 0.17]], 10, { boden: true, deckel: true });
+  b.mit(F.lichtWeich).dreh([[0.1, 0.14], [0.055, 0.27]], 10, { deckel: true }); b.dreh([[0.09, 0.142], [0.1, 0.14]], 10);
+}
+export function weinglas(b, wein = true) {
+  b.mit(F.weiss).dreh([[0.032, 0], [0.032, 0.005], [0.005, 0.012], [0.005, 0.07]], 8, { boden: true, deckel: true });
+  b.mit(wein ? stoff(0xf3c344, { art: 'glanz', leucht: 0.25 }) : F.weiss).dreh([[0.005, 0.07], [0.034, 0.1], [0.034, 0.13]], 8, { deckel: true }); b.mit(F.weiss).dreh([[0.034, 0.13], [0.03, 0.16]], 8);
+}
+function stuhl(b) {
+  b.mit(F.gold); for (const x of [-0.2, 0.2]) { b.rohr([[x, 0, 0.18], [x, 0.4, 0.18]], 0.022, 5); b.rohr([[x * 1.05, 0, -0.24], [x, 0.42, -0.18], [x, 1.0, -0.25]], 0.025, 5); }
+  b.kasten(-0.25, 0.38, -0.22, 0.25, 0.43, 0.22, 0.012); b.mit(F.rot).kasten(-0.23, 0.42, -0.2, 0.23, 0.49, 0.2, 0.025);
+  const bo = []; for (let i = 0; i <= 8; i++) { const w = Math.PI - (i / 8) * Math.PI; bo.push([Math.cos(w) * 0.22, 1.0 + Math.sin(w) * 0.17, -0.25 - Math.sin(w) * 0.015]); } b.mit(F.gold).rohr(bo, 0.028, 5); b.rohr([[-0.2, 0.6, -0.2], [0.2, 0.6, -0.2]], 0.02, 5);
+  b.mit(F.rot); const u = [[-0.19, 0.6], [0.19, 0.6], [0.2, 1.0], [0.14, 1.12], [0, 1.16], [-0.14, 1.12], [-0.2, 1.0]]; b.in(() => { b.schieb(0, 0, -0.245); b.prisma(u, -0.02, 0.04, 0.02); });
+}
+
+function fluegel(b) {
+  b.drehY(0.42); b.mit(F.schwarz);
+  // Grundriss des Flügels: Tasten vorne links, geschwungene Seite rechts
+  const u = [[-0.75, 0.5], [-0.75, -0.62], [-0.45, -0.95], [0.05, -0.98], [0.3, -0.6], [0.55, -0.1], [0.75, 0.05], [0.75, 0.5]].map(([x, z]) => [x, -z]);
+  b.in(() => { b.schieb(0, 0.62, 0); b.drehX(-P2); b.prisma(u.slice().reverse().map((p) => p), 0, 0.2, 0.01); });
+  b.in(() => { b.schieb(-0.75, 0.86, 0); b.drehZ(0.75); b.schieb(0.75, 0, 0); b.drehX(-P2); b.prisma(u.slice().reverse(), 0, 0.03, 0.006); });
+  b.mit(F.gold).rohr([[0.35, 0.82, -0.2], [0.18, 1.45, -0.2]], 0.012, 5);
+  b.mit(F.schwarz).kasten(-0.78, 0.62, 0.48, 0.78, 0.7, 0.78, 0.015); b.kasten(-0.78, 0.7, 0.48, -0.7, 0.8, 0.78, 0.01); b.kasten(0.7, 0.7, 0.48, 0.78, 0.8, 0.78, 0.01);
+  b.mit(F.weiss).kasten(-0.69, 0.7, 0.55, 0.69, 0.725, 0.77, 0.004); b.mit(F.schwarz); for (let i = 0; i < 24; i++) if (![2, 6].includes(i % 7)) b.kasten(-0.66 + i * 0.056, 0.725, 0.55, -0.635 + i * 0.056, 0.742, 0.68, 0.002);
+  b.mit(F.weiss); b.in(() => { b.schieb(0, 0.84, 0.36); b.drehX(-0.25); b.kasten(-0.2, 0, 0, 0, 0.26, 0.01, 0); b.kasten(0.005, 0, 0, 0.2, 0.26, 0.01, 0); });
+  for (const [x, z] of [[-0.62, 0.5], [0.62, 0.5], [-0.2, -0.75]]) b.bei(x, 0, z, () => { b.mit(F.schwarz).dreh([[0.035, 0], [0.04, 0.1], [0.065, 0.62]], 6, { boden: true }); });
+  b.bei(0, 0, 1.15, () => { b.mit(F.schwarz).kasten(-0.3, 0.36, -0.15, 0.3, 0.42, 0.15, 0.01); b.mit(F.rot).kasten(-0.28, 0.42, -0.14, 0.28, 0.47, 0.14, 0.02); for (const x of [-0.25, 0.25]) for (const z of [-0.11, 0.11]) b.mit(F.schwarz).kasten(x - 0.02, 0, z - 0.02, x + 0.02, 0.37, z + 0.02, 0.004); });
+}
+
+function kronleuchter(b) {
+  b.mit(F.goldMatt).zylinder(0.014, 0.014, -0.35, 6); b.schieb(0, -0.78, 0);
+  b.mit(F.gold).dreh([[0.02, 0.43], [0.06, 0.4], [0.03, 0.34], [0.09, 0.26], [0.1, 0.24]], 10, { deckel: true });
+  b.mit(F.lichtWeich).dreh([[0.13, 0.24], [0.17, 0.14], [0.36, 0.0]].reverse(), 14, {}); b.dreh([[0, -0.24], [0.16, -0.22], [0.36, -0.1], [0.44, 0]], 14);
+  b.mit(F.gold).dreh([[0.43, -0.03], [0.46, -0.02], [0.46, 0.03], [0.43, 0.04]], 16); b.dreh([[0.11, 0.22], [0.14, 0.22], [0.14, 0.26], [0.11, 0.26]], 14);
+  for (let i = 0; i < 8; i++) b.in(() => { b.drehY((i / 8) * Math.PI * 2); b.mit(F.gold).rohr([[0.14, 0.24, 0], [0.18, 0.14, 0], [0.37, 0.005, 0]], 0.008, 4); b.rohr([[0.44, -0.005, 0], [0.36, -0.1, 0], [0.16, -0.225, 0], [0.02, -0.25, 0]], 0.008, 4); if (i % 2) { b.schieb(0.5, 0.02, 0); kerze(b, 0.07); } });
+  b.mit(F.gold).bei(0, -0.28, 0, () => b.kugel(0.04, 1, 0));
+}
+
+function weinwagen(b) {
+  b.drehY(-P2);
+  b.mit(F.gold); for (const x of [-0.42, 0.42]) for (const z of [-0.28, 0.28]) { b.rohr([[x, 0.1, z], [x, 0.78, z]], 0.018, 5); b.bei(x, 0.06, z, () => b.kugel(0.05, 1, 0)); }
+  b.mit(F.holz).kasten(-0.46, 0.7, -0.32, 0.46, 0.745, 0.32, 0.01); b.kasten(-0.44, 0.28, -0.3, 0.44, 0.32, 0.3, 0.01); b.mit(F.gold).kasten(-0.47, 0.7, 0.315, 0.47, 0.75, 0.335, 0.006); b.kasten(-0.47, 0.7, -0.335, 0.47, 0.75, -0.315, 0.006);
+  const flasche = (x, z, f) => b.bei(x, 0.745, z, () => { b.mit(stoff(f, { art: 'glanz' })).dreh([[0.045, 0], [0.047, 0.17], [0.018, 0.24], [0.016, 0.32]], 9, { boden: true, deckel: true }); b.mit(F.creme).dreh([[0.048, 0.05], [0.048, 0.13]], 9); b.mit(F.gold).dreh([[0.019, 0.28], [0.019, 0.325]], 8, { deckel: true }); });
+  flasche(-0.32, -0.14, 0x27532f); flasche(-0.18, -0.17, 0x5b1420); flasche(-0.05, -0.14, 0x27532f); flasche(-0.3, 0.05, 0x5b1420);
+  for (const [x, z] of [[0.12, -0.12], [0.24, -0.06], [0.36, -0.14], [0.16, 0.08], [0.32, 0.1]]) b.bei(x, 0.745, z, () => weinglas(b));
+  for (let i = 0; i < 6; i++) b.bei(-0.3 + i * 0.12, 0.35, 0, () => { b.drehX(P2); b.mit(stoff(i % 2 ? 0x27532f : 0x5b1420, { art: 'glanz' })).dreh([[0.045, -0.2], [0.047, 0], [0.018, 0.08], [0.016, 0.16]], 8, { boden: true, deckel: true }); });
+}
+
+function palme(b, samen) {
+  const r = zufall(samen); vase(b, 0.42, 0.2);
+  for (let i = 0; i < 13; i++) b.bei(0, 0.42, 0, () => {
+    b.drehY(i * 2.4); const l = 0.5 + r() * 0.35, steil = 0.5 + r() * 0.7; b.mit(i % 2 ? F.blatt : F.blattDunkel);
+    let p = [0, 0, 0], w = 0.9 + steil * 0.5; const k = []; for (let j = 0; j < 5; j++) { k.push(p); p = [p[0] + Math.cos(w) * l * 0.25, p[1] + Math.sin(w) * l * 0.25, 0]; w -= 0.48; }
+    for (let j = 1; j < 5; j++) { const a = k[j - 1], c = k[j], ba = [0.02, 0.07, 0.085, 0.06][j - 1], bc = [0.07, 0.085, 0.06, 0.0][j - 1]; for (const s of [1, -1]) { const q = [[a[0], a[1] + 0.012, 0], [c[0], c[1] + 0.012, 0], [c[0], c[1], s * bc], [a[0], a[1], s * ba]]; b.weg(j === 4 ? [q[0], q[1], q[3]] : q, [a[0], a[1] - 1, 0]); } }
+  });
+}

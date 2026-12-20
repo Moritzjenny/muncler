@@ -1,0 +1,121 @@
+// Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
+// der Server prüft damit, ob ein Wunsch erlaubt ist.
+import { STATIONEN, RAUM } from './grundriss.js';
+import { ZUTATEN } from './daten.js';
+
+export const MAX_TEILE = 26;
+export const REICHWEITE = 1.15;
+
+const heil = (t) => t.s.length === 0;
+export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length === 1 && heil(ding.teile[0]) && ding.teile[0].k < 0.05 && ding.teile[0].d < 0.05 && Math.max(...ding.teile[0].b) < 0.05;
+export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
+const A = (a, text) => ({ a, text });
+
+/** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel */
+export function aktionen(z, sp, id) {
+  const h = sp.hand, hier = STATIONEN[id];
+  if (sp.liegt > 0) return [];
+  if (!hier) return lose(z, sp, id);
+  const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;
+  const stuecke = h?.art === 'stuecke', teller = h?.art === 'teller' && !h.dreckig;
+  switch (hier.art) {
+    case 'vorrat':
+      if (!h) return [A('nehmen', `${ZUTATEN[hier.zutat].name} nehmen`)];
+      return istGanz(h) && h.teile[0].z === hier.zutat ? [A('zurueck', 'Zurücklegen')] : [];
+    case 'brett':
+      if (besetzt) return [];
+      if (!h) return !g.teile.length ? [] : g.teile.some(heil) ? [A('mini', 'Schneiden'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen'), A('mini', 'Schneiden')];
+      if (stuecke && passt(g.teile, h.teile)) return [A('ablegen', 'Aufs Brett')];
+      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+    case 'pfanne': case 'topf': {
+      if (g.feuer > 0) return h?.art === 'loescher' ? [A('loeschen', 'Löschen (gedrückt halten)')] : [];
+      if (besetzt) return [];
+      const pf = hier.art === 'pfanne';
+      if (!h) return g.teile.length ? [A('mini', pf ? 'Braten' : 'Umrühren'), A('nehmen', 'Herausnehmen')] : [];
+      if (stuecke && passt(g.teile, h.teile)) return [A('ablegen', pf ? 'In die Pfanne' : 'In den Topf')];
+      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+    }
+    case 'pass': case 'luke':
+      if (besetzt) return [];
+      if (!g.teller) return h?.art === 'teller' && !h.dreckig ? [A('abstellen', hier.art === 'pass' ? 'Zum Anrichten abstellen' : 'Abstellen')] : [];
+      if (!h) return hier.art === 'luke' ? [A('nehmen', 'Teller nehmen')] : g.teller.fertig ? [A('nehmen', 'Teller nehmen'), A('mini', 'Anrichten')] : [A('mini', 'Anrichten'), A('nehmen', 'Teller nehmen')];
+      return stuecke && passt(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+    case 'teller':
+      if (!h) return z.stapel > 0 ? [A('nehmen', 'Teller nehmen')] : [];
+      return teller && !h.teile.length && !h.sauce.length ? [A('zurueck', 'Zurückstellen')] : [];
+    case 'spuele':
+      if (besetzt) return [];
+      if (h?.art === 'teller' && h.dreckig) return [A('abstellen', 'In die Spüle')];
+      if (stuecke && h.teile.some((t) => t.d > 0.05) && !g.teile.length) return [A('ablegen', 'Abwaschen')];
+      if (h) return [];
+      if (g.teile.length) return g.teile.some((t) => t.d > 0.05) ? [A('mini', 'Abwaschen'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen')];
+      return g.schmutzig > 0 ? [A('mini', `Teller waschen (${g.schmutzig})`)] : [];
+    case 'muell':
+      if (stuecke || h?.art === 'scherben') return [A('weg', 'Wegwerfen')];
+      return h?.art === 'teller' && (h.teile.length || h.sauce?.length) ? [A('weg', 'Teller leeren')] : [];
+    case 'becken': return h?.art === 'hummer' ? [A('zurueck', 'Zurück ins Becken')] : [];
+    case 'loescher': case 'mopp':
+      if (!h) return z.geraete[hier.art] ? [A('nehmen', hier.art === 'mopp' ? 'Mopp nehmen' : 'Feuerlöscher nehmen')] : [];
+      return h.art === hier.art ? [A('zurueck', 'Zurückhängen')] : [];
+    case 'wein':
+      if (!h) return [A('nehmen', 'Glas Wein nehmen')];
+      return h.art === 'wein' ? [A('zurueck', 'Zurückstellen')] : [];
+    case 'tisch': {
+      const t = z.tische[id], gast = t.gast && z.gaeste[t.gast];
+      if (gast?.zustand === 'bestellen') return [A('bestellung', 'Bestellung aufnehmen')];
+      if (gast?.zustand === 'wartet') {
+        if (h?.art === 'teller' && !h.dreckig) return [A('servieren', 'Servieren')];
+        return h?.art === 'wein' ? [A('wein', 'Wein einschenken')] : [];
+      }
+      if (t.dreckig && !gast) return !h || (h.art === 'teller' && h.dreckig && h.anzahl < 4) ? [A('abraeumen', 'Abräumen')] : [];
+      return [];
+    }
+  }
+  return [];
+}
+
+function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden, p: Pfütze, g: Gast unterwegs, h: Hummer
+  const h = sp.hand, art = id[0], nr = id.slice(2);
+  if (art === 'b') {
+    const b = z.boden[nr]; if (!b || b.raum !== sp.raum) return [];
+    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Aufheben')];
+    if (b.ding.art !== 'stuecke') return [];
+    if (h.art === 'stuecke' && passt(h.teile, b.ding.teile)) return [A('aufheben', 'Auch aufheben')];
+    return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
+  }
+  if (art === 'p') return z.pfuetzen[nr]?.raum === sp.raum && h?.art === 'mopp' ? [A('wischen', 'Aufwischen')] : [];
+  if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && h?.art === 'wein' && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];
+  if (art === 'h') return z.hummer.los && z.hummer.raum === sp.raum && !h ? [A('fangen', 'Hummer fangen')] : [];
+  return [];
+}
+
+/** Ort eines Ziels: {raum, x, z} oder null */
+export function ortVon(z, id) {
+  const s = STATIONEN[id]; if (s) return s;
+  const nr = id.slice(2), o = { b: z.boden, p: z.pfuetzen, g: z.gaeste }[id[0]];
+  return id[0] === 'h' ? z.hummer : o?.[nr] || null;
+}
+/** Abstand vom Spieler zum Rand des Ziels */
+export function abstand(z, sp, id) {
+  const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return 99;
+  const breit = { tisch: 0.62, brett: 0.4, vorrat: 0.36, spuele: 0.4, becken: 0.35 }[o.art] ?? 0.3;
+  return Math.max(0, Math.hypot(o.x - sp.x, o.z - sp.z) - breit);
+}
+/** Das beste Ziel vor der Nase: { id, aktionen } */
+export function bestesZiel(z, sp) {
+  let best = null, wert = 1e9;
+  const pruefe = (id, bonus) => {
+    const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return;
+    const d = abstand(z, sp, id); if (d > REICHWEITE) return;
+    const dx = o.x - sp.x, dz = o.z - sp.z, l = Math.hypot(dx, dz) || 1, vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / l;
+    const w = d + (1 - vorne) * 0.55 - bonus; if (w >= wert) return;
+    const a = aktionen(z, sp, id); if (a.length) { wert = w; best = { id, aktionen: a }; }
+  };
+  for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, 0);
+  for (const id in z.boden) pruefe('b:' + id, 0.12);
+  for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
+  for (const id in z.gaeste) pruefe('g:' + id, 0.8);
+  if (z.hummer.los) pruefe('h', 0.5);
+  return best;
+}
+export const tuerOrt = (raum) => ({ x: RAUM[raum].tuer, z: RAUM[raum].z0 });

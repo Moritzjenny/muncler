@@ -1,0 +1,61 @@
+// Lädt einen fertig gebackenen Raum. Das Licht steckt schon in den Farben; die Grafikkarte zeichnet nur
+// noch feine Muster dazu (Fugen, Maserung). Darum läuft das auch auf dem Handy flüssig.
+import { BufferGeometry, BufferAttribute, Mesh, ShaderMaterial, Color } from 'three';
+
+const RAUM_VS = `
+attribute vec4 farbe;
+varying vec3 vF; varying vec3 vP; varying float vM;
+void main() {
+  vF = farbe.rgb; vM = floor(farbe.a * 255.0 + 0.5);
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vP = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const RAUM_FS = `
+precision highp float;
+varying vec3 vF; varying vec3 vP; varying float vM;
+uniform vec3 toenung; uniform float panik;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float rausch(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float linie(float x, float b) { float d = abs(fract(x - 0.5) - 0.5), w = fwidth(x); return 1.0 - smoothstep(b, b + w * 1.5 + 0.0001, d) ; }
+float maserung(vec2 p) { float n = rausch(p * vec2(2.0, 26.0)) * 0.6 + rausch(p * vec2(5.0, 90.0)) * 0.4; return n; }
+void main() {
+  vec3 c = vF; int m = int(vM + 0.5);
+  vec3 n = abs(normalize(cross(dFdx(vP), dFdy(vP))));
+  vec2 q = n.y > 0.7 ? vP.xz : (n.x > 0.7 ? vP.zy : vP.xy);
+  if (m == 1) { vec2 k = q / 0.235; float f = max(linie(k.x, 0.008), linie(k.y, 0.008)); vec2 z = floor(k); c *= 0.975 + 0.05 * hash(z); c = mix(c, c * vec3(0.84, 0.77, 0.72), f * 0.6); }
+  else if (m == 2 || m == 3) { vec2 k = m == 2 ? q : q.yx; c *= 0.86 + 0.24 * maserung(k); }
+  else if (m == 4) { c *= 0.965 + 0.07 * rausch(q * 7.0) ; }
+  else if (m == 5) { c *= 0.94 + 0.12 * rausch(q * 38.0); }
+  else if (m == 6) { c *= 0.97 + 0.06 * rausch(q * vec2(60.0, 8.0)); }
+  else if (m == 7) { vec2 k = q; k.x /= 0.16; float b = floor(k.x); c *= 0.84 + 0.2 * maserung(vec2(q.y + b * 3.1, q.x)) + 0.08 * hash(vec2(b, 2.0)); c *= 1.0 - 0.35 * linie(k.x, 0.02); }
+  else if (m == 8) { vec2 k = vec2(q.x / 0.17 + floor(q.y / 0.075) * 0.37, q.y / 0.075); vec2 z = floor(k); c *= 0.88 + 0.13 * hash(z) + 0.1 * maserung(q + z * 0.37); c *= 1.0 - 0.22 * max(linie(k.x, 0.02), linie(k.y, 0.03)); }
+  c *= toenung;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+export function raumStoff() {
+  return new ShaderMaterial({ vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: { toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 } } });
+}
+
+export function raumAusDatei(puffer, stoff) {
+  const k = new DataView(puffer), B = new Uint8Array(puffer);
+  if (k.getUint32(0, true) !== 0x4d434e32) throw new Error('Raumdatei kaputt');
+  const nV = k.getUint32(4, true), nI = k.getUint32(8, true), f = (o) => k.getFloat32(o, true);
+  const ind = new Uint32Array(nI), pos = new Uint16Array(nV * 3), farbe = new Uint8Array(nV * 4);
+  let o = 40, neu = 0;                                       // Gegenstück zu «schreibe» in raum/backen.mjs
+  for (let i = 0; i < nI; i++) { const d = B[o + i] | (B[o + nI + i] << 8) | (B[o + 2 * nI + i] << 16); ind[i] = neu - d; if (!d) neu++; }
+  o += nI * 3;
+  const zack = (z) => (z >>> 1) ^ -(z & 1);
+  for (let a = 0; a < 3; a++) { let alt = 0; for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i] | (B[o + nV + i] << 8))) & 65535; pos[i * 3 + a] = alt; } o += nV * 2; }
+  for (let a = 0; a < 4; a++) { let alt = 0; for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i])) & 255; farbe[i * 4 + a] = alt; } o += nV; }
+  const g = new BufferGeometry();
+  g.setIndex(new BufferAttribute(ind, 1));
+  g.setAttribute('position', new BufferAttribute(pos, 3, true));
+  g.setAttribute('farbe', new BufferAttribute(farbe, 4, true));
+  const m = new Mesh(g, stoff);
+  const z = 65535 / 16383;
+  m.position.set(f(16), f(20), f(24)); m.scale.set(f(28) * z, f(32) * z, f(36) * z);
+  m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix();
+  return m;
+}

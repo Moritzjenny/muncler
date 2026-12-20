@@ -1,0 +1,25 @@
+{
+  "name": "muncler-cuisine",
+  "version": "10.0.0",
+  "private": true,
+  "description": "Muncler Cuisine – fünf Sterne, null Erfahrung. Koop-Küchenchaos im Browser.",
+  "type": "module",
+  "scripts": {
+    "bau": "node scripts/bau.mjs",
+    "raum": "node raum/backen.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d": "0.14.0",
+    "three": "0.187.0",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@fontsource/bitter": "5.3.1",
+    "@fontsource/libre-caslon-text": "5.3.1",
+    "esbuild": "0.28.2",
+    "opentype.js": "1.3.4",
+    "playwright-core": "1.57.0"
+  }
+}

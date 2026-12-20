@@ -1,35 +1,14 @@
-# Muncler – man munkelt in Munkelbach
+# Muncler Cuisine
 
-Ein lustiges Online-Dorf im Mittelalter, direkt im Browser: **https://muncler.ch**
+*Fünf Sterne. Null Erfahrung.* Ein Koop-Küchenchaos im Browser für 1 bis 4 Leute: **[muncler.ch](https://muncler.ch)**
 
-Holz hacken, fischen, kochen, schmieden, auf dem Markt mit Händlern und echten Leuten handeln, und vor allem:
-**munkeln**. Zettel am Anschlagbrett können stimmen oder frei erfunden sein, und beides kann sich lohnen. Wer
-beim Lügen erwischt wird, steht am Pranger und bekommt Tomaten ab. Alle spielen im selben Dorf, der Besitz
-bleibt gespeichert. Keine Anmeldung, keine Installation, auch auf dem Handy.
-
-Gebaut mit **Godot 4.8** (GDScript). Modelle, Texturen, Töne und Musik entstehen im Code.
-
-## Weiterlesen
-
-| Datei | Inhalt |
-|---|---|
-| [AGENTS.md](AGENTS.md) | Einstieg für alle, die daran arbeiten: Aufbau, Befehle, Stolpersteine |
-| [docs/KONZEPT.md](docs/KONZEPT.md) | Idee, Absichten hinter den Regeln, offene Fragen |
-| [docs/SPIELREGELN.md](docs/SPIELREGELN.md) | Steuerung und alle Regeln mit Zahlen |
-| [docs/STAND.md](docs/STAND.md) | was fertig ist und was als Nächstes kommt |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Server und Webseite |
-
-## Lokal starten
-
-Godot öffnen → Projekt `muncler` → ▶️ (oder `F5`), oder im Terminal `godot --path .`. «Ins Dorf» verbindet mit
-dem echten Server, «Allein üben» läuft ohne Internet.
-
-Das Dorf anschauen und umbauen: im Editor `dorf/dorf.tscn` öffnen (vorher den Hinweis zu `aufbau.gd` in
-`AGENTS.md` lesen).
-
-## Veröffentlichen
+Seit 1897 steht die Muncler Cuisine für kulinarische Perfektion. Gestern hat der gesamte Küchenstab gekündigt. Heute seid ihr dran.
 
 ```bash
-./scripts/deploy-server.sh                       # Spielserver aktualisieren und neu starten
-./scripts/build-web.sh && ./scripts/deploy.sh    # Webseite bauen und hochladen
+npm install
+npm run raum     # Licht der Räume ausrechnen (einmal, etwa eine halbe Minute)
+npm run dev      # spielen auf http://localhost:8120, mit eigenem Spielserver
+npm test         # Regeln prüfen
 ```
+
+Wer mitarbeitet: zuerst [AGENTS.md](AGENTS.md) lesen. Schriften: Bitter und Libre Caslon Text (SIL Open Font License).
