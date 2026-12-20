@@ -7,12 +7,14 @@ import { GAR, GERICHTE } from './daten.js';
 export const TELLER_R = 0.27;
 const N = 30, BLICK = [0, -0.83, 0.558];       // der Gast sitzt hinten (−z) und schaut schräg hinunter
 
-/** Muster der Dreckflecken auf einem Stück: gleich wie im Bild (siehe essen.js). */
+/** Muster der Dreckflecken auf einem Stück: rechnet genau gleich wie die Grafikkarte (siehe essen.js). */
+export const DRECK_GITTER = 0.024;
 export function dreckig(ort, d) {
   if (d <= 0.02) return false;
-  const g = 0.026, x = Math.floor(ort[0] / g), y = Math.floor(ort[1] / g), z = Math.floor(ort[2] / g);
-  const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-  return h - Math.floor(h) < d * 0.45;
+  const x = Math.floor(ort[0] / DRECK_GITTER) + 64, y = Math.floor(ort[1] / DRECK_GITTER) + 64, z = Math.floor(ort[2] / DRECK_GITTER) + 64;
+  let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; h = (h ^ (h >>> 16)) >>> 0;
+  return (h % 1000) / 1000 < d * 0.42;
 }
 
 export function sicht(teller) {
@@ -68,7 +70,7 @@ export function makel(teller, gericht) {
     if (x.b.some((v) => v > GAR.verbrannt)) dazu('verbrannt', x.z, (s.verbrannt[x.z] || 0) > 5);
     if (x.d > 0.1) dazu('dreck', x.z, (s.dreck[x.z] || 0) > 2);
   }
-  if (teller.salz > 46) dazu('salz', null, true);
+  if (teller.salz > 46) dazu('salz', null, true); else if (g.salz && teller.salz < 4) dazu('fad', null, true);
   if (s.sauce > s.strahlen * 0.5) dazu('sauce', null, true);
   if (g.sauce && !teller.sauce.length) dazu('trockenteller', null, true);
   if (teller.gruen.length > 7) dazu('gruen', null, true);

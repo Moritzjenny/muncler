@@ -73,8 +73,9 @@ export function freihalten(raum, p, r = 0.27) {
       const dx = p.x - nx, dz = p.z - nz, d = Math.hypot(dx, dz);
       if (d >= r) continue;
       if (d > 1e-5) { p.x = nx + (dx / d) * r; p.z = nz + (dz / d) * r; continue; }
-      const l = p.x - x0, re = x1 - p.x, o = p.z - z0, u = z1 - p.z, m = Math.min(l, re, o, u);   // mittendrin: kürzester Weg hinaus
-      if (m === l) p.x = x0 - r; else if (m === re) p.x = x1 + r; else if (m === o) p.z = z0 - r; else p.z = z1 + r;
+      // mittendrin: kürzester Weg hinaus, nicht in die Wand und möglichst nicht ins nächste Möbel
+      let best = null; for (const [a, b] of [[x0 - r, p.z], [x1 + r, p.z], [p.x, z0 - r], [p.x, z1 + r]]) { if (a < w.x0 + r - 1e-6 || a > w.x1 - r + 1e-6 || b < w.z0 + r - 1e-6 || b > w.z1 - r + 1e-6) continue; const k = Math.abs(a - p.x) + Math.abs(b - p.z) + (h.eckig.some(([c, e, f, g]) => a > c - r * 0.9 && a < f + r * 0.9 && b > e - r * 0.9 && b < g + r * 0.9) ? 1 : 0); if (!best || k < best[2]) best = [a, b, k]; }
+      if (best) { p.x = best[0]; p.z = best[1]; }
     }
     for (const [x, z, k] of h.rund) {
       const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || 1e-4;

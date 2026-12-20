@@ -10,11 +10,14 @@ const heil = (t) => t.s.length === 0;
 export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length === 1 && heil(ding.teile[0]) && ding.teile[0].k < 0.05 && ding.teile[0].d < 0.05 && Math.max(...ding.teile[0].b) < 0.05;
 export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
 const A = (a, text) => ({ a, text });
+const sorten = (l) => [...new Set(l.map((t) => t.z))];
+/** Liegt Verschiedenes durcheinander, darf man sich eine Sorte herauspicken: 'nehmen:tomate' */
+const einzeln = (a, l) => { const s = sorten(l); return s.length > 1 ? s.map((z) => A(`${a}:${z}`, `Nur ${ZUTATEN[z].name}`)) : []; };
 
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel */
 export function aktionen(z, sp, id) {
   const h = sp.hand, hier = STATIONEN[id];
-  if (sp.liegt > 0) return [];
+  if (sp.liegt > 0 || sp.traeger || sp.fliegt) return [];
   if (!hier) return lose(z, sp, id);
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;
   const stuecke = h?.art === 'stuecke', teller = h?.art === 'teller' && !h.dreckig;
@@ -24,16 +27,16 @@ export function aktionen(z, sp, id) {
       return istGanz(h) && h.teile[0].z === hier.zutat ? [A('zurueck', 'Zurücklegen')] : [];
     case 'brett':
       if (besetzt) return [];
-      if (!h) return !g.teile.length ? [] : g.teile.some(heil) ? [A('mini', 'Schneiden'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen'), A('mini', 'Schneiden')];
+      if (!h) return !g.teile.length ? [] : g.teile.some(heil) ? [A('mini', 'Schneiden'), A('nehmen', 'Nehmen'), ...einzeln('nehmen', g.teile)] : [A('nehmen', sorten(g.teile).length > 1 ? 'Alles nehmen' : 'Nehmen'), A('mini', 'Schneiden'), ...einzeln('nehmen', g.teile)];
       if (stuecke && passt(g.teile, h.teile)) return [A('ablegen', 'Aufs Brett')];
-      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
     case 'pfanne': case 'topf': {
       if (g.feuer > 0) return h?.art === 'loescher' ? [A('loeschen', 'Löschen (gedrückt halten)')] : [];
       if (besetzt) return [];
       const pf = hier.art === 'pfanne';
-      if (!h) return g.teile.length ? [A('mini', pf ? 'Braten' : 'Umrühren'), A('nehmen', 'Herausnehmen')] : [];
+      if (!h) return g.teile.length ? [A('mini', pf ? 'Braten' : 'Umrühren'), A('nehmen', 'Herausnehmen'), ...einzeln('nehmen', g.teile)] : [];
       if (stuecke && passt(g.teile, h.teile)) return [A('ablegen', pf ? 'In die Pfanne' : 'In den Topf')];
-      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
     }
     case 'pass': case 'luke':
       if (besetzt) return [];
@@ -84,7 +87,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
     return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
   }
   if (art === 'p') return z.pfuetzen[nr]?.raum === sp.raum && h?.art === 'mopp' ? [A('wischen', 'Aufwischen')] : [];
-  if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && h?.art === 'wein' && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];
+  if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && !z.gaeste[nr].liegt && h?.art === 'wein' && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];
   if (art === 'h') return z.hummer.los && z.hummer.raum === sp.raum && !h ? [A('fangen', 'Hummer fangen')] : [];
   return [];
 }
@@ -119,3 +122,12 @@ export function bestesZiel(z, sp) {
   return best;
 }
 export const tuerOrt = (raum) => ({ x: RAUM[raum].tuer, z: RAUM[raum].z0 });
+
+/** Wen könnte man packen? { wen } oder { gast } oder null */
+export function packbar(z, sp) {
+  if (sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt) return null; let best = null, nah = 1.15;
+  const pruefe = (o, was) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = d + (1 - vorne) * 0.25; if (d < 1.15 && w < nah + 0.3) { nah = w; best = { ...was, name: o.name }; } };
+  for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da) pruefe(o, { wen: o.id });
+  for (const g of Object.values(z.gaeste)) if (['zurKueche', 'inKueche'].includes(g.zustand)) pruefe(g, { gast: g.id });
+  return best;
+}

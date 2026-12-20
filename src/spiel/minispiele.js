@@ -1,0 +1,234 @@
+// Die Minispiele. Jedes spielt am echten Ort in der Welt, mit echter Physik (physik.js). Was herauskommt, ist genau
+// das, was danach alle sehen: Form und Lage jedes Stücks gehen laufend an die anderen.
+import { Group, Mesh, InstancedMesh, BoxGeometry, MeshBasicMaterial, Object3D, Vector3, BackSide, IcosahedronGeometry, MeshPhongMaterial } from 'three';
+import { STATIONEN, THEKE } from '../gemeinsam/grundriss.js';
+import { koerper, strahl, zerteilen, drehe, dreheZurueck, braunVon, MAX_SCHNITTE, drehMal, drehungUm } from '../gemeinsam/form.js';
+import { ZUTATEN, GERICHTE, GAR, MAKEL } from '../gemeinsam/daten.js';
+import { MAX_TEILE } from '../gemeinsam/aktionen.js';
+import { makel } from '../gemeinsam/sicht.js';
+import { Physik } from './physik.js';
+import { PFANNE_H } from './welt.js';
+import { TELLERHOEHE, hatDressing, SauceNetz, petersilie, tellerNetz, stueckNetz, faerben } from './essen.js';
+import { FARBE } from './teilchen.js';
+import * as G from './geraete.js';
+import { Color } from 'three';
+
+const hilf = new Object3D(), R4 = (x) => Math.round(x * 10000) / 10000, Z = (a, b) => a + Math.random() * (b - a), klemm = (x, a, b) => Math.max(a, Math.min(b, x));
+const neueNr = () => 1000000 + Math.floor(Math.random() * 2000000000);
+const tippen = () => matchMedia('(pointer: coarse)').matches;
+export const garText = (st) => (st.k < 0.3 ? 'innen roh' : st.k < GAR.roh ? 'innen fast roh' : st.k < (st.z === 'steak' ? GAR.trocken : 1.5) ? 'innen gut' : st.k < GAR.matsch ? 'etwas zu lange' : st.z === 'steak' ? 'zäh wie Leder' : 'verkocht');
+export const braunText = (b) => (b < GAR.blass ? 'blass' : b < 0.75 ? 'angebraten' : b < GAR.dunkel ? 'goldbraun' : b < GAR.verbrannt ? 'dunkel!' : 'verbrannt!');
+
+class Mini {
+  constructor(u, id) {
+    Object.assign(this, u); this.z = id; this.st = STATIONEN[id]; this.bild = this.welt.gef[id]; this.gef = this.stand.z.gef[id]; this.fertigText = 'Fertig'; this.zeit = 0; this.sendeUhr = 0; this.bewegt = false; this.maus = [0, 0]; this.gedrueckt = false; this.werkzeug = null; this.werkzeuge = null;
+    this.teile = (this.gef.teller || this.gef).teile.map((t) => ({ ...t, s: [...t.s], b: [...t.b], p: [...t.p], q: [...t.q] }));
+    this.g = new Group(); this.g.position.set(this.st.x, this.hoehe(), this.st.z); this.welt.raeume[this.st.raum].add(this.g); this.weit = [0.95, 0.66]; this.mitte = [0, 0.02, 0]; this.neigung = 0.96; this.dreh = 0;
+    this.rand = new Mesh(undefined, new MeshBasicMaterial({ color: 0xfff3cf, side: BackSide })); this.rand.visible = false; this.g.add(this.rand); this.welt.miniLicht(this.st.x, this.hoehe(), this.st.z);
+  }
+  hoehe() { return this.st.h + 0.001; }
+  kamera(k, seite) {
+    k.fov = 34; const t = Math.tan((34 * Math.PI) / 360), hoch = seite < 0.9 ? 1.25 : 1, d = Math.max(this.weit[1] * hoch / 2 / t, this.weit[0] / 2 / t / seite), [x, y, z] = this.mitte, o = this.g.position; k.hart = 7; k.nah = Math.max(0.1, d - 0.8);      // was zwischen Kamera und Geschehen hängt (Haube, Lampen), wird abgeschnitten
+    if (this.gastBlick) { k.von.set(o.x, o.y + 0.83 * 0.95, o.z - 0.558 * 0.95 * 1.1); k.nach.set(o.x, o.y, o.z); k.fov = 46; return; }
+    const c = Math.cos(this.neigung) * d; k.nach.set(o.x + x, o.y + y, o.z + z + (seite < 0.9 ? 0.05 : 0.015)); k.von.set(o.x + x + Math.sin(this.dreh) * c, o.y + y + Math.sin(this.neigung) * d, o.z + z + Math.cos(this.dreh) * c);
+  }
+  strahlVon(px, py) { const w = this.welt, v = new Vector3((px / w.b) * 2 - 1, 1 - (py / w.h) * 2, 0.5).unproject(w.kamera), k = w.kamera.position, o = this.g.position, r = v.sub(k).normalize(); return [[k.x - o.x, k.y - o.y, k.z - o.z], [r.x, r.y, r.z]]; }
+  auf(px, py, h = 0) { const [o, r] = this.strahlVon(px, py), t = (h - o[1]) / r[1]; return [o[0] + r[0] * t, o[2] + r[2] * t]; }
+  treffer(px, py) { const [o, r] = this.strahlVon(px, py); let best = null; for (const st of this.teile) { const t = strahl(st, o, r); if (t && t.t > 0 && (!best || t.t < best.t)) best = { st, ...t }; } return best; }
+  oben(x, z, ohne) { let h = this.grundHoehe?.(x, z) ?? 0, n = null, wer = null; for (const st of this.teile) { if (st === ohne) continue; const t = strahl(st, [x, 1, z], [0, -1, 0]); if (t && 1 - t.t > h) { h = 1 - t.t; n = drehe(st.q, t.n); wer = st; } } return { h, n, wer }; }
+  umrande(st) { const r = this.rand; if (!st) { r.visible = false; return; } const m = this.bild.h?.netze.get(st.i) || this.haufen?.netze.get(st.i); if (!m) return; r.geometry = m.geometry; r.visible = true; const k = 1.045, c = koerper(st).mitte, v = drehe(st.q, c); r.scale.setScalar(k); r.position.set(st.p[0] + v[0] * (1 - k), st.p[1] + v[1] * (1 - k), st.p[2] + v[2] * (1 - k)); r.quaternion.fromArray(st.q); }
+  /** Schickt Formen und Lagen an alle */
+  melden(mehr = {}, voll = false) { this.sende({ t: 'stand', z: this.z, teile: this.teile.map((t) => ({ i: t.i, p: t.p.map(R4), q: t.q.map(R4), ...(voll ? { s: t.s, von: t.von ?? t.i } : {}) })), ...(voll ? { schnitt: true } : {}), ...mehr }); this.sendeUhr = 0; this.bewegt = false; }
+  zeigeTeile() { const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h.netze.get(st.i); if (m) { m.position.fromArray(st.p); m.quaternion.fromArray(st.q); } } }
+  neuerStand(g) { const neu = new Map((g.teller || g).teile.map((t) => [t.i, t])); for (const t of this.teile) { const n = neu.get(t.i); if (n) { t.k = n.k; t.b = n.b; t.d = n.d; } } const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h?.netze.get(st.i); if (m) faerben(m, st); } }
+  verloren(st, x, z) { this.teile.splice(this.teile.indexOf(st), 1); this.welten?.weg(st.i); (this.bild.h || this.haufen).weg(st.i); this.sende({ t: 'weg', i: st.i, x: R4(x), zz: R4(z) }); this.ton.klang('platsch'); this.ui.ruf('Ups!', 'schlecht'); if (this.hand?.st === st) this.hand = null; }
+  zeiger() {} taste() {} rad() {}
+  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; }
+  ende() { this.welten?.frei(); this.welt.raeume[this.st.raum].remove(this.g); this.welt.weltLicht(); this.rand.material.dispose(); }
+}
+
+// ---------- Schneiden ----------
+class Schneiden extends Mini {
+  constructor(u, id) {
+    super(u, id); this.titel = 'Schneiden'; this.weit = [0.98, 0.6]; this.mitte = [0, 0.03, 0.0]; this.welten = new Physik('brett'); for (const t of this.teile) this.welten.dazu(t); this.bild.h.zeige(this.teile); this.bild.m.visible = false;
+    this.messer = G.messer(); this.mGruppe = new Group(); this.mGruppe.add(this.messer); this.messer.position.x = 0.055; this.g.add(this.mGruppe); this.messer.traverse((o) => { o.castShadow = true; });
+    this.striche = new InstancedMesh(new BoxGeometry(0.02, 0.0022, 0.0075), new MeshBasicMaterial({ color: 0xfff6df }), 22); this.striche.frustumCulled = false; this.g.add(this.striche);
+    this.x = 0.02; this.zz = 0.02; this.w = -1.25; this.zx = this.x; this.zz2 = this.zz; this.hieb = 0; this.kraft = 0; this.still = 0; this.werkzeuge = [{ id: 'messer', text: 'Messer', bild: 'messer' }, { id: 'hand', text: 'Hand', bild: 'hand' }]; this.werkzeug = 'messer';
+    this.leiste = tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden']]; this.zaehle();
+  }
+  zaehle() {
+    const n = {}; for (const t of this.teile) n[t.z] = (n[t.z] || 0) + 1; const z = this.stand.z, will = {}; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') for (const t of GERICHTE[g.gericht].teile) if (t.stuecke > 1) will[t.z] = Math.max(will[t.z] || 0, t.stuecke);
+    this.ui.info(Object.entries(n).map(([k, v]) => `${v === 1 ? '1 ' + ZUTATEN[k].name : v + ' Stück ' + ZUTATEN[k].name}${will[k] ? ` (Wunsch: ${will[k]})` : ''}`).join(' · '));
+  }
+  zeiger(art, px, py, e) {
+    const [x, z] = this.auf(px, py, 0.05), hand = this.werkzeug === 'hand' || e.button === 2 || this.hand; this.maus = [px, py];
+    if (art === 'runter') { if (hand) { const t = this.treffer(px, py); if (t) this.hand = { st: t.st, dx: t.st.p[0] - x, dz: t.st.p[2] - z, x, z }; this.gedrueckt = false; return; } this.gedrueckt = true; this.start = [x, z, performance.now(), px, py]; this.zx = x; this.zz2 = z; this.linie = false; } else if (art === 'bewegt') {
+      if (this.hand) { this.hand.x = x; this.hand.z = z; return; } if (this.gedrueckt) { const dx = x - this.start[0], dz = z - this.start[1]; if (Math.hypot(px - this.start[3], py - this.start[4]) > 26) this.linie = true; if (this.linie) { this.wZiel = Math.atan2(dz, dx); if (Math.abs(this.drehWeg(this.wZiel)) > Math.PI / 2) this.wZiel += Math.PI; this.zx = (x + this.start[0]) / 2; this.zz2 = (z + this.start[1]) / 2; } } else { this.zx = x; this.zz2 = z; } } else if (art === 'hoch') {
+      if (this.hand) { this.hand = null; return; } if (!this.gedrueckt) return; this.gedrueckt = false; const l = Math.hypot(x - this.start[0], z - this.start[1]), t = (performance.now() - this.start[2]) / 1000; this.kraft = this.linie ? klemm(l / Math.max(0.05, t) / 3.2, 0.1, 1) : 0.4; this.hacken();
+    }
+  }
+  drehWeg(w) { let d = ((w - this.w + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return d; }
+  rad(d) { this.wZiel = (this.wZiel ?? this.w) + d * 0.0022; }
+  taste(k, an) { if (!an) return; if (k === 'KeyQ') this.rad(-70); if (k === 'KeyR') this.rad(70); if (k === 'Space') { this.kraft = 0.45; this.hacken(); } }
+  waehle(w) { this.werkzeug = w; this.leiste = w === 'hand' ? [['hand', 'Stücke schieben']] : tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden']]; }
+  hacken() { if (this.hieb > 0) return; this.hieb = 0.0001; this.getan = false; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel); this.x = this.zx; this.zz = this.zz2; }
+  schnitt() {
+    const c = Math.cos(this.w), s = Math.sin(this.w), n = [-s, 0, c], d = n[0] * this.x + n[2] * this.zz, kr = this.kraft; let geschnitten = 0;
+    for (const st of [...this.teile]) {
+      if (st.s.length / 4 >= MAX_SCHNITTE || this.teile.length >= MAX_TEILE) continue; let uMin = 9, uMax = -9, sMin = 9, sMax = -9;
+      for (const f of koerper(st).flaechen) for (const p of f.p) { const q = drehe(st.q, p), x = q[0] + st.p[0], z = q[2] + st.p[2], u = (x - this.x) * c + (z - this.zz) * s, a = n[0] * x + n[2] * z - d; uMin = Math.min(uMin, u); uMax = Math.max(uMax, u); sMin = Math.min(sMin, a); sMax = Math.max(sMax, a); }
+      if (sMin > -0.002 || sMax < 0.002 || Math.min(uMax, 0.2) - Math.max(uMin, -0.2) < (uMax - uMin) * 0.4) continue; const z = zerteilen(st, n, d); if (!z) continue;
+      const [a, b] = z; b.i = neueNr(); a.von = st.von ?? st.i; b.von = a.von; a.p = [...st.p]; a.q = [...st.q]; b.p = [...st.p]; b.q = [...st.q]; this.welten.weg(st.i); this.teile.splice(this.teile.indexOf(st), 1, a, b); geschnitten++;
+      for (const [t, r] of [[a, -1], [b, 1]]) { const e = this.welten.dazu(t); if (!e) continue; const v = r * (0.1 + kr * 0.55) * Z(0.8, 1.2), duenn = koerper(t).anteil < 0.25 ? 1.5 : 1; e.b.setLinvel({ x: n[0] * v * duenn, y: kr * Z(0.1, 0.7), z: n[2] * v * duenn }, true); e.b.setAngvel({ x: c * r * (0.5 + kr * 5), y: Z(-1, 1) * kr * 4, z: s * r * (0.5 + kr * 5) }, true); }
+    }
+    if (kr > 0.5) for (const e of this.welten.koerper.values()) { const v = e.b.linvel(); e.b.setLinvel({ x: v.x + Z(-0.1, 0.1), y: v.y + (kr - 0.4) * 1.5, z: v.z + Z(-0.1, 0.1) }, true); }
+    this.ton.klang(geschnitten ? 'hack' : 'klopf', kr); this.welt.wackel = Math.max(this.welt.wackel, kr * 0.45); if (kr > 0.75) this.ui.ruf('ZACK!'); if (geschnitten) { this.bild.h.zeige(this.teile); this.melden({}, true); for (const t of this.teile) delete t.von; this.zaehle(); }
+  }
+  schritt(dt) {
+    super.schritt(dt); if (this.hieb > 0) { this.hieb += dt / (0.34 - this.kraft * 0.12); if (this.hieb > 0.4 && !this.getan) { this.getan = true; this.schnitt(); } if (this.hieb >= 1) this.hieb = 0; } else { const u = Math.min(1, dt * 24); this.x += (this.zx - this.x) * u; this.zz += (this.zz2 - this.zz) * u; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel) * Math.min(1, dt * 18); }
+    this.welten.schritt(dt, () => { const h = this.hand; if (!h) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(); e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 14, -2, 2), y: e.b.linvel().y, z: klemm((h.z + h.dz - p.z) * 14, -2, 2) }, true); });
+    for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], Math.max(0.75, st.p[2]));
+    const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden(); this.zeigeTeile();
+    // Messer: schwebt schräg über dem Brett, steht beim Hieb senkrecht
+    const t = this.hieb, runter = t <= 0 ? 0 : t < 0.4 ? (t / 0.4) ** 2 : 1 - (t - 0.4) / 0.6, hoch = t > 0 && t < 0.2 ? 0.05 : 0; this.mGruppe.visible = this.werkzeug !== 'hand'; this.mGruppe.position.set(this.x, 0.125 + hoch - runter * 0.123, this.zz); this.mGruppe.rotation.set(0, -this.w, 0); this.messer.rotation.set(-0.7 * (1 - runter), 0, -0.1 * (1 - runter)); this.striche.visible = this.werkzeug !== 'hand' && t === 0; this.umrande(this.hand?.st);
+    const c = Math.cos(this.w), s = Math.sin(this.w); let n = 0; for (let i = 0; i < 22; i++) { const u = (i - 10.5) * 0.034, x = this.x + c * u, z = this.zz + s * u; if (Math.abs(u) > 0.2 || Math.abs(x) > 0.42 || Math.abs(z) > 0.27) continue; hilf.position.set(x, this.oben(x, z).h + 0.0025, z); hilf.rotation.set(0, -this.w, 0); hilf.scale.setScalar(1); hilf.updateMatrix(); this.striche.setMatrixAt(n++, hilf.matrix); } this.striche.count = n; this.striche.instanceMatrix.needsUpdate = true;
+  }
+  ende() { this.melden(); super.ende(); this.bild.m.visible = true; }
+}
+
+// ---------- Braten ----------
+class Braten extends Mini {
+  constructor(u, id) {
+    super(u, id); this.titel = 'Braten'; this.weit = [0.98, 0.76]; this.mitte = [0.02, 0.03, 0.02]; this.welten = new Physik('pfanne'); for (const t of this.teile) this.welten.dazu(t, { reibung: 0.4, sprung: 0.05 }); this.bild.h.zeige(this.teile); this.welt.schattenfang.visible = false;
+    this.wender = G.wender(); this.g.add(this.wender); this.wender.traverse((o) => { o.castShadow = true; }); this.pf = { x: 0, y: 0, z: 0, kx: 0, kz: 0 }; this.ziel = { x: 0, z: 0 }; this.laden = 0; this.wurf = -1; this.zisch = 0; this.hitze = this.gef.hitze; this.ui.hitze(this.hitze, (s) => { this.hitze = s; this.sende({ t: 'hitze', z: this.z, s }); this.ton.klang('klick'); });
+    this.leiste = tippen() ? [['finger', 'Tippen = wenden'], ['hand', 'Ziehen = schieben']] : [['klick', 'Wenden'], ['maus', 'Ziehen: schieben'], ['taste', 'Leertaste: schwenken']]; this.ui.knopf('Schwenken', { halten: (an) => this.schwenken(an) });
+  }
+  hoehe() { return PFANNE_H; }
+  zeiger(art, px, py) {
+    this.maus = [px, py]; if (art === 'runter') { this.gedrueckt = true; const t = this.treffer(px, py), [x, z] = this.auf(px, py, 0.03); this.start = [x, z, performance.now(), px, py]; this.gezogen = false; if (t) this.hand = { st: t.st, dx: t.st.p[0] - x, dz: t.st.p[2] - z, x, z }; else { this.pfanne = [x - this.ziel.x, z - this.ziel.z]; } } else if (art === 'bewegt') {
+      const [x, z] = this.auf(px, py, 0.03); if (!this.gedrueckt) return; if (Math.hypot(px - this.start[3], py - this.start[4]) > 12) this.gezogen = true; if (this.hand) { this.hand.x = x; this.hand.z = z; } else if (this.pfanne) { this.ziel.x = klemm(x - this.pfanne[0], -0.16, 0.16); this.ziel.z = klemm(z - this.pfanne[1], -0.13, 0.16); } } else if (art === 'hoch') { this.gedrueckt = false; if (this.hand && !this.gezogen) this.wenden(this.hand.st); this.hand = null; if (this.pfanne) { this.pfanne = null; this.ziel.x = this.ziel.z = 0; } }
+  }
+  taste(k, an) { if (k === 'Space') this.schwenken(an); if (an && /^Digit[123]$/.test(k)) this.ui.hitzeSetzen(+k[5]); }
+  wenden(st) {
+    const e = this.welten.koerper.get(st.i); if (!e) return; const r = Math.hypot(st.p[0], st.p[2]) || 1, w = Math.random() * 6.28, hoch = 1.45 + Math.min(0.35, koerper(st).dicke * 4), t = (2 * hoch) / 9.8; this.wendeUhr = 0.28; this.wOrt = [st.p[0], st.p[2]];
+    e.b.setLinvel({ x: (-st.p[0] / r) * Math.min(0.22, r), y: hoch, z: (-st.p[2] / r) * Math.min(0.22, r) }, true); const om = (Math.PI / t) * Z(0.92, 1.06); e.b.setAngvel({ x: Math.cos(w) * om, y: Z(-0.6, 0.6), z: Math.sin(w) * om }, true); this.ton.klang('zisch', 0.6); this.bewegt = true; this.letzt = st; this.letztUhr = 3;
+    const o = this.g.position; this.welt.teilchen.spritzer(o.x + st.p[0], o.y + 0.02, o.z + st.p[2], 0xe8c46a, 9, 0.7, o.y + 0.005);
+  }
+  schwenken(an) { if (an && this.wurf < 0 && !this.laden) { this.laden = 0.001; } else if (!an && this.laden) { this.kraft = this.laden; this.laden = 0; this.wurf = 0; } }
+  werfen() {
+    const k = this.kraft, o = this.g.position; for (const e of this.welten.koerper.values()) { const p = e.b.translation(), r = 0.05 + k * k * 0.75; e.b.setLinvel({ x: -p.x * 0.7 + Z(-r, r), y: 1.35 + k * 2.1 + Z(-0.2, 0.2), z: -p.z * 0.7 + Z(-r, r) * 0.8 }, true); const w = Z(-0.6, 0.6), om = (5 + k * 9) * Z(0.7, 1.2); e.b.setAngvel({ x: -Math.cos(w) * om, y: Z(-2, 2), z: Math.sin(w) * om }, true); }
+    this.bewegt = true; this.ton.klang('zisch', 1); this.ton.klang('wusch', k); this.welt.teilchen.spritzer(o.x, o.y + 0.05, o.z, 0xe8c46a, 16, 1 + k, o.y); if (k > 0.8) this.ui.ruf('HUI!'); this.welt.wackel = Math.max(this.welt.wackel, k * 0.5);
+  }
+  schritt(dt) {
+    super.schritt(dt); const pf = this.pf, vx = pf.x, vz = pf.z; if (this.laden) { this.laden = Math.min(1, this.laden + dt / 0.9); this.ui.kraft(this.laden); } let y = this.laden ? -0.01 + Math.sin(this.zeit * 50) * 0.003 * this.laden : 0, kipp = this.laden * -0.1;
+    if (this.wurf >= 0) { const alt = this.wurf; this.wurf += dt / 0.36; if (alt < 0.3 && this.wurf >= 0.3) this.werfen(); const t = Math.min(1, this.wurf); y = t < 0.3 ? -0.03 * (t / 0.3) : 0.1 * Math.sin(((t - 0.3) / 0.7) * Math.PI) * (0.4 + this.kraft); kipp = -0.1 + Math.sin(t * Math.PI) * 0.35 * (0.4 + this.kraft * 0.6); if (this.wurf >= 1) { this.wurf = -1; this.ui.kraft(0); } }
+    const u = Math.min(1, dt * 16); pf.x += (this.ziel.x - pf.x) * u; pf.z += (this.ziel.z - pf.z) * u; pf.y += (y - pf.y) * Math.min(1, dt * 30); pf.kx += (klemm((pf.z - vz) / Math.max(dt, 0.004) * 0.1, -0.3, 0.3) + kipp - pf.kx) * Math.min(1, dt * 14); pf.kz += (klemm(-(pf.x - vx) / Math.max(dt, 0.004) * 0.1, -0.3, 0.3) - pf.kz) * Math.min(1, dt * 14);
+    hilf.rotation.set(pf.kx, 0, pf.kz); hilf.updateMatrix(); const q = hilf.quaternion; this.welten.fest.setNextKinematicTranslation({ x: pf.x, y: pf.y, z: pf.z }); this.welten.fest.setNextKinematicRotation({ x: q.x, y: q.y, z: q.z, w: q.w }); for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(pf.x, pf.y + (c === this.bild.p.children[1] ? 0.003 : 0), pf.z); c.quaternion.copy(q); }
+    this.welten.schritt(dt, () => { const h = this.hand; if (!h || !this.gezogen) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(); e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 13, -1.6, 1.6), y: e.b.linvel().y, z: klemm((h.z + h.dz - p.z) * 13, -1.6, 1.6) }, true); });
+    for (const st of [...this.teile]) { const r = Math.hypot(st.p[0] - pf.x, st.p[2] - pf.z); if (st.p[1] < -0.12 || r > 0.75 || (r > 0.42 && st.p[1] < 0.03)) this.verloren(st, st.p[0], st.p[2] + 0.9); }
+    const ruhig = this.welten.ruhig(0.03); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.22)) this.melden(); this.zeigeTeile(); this.welt.sonne.target.updateMatrixWorld();
+    const o = this.g.position; let heiss = 0; for (const st of this.teile) { const b = Math.max(...st.b); heiss = Math.max(heiss, b); if (this.welt.teilchen.rate('x' + st.i, 9 * [0, 0.5, 1, 1.8][this.hitze], dt)) { const k = koerper(st), g = Math.cbrt(k.volumen) * 0.62, w = Math.random() * 6.28; this.welt.teilchen.blasen('y', o.x + st.p[0] + Math.cos(w) * g, o.y + 0.006, o.z + st.p[2] + Math.sin(w) * g, 0.012, 3, 0.05); } if (b > 1.25) this.welt.teilchen.rauch('z' + st.i, o.x + st.p[0], o.y + st.p[1] + 0.05, o.z + st.p[2], b > GAR.verbrannt ? 1.5 : 0.6, dt, b > 1.5); }
+    this.welt.teilchen.blasen('oel', o.x + pf.x, o.y + 0.005, o.z + pf.z, 0.21, this.teile.length ? 0.35 * this.hitze : 0.1, dt); this.ton.braten(this.teile.length ? 0.35 + 0.25 * this.hitze + (heiss > 1.5 ? 0.3 : 0) : 0.05);
+    // Wender folgt dem Zeiger, hebt beim Wenden an
+    const unter = this.hand?.st || this.treffer(...this.maus)?.st; if (unter) { this.letzt = unter; this.letztUhr = 2.2; } this.letztUhr -= dt; if (this.letztUhr < 0 || !this.teile.includes(this.letzt)) this.letzt = null; this.umrande(unter); const [mx, mz] = this.wendeUhr > 0 ? this.wOrt : this.auf(...this.maus, 0.02); this.wendeUhr -= dt; const W = this.wender; W.visible = Math.hypot(mx, mz) < 0.6 && (!tippen() || this.gedrueckt || this.wendeUhr > 0); const hebt = this.wendeUhr > 0 ? Math.sin((1 - this.wendeUhr / 0.28) * Math.PI) : 0; W.position.x += (klemm(mx, -0.3, 0.3) - 0.01 - W.position.x) * Math.min(1, dt * 26); W.position.z += (klemm(mz, -0.26, 0.3) + 0.06 - W.position.z) * Math.min(1, dt * 26); W.position.y = 0.012 + hebt * 0.1 + Math.max(0, Math.hypot(mx, mz) - 0.2) * 0.5; W.rotation.set(-0.1 - hebt * 0.7, 0.75, 0);
+    if (this.letzt) { const st = this.letzt, un = braunVon(st.b, dreheZurueck(st.q, [0, -1, 0])); this.ui.schildchen(this.welt.schirm(o.x + st.p[0], o.y + st.p[1] + 0.13, o.z + st.p[2]), `${ZUTATEN[st.z].name}: ${garText(st)} · unten ${braunText(un)}`, un > GAR.dunkel || st.k > GAR.matsch ? 'schlecht' : st.k > GAR.roh && un > GAR.blass ? 'gut' : ''); } else this.ui.schildchen(null);
+  }
+  ende() { this.melden(); super.ende(); this.ton.braten(0); for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(0, c === this.bild.p.children[1] ? 0.003 : 0, 0); c.rotation.set(0, 0, 0); } }
+}
+
+// ---------- Topf ----------
+class Ruehren extends Mini {
+  constructor(u, id) {
+    super(u, id); this.titel = 'Kochen'; this.weit = [0.8, 0.62]; this.mitte = [0, 0.13, 0]; this.neigung = 0.98; this.welten = new Physik('topf'); for (const t of this.teile) this.welten.dazu(t, { reibung: 0.2 }); this.bild.h.zeige(this.teile); this.welt.schattenfang.visible = false; this.kelle = G.kelle(); this.g.add(this.kelle); this.dreht = 0; this.kx = 0.08; this.kz = 0.02; this.zx = 0.08; this.zz = 0.02; this.salz = this.gef.salz; this.geruehrt = 0; this.hitze = this.gef.hitze;
+    this.ui.hitze(this.hitze, (s) => { this.hitze = s; this.sende({ t: 'hitze', z: this.z, s }); this.ton.klang('klick'); }); this.leiste = [[tippen() ? 'finger' : 'maus', 'Im Kreis rühren']]; this.ui.knopf('Salzen', { halten: (an) => { this.salzt = an; if (!an) this.salzUhr = 0; } }); this.streuer = G.salzstreuer(); this.streuer.visible = false; this.g.add(this.streuer); this.salzUhr = 0; this.infos();
+  }
+  hoehe() { return PFANNE_H; }
+  zeiger(art, px, py) { const [x, z] = this.auf(px, py, 0.17), r = Math.hypot(x, z), k = Math.min(1, 0.15 / (r || 1)); this.maus = [px, py]; if (art === 'runter') this.gedrueckt = true; if (art === 'hoch') this.gedrueckt = false; this.zx = x * k; this.zz = z * k; }
+  taste(k, an) { if (k === 'Space') { this.salzt = an; if (!an) this.salzUhr = 0; } if (an && /^Digit[123]$/.test(k)) this.ui.hitzeSetzen(+k[5]); }
+  infos() { const s = this.salz; this.ui.info(`Salz: ${s < 4 ? 'keins' : s < 12 ? 'eine Prise' : s < 30 ? 'gut gewürzt' : s < 47 ? 'sehr mutig' : 'das Tote Meer'}`); }
+  schritt(dt) {
+    super.schritt(dt); const ox = this.kx, oz = this.kz, u = Math.min(1, dt * 18); this.kx += (this.zx - this.kx) * u; this.kz += (this.zz - this.kz) * u; const vx = (this.kx - ox) / Math.max(dt, 0.004), vz = (this.kz - oz) / Math.max(dt, 0.004), dreh = this.kx * vz - this.kz * vx; this.dreht += dreh * dt * 260; this.dreht *= Math.exp(-dt * 0.9); this.dreht = klemm(this.dreht, -16, 16); this.geruehrt += Math.abs(dreh) * dt * 60; const om = this.dreht, hW = G.TOPF_WASSER + Math.min(1, (this.gef.ruhe || 0) / 30) * 0.06;
+    this.welten.schritt(dt, (h) => { for (const e of this.welten.koerper.values()) { const p = e.b.translation(), v = e.b.linvel(), m = e.b.mass(), g = Math.cbrt(koerper(e.st).volumen) * 0.6, tief = klemm((hW - p.y + g) / (2 * g), 0, 1); if (tief <= 0) continue; const auf = (0.86 + 0.3 * klemm((e.st.k - 0.3) / 0.5, 0, 1)) * 9.8 * 1.02 * tief, w = this.zeit * 2.4 + e.st.i, zx = -p.z * om + (p.x > this.kx - 0.08 && p.x < this.kx + 0.08 && Math.abs(p.z - this.kz) < 0.08 ? vx * 0.5 : 0) + Math.cos(w) * 0.05 * this.hitze, zz = p.x * om + Math.sin(w * 1.3) * 0.05 * this.hitze; e.b.applyImpulse({ x: (zx - v.x) * 3.4 * tief * m * h, y: (auf + (0 - v.y) * 4 * tief + Math.sin(w * 2.1) * 0.5 * this.hitze) * m * h, z: (zz - v.z) * 3.4 * tief * m * h }, true); if (Math.abs(om) > 12.5 && p.y > hW - 0.04 && Math.random() < h * 2.5) { const r = Math.hypot(p.x, p.z) || 1; e.b.setLinvel({ x: (p.x / r) * 1.3, y: 2.6, z: (p.z / r) * 1.3 }, true); this.ui.ruf('Nicht so wild!', 'schlecht'); } } });
+    for (const st of [...this.teile]) if (Math.hypot(st.p[0], st.p[2]) > 0.34 || st.p[1] < -0.2) this.verloren(st, st.p[0], st.p[2] + 0.9);
+    if (this.geruehrt > 1.6) { this.geruehrt = 0; this.melden({ ruehrt: true, salz: this.salz }); this.ton.klang('blubb', 0.6); } this.zeigeTeile(); const o = this.g.position; this.bild.w.rotation.y -= om * dt * 0.6; if (Math.abs(om) > 7 && this.welt.teilchen.rate('tw', 8, dt)) this.welt.teilchen.spritzer(o.x + Math.cos(this.zeit * 9) * 0.18, o.y + hW, o.z + Math.sin(this.zeit * 9) * 0.18, 0xf2d79a, 4, 0.7);
+    this.kelle.position.set(this.kx, hW - 0.1, this.kz); this.kelle.rotation.set(0.1, Math.atan2(this.kx, this.kz) * 0.25 + 0.5, 0);
+    if (this.salzt) { this.salzUhr += dt; this.salz += dt * (this.ab ? 0 : 14); if (this.salzUhr > 2.3 && !this.ab) { this.ab = true; this.salz += 55; this.ui.ruf('Der Deckel ist ab!', 'schlecht'); this.ton.klang('platsch'); this.welt.teilchen.spritzer(o.x, o.y + 0.3, o.z, FARBE.WEISS, 50, 0.7); } if (this.welt.teilchen.rate('sz', 60, dt)) for (let i = 0; i < 2; i++) this.welt.teilchen.matt.dazu({ x: o.x + Z(-0.05, 0.05), y: o.y + 0.34, z: o.z + Z(-0.04, 0.04), vx: 0, vy: -0.4, vz: 0, g: -4, r: 0.004, zeit: 0.3, ab: 0.9, f: FARBE.WEISS }); if (this.welt.teilchen.rate('st', 5, dt)) this.ton.klang('salz'); this.infos(); } else if (this.salzen) this.melden({ salz: this.salz }); this.salzen = this.salzt; this.streuer.visible = !!this.salzt; this.streuer.position.set(0.02, 0.42 + Math.sin(this.zeit * 34) * 0.02, 0); this.streuer.rotation.set(0, 0, 2.6);
+    this.ton.braten(0.1); this.ton.kochen(this.teile.length ? 0.3 + 0.25 * this.hitze : 0.1); const st = this.treffer(...this.maus)?.st; if (st) { this.letzt = st; this.lu = 2.5; } this.lu -= dt; if (this.lu > 0 && this.teile.includes(this.letzt)) this.ui.schildchen(this.welt.schirm(o.x + this.letzt.p[0], o.y + this.letzt.p[1] + 0.1, o.z + this.letzt.p[2]), `${ZUTATEN[this.letzt.z].name}: ${garText(this.letzt)}`, this.letzt.k > GAR.matsch || this.letzt.k < GAR.roh ? '' : 'gut'); else { const roh = this.teile.filter((t) => t.k < GAR.roh).length; this.ui.schildchen(this.teile.length ? this.welt.schirm(o.x, o.y + 0.36, o.z - 0.2) : null, roh ? `${roh} von ${this.teile.length} Stück noch roh. Was schwimmt, ist gar.` : 'Alles gar!', roh ? '' : 'gut'); }
+  }
+  ende() { this.melden({ salz: this.salz }); super.ende(); this.ton.braten(0); this.ton.kochen(0); }
+}
+
+// ---------- Anrichten ----------
+/** Zu welcher Bestellung passt dieser Teller am besten? */
+export function passend(z, teile) { let best = null, wert = -9; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') { const r = GERICHTE[g.gericht]; let w = -0.002 * g.geduld / Math.max(1, g.geduldMax); for (const t of r.teile) w += teile.some((x) => x.z === t.z) ? 2 : -0.5; for (const x of new Set(teile.map((y) => y.z))) if (!r.teile.some((t) => t.z === x)) w -= 1.5; if (w > wert) { wert = w; best = g; } } return best; }
+class Anrichten extends Mini {
+  constructor(u, id) {
+    super(u, id); this.titel = 'Anrichten'; this.weit = [1.0, 0.68]; this.mitte = [0, 0.02, 0.01]; this.fertigText = 'Anrichten fertig'; this.teller = this.gef.teller; this.haufen = this.bild.teller.haufen; this.welten = new Physik('teller'); for (const t of this.teile) this.welten.dazu(t); this.haufen.zeige(this.teile); this.sauce = this.teller.sauce.map((x) => [...x]); this.gruen = this.teller.gruen.map((x) => [...x]); this.salz = this.teller.salz; this.netz = null; this.dressing = hatDressing(this.teile);
+    this.boot = G.sauciere(this.dressing ? 0xe9cf7a : 0x6e2d0c); this.zweig = petersilie(); this.streuer = G.salzstreuer(); for (const o of [this.boot, this.zweig, this.streuer]) { this.g.add(o); o.visible = false; o.traverse((x) => { x.castShadow = true; }); } const deko = (o, x, z, w = 0) => { o.position.set(x, -TELLERHOEHE, z); o.rotation.y = w; this.g.add(o); o.traverse((y) => { y.castShadow = true; }); }; const platz = this.st.x > 4 ? 0 : 0; deko(G.butter(), -0.41 + platz, 0.05, 0.2); deko(G.serviette(), -0.41, 0.28, 0.15); deko(G.glocke(), 0.38, -0.2);
+    this.werkzeuge = [{ id: 'hand', text: 'Hand', bild: 'hand' }, { id: 'sauce', text: this.dressing ? 'Dressing' : 'Sauce', bild: 'sauce' }, { id: 'gruen', text: 'Petersilie', bild: 'gruen' }, { id: 'salz', text: 'Salz', bild: 'salz' }]; this.waehle('hand'); this.uhr = 0; this.zeigeSauce(); this.zeigeGruen(); this.ui.knopf('Blick des Gastes', { halten: (an) => { this.gastBlick = an; } });
+  }
+  hoehe() { return THEKE + 0.002 + TELLERHOEHE; }
+  grundHoehe(x, z) { const r = Math.hypot(x, z); return r < 0.172 ? 0 : r < 0.277 ? (r - 0.172) * 0.21 : -TELLERHOEHE; }
+  waehle(w) { this.werkzeug = w; this.giesst = false; this.hand = null; const t = tippen(); this.leiste = { hand: [[t ? 'finger' : 'maus', 'Verschieben'], ['dreh', t ? 'Tippen: umdrehen' : 'Klick: umdrehen']], sauce: [['klick', 'Halten: giessen']], gruen: [['klick', 'Hinlegen']], salz: [['klick', 'Halten: salzen']] }[w]; this.ui.leiste(this.leiste); }
+  taste(k, an) { if (!an) { if (k === 'KeyG') this.gastBlick = false; return; } if (/^Digit[1-4]$/.test(k)) this.ui.werkzeugSetzen(this.werkzeuge[+k[5] - 1].id); if (k === 'KeyG') this.gastBlick = true; if (this.hand && (k === 'KeyQ' || k === 'KeyR')) this.hand.dreh = (this.hand.dreh || 0) + (k === 'KeyQ' ? -0.5 : 0.5); }
+  rad(d) { if (this.hand) this.hand.dreh = (this.hand.dreh || 0) + d * 0.004; }
+  zeiger(art, px, py) {
+    this.maus = [px, py]; if (art === 'runter') { this.gedrueckt = true; this.start = [px, py, performance.now()]; if (this.werkzeug === 'hand') { const t = this.treffer(px, py); if (t) { const [x, z] = this.auf(px, py, t.st.p[1] + 0.05); this.hand = { st: t.st, dx: t.st.p[0] - x, dz: t.st.p[2] - z, x, z, zug: false }; } else { const g = this.gruen.findIndex(([gx, gy, gz]) => { const [x, z] = this.auf(px, py, gy / 1000 + 0.01); return Math.hypot(x - gx / 1000, z - gz / 1000) < 0.045; }); if (g >= 0) { this.gruen.splice(g, 1); this.zeigeGruen(); this.speichern(); } } } else if (this.werkzeug === 'gruen') { const [x, z] = this.zielPunkt(px, py); if (this.gruen.length < 14 && Math.hypot(x, z) < 0.3) { const o = this.oben(x, z); this.gruen.push([x, o.h + 0.002, z].map((v) => Math.round(v * 1000)).concat(Math.round(Math.random() * 628))); this.zeigeGruen(); this.ton.klang('legt'); this.speichern(); } } else this.giesst = true; } else if (art === 'bewegt') { if (this.hand) { if (Math.hypot(px - this.start[0], py - this.start[1]) > 9) this.hand.zug = true; const [x, z] = this.auf(px, py, 0.09); this.hand.x = x; this.hand.z = z; } } else if (art === 'hoch') { this.gedrueckt = false; if (this.hand && !this.hand.zug) this.umdrehen(this.hand.st); if (this.hand?.zug) this.nachsauce = 0.5; this.hand = null; if (this.giesst) { this.giesst = false; this.speichern(); } }
+  }
+  zielPunkt(px, py) { const t = this.treffer(px, py); if (t) { const [o, r] = this.strahlVon(px, py); return [o[0] + r[0] * t.t, o[2] + r[2] * t.t]; } return this.auf(px, py, 0); }
+  umdrehen(st) { const e = this.welten.koerper.get(st.i); if (!e) return; const p = e.b.translation(), h = 1.35, t = (2 * h) / 9.8, w = Math.random() * 6.28; e.b.setTranslation({ x: p.x, y: p.y + 0.015, z: p.z }, true); e.b.setLinvel({ x: -p.x * 0.3, y: h, z: -p.z * 0.3 }, true); e.b.setAngvel({ x: Math.cos(w) * (Math.PI / t), y: 0, z: Math.sin(w) * (Math.PI / t) }, true); this.ton.klang('wusch', 0.3); this.bewegt = true; this.nachsauce = 0.7; }
+  /** Ein Tropfen landet, läuft auf schrägen Flächen hinunter und bleibt liegen */
+  tropfen(x, z) {
+    let o = this.oben(x, z), r = Z(17, 25); for (let i = 0; i < 9 && o.n && o.n[1] < 0.93; i++) { if (i % 2 === 0) this.klecks(x, o.h, z, r * 0.62); x += o.n[0] * 0.013; z += o.n[2] * 0.013; const n = this.oben(x, z); if (n.h > o.h + 0.004) break; o = n; r *= 0.97; } if (Math.hypot(x, z) < 0.31) this.klecks(x, o.h, z, r);
+  }
+  klecks(x, y, z, r) { const q = [x * 1000, y * 1000, z * 1000], da = this.sauce.find((s) => Math.hypot(s[0] - q[0], (s[1] - q[1]) * 1.5, s[2] - q[2]) < 11); if (da) { da[3] = Math.min(40, da[3] + 1.1); return; } if (this.sauce.length < 90) this.sauce.push([...q.map(Math.round), Math.round(r)]); else this.sauce[Math.floor(Math.random() * 90)][3] = Math.min(44, r + 8); }
+  zeigeSauce() { if (!this.netz) { this.bild.teller.sauce?.zeige([]); this.netz = new SauceNetz(this.dressing ? 'dressing' : 'fleisch', 130); this.g.add(this.netz); } this.netz.zeige(this.sauce); }
+  zeigeGruen() { this.gBild ||= (() => { const g = new Group(); this.g.add(g); return g; })(); this.bild.teller.gruen.visible = false; this.gBild.clear(); for (const [x, y, z, w] of this.gruen) { const p = petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gBild.add(p); } }
+  speichern() { this.melden({ sauce: this.sauce, gruen: this.gruen, salz: Math.round(this.salz) }); this.uhr = 9; }
+  schritt(dt) {
+    super.schritt(dt); this.welten.schritt(dt, () => { const h = this.hand; if (!h || !h.zug) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(), u = this.oben(p.x, p.z, h.st).h + Math.cbrt(koerper(h.st).volumen) * 0.75 + 0.03; e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 15, -2.6, 2.6), y: klemm((u - p.y) * 13, -2, 2), z: klemm((h.z + h.dz - p.z) * 15, -2.6, 2.6) }, true); const a = e.b.angvel(); e.b.setAngvel({ x: a.x * 0.85, y: h.dreh ? h.dreh * 14 : a.y * 0.8, z: a.z * 0.85 }, true); if (h.dreh) h.dreh = Math.abs(h.dreh) < 0.04 ? 0 : h.dreh * 0.8; });
+    for (const st of [...this.teile]) if (st.p[1] < -0.1 || Math.abs(st.p[0]) > 0.62 || Math.abs(st.p[2]) > 0.5) this.verloren(st, -0.8, st.p[2]); const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true;
+    if (this.nachsauce > 0 && (this.nachsauce -= dt) <= 0) { for (const s of this.sauce) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000); for (const s of this.gruen) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000) + 2; this.zeigeSauce(); this.zeigeGruen(); this.speichern(); } else if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden();
+    const h = this.haufen; for (const st of this.teile) { const m = h.netze.get(st.i); if (m) { m.position.fromArray(st.p); m.quaternion.fromArray(st.q); } } this.umrande(this.hand?.st || (this.werkzeug === 'hand' && !tippen() ? this.treffer(...this.maus)?.st : null));
+    const [x, z] = this.zielPunkt(...this.maus), w = this.werkzeug, zeigen = !tippen() || this.gedrueckt, B = this.boot, o = this.g.position; B.visible = w === 'sauce' && zeigen; this.zweig.visible = w === 'gruen' && zeigen; this.streuer.visible = w === 'salz' && zeigen; this.kippen = (this.kippen || 0) + ((this.giesst ? 1 : 0) - (this.kippen || 0)) * Math.min(1, dt * 12);
+    if (w === 'sauce') { B.rotation.set(0, -0.35, 0.12 + this.kippen * 0.62); B.position.set(x + 0.175, 0.17 + this.kippen * 0.05, z + 0.065); if (this.giesst && this.kippen > 0.6) { this.ton.giessen(1); for (let i = this.welt.teilchen.rate('sc', 26, dt); i > 0; i--) { this.tropfen(x + Z(-0.009, 0.009), z + Z(-0.009, 0.009)); this.welt.teilchen.matt.dazu({ x: o.x + x + 0.012, y: o.y + 0.2, z: o.z + z, vx: -0.05, vy: -0.6, vz: 0, g: -9, r: 0.011, hoch: 2.4, zeit: 0.16, ab: 0.95, f: this.dressing ? SAUCE2 : SAUCE1 }); } this.zeigeSauce(); } else this.ton.giessen(0); } else this.ton.giessen(0);
+    if (w === 'gruen') this.zweig.position.set(x, 0.1 + Math.sin(this.zeit * 4) * 0.006, z); if (w === 'salz') { this.streuer.position.set(x, 0.3 + (this.giesst ? Math.sin(this.zeit * 34) * 0.02 : 0), z); this.streuer.rotation.set(0, 0, this.giesst ? 2.6 : 0.3); if (this.giesst) { this.salz = Math.min(200, this.salz + dt * 14); if (this.welt.teilchen.rate('s2', 5, dt)) this.ton.klang('salz'); for (let i = this.welt.teilchen.rate('s3', 70, dt); i > 0; i--) this.welt.teilchen.matt.dazu({ x: o.x + x + Z(-0.03, 0.03), y: o.y + 0.2, z: o.z + z + Z(-0.03, 0.03), vx: 0, vy: -0.3, vz: 0, g: -5, r: 0.0034, zeit: 0.5, ab: 0.95, boden: o.y + 0.004, f: FARBE.WEISS }); } }
+    if ((this.uhr += dt) > 0.45 && ruhig) { this.uhr = 0; this.urteil(); }
+  }
+  urteil() {
+    const g = passend(this.stand.z, this.teile), t = { teile: this.teile, sauce: this.sauce, gruen: this.gruen, salz: this.salz }; if (!g) { this.ui.info('Keine Bestellung wartet auf diesen Teller.'); return; } const l = makel(t, g.gericht), offen = l.filter((m) => m.sichtbar), zu = l.filter((m) => !m.sichtbar), nenne = (m) => `${m.z ? ZUTATEN[m.z].name + ' ' : ''}${MAKEL[m.art].was}`;
+    this.ui.info(`${GERICHTE[g.gericht].name}, Tisch ${STATIONEN[g.tisch].nr}: ` + (offen.length ? `<b class="schlecht">Der Gast sieht: ${offen.map(nenne).join(', ')}</b>` : '<b class="gut">Sieht tadellos aus!</b>') + (zu.length ? ` <i>Vertuscht: ${zu.map(nenne).join(', ')}</i>` : ''), true);
+  }
+  ende() { this.speichern(); this.ton.giessen(0); super.ende(); this.bild.teller.gruen.visible = true; this.bild.teller.sauceStand = null; }
+}
+const SAUCE1 = new Color(0x7a3512), SAUCE2 = new Color(0xe9cf7a);
+
+// ---------- Abwaschen ----------
+class Abwaschen extends Mini {
+  constructor(u, id) {
+    super(u, id); this.titel = 'Abwaschen'; this.weit = [0.84, 0.62]; this.mitte = [0, 0.03, 0]; this.dreh = -0.55; this.neigung = 1.02; this.schwamm = G.schwamm(); this.g.add(this.schwamm); this.schwamm.traverse((o) => { o.castShadow = true; }); this.sx = 0.1; this.sz = 0; this.zx = 0.1; this.zz = 0; this.weg = 0; this.leiste = [[tippen() ? 'finger' : 'maus', 'Schrubben!']]; this.bild.h.visible = false; this.bild.t.visible = false; this.essen = this.teile.length > 0;
+    if (this.essen) { this.haufen = { netze: new Map(), weg: (i) => { const m = this.haufen.netze.get(i); if (m) { this.g.remove(m); this.haufen.netze.delete(i); } } }; this.welten = new Physik('spuele'); for (const t of this.teile) { this.welten.dazu(t, { p: [t.p[0], Math.max(0.05, t.p[1]), t.p[2]] }); const m = stueckNetz(t); this.haufen.netze.set(t.i, m); this.g.add(m); } this.bild = { ...this.bild, h: this.haufen }; } else this.naechster();
+  }
+  hoehe() { return 0.55; }
+  naechster() {
+    this.teller = new Group(); this.teller.add(tellerNetz(false)); this.flecken = []; const f = [0x6e2d0c, 0x8a6a2a, 0x7a2a1c, 0x50702c], s = new IcosahedronGeometry(1, 1); for (let i = 0; i < 8; i++) { const w = i * 2.4 + Math.random(), r = 0.03 + Math.sqrt(i / 8) * 0.17, m = new Mesh(s, new MeshPhongMaterial({ color: f[i % 4], shininess: 70, flatShading: true })); m.position.set(Math.cos(w) * r, TELLERHOEHE + 0.002, Math.sin(w) * r); const g = Z(0.022, 0.04); m.scale.set(g, g * 0.28, g * 0.85); m.rotation.y = w; this.teller.add(m); this.flecken.push({ m, rest: 1, g }); } this.teller.scale.setScalar(0.86); this.teller.position.set(-0.7, 0, 0); this.tp = [0, 0]; this.tv = [0, 0]; this.tw = 0; this.g.add(this.teller); this.phase = 'rein'; this.pu = 0; this.ui.info(`Noch ${this.stand.z.gef.spuele.schmutzig} schmutzige Teller`);
+  }
+  zeiger(art, px, py) { const [x, z] = this.auf(px, py, 0.03); this.maus = [px, py]; this.zx = klemm(x, -0.36, 0.36); this.zz = klemm(z, -0.25, 0.25); if (art === 'runter') this.gedrueckt = true; if (art === 'hoch') this.gedrueckt = false; }
+  schritt(dt) {
+    super.schritt(dt); const ox = this.sx, oz = this.sz, u = Math.min(1, dt * 26); this.sx += (this.zx - this.sx) * u; this.sz += (this.zz - this.sz) * u; const dx = this.sx - ox, dz = this.sz - oz, l = Math.hypot(dx, dz), o = this.g.position, T = this.welt.teilchen; this.weg += l; if (this.weg > 0.16) { this.weg = 0; this.ton.klang('schrubb'); } if (l > 0.003) for (let i = T.rate('sch', 26, dt); i > 0; i--) T.matt.dazu({ x: o.x + this.sx + Z(-0.06, 0.06), y: o.y + 0.05, z: o.z + this.sz + Z(-0.05, 0.05), vx: Z(-0.1, 0.1), vy: Z(0.05, 0.25), vz: Z(-0.1, 0.1), r: Z(0.008, 0.022), zeit: Z(0.4, 0.9), f: FARBE.WEISS });
+    this.schwamm.position.set(this.sx, 0.03 + Math.sin(this.zeit * 30) * Math.min(0.004, l), this.sz); this.schwamm.rotation.y = klemm(dx * 18, -0.5, 0.5);
+    if (this.essen) {
+      this.welten.schritt(dt, () => { for (const e of this.welten.koerper.values()) { const p = e.b.translation(), q = Math.hypot(p.x - this.sx, p.z - this.sz), v = e.b.linvel(); if (q < 0.12 && l > 0.0005) e.b.setLinvel({ x: v.x + dx * 9, y: v.y, z: v.z + dz * 9 }, true); if (Math.abs(p.x) > 0.36 || Math.abs(p.z) > 0.24) e.b.setLinvel({ x: -p.x * 2, y: 0.2, z: -p.z * 2 }, true); } });
+      let noch = 0; for (const st of this.teile) { if (Math.hypot(st.p[0] - this.sx, st.p[2] - this.sz) < 0.13) st.d = Math.max(0, st.d - l * 0.9); if (st.d > 0.05) noch++; faerben(this.haufen.netze.get(st.i), st); } this.zeigeTeile(); this.ui.info(noch ? `Noch ${noch} Stück mit Bodenkruste` : 'Sauber! Fast wie neu.'); if (!noch && !this.gemeldet) { this.gemeldet = true; this.sende({ t: 'sauber', teile: true }); this.ton.klang('ding'); this.melden(); setTimeout(() => this.fertig(), 500); } return;
+    }
+    const t = this.teller; this.pu = Math.min(1, this.pu + dt * (this.phase === 'raus' ? 3.2 : 4)); if (this.phase === 'rein') { t.position.x = -0.7 * (1 - this.pu) ** 2; if (this.pu >= 1) this.phase = 'da'; } else if (this.phase === 'raus') { t.position.x = this.tp[0] + this.pu ** 2 * 0.85; t.rotation.y += dt * 9; if (this.pu >= 1) { this.g.remove(t); if (this.rest > 0) this.naechster(); else { this.phase = 'ende'; this.fertig(); } } } else if (this.phase === 'da') {
+      const rx = this.sx - this.tp[0], rz = this.sz - this.tp[1], nah = Math.hypot(rx, rz) < 0.3; if (nah) { this.tv[0] += dx * 5; this.tv[1] += dz * 5; this.tw += (rx * dz - rz * dx) * -42; } const b = Math.exp(-dt * 5); this.tv = [(this.tv[0] - this.tp[0] * dt * 22) * b, (this.tv[1] - this.tp[1] * dt * 22) * b]; this.tw *= Math.exp(-dt * 2.5); this.tp = [klemm(this.tp[0] + this.tv[0] * dt, -0.1, 0.1), klemm(this.tp[1] + this.tv[1] * dt, -0.05, 0.05)]; t.position.set(this.tp[0], 0, this.tp[1]); t.rotation.y += this.tw * dt; let noch = 0;
+      for (const f of this.flecken) { if (f.rest <= 0) continue; const c = Math.cos(t.rotation.y) * 0.86, s = Math.sin(t.rotation.y) * 0.86, x = this.tp[0] + f.m.position.x * c + f.m.position.z * s, z = this.tp[1] - f.m.position.x * s + f.m.position.z * c; if (Math.hypot(x - this.sx, z - this.sz) < 0.1) f.rest -= l * 4; if (f.rest <= 0) f.m.visible = false; else { noch++; const g = f.g * (0.45 + 0.55 * f.rest); f.m.scale.set(g, g * 0.28, g * 0.85); } } if (!noch) { this.rest = this.stand.z.gef.spuele.schmutzig - 1; this.sende({ t: 'sauber' }); this.ton.klang('ding'); this.phase = 'raus'; this.pu = 0; }
+    }
+  }
+  neuerStand() {}
+  ende() { super.ende(); const b = this.welt.gef[this.z]; b.h.visible = true; b.t.visible = true; }
+}
+
+export const MINIS = { brett: Schneiden, pfanne: Braten, topf: Ruehren, pass: Anrichten, spuele: Abwaschen };
+export { drehMal, drehungUm };

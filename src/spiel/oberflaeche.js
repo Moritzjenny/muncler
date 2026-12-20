@@ -1,0 +1,122 @@
+// Alles, was nicht 3D ist: Zettel, Uhr, Knöpfe, Sprechblasen, Fragen, Zeitung. Texte von Spielern nur über textContent.
+import { GERICHTE, ZUTATEN, MAKEL, FARBEN, RUFE, ABEND, MAX_SPIELER } from '../gemeinsam/daten.js';
+import { STATIONEN, RAUM } from '../gemeinsam/grundriss.js';
+import { koerper } from '../gemeinsam/form.js';
+import { bildchen, tellerFoto } from './bildchen.js';
+
+const $ = (id) => document.getElementById(id);
+const E = (art, klasse, text) => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
+const svg = (innen, box = '0 0 24 24') => `<svg viewBox="${box}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${innen}</svg>`;
+const MAUS = '<rect x="6" y="3" width="12" height="19" rx="6"/><path d="M12 3v7M6 10h12"/>';
+const BILD = {
+  maus: svg(MAUS), klick: svg(MAUS + '<path d="M6 10a6 6 0 0 1 6-7v7z" fill="currentColor"/><path d="M2 5l2 1M3 1l2 2"/>'), dreh: svg('<path d="M5 13a7 7 0 1 0 3-6.6"/><path d="M9 2L7.6 6.6 12 8"/>'), finger: svg('<path d="M9 12V4.5a1.8 1.8 0 0 1 3.6 0V11l5 1.1c1.4.3 2.2 1.5 2 2.9l-.8 4.4c-.2 1.2-1.2 2-2.4 2h-4.6c-.8 0-1.5-.3-2-.9L5 15.6c-.8-1-.5-2 .2-2.5.8-.5 1.7-.3 2.4.4L9 15z"/>'), hand: svg('<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5V4a1.5 1.5 0 0 1 3 0v7m0-5.500a1.500 1.500 0 0 1 3 0V12m0-3.500a1.500 1.500 0 0 1 3 0V15a7 7 0 0 1-7 7c-3 0-4.600-1.400-6-3.600L4.200 15c-.6-1-.3-2 .5-2.400.8-.4 1.600-.2 2.300.6z"/>'), taste: svg('<rect x="2" y="8" width="20" height="9" rx="2"/><path d="M7 13v1h10v-1"/>'),
+  uhr: svg('<circle cx="12" cy="14.500" r="8" fill="#e0a030" stroke="#8a5a14"/><circle cx="12" cy="14.500" r="5.800" fill="#ffeec0" stroke="none"/><path d="M12 14.500l3-3M12 2.500v3M9.500 2.500h5" stroke="#4a2e0c"/>', '0 0 24 25'), flamme: svg('<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-6.500C10 9 12 7 12 2z" fill="#5d8cff" stroke="#bcd0ff"/>'),
+  gebraten: svg('<circle cx="9" cy="13" r="6" fill="#33302f" stroke="#17120f"/><path d="M14 9l7-6" stroke="#7a3d1a" stroke-width="3"/>'), gekocht: svg('<path d="M4 9h16v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#c96f3a" stroke="#6e3413"/><path d="M2 12h2m16 0h2M9 5c0-1 1-1 1-2m4 2c0-1 1-1 1-2" stroke="#6e3413"/>'), roh: svg('<path d="M3 17L17 3c2 2 2 5 0 7l-5 5z" fill="#d7dde2" stroke="#5e6468"/><path d="M8 17l-4 4" stroke="#4a2716" stroke-width="3.500"/>'), ruf: svg('<path d="M4 5h16v11H11l-5 4v-4H4z" fill="currentColor"/>'),
+};
+const stern = (n) => `<svg class="stern" viewBox="0 0 24 24"><defs><linearGradient id="st${n}"><stop offset="${n * 50}%" stop-color="#f7c53c"/><stop offset="${n * 50}%" stop-color="#0a1c11"/></linearGradient></defs><path d="M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z" fill="url(#st${n})" stroke="#c98d22" stroke-width="1.200"/></svg>`;
+const uhrzeit = (t) => { const m = Math.min(240, (t / ABEND.dauer) * 240); return `${19 + Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`; };
+const geld = (n) => `Fr. ${n}.–`;
+const ART = { gebraten: 'braten', gekocht: 'kochen', roh: '' };
+export const TASTEN = ['E', 'F', 'G', 'H'];
+
+export class Oberflaeche {
+  constructor(welt, ton) {
+    this.welt = welt; this.ton = ton; this.zettel = new Map(); this.schilder = new Map(); this.blasen = []; this.touch = matchMedia('(pointer: coarse)').matches; document.body.classList.toggle('touch', this.touch); this.knopfSig = ''; this.miniSig = ''; this.klick = null;
+    $('uhrbild').innerHTML = BILD.uhr; $('t-ruf').innerHTML = BILD.ruf; $('steuer').hidden = !this.touch;
+    if (!this.touch) $('tasten').innerHTML = '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>Laufen</span><span><kbd>Leertaste</kbd>Spurt und Rempeln</span><span><kbd>Q</kbd>Werfen / Kollegen packen</span><span><kbd>T</kbd>Rufen</span>';
+  }
+  bild(name) { return bildchen(this.welt, name); }
+
+  // ---------- Zettel mit den Bestellungen ----------
+  zettelSchritt(z, alles) {
+    const da = new Set(), l = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').sort((a, b) => (a.seit || 0) - (b.seit || 0)), teller = [...['pass1', 'pass2', 'pass3'].map((p) => z.gef[p]?.teller), ...Object.values(z.sp).map((s) => (s.hand?.art === 'teller' && !s.hand.dreckig ? s.hand : null))].filter((t) => t?.teile.length), benutzt = new Set();
+    for (const g of l) {
+      da.add(g.id); let k = this.zettel.get(g.id); if (!k) { k = this.neuerZettel(g, z); this.zettel.set(g.id, k); $('zettel').append(k.e); if (this.zettel.size === 1 && z.abend === 1 && innerWidth > 900) k.e.classList.add('offen'); }
+      const r = GERICHTE[g.gericht], punkte = (t) => (t.teile.some((x) => !r.teile.some((y) => y.z === x.z)) ? -1 : r.teile.filter((y) => t.teile.some((x) => x.z === y.z)).length), t = teller.filter((x) => !benutzt.has(x)).sort((a, b) => punkte(b) - punkte(a))[0], gut = t && punkte(t) > 0 ? t : null; if (gut) benutzt.add(gut);
+      r.teile.forEach((x, i) => { const ok = !!gut && gut.teile.some((y) => y.z === x.z); k.teile[i].classList.toggle('da', ok); k.li[i]?.classList.toggle('da', ok); });
+      const u = Math.max(0, (g.rest ?? g.geduld) / g.geduldMax); k.balken.style.transform = `scaleX(${u.toFixed(3)})`; k.e.classList.toggle('eilig', u < 0.25);
+    }
+    for (const [id, k] of this.zettel) if (!da.has(id)) { this.zettel.delete(id); k.e.classList.add('weg'); setTimeout(() => k.e.remove(), 360); }
+  }
+  neuerZettel(g, z) {
+    const r = GERICHTE[g.gericht], e = E('div', 'zettel'), h = E('h3', '', `Tisch ${STATIONEN[g.tisch].nr}`), b = E('div', 'bilder'), ge = E('div', 'geduld'), i = E('i'), ol = E('ol'), teile = [], li = []; h.append(E('small', '', r.name));
+    for (const t of r.teile) { const s = E('div', 'zutat'), im = E('img'); im.src = this.bild(t.z); im.alt = ZUTATEN[t.z].name; s.append(im); if (t.stuecke > 1) s.append(E('b', '', t.stuecke + '×')); const u = E('u'); u.innerHTML = BILD[t.art]; s.append(u); b.append(s); teile.push(s); const p = E('li', '', `${ZUTATEN[t.z].name}${t.stuecke > 1 ? ` in ${t.stuecke} Stücke schneiden` : ''}${ART[t.art] ? (t.stuecke > 1 ? ', dann ' : ' ') + ART[t.art] : ''}`); ol.append(p); li.push(p); }
+    const salat = r.teile.some((t) => t.z === 'gurke'); if (r.sauce || r.salz) { const s = E('div', 'zutat'), im = E('img'); im.src = this.bild(r.salz ? 'salz' : salat ? 'dressing' : 'sauce'); s.append(im); b.append(s); }
+    ol.append(E('li', '', r.salz ? 'Salzen, anrichten, Pannen verstecken' : r.sauce ? `Anrichten: ${salat ? 'Dressing' : 'Sauce'} drüber, Pannen verstecken` : 'Anrichten, Pannen verstecken'), E('li', '', 'Servieren und lächeln')); ge.append(i); e.append(h, b, ge, ol); e.onclick = () => e.classList.toggle('offen'); return { e, balken: i, teile, li };
+  }
+  kopf(z) {
+    const t = uhrzeit(z.t); if (this.alteZeit !== t) { this.alteZeit = t; $('zeit').textContent = t; } if (this.alteSterne !== z.sterne) { this.alteSterne = z.sterne; $('sterne').innerHTML = [0, 1, 2, 3, 4].map((i) => stern(Math.max(0, Math.min(2, z.sterne - i * 2)))).join(''); } const k = `Abend ${z.abend} · ${geld(z.geld)}`; if (this.alteKasse !== k) { this.alteKasse = k; $('kasse').textContent = k; }
+  }
+  sternAendert(gut) { const u = $('uhr'); u.classList.remove('gut', 'schlecht'); void u.offsetWidth; u.classList.add(gut ? 'gut' : 'schlecht'); }
+  meldung(text, art = '') { const e = E('div', 'meldung ' + art, text), m = $('meldungen'); m.append(e); while (m.children.length > 3) m.firstChild.remove(); setTimeout(() => e.remove(), 3700); }
+  ruf(text, art = '') { const e = E('div', art, text); $('rufe').append(e); setTimeout(() => e.remove(), 950); }
+  alarm(b, text) { const a = $('alarm'); if (!b) { a.hidden = true; this.alarmSig = ''; return; } if (this.alarmSig === b + text) return; this.alarmSig = b + text; a.hidden = false; a.replaceChildren(E('b', '', b), E('span', '', text)); }
+  hinweis(text) { const h = $('hinweis'); if (this.hinweisText === text) return; this.hinweisText = text; h.hidden = !text; h.textContent = text || ''; }
+  tasten(an) { if (!this.touch) $('tasten').hidden = !an; }
+
+  // ---------- Knöpfe beim Ziel ----------
+  knoepfe(p, aktionen) {
+    const k = $('knoepfe'), sig = p ? aktionen.map((a) => a.a + a.text).join('|') : ''; if (sig !== this.knopfSig) { this.knopfSig = sig; k.classList.toggle('da', !!sig); if (sig) k.replaceChildren(...aktionen.slice(0, 4).map((a, i) => { const b = E('button'); b.append(E('kbd', '', a.taste || TASTEN[i]), E('span', '', a.text)); b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.klick?.(a, true); }; b.onpointerup = b.onpointerleave = () => this.klick?.(a, false); return b; })); }
+    if (p) k.style.transform = `translate(-50%, -100%) translate(${Math.max(90, Math.min(innerWidth - 90, p.x)).toFixed(0)}px, ${Math.max(90, Math.min(innerHeight - 60, p.y)).toFixed(0)}px)`;
+    if (this.touch) { const [a, b] = p ? aktionen : []; this.daumen('t-eins', a); this.daumen('t-zwei', b); }
+  }
+  daumen(id, a) { const b = $(id); b.hidden = !a; if (a && b.textContent !== a.text) b.textContent = a.text; b.was = a; }
+
+  // ---------- Schilder über Köpfen: Namen, Zeichen, Sprechblasen ----------
+  blase(wer, text, zeit = 3) { const alt = this.blasen.findIndex((b) => b.wer === wer); if (alt >= 0) { this.blasen[alt].e.remove(); this.blasen.splice(alt, 1); } const h = E('div'), e = E('div', 'blase', text); h.append(e); $('sprache').append(h); this.blasen.push({ wer, e: h, bis: performance.now() + zeit * 1000 }); }
+  schilder_(liste) {                       // [{ id, p, klasse, text | bild, f }]
+    const da = new Set(); for (const s of liste) { if (!s.p) continue; da.add(s.id); let k = this.schilder.get(s.id); const sig = s.klasse + (s.text || '') + (s.bild || ''); if (!k || k.sig !== sig) { k?.e.remove(); const h = E('div'), e = E('div', s.klasse, s.text); if (s.bild) { const im = E('img'); im.src = this.bild(s.bild); e.append(im); } if (s.nr) e.append(E('b', 'nr', s.nr)); if (s.f !== undefined) e.style.setProperty('--f', s.f); h.append(e); $('sprache').append(h); k = { e: h, sig }; this.schilder.set(s.id, k); } k.e.style.transform = `translate(-50%, -100%) translate(${s.p.x.toFixed(1)}px, ${s.p.y.toFixed(1)}px)`; }
+    for (const [id, k] of this.schilder) if (!da.has(id)) { k.e.remove(); this.schilder.delete(id); }
+  }
+  blasenSchritt(ort) { const jetzt = performance.now(); this.blasen = this.blasen.filter((b) => { if (jetzt > b.bis) { b.e.remove(); return false; } const p = ort(b.wer); b.e.style.display = p ? '' : 'none'; if (p) b.e.style.transform = `translate(-50%, -100%) translate(${Math.max(110, Math.min(innerWidth - 110, p.x)).toFixed(1)}px, ${Math.max(70, p.y).toFixed(1)}px)`; return true; }); }
+
+  // ---------- Minispiel ----------
+  miniAuf(m, fertig) {
+    this.m = m; $('mini').hidden = false; document.body.classList.add('imMini'); $('fertig').textContent = m.fertigText; $('fertig').onclick = fertig; this.leiste(m.leiste); $('werkzeuge').replaceChildren(...(m.werkzeuge || []).map((w) => { const b = E('button'); b.dataset.w = w.id; if (w.bild === 'hand') b.innerHTML = BILD.hand; else { const i = E('img'); i.src = this.bild(w.bild); b.append(i); } b.append(E('span', '', w.text)); b.onclick = () => { this.werkzeugSetzen(w.id); this.ton.klang('klick'); }; return b; })); this.werkzeugZeigen(m.werkzeug);
+  }
+  miniZu() { this.m = null; $('mini').hidden = true; document.body.classList.remove('imMini'); $('werkzeuge').replaceChildren(); $('hitze').hidden = true; $('zusatz').hidden = true; $('info').textContent = ''; $('schild').classList.remove('da'); this.kraft(0); }
+  werkzeugSetzen(w) { this.m?.waehle?.(w); this.werkzeugZeigen(w); this.leiste(this.m?.leiste); }
+  werkzeugZeigen(w) { for (const b of $('werkzeuge').children) b.setAttribute('aria-pressed', b.dataset.w === w); }
+  leiste(l) { $('leiste').replaceChildren(...(l || []).map(([b, t]) => { const s = E('span'); s.innerHTML = BILD[b] || ''; s.append(t); return s; })); }
+  info(text, html) { if (this.infoText === text) return; this.infoText = text; if (html) $('info').innerHTML = text; else $('info').textContent = text; }
+  schildchen(p, text, art = '') { const s = $('schild'); s.className = p ? 'da ' + art : ''; if (p) { if (s.textContent !== text) s.textContent = text; s.style.transform = `translate(-50%, -100%) translate(${Math.max(120, Math.min(innerWidth - 120, p.x)).toFixed(0)}px, ${p.y.toFixed(0)}px)`; } }
+  kraft(x) { $('kraft').classList.toggle('da', x > 0); $('kraft').firstChild.style.clipPath = `inset(0 ${100 - x * 100}% 0 0)`; }
+  knopf(text, { halten }) { const b = $('zusatz'); b.hidden = false; b.className = 'gruen'; b.textContent = text; b.onpointerdown = (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); halten(true); }; b.onpointerup = b.onpointercancel = () => halten(false); }
+  hitze(s, fn) { const h = $('hitze'); h.hidden = false; h.replaceChildren(E('span', '', 'Hitze'), ...[1, 2, 3].map((i) => { const b = E('button'); b.innerHTML = BILD.flamme; b.firstChild.style.transform = `scale(${0.5 + i * 0.2})`; b.setAttribute('aria-label', ['klein', 'mittel', 'gross'][i - 1]); b.setAttribute('aria-pressed', i === s); b.onclick = () => this.hitzeSetzen(i); return b; })); this.hitzeFn = fn; }
+  hitzeSetzen(i) { [...$('hitze').querySelectorAll('button')].forEach((b, n) => b.setAttribute('aria-pressed', n + 1 === i)); this.hitzeFn?.(i); }
+
+  // ---------- Fenster ----------
+  fenster(inhalt, durch = false) { const f = $('fenster'); f.hidden = false; f.className = durch ? 'durch' : ''; f.replaceChildren(inhalt); f.scrollTop = 0; return inhalt; }
+  fensterZu() { $('fenster').hidden = true; $('fenster').replaceChildren(); this.frageBis = null; }
+  get offen() { return !$('fenster').hidden; }
+  knopfE(klasse, text, fn) { const b = E('button', klasse, text); b.onclick = () => { this.ton.klang('klick'); fn(); }; return b; }
+
+  frage(m, gast, antwort) {
+    const k = E('div', 'karte papier frage'), b = E('div', 'balken'), i = E('i'), a = E('div', 'antworten'), nimm = (n) => { if (this.frageBis === null) return; this.fensterZu(); this.frageTaste = null; antwort(n); }; b.append(i);
+    k.append(E('h2', '', `${gast}: «${m.text || 'Was ist denn DAS?'}»`), E('p', 'klein', `${m.zutat ? m.zutat + ': ' : ''}${m.was}. Welcher feine Name rettet das?`), a, b); m.namen.forEach((n, j) => { const q = E('button', 'creme'); q.append(E('kbd', '', String(j + 1)), E('span', '', n)); q.onclick = () => nimm(j); a.append(q); });
+    this.fenster(k, true); this.frageBis = performance.now() + m.zeit * 1000; this.frageTaste = nimm; i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: m.zeit * 1000, fill: 'forwards' });
+  }
+  schritt() { if (this.frageBis && performance.now() > this.frageBis) { this.fensterZu(); this.frageTaste = null; } }
+  anleitung(los) {
+    const k = E('div', 'karte papier'), s = E('div', 'schritte'); for (const [b, t] of [['teller', 'Bestellung aufnehmen'], ['messer', 'Schneiden, braten, kochen. Irgendwie.'], ['sauce', 'Anrichten: Pannen unter der Sauce verstecken'], ['gruen', 'Servieren, lächeln, lügen']]) { const d = E('div'), i = E('img'); i.src = this.bild(b); d.append(i, t); s.append(d); }
+    k.append(E('h2', '', 'Der erste Abend'), E('p', '', 'Gestern hat die ganze Küchenmannschaft gekündigt. Heute bist du dran. Um 19 Uhr kommen die Gäste, und sie dürfen nichts merken: Es zählt nur, was sie sehen.'), s, E('p', 'klein', this.touch ? 'Links laufen, rechts die Knöpfe. Der goldene Pfeil zeigt, was als Nächstes sinnvoll ist.' : 'Laufen mit WASD oder Pfeiltasten, E für alles Wichtige. Der goldene Pfeil zeigt, was als Nächstes sinnvoll ist.')); const r = E('div', 'reihe'); r.append(this.knopfE('gruen', 'An den Herd!', los)); k.append(r); this.fenster(k);
+  }
+  lobby(z, code, link, los) {
+    const sig = z ? Object.values(z.sp).map((s) => s.id + s.name + s.farbe + s.da).join() + code : ''; if (sig === this.lobbySig) return; this.lobbySig = sig; $('lobby')?.remove(); if (!z) return; const k = E('div', 'karte papier'); k.id = 'lobby'; const m = E('div', 'mannschaft'), l = Object.values(z.sp).filter((s) => s.da); for (let i = 0; i < MAX_SPIELER; i++) { const s = l[i], d = E('div', s ? '' : 'leer', s ? '' : 'frei'); if (s) { const im = E('img'); im.src = this.bild('koch' + s.farbe); d.append(im, E('span', '', s.name)); } m.append(d); }
+    const c = this.knopfE('creme', 'Link kopieren', async () => { try { if (navigator.share && this.touch) await navigator.share({ title: 'Muncler Cuisine', text: 'Komm in die Küche! Es brennt.', url: link }); else { await navigator.clipboard.writeText(link); c.textContent = 'Kopiert!'; setTimeout(() => (c.textContent = 'Link kopieren'), 1500); } } catch { c.textContent = link; } });
+    k.append(E('p', 'klein', 'Code für deine Freunde'), E('div', 'codefeld', code), c, m, E('p', 'klein', 'Bis alle da sind, könnt ihr euch schon mal herumwerfen.'), this.knopfE('gruen', l.length > 1 ? 'Türen auf!' : 'Alleine anfangen', los)); $('schirm').append(k);
+  }
+  zeitung(e, o) {                          // Ende des Abends
+    const k = E('div', 'zeitung'), h = E('header'), kl = E('small'); kl.append(E('span', '', 'Seit 1897'), E('span', '', `Ausgabe Nr. ${e.abend}`), E('span', '', 'Fr. 2.50')); h.append(E('b', '', 'Le Muncler Matin'), kl); const s = E('div'); s.style.cssText = 'display:flex;justify-content:center;gap:4px;transform:scale(1.35);margin:4px 0'; s.innerHTML = [0, 1, 2, 3, 4].map((i) => stern(Math.max(0, Math.min(2, e.sterne - i * 2)))).join('');
+    const zahlen = E('div', 'zahlen'); for (const [n, t] of [[geld(e.geld), 'Einnahmen'], [e.bedient, 'Gäste satt'], [e.gegangen, 'davongelaufen'], [e.vertuscht, 'Pannen vertuscht'], [e.entdeckt, 'Pannen entdeckt'], [e.braende, 'Brände']]) { const d = E('div'); d.append(E('b', '', String(n)), t); zahlen.append(d); }
+    const al = E('div', 'album'); for (const a of e.album.slice().sort((x, y) => x.note - y.note).slice(0, 10)) { const f = E('figure'), im = E('img'); im.src = tellerFoto(this.welt, a.teller); f.append(im, E('figcaption', '', GERICHTE[a.gericht].name)); const offen = a.makel.filter((m) => m.sichtbar), zu = a.makel.filter((m) => !m.sichtbar); if (offen.length) f.append(E('em', '', offen.map((m) => MAKEL[m.art].was).join(', '))); if (zu.length) f.append(E('em', 'vert', 'unter der Sauce: ' + zu.map((m) => MAKEL[m.art].was).join(', '))); al.append(f); }
+    const r = E('div', 'reihe'); r.append(this.knopfE('gruen', e.zu ? 'Nochmals versuchen' : `Abend ${e.abend + 1} beginnen`, o.weiter), this.knopfE('creme', 'Zum Menü', o.menue)); k.append(h, E('h2', '', e.zeile), s, zahlen, al, r); this.fenster(k);
+  }
+  menue(o) {
+    const k = E('div', 'karte papier'), g = E('div', 'regler'), regler = (t, w, fn) => { const i = E('input'); i.type = 'range'; i.min = 0; i.max = 100; i.value = w * 100; i.oninput = () => fn(i.value / 100); g.append(E('span', '', t), i); }, haken = (t, w, fn) => { const i = E('input'); i.type = 'checkbox'; i.checked = w; i.onchange = () => fn(i.checked); g.append(E('span', '', t), i); };
+    regler('Musik', o.werte.musik, (x) => o.setze('musik', x)); regler('Geräusche', o.werte.effekte, (x) => o.setze('effekte', x)); haken('Hinweise zeigen', o.werte.hinweise, (x) => o.setze('hinweise', x)); const r = E('div', 'reihe'); r.append(this.knopfE('gruen', 'Weiter kochen', o.weiter), this.knopfE('creme', 'Küche verlassen', o.menue)); k.append(E('h2', '', o.code ? `Küche ${o.code}` : 'Kurze Pause'), g, r); this.fenster(k);
+  }
+  rufliste(fn) { const k = E('div', 'karte papier frage'), a = E('div', 'antworten'); RUFE.forEach((t, i) => { const b = E('button', 'creme'); b.append(E('kbd', '', String(i + 1)), E('span', '', t)); b.onclick = () => { this.fensterZu(); this.frageTaste = null; fn(i); }; a.append(b); }); k.append(a); this.fenster(k, true); this.frageTaste = (n) => { if (RUFE[n]) { this.fensterZu(); this.frageTaste = null; fn(n); } }; }
+  verbindung(text) { let v = $('verbindung'); if (!text) { v?.remove(); return; } if (!v) { v = E('div', 'meldung schlecht'); v.id = 'verbindung'; v.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);animation:none;z-index:9;font-size:20px'; document.body.append(v); } v.textContent = text; }
+}
+export { $, E, BILD, FARBEN, RAUM, koerper };

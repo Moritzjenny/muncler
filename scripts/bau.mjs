@@ -1,0 +1,36 @@
+// Packt alles fürs Veröffentlichen nach build/web (Webseite) und build/server (Spielserver).
+//   node scripts/bau.mjs          alles, klein gerechnet
+//   node scripts/bau.mjs --schnell  ohne Verkleinern, für die Entwicklung
+import { build } from 'esbuild';
+import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const W = resolve(dirname(fileURLToPath(import.meta.url)), '..'), AUS = join(W, 'build/web');
+
+// Rapier lädt seine wasm-Datei normalerweise selber. Wir laden sie lieber als eigene Datei im Hintergrund.
+const rapier = { name: 'rapier', setup(b) { b.onResolve({ filter: /rapier_wasm3d$/ }, (a) => ({ path: resolve(a.resolveDir, 'rapier_wasm3d_bg.js') })); } };
+
+export async function baueWeb({ schnell = false } = {}) {
+  rmSync(AUS, { recursive: true, force: true }); mkdirSync(AUS, { recursive: true });
+  for (const r of ['kueche', 'saal']) if (!existsSync(join(W, `web/raum-${r}.bin`))) throw new Error('Zuerst «npm run raum» ausführen (Licht backen).');
+  const e = await build({ entryPoints: { spiel: join(W, 'src/spiel/haupt.js'), physik: join(W, 'src/spiel/rapier-laden.js') }, outdir: AUS, bundle: true, format: 'esm', target: 'es2021', minify: !schnell, sourcemap: schnell ? 'inline' : false, loader: { '.wasm': 'file' }, assetNames: '[name]-[hash]', plugins: [rapier], metafile: true, logLevel: 'warning', legalComments: 'none' });
+  // Dateien bekommen ihren Fingerabdruck in den Namen, dann darf der Browser sie für immer behalten
+  const namen = {}, merken = (alt) => { const d = readFileSync(join(AUS, alt)), h = createHash('sha256').update(d).digest('hex').slice(0, 10), neu = alt.replace(/(\.[a-z0-9]+)$/, `-${h}$1`); writeFileSync(join(AUS, neu), d); rmSync(join(AUS, alt)); namen[alt] = neu; };
+  for (const f of readdirSync(join(W, 'web'))) if (f !== 'index.html') cpSync(join(W, 'web', f), join(AUS, f), { recursive: true });
+  for (const f of ['raum-kueche.bin', 'raum-saal.bin', 'physik.js', 'spiel.css', 'titel.webp'].filter((f) => existsSync(join(AUS, f)))) merken(f);
+  let js = readFileSync(join(AUS, 'spiel.js'), 'utf8'); for (const [a, n] of Object.entries(namen)) js = js.replaceAll(`/${a}`, `/${n}`); writeFileSync(join(AUS, 'spiel.js'), js); merken('spiel.js');
+  let html = readFileSync(join(W, 'web/index.html'), 'utf8'); for (const [a, n] of Object.entries(namen)) html = html.replaceAll(a, n); writeFileSync(join(AUS, 'index.html'), html);
+  return e;
+}
+export async function baueServer() {
+  mkdirSync(join(W, 'build/server'), { recursive: true });
+  await build({ entryPoints: [join(W, 'server/server.mjs')], outfile: join(W, 'build/server/muncler-server.mjs'), bundle: true, platform: 'node', format: 'esm', target: 'node22', logLevel: 'warning', external: ['bufferutil', 'utf-8-validate'], banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" } });
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const schnell = process.argv.includes('--schnell'); await Promise.all([baueWeb({ schnell }), existsSync(join(W, 'server/server.mjs')) ? baueServer() : null]);
+  let summe = 0; const zeige = (d, p = '') => { for (const f of readdirSync(d)) { const x = join(d, f); if (statSync(x).isDirectory()) zeige(x, p + f + '/'); else { const n = /\.(webp|woff2|png)$/.test(f) ? statSync(x).size : gzipSync(readFileSync(x)).length; summe += n; console.log(`${(n / 1024).toFixed(0).padStart(6)} KB  ${p}${f}`); } } }; zeige(AUS);
+  console.log(`${(summe / 1024).toFixed(0).padStart(6)} KB  zusammen, so wie es übertragen wird`);
+}

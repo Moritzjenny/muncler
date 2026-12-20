@@ -1,0 +1,84 @@
+// Küchengeräte und lose Dinge als kantige Modelle.
+import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape } from 'three';
+import { stoff } from '../gemeinsam/bau.js';
+import { bauen } from './stoffe.js';
+import { F } from '../../raum/farben.js';
+import { pfeffermuehle, ente } from '../../raum/teile.js';
+import { zufall } from '../gemeinsam/form.js';
+
+const P2 = Math.PI / 2, EISEN = stoff(0x3a3432, { art: 'metall' }), EISEN2 = stoff(0x4c4542, { art: 'glanz' }), INNEN = stoff(0x2c2724, { art: 'glanz' }), GRIFF = stoff(0x5a2f1e, { art: 'glanz' }), KLINGE = stoff(0xd8d6d2, { art: 'metall' }), SCHNEIDE = stoff(0xf4f2ee, { art: 'metall' }), ROT = stoff(0xc9242c, { art: 'glanz' });
+
+export const PFANNE_R = 0.24;
+/** Pfanne: Boden innen bei y=0. Stiel zeigt nach vorne rechts. */
+export const pfanne = () => bauen((b) => {
+  b.mit(INNEN).dreh([[0.335, 0.098], [0.262, 0.012], [0.235, 0], [0, 0]], 20); b.mit(EISEN2).dreh([[0.345, 0.098], [0.335, 0.098]], 20);
+  b.mit(EISEN).dreh([[0.215, -0.016], [0.25, -0.01], [0.345, 0.085], [0.345, 0.098]], 20, { boden: true });
+  b.in(() => { b.drehY(-0.62); b.mit(F.gold).rohr([[0.335, 0.07, 0], [0.43, 0.105, 0]], [0.034, 0.028], 6); b.mit(GRIFF).rohr([[0.42, 0.1, 0], [0.5, 0.13, 0], [0.68, 0.165, 0], [0.78, 0.165, 0]], [0.026, 0.036, 0.038, 0.026], 7); b.mit(F.gold).bei(0.6, 0.19, 0, () => b.kugel(0.016, 1, 0)); });
+});
+export const OEL = new MeshPhongMaterial({ color: 0xd8a636, transparent: true, opacity: 0.32, shininess: 160, specular: 0xfff0c8, depthWrite: false });
+export function oel() { const m = new Mesh(new CylinderGeometry(0.236, 0.236, 0.004, 24), OEL); m.position.y = 0.003; m.receiveShadow = true; return m; }
+
+export const TOPF_WASSER = 0.17;
+export const kochtopf = () => bauen((b) => {
+  const r = 0.215, h = 0.27; b.mit(F.kupfer).dreh([[r * 0.94, -0.015], [r + 0.012, 0.01], [r + 0.012, h], [r + 0.028, h + 0.012]], 18, { boden: true }); b.dreh([[r + 0.028, h + 0.012], [r, h + 0.008], [r, 0.01], [0, 0.008]], 18);
+  for (const s of [-1, 1]) b.mit(F.gold).rohr([[s * r, h * 0.8, 0.06], [s * (r + 0.085), h * 0.83, 0.05], [s * (r + 0.085), h * 0.83, -0.05], [s * r, h * 0.8, -0.06]], 0.014, 6);
+});
+export const WASSER = new MeshPhongMaterial({ color: 0xe6c27a, transparent: true, opacity: 0.5, shininess: 140, specular: 0xffffff, depthWrite: false, flatShading: true });
+export function kochwasser() { const m = new Mesh(new CylinderGeometry(0.212, 0.212, 0.002, 28, 1), WASSER); m.position.y = TOPF_WASSER; return m; }
+
+/** Messer: Schneide entlang x von −0.21 bis 0.21, Spitze bei −x, unten y=0 */
+export const messer = () => bauen((b) => {
+  const u = [[-0.21, 0.0], [-0.12, 0.0], [0.1, 0.0], [0.1, 0.088], [-0.05, 0.08], [-0.15, 0.048]], d = 0.006;
+  b.mit(KLINGE); for (const s of [1, -1]) { const v = u.map(([x, y]) => [x, y, s * d * Math.min(1, y * 22)]); b.weg(v, [0, 0.04, -s]); }
+  b.mit(SCHNEIDE); for (const s of [1, -1]) b.weg([[-0.21, 0, 0], [0.1, 0, 0], [0.1, 0.016, s * d * 0.5], [-0.185, 0.016, s * d * 0.5]], [0, 0.04, -s * 2]);
+  b.mit(KLINGE).weg([[0.1, 0.088, d], [0.1, 0.088, -d], [-0.05, 0.08, -d], [-0.05, 0.08, d]], [0, 0, 0]); b.weg([[-0.05, 0.08, d], [-0.05, 0.08, -d], [-0.15, 0.048, -d], [-0.15, 0.048, d]], [0, 0, 0]); b.weg([[-0.15, 0.048, d], [-0.15, 0.048, -d], [-0.21, 0, 0]], [0, 0, 0]);
+  b.mit(stoff(0x4a2418, { art: 'glanz' })).kasten(0.098, 0.028, -0.014, 0.16, 0.09, 0.014, 0.008); b.rohr([[0.15, 0.06, 0], [0.22, 0.062, 0], [0.285, 0.045, 0]], [0.03, 0.026, 0.028], 7); b.mit(F.stahl); for (const x of [0.17, 0.235]) for (const s of [-1, 1]) b.bei(x, 0.062, s * 0.024, () => { b.mass(1, 1, 0.5); b.kugel(0.011, 1, 0); });
+});
+/** Pfannenwender: Blatt um 0, Stiel nach vorne (+z) und oben */
+export const wender = () => bauen((b) => {
+  b.mit(KLINGE); for (const [a, c] of [[-0.066, -0.047], [-0.03, -0.012], [0.005, 0.023], [0.04, 0.06]]) b.kasten(a, 0, -0.05, c, 0.005, 0.05, 0.001); b.kasten(-0.07, 0, -0.085, 0.066, 0.005, -0.05, 0.001); b.kasten(-0.066, 0, 0.05, 0.062, 0.005, 0.08, 0.001);
+  b.rohr([[0, 0.003, 0.07], [0, 0.03, 0.12], [0, 0.075, 0.17]], 0.012, 6); b.mit(F.gold).rohr([[0, 0.072, 0.165], [0, 0.095, 0.19]], 0.019, 7); b.mit(GRIFF).rohr([[0, 0.093, 0.187], [0, 0.17, 0.27], [0, 0.23, 0.335]], [0.02, 0.027, 0.02], 7);
+});
+export const kelle = () => bauen((b) => { b.mit(stoff(0xb9773e)); b.bei(0, 0, 0, () => { b.mass(1, 0.5, 1.25); b.kugel(0.05, 1, 0.02); }); b.rohr([[0, 0.01, 0.04], [0, 0.17, 0.1], [0, 0.42, 0.19]], [0.013, 0.013, 0.017], 6); });
+/** Sauciere: Ausguss zeigt nach −x, der Strahl kommt aus (−0.17, 0.105, 0) */
+export const sauciere = (farbe = 0x6e2d0c) => bauen((b) => {
+  const ring = (y, l, br, schnabel) => Array.from({ length: 14 }, (_, i) => { const w = (i / 14) * Math.PI * 2; let x = Math.cos(w) * l, z = Math.sin(w) * br; if (x < 0 && schnabel) { const t = Math.max(0, -Math.cos(w)) ** 3; x -= t * schnabel; z *= 1 - t * 0.35; } return [x, y + (schnabel ? Math.max(0, -Math.cos(w)) ** 2 * 0.03 : 0), z]; });
+  const rr = [ring(0, 0.06, 0.045, 0), ring(0.018, 0.045, 0.035, 0), ring(0.03, 0.062, 0.05, 0), ring(0.07, 0.1, 0.07, 0.03), ring(0.112, 0.105, 0.068, 0.065)]; b.mit(F.porzellan);
+  for (let j = 1; j < rr.length; j++) for (let i = 0; i < 14; i++) b.weg([rr[j - 1][i], rr[j - 1][(i + 1) % 14], rr[j][(i + 1) % 14], rr[j][i]], [0, (rr[j][i][1] + rr[j - 1][i][1]) / 2, 0]); b.flaeche(rr[0].slice());
+  const innen = rr[4].map(([x, y, z]) => [x * 0.92, y - 0.018, z * 0.88]); b.mit(stoff(farbe, { art: 'glanz' })); for (let i = 0; i < 14; i++) b.weg([innen[i], innen[(i + 1) % 14], [0, 0.092, 0]], [0, 0, 0]); b.mit(F.porzellan); for (let i = 0; i < 14; i++) b.weg([rr[4][i], rr[4][(i + 1) % 14], innen[(i + 1) % 14], innen[i]], [0, -1, 0]);
+  b.mit(F.gold).rohr([...rr[4], rr[4][0]].map(([x, y, z]) => [x * 1.01, y + 0.003, z * 1.01]), 0.0045, 4, false); b.mit(F.porzellan).rohr([[0.095, 0.1, 0], [0.145, 0.145, 0], [0.185, 0.115, 0], [0.165, 0.055, 0], [0.08, 0.04, 0]], 0.012, 6);
+});
+export const salzstreuer = () => bauen((b) => { b.mit(F.porzellan).dreh([[0.035, 0], [0.042, 0.01], [0.03, 0.085]], 10, { boden: true }); b.mit(F.gold).dreh([[0.032, 0.085], [0.033, 0.1], [0.02, 0.116], [0, 0.12]], 10); b.mit(stoff(0x2a2220)); for (let i = 0; i < 5; i++) b.bei(Math.cos(i * 1.26) * 0.014, 0.117, Math.sin(i * 1.26) * 0.014, () => b.kugel(0.003, 0, 0)); });
+export const schwamm = () => bauen((b) => { b.mit(stoff(0xf2c53a)).kasten(-0.075, 0, -0.05, 0.075, 0.035, 0.05, 0.012); b.mit(stoff(0x3f8a4c)).kasten(-0.075, 0.034, -0.05, 0.075, 0.048, 0.05, 0.005); });
+export const loescher = () => bauen((b) => { b.mit(ROT).dreh([[0.085, 0], [0.095, 0.015], [0.095, 0.3], [0.06, 0.37], [0.035, 0.39]], 12, { boden: true, deckel: true }); b.mit(F.creme).dreh([[0.0965, 0.12], [0.0965, 0.22]], 12); b.mit(stoff(0x2a2422, { art: 'glanz' })).kasten(-0.03, 0.38, -0.02, 0.03, 0.43, 0.02, 0.005); b.kasten(-0.02, 0.43, -0.015, 0.1, 0.45, 0.015, 0.004); b.rohr([[-0.03, 0.4, 0], [-0.12, 0.38, 0.01], [-0.14, 0.25, 0.03], [-0.13, 0.12, 0.05]], 0.012, 5); b.mit(F.gold).kasten(0.03, 0.39, -0.012, 0.06, 0.42, 0.012, 0.003); });
+export const mopp = () => bauen((b) => { b.mit(F.holzHell).rohr([[0, 0.12, 0], [0, 1.18, 0]], 0.016, 6); b.mit(F.gold).zylinder(0.05, 0.03, 0.12, 8); b.mit(F.tuch); for (let i = 0; i < 12; i++) { const w = (i / 12) * Math.PI * 2; b.rohr([[Math.cos(w) * 0.03, 0.07, Math.sin(w) * 0.03], [Math.cos(w) * 0.1, 0.04, Math.sin(w) * 0.1], [Math.cos(w) * 0.16, 0.008, Math.sin(w) * 0.16]], 0.014, 4); } });
+export const muelleimer = () => bauen((b) => { b.mit(F.gruen).dreh([[0.16, 0], [0.175, 0.02], [0.2, 0.46]], 14, { boden: true }); b.mit(stoff(0x140e0c)).dreh([[0.19, 0.46], [0.18, 0.34], [0, 0.34]], 14); b.mit(F.gold).dreh([[0.205, 0.45], [0.212, 0.455], [0.212, 0.48], [0.19, 0.48]], 14); b.dreh([[0.178, 0.03], [0.185, 0.05]], 14); b.bei(0, 0.25, 0.185, () => { b.mass(0.2); ente(b, F.gold, false); }); });
+export const weinglas = () => bauen((b) => { b.mit(F.weiss).dreh([[0.045, 0], [0.045, 0.006], [0.007, 0.014], [0.007, 0.1]], 10, { boden: true }); b.mit(stoff(0xb31f3a, { art: 'glanz' })).dreh([[0.007, 0.1], [0.05, 0.14], [0.052, 0.18]], 10, { deckel: true }); b.mit(F.weiss).dreh([[0.053, 0.18], [0.045, 0.225]], 10); });
+export const tablett = () => bauen((b) => { b.mit(F.gold).dreh([[0.17, 0], [0.2, 0.012], [0.2, 0.018], [0.165, 0.008], [0, 0.008]], 18, { boden: true }); });
+export const glocke = () => bauen((b) => { b.mit(F.holzDunkel).dose(0.085, 0.025, 14, 0.006); b.mit(F.gold).dreh([[0.07, 0.025], [0.07, 0.042], [0.055, 0.078], [0.022, 0.096], [0, 0.1]], 14); b.bei(0, 0.11, 0, () => b.kugel(0.016, 1, 0)); });
+export const butter = () => bauen((b) => { b.mit(F.porzellan).kasten(-0.12, 0, -0.075, 0.12, 0.022, 0.075, 0.008); b.mit(stoff(0xffdf72)).kasten(-0.075, 0.022, -0.045, 0.075, 0.09, 0.045, 0.012); });
+export const muehle = () => bauen((b) => pfeffermuehle(b, 0.3));
+export const serviette = () => bauen((b) => { b.mit(F.tuch).kasten(-0.09, 0, -0.14, 0.09, 0.018, 0.14, 0.006); b.in(() => { b.schieb(0.012, 0.018, 0.01); b.drehY(0.05); b.kasten(-0.085, 0, -0.135, 0.085, 0.014, 0.135, 0.005); b.mit(F.rot).kasten(-0.0855, 0.0005, 0.08, 0.0855, 0.0148, 0.087, 0); b.kasten(-0.0855, 0.0005, 0.1, 0.0855, 0.0148, 0.104, 0); b.kasten(-0.055, 0.0005, -0.1355, -0.05, 0.0148, 0.1355, 0); }); });
+export const scherben = () => bauen((b) => { const r = zufall(8); for (let i = 0; i < 9; i++) b.bei((r() - 0.5) * 0.42, 0.006, (r() - 0.5) * 0.36, () => { b.drehY(r() * 6); b.drehX((r() - 0.5) * 0.5); b.mit(i % 3 ? F.porzellan : F.gold); const g = 0.04 + r() * 0.05; b.weg([[0, 0.006, -g], [g * 0.9, 0.012, g * 0.5], [-g * 0.7, 0.004, g * 0.7]], [0, -1, 0]); b.weg([[0, 0, -g], [g * 0.9, 0.006, g * 0.5], [-g * 0.7, 0, g * 0.7]], [0, 1, 0]); }); });
+/** Pfütze: eine flache, unregelmässige Lache mit Glanzlichtern und ein paar Spritzern */
+export function pfuetzeBild(art) {
+  const [f, hell] = { wasser: [0xaadbe6, 0xffffff], sauce: [0x8f3d12, 0xe9a05c], wein: [0x8a1a34, 0xe0708a], oel: [0xe0ad3c, 0xfff0b0] }[art] || [0xaadbe6, 0xffffff], g = new Group(), stoff_ = (c, o, n) => new MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 - n, polygonOffsetUnits: -3 - n });
+  const lache = (x, z, r, m, n, w = 1) => { const p = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, q = r * (1 + 0.16 * w * Math.sin(2 * a + n) + 0.11 * w * Math.sin(3 * a + n * 2.1) + 0.05 * w * Math.sin(5 * a + n)); p.push(new Vector2(Math.cos(a) * q, Math.sin(a) * q * 0.78)); } const k = new Mesh(new ShapeGeometry(new Shape(p)), m); k.rotation.x = -Math.PI / 2; k.position.set(x, 0.006 + n * 0.0004, z); k.renderOrder = 1 + n * 0.1; g.add(k); };
+  const grund = stoff_(f, art === 'wasser' ? 0.6 : 0.94, 0), glanz = stoff_(hell, 0.5, 2); lache(0, 0, 0.38, grund, 0); for (const [x, z, r] of [[0.5, -0.12, 0.05], [-0.46, 0.2, 0.06], [0.28, 0.36, 0.04]]) lache(x, z, r, grund, 1, 0.4); lache(-0.12, -0.1, 0.09, glanz, 3, 0.5); lache(0.08, -0.17, 0.035, glanz, 4, 0.3); return g;
+}
+/** Hummerbecken: Glas auf der Theke */
+export function becken() {
+  const g = new Group(); g.add(bauen((b) => { b.mit(F.gold); const x = 0.36, z = 0.22, h = 0.36; for (const y of [0, h]) { b.kasten(-x, y, -z, x, y + 0.025, -z + 0.025, 0.004); b.kasten(-x, y, z - 0.025, x, y + 0.025, z, 0.004); b.kasten(-x, y, -z, -x + 0.025, y + 0.025, z, 0.004); b.kasten(x - 0.025, y, -z, x, y + 0.025, z, 0.004); } for (const a of [-x, x - 0.025]) for (const c of [-z, z - 0.025]) b.kasten(a, 0, c, a + 0.025, h, c + 0.025, 0.004); b.mit(stoff(0xe2c48a)).kasten(-x + 0.02, 0.01, -z + 0.02, x - 0.02, 0.04, z - 0.02, 0.01); b.mit(F.blatt); for (const [a, c] of [[-0.25, -0.1], [0.22, 0.05]]) for (let i = 0; i < 4; i++) b.bei(a + i * 0.018, 0.04 + i * 0.045, c, () => { b.mass(0.5, 1.2, 0.3); b.kugel(0.04, 0, 0.1, i); }); }));
+  const w = new Mesh(new BoxGeometry(0.69, 0.27, 0.41), new MeshPhongMaterial({ color: 0x8fd3dd, transparent: true, opacity: 0.36, shininess: 120, specular: 0xffffff, depthWrite: false })); w.position.y = 0.17; w.renderOrder = 2; g.add(w); return g;
+}
+/** Ein Flügel der Schwingtür. Scharnier bei x=0, Blatt nach +x (breite), Vorderseite +z */
+export const tuerfluegel = (breite, hoehe, glas) => {
+  const g = new Group(); g.add(bauen((b) => {
+    const m = breite / 2, y = hoehe * 0.72, r = breite * 0.27, n = 16, vorn = 0.025; b.mit(F.gruen); // Blatt mit rundem Loch
+    const ecke = (w) => { const c = Math.cos(w), s = Math.sin(w), k = Math.min(m / Math.max(1e-6, Math.abs(c)), (s > 0 ? hoehe - y : y) / Math.max(1e-6, Math.abs(s))); return [m + c * k, y + s * k]; };
+    const eck = [Math.atan2(hoehe - y, m), Math.PI - Math.atan2(hoehe - y, m), Math.PI + Math.atan2(y, m), 2 * Math.PI - Math.atan2(y, m)], winkel = [...Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2), ...eck].sort((a, c) => a - c);
+    for (const s of [1, -1]) for (let i = 0; i < winkel.length; i++) { const a = winkel[i], c = winkel[(i + 1) % winkel.length] + (i === winkel.length - 1 ? Math.PI * 2 : 0), A = ecke(a), C = ecke(c); b.weg([[m + Math.cos(a) * r, y + Math.sin(a) * r, s * vorn], [...A, s * vorn], [...C, s * vorn], [m + Math.cos(c) * r, y + Math.sin(c) * r, s * vorn]], [m, y, -s]); }
+    b.kasten(0, 0, -vorn, 0.004, hoehe, vorn, 0); b.kasten(breite - 0.004, 0, -vorn, breite, hoehe, vorn, 0);
+    b.mit(F.gold); for (const s of [1, -1]) { const ring = []; for (let i = 0; i <= 18; i++) ring.push([m + Math.cos((i / 18) * Math.PI * 2) * (r + 0.015), y + Math.sin((i / 18) * Math.PI * 2) * (r + 0.015), s * vorn]); b.rohr(ring, 0.026, 6, false); b.kasten(0.03, 0.03, s > 0 ? vorn : -vorn - 0.012, breite - 0.03, 0.32, s > 0 ? vorn + 0.012 : -vorn, 0.004); b.kasten(breite - 0.14, 0.78, s > 0 ? vorn : -vorn - 0.05, breite - 0.09, 1.18, s > 0 ? vorn + 0.05 : -vorn, 0.012); for (const q of [0.3, hoehe - 0.3]) b.kasten(-0.01, q - 0.07, s > 0 ? vorn : -vorn - 0.02, 0.12, q + 0.07, s > 0 ? vorn + 0.02 : -vorn, 0.006); }
+  }, false)); const s = new Mesh(new CylinderGeometry(breite * 0.27, breite * 0.27, 0.01, 20), glas); s.rotation.x = P2; s.position.set(breite / 2, hoehe * 0.72, 0); g.add(s); return g;
+};

@@ -145,7 +145,7 @@ function blatt(b, g) { b.mit(b.r() < 0.5 ? F.blatt : F.blattDunkel); b.drehY((b.
 function rechts(b) {
   b.bei(R.x1, 0, 0, () => {
     b.drehY(-P2);                                     // hier zeigt x nach vorne (+z) und z in den Raum
-    schraenke(b, -2.42, 3.3, 0.75); platte(b, -2.45, 0, -2.2, 0.79); platte(b, -1.3, 0, 3.32, 0.79); platte(b, -2.2, 0, -1.3, 0.12);
+    schraenke(b, -2.42, -2.21, 0.75); schraenke(b, -2.21, -1.29, 0.75, 0.48); schraenke(b, -1.29, 3.3, 0.75); platte(b, -2.45, 0, -2.2, 0.79); platte(b, -1.3, 0, 3.32, 0.79); platte(b, -2.2, 0, -1.3, 0.12);
     // Spüle
     const z = S.spuele.z;
     b.mit(F.porzellan).kasten(z - 0.46, 0.46, 0.68, z + 0.46, 0.75, 0.84, 0.02); b.kasten(z - 0.46, 0.5, 0.1, z - 0.4, 0.745, 0.7, 0.01); b.kasten(z + 0.4, 0.5, 0.1, z + 0.46, 0.745, 0.7, 0.01); b.kasten(z - 0.42, 0.5, 0.1, z + 0.42, 0.745, 0.14, 0.01); b.kasten(z - 0.42, 0.5, 0.12, z + 0.42, 0.54, 0.7, 0.005);

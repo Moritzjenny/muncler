@@ -1,0 +1,33 @@
+// Der echte Spielserver mit echten Verbindungen
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import WebSocket from 'ws';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { starte } from '../server/server.mjs';
+import { VERSION } from '../src/gemeinsam/daten.js';
+
+const ablage = mkdtempSync(join(tmpdir(), 'muncler-')), S = await starte({ port: 0, statistik: ablage, lokal: true, abwesendZeit: 1, log() {} }), U = `ws://127.0.0.1:${S.port}/kueche`, H = `http://127.0.0.1:${S.port}/kueche`;
+const bis = async (f, was, ms = 3000) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > ms) throw new Error('nicht passiert: ' + was); await new Promise((r) => setTimeout(r, 15)); } };
+const verbinde = async (hallo = {}, kopf = {}) => { const ws = new WebSocket(U, { origin: 'http://localhost:8120', ...kopf }), p = { ws, l: [], von: (t) => p.l.filter((m) => m.t === t), sende: (m) => ws.send(JSON.stringify(m)) }; ws.on('message', (d) => { const m = JSON.parse(d); p.l.push(m); if (m.t === 'alles') p.z = m.z; if (m.t === 'd' && p.z) for (const [k, w] of Object.entries(m.d)) { const s = k.split('/'), l = s.pop(); let o = p.z; for (const x of s) o = o[x]; if (w === null) delete o[l]; else o[l] = w; } }); ws.on('close', () => { p.zu = true; }); ws.on('error', () => { p.zu = true; }); await bis(() => ws.readyState === 1 || p.zu, 'verbunden'); if (!p.zu && hallo) p.sende({ t: 'hallo', v: VERSION, name: 'Test', farbe: 1, geraet: 'abcdef0123456789', ...hallo }); return p; };
+
+test('Küche eröffnen, beitreten, zusammen starten, Stand bleibt gleich', async () => {
+  const a = await verbinde({ name: 'Ada' }); const code = (await bis(() => a.von('raum')[0], 'raum')).code; assert.match(code, /^[A-Z]{4}$/); await bis(() => a.z, 'alles');
+  const offen = await (await fetch(H + '/offen', { headers: { origin: 'https://muncler.ch' } })).json(); assert.deepEqual(offen.map((o) => [o.code, o.name, o.koeche]), [[code, 'Ada', 1]]);
+  const b = await verbinde({ name: 'Bob\u202e<b>', raum: code }); await bis(() => b.z && Object.keys(b.z.sp).length === 2, 'beide drin'); await bis(() => Object.keys(a.z.sp).length === 2, 'a sieht b'); assert.ok(Object.values(a.z.sp).some((s) => s.name === 'Bob<b>'));
+  a.sende({ t: 'start' }); await bis(() => b.z.phase === 'abend' && a.z.phase === 'abend', 'Abend läuft'); b.sende({ t: 'ruf', i: 1 }); await bis(() => a.l.some((m) => m.t === 'e' && JSON.stringify(m).includes('"ruf"')), 'Ruf kommt an'); await bis(() => b.von('l').length > 5, 'Lage kommt laufend');
+  // Verbindung weg und wieder da: gleicher Platz, gleiche Hand
+  const s = b.von('raum')[0].schluessel, id = b.von('alles')[0].id; b.ws.terminate(); await bis(() => a.z.sp[id]?.da === false, 'b ist kurz weg'); const c = await verbinde({ name: 'Bob', raum: code, schluessel: s }); assert.equal((await bis(() => c.von('alles')[0], 'wieder da')).id, id); await bis(() => a.z.sp[id]?.da, 'a sieht b wieder');
+  c.ws.close(); await bis(() => !a.z.sp[id], 'nach der Frist ist der Platz frei', 4000); a.ws.close(); await bis(() => !S.raeume.size, 'leere Küche verschwindet', 9000);
+  const zeilen = readFileSync(join(ablage, 'events-0.jsonl'), 'utf8').trim().split('\n').map((x) => JSON.parse(x)); assert.ok(['server_start', 'join', 'leave'].every((e) => zeilen.some((z) => z.e === e))); assert.ok(!/127\.0\.0\.1|::1/.test(JSON.stringify(zeilen)), 'keine IP-Adressen');
+});
+test('Höchstens vier Köche, falscher Code, alte Version, fremde Herkunft', async () => {
+  const a = await verbinde(); const code = (await bis(() => a.von('raum')[0], 'raum')).code, l = [a]; for (let i = 0; i < 3; i++) { const p = await verbinde({ raum: code, geraet: 'aa00000' + i }); await bis(() => p.z, 'drin'); l.push(p); } const f = await verbinde({ raum: code }); assert.equal((await bis(() => f.von('nein')[0], 'voll')).grund, 'voll');
+  const u = await verbinde({ raum: 'ZZZZ' }); assert.equal((await bis(() => u.von('nein')[0], 'unbekannt')).grund, 'unbekannt'); const v = await verbinde({ v: 1 }); assert.equal((await bis(() => v.von('nein')[0], 'version')).grund, 'version'); const x = await verbinde(null, { origin: 'https://example.com' }); assert.ok(x.zu, 'fremde Seiten kommen nicht herein'); for (const p of l) p.ws.close();
+});
+test('Müll und Dauerfeuer legen den Server nicht lahm', async () => {
+  const a = await verbinde(); await bis(() => a.z, 'drin'); for (const m of ['', '{', '[]', 'null', '"x"', '{"t":"tun","z":"__proto__"}', '{"t":"stand","z":"brett1","teile":[[[]]]}', '{"t":1}']) a.ws.send(m); a.ws.send(Buffer.from([1, 2, 3])); for (let i = 0; i < 3000; i++) a.sende({ t: 'o', r: 'k', x: i, z: i, w: 0, g: 1 });
+  const b = await verbinde({ name: 'Danach' }); await bis(() => b.z, 'andere können weiter spielen'); const g = await verbinde(null); g.ws.send('x'.repeat(60000)); await bis(() => g.zu, 'zu grosse Nachricht trennt'); assert.equal(await (await fetch(H + '/gesund')).text(), 'ok'); a.ws.close(); b.ws.close();
+});
+test.after(() => S.zu());

@@ -8,7 +8,7 @@
     "bau": "node scripts/bau.mjs",
     "raum": "node raum/backen.mjs",
     "dev": "node scripts/dev.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d": "0.14.0",

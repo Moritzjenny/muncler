@@ -1,0 +1,57 @@
+// Echte Physik (Rapier) für die Minispiele und fürs Ablegen von Stücken.
+// Rapier ist gross (0,5 MB) und wird darum erst geladen, wenn die Titelseite schon da ist.
+import { koerper, ecken } from '../gemeinsam/form.js';
+
+let R = null, laden = null;
+export const physikDa = () => !!R;
+export function ladePhysik(url) {
+  laden ||= (async () => { const m = await import(/* @vite-ignore */ url); await m.bereit; R = m; return R; })();
+  return laden;
+}
+
+const viertel = (achse, w) => { const s = Math.sin(w / 2), c = Math.cos(w / 2); return { x: achse === 'x' ? s : 0, y: achse === 'y' ? s : 0, z: achse === 'z' ? s : 0, w: c }; };
+const mal = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w });
+
+export class Physik {
+  /** art: brett | pfanne | topf | teller | schuessel | spuele. Der Ursprung liegt auf dem Boden des Gefässes. */
+  constructor(art, schwere = 9.8) {
+    this.w = new R.World({ x: 0, y: -schwere, z: 0 }); this.w.timestep = 1 / 60; this.w.integrationParameters.lengthUnit = 0.15; this.w.numSolverIterations = 6;
+    this.koerper = new Map(); this.rest = 0; this.art = art;
+    this.fest = this.w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());
+    const k = (d, o = {}) => this.w.createCollider(d.setFriction(o.reibung ?? 0.65).setRestitution(o.sprung ?? 0.12), this.fest);
+    const boden = (r, h, o) => k(R.ColliderDesc.cylinder(h / 2, r).setTranslation(0, -h / 2, 0), o);
+    const rand = (r, hoehe, schraeg, n, o) => { for (let i = 0; i < n; i++) { const w = (i / n) * Math.PI * 2, l = r * Math.tan(Math.PI / n) * 1.15, s = Math.sin(schraeg), c = Math.cos(schraeg), q = mal(viertel('y', -w), viertel('z', -schraeg)); k(R.ColliderDesc.cuboid(0.012, hoehe / 2, l).setTranslation(Math.cos(w) * (r + s * hoehe / 2 + 0.012 * c), (c * hoehe) / 2 - 0.012 * s, Math.sin(w) * (r + s * hoehe / 2 + 0.012 * c)).setRotation(q), o); } };
+    if (art === 'brett') { k(R.ColliderDesc.cuboid(0.41, 0.025, 0.26).setTranslation(0, -0.025, 0), { reibung: 0.8 }); k(R.ColliderDesc.cuboid(0.75, 0.05, 0.5).setTranslation(0, -0.1, 0)); }
+    if (art === 'pfanne') { boden(0.22, 0.05, { reibung: 0.35, sprung: 0.05 }); rand(0.215, 0.085, 0.5, 20, { reibung: 0.25 }); }
+    if (art === 'topf') { boden(0.19, 0.05); rand(0.185, 0.3, 0, 18, { reibung: 0.2 }); }
+    if (art === 'teller') { boden(0.18, 0.05, { reibung: 0.7 }); rand(0.172, 0.105, 1.36, 20, { reibung: 0.7 }); k(R.ColliderDesc.cuboid(0.6, 0.05, 0.5).setTranslation(0, -0.066, 0)); }
+    if (art === 'schuessel') { boden(0.1, 0.05); rand(0.1, 0.17, 0.75, 14); }
+    if (art === 'spuele') k(R.ColliderDesc.cuboid(0.4, 0.05, 0.28).setTranslation(0, -0.05, 0));
+  }
+  dazu(st, o = {}) {
+    const d = R.RigidBodyDesc.dynamic().setTranslation(...(o.p || st.p)).setRotation({ x: st.q[0], y: st.q[1], z: st.q[2], w: st.q[3] }).setCcdEnabled(true).setLinearDamping(0.25).setAngularDamping(0.7);
+    const b = this.w.createRigidBody(d), form = R.ColliderDesc.convexHull(ecken(koerper(st)));
+    if (!form) { this.w.removeRigidBody(b); return null; }
+    this.w.createCollider(form.setDensity(700).setFriction(o.reibung ?? 0.6).setRestitution(o.sprung ?? 0.14), b); if (st.z === 'karotte' && !st.s.length) this.w.createCollider(R.ColliderDesc.cuboid(0.035, 0.016, 0.016).setTranslation(0.155 * [1, 0.9, 1.1][st.v] + 0.035, 0, 0).setDensity(30).setFriction(0.4), b);      // das Kraut
+    const e = { b, st, alter: 0 }; this.koerper.set(st.i, e); return e;
+  }
+  weg(i) { const e = this.koerper.get(i); if (e) { this.w.removeRigidBody(e.b); this.koerper.delete(i); } }
+  lage(e) { const p = e.b.translation(), q = e.b.rotation(); e.st.p = [p.x, p.y, p.z]; e.st.q = [q.x, q.y, q.z, q.w]; return e.st; }
+  /** Rechnet weiter, immer in gleich grossen Schritten. vor: wird vor jedem Schritt gerufen. */
+  schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; vor?.(1 / 60); this.w.step(); for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } } }
+  ruhig(v = 0.02) { for (const { b } of this.koerper.values()) { const l = b.linvel(), a = b.angvel(); if (Math.hypot(l.x, l.y, l.z) > v || Math.hypot(a.x, a.y, a.z) > v * 12) return false; } return true; }
+  lagen() { return [...this.koerper.values()].map(({ st }) => ({ i: st.i, p: st.p.map((x) => +x.toFixed(4)), q: st.q.map((x) => +x.toFixed(4)) })); }
+  frei() { this.w.free(); this.koerper.clear(); }
+}
+
+/** Lässt Stücke nacheinander in ein Gefäss fallen und liefert, wie sie am Ende liegen. Dauert nur ein paar Millisekunden. */
+export function setzen(art, teile, neue = teile) {
+  if (!R) return null;
+  const w = new Physik(art === 'pass' ? 'teller' : art), neu = new Set(neue.map((t) => t.i)), liste = teile.map((t) => ({ ...t, p: [...t.p], q: [...t.q] }));
+  for (const t of liste) if (!neu.has(t.i)) w.dazu(t);
+  let h = 0.04; for (const t of liste) if (neu.has(t.i)) { w.dazu(t, { p: [t.p[0], t.p[1] + h, t.p[2]] }); h += 0.06; for (let i = 0; i < 9; i++) { w.w.step(); } }
+  for (let i = 0; i < 110; i++) { w.w.step(); if (i > 30 && i % 10 === 0 && w.ruhig()) break; }
+  for (const e of w.koerper.values()) w.lage(e);
+  const aus = w.lagen().map((l) => (l.p[1] < -0.06 || Math.hypot(l.p[0], l.p[2]) > 0.5 ? { ...l, p: [l.p[0] * 0.2, 0.06, l.p[2] * 0.2] } : l)); w.frei(); return aus;
+}
+export { R as RAPIER };

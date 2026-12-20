@@ -26,7 +26,7 @@ export const GERICHTE = {
   steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 48, ab: 1, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
   salat: { name: 'Salade Élégante', zusatz: 'mit Tomate, Gurke und Dressing', preis: 26, ab: 1, sauce: true, teile: [{ z: 'tomate', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 5 }] },
   steak_karotte: { name: 'Steak Royal', zusatz: 'an gekochten Karotten', preis: 46, ab: 2, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'karotte', art: 'gekocht', stuecke: 5 }] },
-  eintopf: { name: 'Pot-au-feu 1897', zusatz: 'Karotte, Kartoffel und Zwiebel aus einem Topf', preis: 34, ab: 2, sauce: false, teile: [{ z: 'karotte', art: 'gekocht', stuecke: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 4 }, { z: 'zwiebel', art: 'gekocht', stuecke: 3 }] },
+  eintopf: { name: 'Pot-au-feu 1897', zusatz: 'Karotte, Kartoffel und Zwiebel aus einem Topf', preis: 34, ab: 2, sauce: false, salz: true, teile: [{ z: 'karotte', art: 'gekocht', stuecke: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 4 }, { z: 'zwiebel', art: 'gekocht', stuecke: 3 }] },
   pfanne: { name: 'Poêlée Grand-mère', zusatz: 'Kartoffel, Karotte und Zwiebel gebraten', preis: 36, ab: 3, sauce: false, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 4 }, { z: 'karotte', art: 'gebraten', stuecke: 4 }, { z: 'zwiebel', art: 'gebraten', stuecke: 3 }] },
 };
 
@@ -63,6 +63,7 @@ export const MAKEL = {
   matsch: { was: 'verkocht', frage: ['Muss das so weich sein?', 'Das zerfällt ja schon beim Anschauen!'], namen: ['Dekonstruiertes Püree', 'Zart bis zur Aufgabe', 'Texture «nuage»'] },
   trocken: { was: 'zäh', frage: ['Ist das Fleisch oder Schuhsohle?', 'Das knirscht beim Kauen!'], namen: ['48 Stunden gereift', 'Trocken gelagert wie ein guter Wein', 'Biss «al dentissimo»'] },
   salz: { was: 'versalzen', frage: ['Wasser! Schnell, Wasser!', 'Da ist ja das halbe Meer drin!'], namen: ['Meeresbrise', 'Fleur de sel, sehr viel Fleur', 'Salzkruste ohne Kruste'] },
+  fad: { was: 'ohne Salz', frage: ['Das schmeckt nach … nichts.', 'Haben Sie das Salz vergessen?'], namen: ['Natur pur', 'Purismus', 'Salz ist so 1896'] },
   fehlt: { was: 'fehlt', frage: ['Und wo ist der Rest?', 'Ich glaube, da fehlt etwas.', 'Ist das alles?'], namen: ['Nouvelle Cuisine', 'Die Kunst des Weglassens', 'Minimalisme'] },
   falsch: { was: 'falsche Zutat', frage: ['Das habe ich nicht bestellt!', 'Was macht DAS auf meinem Teller?'], namen: ['Gruss aus der Küche', 'Surprise du chef', 'Interpretation des Hauses'] },
   klotz: { was: 'Riesenstück', frage: ['Wie soll ich das in den Mund bekommen?', 'Haben Sie das mit der Axt geschnitten?'], namen: ['Rustikaler Handschnitt', 'Kubistische Phase', 'Portion «Généreuse»'] },
@@ -77,6 +78,9 @@ export const UEBERZEUGT = ['Ach SO! Wie raffiniert!', 'Natürlich! Das kenne ich
 export const BESTELLT = ['Für mich bitte …', 'Ich nehme …', 'Man hat mir empfohlen: …', 'Bringen Sie mir …'];
 export const WILLKOCHDANKEN = ['Ich muss dem Küchenchef persönlich danken!', 'Ich möchte einen Blick in die Küche werfen!', 'So etwas! Wo ist der Koch? Ich gehe ihn umarmen!'];
 export const WILLBESCHWEREN = ['Das will ich in der Küche SEHEN!', 'Jetzt rede ich mit dem Küchenchef!'];
+export const GETRAGEN = ['LASSEN SIE MICH RUNTER!', 'Das ist SEIDE von 1897!', 'Wissen Sie, wer ich BIN?!'];
+export const UMGERANNT = ['UNERHÖRT!', 'Meine Brille!', 'Mein Rücken!'];
+export const STAUNEN = ['Gehört das zum Programm?', 'Bravo! Zugabe!', 'Flog da eben ein Koch?', 'Das stand nicht auf der Karte.'];
 export const RUFE = ['Hilfe!', 'Feuer!', 'Essen ist fertig!', 'Er kommt in die Küche!', 'Wer hat DAS geschnitten?!', 'Einfach Sauce drüber!'];
 
 export const GAESTE = [

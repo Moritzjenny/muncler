@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Muncler Cuisine – fünf Sterne, null Erfahrung</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Gestern hat die ganze Küchenmannschaft gekündigt. Heute kochst du. Koop-Küchenchaos für 1 bis 4 Leute, direkt im Browser.">
+<meta name="theme-color" content="#12301f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Muncler Cuisine">
+<meta property="og:description" content="Fünf Sterne. Null Erfahrung. Koop-Küchenchaos für 1 bis 4 Leute.">
+<meta property="og:image" content="https://muncler.ch/titel.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="/ente.svg" type="image/svg+xml">
+<link rel="preload" href="/bitter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/spiel.css">
+</head>
+<body class="titel laedt">
+<canvas id="leinwand"></canvas>
+
+<div id="schirm">
+  <div id="zettel"></div>
+  <div id="uhr" hidden><i class="sym" id="uhrbild"></i><b id="zeit">19:00</b><div id="sterne"></div><div id="kasse"></div></div>
+  <button id="menueknopf" aria-label="Menü" hidden>☰</button>
+  <div id="meldungen"></div>
+  <div id="alarm" hidden></div>
+  <div id="sprache"></div>
+  <div id="knoepfe"></div>
+  <div id="hinweis" hidden></div>
+  <div id="tasten" hidden></div>
+</div>
+
+<div id="mini" hidden>
+  <div id="info"></div>
+  <div id="schild"></div>
+  <div id="kraft"><i></i></div>
+  <div id="seite"><div id="werkzeuge"></div><div id="hitze" hidden></div></div>
+  <div id="leiste"></div>
+  <div id="unten"><button id="zusatz" hidden></button><button id="fertig" class="creme">Fertig</button></div>
+</div>
+<div id="rufe"></div>
+
+<div id="steuer" hidden>
+  <div id="stick"><i></i></div>
+  <div id="daumen">
+    <button id="t-ruf" aria-label="Rufen"></button>
+    <button id="t-spurt">Spurt</button>
+    <button id="t-packen">Packen</button>
+    <button id="t-zwei" hidden></button>
+    <button id="t-eins" hidden></button>
+  </div>
+</div>
+
+<div id="titel">
+  <img id="titelbild" src="/titel.webp" alt="" width="1280" height="721">
+  <div id="kopf"><img id="logo" src="/logo.svg" alt="Muncler Cuisine"><p>Fünf Sterne. Null Erfahrung.</p></div>
+  <form id="karte" class="papier" autocomplete="off">
+    <label class="zeile"><span>Wer kocht?</span><input id="name" maxlength="14" placeholder="Dein Name" spellcheck="false" autocapitalize="words"></label>
+    <div id="koeche" role="radiogroup" aria-label="Koch wählen"></div>
+    <div id="wahl">
+      <button type="button" id="k-allein" class="gruen">Allein kochen</button>
+      <button type="button" id="k-zusammen" class="gold">Mit Freunden</button>
+    </div>
+    <div class="zeile" id="beitreten"><input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" spellcheck="false"><button type="button" id="k-code" class="creme">Beitreten</button></div>
+    <div id="offene"></div>
+    <p id="spruch">Gestern hat die ganze Küchenmannschaft gekündigt. Heute bist du dran.</p>
+  </form>
+  <div id="laden"><i></i><span>Das Silber wird poliert …</span></div>
+</div>
+
+<div id="fenster" hidden></div>
+<noscript>Dieses Spiel braucht JavaScript.</noscript>
+<script type="module" src="/spiel.js"></script>
+</body>
+</html>

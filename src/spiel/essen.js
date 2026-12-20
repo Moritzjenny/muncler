@@ -1,0 +1,150 @@
+// So sehen Zutaten, Sauce und Petersilie aus. Die Form kommt aus form.js, hier kommen Farbe, Bräune und Muster dazu.
+import { BufferGeometry, BufferAttribute, Mesh, Group, MeshPhongMaterial, InstancedMesh, IcosahedronGeometry, Matrix4, Color, Object3D, MeshLambertMaterial, DoubleSide } from 'three';
+import { koerper, braunVon, SCHNITT } from '../gemeinsam/form.js';
+import { ZUTATEN } from '../gemeinsam/daten.js';
+import { DRECK_GITTER } from '../gemeinsam/sicht.js';
+import { bauen } from './stoffe.js';
+import { F } from '../../raum/farben.js';
+import { gruenzeug, stern, ente } from '../../raum/teile.js';
+import { stoff as baustoff } from '../gemeinsam/bau.js';
+
+const TYP = { steak: 1, kartoffel: 2, karotte: 3, tomate: 4, gurke: 5, zwiebel: 6 };
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const rgb = (h) => [lin((h >> 16) / 255), lin(((h >> 8) & 255) / 255), lin((h & 255) / 255)];
+const C = Object.fromEntries(Object.entries(ZUTATEN).map(([k, z]) => [k, { haut: rgb(z.haut), schnitt: rgb(z.schnitt), gar: rgb(z.gar) }]));
+const GOLD = rgb(0xc07a2c), DUNKEL = rgb(0x4a2610), KOHLE = rgb(0x17110e), FLEISCH = { roh: rgb(0xb8232a), rosa: rgb(0xd9706a), durch: rgb(0x9a6a50), kruste: rgb(0x8a4423) };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const glatt = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+export const ESSEN = new MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 38, specular: 0x5a4636 });
+ESSEN.onBeforeCompile = (s) => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 info; varying vec4 vInfo; varying vec3 vOrt; varying vec3 vNl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvInfo = info; vOrt = position; vNl = normal;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec4 vInfo; varying vec3 vOrt; varying vec3 vNl;
+uint eh(ivec3 c) { uint h = uint(c.x + 64) * 73856093u ^ uint(c.y + 64) * 19349663u ^ uint(c.z + 64) * 83492791u; h = (h ^ (h >> 13)) * 1274126177u; return h ^ (h >> 16); }
+float er(vec3 p) { return float(eh(ivec3(floor(p))) % 1000u) / 1000.0; }
+float en(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(er(i), er(i + vec3(1, 0, 0)), f.x), mix(er(i + vec3(0, 1, 0)), er(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(er(i + vec3(0, 0, 1)), er(i + vec3(1, 0, 1)), f.x), mix(er(i + vec3(0, 1, 1)), er(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float punkte(vec3 p, float g, float dichte, float r) { vec3 q = p / g, c = floor(q); if (er(c + 7.0) > dichte) return 0.0; vec3 m = c + 0.5 + (vec3(er(c + 11.0), er(c + 23.0), er(c + 37.0)) - 0.5) * 0.5; float d = length(q - m); return 1.0 - smoothstep(r * 0.75, r, d); }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+{ int typ = int(vInfo.x + 0.5); float braun = vInfo.y, dreck = vInfo.z, schnitt = vInfo.w; vec3 o = vOrt, c = diffuseColor.rgb; float flach = abs(vNl.y);
+  float rr = length(o.yz);
+  if (typ == 1) { c *= 0.9 + 0.22 * en(o * 70.0); if (schnitt < 0.5 && braun < 0.5) { float m = en(o * vec3(38.0, 10.0, 22.0)); c = mix(c, vec3(0.86, 0.55, 0.5), smoothstep(0.66, 0.78, m) * 0.55 * (1.0 - braun)); }
+    if (flach > 0.6 && schnitt < 0.5) { float a = abs(fract((o.x + o.z * 0.9) / 0.058) - 0.5), b = abs(fract((o.x - o.z * 0.9) / 0.058) - 0.5); float g = 1.0 - smoothstep(0.07, 0.12, min(a, b)); c = mix(c, vec3(0.045, 0.02, 0.012), g * smoothstep(0.35, 0.9, braun) * 0.82); } }
+  else if (typ == 2) { if (schnitt < 0.5) { float p = max(punkte(o, 0.036, 0.55, 0.16), punkte(o + 0.5, 0.055, 0.5, 0.13)); c = mix(c, c * vec3(0.42, 0.34, 0.28), p); } else c *= 0.96 + 0.07 * en(o * 60.0); }
+  else if (typ == 3) { if (schnitt < 0.5) { float l = smoothstep(0.82, 0.95, er(vec3(floor(o.x / 0.011), floor(atan(o.y, o.z) * 1.2), 3.0))); c = mix(c, c * 0.72, l * 0.8); } else { float k = smoothstep(0.016, 0.02, rr); c = mix(c * vec3(1.06, 1.12, 1.25), c, k); c *= 1.0 - 0.14 * (1.0 - smoothstep(0.0, 0.0025, abs(rr - 0.019))); } }
+  else if (typ == 4 && schnitt > 0.5) { float w = atan(o.z, o.x) / 6.2832 * 5.0, f = abs(fract(w) - 0.5), r2 = length(vec3(o.x, o.y * 1.15, o.z)); float kammer = smoothstep(0.1, 0.16, f) * smoothstep(0.02, 0.026, r2) * (1.0 - smoothstep(0.058, 0.063, r2)); c = mix(c, vec3(0.72, 0.16, 0.05), kammer * 0.75); c = mix(c, vec3(0.95, 0.75, 0.3), kammer * punkte(o, 0.017, 0.7, 0.3)); }
+  else if (typ == 5) { if (schnitt < 0.5) { float w = abs(fract(atan(o.y, o.z) / 6.2832 * 10.0) - 0.5); c = mix(c, c * vec3(1.5, 1.35, 1.2), smoothstep(0.36, 0.46, w) * 0.5); } else { c = mix(c, vec3(0.1, 0.3, 0.06), smoothstep(0.0405, 0.0435, rr)); float s = (1.0 - smoothstep(0.0, 0.009, abs(rr - 0.02))) * punkte(o, 0.0135, 0.8, 0.36); c = mix(c, vec3(0.86, 0.86, 0.5), s); c *= 1.0 - 0.08 * smoothstep(0.018, 0.0, rr); } }
+  else if (typ == 6) { if (schnitt < 0.5) { float w = abs(fract(atan(o.z, o.x) / 6.2832 * 16.0) - 0.5); c *= 0.9 + 0.2 * smoothstep(0.1, 0.4, w); } else { float r3 = length(vec3(o.x, o.y * 0.85, o.z)); float l = abs(fract(r3 / 0.0115) - 0.5); c = mix(c, c * vec3(0.72, 0.6, 0.68), 1.0 - smoothstep(0.05, 0.13, l)); } }
+  if (braun > 1.1) c *= mix(1.0, 0.55 + 0.75 * en(o * 120.0), smoothstep(1.1, 1.8, braun));
+  if (braun > 0.25 && braun < 1.7 && typ != 1) c = mix(c, c * vec3(0.6, 0.42, 0.3), smoothstep(0.55, 0.8, en(o * 48.0)) * smoothstep(0.25, 1.0, braun) * 0.55);
+  if (dreck > 0.02) { vec3 z = floor(o / ${DRECK_GITTER}); float h = er(z); if (h < dreck * 0.42) { vec3 q = fract(o / ${DRECK_GITTER}) - 0.5; float d = 1.0 - smoothstep(0.26, 0.46, length(q.xz) * 0.8 + abs(q.y) * 0.5 + 0.12 * en(o * 300.0)); c = mix(c, h < dreck * 0.14 ? vec3(0.23, 0.22, 0.2) : vec3(0.1, 0.065, 0.04), d * 0.92); } }
+  diffuseColor.rgb = c; }`);
+};
+
+/** Grundfarbe einer Facette */
+function facette(st, f, braun) {
+  const z = C[st.z]; let c;
+  if (st.z === 'steak') {
+    const innen = st.k < 0.8 ? mix(FLEISCH.roh, FLEISCH.rosa, glatt(0.35, 0.8, st.k)) : mix(FLEISCH.rosa, FLEISCH.durch, glatt(0.95, 1.5, st.k));
+    c = f.art === SCHNITT ? innen : mix(mix(z.haut, FLEISCH.durch, glatt(0.3, 1.0, st.k) * (Math.abs(f.n[1]) > 0.6 ? 0.25 : 0.8)), FLEISCH.kruste, glatt(0.1, 0.9, braun));
+  } else {
+    c = f.art === SCHNITT ? mix(z.schnitt, z.gar, glatt(0.2, 1, st.k)) : mix(z.haut, z.gar, glatt(0.3, 1.4, st.k) * 0.35);
+    c = mix(c, GOLD, glatt(0.1, 1, braun) * 0.72);
+  }
+  c = mix(c, DUNKEL, glatt(1.05, 1.6, braun) * 0.85); return mix(c, KOHLE, glatt(1.5, 2.05, braun));
+}
+
+/** Ein Stück als Netz. Farben lassen sich nachträglich auffrischen (beim Braten). */
+export function stueckNetz(st) {
+  const k = koerper(st); let n = 0; for (const f of k.flaechen) n += (f.p.length - 2) * 3;
+  const p = new Float32Array(n * 3), no = new Float32Array(n * 3), g = new BufferGeometry(); let i = 0;
+  for (const f of k.flaechen) for (let j = 2; j < f.p.length; j++) for (const q of [f.p[0], f.p[j - 1], f.p[j]]) { p.set(q, i * 3); no.set(f.n, i * 3); i++; }
+  g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('normal', new BufferAttribute(no, 3));
+  g.setAttribute('color', new BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('info', new BufferAttribute(new Float32Array(n * 4), 4));
+  const m = new Mesh(g, ESSEN); m.castShadow = m.receiveShadow = true; m.userData = { k, schluessel: k.schluessel };
+  if (!st.s.length && st.z === 'karotte') m.add(anhang('karotte', (b) => b.bei(0.155 * [1, 0.9, 1.1][st.v], 0, 0, () => gruenzeug(b)))); if (!st.s.length && st.z === 'tomate') m.add(anhang('tomate', (b) => b.bei(0, 0.066, 0, () => stern(b))));
+  faerben(m, st); return m;
+}
+const anhaenge = new Map();
+function anhang(name, fn) { if (!anhaenge.has(name)) anhaenge.set(name, bauen(fn)); const o = anhaenge.get(name).clone(); return o; }
+
+export function faerben(m, st) {
+  const neu = st.k.toFixed(2) + st.b.map((x) => x.toFixed(2)).join() + st.d.toFixed(2); if (m.userData.stand === neu) return; m.userData.stand = neu;
+  const c = m.geometry.attributes.color, o = m.geometry.attributes.info, t = TYP[st.z]; let i = 0;
+  for (const f of m.userData.k.flaechen) {
+    const b = braunVon(st.b, f.n), q = facette(st, f, b), n = (f.p.length - 2) * 3;
+    for (let j = 0; j < n; j++, i++) { c.array.set(q, i * 3); o.array[i * 4] = t; o.array[i * 4 + 1] = b; o.array[i * 4 + 2] = st.d; o.array[i * 4 + 3] = f.art; }
+  }
+  c.needsUpdate = o.needsUpdate = true;
+}
+
+// ---------- Sauce, Petersilie, Salz ----------
+const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }) };
+const TROPFEN = new IcosahedronGeometry(1, 3), hilf = new Object3D();
+export class SauceNetz extends InstancedMesh {
+  constructor(art = 'fleisch', n = 130) { super(TROPFEN, SAUCE_STOFF[art], n); this.count = 0; this.castShadow = false; this.receiveShadow = true; this.frustumCulled = false; }
+  /** liste: [x,y,z,r] in Millimetern */
+  zeige(liste) {
+    this.count = Math.min(liste.length, this.instanceMatrix.count);
+    for (let i = 0; i < this.count; i++) { const [x, y, z, r] = liste[i]; hilf.position.set(x / 1000, y / 1000, z / 1000); hilf.rotation.set(0, i * 1.7, 0); hilf.scale.set(r / 1000, (r / 1000) * 0.42, (r / 1000) * (0.9 + 0.1 * Math.sin(i))); hilf.updateMatrix(); this.setMatrixAt(i, hilf.matrix); }
+    this.instanceMatrix.needsUpdate = true;
+  }
+}
+export function petersilie() {
+  const blatt = (b, g) => { const u = [[0, 0], [0.55, 0.12], [0.42, 0.42], [0.72, 0.6], [0.36, 0.78], [0, 1.15], [-0.36, 0.78], [-0.72, 0.6], [-0.42, 0.42], [-0.55, 0.12]].map(([x, y]) => [x * g, y * g]); for (let i = 1; i < u.length - 1; i++) { const h = (j) => [u[j][0], Math.abs(u[j][0]) * 0.35 + 0.002, -u[j][1]]; b.flaeche([h(0), h(i), h(i + 1)]); } };
+  return bauen((b) => {
+    b.mit(F.blatt); b.rohr([[0, 0.004, 0.055], [0.004, 0.008, 0.02], [0, 0.012, -0.005]], 0.0032, 5);
+    for (const [x, z, w, g, f] of [[0, -0.005, 0, 0.034, 0], [0.006, 0.012, -1.0, 0.027, 1], [-0.006, 0.012, 1.0, 0.027, 1], [0.004, 0.03, -1.2, 0.019, 0], [-0.004, 0.03, 1.2, 0.019, 0]]) b.bei(x, 0.011, z, () => { b.mit(f ? F.blattDunkel : F.blatt); b.drehY(w); b.drehX(0.16); blatt(b, g); });
+  });
+}
+export class SalzNetz extends InstancedMesh {
+  constructor(n = 260) { super(new IcosahedronGeometry(0.0034, 0), new MeshLambertMaterial({ color: 0xffffff, emissive: 0x555555 }), n); this.count = 0; this.frustumCulled = false; }
+  /** Körner zufällig, aber immer gleich auf die Stücke verteilen; oben: Höhe an einer Stelle */
+  zeige(menge, oben, radius = 0.17) {
+    const n = Math.min(this.instanceMatrix.count, Math.round(menge * 3)); this.count = n;
+    for (let i = 0; i < n; i++) { const w = i * 2.39996, r = radius * Math.sqrt((i * 0.618034) % 1), x = Math.cos(w) * r, z = Math.sin(w) * r; hilf.position.set(x, oben(x, z) + 0.002, z); hilf.rotation.set(i, i * 2, 0); hilf.scale.setScalar(1); hilf.updateMatrix(); this.setMatrixAt(i, hilf.matrix); }
+    this.instanceMatrix.needsUpdate = true;
+  }
+}
+
+// ---------- Geschirr ----------
+export const TELLERHOEHE = 0.016;
+export function tellerNetz(dreckig = false) {
+  return bauen((b) => {
+    b.mit(F.porzellan).dreh([[0, 0], [0.15, 0], [0.2, 0.012], [0.272, 0.03], [0.276, 0.036], [0.27, 0.038], [0.2, 0.022], [0.172, TELLERHOEHE], [0, TELLERHOEHE]], 32);
+    b.mit(F.gold).dreh([[0.277, 0.034], [0.277, 0.0385], [0.268, 0.0395], [0.268, 0.037]], 32); b.dreh([[0.258, 0.0362], [0.2545, 0.0355]], 32);
+    b.bei(0, 0.031, -0.232, () => { b.drehX(-Math.PI / 2 + 0.2); b.mass(0.062, 0.062, 0.03); ente(b); });
+    if (dreckig) for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 0.04 + (i % 5) * 0.03; b.bei(Math.cos(w) * r, TELLERHOEHE, Math.sin(w) * r, () => { b.mit(baustoff(i % 3 ? 0x6e2d0c : 0x8a6a2a, { art: 'glanz' })); b.mass(1, 0.12, 0.8); b.kugel(0.018 + (i % 4) * 0.006, 1, 0.1, i); }); }
+  });
+}
+export function bruehe() { return bauen((b) => { b.mit(baustoff(0xd98f2e, { art: 'glanz' })).dreh([[0.205, 0.0265], [0, 0.0268]], 28); for (let i = 0; i < 12; i++) b.bei(Math.cos(i * 2.4) * (0.03 + i * 0.013), 0.027, Math.sin(i * 2.4) * (0.03 + i * 0.013), () => { b.mit(baustoff(0xf2bd52, { art: 'glanz' })); b.dreh([[0.008 + (i % 3) * 0.003, 0], [0, 0.0012]], 8); }); }, false); }
+
+/** Zeigt eine Liste von Stücken und hält sie aktuell. */
+export class Haufen extends Group {
+  constructor() { super(); this.netze = new Map(); }
+  zeige(teile) {
+    const da = new Set();
+    for (const st of teile) {
+      da.add(st.i); let m = this.netze.get(st.i); const k = koerper(st);
+      if (!m || m.userData.schluessel !== k.schluessel) { if (m) this.weg(st.i); m = stueckNetz(st); this.netze.set(st.i, m); this.add(m); }
+      faerben(m, st); m.position.fromArray(st.p); m.quaternion.fromArray(st.q);
+    }
+    for (const i of [...this.netze.keys()]) if (!da.has(i)) this.weg(i);
+  }
+  weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); m.geometry.dispose(); this.netze.delete(i); } }
+  leeren() { for (const i of [...this.netze.keys()]) this.weg(i); }
+}
+/** Ein Teller mit allem darauf */
+export class TellerBild extends Group {
+  constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); }
+  zeige(t, dressing = false) {
+    const d = !!t.dreckig; if (!this.teller || this.dreckig !== d) { if (this.teller) this.remove(this.teller); this.teller = tellerNetz(d); this.dreckig = d; this.add(this.teller); }
+    this.haufen.zeige(t.teile || []);
+    if (!!t.bruehe !== !!this.suppe) { if (this.suppe) this.remove(this.suppe); this.suppe = t.bruehe ? bruehe() : null; if (this.suppe) this.add(this.suppe); }
+    const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = dressing ? 'dressing' : 'fleisch'; if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = TELLERHOEHE; this.add(this.sauce); } this.sauce?.zeige(t.sauce || []); }
+    const g = JSON.stringify(t.gruen || []); if (g !== this.gruenStand) { this.gruenStand = g; this.gruen.clear(); for (const [x, y, z, w] of t.gruen || []) { const p = petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gruen.add(p); } }
+  }
+}
+export const hatDressing = (teile) => !teile.some((t) => t.z === 'steak') && teile.some((t) => t.z === 'gurke' || t.z === 'tomate');
+export { Matrix4, Color, DoubleSide };
