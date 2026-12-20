@@ -6,13 +6,21 @@
 // 2. «Nimm das» heisst es nur, wenn klar ist, wohin damit (wohin() beantwortet beides).
 import { STATIONEN, PFANNEN, RAUM } from './grundriss.js';
 import { GERICHTE, ZUTATEN, GAR, HERD } from './daten.js';
-import { koerper } from './form.js';
+import { koerper, braunVon, dreheZurueck } from './form.js';
 import { aktionen, ortVon, istGanz, passt, MAX_TEILE } from './aktionen.js';
 
 const PASS = ['pass1', 'pass2', 'pass3'], BRETT = ['brett1', 'brett2'], HITZE = [...PFANNEN, 'topf'];
 const menge = (l) => l.reduce((a, t) => a + koerper(t).anteil, 0), von = (l, z) => l.filter((t) => t.z === z), sorten = (l) => [...new Set(l.map((t) => t.z))], N = (z) => ZUTATEN[z].name;
 export const zuGross = (l, teil) => teil.stuecke > 1 && l.some((t) => koerper(t).anteil > Math.max(0.5, 1.9 / teil.stuecke));
 export const istGar = (t, art) => (art === 'gekocht' ? t.k >= GAR.roh + 0.12 : t.k >= GAR.roh + 0.08);
+/** Beim Braten, für jedes Stück: warten, wenden (Unterseite golden), eilt (gleich schwarz), gut (gar und braun, raus damit), schwarz */
+export function bratStand(t) {
+  const unten = braunVon(t.b, dreheZurueck(t.q, [0, -1, 0])), braun = Math.max(...t.b);
+  if (unten > GAR.verbrannt) return 'schwarz'; if (unten > GAR.eilt) return 'eilt';
+  if (istGar(t, 'gebraten') && braun > GAR.wenden) return 'gut'; return unten > GAR.wenden ? 'wenden' : 'warten';
+}
+/** Alles gar (oder ohnehin schwarz): Es gibt keinen Grund mehr, etwas auf dem Herd zu lassen */
+export const allesGar = (l, art) => l.length > 0 && l.every((t) => istGar(t, art) || Math.max(...t.b) > GAR.verbrannt);
 const schwarz = (l) => l.some((t) => Math.max(...t.b) > 1.3), sauber = (h) => h?.art === 'teller' && !h.dreckig;
 /** Darf das so auf den Teller? (Verbranntes auch: dafür gibt es Sauce.) */
 const bereit = (l, teil) => (teil.art === 'roh' ? !zuGross(l, teil) : l.every((t) => istGar(t, teil.art)) || schwarz(l));
@@ -81,6 +89,9 @@ function wohin(z, plan, l, frei, wer) {
   const s = sorten(l), teil = (b, x) => b.r.teile.find((y) => y.z === x), offen = (b, x) => b.offen.find((o) => o.teil.z === x);
   const fertig = plan.best.find((b) => amPass(b, frei) && s.every((x) => teil(b, x) && bereit(von(l, x), teil(b, x))) && s.some((x) => offen(b, x)) && passt(b.teller.t.teile, l));
   if (fertig) return [fertig.teller.wo, 'auflegen', `${N(s[0])} auf den Teller`, 'teller'];
+  // Noch kein Teller für diese Bestellung: gleich am Stapel einen nehmen und alles darauf legen
+  const neu = z.stapel > 0 && plan.best.find((b) => !b.teller && s.every((x) => teil(b, x) && bereit(von(l, x), teil(b, x))) && s.some((x) => { const o = offen(b, x); return o && (!o.q || (o.q.wo === 'hand' && o.q.wer === wer)); }));
+  if (neu) return ['teller', 'auflegen', `${N(s[0])} auf einen Teller`, 'teller'];
   // Für wen ist es gedacht? Zuerst die Bestellung, der es der Plan gibt, dann jede andere, die noch nichts Besseres hat
   const alle = plan.best.flatMap((b) => b.offen.filter((o) => s.includes(o.teil.z)).map((o) => ({ ...o, l: von(l, o.teil.z) }))), meine = alle.filter((o) => o.q?.wo === 'hand' && o.q.wer === wer), auch = alle.filter((o) => !meine.includes(o) && (!o.q || BRETT.includes(o.q.wo)));
   const brett = platz(z, frei, l.length), gross = [...meine, ...auch].find((o) => zuGross(o.l, o.teil)); if (!meine.length && !auch.length) return null;
@@ -111,7 +122,7 @@ function kochen(z, plan, dazu, frei) {
       if (q.wo === 'hand' || !frei(q.wo)) continue;      // da ist schon jemand dran
       if (fertig(o)) holen(b, o);
       else if (q.wo === 'topf') zuletzt.push(() => dazu('topf', 'mini', b.r.salz && z.gef.topf.salz < 4 ? 'Umrühren und salzen, bis alles gar ist' : 'Umrühren, bis alles gar ist', 'kochen'));      // der Topf kocht auch ohne Aufsicht, die Pfanne nicht
-      else if (PFANNEN.includes(q.wo)) dazu(q.wo, 'mini', `${N(teil.z)} braten: wenden, nicht verbrennen`, 'kochen');
+      else if (PFANNEN.includes(q.wo)) dazu(q.wo, 'mini', `${N(teil.z)} braten: wenden, sobald es golden leuchtet`, 'kochen');
       else if (zuGross(q.l, teil) && z.gef[q.wo].teile.length < MAX_TEILE) dazu(q.wo, 'mini', q.l.length >= teil.stuecke ? `${N(teil.z)}: Ein Stück ist noch viel zu gross` : `${N(teil.z)} in ${teil.stuecke} Stücke schneiden`, 'schneiden');
       else if (herdFrei(z, frei, teil, q.l)) dazu(q.wo, 'nehmen' + nur(z, q, b, false), `${N(teil.z)} nehmen`, 'nehmen');
     }

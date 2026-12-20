@@ -1,9 +1,9 @@
 // Ein Spieler aus Blech: folgt den Hinweisen und spielt die Minispiele vereinfacht nach (ohne Bild und ohne Physik).
 import { RAUM, STATIONEN, freihalten, vorTuer } from '../../src/gemeinsam/grundriss.js';
-import { hinweis, zuGross } from '../../src/gemeinsam/hinweis.js';
+import { hinweis, zuGross, bratStand, allesGar } from '../../src/gemeinsam/hinweis.js';
 import { ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
 import { zerteilen, koerper, drehMal, drehungUm } from '../../src/gemeinsam/form.js';
-import { GERICHTE } from '../../src/gemeinsam/daten.js';
+import { GERICHTE, ABEND } from '../../src/gemeinsam/daten.js';
 
 let nr = 5000000;
 /** Wegsuche auf einem Raster; um Pfützen macht der Blechkoch einen Bogen */
@@ -38,5 +38,27 @@ export class Roboter {
     this.wende = 0; if (art === 'topf') { if (g.teile.every((t) => t.k > 0.75)) { this.tu({ t: 'stand', z: id, teile: [], salz: 12 }); return zu(); } if (this.miniZeit % 3 < dt) this.tu({ t: 'stand', z: id, teile: [], ruehrt: true }); return; }
     if (art === 'pass') { if (this.miniZeit < 3) return; const sauce = []; const schlimm = g.teller.teile.filter((t) => Math.max(...t.b) > 1.5 || t.d > 0.1); for (const t of schlimm.length ? schlimm : g.teller.teile.slice(0, 1)) for (let i = 0; i < 12; i++) sauce.push([t.p[0] * 1000 + Math.cos(i * 2.4) * Math.sqrt(i) * 16, t.p[1] * 1000 + 26, t.p[2] * 1000 + Math.sin(i * 2.4) * Math.sqrt(i) * 16, 26]); this.tu({ t: 'stand', z: id, teile: [], sauce, gruen: [[-110, 4, -70, 10]], salz: g.teller.salz }); return zu(true); }
     if (art === 'spuele') { if (this.miniZeit > 2.5) { this.miniZeit = 0; this.tu(g.teile.length ? { t: 'sauber', teile: true } : { t: 'sauber' }); if (g.teile.length || g.schmutzig < 1) zu(); } }
+  }
+}
+
+/**
+ * Jemand am ersten Abend: geht langsamer, braucht nach jedem Handgriff einen Moment, wendet ein Stück nach dem andern, sobald es golden
+ * leuchtet, und richtet lange an. stur: kümmert sich um ein Gericht nach dem andern und geht erst zu neuen Gästen, wenn die Warnung kommt.
+ */
+export class Anfaenger extends Roboter {
+  constructor(kueche, id, o = {}) { super(kueche, id, { tempo: 2.5, lang: o.stur ? 1.7 : 1, ...o }); }
+  frage() { this.antwort = { zeit: 4.5, i: Math.floor(this.k.r() * 3) }; }
+  schritt(dt) {
+    const n = this.log.length, gaeste = Object.values(this.k.z.gaeste), weg = []; if (!this.s?.mini) this.drin = this.naechste = 0;
+    if (this.stur && gaeste.some((g) => g.zustand === 'wartet')) for (const g of gaeste) if (g.zustand === 'bestellen' && g.geduld > g.geduldMax * ABEND.ungeduldig) { g.zustand = 'übersehen'; weg.push(g); }
+    super.schritt(dt); for (const g of weg) g.zustand = 'bestellen'; if (this.log.length > n) this.pause = this.log.at(-1).includes('Löschen') ? 0.1 : 1.3 * this.lang;
+  }
+  mini(s, z, dt) {
+    const id = s.mini, g = z.gef[id], art = STATIONEN[id].art; this.drin += dt;
+    if (art === 'brett') { if (this.drin > 3 * this.lang) super.mini(s, z, (dt * 0.4) / this.lang); return; } if (art === 'spuele') { super.mini(s, z, dt * 0.5); return; }
+    if (art === 'pass') { if (this.drin > 13 * this.lang) super.mini(s, z, 3); return; } if (art !== 'pfanne') { super.mini(s, z, dt); return; }
+    if (this.drin < 2) return; if (!g.teile.length || allesGar(g.teile, 'gebraten')) { this.tu({ t: 'mini', an: false, fertig: true, raus: g.teile.length ? 'nehmen' : null }); this.pause = 1; return; }
+    const t = g.teile.find((x) => bratStand(x) === 'eilt') || g.teile.find((x) => bratStand(x) === 'wenden'); if (!t || this.drin < this.naechste) return; this.naechste = this.drin + 1;
+    this.tu({ t: 'stand', z: id, teile: [{ i: t.i, p: t.p, q: drehMal(drehungUm([this.k.r() - 0.5, 0, this.k.r() - 0.5], Math.PI * (t.z === 'steak' ? 1 : 0.6)), t.q) }] });
   }
 }

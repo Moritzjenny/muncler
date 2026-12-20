@@ -11,7 +11,7 @@ import { ladePhysik, physikDa, setzen } from './physik.js';
 import { STATIONEN, RAUM, freihalten, vorTuer, hinterTuer, PFANNEN } from '../gemeinsam/grundriss.js';
 import { TEMPO, FARBEN, RUFE, MAKEL, HERD } from '../gemeinsam/daten.js';
 import { bestesZiel, packbar, ortVon } from '../gemeinsam/aktionen.js';
-import { hinweis } from '../gemeinsam/hinweis.js';
+import { hinweis, aufgaben } from '../gemeinsam/hinweis.js';
 
 const LOKAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname), SERVER = LOKAL ? `ws://${location.hostname}:${+location.port + 1}/kueche` : 'wss://play.muncler.ch/kueche', SERVER_HTTP = SERVER.replace(/^ws/, 'http');
 const ladenLassen = (k, sonst) => { try { return JSON.parse(localStorage.getItem('mc.' + k)) ?? sonst; } catch { return sonst; } }, merken = (k, w) => { try { localStorage.setItem('mc.' + k, JSON.stringify(w)); } catch { /* privates Fenster */ } };
@@ -101,7 +101,9 @@ function bewegen(dt) {
 }
 
 // ---------- Minispiele ----------
-function miniZu(melden) { if (!mini) return; const id = mini.z; mini.ende(); mini = null; welt.mini = null; ui.miniZu(); stand.geaendert.add('gef/' + id); if (melden) { zu = id; sende({ t: 'mini', an: false, fertig: true }); ton.klang(STATIONEN[id].art === 'pass' ? 'ding' : 'legt'); } }
+/** Was der Knopf «Herausnehmen» mitnimmt: alles, oder liegt Verschiedenes drin, nur die Sorte, die gerade gebraucht wird */
+function mitnehmen(id) { const s = stand.selbst, a = s && aufgaben(stand.z, { ...s, mini: null, hand: null }).find((x) => x.ziel === id && x.a.startsWith('nehmen')); return a?.a || 'nehmen'; }
+function miniZu(melden) { if (!mini) return; const id = mini.z, raus = mini.raus ? mitnehmen(id) : null; mini.ende(); mini = null; welt.mini = null; ui.miniZu(); stand.geaendert.add('gef/' + id); if (melden) { zu = id; sende({ t: 'mini', an: false, fertig: true, raus }); ton.klang(STATIONEN[id].art === 'pass' ? 'ding' : 'legt'); } }
 const fertig = () => miniZu(true);
 function miniPruefen() {
   const id = stand.selbst?.mini || null; if (!id) zu = null; if (mini && mini.z !== id) miniZu(false); if (!id || mini || zu === id) return; if (!physikDa()) return;
@@ -125,13 +127,13 @@ function verdrahten() {
       case 'sagt': { const g = st.z.gaeste[m.g]; if (!g) break; sagtZuletzt[m.g] = m.text; ui.blase('g:' + m.g, m.text, m.zeit); ton.rede(g.figur, m.text, g.raum, 0.55); break; }
       case 'ruf': { const s = st.z.sp[m.wer]; if (!s) break; ui.blase('s:' + m.wer, RUFE[m.i], 2.4); if (s.raum !== ich.raum) ui.meldung(`${s.name}: ${RUFE[m.i]}`); ton.rede('koch' + s.farbe, RUFE[m.i], s.raum, 0.8); break; }
       case 'stern': ui.sternAendert(m.n > 0); ui.meldung(`${m.n > 0 ? '+' : '−'}${Math.abs(m.n) / 2 === 0.5 ? '½' : Math.abs(m.n) / 2} Stern${Math.abs(m.n) > 2 ? 'e' : ''}: ${m.warum}`, m.n > 0 ? 'gut' : 'schlecht'); ton.klang(m.n > 0 ? 'sternplus' : 'sternminus'); break;
-      case 'meldung': ui.meldung(m.text, m.art); break; case 'bestellung': ton.klang('ding', 0.8); break; case 'gast': ton.klang('glas', 0.5, 's'); break;
+      case 'meldung': ui.meldung(m.text, m.art); if (m.art === 'warnung') ton.klang('frage', 0.8); break; case 'sitzt': if (ich.raum === 'k') ton.klang('glas', 0.8); break; case 'bestellung': ton.klang('ding', 0.8); break; case 'gast': ton.klang('glas', 0.5, 's'); break;
       case 'serviert': if (m.vertuscht?.length) { ui.meldung(`Vertuscht: ${m.vertuscht.map((a) => MAKEL[a].was).join(', ')}. Der Gast ahnt nichts.`, 'gut'); ton.klang('gut'); } break;
       case 'ueberzeugt': ton.klang('gut'); ui.ruf('Aaah!'); break; case 'durchschaut': ton.klang('schlecht'); break; case 'sauer': ton.klang('schlecht'); break; case 'deckt': ui.meldung('Gut gedeckt! Der Gast sieht nur deinen Rücken.', 'gut'); break;
       case 'zahlt': { const g = st.z.gaeste[m.g]; if (g?.raum === ich.raum) ui.ruf(`+${m.n}`); break; } case 'entwarnung': ui.alarm(null); if (!m.funde && !m.getragen) ui.ruf('Blitzsauber!'); break;
       case 'kommt': if (netz && !netz.allein) { ui.meldung(`${m.name} kommt in die Küche.`); ton.klang('frage'); } break; case 'geht': ui.meldung(`${m.name} ist gegangen.`); break;
       case 'bonk': case 'umgehauen': if (m.wer === ich.id) ui.ruf('BONK!'); break; case 'eimer': if (m.wer === ich.id) ui.ruf('Deckel drauf!'); break; case 'poloesch': ui.ruf('Mit dem Po gelöscht!'); break; case 'start': ui.ruf(`Abend ${m.abend}`); ton.klang('ende'); break;
-      case 'ende': ton.klang('ende'); ui.alarm(null); if (ui.frageTaste) { ui.fensterZu(); ui.frageTaste = null; } setTimeout(() => { if (st === stand && st.z?.ende) { const e = st.z.ende; if (!e.zu && e.abend + 1 > ich_.abend) { ich_.abend = e.abend + 1; merken('abend', ich_.abend); } if (netz?.allein) melde('alleinEnde', { abend: e.abend, sterne: e.sterne, geld: e.geld, bedient: e.bedient, vertuscht: e.vertuscht }); ui.zeitung(e, { weiter: () => { ui.fensterZu(); sende({ t: 'start' }); }, menue: verlassen }); } }, 900); break;
+      case 'ende': ton.klang('ende'); ui.alarm(null); if (ui.frageTaste) { ui.fensterZu(); ui.frageTaste = null; } setTimeout(() => { if (st === stand && st.z?.ende) { const e = st.z.ende; if (!e.zu && e.abend + 1 > ich_.abend) { ich_.abend = e.abend + 1; merken('abend', ich_.abend); } if (netz?.allein) melde('alleinEnde', { abend: e.abend, sterne: e.sterne, geld: e.geld, bedient: e.bedient, vertuscht: e.vertuscht, entdeckt: e.entdeckt, gegangen: e.gegangen, braende: e.braende, sekunden: Math.round(st.z.t) }); ui.zeitung(e, { weiter: () => { ui.fensterZu(); sende({ t: 'start' }); }, menue: verlassen }); } }, 900); break;
     }
   });
   st.auf('frage', (m) => { ton.klang('frage'); ui.frage({ ...m, text: sagtZuletzt[m.g] }, st.z.gaeste[m.g]?.name || 'Der Gast', (i) => sende({ t: 'name', i })); });
@@ -158,7 +160,7 @@ function anzeigen(dt) {
   if (ich.raum === 'k') for (const p of qualmt) { const q = STATIONEN[p]; l.push({ id: 'q' + p, p: welt.schirm(q.x, q.h + 0.5, q.z), klasse: 'zeichen eilig', zeichen: 'qualm' }); } else if (qualmt.length || brennt.length) { const t = vorTuer('s', -0.08); l.push({ id: 'qs', p: welt.schirm(t.x - 0.91, 1.14, t.z), klasse: 'zeichen eilig', zeichen: brennt.length ? 'feuer' : 'qualm' }); }
   for (const [id, f] of welt.figuren) if (id !== ich.id && f.visible && z.sp[id] && id !== packt?.wen) l.push({ id: 'n' + id, p: kopfOrt(f, 1.72), klasse: 'namen', text: z.sp[id].name, f: '#' + FARBEN[z.sp[id].farbe].schuerze.toString(16).padStart(6, '0') });
   for (const [id, f] of welt.gaeste) { const g = z.gaeste[id]; if (!g || !f.visible || ui.blasen.some((b) => b.wer === 'g:' + id)) continue; const eilig = (stand.orte.ga.get(id)?.ged ?? 100) < 35 ? ' eilig' : ''; if (g.zustand === 'bestellen') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen' + eilig, text: '!', nr: STATIONEN[g.tisch].nr }); else if (g.zustand === 'wartet') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen ruhig' + eilig, nr: STATIONEN[g.tisch].nr, bild: g.gericht === 'salat' ? 'tomate' : g.gericht.startsWith('steak') ? 'steak' : 'karotte' }); }
-  ui.schilder_(mini ? [] : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });
+  ui.schilder_(mini ? mini.schilder() : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });
 }
 
 // ---------- Takt ----------

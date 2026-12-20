@@ -235,6 +235,9 @@ export function strahl(st, o, r) {
   return n && raus > 0 ? { t: rein, n, art, ort: [lo[0] + lr[0] * rein, lo[1] + lr[1] * rein, lo[2] + lr[2] * rein] } : null;
 }
 
+/** Wie weit die tiefste Ecke eines Stücks in seiner jetzigen Lage unter seinem Mittelpunkt liegt */
+export function tiefe(t, k = koerper(t)) { let m = 0; const [x, y, z, w] = t.q; for (const f of k.flaechen) for (const p of f.p) { const yy = 2 * (x * y + z * w) * p[0] + (1 - 2 * (x * x + z * z)) * p[1] + 2 * (y * z - x * w) * p[2]; if (yy < m) m = yy; } return -m; }
+
 /** Wie braun ist die Seite mit der Richtung n (lokal)? b = [+x,-x,+y,-y,+z,-z] */
 export function braunVon(b, n) {
   let s = 0;

@@ -97,3 +97,30 @@ export function freihalten(raum, p, r = 0.27) {
   }
   return p;
 }
+
+// Wegweiser für alles, was selbständig irgendwohin will (der Hummer): um die Möbel herum statt dagegen.
+const RASTER = 0.2, FELDER = {};
+function feld(raum, ziel, r) {              // für jede Zelle die Weglänge bis zum Ziel, einmal je Raum und Ziel gerechnet
+  const name = `${raum}${ziel.x.toFixed(1)},${ziel.z.toFixed(1)}`; if (FELDER[name]) return FELDER[name];
+  const w = RAUM[raum], nx = Math.ceil((w.x1 - w.x0) / RASTER) + 1, nz = Math.ceil((w.z1 - w.z0) / RASTER) + 1, lang = new Float32Array(nx * nz).fill(Infinity), frei = new Uint8Array(nx * nz), reihe = [];
+  for (let c = 0; c < nx * nz; c++) {
+    const x = w.x0 + (c % nx) * RASTER, z = w.z0 + Math.floor(c / nx) * RASTER, p = freihalten(raum, { x, z }, r); frei[c] = Math.hypot(p.x - x, p.z - z) < 0.02 ? 1 : 0;
+    const d = Math.hypot(ziel.x - x, ziel.z - z); if (frei[c] && d < 0.75) { lang[c] = d; reihe.push(c); }
+  }
+  for (let i = 0; i < reihe.length; i++) {
+    const c = reihe[i], x = c % nx, z = (c - x) / nx;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const X = x + a, Z = z + b, n = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz || !frei[n] || (a && b && (!frei[z * nx + X] || !frei[Z * nx + x]))) continue;
+      const l = lang[c] + Math.hypot(a, b) * RASTER; if (l < lang[n] - 1e-4) { lang[n] = l; reihe.push(n); }
+    }
+  }
+  return (FELDER[name] = { nx, nz, lang, w });
+}
+/** Richtung [dx, dz] von p zum Ziel, um alle Möbel herum */
+export function wegweiser(raum, p, ziel, r = 0.2) {
+  const f = feld(raum, ziel, r), x = Math.round((p.x - f.w.x0) / RASTER), z = Math.round((p.z - f.w.z0) / RASTER); let best = null, k = Infinity;
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+    const X = x + a, Z = z + b; if (X < 0 || Z < 0 || X >= f.nx || Z >= f.nz) continue; const dx = f.w.x0 + X * RASTER - p.x, dz = f.w.z0 + Z * RASTER - p.z, d = Math.hypot(dx, dz), l = f.lang[Z * f.nx + X] + d * 1.02; if (d > 0.08 && l < k) { k = l; best = [dx, dz]; }
+  }
+  return best && Math.hypot(ziel.x - p.x, ziel.z - p.z) > 0.6 ? best : [ziel.x - p.x, ziel.z - p.z];
+}

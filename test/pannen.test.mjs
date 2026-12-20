@@ -51,7 +51,7 @@ test('Gelöscht ist gelöscht: Verkohltes fängt nicht von selbst wieder Feuer',
   z.sp.p0.hand = { art: 'stuecke', teile: [neuesStueck(2, 'steak', 1)] }; g.teile = []; k.befehl('p0', { t: 'tun', z: 'pfanne1', a: 'ablegen' }); assert.equal(g.teile.length, 1); assert.equal(g.hitze, 2, 'neues Fleisch: Platte wieder an');
 });
 test('Der Hummer haut selten ab und klettert von selbst zurück ins Becken', () => {
-  for (const samen of [3, 11, 29]) {
+  for (const samen of [3, 11, 29, 41, 57, 83]) {
     const { k, z, mal } = neu(1, samen); let los = 0, laenger = 0; k.plan.gast = k.plan.kontrolle = 1e9;
     lauf(k, ABEND.dauer - 2, () => { z.sterne = 10; los = z.hummer.los ? los + 1 / 30 : 0; laenger = Math.max(laenger, los); }); assert.ok(mal('hummer') <= ABEND.hummer.mal[1], `${mal('hummer')} Mal allein`); assert.ok(!z.hummer.los, 'sitzt wieder im Becken'); assert.ok(laenger < 110, `unterwegs: ${laenger} s`);
   }

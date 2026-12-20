@@ -3,10 +3,10 @@
 import { Group, Mesh, InstancedMesh, BoxGeometry, MeshBasicMaterial, Object3D, Vector3, BackSide, IcosahedronGeometry, MeshPhongMaterial } from 'three';
 import { STATIONEN, THEKE } from '../gemeinsam/grundriss.js';
 import { koerper, strahl, zerteilen, drehe, dreheZurueck, braunVon, MAX_SCHNITTE, drehMal, drehungUm } from '../gemeinsam/form.js';
-import { ZUTATEN, GERICHTE, GAR, MAKEL } from '../gemeinsam/daten.js';
+import { ZUTATEN, GERICHTE, GAR } from '../gemeinsam/daten.js';
 import { MAX_TEILE } from '../gemeinsam/aktionen.js';
-import { makel } from '../gemeinsam/sicht.js';
-import { zuGross } from '../gemeinsam/hinweis.js';
+import { makel, nenne } from '../gemeinsam/sicht.js';
+import { zuGross, bratStand, allesGar } from '../gemeinsam/hinweis.js';
 import { Physik } from './physik.js';
 import { PFANNE_H } from './welt.js';
 import { TELLERHOEHE, hatDressing, SauceNetz, petersilie, tellerNetz, stueckNetz, faerben } from './essen.js';
@@ -37,13 +37,15 @@ class Mini {
   auf(px, py, h = 0) { const [o, r] = this.strahlVon(px, py), t = (h - o[1]) / r[1]; return [o[0] + r[0] * t, o[2] + r[2] * t]; }
   treffer(px, py) { const [o, r] = this.strahlVon(px, py); let best = null; for (const st of this.teile) { const t = strahl(st, o, r); if (t && t.t > 0 && (!best || t.t < best.t)) best = { st, ...t }; } return best; }
   oben(x, z, ohne) { let h = this.grundHoehe?.(x, z) ?? 0, n = null, wer = null; for (const st of this.teile) { if (st === ohne) continue; const t = strahl(st, [x, 1, z], [0, -1, 0]); if (t && 1 - t.t > h) { h = 1 - t.t; n = drehe(st.q, t.n); wer = st; } } return { h, n, wer }; }
-  umrande(st) { const r = this.rand; if (!st) { r.visible = false; return; } const m = this.bild.h?.netze.get(st.i) || this.haufen?.netze.get(st.i); if (!m) return; r.geometry = m.geometry; r.visible = true; const k = 1.045, c = koerper(st).mitte, v = drehe(st.q, c); r.scale.setScalar(k); r.position.set(st.p[0] + v[0] * (1 - k), st.p[1] + v[1] * (1 - k), st.p[2] + v[2] * (1 - k)); r.quaternion.fromArray(st.q); }
+  umrande(st, r = this.rand, k = 1.045) { if (!st) { r.visible = false; return; } const m = this.bild.h?.netze.get(st.i) || this.haufen?.netze.get(st.i); if (!m) return; r.geometry = m.geometry; r.visible = true; const c = koerper(st).mitte, v = drehe(st.q, c); r.scale.setScalar(k); r.position.set(st.p[0] + v[0] * (1 - k), st.p[1] + v[1] * (1 - k), st.p[2] + v[2] * (1 - k)); r.quaternion.fromArray(st.q); }
   /** Schickt Formen und Lagen an alle */
   melden(mehr = {}, voll = false) { this.sende({ t: 'stand', z: this.z, teile: this.teile.map((t) => ({ i: t.i, p: t.p.map(R4), q: t.q.map(R4), ...(voll ? { s: t.s, von: t.von ?? t.i } : {}) })), ...(voll ? { schnitt: true } : {}), ...mehr }); this.sendeUhr = 0; this.bewegt = false; }
   zeigeTeile() { const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h.netze.get(st.i); if (m) { m.position.fromArray(st.p); m.quaternion.fromArray(st.q); } } }
   neuerStand(g) { const neu = new Map((g.teller || g).teile.map((t) => [t.i, t])); for (const t of this.teile) { const n = neu.get(t.i); if (n) { t.k = n.k; t.b = n.b; t.d = n.d; } } const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h?.netze.get(st.i); if (m) faerben(m, st); } }
   verloren(st, x, z) { this.teile.splice(this.teile.indexOf(st), 1); this.welten?.weg(st.i); (this.bild.h || this.haufen).weg(st.i); this.sende({ t: 'weg', i: st.i, x: R4(x), zz: R4(z) }); this.ton.klang('platsch'); this.ui.ruf('Ups!', 'schlecht'); if (this.hand?.st === st) this.hand = null; }
   zeiger() {} taste() {} rad() {}
+  /** Schilder im Bild: [{ id, p, klasse, zeichen }] */
+  schilder() { return []; }
   schritt(dt) { this.zeit += dt; this.sendeUhr += dt; }
   ende() { this.welten?.frei(); this.welt.raeume[this.st.raum].remove(this.g); this.welt.weltLicht(); this.rand.material.dispose(); }
 }
@@ -103,6 +105,26 @@ class Braten extends Mini {
     super(u, id); this.titel = 'Braten'; this.weit = [0.98, 0.76]; this.mitte = [0.02, 0.03, 0.02]; this.welten = new Physik('pfanne'); for (const t of this.teile) this.welten.dazu(t, { reibung: 0.4, sprung: 0.05 }); this.bild.h.zeige(this.teile); this.welt.schattenfang.visible = false;
     this.wender = G.wender(); this.g.add(this.wender); this.wender.traverse((o) => { o.castShadow = true; }); this.pf = { x: 0, y: 0, z: 0, kx: 0, kz: 0 }; this.ziel = { x: 0, z: 0 }; this.laden = 0; this.wurf = -1; this.zisch = 0; this.hitze = this.gef.hitze; this.ui.hitze(this.hitze, (s) => { this.hitze = s; this.sende({ t: 'hitze', z: this.z, s }); this.ton.klang('klick'); });
     this.leiste = tippen() ? [['finger', 'Tippen = wenden'], ['hand', 'Ziehen = schieben']] : [['klick', 'Wenden'], ['maus', 'Ziehen: schieben'], ['taste', 'Leertaste: schwenken']]; this.ui.knopf('Schwenken', { halten: (an) => this.schwenken(an) });
+    this.leucht = { wenden: new MeshBasicMaterial({ color: 0xffbe1c, side: BackSide }), eilt: new MeshBasicMaterial({ color: 0xff2d12, side: BackSide }), gut: new MeshBasicMaterial({ color: 0x66c36a, side: BackSide }) }; this.raender = new Map(); this.staende = new Map(); this.pingUhr = 0;
+  }
+  /** Was mit jedem Stück zu tun ist: Rand in Gold (wenden), Rot (gleich schwarz) oder Grün (gar), dazu ein Satz oben und der passende Knopf. Die Unterseite sieht man ja nicht. */
+  lage(dt) {
+    const zahl = { warten: 0, wenden: 0, eilt: 0, gut: 0, schwarz: 0 }; this.pingUhr -= dt;
+    for (const st of this.teile) {
+      const s = bratStand(st), alt = this.staende.get(st.i); zahl[s]++; this.staende.set(st.i, s); let r = this.raender.get(st.i);
+      if (s !== alt && alt && this.pingUhr < 0 && (s === 'wenden' || s === 'eilt')) { this.pingUhr = 0.5; this.ton.klang(s === 'eilt' ? 'frage' : 'glas', s === 'eilt' ? 0.5 : 0.7); }
+      if (!this.leucht[s]) { if (r) r.visible = false; continue; } if (!r) { r = new Mesh(undefined, this.leucht[s]); this.raender.set(st.i, r); this.g.add(r); } r.material = this.leucht[s]; this.umrande(st, r, s === 'gut' ? 1.07 : 1.1 + Math.sin(this.zeit * (s === 'eilt' ? 13 : 6)) * 0.025);
+    }
+    for (const [i, r] of this.raender) if (!this.teile.some((t) => t.i === i)) { this.g.remove(r); this.raender.delete(i); this.staende.delete(i); }
+    const gar = allesGar(this.teile, 'gebraten'); if (gar && !this.raus && this.zeit > 0.5) this.ton.klang('ding', 0.6); this.raus = gar; this.ui.fertigKnopf(gar ? 'Herausnehmen' : this.teile.length ? 'Kurz weg' : 'Fertig', gar || !this.teile.length ? '' : 'brät weiter', gar);
+    this.ui.info(!this.teile.length ? 'Die Pfanne ist leer.' : zahl.eilt ? `<b class="schlecht">Gleich schwarz! ${gar ? 'Raus damit!' : this.hitze > 1 ? 'Wenden oder Hitze kleiner' : 'Schnell wenden!'}</b>` : gar ? '<b class="gut">Alles gar: raus aus der Pfanne!</b>' : zahl.wenden ? '<b class="achtung">Unten goldbraun: jetzt wenden!</b>' : 'Brutzelt … Sobald es golden leuchtet: wenden', true); this.ui.hitzeRat(zahl.eilt && !gar && this.hitze > 1);
+  }
+  imBild(st) { const o = this.g.position, c = drehe(st.q, koerper(st).mitte); return this.welt.schirm(o.x + st.p[0] + c[0], o.y + st.p[1] + c[1], o.z + st.p[2] + c[2]); }
+  schilder() { if (this.teile.length > 9) return []; return this.teile.flatMap((st) => { const s = this.staende.get(st.i), a = { wenden: 'dreh', eilt: 'dreh', gut: 'haken' }[s]; if (!a || this.hand?.st === st) return []; const p = this.imBild(st); return p ? [{ id: 'm' + st.i, p: { x: p.x, y: p.y + 17 }, klasse: 'marke ' + s, zeichen: a }] : []; }); }
+  /** Ein Zeichen zum Wenden gehört immer zu seinem Stück, auch wenn ein anderes davorliegt. Trifft man knapp daneben, gilt das nächste Stück (kleine Scheiben, dicke Finger) */
+  treffer(px, py) {
+    const nah = (r, nurZeichen) => { let best = null; for (const st of this.teile) { if (nurZeichen && !['wenden', 'eilt'].includes(this.staende.get(st.i))) continue; const p = this.imBild(st), d = p ? Math.hypot(p.x - px, p.y - py) : 99; if (d < r) { r = d; best = { st }; } } return best; };
+    return nah(tippen() ? 26 : 19, true) || super.treffer(px, py) || nah(tippen() ? 34 : 14);
   }
   hoehe() { return PFANNE_H; }
   zeiger(art, px, py) {
@@ -111,8 +133,7 @@ class Braten extends Mini {
   }
   taste(k, an) { if (k === 'Space') this.schwenken(an); if (an && /^Digit[123]$/.test(k)) this.ui.hitzeSetzen(+k[5]); }
   wenden(st) {
-    const e = this.welten.koerper.get(st.i); if (!e) return; const r = Math.hypot(st.p[0], st.p[2]) || 1, w = Math.random() * 6.28, hoch = 1.45 + Math.min(0.35, koerper(st).dicke * 4), t = (2 * hoch) / 9.8; this.wendeUhr = 0.28; this.wOrt = [st.p[0], st.p[2]];
-    e.b.setLinvel({ x: (-st.p[0] / r) * Math.min(0.22, r), y: hoch, z: (-st.p[2] / r) * Math.min(0.22, r) }, true); const om = (Math.PI / t) * Z(0.92, 1.06); e.b.setAngvel({ x: Math.cos(w) * om, y: Z(-0.6, 0.6), z: Math.sin(w) * om }, true); this.ton.klang('zisch', 0.6); this.bewegt = true; this.letzt = st; this.letztUhr = 3;
+    const e = this.welten.koerper.get(st.i); if (!e) return; this.wendeUhr = 0.28; this.wOrt = [st.p[0], st.p[2]]; this.welten.wenden(e); this.ton.klang('zisch', 0.6); this.bewegt = true; this.letzt = st; this.letztUhr = 3;
     const o = this.g.position; this.welt.teilchen.spritzer(o.x + st.p[0], o.y + 0.02, o.z + st.p[2], 0xe8c46a, 9, 0.7, o.y + 0.005);
   }
   schwenken(an) { if (an && this.wurf < 0 && !this.laden) { this.laden = 0.001; } else if (!an && this.laden) { this.kraft = this.laden; this.laden = 0; this.wurf = 0; } }
@@ -128,13 +149,13 @@ class Braten extends Mini {
     this.welten.schritt(dt, () => { const h = this.hand; if (!h || !this.gezogen) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(); e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 13, -1.6, 1.6), y: e.b.linvel().y, z: klemm((h.z + h.dz - p.z) * 13, -1.6, 1.6) }, true); });
     for (const st of [...this.teile]) { const r = Math.hypot(st.p[0] - pf.x, st.p[2] - pf.z); if (st.p[1] < -0.12 || r > 0.75 || (r > 0.42 && st.p[1] < 0.03)) this.verloren(st, st.p[0], st.p[2] + 0.9); }
     const ruhig = this.welten.ruhig(0.03); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.22)) this.melden(); this.zeigeTeile(); this.welt.sonne.target.updateMatrixWorld();
-    const o = this.g.position; let heiss = 0; for (const st of this.teile) { const b = Math.max(...st.b); heiss = Math.max(heiss, b); if (this.welt.teilchen.rate('x' + st.i, 9 * [0, 0.5, 1, 1.8][this.hitze], dt)) { const k = koerper(st), g = Math.cbrt(k.volumen) * 0.62, w = Math.random() * 6.28; this.welt.teilchen.blasen('y', o.x + st.p[0] + Math.cos(w) * g, o.y + 0.006, o.z + st.p[2] + Math.sin(w) * g, 0.012, 3, 0.05); } if (b > 1.25) this.welt.teilchen.rauch('z' + st.i, o.x + st.p[0], o.y + st.p[1] + 0.05, o.z + st.p[2], b > GAR.verbrannt ? 1.5 : 0.6, dt, b > 1.5); }
+    const o = this.g.position; let heiss = 0; for (const st of this.teile) { const b = Math.max(...st.b); heiss = Math.max(heiss, b); if (this.welt.teilchen.rate('x' + st.i, 9 * [0, 0.5, 1, 1.8][this.hitze], dt)) { const k = koerper(st), g = Math.cbrt(k.volumen) * 0.62, w = Math.random() * 6.28; this.welt.teilchen.blasen('y', o.x + st.p[0] + Math.cos(w) * g, o.y + 0.006, o.z + st.p[2] + Math.sin(w) * g, 0.012, 3, 0.05); } if (b > 1.25) this.welt.teilchen.rauch('z' + st.i, o.x + st.p[0], o.y + st.p[1] + 0.05, o.z + st.p[2], b > GAR.verbrannt ? 0.5 : 0.3, dt, b > GAR.verbrannt); } this.lage(dt);
     this.welt.teilchen.blasen('oel', o.x + pf.x, o.y + 0.005, o.z + pf.z, 0.21, this.teile.length ? 0.35 * this.hitze : 0.1, dt); this.ton.braten(this.teile.length ? 0.35 + 0.25 * this.hitze + (heiss > 1.5 ? 0.3 : 0) : 0.05);
     // Wender folgt dem Zeiger, hebt beim Wenden an
     const unter = this.hand?.st || this.treffer(...this.maus)?.st; if (unter) { this.letzt = unter; this.letztUhr = 2.2; } this.letztUhr -= dt; if (this.letztUhr < 0 || !this.teile.includes(this.letzt)) this.letzt = null; this.umrande(unter); const [mx, mz] = this.wendeUhr > 0 ? this.wOrt : this.auf(...this.maus, 0.02); this.wendeUhr -= dt; const W = this.wender; W.visible = Math.hypot(mx, mz) < 0.6 && (!tippen() || this.gedrueckt || this.wendeUhr > 0); const hebt = this.wendeUhr > 0 ? Math.sin((1 - this.wendeUhr / 0.28) * Math.PI) : 0; W.position.x += (klemm(mx, -0.3, 0.3) - 0.01 - W.position.x) * Math.min(1, dt * 26); W.position.z += (klemm(mz, -0.26, 0.3) + 0.06 - W.position.z) * Math.min(1, dt * 26); W.position.y = 0.012 + hebt * 0.1 + Math.max(0, Math.hypot(mx, mz) - 0.2) * 0.5; W.rotation.set(-0.1 - hebt * 0.7, 0.75, 0);
-    if (this.letzt) { const st = this.letzt, un = braunVon(st.b, dreheZurueck(st.q, [0, -1, 0])); this.ui.schildchen(this.welt.schirm(o.x + st.p[0], o.y + st.p[1] + 0.13, o.z + st.p[2]), `${ZUTATEN[st.z].name}: ${garText(st)} · unten ${braunText(un)}`, un > GAR.dunkel || st.k > GAR.matsch ? 'schlecht' : st.k > GAR.roh && un > GAR.blass ? 'gut' : ''); } else this.ui.schildchen(null);
+    if (this.letzt) { const st = this.letzt, un = braunVon(st.b, dreheZurueck(st.q, [0, -1, 0])); this.ui.schildchen(this.welt.schirm(o.x + st.p[0], o.y + st.p[1] + 0.13, o.z + st.p[2]), `${ZUTATEN[st.z].name}: ${garText(st)} · unten ${braunText(un)}`, un > GAR.eilt || st.k > GAR.matsch ? 'schlecht' : st.k > GAR.roh && un > GAR.blass ? 'gut' : ''); } else this.ui.schildchen(null);
   }
-  ende() { this.melden(); super.ende(); this.ton.braten(0); for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(0, c === this.bild.p.children[1] ? 0.003 : 0, 0); c.rotation.set(0, 0, 0); } }
+  ende() { this.melden(); super.ende(); for (const m of Object.values(this.leucht)) m.dispose(); this.ton.braten(0); for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(0, c === this.bild.p.children[1] ? 0.003 : 0, 0); c.rotation.set(0, 0, 0); } }
 }
 
 // ---------- Topf ----------
@@ -146,7 +167,7 @@ class Ruehren extends Mini {
   hoehe() { return PFANNE_H; }
   zeiger(art, px, py) { const [x, z] = this.auf(px, py, 0.17), r = Math.hypot(x, z), k = Math.min(1, 0.15 / (r || 1)); this.maus = [px, py]; if (art === 'runter') this.gedrueckt = true; if (art === 'hoch') this.gedrueckt = false; this.zx = x * k; this.zz = z * k; }
   taste(k, an) { if (k === 'Space') { this.salzt = an; if (!an) this.salzUhr = 0; } if (an && /^Digit[123]$/.test(k)) this.ui.hitzeSetzen(+k[5]); }
-  infos() { const s = this.salz; this.ui.info(`Salz: ${s < 4 ? 'keins' : s < 12 ? 'eine Prise' : s < 30 ? 'gut gewürzt' : s < 47 ? 'sehr mutig' : 'das Tote Meer'}`); }
+  infos() { const s = this.salz, fehlt = s < 4 && Object.values(this.stand.z.gaeste).some((g) => g.zustand === 'wartet' && GERICHTE[g.gericht].salz); if (fehlt) { this.ui.info('<b class="achtung">Da fehlt noch Salz!</b>', true); return; } this.ui.info(`Salz: ${s < 4 ? 'keins' : s < 12 ? 'eine Prise' : s < 30 ? 'gut gewürzt' : s < 47 ? 'sehr mutig' : 'das Tote Meer'}`); }
   schritt(dt) {
     super.schritt(dt); const ox = this.kx, oz = this.kz, u = Math.min(1, dt * 18); this.kx += (this.zx - this.kx) * u; this.kz += (this.zz - this.kz) * u; const vx = (this.kx - ox) / Math.max(dt, 0.004), vz = (this.kz - oz) / Math.max(dt, 0.004), dreh = this.kx * vz - this.kz * vx; this.dreht += dreh * dt * 260; this.dreht *= Math.exp(-dt * 0.9); this.dreht = klemm(this.dreht, -16, 16); this.geruehrt += Math.abs(dreh) * dt * 60; const om = this.dreht, hW = G.TOPF_WASSER + Math.min(1, (this.gef.ruhe || 0) / 30) * 0.06;
     this.welten.schritt(dt, (h) => { for (const e of this.welten.koerper.values()) { const p = e.b.translation(), v = e.b.linvel(), m = e.b.mass(), g = Math.cbrt(koerper(e.st).volumen) * 0.6, tief = klemm((hW - p.y + g) / (2 * g), 0, 1); if (tief <= 0) continue; const auf = (0.86 + 0.3 * klemm((e.st.k - 0.3) / 0.5, 0, 1)) * 9.8 * 1.02 * tief, w = this.zeit * 2.4 + e.st.i, zx = -p.z * om + (p.x > this.kx - 0.08 && p.x < this.kx + 0.08 && Math.abs(p.z - this.kz) < 0.08 ? vx * 0.5 : 0) + Math.cos(w) * 0.05 * this.hitze, zz = p.x * om + Math.sin(w * 1.3) * 0.05 * this.hitze; e.b.applyImpulse({ x: (zx - v.x) * 3.4 * tief * m * h, y: (auf + (0 - v.y) * 4 * tief + Math.sin(w * 2.1) * 0.5 * this.hitze) * m * h, z: (zz - v.z) * 3.4 * tief * m * h }, true); if (Math.abs(om) > 12.5 && p.y > hW - 0.04 && Math.random() < h * 2.5) { const r = Math.hypot(p.x, p.z) || 1; e.b.setLinvel({ x: (p.x / r) * 1.3, y: 2.6, z: (p.z / r) * 1.3 }, true); this.ui.ruf('Nicht so wild!', 'schlecht'); } } });
@@ -154,7 +175,7 @@ class Ruehren extends Mini {
     if (this.geruehrt > 1.6) { this.geruehrt = 0; this.melden({ ruehrt: true, salz: this.salz }); this.ton.klang('blubb', 0.6); } this.zeigeTeile(); const o = this.g.position; this.bild.w.rotation.y -= om * dt * 0.6; if (Math.abs(om) > 7 && this.welt.teilchen.rate('tw', 8, dt)) this.welt.teilchen.spritzer(o.x + Math.cos(this.zeit * 9) * 0.18, o.y + hW, o.z + Math.sin(this.zeit * 9) * 0.18, 0xf2d79a, 4, 0.7);
     this.kelle.position.set(this.kx, hW - 0.1, this.kz); this.kelle.rotation.set(0.1, Math.atan2(this.kx, this.kz) * 0.25 + 0.5, 0);
     if (this.salzt) { this.salzUhr += dt; this.salz += dt * (this.ab ? 0 : 14); if (this.salzUhr > 2.3 && !this.ab) { this.ab = true; this.salz += 55; this.ui.ruf('Der Deckel ist ab!', 'schlecht'); this.ton.klang('platsch'); this.welt.teilchen.spritzer(o.x, o.y + 0.3, o.z, FARBE.WEISS, 50, 0.7); } if (this.welt.teilchen.rate('sz', 60, dt)) for (let i = 0; i < 2; i++) this.welt.teilchen.matt.dazu({ x: o.x + Z(-0.05, 0.05), y: o.y + 0.34, z: o.z + Z(-0.04, 0.04), vx: 0, vy: -0.4, vz: 0, g: -4, r: 0.004, zeit: 0.3, ab: 0.9, f: FARBE.WEISS }); if (this.welt.teilchen.rate('st', 5, dt)) this.ton.klang('salz'); this.infos(); } else if (this.salzen) this.melden({ salz: this.salz }); this.salzen = this.salzt; this.streuer.visible = !!this.salzt; this.streuer.position.set(0.02, 0.42 + Math.sin(this.zeit * 34) * 0.02, 0); this.streuer.rotation.set(0, 0, 2.6);
-    this.ton.braten(0.1); this.ton.kochen(this.teile.length ? 0.3 + 0.25 * this.hitze : 0.1); const st = this.treffer(...this.maus)?.st; if (st) { this.letzt = st; this.lu = 2.5; } this.lu -= dt; if (this.lu > 0 && this.teile.includes(this.letzt)) this.ui.schildchen(this.welt.schirm(o.x + this.letzt.p[0], o.y + this.letzt.p[1] + 0.1, o.z + this.letzt.p[2]), `${ZUTATEN[this.letzt.z].name}: ${garText(this.letzt)}`, this.letzt.k > GAR.matsch || this.letzt.k < GAR.roh ? '' : 'gut'); else { const roh = this.teile.filter((t) => t.k < GAR.roh).length; this.ui.schildchen(this.teile.length ? this.welt.schirm(o.x, o.y + 0.36, o.z - 0.2) : null, roh ? `${roh} von ${this.teile.length} Stück noch roh. Was schwimmt, ist gar.` : 'Alles gar!', roh ? '' : 'gut'); }
+    this.raus = allesGar(this.teile, 'gekocht'); this.ui.fertigKnopf(this.raus ? 'Herausnehmen' : this.teile.length ? 'Kurz weg' : 'Fertig', this.raus || !this.teile.length ? '' : 'kocht weiter', this.raus); this.ton.braten(0.1); this.ton.kochen(this.teile.length ? 0.3 + 0.25 * this.hitze : 0.1); const st = this.treffer(...this.maus)?.st; if (st) { this.letzt = st; this.lu = 2.5; } this.lu -= dt; if (this.lu > 0 && this.teile.includes(this.letzt)) this.ui.schildchen(this.welt.schirm(o.x + this.letzt.p[0], o.y + this.letzt.p[1] + 0.1, o.z + this.letzt.p[2]), `${ZUTATEN[this.letzt.z].name}: ${garText(this.letzt)}`, this.letzt.k > GAR.matsch || this.letzt.k < GAR.roh ? '' : 'gut'); else { const roh = this.teile.filter((t) => t.k < GAR.roh).length; this.ui.schildchen(this.teile.length ? this.welt.schirm(o.x, o.y + 0.36, o.z - 0.2) : null, roh ? `${roh} von ${this.teile.length} Stück noch roh. Was schwimmt, ist gar.` : 'Alles gar!', roh ? '' : 'gut'); }
   }
   ende() { this.melden({ salz: this.salz }); super.ende(); this.ton.braten(0); this.ton.kochen(0); }
 }
@@ -194,11 +215,12 @@ class Anrichten extends Mini {
     const [x, z] = this.zielPunkt(...this.maus), w = this.werkzeug, zeigen = !tippen() || this.gedrueckt, B = this.boot, o = this.g.position; B.visible = w === 'sauce' && zeigen; this.zweig.visible = w === 'gruen' && zeigen; this.streuer.visible = w === 'salz' && zeigen; this.kippen = (this.kippen || 0) + ((this.giesst ? 1 : 0) - (this.kippen || 0)) * Math.min(1, dt * 12);
     if (w === 'sauce') { B.rotation.set(0, -0.35, 0.12 + this.kippen * 0.62); B.position.set(x + 0.175, 0.17 + this.kippen * 0.05, z + 0.065); if (this.giesst && this.kippen > 0.6) { this.ton.giessen(1); for (let i = this.welt.teilchen.rate('sc', 26, dt); i > 0; i--) { this.tropfen(x + Z(-0.009, 0.009), z + Z(-0.009, 0.009)); this.welt.teilchen.matt.dazu({ x: o.x + x + 0.012, y: o.y + 0.2, z: o.z + z, vx: -0.05, vy: -0.6, vz: 0, g: -9, r: 0.011, hoch: 2.4, zeit: 0.16, ab: 0.95, f: this.dressing ? SAUCE2 : SAUCE1 }); } this.zeigeSauce(); } else this.ton.giessen(0); } else this.ton.giessen(0);
     if (w === 'gruen') this.zweig.position.set(x, 0.1 + Math.sin(this.zeit * 4) * 0.006, z); if (w === 'salz') { this.streuer.position.set(x, 0.3 + (this.giesst ? Math.sin(this.zeit * 34) * 0.02 : 0), z); this.streuer.rotation.set(0, 0, this.giesst ? 2.6 : 0.3); if (this.giesst) { this.salz = Math.min(200, this.salz + dt * 14); if (this.welt.teilchen.rate('s2', 5, dt)) this.ton.klang('salz'); for (let i = this.welt.teilchen.rate('s3', 70, dt); i > 0; i--) this.welt.teilchen.matt.dazu({ x: o.x + x + Z(-0.03, 0.03), y: o.y + 0.2, z: o.z + z + Z(-0.03, 0.03), vx: 0, vy: -0.3, vz: 0, g: -5, r: 0.0034, zeit: 0.5, ab: 0.95, boden: o.y + 0.004, f: FARBE.WEISS }); } }
-    if ((this.uhr += dt) > 0.45 && ruhig) { this.uhr = 0; this.urteil(); }
+    if ((this.uhr += dt) > 0.45 && (ruhig || this.zeit - (this.geurteilt || 0) > 1)) { this.uhr = 0; this.geurteilt = this.zeit; this.urteil(); }      // auch wenn noch etwas wackelt, spätestens jede Sekunde
   }
   urteil() {
-    const g = passend(this.stand.z, this.teile), t = { teile: this.teile, sauce: this.sauce, gruen: this.gruen, salz: this.salz }; if (!g) { this.ui.info('Keine Bestellung wartet auf diesen Teller.'); return; } const l = makel(t, g.gericht), offen = l.filter((m) => m.sichtbar), zu = l.filter((m) => !m.sichtbar), nenne = (m) => `${m.z ? ZUTATEN[m.z].name + ' ' : ''}${MAKEL[m.art].was}`;
-    this.ui.info(`${GERICHTE[g.gericht].name}, Tisch ${STATIONEN[g.tisch].nr}: ` + (offen.length ? `<b class="schlecht">Der Gast sieht: ${offen.map(nenne).join(', ')}</b>` : '<b class="gut">Sieht tadellos aus!</b>') + (zu.length ? ` <i>Vertuscht: ${zu.map(nenne).join(', ')}</i>` : ''), true);
+    const g = passend(this.stand.z, this.teile), t = { teile: this.teile, sauce: this.sauce, gruen: this.gruen, salz: this.salz }; if (!g) { this.ui.info('Keine Bestellung wartet auf diesen Teller.'); return; } const l = makel(t, g.gericht), offen = l.filter((m) => m.sichtbar), zu = l.filter((m) => !m.sichtbar), rat = offen.some((m) => ['verbrannt', 'dreck', 'falsch'].includes(m.art)) ? 'Umdrehen oder etwas drüber!' : offen.some((m) => m.art === 'trockenteller') ? `${this.dressing ? 'Dressing' : 'Sauce'} drüber!` : '';
+    // Noch ist nichts passiert: Es zählt erst, wenn der Teller vor dem Gast steht
+    this.ui.info(`Tisch ${STATIONEN[g.tisch].nr}: ` + (offen.length ? `<b class="achtung">Das fällt noch auf: ${offen.map(nenne).join(', ')}.</b> ${rat}` : '<b class="gut">Der Gast wird nichts merken!</b>') + (zu.length ? ` <i>Vertuscht: ${zu.map(nenne).join(', ')}</i>` : ''), true);
   }
   ende() { this.speichern(); this.ton.giessen(0); super.ende(); this.bild.teller.gruen.visible = true; this.bild.teller.sauceStand = null; }
 }

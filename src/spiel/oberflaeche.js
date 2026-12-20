@@ -10,6 +10,7 @@ const svg = (innen, box = '0 0 24 24') => `<svg viewBox="${box}" fill="none" str
 const MAUS = '<rect x="6" y="3" width="12" height="19" rx="6"/><path d="M12 3v7M6 10h12"/>';
 const BILD = {
   maus: svg(MAUS), klick: svg(MAUS + '<path d="M6 10a6 6 0 0 1 6-7v7z" fill="currentColor"/><path d="M2 5l2 1M3 1l2 2"/>'), dreh: svg('<path d="M5 13a7 7 0 1 0 3-6.6"/><path d="M9 2L7.6 6.6 12 8"/>'), finger: svg('<path d="M9 12V4.5a1.8 1.8 0 0 1 3.6 0V11l5 1.1c1.4.3 2.2 1.5 2 2.9l-.8 4.4c-.2 1.2-1.2 2-2.4 2h-4.6c-.8 0-1.5-.3-2-.9L5 15.6c-.8-1-.5-2 .2-2.5.8-.5 1.7-.3 2.4.4L9 15z"/>'), hand: svg('<path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5V4a1.5 1.5 0 0 1 3 0v7m0-5.500a1.500 1.500 0 0 1 3 0V12m0-3.500a1.500 1.500 0 0 1 3 0V15a7 7 0 0 1-7 7c-3 0-4.600-1.400-6-3.600L4.200 15c-.6-1-.3-2 .5-2.400.8-.4 1.600-.2 2.300.6z"/>'), taste: svg('<rect x="2" y="8" width="20" height="9" rx="2"/><path d="M7 13v1h10v-1"/>'),
+  haken: svg('<path d="M5 12.5l5 5L19.500 7" stroke-width="3.600"/>'), glocke: svg('<path d="M4 17h16M5.500 17a6.500 6.500 0 0 1 13 0" fill="#f1c84c" stroke="#6e4a12"/><path d="M12 10V7.500M10 7.500h4M3 20h18" stroke="#6e4a12"/>'),
   uhr: svg('<circle cx="12" cy="14.500" r="8" fill="#e0a030" stroke="#8a5a14"/><circle cx="12" cy="14.500" r="5.800" fill="#ffeec0" stroke="none"/><path d="M12 14.500l3-3M12 2.500v3M9.500 2.500h5" stroke="#4a2e0c"/>', '0 0 24 25'), flamme: svg('<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-6.500C10 9 12 7 12 2z" fill="#5d8cff" stroke="#bcd0ff"/>'),
   feuer: svg('<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-6.500C10 9 12 7 12 2z" fill="#f2761b" stroke="#a32a12"/><path d="M12 11c.6 2 3 2.800 3 5.200a3 3 0 0 1-6 0c0-1.600 1-2.200 1.300-3.400.8.5 1.700-.3 1.700-1.800z" fill="#ffd84a" stroke="none"/>'), qualm: svg('<path d="M2.500 15.500h13c0 3.300-2.200 5.500-5.500 5.500H8c-3.300 0-5.500-2.200-5.500-5.500z" fill="#33302f" stroke="#17120f"/><path d="M16 16.200l6-1.200" stroke="#7a3d1a" stroke-width="3"/><path d="M5.500 11.500c-1.700-1.800 1.500-2.900 0-4.900s.5-2.800.2-4.100M9.500 11.500c-1.700-1.800 1.500-2.900 0-4.900s.5-2.800.2-4.100M13.500 11.500c-1.700-1.800 1.500-2.900 0-4.900s.5-2.800.2-4.100"/>'),
   gebraten: svg('<circle cx="9" cy="13" r="6" fill="#33302f" stroke="#17120f"/><path d="M14 9l7-6" stroke="#7a3d1a" stroke-width="3"/>'), gekocht: svg('<path d="M4 9h16v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#c96f3a" stroke="#6e3413"/><path d="M2 12h2m16 0h2M9 5c0-1 1-1 1-2m4 2c0-1 1-1 1-2" stroke="#6e3413"/>'), roh: svg('<path d="M3 17L17 3c2 2 2 5 0 7l-5 5z" fill="#d7dde2" stroke="#5e6468"/><path d="M8 17l-4 4" stroke="#4a2716" stroke-width="3.500"/>'), ruf: svg('<path d="M4 5h16v11H11l-5 4v-4H4z" fill="currentColor"/>'),
@@ -30,13 +31,15 @@ export class Oberflaeche {
 
   // ---------- Zettel mit den Bestellungen ----------
   zettelSchritt(z, alles) {
-    const da = new Set(), l = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').sort((a, b) => (a.seit || 0) - (b.seit || 0)), teller = [...['pass1', 'pass2', 'pass3'].map((p) => z.gef[p]?.teller), ...Object.values(z.sp).map((s) => (s.hand?.art === 'teller' && !s.hand.dreckig ? s.hand : null))].filter((t) => t?.teile.length), benutzt = new Set();
+    const da = new Set(), l = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').sort((a, b) => (a.seit || 0) - (b.seit || 0)), will = Object.values(z.gaeste).filter((g) => g.zustand === 'bestellen'), teller = [...['pass1', 'pass2', 'pass3'].map((p) => z.gef[p]?.teller), ...Object.values(z.sp).map((s) => (s.hand?.art === 'teller' && !s.hand.dreckig ? s.hand : null))].filter((t) => t?.teile.length), benutzt = new Set();
     for (const g of l) {
       da.add(g.id); let k = this.zettel.get(g.id); if (!k) { k = this.neuerZettel(g, z); this.zettel.set(g.id, k); $('zettel').append(k.e); if (this.zettel.size === 1 && z.abend === 1 && innerWidth > 900) k.e.classList.add('offen'); }
       const r = GERICHTE[g.gericht], punkte = (t) => (t.teile.some((x) => !r.teile.some((y) => y.z === x.z)) ? -1 : r.teile.filter((y) => t.teile.some((x) => x.z === y.z)).length), t = teller.filter((x) => !benutzt.has(x)).sort((a, b) => punkte(b) - punkte(a))[0], gut = t && punkte(t) > 0 ? t : null; if (gut) benutzt.add(gut);
       r.teile.forEach((x, i) => { const ok = !!gut && gut.teile.some((y) => y.z === x.z); k.teile[i].classList.toggle('da', ok); k.li[i]?.classList.toggle('da', ok); });
       const u = Math.max(0, (g.rest ?? g.geduld) / g.geduldMax); k.balken.style.transform = `scaleX(${u.toFixed(3)})`; k.e.classList.toggle('eilig', u < 0.25);
     }
+    // Wer noch bestellen will, hat auch schon einen Zettel: In der Küche merkt man es sonst nicht, bis er wieder geht
+    for (const g of will) { const id = 'w' + g.id; da.add(id); let k = this.zettel.get(id); if (!k) { const e = E('div', 'zettel will'), i = E('i'), ge = E('div', 'geduld'), h = E('h3', '', `Tisch ${STATIONEN[g.tisch].nr}`), s = E('div', 'sagt'); ge.append(i); s.innerHTML = BILD.glocke; s.append(E('span', '', 'will bestellen')); e.append(h, s, ge); k = { e, balken: i }; this.zettel.set(id, k); $('zettel').append(e); } const u = Math.max(0, (g.rest ?? g.geduld) / g.geduldMax); k.balken.style.transform = `scaleX(${u.toFixed(3)})`; k.e.classList.toggle('eilig', u < ABEND.ungeduldig); }
     for (const [id, k] of this.zettel) if (!da.has(id)) { this.zettel.delete(id); k.e.classList.add('weg'); setTimeout(() => k.e.remove(), 360); }
   }
   neuerZettel(g, z) {
@@ -49,7 +52,7 @@ export class Oberflaeche {
     const t = uhrzeit(z.t); if (this.alteZeit !== t) { this.alteZeit = t; $('zeit').textContent = t; } if (this.alteSterne !== z.sterne) { this.alteSterne = z.sterne; $('sterne').innerHTML = [0, 1, 2, 3, 4].map((i) => stern(Math.max(0, Math.min(2, z.sterne - i * 2)))).join(''); } const k = `Abend ${z.abend} · ${geld(z.geld)}`; if (this.alteKasse !== k) { this.alteKasse = k; $('kasse').textContent = k; }
   }
   sternAendert(gut) { const u = $('uhr'); u.classList.remove('gut', 'schlecht'); void u.offsetWidth; u.classList.add(gut ? 'gut' : 'schlecht'); }
-  meldung(text, art = '') { const e = E('div', 'meldung ' + art, text), m = $('meldungen'); m.append(e); while (m.children.length > 3) m.firstChild.remove(); setTimeout(() => e.remove(), 3700); }
+  meldung(text, art = '') { const e = E('div', 'meldung ' + art, text), m = $('meldungen'); m.append(e); while (m.children.length > 3) m.firstChild.remove(); setTimeout(() => e.remove(), ['gut', 'schlecht', 'warnung'].includes(art) ? 5200 : 3700); }
   ruf(text, art = '') { const e = E('div', art, text); $('rufe').append(e); setTimeout(() => e.remove(), 950); }
   alarm(b, text) { const a = $('alarm'); if (!b) { a.hidden = true; this.alarmSig = ''; return; } if (this.alarmSig === b + text) return; this.alarmSig = b + text; a.hidden = false; a.replaceChildren(E('b', '', b), E('span', '', text)); }
   hinweis(text) { const h = $('hinweis'); if (this.hinweisText === text) return; this.hinweisText = text; h.hidden = !text; h.textContent = text || ''; }
@@ -73,9 +76,12 @@ export class Oberflaeche {
 
   // ---------- Minispiel ----------
   miniAuf(m, fertig) {
-    this.m = m; $('mini').hidden = false; document.body.classList.add('imMini'); $('fertig').textContent = m.fertigText; $('fertig').onclick = fertig; this.leiste(m.leiste); $('werkzeuge').replaceChildren(...(m.werkzeuge || []).map((w) => { const b = E('button'); b.dataset.w = w.id; if (w.bild === 'hand') b.innerHTML = BILD.hand; else { const i = E('img'); i.src = this.bild(w.bild); b.append(i); } b.append(E('span', '', w.text)); b.onclick = () => { this.werkzeugSetzen(w.id); this.ton.klang('klick'); }; return b; })); this.werkzeugZeigen(m.werkzeug);
+    this.m = m; $('mini').hidden = false; document.body.classList.add('imMini'); this.fertigKnopf(m.fertigText); $('fertig').onclick = fertig; this.leiste(m.leiste); $('werkzeuge').replaceChildren(...(m.werkzeuge || []).map((w) => { const b = E('button'); b.dataset.w = w.id; if (w.bild === 'hand') b.innerHTML = BILD.hand; else { const i = E('img'); i.src = this.bild(w.bild); b.append(i); } b.append(E('span', '', w.text)); b.onclick = () => { this.werkzeugSetzen(w.id); this.ton.klang('klick'); }; return b; })); this.werkzeugZeigen(m.werkzeug);
   }
-  miniZu() { this.m = null; $('mini').hidden = true; document.body.classList.remove('imMini'); $('werkzeuge').replaceChildren(); $('hitze').hidden = true; $('zusatz').hidden = true; $('info').textContent = ''; $('schild').classList.remove('da'); this.kraft(0); }
+  miniZu() { this.m = null; this.fertigSig = ''; this.hitzeRat(false); this.infoText = ''; $('mini').hidden = true; document.body.classList.remove('imMini'); $('werkzeuge').replaceChildren(); $('hitze').hidden = true; $('zusatz').hidden = true; $('info').textContent = ''; $('schild').classList.remove('da'); this.kraft(0); }
+  /** Der grosse Knopf im Minispiel. klein: was sonst passiert («brät weiter»), bereit: pulsiert */
+  fertigKnopf(text, klein = '', bereit = false) { const b = $('fertig'), sig = text + klein + bereit; if (this.fertigSig === sig) return; this.fertigSig = sig; b.replaceChildren(E('span', '', text)); if (klein) b.append(E('small', '', klein)); b.classList.toggle('bereit', bereit); }
+  hitzeRat(an) { if (this.ratAn === an) return; this.ratAn = an; $('hitze').classList.toggle('rat', an); }
   werkzeugSetzen(w) { this.m?.waehle?.(w); this.werkzeugZeigen(w); this.leiste(this.m?.leiste); }
   werkzeugZeigen(w) { for (const b of $('werkzeuge').children) b.setAttribute('aria-pressed', b.dataset.w === w); }
   leiste(l) { $('leiste').replaceChildren(...(l || []).map(([b, t]) => { const s = E('span'); s.innerHTML = BILD[b] || ''; s.append(t); return s; })); }

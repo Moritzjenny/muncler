@@ -11,13 +11,17 @@ Wichtiges, hier nachführen.
 
 | Köche | Gäste gleichzeitig | neuer Gast alle | Geduld beim Bestellen | Geduld aufs Essen | Teller im Haus |
 |---|---|---|---|---|---|
-| 1 | 2 | 34 s | 70 s | 190 s | 4 |
-| 2 | 3 | 22 s | 70 s | 170 s | 5 |
-| 3 | 4 | 16 s | 70 s | 160 s | 6 |
-| 4 | 4 | 12 s | 70 s | 150 s | 6 |
+| 1 | 2 | 34 s | 140 s | 200 s | 4 |
+| 2 | 3 | 22 s | 110 s | 175 s | 5 |
+| 3 | 4 | 16 s | 95 s | 160 s | 6 |
+| 4 | 4 | 12 s | 85 s | 150 s | 6 |
 
-Der allererste Gast hat 60 s mehr beim Bestellen und 50 s mehr beim Essen. Aufs Essen wartet niemand gleich lang: am ersten
+Der allererste Gast hat 60 s mehr beim Bestellen und 50 s mehr beim Essen. Am ersten Abend lässt sich der zweite Gast länger Zeit
+(allein 65 s, zu zweit 40, sonst 24 und 16): zuerst einmal ein Gericht kennenlernen. Aufs Essen wartet niemand gleich lang: am ersten
 Abend volle Geduld, danach jeden Abend 5 % weniger (nie unter 70 %).
+
+Wer bestellen will, hat schon einen Zettel («will bestellen») mit Geduldsbalken, den man überall sieht, auch in der Küche und im
+Minispiel. Bei 35 % Restgeduld kommt für alle eine Meldung mit Ton: «Tisch 2 wird ungeduldig: …».
 
 ## Gerichte
 
@@ -41,11 +45,16 @@ Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, Wein, den 
 - **Schneiden:** Das Messer folgt der Maus oder dem Finger. Ein Zug ist ein Schnitt, genau dort, wo man zieht. Stücke kullern
   weg und können vom Brett fallen.
 - **Braten:** Klicken oder tippen wendet ein Stück, Ziehen schiebt es, Schwenken wirft alles hoch (auch daneben). Hitze klein, mittel, gross.
-- **Kochen:** umrühren und salzen. 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
+  Die Unterseite sieht man nicht, darum zeigt ein Rand, was zu tun ist: **golden = wenden, rot = gleich schwarz, grün = gar.** Ist alles
+  gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».
+  Wenden klappt fast immer (95 bis 100 %): Der Wurf wird vorausgerechnet, bis eine hellere Seite unten liegt. Schwenken bleibt Glückssache.
+- **Kochen:** umrühren und salzen, am Schluss ebenfalls «Herausnehmen». 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
 - **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht.
+  Oben steht, was ihm noch auffallen würde. **Das kostet hier noch nichts**, es zählt erst am Tisch.
 - **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen.
 
-Was jemand geschnitten, gebraten oder angerichtet hat, bleibt genau so liegen, und alle arbeiten damit weiter.
+Was jemand geschnitten, gebraten oder angerichtet hat, bleibt genau so liegen, und alle arbeiten damit weiter. Fertiges aus der Hand kann man
+am Tellerstapel direkt auf einen Teller legen.
 
 ### Garen
 
@@ -60,7 +69,17 @@ Was jemand geschnitten, gebraten oder angerichtet hat, bleibt genau so liegen, u
 | Bräune | > 1.65 | verbrannt |
 | Bräune | > 2.35 | **die Pfanne qualmt**, bald brennt sie |
 
-Was schon dunkel ist, wird langsamer schwarz: ab 1.1 noch mit 60 % Tempo, ab 1.65 mit 35 %.
+Was schon dunkel ist, wird langsamer schwarz: ab 1.1 noch mit 60 % Tempo, ab 1.65 mit 35 %. Kartoffel, Karotte und Zwiebel bräunen mit
+60 % Tempo, Steak mit 90 %. Allein bräunt alles nur mit 75 %, zu zweit mit 90 % Tempo, bis es schwarz ist.
+
+| Ohne Wenden, allein | golden | schwarz | innen gar | es brennt |
+|---|---|---|---|---|
+| Kartoffelviertel, kleine Hitze | 21 s | 70 s | 19 s | 145 s |
+| Kartoffelviertel, mittlere Hitze | 10 s | 35 s | 14 s | 72 s |
+| Kartoffelviertel, grosse Hitze | 6 s | 20 s | 11 s | 41 s |
+| Steak, mittlere Hitze | 8 s | 27 s | 14 s | 67 s |
+
+Zu viert geht es rund ein Viertel schneller (Kartoffel schwarz nach 26 s, Steak nach 20 s).
 
 ### Feuer
 
@@ -72,7 +91,7 @@ hat ein Feuer. Allein hat man für alles am meisten Zeit:
 | Sekunden Qualm, bis es brennt (mittlere Hitze; gross: gut halb so lang) | 22 | 14 | 11 | 10 |
 | Sekunden, bis das Feuer auf die Nachbarplatte springt | 32 | 20 | 15 | 13 |
 
-Ein vergessenes Steak brennt damit bei mittlerer Hitze nach rund 58 s (allein) bis 46 s (zu viert), bei grosser nach 32 bis 25 s.
+Ein vergessenes Steak brennt damit bei mittlerer Hitze nach rund 67 s (allein) bis 48 s (zu viert), bei grosser nach 38 bis 27 s.
 Löschen: Löscher neben der Schwingtür holen und Knopf halten. Oder einen Kollegen darüberwerfen, das geht auch.
 **Gelöscht ist gelöscht:** Die Platte ist danach aus, und das Verkohlte fängt nicht von selbst wieder an. Sie geht wieder an, sobald man
 etwas Neues hineinlegt oder weiterbrät.
@@ -84,13 +103,15 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
 
 | Makel | Abzug | Makel | Abzug |
 |---|---|---|---|
-| verbrannt, innen roh, vom Boden, fehlt, falsche Zutat, versalzen | 3 | ohne Salz, ertränkt in Sauce, ohne Sauce | 1.5 |
-| verkocht, zäh, Riesenstück | 2 | Petersilien-Wald | 1 |
+| verbrannt, innen roh, vom Boden, fehlt, nicht bestellt, versalzen | 3 | ohne Salz, ertränkt in Sauce, ohne Sauce | 1.5 |
+| verkocht, zäh, riesengross | 2 | Petersilien-Wald | 1 |
 
 - Fällt ihm etwas auf, fragt er den, der serviert hat. Drei feine Namen stehen zur Wahl, einer passt («Röstung Vésuve» für
   verbrannt). Richtig: nur noch 0.5 Abzug. Falsch: 1 Punkt zusätzlich weg. Zeit: 10 s.
 - **Geld:** ab Note 8 voller Preis, darunter 25 % plus 7 % je Punkt. **Trinkgeld:** 6 je vertuschtem Makel, 8 ab Note 9, bis 6 für Tempo.
-- **Sterne:** ab 8.5 +½, ab 6 nichts, ab 3 −½, darunter −1. Wer ungeduldig geht, kostet −1.
+- **Sterne:** ab 8.5 +½, ab 6 nichts, ab 3 −½, darunter −1. Sie ändern sich genau dann, wenn der Gast den Teller angeschaut hat (rund
+  2½ s nach dem Servieren oder gleich nach der Antwort), und die Meldung sagt, wer und warum: «Tisch 1 hat es gemerkt: Kartoffel verbrannt».
+- Wer ungeduldig geht, kostet −1. Hat niemand seine Bestellung aufgenommen, nur −½.
 - **Aurelius Feinzahn, Kritiker**, kommt ab Abend 3 einmal pro Abend (nach 150 s). Er hat 15 % weniger Geduld, zieht je Makel 0.5 mehr ab
   und will danach sicher in die Küche.
 
@@ -122,5 +143,6 @@ aufräumen, ihm im Saal Wein bringen (9 s), sich davorstellen (Körper verdecken
 - **Hummer:** haut frühestens nach 120 bis 200 s ab, höchstens **einmal** am Abend (ab drei Köchen zweimal). Wer allein kocht, hat ihn nie
   gleichzeitig mit einem Feuer oder einer Küchenbesichtigung am Hals. Er frisst, was am Boden liegt. Fängt ihn niemand, geht er nach 45 s
   (zu zweit 35, sonst 28) in den Saal: −½ Stern, alle Gäste 15 s ungeduldiger. Nach 12 s hat er genug gesehen und klettert von selbst
-  zurück ins Becken. Danach gibt er 90 bis 150 s Ruhe. Nur wer einen Kollegen ins Becken wirft, weckt ihn sofort.
+  zurück ins Becken. Danach gibt er 90 bis 150 s Ruhe. Nur wer einen Kollegen ins Becken wirft, weckt ihn sofort. Er findet um alle Möbel
+  herum (`wegweiser` in `grundriss.js`); wer in ein Minispiel vertieft ist, macht ihm keine Angst.
 - Keine sauberen Teller mehr: abräumen und abwaschen.

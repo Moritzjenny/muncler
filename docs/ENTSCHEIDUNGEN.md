@@ -64,6 +64,11 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 | **Feuer kommt langsam und mit Ansage:** erst Qualm mit Warnzeichen und Piepsen, dann Brand. Gelöscht ist gelöscht, die Platte ist aus | Moritz: «das kann man fast nicht handeln allein». Vorher brannte es nach 25 s, und das verkohlte Essen fing 3 s nach dem Löschen wieder an |
 | **Der Hummer haut höchstens ein- bis zweimal am Abend ab** und klettert notfalls selbst zurück ins Becken | Moritz: «haut mir etwas zu oft ab, ist sehr mühsam». Vorher bis zu viermal, und er blieb weg, bis ihn jemand fing |
 | Zeiten für Pannen hängen von der Anzahl Köche ab, allein ist es am gemütlichsten | allein muss man alles selber machen; zu viert darf es krachen |
+| **Sterne gibt und nimmt nur der Gast, in dem Moment, in dem er den Teller gesehen hat.** Jede Meldung nennt Tisch und Grund | Moritz: «warum krieg ich schon sternen abzug beim anrichten?» In Wahrheit war der Gast am andern Tisch gegangen, weil niemand seine Bestellung aufnahm. Das sah man in der Küche nicht |
+| Wer bestellen will, hat schon einen Zettel; bei 35 % Restgeduld gibt es eine Warnung; ohne Bestellung kostet es nur ½ Stern | bestraft werden darf nur, was man kommen sah |
+| Beim Braten zeigt ein Rand um jedes Stück, was zu tun ist (golden, rot, grün), und der Knopf heisst am Schluss «Herausnehmen» | Moritz: «die sind sofort verbrannt was mach ich da falsch». Nichts: Es ging zu schnell (schwarz nach 16 s), und die Unterseite sieht man nicht |
+| Wer wendet, bekommt auch eine andere Seite: Der Wurf wird in einer Kopie der Physik vorausgerechnet (`Physik.wenden`) | Keile fielen gern auf dieselbe Seite zurück, dann half Klicken nichts. Schwenken bleibt Zufall, das ist der Spass daran |
+| Das Zeichen auf einem Stück gehört immer zu diesem Stück, auch wenn ein anderes davorliegt | sonst klickt man und wendet das falsche |
 
 ## Bild
 

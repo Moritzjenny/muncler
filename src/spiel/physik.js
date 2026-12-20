@@ -1,6 +1,6 @@
 // Echte Physik (Rapier) für die Minispiele und fürs Ablegen von Stücken.
 // Rapier ist gross (0,5 MB) und wird darum erst geladen, wenn die Titelseite schon da ist.
-import { koerper, ecken } from '../gemeinsam/form.js';
+import { koerper, ecken, braunVon, dreheZurueck, tiefe } from '../gemeinsam/form.js';
 
 let R = null, laden = null;
 export const physikDa = () => !!R;
@@ -9,6 +9,7 @@ export function ladePhysik(url) {
   return laden;
 }
 
+const Z = (a, b) => a + Math.random() * (b - a), AB = [0, -1, 0], stossen = (k, s) => { k.setLinvel(s.v, true); k.setAngvel(s.w, true); };
 const viertel = (achse, w) => { const s = Math.sin(w / 2), c = Math.cos(w / 2); return { x: achse === 'x' ? s : 0, y: achse === 'y' ? s : 0, z: achse === 'z' ? s : 0, w: c }; };
 const mal = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w });
 
@@ -39,6 +40,22 @@ export class Physik {
   lage(e) { const p = e.b.translation(), q = e.b.rotation(); e.st.p = [p.x, p.y, p.z]; e.st.q = [q.x, q.y, q.z, q.w]; return e.st; }
   /** Rechnet weiter, immer in gleich grossen Schritten. vor: wird vor jedem Schritt gerufen. */
   schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; vor?.(1 / 60); this.w.step(); for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } } }
+  /**
+   * Wendet ein Stück in der Pfanne mit einem kleinen Wurf. Ein Keil fällt gern auf dieselbe Seite zurück, darum wird in einer Kopie der Welt vorausgerechnet:
+   * Es gilt der erste Wurf, nach dem eine andere, hellere Seite auf dem Pfannenboden liegt, und klappt keiner, der beste. Dauert ein paar Millisekunden.
+   */
+  wenden(e) {
+    const st = e.st, r = Math.hypot(st.p[0], st.p[2]) || 1, hoch = 1.45 + Math.min(0.35, koerper(st).dicke * 4), vorher = dreheZurueck(st.q, AB), t0 = performance.now(), foto = this.w.takeSnapshot(); let best = null;
+    for (let i = 0; i < 8 && (i < 2 || performance.now() - t0 < 25); i++) {
+      const a = Z(0, 6.28), b = Z(0, 6.28), wild = Math.min(1, i / 3), h = hoch * Z(1, 1 + 0.12 * wild), om = ((Math.PI * 9.8) / (2 * h)) * Z(0.92 - 0.2 * wild, 1.06 + 0.3 * wild), v = Math.min(0.22, r), weg = Z(0, 0.3 * wild);      // klappt es nicht gleich, immer wilder
+      const stoss = { v: { x: (-st.p[0] / r) * v + Math.cos(b) * weg, y: h, z: (-st.p[2] / r) * v + Math.sin(b) * weg }, w: { x: Math.cos(a) * om, y: Z(-0.6, 0.6), z: Math.sin(a) * om } };
+      const w = R.World.restoreSnapshot(foto), k = w.getRigidBody(e.b.handle); stossen(k, stoss); for (let n = 0; n < 54; n++) w.step();
+      const p = k.translation(), q = k.rotation(), neu = { ...st, p: [p.x, p.y, p.z], q: [q.x, q.y, q.z, q.w] }, n = dreheZurueck(neu.q, AB); w.free();
+      const gleich = n[0] * vorher[0] + n[1] * vorher[1] + n[2] * vorher[2] > 0.8, oben = neu.p[1] - tiefe(neu) > 0.035, note = braunVon(st.b, n) + (gleich ? 1 : 0) + (oben ? 0.3 : 0) + (Math.hypot(p.x, p.z) > 0.26 ? 2 : 0);
+      if (!best || note < best.note) best = { stoss, note }; if (note < 0.3) break;
+    }
+    stossen(e.b, best.stoss);
+  }
   ruhig(v = 0.02) { for (const { b } of this.koerper.values()) { const l = b.linvel(), a = b.angvel(); if (Math.hypot(l.x, l.y, l.z) > v || Math.hypot(a.x, a.y, a.z) > v * 12) return false; } return true; }
   lagen() { return [...this.koerper.values()].map(({ st }) => ({ i: st.i, p: st.p.map((x) => +x.toFixed(4)), q: st.q.map((x) => +x.toFixed(4)) })); }
   frei() { this.w.free(); this.koerper.clear(); }

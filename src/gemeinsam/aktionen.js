@@ -45,6 +45,7 @@ export function aktionen(z, sp, id) {
       return stuecke && passt(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
     case 'teller':
       if (!h) return z.stapel > 0 ? [A('nehmen', 'Teller nehmen')] : [];
+      if (stuecke) return z.stapel > 0 && !istGanz(h) ? [A('auflegen', 'Auf einen Teller legen')] : [];
       return teller && !h.teile.length && !h.sauce.length ? [A('zurueck', 'Zurückstellen')] : [];
     case 'spuele':
       if (besetzt) return [];
