@@ -44,8 +44,9 @@ systemctl status muncler-cuisine muncler-stats caddy      # läuft alles?
 journalctl -u muncler-cuisine -f                          # Fehler mitlesen
 ```
 
-Das frühere Spiel (Dorf Munkelbach, Godot) ist angehalten. Sein Spielstand liegt noch unter `/opt/muncler/speicher/`, die Dateien
-unter `/opt/muncler/game`. Beides darf weg, sobald Moritz es ausdrücklich sagt.
+Das frühere Spiel (Dorf Munkelbach) ist seit dem 20.12.2026 auf Wunsch von Moritz vom Server gelöscht, samt Spielstand, Diensten und Godot.
+Der Code bleibt unter der Marke `v9-munkelbach`. In `/opt/muncler/stats` liegen noch Ereignisse der früheren Spiele, die Auswertung
+überspringt sie.
 
 ## Admin-Seite
 

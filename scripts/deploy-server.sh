@@ -28,8 +28,6 @@ chmod 755 /opt/muncler /opt/muncler/www /opt/muncler/www/admin /opt/muncler/stat
 chown root:root /etc/caddy/Caddyfile /etc/systemd/system/muncler-stats.service /etc/systemd/system/muncler-cuisine.service
 chmod 644 /etc/caddy/Caddyfile /etc/systemd/system/muncler-stats.service /etc/systemd/system/muncler-cuisine.service
 systemctl daemon-reload
-# Das frühere Spiel (Dorf und Vermittler) anhalten. Seine Dateien und Spielstände bleiben liegen.
-for u in $(systemctl list-units --all --plain --no-legend 'muncler@*' 'muncler-match*' | awk '{print $1}'); do systemctl disable --now --quiet "$u" && echo "Altes Spiel angehalten: $u"; done
 systemctl enable --quiet muncler-stats muncler-cuisine
 systemctl restart muncler-stats
 [ "$NUR_ADMIN" = 1 ] || systemctl restart muncler-cuisine
