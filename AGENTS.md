@@ -42,6 +42,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /grundriss.js` | wo alles steht, Hindernisse |
 | `… /bau.js` | Modellbaukasten (kantige Formen) |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
+| `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |
 | `raum/` | Küche und Saal als Code; `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`) |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |
 | `web/`, `admin/` | Startseite, Titelbild, Admin-Seite |

@@ -67,19 +67,21 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 | Entscheid | Grund |
 |---|---|
 | Weiche Modelle aus Code, warmes Kerzenlicht, leichter Dunst | Moritz mochte das am Dorf; Modelle von anderen Seiten sind nicht nötig und wären schwer |
+| Runde Silhouetten, anliegende Kleidung und weiche Schattierung nur für Figuren | Gemeinsame Eckpunkte sparen Speicher. Gesichter und Stoff wirken runder, der Raum und die Zutaten behalten ihre Kanten. |
 | Blick schräg von oben, die Schwingtür immer hinten in der Mitte | so kennt man sich in beiden Räumen sofort aus |
 | Im Hochformat rückt die Kamera weiter weg und steiler | sonst sieht man auf dem Handy nur die eigene Mütze |
 | Im Titelbild verschwindet die Schrift an der Wand | sonst steht «Muncler Cuisine» zweimal im Bild |
 
 ## Ton
 
-Alles wird im Browser erzeugt (`ton.js`), es gibt keine Tondateien.
+Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen in `musik.js`. Es gibt keine Tondateien zum Herunterladen.
 
-- Beide Räume klingen **immer**, der andere aber durch die Tür: leiser und dumpf (Tiefpass bei rund 500 Hz). Beim Durchgehen wird umgeblendet, ZACK.
-- Küche: Schlagzeug, Bläser und Geklapper werden mit der Hektik dichter. Wenn es brennt, piept der **Rauchmelder**, und im Saal hört
-  man ihn ganz leise. Das ist der Witz.
-- Saal: ruhiges Jazztrio (Klavier, Bass, Besen).
-- Gemischt wurde nach Messung, nicht nach Gehör: Küche im Chaos rund 8 dB lauter als der Saal. **Ob es gut klingt, muss ein Mensch sagen.**
+- Früher liefen zwei unterschiedliche Stücke gleichzeitig. Der Galopp bis 208 BPM war beim Kochen zu hektisch.
+  Jetzt teilen sich Küche und Saal 32 Takte in F mit 94 BPM. Die Schwingtür wechselt den Klang, der Takt bleibt gleich.
+- In der Küche spielt eine gezupfte Gitarre, der Bass betont die Eins und Drei. Bei Pannen klappert es etwas mehr.
+  Der Rauchmelder bleibt auch durch die geschlossene Tür leise hörbar.
+- Im Saal spielen Klavier, gehender Kontrabass und Besen. Im zweiten Durchgang übernimmt die Gitarre acht Takte.
+- Der Nachbarraum ist gedämpft und leiser. Die Regler für Musik und Effekte bleiben getrennt.
 
 ## Technik
 

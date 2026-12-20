@@ -9,8 +9,14 @@ Stand: 20.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 10.
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
 | Packen, werfen, rempeln, losstrampeln | fertig |
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
-| Ton | fertig, nur gemessen, **nie von einem Menschen angehört** |
+| Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Im Repo seit der ersten Veröffentlichung
+
+- Köche und Gäste mit glatteren Formen, angepassten Gesichtern, Kleidung und Gang. Beim Tragen bleibt der Teller ruhiger.
+- Gemeinsames Stück in zwei Arrangements. Die Küche wird bei Pannen nicht mehr schneller.
+- Änderungen nur im Browserteil, ohne Änderung am Spielstand oder am Netzwerkprotokoll.
 
 ## Was geprüft ist
 

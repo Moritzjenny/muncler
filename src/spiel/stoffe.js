@@ -24,11 +24,48 @@ export const STOFF = {
   leucht: new MeshBasicMaterial({ vertexColors: true }),
 };
 
+// Nur die Figurenteile teilen sich Eckpunkte. So interpoliert die GPU die Normalen
+// auf der Haut und dem Stoff. Unterschiedliche Farben bleiben an der Naht getrennt.
+const weich = new Map();
+function rundeForm(liste, material) {
+  if (!weich.has(material)) {
+    const m = material.clone();
+    m.flatShading = false;
+    weich.set(material, m);
+  }
+  const punkte = new Map(), ort = [], farben = [], index = [];
+  for (const [a, b, c, s] of liste) {
+    for (const p of [a, b, c]) {
+      // Die Naht der letzten und ersten Drehung schliessen (sin(2π) ≈ 0).
+      const id = p.map(x => Math.round(x * 1e5)).join(',') + '/' + s.f;
+      let i = punkte.get(id);
+      if (i === undefined) {
+        i = ort.length / 3;
+        punkte.set(id, i);
+        ort.push(...p);
+        farben.push(...s.f.map(lin));
+      }
+      index.push(i);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(ort), 3));
+  g.setAttribute('color', new BufferAttribute(new Float32Array(farben), 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return new Mesh(g, weich.get(material));
+}
+
 /** Macht aus einem Bau ein Objekt. Alles Gleichartige wird zu einem einzigen Netz verschmolzen. */
-export function objekt(b, schatten = true) {
+export function objekt(b, schatten = true, rund = false) {
   const gruppen = new Map();
   for (const d of b.dreiecke) { const k = d[3].leucht ? 'leucht' : d[3].art; let g = gruppen.get(k); if (!g) gruppen.set(k, (g = [])); g.push(d); }
   const netze = [...gruppen].map(([k, l]) => {
+    if (rund) {
+      const m = rundeForm(l, STOFF[k]);
+      m.castShadow = schatten && k !== 'leucht'; m.receiveShadow = schatten;
+      return m;
+    }
     const p = new Float32Array(l.length * 9), c = new Float32Array(l.length * 9);
     l.forEach((d, i) => { const f = d[3].f.map(lin); for (let e = 0; e < 3; e++) for (let a = 0; a < 3; a++) { p[i * 9 + e * 3 + a] = d[e][a]; c[i * 9 + e * 3 + a] = f[a]; } });
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('color', new BufferAttribute(c, 3)); g.computeVertexNormals();
@@ -37,5 +74,5 @@ export function objekt(b, schatten = true) {
   if (netze.length === 1) return netze[0];
   const g = new Group(); netze.forEach((m) => g.add(m)); return g;
 }
-export const bauen = (fn, schatten) => { const b = new Bau(); fn(b); return objekt(b, schatten); };
+export const bauen = (fn, schatten, rund) => { const b = new Bau(); fn(b); return objekt(b, schatten, rund); };
 export const farbe = (h) => new Color(h);
