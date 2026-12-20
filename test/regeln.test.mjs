@@ -47,4 +47,15 @@ test('Unsinnige Wünsche ändern nichts und werfen nichts um', () => {
   const { k, z } = neu(1), vorher = Object.keys(z).join(); const boese = [null, 1, 'x', [], {}, { t: 'tun' }, { t: 'tun', z: '__proto__', a: 'nehmen' }, { t: 'tun', z: 'constructor', a: 'x' }, { t: 'stand', z: 'brett1', teile: 'x' }, { t: 'stand', z: 'brett1', teile: [{ i: -1 }] }, { t: 'o', x: NaN, z: 1 / 0 }, { t: 'o', r: 'zz', x: 1, z: 1 }, { t: 'mini', z: 'topf', an: true }, { t: 'wurf', w: 'hoch' }, { t: 'packen', wen: 'p0' }, { t: 'packen', gast: 'toString' }, { t: 'name', i: 99 }, { t: 'weg', i: 3, x: 1e9, zz: -1e9 }, { t: 'hitze', z: 'pfanne1', s: 99 }, { t: 'ruf', i: -4 }, { t: 'rempeln', wen: 'valueOf' }, { t: 'sauber', teile: {} }, { t: 'toString' }];
   for (const m of boese) assert.doesNotThrow(() => k.befehl('p0', m), JSON.stringify(m)); k.befehl('gibtsnicht', { t: 'tuer' }); for (let i = 0; i < 60; i++) k.schritt(1 / 30); assert.equal(Object.keys(z).join(), vorher); assert.ok(Number.isFinite(z.sp.p0.x) && Number.isFinite(z.sp.p0.z)); assert.ok([1, 2, 3].includes(z.gef.pfanne1.hitze)); JSON.stringify(z);
 });
+test('Ich-Sicht: Es zählt, wohin man schaut', () => {
+  const { k, z } = neu(2), s = z.sp.p0, st = STATIONEN.kartoffel;
+  // mit dem Rücken zur Kiste: Von oben gesehen reicht die Nähe, in der Ich-Sicht nicht
+  hin(k, 'p0', st.x + 0.75, st.z, Math.PI / 2); assert.equal(bestesZiel(z, s)?.id, 'kartoffel'); assert.equal(bestesZiel(z, s, true), null);
+  hin(k, 'p0', st.x + 0.75, st.z, -Math.PI / 2); assert.equal(bestesZiel(z, s, true)?.id, 'kartoffel');
+  // zwischen zwei Pfannen gewinnt die, auf die man schaut, auch wenn die andere näher liegt
+  k.befehl('p0', { t: 'tun', z: 'kartoffel', a: 'nehmen' }); assert.equal(s.hand?.art, 'stuecke');
+  const a = STATIONEN.pfanne1, b = STATIONEN.pfanne2, x = a.x + (b.x - a.x) * 0.42, zz = a.z + 0.95; hin(k, 'p0', x, zz, Math.atan2(b.x - x, b.z - zz)); assert.equal(bestesZiel(z, s, true)?.id, 'pfanne2'); hin(k, 'p0', x, zz, Math.atan2(a.x - x, a.z - zz)); assert.equal(bestesZiel(z, s, true)?.id, 'pfanne1');
+  // Kollegen packt man nur, wenn man sie ansieht
+  s.hand = null; hin(k, 'p0', 0, 2.2, 0); hin(k, 'p1', 0.5, 1.9, 0); assert.equal(packbar(z, s)?.wen, 'p1'); assert.equal(packbar(z, s, true), null); hin(k, 'p0', 0, 2.2, Math.atan2(0.5, -0.3)); assert.equal(packbar(z, s, true)?.wen, 'p1');
+});
 test('Alle Gerichte bestehen aus bekannten Zutaten', () => { for (const g of Object.values(GERICHTE)) for (const t of g.teile) assert.ok(ZUTATEN[t.z], t.z); void aktionen; void bestesZiel; void drehungUm; });

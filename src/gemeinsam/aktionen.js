@@ -105,14 +105,14 @@ export function abstand(z, sp, id) {
   const breit = { tisch: 0.62, brett: 0.4, vorrat: 0.36, spuele: 0.4, becken: 0.35 }[o.art] ?? 0.3;
   return Math.max(0, Math.hypot(o.x - sp.x, o.z - sp.z) - breit);
 }
-/** Das beste Ziel vor der Nase: { id, aktionen } */
-export function bestesZiel(z, sp) {
+/** Das beste Ziel vor der Nase: { id, aktionen }. blick: In der Ich-Sicht zählt nur, wohin man schaut */
+export function bestesZiel(z, sp, blick = false) {
   let best = null, wert = 1e9;
   const pruefe = (id, bonus) => {
     const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return;
     const d = abstand(z, sp, id); if (d > REICHWEITE) return;
     const dx = o.x - sp.x, dz = o.z - sp.z, l = Math.hypot(dx, dz) || 1, vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / l;
-    const w = d + (1 - vorne) * 0.55 - bonus; if (w >= wert) return;
+    if (blick && vorne < 0.25 && l > 0.3) return; const w = d + (1 - vorne) * (blick ? 2.2 : 0.55) - bonus; if (w >= wert) return;
     const a = aktionen(z, sp, id); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
   for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, 0);
@@ -124,9 +124,9 @@ export function bestesZiel(z, sp) {
 }
 
 /** Wen könnte man packen? { wen } oder { gast } oder null */
-export function packbar(z, sp) {
+export function packbar(z, sp, blick = false) {
   if (sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt) return null; let best = null, nah = 1.15;
-  const pruefe = (o, was) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = d + (1 - vorne) * 0.25; if (d < 1.15 && w < nah + 0.3) { nah = w; best = { ...was, name: o.name }; } };
+  const pruefe = (o, was) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = d + (1 - vorne) * (blick ? 1.2 : 0.25); if (blick && vorne < 0.35) return; if (d < 1.15 && w < nah + 0.3) { nah = w; best = { ...was, name: o.name }; } };
   for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da) pruefe(o, { wen: o.id });
   for (const g of Object.values(z.gaeste)) if (['zurKueche', 'inKueche'].includes(g.zustand)) pruefe(g, { gast: g.id });
   return best;

@@ -144,6 +144,13 @@ export function vorhang(b, x0, x1, y0, y1, raff, zu, tiefe = 0.1) {
   b.mit(F.gold).bei(xk, raff, 0.1, () => { b.mass(breite * 0.24, 0.045, 0.1); b.kugel(1, 1, 0.05); });
 }
 
+const GEIST = new Map();
+/** Alles, was fn baut, sieht man nur in der Ich-Sicht (Decke, Vorderwand): Von oben schaut man dort hindurch.
+ *  art 1: fest. art 2: lässt beim Backen das Licht von oben durch (Decken), damit die Wände so hell bleiben wie im Blick von oben. */
+export function nurIch(b, art, fn) {
+  const n = b.dreiecke.length; fn(b);
+  for (let i = n; i < b.dreiecke.length; i++) { const d = b.dreiecke[i], k = d[3]; let q = GEIST.get(k); if (!q) GEIST.set(k, (q = {})); d[3] = q[art] || (q[art] = { ...k, nurIch: art }); }
+}
 /** Dunkle Fläche aussen um die Wände, damit man von oben nicht hinter die Kulisse sieht */
 export function aussen(b, R, h, vorne) {
   const w = 7, s = stoff(0x24140e); b.mit(s);

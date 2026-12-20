@@ -1,7 +1,8 @@
 // Die Küche. Entspricht den Konzeptbildern 3 bis 5. Feste Einrichtung; was sich bewegt, baut das Spiel selber.
 import { F } from './farben.js';
 import { RAUM, THEKE, STATIONEN as S } from '../src/gemeinsam/grundriss.js';
-import { aussen, ente, schraenke, platte, knauf, kiste, topf, haengepfanne, tellerstapel, pfeffermuehle, haengelampe, vase, rosen } from './teile.js';
+import { aussen, ente, schraenke, platte, knauf, kiste, topf, haengepfanne, tellerstapel, pfeffermuehle, haengelampe, vase, rosen, nurIch } from './teile.js';
+import { schrift } from './schrift.js';
 import { stoff } from '../src/gemeinsam/bau.js';
 
 const R = RAUM.k, H = 3.05, P2 = Math.PI / 2;
@@ -10,6 +11,54 @@ export function kueche(b) {
   aussen(b, R, H + 0.34, 4.6);
   boden(b); waende(b); rueckseite(b); links(b); rechts(b); insel(b);
   for (const x of [-2.5, 1.75]) b.bei(x, H + 0.7, -0.9, () => haengelampe(b, -0.75, 0.4));
+  nurIch(b, 2, decke); nurIch(b, 1, vorderwand);
+}
+
+// ---------- Nur in der Ich-Sicht: Von oben schaut man durch Decke und Vorderwand in die Küche ----------
+const VORN = 4.6;
+function decke(b) {
+  const y = H + 0.34;
+  b.mit(stoff(0xf3e6cf, { leucht: 0.14 })).weg([[R.x0, y, R.z0], [R.x1, y, R.z0], [R.x1, y, VORN], [R.x0, y, VORN]], [0, 99, 0]);      // ein Hauch Eigenlicht: Die Decke bekommt nur, was vom Boden zurückkommt, und wäre sonst dunkler als die Wände
+  for (const z of [-2.2, -0.55, 1.1, 2.75, 4.2]) b.mit(F.holzDunkel).kasten(R.x0, y - 0.17, z - 0.1, R.x1, y, z + 0.1, 0.012);
+}
+/** Die Wand im Rücken der Kamera: Lieferanteneingang, Tafel, Garderobe, Anrichte */
+function vorderwand(b) {
+  b.bei(0, 0, VORN, () => {
+    b.drehY(Math.PI);                                 // hier zeigt x nach links (−x) und z in den Raum
+    const t0 = -2.3, t1 = -0.7, th = 2.08, m = (t0 + t1) / 2, wand = (x0, y0, x1, y1) => b.flaeche([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]]);
+    b.mit(F.kachel); wand(-4.8, 0, t0, H); wand(t1, 0, 4.8, H); wand(t0, th, t1, H);
+    b.mit(F.holz).kasten(-4.8, H, 0, 4.8, H + 0.34, 0.08, 0.02); b.mit(F.holzDunkel).kasten(-4.8, H - 0.06, 0, 4.8, H, 0.05, 0.01);
+    b.mit(F.goldMatt).kasten(-4.8, 0, 0, t0 - 0.11, 0.12, 0.03, 0.008); b.kasten(t1 + 0.11, 0, 0, 2.47, 0.12, 0.03, 0.008);
+    // Lieferanteneingang: zwei feste Flügel mit runden Fenstern, draussen ist Nacht. Hier fahren die Munclers los, wenn sie anderswo einspringen
+    b.mit(F.gold).kasten(t0 - 0.11, 0, -0.06, t0, th + 0.02, 0.07, 0.015); b.kasten(t1, 0, -0.06, t1 + 0.11, th + 0.02, 0.07, 0.015); b.kasten(t0 - 0.11, th, -0.06, t1 + 0.11, th + 0.12, 0.07, 0.018);
+    for (const [a, c] of [[t0, m - 0.006], [m + 0.006, t1]]) {
+      b.mit(F.gruen).kasten(a, 0.02, -0.02, c, th, 0.028, 0.006); b.mit(F.gold).kasten(a + 0.05, 0.05, 0.028, c - 0.05, 0.3, 0.036, 0.004);
+      b.bei((a + c) / 2, 1.5, 0.028, () => { b.drehX(P2); b.mit(F.gold).dreh([[0.235, 0], [0.235, 0.02], [0.185, 0.02]], 16); b.mit(F.nacht).dreh([[0.185, 0.008], [0, 0.008]], 16); });
+    }
+    for (const s of [-1, 1]) b.mit(F.gold).rohr([[m + s * 0.09, 0.82, 0.03], [m + s * 0.09, 0.84, 0.075], [m + s * 0.09, 1.2, 0.075], [m + s * 0.09, 1.22, 0.03]], 0.016, 6);
+    b.bei(m, th + 0.5, 0, () => { b.mit(F.gold).kasten(-0.03, -0.1, 0, 0.03, 0.08, 0.03, 0.008); b.rohr([[0, 0.02, 0.02], [0, 0.06, 0.15], [0, 0, 0.17]], 0.012, 5); b.bei(0, -0.02, 0.17, () => b.dreh([[0.11, 0], [0.03, 0.06]], 10, { deckel: true })); b.mit(F.lichtWeich).bei(0, -0.07, 0.17, () => b.kugel(0.075, 1, 0)); });
+    // Tafel. Die Zahl wurde noch nie gewischt
+    b.mit(F.gold).rahmen(0.2, 1.0, 1.9, 2.15, 0, 0.07, 0.05, 0.012); b.mit(stoff(0x1d2824)).kasten(0.26, 1.06, 0, 1.84, 2.09, 0.022, 0);
+    b.mit(stoff(0xece6d6)); b.bei(1.05, 1.82, 0.022, () => schrift(b, 'TAGE OHNE BRAND', 0.1, 0.003, 0.07, false)); b.bei(1.05, 1.2, 0.022, () => schrift(b, '0', 0.56, 0.003, 0.04, false));
+    b.mit(F.holzHell).kasten(0.5, 0.96, 0, 1.6, 0.99, 0.07, 0.006); b.mit(stoff(0xf2efe6)).kasten(0.7, 0.99, 0.02, 0.8, 1.006, 0.04, 0.003); b.mit(stoff(0xd4c9b4)).kasten(1.2, 0.99, 0.015, 1.34, 1.03, 0.055, 0.008);
+    // Uhr: Um sieben geht die Tür auf
+    b.bei(1.05, 2.58, 0, () => { b.in(() => { b.drehX(P2); b.mit(F.gold).dreh([[0.25, 0], [0.25, 0.04], [0.205, 0.04]], 16); b.mit(F.creme).dreh([[0.205, 0.022], [0, 0.022]], 16); }); b.mit(F.schwarz).kasten(-0.011, -0.02, 0.024, 0.011, 0.17, 0.03, 0); b.in(() => { b.drehZ(-3.665); b.kasten(-0.014, -0.02, 0.03, 0.014, 0.11, 0.036, 0); }); b.mit(F.gold).bei(0, 0, 0.036, () => b.kugel(0.02, 0, 0)); });
+    // Anrichte mit Vorrat, darüber ein Regal
+    schraenke(b, 2.5, 4.8, 0.6); platte(b, 2.47, 0, 4.8, 0.64);
+    b.bei(2.95, THEKE, 0.32, () => topf(b, 0.19, 0.2)); b.bei(3.5, THEKE, 0.3, () => b.mit(F.porzellan).dreh([[0.1, 0], [0.17, 0.02], [0.17, 0.15], [0.1, 0.15], [0, 0.14]], 14));
+    for (const [x, z, g, f] of [[4.1, 0.3, 1, 0xd9c7a0], [4.45, 0.26, 0.85, 0xcbb489]]) b.bei(x, THEKE + 0.17 * g, z, () => { b.mit(stoff(f)); b.mass(g, 1.15 * g, 0.85 * g); b.kugel(0.17, 1, 0.07, 4); b.bei(0, 0.17, 0, () => b.kugel(0.05, 0, 0.1)); });      // Mehlsäcke
+    b.mit(F.holzHell).kasten(2.6, 1.62, 0, 4.7, 1.67, 0.34, 0.01); for (const x of [2.8, 4.5]) b.mit(F.gold).rohr([[x, 1.36, 0.02], [x, 1.46, 0.18], [x, 1.61, 0.3]], 0.014, 5);
+    b.bei(3.0, 1.67, 0.17, () => topf(b, 0.13, 0.15)); for (const [x, f] of [[3.4, 0x8c5a2c], [3.62, 0x27532f], [3.82, 0xb3262d]]) b.bei(x, 1.67, 0.17, () => b.mit(stoff(f, { art: 'glanz' })).dreh([[0.06, 0], [0.065, 0.14], [0.03, 0.2], [0.028, 0.27]], 8, { boden: true, deckel: true })); b.bei(4.3, 1.67, 0.18, () => efeu(b, 0.5, 6));
+    // Garderobe: Bank, Haken, Kochjacken, eine vergessene Mütze
+    b.mit(F.holzHell).kasten(-4.55, 0.4, 0.02, -2.85, 0.45, 0.42, 0.01); for (const x of [-4.45, -3.7, -2.95]) b.mit(F.holzDunkel).kasten(x - 0.03, 0, 0.05, x + 0.03, 0.4, 0.38, 0.006);
+    b.mit(F.gold).kasten(-4.55, 1.72, 0, -2.85, 1.76, 0.03, 0.008);
+    [-4.3, -3.9, -3.5, -3.1].forEach((x, i) => {
+      b.mit(F.gold).rohr([[x, 1.74, 0.02], [x, 1.74, 0.09], [x, 1.78, 0.11]], 0.012, 5); if (i === 2) return;
+      b.mit(F.tuch).kasten(x - 0.17, 1.02, 0.035, x + 0.17, 1.72, 0.12, 0.03); b.kasten(x - 0.24, 1.3, 0.04, x - 0.16, 1.7, 0.11, 0.025); b.kasten(x + 0.16, 1.3, 0.04, x + 0.24, 1.7, 0.11, 0.025);
+      b.mit(F.gold); for (const s of [-0.05, 0.05]) for (const y of [1.22, 1.38, 1.54]) b.bei(x + s, y, 0.122, () => b.kugel(0.014, 0, 0));
+    });
+    b.bei(-3.25, 0.45, 0.22, () => { b.mit(F.tuch).dose(0.085, 0.11, 10, 0.006); b.bei(0, 0.15, 0, () => { b.mass(1, 0.6, 1); b.kugel(0.125, 1, 0.04); }); });
+  });
 }
 
 function boden(b) {

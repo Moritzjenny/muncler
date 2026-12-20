@@ -1,4 +1,7 @@
-// Backt das Licht der Räume in die Farben der Dreiecke und schreibt web/raum-<name>.bin.
+// Backt das Licht der Räume in die Farben der Dreiecke und schreibt web/raum-<name>.bin und web/raum-<name>-ich.bin.
+// Zwei Sorten Dreiecke: was der Blick von oben sieht, und was nur die Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel).
+// Die zweite Sorte steht in der Datei «-ich». Das Spiel lädt sie nach dem Menü und zeichnet sie nur in der Ich-Sicht.
+// Fürs Licht gibt es die Bauteile der Ich-Sicht nicht: So bleibt der Blick von oben, wie er war, und die Wände sind in beiden Sichten gleich hell.
 //   node raum/backen.mjs            beide Räume, gute Qualität (etwa eine Minute)
 //   node raum/backen.mjs kueche 40  nur die Küche, schnelle Vorschau mit 40 Strahlen
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -21,26 +24,34 @@ async function haupt() {
   for (const name of welche) {
     const t0 = Date.now(), b = new Bau(), mod = await import(`./${name}.js`);
     mod[name](b);
-    const L = LICHT[name], alle = b.dreiecke, stoffe = [...new Set(alle.map((d) => d[3]))], nr = new Map(stoffe.map((s, i) => [s, i]));
-    const st = new Float32Array(new SharedArrayBuffer(stoffe.length * 32));
-    stoffe.forEach((s, i) => st.set([lin(s.f[0]), lin(s.f[1]), lin(s.f[2]), s.leucht, s.art === 'metall' ? 1 : s.art === 'glanz' ? 2 : 0, s.rau], i * 8));
+    // Reihenfolge: erst das Gewöhnliche, dann die festen Bauteile der Ich-Sicht (nurIch 1), zuletzt die Decken (nurIch 2, lassen das Licht durch)
+    const L = LICHT[name], alle = b.dreiecke.slice().sort((x, y) => (x[3].nurIch || 0) - (y[3].nurIch || 0)), stoffe = [...new Set(alle.map((d) => d[3]))], nr = new Map(stoffe.map((s, i) => [s, i])), S = stoffe.length;
+    const n1 = alle.filter((d) => !d[3].nurIch).length, n2 = alle.filter((d) => (d[3].nurIch || 0) < 2).length, ichK = L.ich || [];
+    // Stoffe stehen doppelt in der Liste: Nummer + S heisst «derselbe Stoff, aber nur in der Ich-Sicht zu sehen»
+    const st = new Float32Array(new SharedArrayBuffer(S * 64));
+    stoffe.forEach((s, i) => { for (const o of [i, i + S]) st.set([lin(s.f[0]), lin(s.f[1]), lin(s.f[2]), s.leucht, s.art === 'metall' ? 1 : s.art === 'glanz' ? 2 : 0, s.rau, s.nurIch || 0], o * 8); });
+    const nurIch = (s) => s >= S || !!stoffe[s].nurIch;
     const von = new Uint16Array(new SharedArrayBuffer(alle.length * 2)); alle.forEach((d, i) => { von[i] = nr.get(d[3]); });
     const normale = (d) => einheit(kreuz([d[1][0] - d[0][0], d[1][1] - d[0][1], d[1][2] - d[0][2]], [d[2][0] - d[0][0], d[2][1] - d[0][1], d[2][2] - d[0][2]]));
     const nn = new Float32Array(new SharedArrayBuffer(alle.length * 12)); alle.forEach((d, i) => nn.set(normale(d), i * 3));
-    const B = baum(alle), suche = macheSucher(B), aus = [0, 0];
+    // B: fürs Licht und für den Blick von oben. BG: fürs Licht auf den Bauteilen der Ich-Sicht (sie werfen Schatten aufeinander). BI: was die Ich-Sicht sieht (mit Decke)
+    const B = baum(alle.slice(0, n1)), BG = n2 > n1 ? baum(alle.slice(0, n2)) : B, BI = alle.length > n2 ? baum(alle) : BG, suche = macheSucher(B), sucheIch = macheSucher(BI), aus = [0, 0];
     // Nur behalten, was eine der Kameras überhaupt sehen kann
     const proben = [[0.34, 0.33, 0.33], [0.97, 0.015, 0.015], [0.015, 0.97, 0.015], [0.015, 0.015, 0.97], [0.49, 0.49, 0.02], [0.02, 0.49, 0.49], [0.49, 0.02, 0.49], [0.7, 0.15, 0.15], [0.15, 0.7, 0.15], [0.15, 0.15, 0.7]];
-    const gesehen = (d, n) => {
-      if (!isFinite(n[0])) return false;
+    const zuletzt = new Map();                          // Nachbarn sieht meist dieselbe Kamera: Die probieren wir zuerst
+    const gesehen = (d, n, kameras = L.kameras, such = suche) => {
+      if (!isFinite(n[0]) || !kameras.length) return false;
+      const frei = (p, k) => { const x = k[0] - p[0], y = k[1] - p[1], z = k[2] - p[2]; return x * n[0] + y * n[1] + z * n[2] > 0 && !such(p[0], p[1], p[2], x, y, z, 1, aus, true); };
+      const erst = zuletzt.get(kameras) || 0;
       for (const g of proben) {
         const p = [0, 1, 2].map((a) => d[0][a] * g[0] + d[1][a] * g[1] + d[2][a] * g[2] + n[a] * 0.002);
-        for (const k of L.kameras) {
-          const v = [k[0] - p[0], k[1] - p[1], k[2] - p[2]];
-          if (v[0] * n[0] + v[1] * n[1] + v[2] * n[2] > 0 && !suche(p[0], p[1], p[2], v[0], v[1], v[2], 1, aus, true)) return true;
-        }
+        if (frei(p, kameras[erst])) return true;
+        for (let i = 0; i < kameras.length; i++) if (i !== erst && frei(p, kameras[i])) { zuletzt.set(kameras, i); return true; }
       }
       return false;
     };
+    /** 0: der Blick von oben sieht es. 1: nur die Ich-Sicht. −1: niemand */
+    const sicht = (t) => { const d = [pos[t[0]], pos[t[1]], pos[t[2]]]; return !nurIch(t[4]) && gesehen(d, t[3]) ? 0 : gesehen(d, t[3], ichK, sucheIch) ? 1 : -1; };
     // Punkte sammeln; gleiche Stelle, gleiche Richtung, gleicher Stoff = ein Punkt
     const pos = [], nor = [], sto = [], mit = [], map = new Map(), farbe = [];
     const ecke = (p, n, s, m) => {
@@ -70,9 +81,9 @@ async function haupt() {
     };
     const weite = (a, c) => Math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1], pos[a][2] - pos[c][2]);
     while (teile((a, c) => weite(a, c) > 0.62));
-    const sichtbar = netz.filter((t) => gesehen([pos[t[0]], pos[t[1]], pos[t[2]]], t[3]));
-    netz = sichtbar; { const neu = netz.map((t) => [[pos[t[0]], pos[t[1]], pos[t[2]]], t[3], t[4]]); pos.length = nor.length = sto.length = mit.length = 0; map.clear(); netz = neu.map(([d, n, s]) => dreh(d, n, s)); }
-    const arbeit = Array.from({ length: Math.max(1, cpus().length - 1) }, () => new Worker(new URL(import.meta.url), { workerData: { B, st, von, nn, name, strahlen } }));
+    const sichtbar = netz.map((t) => [t, sicht(t)]).filter(([, a]) => a >= 0), obenZahl = sichtbar.filter(([, a]) => !a).length;
+    { const neu = sichtbar.map(([t, a]) => [[pos[t[0]], pos[t[1]], pos[t[2]]], t[3], a && t[4] < S ? t[4] + S : t[4]]); pos.length = nor.length = sto.length = mit.length = 0; map.clear(); netz = neu.map(([d, n, s]) => dreh(d, n, s)); }
+    const arbeit = Array.from({ length: Math.max(1, cpus().length - 1) }, () => new Worker(new URL(import.meta.url), { workerData: { B, BG, st, von, nn, name, strahlen } }));
     const rechne = async () => {
       const a = farbe.length, n = pos.length - a; if (!n) return;
       const ein = new Float32Array(new SharedArrayBuffer(n * 40)), raus = new Float32Array(new SharedArrayBuffer(n * 16)), zaehler = new Int32Array(new SharedArrayBuffer(4));
@@ -82,33 +93,33 @@ async function haupt() {
     };
     await rechne();
     for (const min of [0.3, 0.15, 0.075]) {            // feiner teilen, wo das Licht schnell wechselt (Schattenkanten)
-      teile((a, c) => { const l = weite(a, c); if (l < min) return false; const x = farbe[a], y = farbe[c]; if (!x || !y) return false; if (x[3] || y[3]) return l > (x[3] !== y[3] ? 0.17 : 0.45); const h = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]); return Math.abs(h(x) - h(y)) > (L.fein || 0.06); });
+      teile((a, c) => { const l = weite(a, c); if (l < min) return false; const x = farbe[a], y = farbe[c]; if (!x || !y) return false; if (x[3] || y[3]) return l > (x[3] !== y[3] ? 0.17 : 0.45); const h = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]); return Math.abs(h(x) - h(y)) > (L.fein || 0.06) * (nurIch(sto[a]) && nurIch(sto[c]) ? L.feinIch || 1.5 : 1); });      // was nur die Ich-Sicht sieht, wird etwas gröber geteilt: Das spart Daten
       await rechne();
     }
     arbeit.forEach((w) => w.terminate());
     // Punkte, die unter einem Möbel stecken, übernehmen die Farbe ihrer freien Nachbarn (sonst schwarze Zacken)
-    netz = netz.filter((t) => !(farbe[t[0]][3] || farbe[t[1]][3] || farbe[t[2]][3]) || gesehen([pos[t[0]], pos[t[1]], pos[t[2]]], t[3]));
+    netz = netz.filter((t) => !(farbe[t[0]][3] || farbe[t[1]][3] || farbe[t[2]][3]) || sicht(t) >= 0);
     for (let mal = 0; mal < 12; mal++) {
       const nachbar = new Map();
       for (const t of netz) for (let i = 0; i < 3; i++) if (farbe[t[i]][3]) { let q = nachbar.get(t[i]); if (!q) nachbar.set(t[i], (q = [])); for (let j = 1; j < 3; j++) { const c = farbe[t[(i + j) % 3]]; if (!c[3]) q.push(c); } }
       if (!nachbar.size) break;
       for (const [i, q] of nachbar) if (q.length) farbe[i] = [0, 1, 2].map((a) => (q.reduce((x, c) => x + c[a], 0) / q.length) * 0.82);
     }
-    schreibe(name, netz, pos, farbe, sto, stoffe);
-    console.log(`${name}: ${alle.length} Dreiecke, davon ${sichtbar.length} sichtbar → ${netz.length} gebacken in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    // Beide Dateien teilen sich dasselbe Raster für die Orte: So passen ihre Kanten ohne Ritzen aneinander
+    const rand = { min: [9e9, 9e9, 9e9], max: [-9e9, -9e9, -9e9] }; for (const t of netz) for (let i = 0; i < 3; i++) for (let a = 0; a < 3; a++) { const x = pos[t[i]][a]; if (x < rand.min[a]) rand.min[a] = x; if (x > rand.max[a]) rand.max[a] = x; }
+    schreibe(name, netz.filter((t) => !nurIch(t[4])), pos, farbe, sto, stoffe, rand); schreibe(`${name}-ich`, netz.filter((t) => nurIch(t[4])), pos, farbe, sto, stoffe, rand);
+    console.log(`${name}: ${alle.length} Dreiecke, davon ${obenZahl} von oben und ${sichtbar.length - obenZahl} nur in der Ich-Sicht zu sehen → ${netz.length} gebacken (${netz.filter((t) => nurIch(t[4])).length} nur Ich-Sicht) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
 }
 
-function schreibe(name, netz, pos, farbe, sto, stoffe) {
+function schreibe(name, netz, pos, farbe, sto, stoffe, { min, max }) {
   const neu = new Map(), vp = [], vc = [], ind = [];
   for (const t of netz) for (let i = 0; i < 3; i++) {
-    const p = pos[t[i]], c = farbe[t[i]].slice(0, 3).map((x) => Math.max(0, Math.min(255, Math.round(srgb(x) * 255)))), m = stoffe[sto[t[i]]].muster;
+    const p = pos[t[i]], c = farbe[t[i]].slice(0, 3).map((x) => Math.max(0, Math.min(255, Math.round(srgb(x) * 255)))), m = stoffe[sto[t[i]] % stoffe.length].muster;
     const k = p.map((x) => Math.round(x * 2000)).join() + '|' + c.map((x) => x >> 2).join() + '|' + m;       // fast gleiche Punkte zusammenlegen
     let j = neu.get(k); if (j === undefined) { j = vp.length; neu.set(k, j); vp.push(p); vc.push([...c, m]); }
     ind.push(j);
   }
-  const min = [9e9, 9e9, 9e9], max = [-9e9, -9e9, -9e9];
-  for (const p of vp) for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], p[a]); max[a] = Math.max(max[a], p[a]); }
   const nV = vp.length, nI = ind.length;
   const kopf = Buffer.alloc(40); kopf.writeUInt32LE(0x4d434e32, 0); kopf.writeUInt32LE(nV, 4); kopf.writeUInt32LE(nI, 8);
   for (let a = 0; a < 3; a++) { kopf.writeFloatLE(min[a], 16 + a * 4); kopf.writeFloatLE(max[a] - min[a], 28 + a * 4); }
@@ -121,12 +132,12 @@ function schreibe(name, netz, pos, farbe, sto, stoffe) {
   for (let a = 0; a < 4; a++) { let alt = 0; teile.push(ebene(vc.map((c) => { const d = zick(c[a] - alt, 8) & 255; alt = c[a]; return d; }), 1)); }
   const alles = Buffer.concat(teile);
   writeFileSync(new URL(`../web/raum-${name}.bin`, import.meta.url), alles);
-  console.log(`  ${nV} Punkte, ${(alles.length / 1024).toFixed(0)} KB, gepackt ${(gzipSync(alles, { level: 9 }).length / 1024).toFixed(0)} KB`);
+  console.log(`  ${name}: ${nV} Punkte, ${(alles.length / 1024).toFixed(0)} KB, gepackt ${(gzipSync(alles, { level: 9 }).length / 1024).toFixed(0)} KB`);
 }
 
 // ---------- Rechnen (in mehreren Arbeitern gleichzeitig) ----------
 function arbeiter() {
-  const { B, st, von, nn, name, strahlen } = workerData, L = LICHT[name], suche = macheSucher(B), aus = [0, 0], r = zufall(1 + Math.floor(Math.random() * 1e6));
+  const { B, BG, st, von, nn, name, strahlen } = workerData, L = LICHT[name], sucheB = macheSucher(B), sucheG = BG === B ? sucheB : macheSucher(BG), aus = [0, 0], r = zufall(1 + Math.floor(Math.random() * 1e6)); let suche = sucheB;
   const env = L.himmel, lampen = L.lampen.map((l) => ({ ...l }));
   // Licht, das direkt von den Lampen auf einen Punkt fällt
   const direkt = (px, py, pz, nx, ny, nz, proben, ziel) => {
@@ -157,7 +168,7 @@ function arbeiter() {
     for (;;) {
       const a = Atomics.add(zaehler, 0, 64); if (a >= n) break;
       for (let i = a; i < Math.min(n, a + 64); i++) {
-        const o = i * 10, nx = ein[o + 3], ny = ein[o + 4], nz = ein[o + 5], s = ein[o + 6] * 8;
+        const o = i * 10, nx = ein[o + 3], ny = ein[o + 4], nz = ein[o + 5], s = ein[o + 6] * 8; suche = st[s + 6] ? sucheG : sucheB;
         // ein Hauch zur Mitte des Dreiecks hin, damit der Punkt nicht in der Nachbarwand steckt
         const zx = ein[o + 7] - ein[o], zy = ein[o + 8] - ein[o + 1], zz = ein[o + 9] - ein[o + 2], zl = Math.hypot(zx, zy, zz) || 1, e = Math.min(0.012, zl * 0.2) / zl;
         const px = ein[o] + zx * e + nx * 0.004, py = ein[o + 1] + zy * e + ny * 0.004, pz = ein[o + 2] + zz * e + nz * 0.004;
@@ -172,7 +183,7 @@ function arbeiter() {
           blick(px, py, pz, tx * x + bx * y + nx * z, ty * x + by * y + ny * z, tz * x + bz * y + nz * z, false, Z);
           for (let h = 0; h < 3; h++) E[h] += Z[h] / N;
         }
-        direkt(px, py, pz, nx, ny, nz, metall ? 8 : 24, D);
+        if (st[s + 6] === 2 && L.deckeOhneLampen) D[0] = D[1] = D[2] = 0; else direkt(px, py, pz, nx, ny, nz, metall ? 8 : 24, D);      // Küchendecke: Die Schirme der Hängelampen werfen sonst ein unruhiges Muster
         const F = [0, 0, 0];
         if (metall || glanz) {                     // Spiegelung, so wie die feste Kamera sie sieht
           const K = L.auge, vx = px - K[0], vy = py - K[1], vz = pz - K[2], vl = Math.hypot(vx, vy, vz), ix = vx / vl, iy = vy / vl, iz = vz / vl, cn = ix * nx + iy * ny + iz * nz;

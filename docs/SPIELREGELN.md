@@ -89,6 +89,11 @@ die eigenen. Dazu steht da, was morgen neu ist.
 Laufen (WASD, Pfeile oder Daumen), `E` die naheliegende Aktion, `F` die zweite, `Q` packen und werfen, `Leertaste` Anlauf,
 `T` rufen, `Esc` Menü. Der goldene Pfeil zeigt, was gerade am meisten hilft. Er ist nur ein Vorschlag und lässt sich ausschalten.
 
+**Ich-Sicht** (Vorgabe; `V` oder das Menü schaltet zum Blick von oben und zurück): Die Maus dreht den Blick, man läuft mit WASD dorthin,
+wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maustaste = `E`, rechte = `Q`. Bedient wird, was man ansieht.
+Auf dem Handy läuft der linke Daumen und der rechte wischt den Blick. Wer hinfällt, sieht die Küche schief vom Boden; wer getragen oder
+geworfen wird, schaut von dort, wo er gerade ist.
+
 Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, Wein, den Hummer oder einen Kollegen.
 
 ## Minispiele

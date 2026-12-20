@@ -24,6 +24,18 @@ Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, st
 - Der goldene Pfeil widerspricht sich nicht mehr, wenn zwei Gäste dieselbe Zutat verschieden klein wollen.
 - Statistik: zeigt, welche Überraschungen gewählt werden und wie diese Abende ausgehen. Automatische Testbesuche zählen nicht mehr mit.
 
+## Zum Ausprobieren: Ich-Sicht (20.12.2026, nur Webseite)
+
+Erster von fünf Wünschen nach Version 13 (siehe `ENTSCHEIDUNGEN.md`, «Was Moritz will»). Die andern vier folgen: mehr Plagen, Wein
+einschenken, Geräte kaufen, andere Orte (Mensa, Hochzeit).
+
+- **Man sieht die Küche aus den eigenen Augen.** Maus (oder rechter Daumen) schaut, WASD läuft, Klick = `E`, Rechtsklick = `Q`.
+  `V` oder das Menü schaltet zurück zum Blick von oben; das Spiel ist in beiden Sichten dasselbe.
+- Küche und Saal haben dafür Decke und Vorderwand bekommen: Lieferantentür, Tafel «Tage ohne Brand: 0», Garderobe, Kassettendecke,
+  und durch Schwingtür und Durchreiche sieht man aus dem Saal ein Stück Küche.
+- Was man trägt, sieht man unten rechts. Wen man trägt, hält man vor sich. Wer hinfällt, liegt schief am Boden.
+- Offen: ob Moritz die Ich-Sicht behalten will. Dann lohnt es sich, die Räume geschlossen zu beleuchten und den Blick von oben aufzugeben.
+
 ## Nachbesserung: Pfanne (20.12.2026, nur Webseite)
 
 - **Nichts fällt mehr durch die Pfanne.** Sie ist in der Physik so gross wie im Bild und massiv, bewegt sich gleichmässig, und der Wender
@@ -49,7 +61,7 @@ Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, st
 
 ## Was geprüft ist
 
-- `npm test`: 105 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 106 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -58,6 +70,9 @@ Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, st
   mit Gleichstand und Gummiband. Alle 28 Paare von Überraschungen mit geübten und umständlichen Blechköchen.
 - Auf dem echten Server: zu zweit mit Code, Menü nach 0.2 bis 0.9 s, alles geladen nach 0.5 bis 1 s.
 - Verbindung weg und wieder da, Server neu gestartet, Seite neu geladen.
+- Ich-Sicht: Bilder aus allen Ecken beider Räume, ein ganzes Gericht in Chrome und Safari-Technik, Handy quer und hoch mit echten
+  Berührungen, zu zweit packen, tragen und werfen. Das Einfangen der Maus lässt sich ohne Fenster nicht prüfen (der Browser lehnt es ab):
+  Dort ist nur der Ablauf mit nachgestelltem Einfang geprüft. **Mit echter Maus hat es noch niemand gespielt.**
 
 ## Was man noch nicht weiss
 

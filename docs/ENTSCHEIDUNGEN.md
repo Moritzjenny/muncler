@@ -34,6 +34,15 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 - Nach vier Abenden zu zweit: «richtig cool», «recht witzig», aber «wiederholt sich dann aber immer ein bisschen», und er sei überfragt, wie
   man es länger unterhaltsam macht. Die Antwort darauf ist Version 13 (siehe «Kein Abend wie der andere»).
 - Ausgearbeitete Ideen des anderen Agenten (Kampagne, Personal, Upgrades, weitere Minispiele) sind Vorschläge, keine Pflicht.
+- Nach Version 13 (20.12.2026): Die Karten mit den Sonderbedingungen seien lustig, «man hat's aber schnell gesehen», weil es «immer die gleiche
+  Küche, immer die gleiche Sache, immer die gleichen Menüs» sei. Darum fünf neue Wünsche, alle auf einmal («versuch die bitte umzusetzen, was geht»):
+  1. **Wein einschenken.**
+  2. **Komplette Ortswechsel:** «Munclers sind halt irgendwie so Köche, die einspringen müssen.» Mal Catering an einer Hochzeit (herumlaufen
+     und verteilen), mal Mensa (viel anrichten, eins nach dem andern). Sie «müssen dann halt plötzlich losfahren». Dazu passende neue Minispiele
+     und weitere Orte und Aufgaben rund ums Gastgewerbe.
+  3. **Noch mehr Mechanismen, um andere zu plagen.**
+  4. Ausprobieren, wie es wäre, **immer aus der Ich-Sicht** zu arbeiten.
+  5. Mit dem Geld **Küchengeräte kaufen**, die die Schritte der einfachen Gerichte der ersten Abende leichter machen und automatisieren.
 
 ## Grundsätze
 
@@ -103,6 +112,10 @@ Was dabei gemessen wurde:
 | Das Zeichen auf einem Stück gehört immer zu diesem Stück, auch wenn ein anderes davorliegt | sonst klickt man und wendet das falsche |
 | Die Pfanne ist in der Physik genau so gross wie im Bild und hat massive Wände (`ring` in `physik.js`). Sie bewegt sich in festen Rechenschritten und nie schneller als 1,8 m/s, und der Wender schiebt nicht über den Rand hinaus | Moritz: «das Steak ist manchmal durch die Pfanne gefallen, komisch, wie ein Bug». Der Rand war ein 2,4 cm dünnes Blech, fast 5 cm weiter innen als der sichtbare: Das Steak drückte sich mit der Kante hindurch und wurde dann durch den Boden gezogen. Bei einem Ruckler sprang die Pfanne ausserdem in einem Satz durchs Essen |
 | Beim Verlassen der Pfanne kommt sie zurück auf die Flamme, und es wird gewartet, bis alles liegt (`Braten.absetzen`) | sonst hinge für die anderen ein Stück in der Luft oder die Pfanne stünde schief |
+| **Ich-Sicht: Man läuft, wohin man schaut, und bedient, was man ansieht** (`bestesZiel(z, sp, true)`, `packbar(z, sp, true)`). Von oben zählt weiter vor allem die Nähe | in der Ich-Sicht ist «das vor der Nase» das, was im Bild ist; ein Knopf für die Kiste im Rücken wäre verwirrend |
+| Ich-Sicht am Computer: Die Maus ist eingefangen und dreht den Blick, linke Taste = `E`, rechte = `Q`. `Esc` gibt die Maus frei und öffnet die Pause. Minispiele und Fenster bekommen den Zeiger zurück, danach wird er von selbst wieder eingefangen (`zeigerPruefen`) | so braucht man nur WASD und die Maus. Lehnt der Browser das Einfangen ab (er verlangt einen Klick), steht «Klick ins Bild» da |
+| Ich-Sicht auf dem Handy: linker Daumen läuft, rechter Daumen wischt den Blick, die Knöpfe bleiben | ein zweiter Stick wäre den Knöpfen im Weg |
+| Liegt das Ziel des goldenen Pfeils nicht im Bild, zeigt ein Pfeil am Bildrand die Drehrichtung | in der Ich-Sicht sieht man den Pfeil im Rücken nicht |
 
 ## Bild
 
@@ -115,6 +128,12 @@ Was dabei gemessen wurde:
 | Gäste kommen hinten in der Mitte herein: Windfang mit rotem Vorhang und Blick auf die Nacht | Schriftzug, Ente und goldener Rahmen wie im Konzeptbild bleiben; der Vorhang verhindert, dass man den Eingang für die Küchentür hält |
 | Im Hochformat rückt die Kamera weiter weg und steiler | sonst sieht man auf dem Handy nur die eigene Mütze |
 | Im Titelbild verschwindet die Schrift an der Wand | sonst steht «Muncler Cuisine» zweimal im Bild |
+| **Ich-Sicht als Vorgabe, Blick von oben mit `V` oder im Menü** (gemerkt in `mc.werte.sicht`) | Moritz will ausprobieren, «wie es wäre, wenn wir IMMER aus der First-Person-View arbeiten». Der alte Blick bleibt, bis er sich entschieden hat: Beides ist dasselbe Spiel, nur die Kamera und das Zielen sind anders |
+| Augen auf 1,36 m (`AUGE` in `welt.js`), liegend auf 0,42 m und schief, getragen auf 2 m (über der Mütze des Trägers) | Die Köche sind klein: Augen auf 1,1 m, darüber die Mütze. Bei 1,56 m sah man vom Kollegen nur die Mütze. Zu tief geht auch nicht, sonst sieht man nicht mehr auf Brett und Pfanne |
+| Die eigene Figur wird in der Ich-Sicht nicht gezeichnet. Was man trägt, erscheint unten rechts auf einer eigenen kleinen Bühne über dem fertigen Bild (`ichHand`), auf 62 % verkleinert | so steckt es nie in einer Wand, und eine Kartoffel verdeckt nicht das halbe Bild. Wen man trägt, hält man vor sich statt über dem Kopf |
+| Decke, Vorderwand der Küche (Lieferantentür, Tafel «Tage ohne Brand: 0», Garderobe) und die volle Wand zwischen Saal und Küche gibt es **nur in der Ich-Sicht** | von oben schaut man genau dort hindurch. Sie stehen in eigenen Dateien (`raum-*-ich.bin`), zusammen mit allen Rückseiten der Möbel, die der Blick von oben nie sieht |
+| Für das Licht gibt es diese Bauteile nicht (ausser untereinander): Die Räume sind beleuchtet, als wären sie offen | so sieht der Blick von oben genau aus wie vorher, und die Wände sind in beiden Sichten gleich hell. Die Küchendecke bekommt kein direktes Lampenlicht, sonst zeichnen die Lampenschirme ein unruhiges Muster |
+| Im Saal ist die Schwingtür in der Ich-Sicht mannshoch, von oben halbhoch | halbhoch sähe man in der Ich-Sicht in ein Loch; von oben verdeckte eine ganze Tür die Gäste |
 
 ## Ton
 
@@ -135,6 +154,7 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Zutaten als Schnitt von Ebenen | beliebig oft schneidbar, ein Stück braucht nur ein paar Zahlen im Netz, überall gleich |
 | Rapier 0.14 (nicht neuer) | 0,5 MB statt 1,2 MB, kann alles Nötige; lädt im Hintergrund |
 | Licht vorgerechnet (`raum/backen.mjs`) | sieht weich und warm aus, kostet auf dem Handy nichts |
+| Jeder Raum besteht aus zwei Dateien: `raum-x.bin` (was der Blick von oben sieht, wie bisher) und `raum-x-ich.bin` (was nur die Ich-Sicht sieht). Beim Backen entscheiden zwei Sätze Kameras (`kameras` und `ich` in `licht.mjs`), was wohin kommt. Die zweite Datei lädt nach dem Menü | bis das Spiel startbar ist, lädt weiterhin knapp 2 MB; die 0,3 MB für die Ich-Sicht kommen, während man im Menü ist. Beide Dateien benutzen dasselbe Raster, darum passen die Kanten ohne Ritzen |
 | Küche und Saal sind zwei Bühnen mit derselben Blickrichtung | nur ein Raum wird gezeichnet; beim Durchgehen beginnt der Blick nah an der Tür und geht dann auf |
 | Wo die Schwingtür ist und in welche Richtung es hineingeht, steht nur in `RAUM` (`tuerZ`, `hinein`). Alle anderen fragen `vorTuer()` und `hinterTuer()` | so lässt sich ein Raum drehen, ohne überall Zahlen zu suchen |
 | Server in Node, dieselbe Regel-Datei im Browser | allein spielen braucht keinen Server, und es gibt nur eine Wahrheit |

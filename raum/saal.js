@@ -2,7 +2,7 @@
 // Hinten in der Mitte kommen die Gäste herein. Vorne, unten im Bild, liegt die Küche: Schwingtür und Durchreiche.
 import { F } from './farben.js';
 import { RAUM, TISCH, STUHL, TISCHE, FLUEGEL, STATIONEN as S } from '../src/gemeinsam/grundriss.js';
-import { aussen, ente, vase, rosen, leuchter, vorhang, kerze, knauf } from './teile.js';
+import { aussen, ente, vase, rosen, leuchter, vorhang, kerze, knauf, topf, haengepfanne, nurIch } from './teile.js';
 import { schrift } from './schrift.js';
 import { stoff, MUSTER } from '../src/gemeinsam/bau.js';
 import { zufall } from '../src/gemeinsam/form.js';
@@ -17,6 +17,43 @@ export function saal(b) {
   aussen(b, R, H + 0.3, V);
   for (const x of [-2.5, 2.5]) b.bei(x, H + 0.35, -1.2, () => kronleuchter(b));
   b.bei(5.12, 0, -3.1, () => palme(b, 1)); b.bei(-5.12, 0, 2.95, () => palme(b, 5)); b.bei(5.12, 0, 2.95, () => palme(b, 8));
+  nurIch(b, 2, decke); nurIch(b, 1, wandZurKueche); nurIch(b, 1, kuechenblick); nurIch(b, 2, (b) => b.mit(stoff(0xf3e6cf)).weg([[BLICK[0], BLICK[3], V], [BLICK[1], BLICK[3], V], [BLICK[1], BLICK[3], BLICK[2]], [BLICK[0], BLICK[3], BLICK[2]]], [0, 99, 0]));
+}
+
+// ---------- Nur in der Ich-Sicht: Von oben schaut man durch die Decke und über die Wand zur Küche hinweg ----------
+const BLICK = [-1.75, 4.35, V + 2.4, 3.0];      // das Stück Küche hinter Tür und Durchreiche: von x, bis x, bis z, Höhe
+/** Kassettendecke: Die Kronleuchter hängen mitten in ihrem Feld */
+function decke(b) {
+  const y = H + 0.3;
+  b.mit(stoff(0x71402a, { muster: MUSTER.holzX })).weg([[R.x0, y, R.z0], [R.x1, y, R.z0], [R.x1, y, V], [R.x0, y, V]], [0, 99, 0]);
+  for (const z of [-2.4, 0, 2.4]) b.mit(F.holzDunkel).kasten(R.x0, y - 0.15, z - 0.11, R.x1, y, z + 0.11, 0.012);
+  for (const x of [-3.75, -1.25, 1.25, 3.75]) b.mit(stoff(0x5d2f1b, { muster: MUSTER.holzZ })).kasten(x - 0.11, y - 0.13, R.z0, x + 0.11, y, V, 0.012);
+  for (const x of [-2.5, 2.5]) b.bei(x, y, -1.2, () => b.mit(F.gold).dreh([[0, -0.06], [0.12, -0.06], [0.3, -0.035], [0.36, -0.005]], 14));
+}
+/** Die Wand zur Küche in voller Höhe, mit den Öffnungen für Schwingtür und Durchreiche */
+function wandZurKueche(b) {
+  const t = R.tuerBreite / 2, q = t + 0.135, th = 2.1, l0 = -(LUKE[1] + 0.03), l1 = -(LUKE[0] - 0.03), y0 = 0.745, y1 = 1.95, hinten = -(WAND + 0.04);
+  b.bei(0, 0, R.z1 - 0.02, () => {                    // einen Hauch vor dem Sockel, der im Blick von oben stehen bleibt
+    b.drehY(Math.PI);                                 // hier zeigt x nach links (−x) und z in den Saal
+    taefer(b, q, -R.x0, 4); taefer(b, -R.x1, l0, 2);
+    const wand = (a, u, c, w) => b.flaeche([[a, u, 0], [c, u, 0], [c, w, 0], [a, w, 0]]);
+    b.mit(stoff(0x8f4b29, { muster: MUSTER.holzX })); wand(-q, th + 0.06, q, H); wand(l1, 0, -q, H); wand(l0, y1, l1, H); wand(l0, 0, l1, y0);
+    b.mit(F.holzDunkel).kasten(l0, H - 0.26, 0, q, H, 0.12, 0.02); b.mit(F.gold).kasten(l0, H - 0.29, 0, q, H - 0.255, 0.1, 0.008); b.mit(F.holz).kasten(l0, H, 0, q, H + 0.3, 0.2, 0.03); b.mit(F.gold).kasten(l0, H + 0.28, 0, q, H + 0.31, 0.22, 0.008);
+    // Rahmen der Schwingtür: In der Ich-Sicht sind die Flügel mannshoch (welt.js)
+    b.mit(F.gold); for (const [a, c] of [[t - 0.012, q], [-q, 0.012 - t]]) b.kasten(a, 0.94, hinten, c, th + 0.06, 0.01, 0.014); b.kasten(-q, th, hinten, q, th + 0.1, 0.03, 0.016);
+    // Rahmen der Durchreiche
+    b.kasten(l0 - 0.03, y0, hinten, l0 + 0.04, y1 + 0.07, 0.025, 0.012); b.kasten(l1 - 0.04, y0, hinten, l1 + 0.03, y1 + 0.07, 0.025, 0.012); b.kasten(l0 - 0.03, y1, hinten, l1 + 0.03, y1 + 0.07, 0.03, 0.014);
+    for (const x of [1.56, 3.87, -3.93]) b.bei(x, 1.85, 0.02, () => leuchter(b));
+  });
+}
+/** Was man durch Tür und Durchreiche von der Küche sieht: Kacheln, eine Zeile Schränke, Kupfer */
+function kuechenblick(b) {
+  const [x0, x1, z1, h] = BLICK;
+  b.mit(F.kachel).weg([[x0, 0, z1], [x1, 0, z1], [x1, h, z1], [x0, h, z1]], [0, 1, z1 + 9]); b.weg([[x0, 0, V], [x0, 0, z1], [x0, h, z1], [x0, h, V]], [x0 - 9, 1, 0]); b.weg([[x1, 0, V], [x1, 0, z1], [x1, h, z1], [x1, h, V]], [x1 + 9, 1, 0]);
+  b.mit(F.gruenDunkel).kasten(x0, 0, z1 - 0.62, x1, 0.07, z1, 0); b.mit(F.gruen).kasten(x0, 0.07, z1 - 0.68, x1, 0.69, z1, 0.006); b.mit(F.goldMatt).kasten(x0, 0.5, z1 - 0.69, x1, 0.525, z1 - 0.68, 0.003); b.mit(F.stein).kasten(x0, 0.69, z1 - 0.74, x1, 0.74, z1, 0.012);
+  b.bei(0.2, 0.74, z1 - 0.36, () => topf(b, 0.2, 0.2)); b.bei(2.9, 0.74, z1 - 0.36, () => topf(b, 0.15, 0.15));
+  b.mit(F.gold).kasten(1.0, 2.02, z1 - 0.09, 3.4, 2.06, z1 - 0.05, 0.008);
+  [[1.3, 0.19], [1.9, 0.17], [2.5, 0.15], [3.05, 0.13]].forEach(([x, r]) => b.bei(x, 2.02, z1 - 0.07, () => { b.drehY(Math.PI); haengepfanne(b, r); }));
 }
 
 function boden(b) {

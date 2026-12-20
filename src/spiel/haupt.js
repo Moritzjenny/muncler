@@ -18,11 +18,13 @@ const LOKAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname), SERV
 const ladenLassen = (k, sonst) => { try { return JSON.parse(localStorage.getItem('mc.' + k)) ?? sonst; } catch { return sonst; } }, merken = (k, w) => { try { localStorage.setItem('mc.' + k, JSON.stringify(w)); } catch { /* privates Fenster */ } };
 const ich_ = { name: ladenLassen('name', ''), farbe: ladenLassen('farbe', Math.floor(Math.random() * 4)), abend: ladenLassen('abend', 1), geraet: ladenLassen('geraet', null) || [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('') }; merken('geraet', ich_.geraet);
 ich_.weiter = Math.max(1, Math.min(ich_.abend, Math.floor(+ladenLassen('weiter', ich_.abend)) || ich_.abend));      // abend: der höchste erreichte, weiter: der gewählte
-const werte = { musik: 0.55, effekte: 0.8, hinweise: true, ...ladenLassen('werte', {}) };
+const werte = { musik: 0.55, effekte: 0.8, hinweise: true, sicht: 'ich', maus: 0.5, ...ladenLassen('werte', {}) };      // sicht: 'ich' (aus den eigenen Augen) oder 'oben' (die ganze Küche im Bild)
 
 const ton = new Ton(), welt = new Welt($('leinwand')), ui = new Oberflaeche(welt, ton), abend = new Abend(welt, ton, ui); let stand = new Stand(), netz = null, code = null, mini = null, zu = null, titel = true, szene = null, ziel = null, packt = null, tipp = null, gedrueckt = null, haltUhr = 0;
 Object.assign(ton.werte, { musik: werte.musik, effekte: werte.effekte });
-const ich = { id: null, raum: null, x: 0, z: 0, w: Math.PI, g: 0, vx: 0, vz: 0, spurt: 0, ruhe: 0, fremd: false, tuer: 0, ort: 0, schritt: 0 };
+// w: wohin die Figur schaut. blick und neig: wohin man in der Ich-Sicht schaut (frei, auch wenn man liegt oder getragen wird). y, lage: Flughöhe und ob man liegt (wie vom Server)
+const ich = { id: null, raum: null, x: 0, z: 0, w: Math.PI, blick: Math.PI, neig: -0.1, y: 0, lage: 0, g: 0, vx: 0, vz: 0, spurt: 0, ruhe: 0, fremd: false, tuer: 0, ort: 0, schritt: 0 }; let maus = false;      // maus: Sobald es geht, die Maus wieder einfangen
+const sichtSetzen = (art, sagen) => { werte.sicht = art === 'ich' ? 'ich' : 'oben'; merken('werte', werte); welt.sicht = werte.sicht === 'ich'; document.body.classList.toggle('ichsicht', welt.ichSicht); ich.blick = ich.w; ich.neig = -0.1; ui.tastenText(welt.ichSicht); if (welt.ichSicht) maus = true; else eingabe.entsperren(); if (sagen) ui.meldung(welt.ichSicht ? 'Ich-Sicht. Mit V zurück zum Blick von oben.' : 'Blick von oben. Mit V zurück in die Ich-Sicht.'); };
 const sende = (m) => netz?.sende(m), jetzt = () => performance.now() / 1000;
 
 // ---------- Laden: zuerst das Menü, der Rest im Hintergrund ----------
@@ -34,6 +36,8 @@ const bereit = (async () => {
   const saal = hole('/raum-saal.bin', 's').then((p) => { welt.raumDazu('s', p); if (titel) { szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); document.body.classList.add('buehne'); } });
   const kueche = hole('/raum-kueche.bin', 'k').then((p) => welt.raumDazu('k', p)); await Promise.all([saal, kueche]); await ladePhysik('/physik.js'); fortschritt.p = 1; zeigeLaden(); document.body.classList.remove('laedt');
 })(); bereit.catch(() => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'));
+// Decke, Vorderwand und Rückseiten der Möbel sieht man nur in der Ich-Sicht: Sie kommen hinterher, während man im Menü ist
+bereit.then(() => Promise.all([['k', '/raum-kueche-ich.bin'], ['s', '/raum-saal-ich.bin']].map(([r, a]) => hole(a, 'ich').then((p) => welt.raumIch(r, p))))).catch(() => {});
 
 // ---------- Menü ----------
 const nameFeld = $('name'); nameFeld.value = ich_.name; nameFeld.oninput = () => { ich_.name = nameFeld.value.trim(); merken('name', ich_.name); };
@@ -57,25 +61,29 @@ offene(); setInterval(offene, 8000);
 const melde = (was, d = {}) => { if (!LOKAL) try { navigator.sendBeacon(SERVER_HTTP + '/notiz', JSON.stringify({ was, geraet: ich_.geraet, name: ich_.name, touch: ui.touch, ...d })); } catch { /* nur Statistik */ } };
 
 function betreten(neu) {
-  titel = false; welt.titel = false; szene = null; stand = neu; ich.id = null; ich.raum = null; ziel = packt = tipp = zu = null; document.body.classList.remove('titel'); $('uhr').hidden = false; $('menueknopf').hidden = false; ui.tasten(true);
+  maus = true; titel = false; welt.titel = false; szene = null; stand = neu; ich.id = null; ich.raum = null; ziel = packt = tipp = zu = null; document.body.classList.remove('titel'); $('uhr').hidden = false; $('menueknopf').hidden = false; ui.tasten(true);
   for (const [, f] of welt.figuren) welt.szene.remove(f); welt.figuren.clear(); for (const [, f] of welt.gaeste) welt.szene.remove(f); welt.gaeste.clear(); verdrahten();
 }
 function verlassen() {
   miniZu(false); netz?.ende(); netz = null; ui.karten(null); ui.fensterZu(); abend.setze([]); ui.lobby(null); ui.alarm(null); ui.hinweis(''); ui.verbindung(null); ui.knoepfe(null, []); ui.schilder_([]); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); ui.tasten(false); ton.pause(false); ton.hektik = 0; ton.herd(0, 0); welt.pfeil.visible = welt.ring.visible = false; for (const [, f] of welt.figuren) welt.szene.remove(f); welt.figuren.clear(); for (const [, f] of welt.gaeste) welt.szene.remove(f); welt.gaeste.clear(); welt.panik = 0;
   titel = true; code = null; if (location.hash) history.replaceState(null, '', location.pathname); $('uhr').hidden = true; $('menueknopf').hidden = true; szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); ton.raum('s'); document.body.classList.add('titel', 'buehne'); menueText(); offene();
 }
-const menue = () => { if (titel || (ui.offen && !ui.kartenE)) return; if (netz.allein) { netz.pause = true; ton.pause(true); } const zurueck = () => { ui.fensterZu(); netz.pause = false; ton.pause(false); }; ui.menue({ code, werte, weiter: zurueck, menue: () => { zurueck(); verlassen(); }, setze: (k, x) => { werte[k] = x; merken('werte', werte); if (k !== 'hinweise') { if (netz.allein) ton.pause(false); ton.setze(k, x); ton.klang('klick'); } } }); }; $('menueknopf').onclick = menue;
+const menue = () => { if (titel || (ui.offen && !ui.kartenE)) return; if (netz.allein) { netz.pause = true; ton.pause(true); } const zurueck = () => { ui.fensterZu(); netz.pause = false; ton.pause(false); }; ui.menue({ code, werte, weiter: zurueck, menue: () => { zurueck(); verlassen(); }, setze: (k, x) => { if (k === 'sicht') { sichtSetzen(x); ton.klang('klick'); return; } werte[k] = x; merken('werte', werte); if (k === 'musik' || k === 'effekte') { if (netz.allein) ton.pause(false); ton.setze(k, x); ton.klang('klick'); } } }); }; $('menueknopf').onclick = menue;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (netz?.allein) { netz.pause = true; } ton.pause(true); } else { if (netz && !ui.offen) netz.pause = false; ton.pause(false); } });
 
 // ---------- Eigene Figur ----------
 const eingabe = new Eingabe($('leinwand'), {
   imMini: () => !!mini, zeiger: (a, x, y, e) => { ton.start(); mini?.zeiger(a, ...abend.zittern(a, x, y), e); }, rad: (d) => mini?.rad(d),
+  // Ich-Sicht: Die Maus dreht den Blick, die linke Taste tut das Naheliegende (wie E), die rechte packt und wirft (wie Q). Escape gibt die Maus frei und macht Pause
+  ichSicht: () => welt.ichSicht && !titel && !mini && !!stand.selbst, blick: (dx, dy) => { if (titel || mini || !welt.ichSicht) return; const k = 0.0008 + werte.maus * 0.0036; ich.blick -= dx * k; ich.neig = Math.max(-1.3, Math.min(1.15, ich.neig - dy * k)); },
+  maus: (knopf, an) => { ton.start(); if (titel || mini || (ui.offen && !ui.frageTaste)) return; if (an && stand.selbst?.traeger) { sende({ t: 'zappeln' }); ton.klang('wusch', 0.3); return; } if (knopf === 2) { if (an) packen(); } else if (knopf === 0) { if (an && !ziel && packt) packen(); else druecken(an ? ziel?.aktionen[0] : null, an); } },
+  frei: () => { if (!titel && !mini && !ui.offen && stand.z?.phase === 'abend') { maus = true; menue(); } },
   taste: (k, an, e) => {
     ton.start(); if (titel) return; if (an && ui.frageTaste && /^Digit[1-6]$/.test(k)) { ui.frageTaste(+k[5] - 1); return; }
     if (an && k === 'Escape') { if (ui.kartenE) return; if (mini) fertig(); else if (ui.offen && !ui.frageBis && stand.z?.phase === 'abend' && !ui.frageTaste) { ui.fensterZu(); if (netz) netz.pause = false; ton.pause(false); } else menue(); return; }
     if (mini) { if (an && (k === 'KeyE' || k === 'Enter')) { if (e?.target?.tagName !== 'BUTTON') fertig(); } else mini.taste(k, an); return; } if (ui.offen && !ui.frageTaste) return;
     const s = stand.selbst; if (an && s?.traeger) { sende({ t: 'zappeln' }); ton.klang('wusch', 0.3); return; }
-    const n = TASTEN.indexOf(k.slice(3)); if (n >= 0 && k.startsWith('Key')) druecken(an ? ziel?.aktionen[n] : null, an); if (!an) return; if (k === 'KeyQ') packen(); if (k === 'Space' || k === 'ShiftLeft' || k === 'ShiftRight') spurten(); if (k === 'KeyT') rufen();
+    const n = TASTEN.indexOf(k.slice(3)); if (n >= 0 && k.startsWith('Key')) druecken(an ? ziel?.aktionen[n] : null, an); if (!an) return; if (k === 'KeyQ') packen(); if (k === 'Space' || k === 'ShiftLeft' || k === 'ShiftRight') spurten(); if (k === 'KeyT') rufen(); if (k === 'KeyV') sichtSetzen(welt.ichSicht ? 'oben' : 'ich', true);
   },
 });
 function druecken(a, an) { if (!an) { gedrueckt = null; return; } if (!a || !ziel) return; gedrueckt = { z: ziel.id, a: a.a }; haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
@@ -87,11 +95,12 @@ for (const [id, an, aus] of [['t-eins', () => druecken($('t-eins').was, true), (
 
 function bewegen(dt) {
   const s = stand.selbst; if (!s) return; const o = stand.orte.sp.get(s.id); ich.id = s.id; ich.ruhe -= dt;
-  if (s.raum !== ich.raum) { if (ich.raum === null) ich.vx = ich.vz = 0; ich.raum = s.raum; ich.x = s.x; ich.z = s.z; ich.w = s.w; welt.zeigeRaum(s.raum, true); ton.raum(s.raum); ich.tuer = jetzt(); }      // mit demselben Schwung weiter: Oben in der Küche geht es unten im Saal hinein
-  ich.fremd = !!(s.traeger || s.fliegt || s.liegt > 0); if (ich.fremd) { if (o) { const p = stand.ort(o); ich.x = p.x; ich.z = p.z; ich.w = p.w; } ich.spurt = 0; ich.vx = ich.vz = 0; ich.g = 0; return; }
-  if (mini || s.mini) { if (mini && abend.ziehen(dt, stand, ich, true)) { fertig(); ui.ruf('Mitgerissen!', 'schlecht'); ton.klang('boing'); return; } ich.g = 0; const m = STATIONEN[s.mini || mini.z]; ich.w = Math.atan2(m.x - ich.x, m.z - ich.z); ich.vx = ich.vz = 0; } else {
-    const { x, z, l } = ui.offen && (!ui.frageTaste || ui.kartenE) ? { x: 0, z: 0, l: 0 } : eingabe.richtung(), TEMPO = abend.tempo;
-    const traegt = ['koch', 'gast'].includes(s.hand?.art) ? 0.75 : 1; let zx = x * TEMPO * traegt, zz = z * TEMPO * traegt; if (ich.spurt > 0) { ich.spurt -= dt; zx = Math.sin(ich.w) * 7.4; zz = Math.cos(ich.w) * 7.4; } else if (l > 0.08) { let d = ((Math.atan2(x, z) - ich.w + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; ich.w += d * Math.min(1, dt * 15); }
+  if (s.raum !== ich.raum) { if (ich.raum === null) ich.vx = ich.vz = 0; ich.raum = s.raum; ich.x = s.x; ich.z = s.z; ich.w = ich.blick = s.w; ich.neig = -0.1; welt.zeigeRaum(s.raum, true); ton.raum(s.raum); ich.tuer = jetzt(); }      // mit demselben Schwung weiter: Oben in der Küche geht es unten im Saal hinein
+  ich.fremd = !!(s.traeger || s.fliegt || s.liegt > 0); if (ich.fremd) { if (o) { const p = stand.ort(o); ich.x = p.x; ich.z = p.z; ich.w = p.w; ich.y = p.y; ich.lage = o.l || 0; } ich.spurt = 0; ich.vx = ich.vz = 0; ich.g = 0; return; } ich.y = ich.lage = 0; const sicht = welt.ichSicht;
+  if (mini || s.mini) { if (mini && abend.ziehen(dt, stand, ich, true)) { fertig(); ui.ruf('Mitgerissen!', 'schlecht'); ton.klang('boing'); return; } ich.g = 0; const m = STATIONEN[s.mini || mini.z]; ich.w = ich.blick = Math.atan2(m.x - ich.x, m.z - ich.z); ich.neig = -0.3; ich.vx = ich.vz = 0; } else {
+    const steht = ui.offen && (!ui.frageTaste || ui.kartenE), { x, z, l } = steht ? { x: 0, z: 0, l: 0 } : eingabe.richtung(sicht), TEMPO = abend.tempo;
+    if (sicht) { if (!steht) ich.blick -= eingabe.drehung() * 2.5 * dt; if (Math.abs(ich.blick) > 40) ich.blick %= Math.PI * 2; ich.w = ich.blick; }      // die Figur schaut, wohin man schaut, und läuft von dort aus gesehen
+    const traegt = ['koch', 'gast'].includes(s.hand?.art) ? 0.75 : 1; let zx = (sicht ? -Math.sin(ich.w) * z - Math.cos(ich.w) * x : x) * TEMPO * traegt, zz = (sicht ? -Math.cos(ich.w) * z + Math.sin(ich.w) * x : z) * TEMPO * traegt; if (ich.spurt > 0) { ich.spurt -= dt; zx = Math.sin(ich.w) * 7.4; zz = Math.cos(ich.w) * 7.4; } else if (l > 0.08 && !sicht) { let d = ((Math.atan2(x, z) - ich.w + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; ich.w += d * Math.min(1, dt * 15); }
     const u = Math.min(1, dt * (ich.spurt > 0 ? 30 : abend.griff)); ich.vx += (zx - ich.vx) * u; ich.vz += (zz - ich.vz) * u; abend.ziehen(dt, stand, ich, false); ich.x += ich.vx * dt; ich.z += ich.vz * dt; const x0 = ich.x, z0 = ich.z, p = freihalten(ich.raum, ich), an = abend.abprallen(ich, x0, z0);
     if (an?.wucht > 5.2 && jetzt() - (ich.gestuerzt || 0) > 1.5) { ich.gestuerzt = jetzt(); sende({ t: 'sturz', x: an.x, z: an.z }); }
     for (const [id, a] of stand.orte.sp) { if (id === s.id || a.raum !== ich.raum || a.l === 2 || a.l >= 10 || !stand.z.sp[id]?.da) continue; const q = stand.ort(a), dx = ich.x - q.x, dz = ich.z - q.z, d = Math.hypot(dx, dz); if (ich.spurt > 0 && d < 0.62 && !ich.gerempelt) { ich.gerempelt = true; ich.spurt = 0.06; sende({ t: 'rempeln', wen: id }); } if (d < 0.56 && d > 0.001 && -(ich.vx * dx + ich.vz * dz) / d > abend.rempeltAb && jetzt() - (ich.stiess || 0) > 0.8) { ich.stiess = jetzt(); sende({ t: 'rempeln', wen: id }); ich.vx *= -0.4; ich.vz *= -0.4; } if (d > 0.46 || d < 0.001) continue;
@@ -101,6 +110,7 @@ function bewegen(dt) {
     const v = Math.hypot(ich.vx, ich.vz); ich.g = ich.spurt > 0 ? 2 : v > 0.35 ? 1 : 0; if (ich.g && (ich.schritt += v * dt) > 0.95) { ich.schritt = 0; ton.klang('schritt'); }
     const w = RAUM[ich.raum]; if (Math.abs(ich.x - w.tuer) < w.tuerBreite * 0.5 && hinterTuer(ich.raum, ich.z) < 0.42 && ich.vz * w.hinein < -0.4 && jetzt() - ich.tuer > 0.45) { ich.tuer = jetzt(); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); sende({ t: 'tuer' }); }
   }
+  if (!welt.ichSicht) ich.blick = ich.w;
   ich.ort += dt; const sig = `${ich.x.toFixed(2)}${ich.z.toFixed(2)}${ich.w.toFixed(1)}${ich.g}`; if (ich.ort > 0.066 && (sig !== ich.sig || ich.ort > 0.7)) { ich.ort = 0; ich.sig = sig; sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); }
 }
 
@@ -154,11 +164,13 @@ function anzeigen(dt) {
     qualmt = PFANNEN.filter((p) => z.gef[p].hitze && !z.gef[p].feuer && z.gef[p].teile.some((t) => Math.max(...t.b) > HERD.feuerAb)); brennt = PFANNEN.concat('topf').filter((p) => z.gef[p].feuer > 0); const feuer = brennt.length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer, qualmt.length); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
   }
   if (gedrueckt?.a === 'loeschen' && (haltUhr -= dt) < 0) { haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
-  ziel = packt = null; if (!mini && !s.mini && !ich.fremd && !ui.kartenE && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' ? bestesZiel(z, hier) : null; packt = packbar(z, hier); }
+  ziel = packt = null; if (!mini && !s.mini && !ich.fremd && !ui.kartenE && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' ? bestesZiel(z, hier, welt.ichSicht) : null; packt = packbar(z, hier, welt.ichSicht); }
   if (ziel) { const o = ortVon(z, ziel.id), st = STATIONEN[ziel.id]; ui.knoepfe(welt.schirm(o.x, st ? st.h + (['tisch'].includes(st.art) ? 1.15 : 0.38) : ziel.id[0] === 'g' ? 1.8 : 0.5, o.z), ziel.aktionen); } else if (packt) { const f = packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast); ui.knoepfe(kopfOrt(f, 1.85), [{ a: 'packen', text: `${packt.name} packen`, taste: 'Q' }]); } else ui.knoepfe(null, []);
   if (ui.touch) { const b = $('t-packen'), t = s.traeger ? 'Zappeln!' : s.hand ? 'Werfen' : 'Packen'; if (b.textContent !== t) b.textContent = t; b.style.opacity = s.hand || packt || s.traeger ? 1 : 0.45; $('daumen').hidden = !!mini || (ui.offen && !ui.frageTaste); $('stick').hidden = !!mini; }
   { const p = packt && (packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast)); welt.ring.visible = !!p; if (p) welt.ring.position.set(p.position.x, 0.02, p.position.z); }
-  { const P = welt.pfeil; let o = null; if (tipp && !mini) { const t = ortVon(z, tipp.ziel), st = STATIONEN[tipp.ziel]; if (t) o = t.raum === ich.raum ? [t.x, (st ? st.h : 0.2) + (st?.art === 'tisch' ? 1.75 : 0.62), t.z] : [vorTuer(ich.raum).x, ich.raum === 's' ? 1.5 : 2.25, vorTuer(ich.raum, ich.raum === 's' ? -0.08 : 0.15).z]; if (o && ziel?.id === tipp.ziel) o = null; } P.visible = !!o; if (o) { P.position.set(o[0], o[1] + Math.sin(welt.zeit * 5) * 0.07, o[2]); P.rotation.y = welt.zeit * 2; } }
+  { const P = welt.pfeil; let o = null; if (tipp && !mini) { const t = ortVon(z, tipp.ziel), st = STATIONEN[tipp.ziel]; if (t) o = t.raum === ich.raum ? [t.x, (st ? st.h : 0.2) + (st?.art === 'tisch' ? 1.75 : 0.62), t.z] : [vorTuer(ich.raum).x, ich.raum === 's' ? 1.5 : 2.25, vorTuer(ich.raum, ich.raum === 's' ? -0.08 : 0.15).z]; if (o && ziel?.id === tipp.ziel) o = null; } P.visible = !!o; if (o) { P.position.set(o[0], o[1] + Math.sin(welt.zeit * 5) * 0.07, o[2]); P.rotation.y = welt.zeit * 2; }
+    // Ich-Sicht: Liegt das Ziel nicht im Bild, zeigt ein Pfeil am Rand, wohin man sich drehen soll
+    let seite = 0; if (o && welt.ichSicht) { const p = welt.schirm(o[0], o[1], o[2]); if (!p || p.x < 30 || p.x > welt.b - 30) { let d = ((Math.atan2(o[0] - ich.x, o[2] - ich.z) - ich.blick + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; seite = d > 0 ? -1 : 1; } } ui.wohin(seite); }
   const l = [];
   // Qualm und Feuer: in der Küche über der Pfanne, im Saal über der Schwingtür (allein merkt man es sonst zu spät)
   if (ich.raum === 'k') for (const p of qualmt) { const q = STATIONEN[p]; l.push({ id: 'q' + p, p: welt.schirm(q.x, q.h + 0.5, q.z), klasse: 'zeichen eilig', zeichen: 'qualm' }); } else if (qualmt.length || brennt.length) { const t = vorTuer('s', -0.08); l.push({ id: 'qs', p: welt.schirm(t.x - 0.91, 1.14, t.z), klasse: 'zeichen eilig', zeichen: brennt.length ? 'feuer' : 'qualm' }); }
@@ -168,12 +180,17 @@ function anzeigen(dt) {
 }
 
 // ---------- Takt ----------
+/** Ich-Sicht am Computer: Die Maus gehört dem Blick, ausser ein Fenster oder ein Minispiel braucht den Zeiger. Danach wird sie von selbst wieder eingefangen. */
+function zeigerPruefen() {
+  const will = welt.ichSicht && !ui.touch && !titel && !mini && !ui.offen && !!stand.selbst && document.hasFocus(); if (!will && eingabe.gesperrt) { eingabe.entsperren(); maus = true; } else if (will && maus && !eingabe.gesperrt) { maus = false; eingabe.sperren(); }
+  const k = $('klickhin'), zeigen = will && !eingabe.gesperrt; if (k.hidden === zeigen) k.hidden = !zeigen;
+}
 let alt = performance.now(), langsamBild = 0, bilder = 0;
 function bild(t) {
-  requestAnimationFrame(bild); const roh = (t - alt) / 1000, dt = Math.min(0.05, Math.max(0.001, roh)); alt = t;
+  requestAnimationFrame(bild); const roh = (t - alt) / 1000, dt = Math.min(0.05, Math.max(0.001, roh)); alt = t; zeigerPruefen();
   if (titel) { if (szene) { szene.schritt(dt); welt.kameraZiel(null, dt); welt.schritt(dt, szene.stand, null); welt.bild(); } } else if (stand.z && stand.ich) { if (!netz) return; netz.schritt(dt); abend.setze(stand.z.phase === 'abend' ? stand.z.motto : []); bewegen(dt); miniPruefen(); if (mini && abend.zeiger?.x !== undefined && abend.hat('espresso') && !ui.touch) mini.zeiger('bewegt', ...abend.zittern('bewegt', abend.zeiger.x, abend.zeiger.y), {}); setzenPruefen(); if (!netz.pause) mini?.schritt(dt); welt.kameraZiel(ich, dt); welt.schritt(netz.pause ? 0.0001 : dt, stand, ich); abend.schritt(netz.pause ? 0.0001 : dt, stand, ich); anzeigen(dt); welt.bild(); }
   // Läuft es nicht flüssig, wird das Bild etwas gröber statt ruckelig
   if (roh < 0.2) { langsamBild += (roh - langsamBild) * 0.04; if (++bilder % 90 === 0) { const g = welt.guete; if (langsamBild > 0.024 && g > 0.7) welt.guete = Math.max(0.7, g * 0.82); else if (langsamBild < 0.0172 && g < Math.min(devicePixelRatio || 1, 2) && bilder % 540 === 0) welt.guete = Math.min(Math.min(devicePixelRatio || 1, 2), g * 1.15); if (g !== welt.guete) { welt.r.setPixelRatio(welt.guete); welt.groesse(); } } }
 }
-requestAnimationFrame(bild);
+sichtSetzen(werte.sicht); requestAnimationFrame(bild);
 if (LOKAL) Object.assign(window, { M: { welt, ui, ton, abend, ich, eingabe, get stand() { return stand; }, get netz() { return netz; }, get mini() { return mini; }, get tipp() { return tipp; }, get ziel() { return ziel; }, get bilder() { return bilder; }, get tempo() { return langsamBild; }, STATIONEN, freihalten, ortVon, anteil: (t) => koerper(t).anteil } });

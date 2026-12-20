@@ -6,8 +6,8 @@ import { ShapeUtils, Vector2 } from 'three';
 const datei = new URL('../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-700-normal.woff', import.meta.url);
 const buf = readFileSync(datei), font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 
-/** Schreibt Text mittig um x=0, Grundlinie y=0, Rückseite z=0. */
-export function schrift(b, text, groesse, dicke, abstand = 0.04) {
+/** Schreibt Text mittig um x=0, Grundlinie y=0, Rückseite z=0. seiten: false für flache Schrift (Kreide) */
+export function schrift(b, text, groesse, dicke, abstand = 0.04, seiten = true) {
   let x = 0; const zeichen = [];
   for (const c of text) { const g = font.charToGlyph(c); zeichen.push([g, x]); x += (g.advanceWidth / font.unitsPerEm) * groesse + abstand * groesse; }
   const x0 = -(x - abstand * groesse) / 2;
@@ -25,7 +25,7 @@ export function schrift(b, text, groesse, dicke, abstand = 0.04) {
       const ccw = fl(h) > 0 ? h : h.slice().reverse(), lo = n === 0 ? loecher.map((q) => (fl(q) < 0 ? q : q.slice().reverse())) : [];
       const v = (q) => q.map(([a, c]) => new Vector2(a, c)), alle = [ccw, ...lo].flat();
       for (const [i, j, k] of ShapeUtils.triangulateShape(v(ccw), lo.map(v))) b.flaeche([i, j, k].map((e) => [alle[e][0] + gx + x0, alle[e][1], dicke]));
-      for (const q of [ccw, ...lo]) q.forEach((a, i) => { const c = q[(i + 1) % q.length]; b.flaeche([[a[0] + gx + x0, a[1], 0], [c[0] + gx + x0, c[1], 0], [c[0] + gx + x0, c[1], dicke], [a[0] + gx + x0, a[1], dicke]]); });
+      if (seiten) for (const q of [ccw, ...lo]) q.forEach((a, i) => { const c = q[(i + 1) % q.length]; b.flaeche([[a[0] + gx + x0, a[1], 0], [c[0] + gx + x0, c[1], 0], [c[0] + gx + x0, c[1], dicke], [a[0] + gx + x0, a[1], dicke]]); });
     });
   }
 }
