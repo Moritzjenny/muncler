@@ -15,7 +15,7 @@ Stand: 20.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 10.
 ## Im Repo seit der ersten Veröffentlichung
 
 - Köche und Gäste mit glatteren Formen, angepassten Gesichtern, Kleidung und Gang. Beim Tragen bleibt der Teller ruhiger.
-- Gemeinsames Stück in zwei Arrangements. Die Küche wird bei Pannen nicht mehr schneller.
+- Flotter Küchenwalzer und ruhiger Swing im Saal. Beide wechseln die Akkorde gemeinsam und halten ihr Tempo auch bei Pannen.
 - Änderungen nur im Browserteil, ohne Änderung am Spielstand oder am Netzwerkprotokoll.
 
 ## Was geprüft ist

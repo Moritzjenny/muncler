@@ -49,7 +49,7 @@ export class Ton {
       fluegel: platz(this.kanal.s.musik, -0.18), besen: platz(this.kanal.s.musik, 0.25),
       gitarre: platz(this.kanal.k.musik, 0.12),
     };
-    this.probe = { klavier: [], bass: [], gitarre: [] };
+    this.probe = { klavier: [], bass: [], gitarre: [], holz: [] };
     // Die Teiltöne einmal pro Lage berechnen. Hohe Obertöne verschwinden
     // früher, der leichte Schwebungseffekt der Klaviersaiten bleibt stehen.
     const rechne = (was, note, dauer, teile, anschlag) => {
@@ -88,6 +88,8 @@ export class Ton {
       () => klavier(67),
       () => rechne('bass', 39, 1.45, [[1, 0.41, 1.9], [2, 0.33, 3], [3, 0.22, 5], [4, 0.13, 7],
         [5, 0.08, 10], [6, 0.06, 15], [8, 0.04, 20], [11, 0.026, 29]], 0.23),
+      // Kurzer Holzstab mit weichem Schlägel für die Küchenmelodie.
+      () => rechne('holz', 71, 0.59, [[1, 0.53, 6.3], [3.96, 0.115, 25], [9.1, 0.024, 56]], 0.13),
       () => gitarre(62), () => klavier(55), () => klavier(77), () => gitarre(73),
     ];
     const weiter = () => { arbeit.shift()?.(); if (arbeit.length) setTimeout(weiter, 12); };

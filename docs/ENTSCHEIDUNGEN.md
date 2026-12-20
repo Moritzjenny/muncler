@@ -77,8 +77,8 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
 Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen in `musik.js`. Es gibt keine Tondateien zum Herunterladen.
 
 - Früher liefen zwei unterschiedliche Stücke gleichzeitig. Der Galopp bis 208 BPM war beim Kochen zu hektisch.
-  Jetzt teilen sich Küche und Saal 32 Takte in F mit 94 BPM. Die Schwingtür wechselt den Klang, der Takt bleibt gleich.
-- In der Küche spielt eine gezupfte Gitarre, der Bass betont die Eins und Drei. Bei Pannen klappert es etwas mehr.
+  Küche und Saal teilen sich die Akkordwechsel. Auf einen Takt Swing im Saal (94 BPM) kommen zwei kurze Walzertakte in der Küche (141 BPM).
+- Die Küche hat eine eigene Melodie auf Holzstäben. Bass und gezupfte Gitarre spielen im Dreiertakt. Bei Pannen klappert es etwas mehr.
   Der Rauchmelder bleibt auch durch die geschlossene Tür leise hörbar.
 - Im Saal spielen Klavier, gehender Kontrabass und Besen. Im zweiten Durchgang übernimmt die Gitarre acht Takte.
 - Der Nachbarraum ist gedämpft und leiser. Die Regler für Musik und Effekte bleiben getrennt.
