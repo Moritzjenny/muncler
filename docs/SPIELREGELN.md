@@ -44,7 +44,8 @@ Minispiel. Bei 35 % Restgeduld kommt für alle eine Meldung mit Ton: «Tisch 2 w
 Ab Abend 2 liegen vor jedem Abend **drei Karten** auf dem Tisch, dazu «Ein ganz normaler Abend, bitte». Jeder Koch hat eine Stimme
 (Tippen oder Tasten 1 bis 4), umentscheiden geht. Haben alle gewählt, gewinnt die Karte mit den meisten Stimmen, bei Gleichstand lost
 das Spiel. Nach der ersten Stimme wartet es höchstens 20 s auf die anderen. Es liegen immer die Karten da, die man am längsten nicht
-hatte, die von gestern zuletzt. **Ab Abend 6 hat jede Karte zwei Überraschungen.** Die Zuschläge multiplizieren sich.
+hatte, die von gestern zuletzt. Was man schon gespielt hat, merkt sich der Browser, auch für das nächste Mal. **Ab Abend 8 hat jede Karte
+zwei Überraschungen.** Die Zuschläge multiplizieren sich.
 
 | Karte | ab | Gäste zahlen | Geduld | Was anders ist |
 |---|---|---|---|---|
@@ -181,7 +182,8 @@ aufräumen, ihm im Saal Wein bringen (9 s), sich davorstellen (Körper verdecken
 - `Q` hebt einen Kollegen hoch, nochmals `Q` wirft ihn in Laufrichtung. Er prallt ab, rutscht weiter und haut andere um.
   Wer getragen wird, strampelt sich mit neun Mal Drücken los.
 - Wurf in den Müll: steckt 2.6 s kopfüber drin. Ins Hummerbecken: Platsch, und der Hummer ist wach. Durch die Schwingtür: landet im Saal.
-- Anlauf in jemanden hinein: er fällt um und lässt alles fallen.
+- Anlauf in jemanden hinein: er fällt um und lässt alles fallen. Auf Seife, mit fünf Espresso oder am Gummiband reicht auch Schwung. Aus Versehen
+  trifft es aber nie jemanden, der gerade arbeitet oder eben erst aufgestanden ist (2.5 s).
 - Auch Essen kann man werfen. Wer freie Hände hat, fängt es. Es landet auch in Pfanne, Topf, auf dem Brett oder im Müll.
 - Neugierige Gäste lassen sich packen und umrennen. Das kostet je −½ Stern.
 

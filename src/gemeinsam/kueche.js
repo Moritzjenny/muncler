@@ -112,7 +112,7 @@ export class Kueche {
   }
   /** Der Abend beginnt. motto: was heute anders ist (Namen aus MOTTOS) */
   los(motto) {
-    for (const m of motto) this.gehabt[m] = (this.gehabt[m] || 0) + 3;
+    for (const m of motto) this.gehabt[m] = (this.gehabt[m] || 0) + D.KARTEN.gespielt;
     this.z.motto = motto; this.aufraeumen();
     Object.assign(this.z, { phase: 'abend', t: 0, sterne: D.STERNE, geld: 0, karten: null, stimmen: {}, gewaehlt: null }); this.geschlossen = false; delete this.z.ende;
     this.notiz('abend', { abend: this.z.abend, koeche: this.koeche.length, motto: motto.join('+') });
@@ -121,6 +121,8 @@ export class Kueche {
   }
 
   // ---------- Was ist heute anders? Drei Karten, alle stimmen ab ----------
+  /** Was jemand an früheren Abenden schon hatte ({ mond: 6, … }, merkt sich sein Browser): Das kommt später dran */
+  erinnere(l) { if (l && typeof l === 'object') for (const m in D.MOTTOS) if (Object.hasOwn(l, m) && Number.isInteger(l[m]) && l[m] > 0) this.gehabt[m] = Math.max(this.gehabt[m] || 0, Math.min(99, l[m])); }
   /** Drei Karten: zuerst, was noch nicht oder schon lange nicht mehr da war, und zuletzt, was gestern galt */
   austeilen() {
     const z = this.z, l = Object.keys(D.MOTTOS).filter((m) => D.MOTTOS[m].ab <= z.abend && (D.MOTTOS[m].koeche || 1) <= this.leute).map((m) => [(this.gehabt[m] || 0) + this.r() * 0.9 + (z.motto.includes(m) ? 99 : 0), m]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
@@ -282,8 +284,10 @@ export class Kueche {
     if (s.zappel >= 9) { const t = this.z.sp[s.traeger]; if (t) { t.hand = null; this.neu('sp/' + t.id); } const p = freihalten(s.raum, { x: s.x + 0.55, z: s.z + 0.2 }, 0.27); Object.assign(s, { traeger: null, x: R3(p.x), z: R3(p.z) }); this.neu('sp/' + s.id); this.ereignis('frei', { wer: s.id }); }
   }
   bRempeln(s, m) {                      // mit Anlauf in jemanden hinein
-    if (s.liegt > 0 || s.traeger || s.mini || this.uhr - (s.rempel ?? -9) < 0.5 || (this.uhr - (s.spurt ?? -9) > 0.6 && !['seife', 'espresso', 'band'].some((x) => this.hat(x)))) return;      // wer rutscht oder gezogen wird, rempelt auch ohne Spurt
+    const versehen = this.uhr - (s.spurt ?? -9) > 0.6;      // ohne Anlauf: nur, wer rutscht, rennt oder gezogen wird
+    if (s.liegt > 0 || s.traeger || s.mini || this.uhr - (s.rempel ?? -9) < 0.5 || (versehen && !['seife', 'espresso', 'band'].some((x) => this.hat(x)))) return;
     const o = this.z.sp[m.wen], g = this.z.gaeste[m.gast], x = o || g; if (!x || x === s || x.raum !== s.raum || x.traeger || x.fliegt || x.liegt > 0) return;
+    if (versehen && o && (o.mini || this.uhr - (o.steht ?? -9) < 2.5)) return;      // aus Versehen stösst man niemanden vom Brett weg, und niemanden zweimal hintereinander um
     const dx = x.x - s.x, dz = x.z - s.z, d = Math.hypot(dx, dz) || 1; if (d > 1.3) return; s.rempel = this.uhr;
     this.zaehle(s.id, 'rempelt'); if (o) { this.hinfallen(o, 'umgehauen', (dx / d) * 4.2, (dz / d) * 4.2); return; }
     if (['zurKueche', 'inKueche', 'kommt'].includes(g.zustand)) this.gastUmhauen(g);

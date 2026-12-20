@@ -51,7 +51,7 @@ export function starte({ port, host = '127.0.0.1', statistik = null, lokal = fal
       const alt = schluessel && [...raum.leute.values()].find((x) => x.schluessel === schluessel), name = text(m.name, 14, 'Koch');
       if (alt) { p = alt; const w = p.ws; p.ws = ws; p.weg = 0; w?.terminate(); } else { const id = 'p' + raum.nr++; p = { id, schluessel: randomBytes(12).toString('hex'), ws, name, geraet: kennung(m.geraet), seit: jetzt, sid: randomBytes(6).toString('hex'), weg: 0 }; raum.leute.set(id, p); }
       ws.send(JSON.stringify({ t: 'raum', code: raum.code, schluessel: p.schluessel })); if (!raum.kueche.beitreten(p.id, name, zahl(m.farbe, 0, 3, 0))) { raum.leute.delete(p.id); p = null; nein('voll'); return; }
-      clearTimeout(frist); raum.leer = 0; if (!alt) notiere('join', { sid: p.sid, pid: p.geraet, name, platform: text(m.plattform, 12), lang: text(m.sprache, 8), screen: text(m.bild, 12), touch: !!m.touch, version: VERSION, raum: raum.code });
+      clearTimeout(frist); raum.leer = 0; if (!alt) raum.kueche.erinnere(m.gehabt); if (!alt) notiere('join', { sid: p.sid, pid: p.geraet, name, platform: text(m.plattform, 12), lang: text(m.sprache, 8), screen: text(m.bild, 12), touch: !!m.touch, version: VERSION, raum: raum.code });
     });
     ws.on('close', () => { verbunden--; clearTimeout(frist); if (p && p.ws === ws) { p.ws = null; p.weg = Date.now(); raum.kueche.abwesend(p.id); } }); ws.on('error', () => ws.terminate());
   }

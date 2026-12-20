@@ -22,7 +22,7 @@ export class Abend {
     this.tempo = TEMPO * (espresso ? ESPRESSO.tempo : seife ? 1.1 : 1);      // Gehtempo
     this.griff = seife ? 2.3 : mond ? 4.2 : 13;                              // so schnell ist man auf Tempo und wieder gestoppt (je Sekunde)
     this.prall = seife ? 0.55 : mond ? 0.35 : 0;                             // so viel Schwung bleibt beim Anstossen
-    this.rempeltAb = espresso ? 4.6 : seife ? 2.6 : this.hat('band') ? 3 : 99;      // ab diesem Tempo fällt ein Kollege auch ohne Spurt um
+    this.rempeltAb = espresso ? 5 : seife ? 3.2 : this.hat('band') ? 4.2 : 99;      // ab diesem Tempo fällt ein Kollege auch ohne Spurt um
     this.welt.stimmung(mottos); this.ton.stimmung(espresso ? 1.3 : mond ? 0.84 : 1, mond ? 1.5 : espresso ? 1.18 : 1);
   }
 

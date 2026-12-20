@@ -62,7 +62,7 @@ Handgriffe plötzlich anders gehen.
 | Jeder Abend ab dem zweiten hat eine Überraschung, die **Physik oder Körper** verändert (Mond, Seife, Zug, Espresso, Gummiband, Dunkelheit, Riesengemüse) | die Physik ist das, was lustig ist. Ein neues Verhalten gilt für alle Minispiele und Gerichte auf einmal, ein neues Gericht nur für sich |
 | Die Köche **wählen aus drei Karten und stimmen ab**, bei Gleichstand das Los | schon das Aushandeln ist lustig, und man ist selber schuld. Eine Karte für einen normalen Abend liegt immer dabei |
 | Wer Schwieriges wählt, bekommt mehr Geld, und die Gäste haben mehr Geduld | es soll wilder werden, nicht strenger. Mit Blechköchen geprüft, einzeln und in allen 28 Paaren: geübte holen 5 Sterne, umständliche allein im Schnitt 4.7. Am schwierigsten sind Paare mit «Fünf Espresso» (3.7) |
-| Ab Abend 6 zwei auf einmal | aus 8 Überraschungen werden 28 verschiedene Abende (allein 21), ohne neuen Inhalt. Vorher lernt man jede einzeln kennen |
+| Ab Abend 8 zwei auf einmal | aus 8 Überraschungen werden 28 verschiedene Abende (allein 21), ohne neuen Inhalt. Vorher lernt man sie einzeln kennen, und an jedem Abend von 2 bis 8 ist etwas neu |
 | **Sonderwünsche** der Gäste (Turm, Herz, Monogramm, Gesicht …) | dasselbe Gericht ist jedes Mal eine andere Aufgabe, und das Ergebnis sieht man auf dem Foto in der Zeitung |
 | Vier neue Gerichte, eines je Abend von 4 bis 7 | etwas, worauf man sich freut. Sie brauchen nur vorhandene Zutaten und Minispiele |
 | **Ein Titel für jeden Koch**, Rekord, Titelsammlung, Vorschau auf morgen | zu zweit redet man danach darüber, wer der «Saucenbaron» war. Und es gibt einen Grund, noch einen Abend zu beginnen |

@@ -83,7 +83,7 @@ export const MOTTOS = {
   band: { name: 'Verknotete Schürzen', text: 'Jemand hat euch zusammengebunden. Mit Gummiband.', zeile: 'Selten sah man eine Küche, die so zusammenhält. Es blieb ihr nichts anderes übrig.', ab: 3, koeche: 2, lohn: 1.5, geduld: 1.4, pause: 1.2 },
   dunkel: { name: 'Stromausfall', text: 'Heute nur Kerzenlicht. Ihr seht fast nichts. Die Gäste zum Glück auch nicht.', zeile: 'Dinner im Dunkeln: «Ich weiss nicht, was ich gegessen habe, aber es war köstlich.»', ab: 4, lohn: 1.3, geduld: 1.15 },
 };
-export const KARTEN = { ab: 2, doppelt: 6, frist: 20, pause: 2.6, pauseEinig: 1.1 };      // frist: so lange wartet die Wahl nach der ersten Stimme auf die anderen
+export const KARTEN = { ab: 2, doppelt: 8, frist: 20, pause: 2.6, pauseEinig: 1.1, gespielt: 6 };      // frist: so lange wartet die Wahl nach der ersten Stimme auf die anderen, gespielt: so viel mehr zählt gespielt als nur ausgelegt
 export const MOND = 3.3;                       // Fallbeschleunigung bei Vollmond (sonst 9.8)
 // Nachtzug: erste Fahrt nach ab bis ab + dazu Sekunden, danach alle pause bis pause + dazu. Es läutet vorwarnung Sekunden vorher und bebt dauer Sekunden.
 // Wer dann läuft, stolpert im Schnitt nach stolpern Sekunden.

@@ -18,7 +18,7 @@ Stand: 20.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 13.
 Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, steht in `ENTSCHEIDUNGEN.md`.
 
 - **Drei Karten vor jedem Abend**, alle stimmen ab: Vollmond, Frisch gebohnert, Riesengemüse, Zwillingstreffen, Nachtzug, Fünf Espresso,
-  Verknotete Schürzen (ab zwei Köchen), Stromausfall. Ab Abend 6 zwei davon gleichzeitig.
+  Verknotete Schürzen (ab zwei Köchen), Stromausfall. Ab Abend 8 zwei davon gleichzeitig.
 - **Sonderwünsche** der Gäste, neun Stück, und **vier neue Gerichte** an den Abenden 4 bis 7.
 - **Zeitung:** ein Titel für jeden Koch, Rekord, Titelsammlung, was morgen neu ist.
 - Der goldene Pfeil widerspricht sich nicht mehr, wenn zwei Gäste dieselbe Zutat verschieden klein wollen.
@@ -42,7 +42,7 @@ Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, st
 
 ## Was geprüft ist
 
-- `npm test`: 101 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 104 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
