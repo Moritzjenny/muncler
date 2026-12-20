@@ -32,7 +32,7 @@ fi
 
 rsync -az --delete \
   --exclude '.git/' --exclude '.godot/' --exclude 'build/' --exclude 'docs/' --exclude 'web/' \
-  --exclude 'admin/' --exclude 'server/' --exclude '.deploy.env' --exclude '.claude/' --exclude '.DS_Store' \
+  --exclude 'admin/' --exclude 'server/' --exclude '.deploy.*' --exclude '.claude/' --exclude '.DS_Store' \
   --exclude 'addons/' --exclude '.mcp*' --exclude '.godot_mcp*' --exclude 'dorf/werkzeug/' --exclude 'dorf/test/' \
   "$ROOT/" "$SERVER:/opt/muncler/game/"
 

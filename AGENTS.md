@@ -96,4 +96,5 @@ Neue Regel → neue Prüfung in `dorf/test/regeln.gd`, neue Taste oder Geste →
 - Finger auf dem iPhone haben beliebige, auch negative Nummern. Nie als Index benutzen.
 - Textfelder im Handy-Browser laufen über `window.prompt` (`_tippfeld` in `ui.gd`).
 - Neue Dateien im Web-Export: Testszenen, Werkzeuge und Addons sind in `export_presets.cfg` ausgeschlossen.
-- Der Godot-Editor-Helfer (MCP) ist eine bezahlte Lizenz und gehört nie ins Repo (steht in `.gitignore`).
+- Der Godot-Editor-Helfer (MCP) ist eine bezahlte Lizenz und gehört nie ins Repo (steht in `.gitignore`). Sein
+  Eintrag `[editor_plugins]` in `project.godot` steht nur auf dem Mac von Moritz: nicht einchecken.

@@ -4,6 +4,7 @@
 *.tmp
 .DS_Store
 .deploy.env
+.deploy.known_hosts
 
 # Godot MCP Pro: nur lokal (gekaufte Lizenz, Pfade auf diesem Mac)
 /addons/godot_mcp/

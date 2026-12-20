@@ -1,6 +1,6 @@
 # Stand (20.12.2026, Version 9)
 
-Bei jedem grösseren Schritt aktualisieren. Idee und offene Fragen: `KONZEPT.md`. Regeln: `SPIELREGELN.md`.
+**Online auf [muncler.ch](https://muncler.ch) seit dem 20.12.2026.** Bei jedem grösseren Schritt aktualisieren. Idee und offene Fragen: `KONZEPT.md`. Regeln: `SPIELREGELN.md`.
 
 ## Was fertig ist
 
@@ -28,6 +28,8 @@ Figuren mit Skelett und Animationen, die Taverne, die Tiere, der Troll.
   Fingernummern des iPhones.
 - Server mit simulierten Spielern, die über das Netz laufen, Holz fällen und verkaufen. Spielstand vor dem Neustart.
 - Im Browser: Chrome und WebKit (iPhone-Format, simuliert), rund 60 Bilder pro Sekunde auf einem Mac mit M4.
+- Auf muncler.ch selbst: zwei Browser gleichzeitig im gemeinsamen Dorf, sie sehen sich und können reden. Neustart des
+  Servers mit Spielstand.
 - Bilder aller wichtigen Orte und aller 15 Fenster, am Computer und im Handy-Hochformat.
 
 ## Nicht geprüft
