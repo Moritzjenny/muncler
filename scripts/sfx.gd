@@ -2,15 +2,15 @@ extends Node
 ## Töne und Musik, komplett im Code erzeugt (keine Sounddateien nötig).
 ## Läuft als Autoload "Sfx". Auf dem Server ohne Grafik passiert hier nichts.
 ##   Sfx.play("ding")                    Ton abspielen
-##   Sfx.play_at("fart", ort, ohr)       Ton im Raum: weiter weg = leiser
+##   Sfx.play_at("chop", ort, ohr)       Ton im Raum: weiter weg = leiser
 ##   Sfx.toggle_mute()                   alles stumm / wieder an (Taste M)
 
 signal mute_changed(muted: bool)
 
 const RATE := 22050
 const MUSIC_RATE := 16000
-const BPM := 104.0
-const NAMES := ["click", "pop", "jump", "sit", "ding", "uhoh", "fart", "laugh", "oops", "scream", "fired", "start", "end", "kaching", "alarm"]
+const BPM := 92.0
+const NAMES := ["click", "pop", "ding", "uhoh", "end", "kaching", "chop", "mine", "splash", "hammer", "splat", "quack", "oink", "horn", "brutzel", "blatt", "jubel"]
 
 var muted := false
 var _streams := {}
@@ -113,77 +113,53 @@ func _tune(t: float, notes: Array, decay: float, vibrato := 0.0, saw_mix := 0.0)
 func _make(sound: String) -> AudioStreamWAV:
 	match sound:
 		"click":
-			return _render(0.05, func(t): return sin(TAU * 1100.0 * t) * exp(-t * 70.0) * 0.5)
+			return _render(0.05, func(t): return sin(TAU * 900.0 * t) * exp(-t * 70.0) * 0.45)
 		"pop":
-			return _render(0.11, func(t): return sin(TAU * _sweep(t, 0.11, 950.0, 280.0)) * exp(-t * 28.0) * 0.8)
-		"jump":
-			return _render(0.2, func(t): return sin(TAU * _sweep(t, 0.2, 280.0, 720.0)) * (1.0 - t / 0.2) * 0.6)
-		"sit":
-			return _render(0.14, func(t): return sin(TAU * _sweep(t, 0.14, 150.0, 55.0)) * exp(-t * 22.0) * 0.9)
+			return _render(0.11, func(t): return sin(TAU * _sweep(t, 0.11, 850.0, 300.0)) * exp(-t * 28.0) * 0.7)
 		"ding":
-			return _render(0.75, func(t): return _tune(t, [[988.0, 0.0, 0.09], [1318.5, 0.08, 0.66]], 5.0) * 0.5)
+			return _render(0.75, func(t): return _tune(t, [[880.0, 0.0, 0.09], [1174.7, 0.08, 0.66]], 5.0) * 0.45)
 		"uhoh":
-			return _render(0.42, func(t): return _tune(t, [[392.0, 0.0, 0.14], [277.0, 0.17, 0.25]], 5.0, 0.0, 0.25) * 0.55)
-		"start":
-			return _render(0.8, func(t): return _tune(t, [[523.3, 0.0, 0.3], [659.3, 0.09, 0.3], [784.0, 0.18, 0.3], [1046.5, 0.27, 0.5]], 6.0) * 0.4)
+			return _render(0.42, func(t): return _tune(t, [[293.7, 0.0, 0.14], [220.0, 0.17, 0.25]], 5.0, 0.0, 0.25) * 0.5)
 		"end":
-			return _render(1.5, func(t): return _tune(t, [[392.0, 0.0, 0.16], [523.3, 0.16, 0.16], [659.3, 0.32, 0.16],
-				[784.0, 0.48, 0.9], [523.3, 0.48, 0.9], [659.3, 0.48, 0.9]], 2.2, 0.0, 0.2) * 0.35)
-		"fired":
-			# trauriges Posaunen-"wah wah wah waaah"
-			return _render(1.9, func(t): return _tune(t, [[233.1, 0.0, 0.32], [220.0, 0.36, 0.32], [207.7, 0.72, 0.32],
-				[196.0, 1.08, 0.8]], 1.2, 0.35, 0.7) * 0.45, 0.25)
-		"fart":
-			return _render(0.8, _fart, 0.22)
+			return _render(1.5, func(t): return _tune(t, [[293.7, 0.0, 0.16], [440.0, 0.16, 0.16], [587.3, 0.32, 0.16],
+				[880.0, 0.48, 0.9], [587.3, 0.48, 0.9], [698.5, 0.48, 0.9]], 2.4, 0.0, 0.15) * 0.33)
 		"kaching":
-			return _render(0.7, _kaching)
-		"alarm":
-			return _render(1.6, _alarm, 0.15)
-		"laugh":
-			return _render(0.95, _laugh)
-		"oops":
-			return _render(0.55, _oops, 0.3)
-		"scream":
-			return _render(1.0, _scream, 0.35)
+			return _render(0.6, func(t): return _tune(t, [[2093.0, 0.0, 0.3], [2637.0, 0.07, 0.3], [2349.0, 0.13, 0.45]], 9.0) * 0.35)
+		"chop":
+			return _render(0.18, func(t): return (randf_range(-1.0, 1.0) * exp(-t * 55.0) + sin(TAU * _sweep(t, 0.18, 260.0, 120.0)) * exp(-t * 26.0)) * 0.75, 0.45)
+		"mine":
+			return _render(0.35, func(t): return (_tune(t, [[1870.0, 0.0, 0.3], [2790.0, 0.0, 0.2]], 18.0) * 0.4 + randf_range(-1.0, 1.0) * exp(-t * 80.0) * 0.6))
+		"hammer":
+			return _render(0.6, func(t): return _tune(t, [[1245.0, 0.0, 0.6], [1987.0, 0.0, 0.5], [3135.0, 0.0, 0.3]], 8.0) * 0.3 + randf_range(-1.0, 1.0) * exp(-t * 90.0) * 0.3)
+		"splash":
+			return _render(0.5, func(t): return randf_range(-1.0, 1.0) * exp(-t * 9.0) * minf(1.0, t * 60.0) * (0.6 + 0.4 * sin(TAU * 11.0 * t)), 0.22)
+		"splat":
+			return _render(0.3, func(t): return (randf_range(-1.0, 1.0) * exp(-t * 16.0) + sin(TAU * _sweep(t, 0.3, 320.0, 70.0)) * exp(-t * 18.0)) * 0.9, 0.3)
+		"brutzel":
+			return _render(0.9, func(t): return randf_range(-1.0, 1.0) * (0.35 + 0.65 * float(randf() < 0.05)) * minf(1.0, t * 12.0) * (1.0 - t / 0.9) * 0.4)
+		"blatt":
+			return _render(0.22, func(t): return randf_range(-1.0, 1.0) * sin(PI * t / 0.22) * 0.35, 0.6)
+		"quack":
+			return _render(0.5, _quack, 0.5)
+		"oink":
+			return _render(0.5, _oink, 0.3)
+		"horn":
+			return _render(1.3, func(t): return _tune(t, [[293.7, 0.0, 0.25], [293.7, 0.28, 0.12], [440.0, 0.42, 0.85]], 1.3, 0.12, 0.5) * 0.4, 0.4)
+		"jubel":
+			return _render(1.4, func(t): return randf_range(-1.0, 1.0) * sin(PI * t / 1.4) * (0.6 + 0.4 * sin(TAU * 7.0 * t)) * 0.35 + _tune(t, [[587.3, 0.1, 0.9], [740.0, 0.2, 0.9], [880.0, 0.3, 0.9]], 3.0) * 0.3, 0.45)
 	return null
 
 
-## Kasse: kurzes Klacken, dann zwei helle Glöckchen
-func _kaching(t: float) -> float:
-	return randf_range(-1.0, 1.0) * exp(-t * 90.0) * 0.5 + _tune(t, [[1568.0, 0.05, 0.6], [2093.0, 0.12, 0.55]], 6.0) * 0.45
+func _quack(t: float) -> float:
+	var lt := fmod(t, 0.25)
+	var ph := _sweep(lt, 0.25, 420.0, 290.0)
+	return tanh(_saw(ph) * (1.4 + sin(TAU * 1150.0 * lt)) * 1.5) * sin(PI * minf(lt / 0.2, 1.0)) * 0.5
 
 
-## Diebstahlsicherung: schnelles Hoch-Tief-Piepsen
-func _alarm(t: float) -> float:
-	var f := 1800.0 if fmod(t, 0.22) < 0.11 else 1350.0
-	return sin(TAU * f * t) * (0.6 if fmod(t, 0.11) < 0.09 else 0.0) * 0.4
-
-
-func _fart(t: float) -> float:
-	var ph := _sweep(t, 0.8, 105.0, 58.0) + 1.2 * sin(TAU * 6.0 * t) / TAU
-	var flutter := 0.55 + 0.45 * sin(TAU * 33.0 * t + 2.0 * sin(TAU * 9.0 * t))
-	var e := minf(1.0, t * 40.0) * minf(1.0, (0.8 - t) * 5.0)
-	return tanh((_saw(ph) * flutter + randf_range(-0.25, 0.25)) * 2.2) * e * 0.75
-
-
-func _laugh(t: float) -> float:
-	var k := floorf(t / 0.17)
-	var lt := t - k * 0.17
-	var f := 520.0 - k * 28.0
-	var ph := f * lt - 60.0 * lt * lt
-	var e := minf(1.0, lt * 120.0) * exp(-lt * 16.0) * (1.0 - t / 1.0)
-	return (sin(TAU * ph) + 0.4 * sin(TAU * ph * 2.0) + 0.25 * sin(TAU * ph * 3.0)) * e * 0.5
-
-
-func _oops(t: float) -> float:
-	var ph := _sweep(t, 0.55, 520.0, 170.0) + 2.5 * sin(TAU * 13.0 * t) / TAU
-	return _saw(ph) * minf(1.0, t * 60.0) * (1.0 - t / 0.55) * 0.55
-
-
-func _scream(t: float) -> float:
-	var f := 620.0 + 320.0 * sin(PI * t)
-	var ph := f * t + 7.0 * sin(TAU * 17.0 * t) / TAU
-	return _saw(ph) * minf(1.0, t * 30.0) * minf(1.0, (1.0 - t) * 4.0) * 0.5
+func _oink(t: float) -> float:
+	var lt := fmod(t, 0.25)
+	var ph := _sweep(lt, 0.25, 190.0, 330.0)
+	return tanh((_saw(ph) + randf_range(-0.7, 0.7)) * 2.0) * sin(PI * minf(lt / 0.22, 1.0)) * 0.7
 
 
 ## Rechnet einen Ton aus: f(t) liefert für jede Zeit einen Wert von -1 bis 1.
@@ -216,7 +192,7 @@ func _wav(data: PackedByteArray, rate: int, loop: bool) -> AudioStreamWAV:
 
 
 # ======================================================================
-# Musik: eine gemütliche Einkaufs-Schleife (8 Takte), wird beim Start ausgerechnet
+# Musik: ein gemächlicher Dorftanz in d-Dorisch, gezupft wie auf einer Laute (16 Takte), wird beim Start ausgerechnet
 # ======================================================================
 
 func _hz(midi: int) -> float:
@@ -224,34 +200,31 @@ func _hz(midi: int) -> float:
 
 
 func _build_music() -> void:
-	var step := 60.0 / BPM / 2.0                    # eine Achtelnote in Sekunden
-	var n := int(64.0 * step * MUSIC_RATE)
+	var step := 60.0 / BPM / 3.0                    # Achtel im 6/8-Takt
+	var n := int(96.0 * step * MUSIC_RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
-	var melody := [
-		76, 0, 79, 0, 76, 0, 72, 74,   76, 0, 0, 72, 0, 69, 0, 0,
-		77, 0, 81, 0, 77, 0, 74, 76,   74, 0, 0, 71, 0, 67, 0, 0,
-		76, 0, 79, 0, 84, 0, 83, 79,   81, 0, 0, 76, 0, 72, 0, 0,
-		74, 77, 81, 0, 79, 0, 77, 0,   74, 0, 71, 0, 74, 0, 67, 0]
-	var roots := [48, 45, 50, 43, 48, 45, 50, 43]
-	var chords := [[64, 67, 71], [64, 67, 72], [65, 69, 72], [65, 71, 74], [64, 67, 71], [64, 67, 72], [65, 69, 72], [65, 71, 74]]
-	var work := 0
-	for s in 64:
+	var melodie := [
+		74, 0, 76, 77, 0, 76,  74, 0, 72, 69, 0, 0,  72, 0, 74, 76, 0, 72,  69, 0, 67, 69, 0, 0,
+		74, 0, 76, 77, 0, 79,  81, 0, 79, 77, 0, 76,  74, 0, 72, 69, 72, 73,  74, 0, 0, 74, 0, 0,
+		81, 0, 81, 83, 0, 81,  79, 0, 76, 72, 0, 0,  77, 0, 77, 79, 0, 77,  76, 0, 72, 69, 0, 0,
+		81, 0, 79, 77, 0, 76,  74, 0, 76, 77, 0, 74,  72, 0, 69, 67, 69, 72,  74, 0, 0, 74, 0, 0]
+	var bass := [50, 50, 48, 45, 50, 53, 48, 50, 50, 48, 53, 45, 50, 55, 48, 50]
+	var moll := [0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0]
+	for s in 96:
 		var at := int(s * step * MUSIC_RATE)
-		var bar := int(s / 8)
-		var in_bar := s % 8
-		if melody[s] > 0:
-			_note(buf, at, _hz(melody[s]), 0.55, 0.2, 7.0, 0.0, 0.35)
-		if in_bar == 0 or in_bar == 4:
-			_note(buf, at, _hz(roots[bar]), 0.5, 0.3, 5.0, 0.3, 0.0)
-		elif in_bar == 3 or in_bar == 7:
-			_note(buf, at, _hz(roots[bar] + 7), 0.3, 0.22, 7.0, 0.3, 0.0)
-		if in_bar == 2 or in_bar == 5:
-			for c in chords[bar]:
-				_note(buf, at, _hz(c), 0.3, 0.07, 9.0, 0.15, 0.0)
-		_shaker(buf, at, 0.035 if in_bar % 2 == 1 else 0.018)
-		work += 1
-		if work % 2 == 0:
+		var bar := int(s / 6)
+		var in_bar := s % 6
+		if melodie[s] > 0:
+			_note(buf, at, _hz(melodie[s]), 0.8, 0.17, 4.5, 0.35, 0.25)
+		if in_bar == 0:
+			_note(buf, at, _hz(bass[bar]), 1.1, 0.22, 2.6, 0.4, 0.1)
+		if in_bar in [2, 3, 5]:
+			for c in ([0, 7, 15] if moll[bar] == 0 else [0, 7, 16]):
+				_note(buf, at + c * 40, _hz(bass[bar] + 12 + c % 12), 0.5, 0.05, 6.0, 0.3, 0.1)
+		if in_bar == 0 or in_bar == 3:
+			_shaker(buf, at, 0.05 if in_bar == 0 else 0.025)
+		if s % 2 == 0:
 			await get_tree().process_frame
 	var data := PackedByteArray()
 	data.resize(n * 2)

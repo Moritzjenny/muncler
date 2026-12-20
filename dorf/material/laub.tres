@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://dorf/material/laub.gdshader" id="1_ugyjy"]
+[ext_resource type="Texture2D" path="res://dorf/texturen/laub.png" id="2_ggywp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ugyjy")
+shader_parameter/tex = ExtResource("2_ggywp")

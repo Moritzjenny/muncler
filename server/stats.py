@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Statistik-Dienst der Muncler AG (läuft auf dem Spielserver, braucht nur Python 3).
+"""Statistik-Dienst von Muncler (läuft auf dem Spielserver, braucht nur Python 3).
 
-Jedes Büro (ein Spielserver pro Port) schreibt eine Zeile pro Ereignis nach events-<port>.jsonl
-und seinen Stand nach status-<port>.json. Dieser Dienst
+Das Dorf schreibt eine Zeile pro Ereignis nach events-<port>.jsonl und seinen Stand nach
+status-<port>.json. Dieser Dienst
   1. liest neue Zeilen laufend in eine SQLite-Datenbank (muncler.db) ein,
   2. beantwortet die Abfragen der Admin-Seite (nur lokal erreichbar, Caddy prüft das Login):
-       /admin/api/status              wer ist gerade in welchem Büro
+       /admin/api/status              wer ist gerade im Dorf
        /admin/api/summary             Übersicht als JSON
        /admin/api/export/db           die ganze Datenbank als Datei
        /admin/api/export/<tabelle>.csv  eine Tabelle als CSV
@@ -24,49 +24,24 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.environ.get("MUNCLER_STATS", "/opt/muncler/stats")
-VERSION = "3"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
+VERSION = "4"   # Aufbau der Datenbank: ändert er sich, wird sie aus den Ereignis-Dateien neu aufgebaut
+FIRST = 9       # Version des Spiels, mit der Munkelbach angefangen hat
 DB = os.path.join(DIR, "muncler.db")
 PORT = int(os.environ.get("MUNCLER_STATS_PORT", "9081"))
-TABLES = ["sessions", "days", "day_players", "pranks", "firings", "tips", "reports", "positions", "events"]
+TABLES = ["sessions", "events"]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
--- Alles ausser Positionen, unverändert (data = das ganze Ereignis als JSON)
+-- Alle Ereignisse unverändert (data = das ganze Ereignis als JSON)
 CREATE TABLE IF NOT EXISTS events (
-  id INTEGER PRIMARY KEY, t INTEGER, e TEXT, sid TEXT, pid TEXT, name TEXT, day TEXT, data TEXT);
+  id INTEGER PRIMARY KEY, t INTEGER, e TEXT, sid TEXT, pid TEXT, name TEXT, data TEXT);
 CREATE INDEX IF NOT EXISTS events_t ON events (t);
 CREATE INDEX IF NOT EXISTS events_e ON events (e);
 -- Ein Besuch: vom Verbinden bis zum Gehen
 CREATE TABLE IF NOT EXISTS sessions (
   sid TEXT PRIMARY KEY, pid TEXT, name TEXT, platform TEXT, lang TEXT, screen TEXT, touch INTEGER, version INTEGER,
-  start INTEGER, end INTEGER, seconds INTEGER, points INTEGER, office INTEGER, private INTEGER);
+  start INTEGER, end INTEGER, seconds INTEGER, gold INTEGER, port INTEGER);
 CREATE INDEX IF NOT EXISTS sessions_pid ON sessions (pid);
--- Ein Arbeitstag (eine Runde)
-CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, start INTEGER, end INTEGER, players INTEGER, npcs INTEGER,
-  office INTEGER, private INTEGER, boss TEXT, target INTEGER, chaos INTEGER, strikes INTEGER, winner TEXT, reason TEXT);
--- Ein Spieler an einem Arbeitstag
-CREATE TABLE IF NOT EXISTS day_players (
-  day TEXT, sid TEXT, pid TEXT, name TEXT, t INTEGER, how TEXT, points INTEGER, fired INTEGER, pranks INTEGER,
-  reports INTEGER, prepared INTEGER, victim INTEGER, uses INTEGER, late INTEGER, seconds INTEGER, dist INTEGER,
-  sprint INTEGER, jumps INTEGER, absent INTEGER, max_sus INTEGER, end_sus INTEGER, rooms TEXT,
-  role TEXT, won INTEGER, downs INTEGER, hits INTEGER, misses INTEGER, assists INTEGER, changes INTEGER);
--- Der Chef feuert jemanden (correct = 1: ein Spieler, 0: ein echter Kollege = Fehlgriff; ai = 1: Computer-Chef)
-CREATE TABLE IF NOT EXISTS firings (
-  id INTEGER PRIMARY KEY, t INTEGER, day TEXT, boss TEXT, ai INTEGER, target TEXT, target_sid TEXT, correct INTEGER,
-  room TEXT, minute INTEGER);
--- Eine Petze hat den Chef erreicht
-CREATE TABLE IF NOT EXISTS tips (
-  id INTEGER PRIMARY KEY, t INTEGER, day TEXT, by_npc TEXT, culprit TEXT, kind TEXT, room TEXT, minute INTEGER);
-CREATE TABLE IF NOT EXISTS pranks (
-  id INTEGER PRIMARY KEY, t INTEGER, day TEXT, sid TEXT, pid TEXT, name TEXT, kind TEXT, victim TEXT, human INTEGER,
-  alibi INTEGER, laughers INTEGER, points INTEGER, room TEXT, minute INTEGER);
-CREATE TABLE IF NOT EXISTS reports (
-  id INTEGER PRIMARY KEY, t INTEGER, day TEXT, sid TEXT, pid TEXT, name TEXT, target TEXT, target_sid TEXT,
-  correct INTEGER, minute INTEGER);
--- Alle 5 Sekunden: wo steht wer (für Wärmekarten)
-CREATE TABLE IF NOT EXISTS positions (
-  t INTEGER, day TEXT, sid TEXT, x REAL, z REAL, room TEXT, sus INTEGER, minute INTEGER, sit INTEGER, carry TEXT);
-CREATE INDEX IF NOT EXISTS positions_day ON positions (day);
 """
 
 
@@ -79,63 +54,20 @@ def connect():
 
 def apply(c, ev):
     """Ein Ereignis in die Tabellen einsortieren."""
-    t = int(ev.get("t", 0))
-    e = str(ev.get("e", ""))
-    sid = str(ev.get("sid", ""))
-    pid = str(ev.get("pid", ""))
-    name = str(ev.get("name", ""))
-    day = str(ev.get("day", ""))
     g = ev.get
-    if e == "pos":
-        c.execute("INSERT INTO positions VALUES (?,?,?,?,?,?,?,?,?,?)",
-                  (t, day, sid, g("x"), g("z"), g("room", ""), g("sus", 0), g("m", 0), int(bool(g("sit"))), g("carry", "")))
-        return
-    c.execute("INSERT INTO events (t, e, sid, pid, name, day, data) VALUES (?,?,?,?,?,?,?)",
-              (t, e, sid, pid, name, day, json.dumps(ev, ensure_ascii=False)))
-    office = int(g("office", 0))
+    t, e = int(g("t", 0)), str(g("e", ""))
+    sid, pid, name, port = str(g("sid", "")), str(g("pid", "")), str(g("name", "")), int(g("office", 0))
+    c.execute("INSERT INTO events (t, e, sid, pid, name, data) VALUES (?,?,?,?,?,?)",
+              (t, e, sid, pid, name, json.dumps(ev, ensure_ascii=False)))
     if e == "server_start":
-        # Nach einem Neustart sind alle offenen Besuche in diesem Büro zu Ende
-        c.execute("UPDATE sessions SET end = ?, seconds = ? - start WHERE end IS NULL AND office = ?", (t, t, office))
+        # Nach einem Neustart sind alle offenen Besuche zu Ende
+        c.execute("UPDATE sessions SET end = ?, seconds = ? - start WHERE end IS NULL AND port = ?", (t, t, port))
     elif e == "join":
-        if not sid:
-            sid = "alt-%s-%d" % (name, t)
-        c.execute("INSERT OR REPLACE INTO sessions VALUES (?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?,?)",
-                  (sid, pid, name, g("platform", ""), g("lang", ""), g("screen", ""), int(bool(g("touch"))), g("version", 0), t,
-                   office, int(bool(g("private")))))
+        c.execute("INSERT OR REPLACE INTO sessions VALUES (?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?)",
+                  (sid, pid, name, str(g("platform", "")), str(g("lang", "")), str(g("screen", "")), int(bool(g("touch"))),
+                   int(g("version", 0)), t, port))
     elif e == "leave":
-        if sid:
-            c.execute("UPDATE sessions SET end = ?, seconds = ?, points = ? WHERE sid = ?", (t, g("seconds", 0), g("points", 0), sid))
-        else:
-            c.execute("UPDATE sessions SET end = ?, seconds = ?, points = ? WHERE sid = (SELECT sid FROM sessions "
-                      "WHERE name = ? AND end IS NULL ORDER BY start DESC LIMIT 1)", (t, g("seconds", 0), g("points", 0), name))
-    elif e == "day_start":
-        c.execute("INSERT OR REPLACE INTO days VALUES (?,?,NULL,?,?,?,?,?,?,NULL,NULL,NULL,NULL)",
-                  (day, t, len(g("players", [])), g("npcs", 0), office, int(bool(g("private"))), g("boss", g("guards", "")), g("target", 0)))
-    elif e == "day_end":
-        c.execute("UPDATE days SET end = ?, chaos = ?, strikes = ?, winner = ?, reason = ? WHERE day = ?",
-                  (t, g("chaos", g("beute")), g("strikes"), g("winner"), g("reason"), day))
-    elif e == "day_player":
-        c.execute("INSERT INTO day_players VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                  (day, sid, pid, name, t, g("how", ""), g("points", 0), int(bool(g("fired", g("busted")))), g("pranks", g("banked", 0)), g("reports", 0),
-                   g("prepared", 0), g("victim", 0), g("uses", 0), int(bool(g("late"))), g("seconds", 0), g("dist", 0),
-                   g("sprint", 0), g("jumps", 0), g("absent", 0), g("max_sus", 0), g("end_sus", 0),
-                   json.dumps(g("rooms", {}), ensure_ascii=False), g("role", ""), int(bool(g("won"))),
-                   g("downs", g("busted", int(bool(g("fired"))))), g("hits", 0), g("misses", 0), g("assists", 0), g("changes", 0)))
-    elif e == "fire":
-        c.execute("INSERT INTO firings (t, day, boss, ai, target, target_sid, correct, room, minute) VALUES (?,?,?,?,?,?,?,?,?)",
-                  (t, day, g("boss", ""), int(bool(g("ai"))), g("target", ""), g("target_sid", ""), int(bool(g("correct"))),
-                   g("room", ""), g("m", 0)))
-    elif e == "tip":
-        c.execute("INSERT INTO tips (t, day, by_npc, culprit, kind, room, minute) VALUES (?,?,?,?,?,?,?)",
-                  (t, day, g("by", ""), g("culprit", ""), g("kind", ""), g("room", ""), g("m", 0)))
-    elif e == "prank":
-        c.execute("INSERT INTO pranks (t, day, sid, pid, name, kind, victim, human, alibi, laughers, points, room, minute) "
-                  "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                  (t, day, sid, pid, name, g("kind", ""), g("victim", ""), int(bool(g("human"))), int(bool(g("alibi"))),
-                   g("laughers", 0), g("points", 0), g("room", ""), g("m", 0)))
-    elif e == "report":
-        c.execute("INSERT INTO reports (t, day, sid, pid, name, target, target_sid, correct, minute) VALUES (?,?,?,?,?,?,?,?,?)",
-                  (t, day, sid, pid, name, g("target", ""), g("target_sid", ""), int(bool(g("correct"))), g("m", 0)))
+        c.execute("UPDATE sessions SET end = ?, seconds = ?, gold = ? WHERE sid = ?", (t, g("seconds", 0), g("points", 0), sid))
 
 
 def ingest_file(c, path):
@@ -154,11 +86,18 @@ def ingest_file(c, path):
     end = chunk.rfind(b"\n")
     if end < 0:
         return
+    # In den Dateien stehen vorne noch Ereignisse früherer Spiele: erst ab dem ersten Start von Munkelbach zählen
+    neu = c.execute("SELECT 1 FROM meta WHERE key = ?", ("munkelbach:" + key,)).fetchone() is not None
     for line in chunk[:end].split(b"\n"):
         if not line.strip():
             continue
         try:
-            apply(c, json.loads(line))
+            ev = json.loads(line)
+            if not neu and ev.get("e") == "server_start" and int(ev.get("version", 0)) >= FIRST:
+                neu = True
+                c.execute("INSERT OR REPLACE INTO meta VALUES (?, '1')", ("munkelbach:" + key,))
+            if neu:
+                apply(c, ev)
         except Exception as err:  # eine kaputte Zeile darf den Rest nicht aufhalten
             print("Zeile übersprungen:", err, flush=True)
     c.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, str(offset + end + 1)))
@@ -171,7 +110,7 @@ def prepare():
     c.executescript("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);")
     row = c.execute("SELECT value FROM meta WHERE key = 'schema'").fetchone()
     if row is None or row[0] != VERSION:
-        for t in TABLES + ["meta"]:
+        for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").fetchall():
             c.execute("DROP TABLE IF EXISTS %s" % t)
         c.executescript(SCHEMA)
         c.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (VERSION,))
@@ -191,7 +130,7 @@ def ingest_loop():
 
 
 def live():
-    """Stand aller Büros, die sich in der letzten halben Minute gemeldet haben."""
+    """Stand des Dorfes, falls es sich in der letzten halben Minute gemeldet hat."""
     rooms = []
     for path in sorted(glob.glob(os.path.join(DIR, "status-*.json"))):
         try:
@@ -204,47 +143,24 @@ def live():
     return {"t": int(time.time()), "rooms": rooms}
 
 
-# Spieler = Geräte-Kennung, sonst (ohne Kennung) der Name
-KEY = "CASE WHEN pid != '' THEN pid ELSE 'name:' || name END"
-
-
 def summary():
     c = connect()
     now = int(time.time())
     q = lambda sql, *a: [dict(r) for r in c.execute(sql, a).fetchall()]
     one = lambda sql, *a: c.execute(sql, a).fetchone()[0] or 0
+    count = lambda e: one("SELECT COUNT(*) FROM events WHERE e = ?", e)
 
     players = {}
-    for r in q(f"SELECT {KEY} AS k, COUNT(*) AS sessions, SUM(COALESCE(seconds, ? - start)) AS seconds, "
-               "MAX(COALESCE(end, start)) AS last, MIN(start) AS first FROM sessions GROUP BY k", now):
-        players[r["k"]] = dict(r, name="", platform="", days=0, best=0, pranks=0, prepared=0, hits=0, misses=0, fired=0,
-                               dist=0, jumps=0, sprint=0, victim=0, wins=0, boss_days=0, assists=0)
-    for r in q(f"SELECT {KEY} AS k, name, platform FROM sessions ORDER BY start"):
-        players[r["k"]].update(name=r["name"], platform=r["platform"])
-    for r in q(f"SELECT {KEY} AS k, COUNT(*) AS days, MAX(points) AS best, SUM(downs) AS fired, SUM(dist) AS dist, "
-               "SUM(jumps) AS jumps, SUM(sprint) AS sprint, SUM(victim) AS victim, SUM(prepared) AS prepared, "
-               "SUM(won) AS wins, SUM(role = 'boss') AS boss_days, SUM(hits) AS hits, SUM(misses) AS misses, "
-               "SUM(assists) AS assists FROM day_players GROUP BY k"):
-        if r["k"] in players:
-            players[r["k"]].update({k: v or 0 for k, v in r.items() if k != "k"})
-    for r in q(f"SELECT {KEY} AS k, COUNT(*) AS n FROM pranks GROUP BY k"):
-        if r["k"] in players:
-            players[r["k"]]["pranks"] = r["n"]
-
-    rooms = {}
-    for r in q("SELECT rooms FROM day_players"):
-        for room, secs in json.loads(r["rooms"] or "{}").items():
-            rooms[room or "draussen"] = rooms.get(room or "draussen", 0) + secs
-
-    per_day = {}
-    for r in q("SELECT date(start, 'unixepoch', 'localtime') AS d, COUNT(*) AS sessions, "
-               f"COUNT(DISTINCT {KEY}) AS players, SUM(COALESCE(seconds, ? - start)) AS seconds "
-               "FROM sessions GROUP BY d", now):
-        per_day[r["d"]] = dict(r, days=0, pranks=0)
-    for r in q("SELECT date(start, 'unixepoch', 'localtime') AS d, COUNT(*) AS n FROM days GROUP BY d"):
-        per_day.setdefault(r["d"], dict(d=r["d"], sessions=0, players=0, seconds=0, days=0, pranks=0))["days"] = r["n"]
-    for r in q("SELECT date(t, 'unixepoch', 'localtime') AS d, COUNT(*) AS n FROM pranks GROUP BY d"):
-        per_day.setdefault(r["d"], dict(d=r["d"], sessions=0, players=0, seconds=0, days=0, pranks=0))["pranks"] = r["n"]
+    for r in q("SELECT pid, COUNT(*) AS sessions, SUM(COALESCE(seconds, ? - start)) AS seconds, MAX(gold) AS gold, "
+               "MAX(COALESCE(end, start)) AS last, MIN(start) AS first FROM sessions GROUP BY pid", now):
+        players[r["pid"]] = dict(r, name="", platform="", gold=r["gold"] or 0, notes=0, lies=0, treasures=0, quests=0)
+    for r in q("SELECT pid, name, platform FROM sessions ORDER BY start"):
+        players[r["pid"]].update(name=r["name"], platform=r["platform"])
+    for col, where in (("notes", "e = 'note'"), ("lies", "e = 'note' AND json_extract(data, '$.kind') != 'text' AND NOT json_extract(data, '$.true')"),
+                       ("treasures", "e = 'treasure'"), ("quests", "e = 'quest'")):
+        for r in q("SELECT pid, COUNT(*) AS n FROM events WHERE %s GROUP BY pid" % where):
+            if r["pid"] in players:
+                players[r["pid"]][col] = r["n"]
 
     out = {
         "now": now,
@@ -252,26 +168,19 @@ def summary():
             "players": len(players),
             "sessions": one("SELECT COUNT(*) FROM sessions"),
             "seconds": one("SELECT SUM(COALESCE(seconds, ? - start)) FROM sessions", now),
-            "days": one("SELECT COUNT(*) FROM days"),
-            "pranks": one("SELECT COUNT(*) FROM pranks"),
-            "fired": one("SELECT COUNT(*) FROM firings WHERE correct = 1"),
-            "strikes": one("SELECT COUNT(*) FROM firings WHERE correct = 0"),
-            "tips": one("SELECT COUNT(*) FROM tips"),
-            "team_wins": one("SELECT COUNT(*) FROM days WHERE winner = 'team'"),
-            "boss_wins": one("SELECT COUNT(*) FROM days WHERE winner = 'boss'"),
-            "human_boss": one("SELECT COUNT(*) FROM days WHERE boss != ''"),
-            "kicked_full": one("SELECT COUNT(*) FROM events WHERE e = 'kick' AND data LIKE '%\"full\"%'"),
+            "notes": count("note"), "lies": sum(p["lies"] for p in players.values()),
+            "treasures": count("treasure"), "quests": count("quest"),
             "events": one("SELECT COUNT(*) FROM events"),
-            "positions": one("SELECT COUNT(*) FROM positions"),
         },
         "players": list(players.values()),
-        "per_day": sorted(per_day.values(), key=lambda r: r["d"], reverse=True)[:60],
-        "pranks": q("SELECT kind, COUNT(*) AS n, ROUND(AVG(points)) AS avg, SUM(human) AS human, SUM(alibi) AS alibi "
-                    "FROM pranks GROUP BY kind ORDER BY n DESC"),
+        "per_day": q("SELECT date(start, 'unixepoch', 'localtime') AS d, COUNT(*) AS sessions, COUNT(DISTINCT pid) AS players, "
+                     "SUM(COALESCE(seconds, ? - start)) AS seconds FROM sessions GROUP BY d ORDER BY d DESC LIMIT 60", now),
+        # wie weit kommen neue Spieler im Einstieg?
+        "quests": q("SELECT json_extract(data, '$.nr') AS nr, json_extract(data, '$.what') AS what, COUNT(DISTINCT pid) AS n "
+                    "FROM events WHERE e = 'quest' GROUP BY nr, what ORDER BY nr LIMIT 30"),
         "platforms": q("SELECT platform, COUNT(*) AS n FROM sessions GROUP BY platform ORDER BY n DESC"),
-        "rooms": sorted(({"room": k, "seconds": v} for k, v in rooms.items()), key=lambda r: -r["seconds"]),
-        "sessions": q("SELECT name, platform, start, end, seconds, points FROM sessions ORDER BY start DESC LIMIT 40"),
-        "feed": [json.loads(r["data"]) for r in q("SELECT data FROM events WHERE e != 'use' ORDER BY id DESC LIMIT 250")],
+        "sessions": q("SELECT name, platform, start, end, seconds, gold FROM sessions ORDER BY start DESC LIMIT 40"),
+        "feed": [json.loads(r["data"]) for r in q("SELECT data FROM events ORDER BY id DESC LIMIT 250")],
     }
     c.close()
     return out

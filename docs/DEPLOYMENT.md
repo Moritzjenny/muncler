@@ -23,35 +23,34 @@ Header (COOP/COEP) nötig. Jeder normale Webspace mit HTTPS reicht.
 
 ## Spielserver (Hetzner)
 
-Der Spielserver ist dasselbe Godot-Projekt, gestartet ohne Grafik mit `--server`. Es laufen mehrere
-**Büros** nebeneinander: je ein Spielserver auf einem eigenen Port (Dienste `muncler@9101`, `muncler@9102` …,
-Vorlage `server/muncler@.service`). Welche Büros es gibt, steht in `server/muncler-match.service`
-(`MUNCLER_ROOMS`). Ein Büro braucht rund 150 MB Arbeitsspeicher und fasst 8 Spieler.
+Der Spielserver ist dasselbe Godot-Projekt, gestartet ohne Grafik mit `--server`. Es läuft **ein Dorf** für bis zu 40
+Leute (Dienst `muncler@9101`, Vorlage `server/muncler@.service`), damit sich alle treffen. Es braucht rund 100 MB
+Arbeitsspeicher.
 
-Der **Vermittler** (`server/match.py`, Dienst `muncler-match`) verteilt die Spieler:
-
-- `https://play.muncler.ch/mm/join` → nächstbestes öffentliches Büro (dort, wo schon am meisten los ist)
-- `https://play.muncler.ch/mm/new` → leeres Büro wird privat, Antwort enthält den Code
-- `https://play.muncler.ch/mm/join?code=…` → privates Büro (Einladungs-Link `https://muncler.ch/?b=CODE`)
-
-Caddy leitet `wss://play.muncler.ch/r/<Port>` an das Büro auf diesem Port weiter (HTTPS-Zertifikat
-automatisch). Ein Büro wird privat, sobald der Erste mit Code eintritt, und wieder frei, wenn alle weg sind.
-Ein Büro bleibt immer für «Online spielen» reserviert.
+- **Spielstand**: `/opt/muncler/speicher/dorf-9101.json`. Das ist die einzige Datei mit dem Besitz der Spieler. Vor
+  heiklen Umbauten kopieren. Gesichert wird alle 15 Sekunden und direkt vor jedem Anhalten oder Neustart: Der Dienst
+  legt dafür `dorf-9101.json.stopp` an, das Dorf sichert und räumt die Datei weg (`ExecStop` in `muncler@.service`).
+- **Vermittler** (`server/match.py`, Dienst `muncler-match`): `https://play.muncler.ch/mm/join?v=9` antwortet mit der
+  Adresse des Dorfes, oder mit einer Meldung (voll, schläft, neue Version). Welche Dörfer es gibt, steht in
+  `server/muncler-match.service` (`MUNCLER_ROOMS`).
+- **Caddy** leitet `wss://play.muncler.ch/r/<Port>` an das Dorf auf diesem Port weiter (HTTPS-Zertifikat automatisch).
 
 ```bash
 ./scripts/deploy-server.sh
 ```
 
-Das Skript kopiert das Projekt nach `/opt/muncler/game`, die Admin-Seite nach `/opt/muncler/www/admin`,
-Statistik und Vermittler nach `/opt/muncler/statsd`, die Dienste und die Caddy-Einstellung
-(`server/Caddyfile`) an ihren Platz und startet alle Büros neu. Adresse des Servers: `SERVER_SSH=root@…`
-in `.deploy.env`. Server und Web-Version immer zusammen hochladen, wenn sich `VERSION` in `game.gd` ändert.
+Das Skript kopiert das Projekt nach `/opt/muncler/game`, die Admin-Seite nach `/opt/muncler/www/admin`, Statistik und
+Vermittler nach `/opt/muncler/statsd`, die Dienste und die Caddy-Einstellung (`server/Caddyfile`) an ihren Platz und
+startet das Dorf neu. Wer gerade spielt, wird kurz getrennt; der Spielstand bleibt. Dörfer, die nicht mehr in
+`MUNCLER_ROOMS` stehen, hält es an. Adresse des Servers:
+`SERVER_SSH=root@…` in `.deploy.env`. Server und Webseite immer zusammen hochladen, wenn sich `VERSION` in
+`dorf/daten.gd` ändert.
 
 Nachsehen auf dem Server:
 
 ```bash
 systemctl status 'muncler@*' muncler-match muncler-stats   # läuft alles?
-journalctl -u muncler@9101 -f     # was passiert in einem Büro (wer kommt, Streiche, Fehler)
+journalctl -u muncler@9101 -f                              # was passiert gerade (Fehler)
 ```
 
 Einmalig eingerichtet (steht nicht im Skript): Ubuntu, Firewall (22/80/443), Caddy, Godot 4.8 unter
@@ -63,20 +62,17 @@ https://muncler.ch/admin leitet auf https://play.muncler.ch/admin/ weiter. Die S
 Anmeldeformular; geschützt sind die Daten unter `/admin/data/` (Caddy `basicauth`). Nur die Admin-Seite
 aktualisieren, ohne das Spiel neu zu starten: `./scripts/deploy-server.sh --nur-admin`.
 
-- Jedes Büro schreibt eine Zeile pro Ereignis nach `/opt/muncler/stats/events-<Port>.jsonl` und alle 5 s
+- Das Dorf schreibt eine Zeile pro Ereignis nach `/opt/muncler/stats/events-<Port>.jsonl` und alle paar Sekunden
   `status-<Port>.json` (wer ist gerade da; das liest auch der Vermittler).
-- Der Dienst `muncler-stats` (`server/stats.py`, nur Python 3) liest diese Zeilen laufend in die
-  SQLite-Datenbank `/opt/muncler/stats/muncler.db` ein und beantwortet die Admin-Seite unter
-  `/admin/api/…` (Übersicht, Download der Datenbank, Tabellen als CSV).
-- Tabellen: `sessions` (Besuche), `days` (Arbeitstage: Chef, Chaos-Ziel, Chaos, Fehlgriffe, Sieger),
-  `day_players` (ein Spieler an einem Tag: Rolle, Sieg, Punkte, Strecke, Sprünge, Rennen, Zeit pro Raum),
-  `pranks`, `firings` (wen der Chef gefeuert hat, richtig oder Fehlgriff), `tips` (Petzen), `positions`
-  (alle 5 s der Standort), `events` (alles andere roh als JSON). `reports` stammt aus den alten Regeln.
-  Ändert sich der Aufbau, `VERSION` in `stats.py` hochzählen: Der Dienst baut die Datenbank dann beim
-  Start aus den Ereignis-Dateien neu auf.
+- Der Dienst `muncler-stats` (`server/stats.py`, nur Python 3) liest diese Zeilen laufend in die SQLite-Datenbank
+  `/opt/muncler/stats/muncler.db` ein und beantwortet die Admin-Seite unter `/admin/api/…`.
+- Tabellen: `sessions` (Besuche) und `events` (alle Ereignisse als JSON). Ereignisse: `join`, `leave`, `quest`
+  (Auftrag erledigt), `note` (Zettel: Art, wahr oder erfunden; der Text wird nicht gespeichert), `treasure`.
+  Ändert sich der Aufbau, `VERSION` in `stats.py` erhöhen: Der Dienst baut die Datenbank dann neu auf.
+  Ereignisse früherer Spiele, die noch vorne in den Dateien stehen, überspringt er (`FIRST` in `stats.py`).
 - Gespeichert werden Spitznamen, eine zufällige Geräte-Kennung (bleibt im Browser, erkennt Wiederkehrer),
   Plattform, Sprache, Fenstergrösse und Spielereignisse. **Keine IP-Adressen.**
-- Platz: grob 0,2 MB pro Spieler und Spielstunde. Die Datenbank lässt sich jederzeit neu aufbauen:
+- Die Datenbank lässt sich jederzeit neu aufbauen:
   `muncler.db*` löschen und `systemctl restart muncler-stats` (liest alle `events*.jsonl` von vorn).
 - Benutzername und Passwort-Hash liegen nur auf dem Server in `/etc/caddy/admin-benutzer`.
   Das Passwort im Klartext steht in `/root/muncler-admin-passwort.txt` (nur root lesbar).

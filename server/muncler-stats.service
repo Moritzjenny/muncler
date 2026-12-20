@@ -1,7 +1,7 @@
 # Statistik-Dienst: liest die Ereignisse in die Datenbank ein und beantwortet die Admin-Seite
 # (liegt auf dem Server unter /etc/systemd/system/muncler-stats.service)
 [Unit]
-Description=Muncler AG Statistik
+Description=Muncler Statistik
 After=network.target
 
 [Service]

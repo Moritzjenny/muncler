@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Muncler AG – Chefetage</title>
+<title>Muncler – Vogtei</title>
 <style>
 @font-face { font-family: "Fredoka"; src: url("Fredoka.ttf"); font-weight: 300 700; }
 :root {
@@ -53,8 +53,8 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
 </head>
 <body>
 <header>
-  <h1>MUNCLER AG</h1>
-  <p>Chefetage · wer war da, wie lange, und was haben sie angestellt</p>
+  <h1>MUNCLER</h1>
+  <p>Vogtei von Munkelbach · wer war da, wie lange, und was haben sie angestellt</p>
   <button id="logout" hidden>Abmelden</button>
 </header>
 <form class="card" id="login" hidden>
@@ -63,7 +63,7 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
   <input id="user" autocomplete="username" value="admin">
   <label for="pass">Passwort</label>
   <input id="pass" type="password" autocomplete="current-password">
-  <button type="submit">Rein in die Chefetage</button>
+  <button type="submit">Rein in die Vogtei</button>
   <p id="login-msg"></p>
 </form>
 <main id="board" hidden>
@@ -89,21 +89,15 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
       <table id="days"></table>
     </section>
     <section class="card">
-      <h2>Beliebteste Streiche</h2>
-      <table id="pranks"></table>
+      <h2>Wie weit kommen Neue im Einstieg?</h2>
+      <table id="quests"></table>
     </section>
   </div>
 
-  <div class="cols">
-    <section class="card">
-      <h2>Wo sich Spieler aufhalten</h2>
-      <table id="rooms"></table>
-    </section>
-    <section class="card">
-      <h2>Geräte</h2>
-      <table id="platforms"></table>
-    </section>
-  </div>
+  <section class="card">
+    <h2>Geräte</h2>
+    <table id="platforms"></table>
+  </section>
 
   <section class="card">
     <h2>Letzte Besuche</h2>
@@ -115,8 +109,7 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
     <p class="muted" id="db-line"></p>
     <p id="downloads"></p>
     <p class="muted">Die Datenbank ist eine SQLite-Datei: öffnen z. B. mit «DB Browser for SQLite». Die CSV-Dateien gehen in Excel oder Numbers auf.
-      Tabellen: sessions (Besuche), days (Arbeitstage: Chef, Chaos-Ziel, Sieger), day_players (ein Spieler an einem Tag: Rolle, Sieg, Punkte, Strecke, Sprünge, Zeit pro Raum),
-      pranks (Streiche), firings (wen der Chef gefeuert hat, richtig oder Fehlgriff), tips (Petzen), positions (alle 5 Sekunden der Standort, für Wärmekarten), events (alles andere, roh).</p>
+      Tabellen: sessions (Besuche) und events (alle Ereignisse, roh).</p>
   </section>
 
   <section class="card">
@@ -127,12 +120,10 @@ button:active { border-bottom-width: 3px; margin-top: 4px; }
 
 <script>
 "use strict";
-// Daten kommen vom Statistik-Dienst: api/status (wer ist jetzt in welchem Büro) und api/summary
+// Daten kommen vom Statistik-Dienst: api/status (wer ist jetzt im Dorf) und api/summary
 // (Auswertung aus der Datenbank). Gespeichert werden Spitznamen, eine zufällige
 // Geräte-Kennung und Spielereignisse, keine IP-Adressen.
 
-const PRANK = { cushion: "Furzkissen", coffee: "Salz im Kaffee", pudding: "Tacker im Pudding", postit: "Post-it-Attacke", poop: "Überraschung beim Chef" };
-const PHASE = { lobby: "Lobby (wartet auf Start)", day: "Arbeitstag läuft", end: "Rangliste", menu: "–" };
 const TILE_COLORS = ["var(--pink)", "var(--blue)", "var(--yellow)", "var(--green)", "var(--purple)", "var(--red)", "var(--blue)", "var(--green)"];
 let sortKey = "last", sortDir = -1, last = null;
 
@@ -164,43 +155,23 @@ async function loadStatus() {
     const res = await get("api/status");
     if (res.status === 401) { logout("Bitte neu anmelden."); return; }
     const st = await res.json();
-    if (!st.rooms.length) { line.textContent = "Kein Büro meldet sich – der Spielserver läuft nicht."; table("live-table", [], []); document.getElementById("live").classList.add("error"); return; }
+    if (!st.rooms.length) { line.textContent = "Das Dorf meldet sich nicht – der Spielserver läuft nicht."; table("live-table", [], []); document.getElementById("live").classList.add("error"); return; }
     document.getElementById("live").classList.remove("error");
-    const rows = [];
-    let online = 0;
-    st.rooms.forEach(r => {
-      const m = r.minute || 0;
-      const kind = !r.players.length ? "leer" : r.code ? `privat (${r.code})` : "öffentlich";
-      const what = (PHASE[r.phase] || r.phase) + (r.phase === "day" ? ` · ${pad(Math.floor(m / 60))}:${pad(m % 60)} · Chaos ${r.chaos}/${r.target} · Fehlgriffe ${r.strikes}` : "");
-      online += r.players.length;
-      if (!r.players.length) rows.push([`Büro ${r.port}`, kind, "–", "–", "", "", ""]);
-      r.players.forEach(p => rows.push([`Büro ${r.port}`, kind, what, p.name, p.down ? "gefeuert (kommt zurück)" : p.in_day ? "spielt" : "wartet", p.points, p.role === "boss" ? "Chef" : p.role === "team" ? "Team" : "–"]));
-    });
-    line.textContent = `${online} online in ${st.rooms.filter(r => r.players.length).length} von ${st.rooms.length} Büros · Version ${st.rooms[0].version}`;
-    table("live-table", [{ label: "Büro" }, { label: "Art" }, { label: "Stand" }, { label: "Name" }, { label: "Status" }, { label: "Punkte", num: true }, { label: "Rolle" }], rows);
+    const list = st.rooms.flatMap(r => r.players);
+    line.textContent = `${list.length} im Dorf · Version ${st.rooms[0].version}`;
+    table("live-table", [{ label: "Name" }, { label: "da seit", num: true }, { label: "Gold", num: true }],
+      list.map(p => [p.name, dur(st.t - p.since), p.gold]));
   } catch (e) { line.textContent = "Noch keine Daten vom Spielserver."; }
 }
 
 function describe(e) {
   switch (e.e) {
-    case "server_start": return "Server gestartet";
-    case "join": return `${e.name} kommt ins Büro` + (e.platform ? ` (${e.platform})` : "");
-    case "leave": return `${e.name} geht (${dur(e.seconds)}, ${e.points} Punkte)`;
-    case "kick": return e.reason === "full" ? "Jemand wurde abgewiesen: Büro voll" : e.reason === "code" ? "Jemand wollte ohne passenden Code in ein privates Büro" : `Jemand kam mit alter Version (${e.version})`;
-    case "day_start": return `Arbeitstag beginnt mit ${e.players.join(", ")}` + (e.target ? ` · Chef: ${e.boss || "Computer"} · Ziel ${e.target}` : "");
-    case "day_end": return (e.winner === "team" ? "Team gewinnt" : e.winner === "boss" ? "Chef gewinnt" : "Feierabend") + (e.target ? ` (Chaos ${e.chaos}/${e.target}): ` : ": ") + e.results.map(r => `${r.name} ${r.points}${r.role === "boss" ? " (Chef)" : ""}`).join(", ");
-    case "day_player": return `${e.name}: Tag vorbei – ${e.points} Punkte, ${e.dist} m gelaufen, ${e.jumps} Sprünge` + (e.role ? `, ${e.role === "boss" ? "Chef" : "Team"}${e.won ? ", gewonnen" : ""}` : "");
-    case "prepare": return `${e.name} bereitet vor: ${PRANK[e.kind] || e.kind}` + (e.witnesses ? ` (${e.witnesses} sehen zu!)` : "");
-    case "prank": return `${e.name}: ${PRANK[e.kind] || e.kind} erwischt ${e.victim} +${e.points}`;
-    case "fire": return e.correct ? `${e.boss} feuert ${e.target} – Volltreffer` : `${e.boss} feuert ${e.target} – Fehlgriff (echter Kollege)`;
-    case "tip": return `${e.by} verpetzt ${e.culprit || "jemanden"} beim Chef (${PRANK[e.kind] || e.kind}, ${e.room})`;
-    case "intercept": return `${e.name} hält die Petze ${e.npc} auf`;
-    case "change": return `${e.name} zieht sich um`;
-    case "defuse": return `${e.name} (Chef) entschärft: ${e.what}`;
-    case "control": return `${e.name} (Chef) ruft eine Kontrolle aus`;
-    case "report": return e.correct ? `${e.name} verpetzt ${e.target} – Volltreffer` : `${e.name} verpetzt einen echten Kollegen – daneben`;
-    case "warn": return `${e.name} fehlt am Platz (sollte: ${e.should})`;
-    case "fired": return `${e.name} wird gefeuert`;
+    case "server_start": return `Server gestartet (Version ${e.version})`;
+    case "join": return `${e.name} kommt ins Dorf` + (e.platform ? ` (${e.platform})` : "");
+    case "leave": return `${e.name} geht (${dur(e.seconds)}, ${e.points} Gold)`;
+    case "note": return `${e.name} schlägt einen Zettel an: ` + (e.kind === "text" ? "freier Text" : e.true ? "wahres Gerücht" : "erfundenes Gerücht");
+    case "treasure": return `${e.name} gräbt einen Schatz aus (+${e.value} Gold)`;
+    case "quest": return `${e.name} erledigt Auftrag ${e.nr + 1} (${e.what})`;
   }
   return e.e;
 }
@@ -208,40 +179,30 @@ function describe(e) {
 function render(d) {
   last = d;
   const T = d.totals;
-  const tiles = [[T.players, "verschiedene Spieler"], [T.sessions, "Besuche"], [dur(T.seconds), "Spielzeit"], [T.days, "Arbeitstage"],
-    [T.pranks, "Streiche gelungen"], [`${T.team_wins} : ${T.boss_wins}`, "Siege Team : Chef"], [`${T.fired} / ${T.strikes}`, "gefeuert / Fehlgriffe"],
-    [T.sessions ? dur(T.seconds / T.sessions) : "–", "pro Besuch"]];
+  const tiles = [[T.players, "verschiedene Spieler"], [T.sessions, "Besuche"], [dur(T.seconds), "Spielzeit"], [T.sessions ? dur(T.seconds / T.sessions) : "–", "pro Besuch"],
+    [T.quests, "Aufträge erledigt"], [T.notes, "Zettel angeschlagen"], [T.lies, "davon erfunden"], [T.treasures, "Schätze gefunden"]];
   const box = document.getElementById("tiles"); box.replaceChildren();
   tiles.forEach((t, i) => { const e = el("div", undefined, "tile"); e.style.background = `color-mix(in srgb, ${TILE_COLORS[i]} 45%, white)`; e.append(el("b", String(t[0])), el("span", t[1])); box.append(e); });
 
   const players = d.players.slice().sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * sortDir);
   table("players", [{ label: "Name", key: "name" }, { label: "Besuche", key: "sessions", num: true }, { label: "Spielzeit", key: "seconds", num: true },
-    { label: "Arbeitstage", key: "days", num: true }, { label: "Bestwert", key: "best", num: true }, { label: "Streiche", key: "pranks", num: true },
-    { label: "vorbereitet", key: "prepared", num: true }, { label: "selbst Opfer", key: "victim", num: true },
-    { label: "Siege", key: "wins", num: true }, { label: "Tage als Chef", key: "boss_days", num: true },
-    { label: "als Chef gefeuert", key: "hits", num: true }, { label: "Fehlgriffe", key: "misses", num: true },
-    { label: "selbst gefeuert", key: "fired", num: true }, { label: "Petzen gestoppt", key: "assists", num: true }, { label: "gelaufen", key: "dist", num: true }, { label: "Sprünge", key: "jumps", num: true },
+    { label: "meistes Gold", key: "gold", num: true }, { label: "Aufträge", key: "quests", num: true }, { label: "Zettel", key: "notes", num: true },
+    { label: "Lügen", key: "lies", num: true }, { label: "Schätze", key: "treasures", num: true },
     { label: "Gerät", key: "platform" }, { label: "zuerst da", key: "first", num: true }, { label: "zuletzt da", key: "last", num: true }],
-    players.map(p => [p.name, p.sessions, dur(p.seconds), p.days, p.best, p.pranks, p.prepared, p.victim, p.wins, p.boss_days, p.hits, p.misses, p.fired, p.assists,
-      p.dist + " m", p.jumps, p.platform || "–", when(p.first), when(p.last)]),
+    players.map(p => [p.name, p.sessions, dur(p.seconds), p.gold, p.quests, p.notes, p.lies, p.treasures, p.platform || "–", when(p.first), when(p.last)]),
     key => { if (sortKey === key) sortDir = -sortDir; else { sortKey = key; sortDir = (key === "name" || key === "platform") ? 1 : -1; } render(last); });
 
-  table("days", [{ label: "Datum" }, { label: "Spieler", num: true }, { label: "Besuche", num: true }, { label: "Spielzeit", num: true }, { label: "Arbeitstage", num: true }, { label: "Streiche", num: true }],
-    d.per_day.map(r => [r.d.split("-").reverse().join("."), r.players, r.sessions, dur(r.seconds), r.days, r.pranks]));
+  table("days", [{ label: "Datum" }, { label: "Spieler", num: true }, { label: "Besuche", num: true }, { label: "Spielzeit", num: true }],
+    d.per_day.map(r => [r.d.split("-").reverse().join("."), r.players, r.sessions, dur(r.seconds)]));
 
-  table("pranks", [{ label: "Streich" }, { label: "gelungen", num: true }, { label: "Ø Punkte", num: true }, { label: "traf Spieler", num: true }, { label: "vor dem Chef", num: true }],
-    d.pranks.map(r => [PRANK[r.kind] || r.kind, r.n, r.avg, r.human, r.alibi]));
-
-  const roomTotal = d.rooms.reduce((a, r) => a + r.seconds, 0) || 1;
-  table("rooms", [{ label: "Raum" }, { label: "Zeit", num: true }, { label: "Anteil", num: true }],
-    d.rooms.map(r => [r.room, dur(r.seconds), Math.round(100 * r.seconds / roomTotal) + " %"]));
+  table("quests", [{ label: "Auftrag", num: true }, { label: "Was" }, { label: "Spieler", num: true }], d.quests.map(r => [r.nr + 1, r.what, r.n]));
 
   table("platforms", [{ label: "Gerät" }, { label: "Besuche", num: true }], d.platforms.map(r => [r.platform || "unbekannt", r.n]));
 
-  table("sessions", [{ label: "Name" }, { label: "Gerät" }, { label: "gekommen" }, { label: "Dauer", num: true }, { label: "Punkte", num: true }],
-    d.sessions.map(r => [r.name, r.platform || "–", when(r.start), r.end ? dur(r.seconds) : "noch da", r.end ? r.points : "–"]));
+  table("sessions", [{ label: "Name" }, { label: "Gerät" }, { label: "gekommen" }, { label: "Dauer", num: true }, { label: "Gold", num: true }],
+    d.sessions.map(r => [r.name, r.platform || "–", when(r.start), r.end ? dur(r.seconds) : "noch da", r.end ? r.gold : "–"]));
 
-  document.getElementById("db-line").textContent = `In der Datenbank: ${T.events} Ereignisse und ${T.positions} Standort-Punkte.`;
+  document.getElementById("db-line").textContent = `In der Datenbank: ${T.events} Ereignisse.`;
   const feed = document.getElementById("feed"); feed.replaceChildren();
   d.feed.forEach(e => { const row = el("div"); row.append(el("time", when(e.t)), document.createTextNode(describe(e))); feed.append(row); });
   if (!d.feed.length) feed.append(el("div", "Noch nichts passiert.", "muted"));
@@ -266,7 +227,7 @@ async function download(path, name) {
   const box = document.getElementById("downloads");
   const add = (label, path, name) => { const b = el("button", label); b.type = "button"; b.onclick = () => download(path, name); box.append(b); };
   add("Ganze Datenbank (SQLite)", "api/export/db", "muncler.db");
-  ["sessions", "days", "day_players", "pranks", "firings", "tips", "positions", "events"].forEach(t => add(t + ".csv", `api/export/${t}.csv`, `muncler-${t}.csv`));
+  ["sessions", "events"].forEach(t => add(t + ".csv", `api/export/${t}.csv`, `muncler-${t}.csv`));
 })();
 
 const $ = id => document.getElementById(id);

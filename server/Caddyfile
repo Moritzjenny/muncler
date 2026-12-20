@@ -1,6 +1,6 @@
 # Liegt auf dem Server unter /etc/caddy/Caddyfile.
-# wss://play.muncler.ch/r/9101   -> Büro auf Port 9101 (Godot-Spielserver), ebenso 9102 …
-# https://play.muncler.ch/mm/…   -> Vermittler: in welchem Büro ist Platz?
+# wss://play.muncler.ch/r/9101   -> das Dorf auf Port 9101 (Godot-Spielserver)
+# https://play.muncler.ch/mm/…   -> Vermittler: mit welchem Dorf verbinden?
 # https://play.muncler.ch/admin  -> Admin-Seite (Anmeldeformular, Daten nur mit Login)
 play.muncler.ch {
 	redir /admin /admin/

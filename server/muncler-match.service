@@ -1,13 +1,13 @@
-# Vermittler: sagt dem Spiel, in welchem Büro Platz ist (öffentlich erreichbar unter /mm/…)
+# Vermittler: sagt dem Spiel, mit welchem Dorf es sich verbinden soll (öffentlich erreichbar unter /mm/…)
 # (liegt auf dem Server unter /etc/systemd/system/muncler-match.service)
 [Unit]
-Description=Muncler AG Vermittler
+Description=Muncler Vermittler
 After=network.target
 
 [Service]
 User=muncler
-# Die Büros (Ports). Mehr Büros brauchen mehr Arbeitsspeicher: rund 150 MB pro Büro.
-Environment=MUNCLER_ROOMS=9101,9102,9103
+# Die Dörfer (Ports). Zurzeit eines, damit sich alle treffen.
+Environment=MUNCLER_ROOMS=9101
 ExecStart=/usr/bin/python3 /opt/muncler/statsd/match.py
 Restart=always
 RestartSec=3

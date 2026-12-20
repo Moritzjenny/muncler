@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://dorf/material/boden.gdshader" id="1_7jfvi"]
+[ext_resource type="Texture2D" path="res://dorf/texturen/erde.png" id="2_gsoww"]
+[ext_resource type="Texture2D" path="res://dorf/texturen/gras.png" id="3_rkkao"]
+[ext_resource type="Texture2D" path="res://dorf/texturen/pflaster.png" id="4_s5k6p"]
+[ext_resource type="Texture2D" path="res://dorf/texturen/pflaster_n.png" id="5_ep8w8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7jfvi")
+shader_parameter/pflaster = ExtResource("4_s5k6p")
+shader_parameter/pflaster_n = ExtResource("5_ep8w8")
+shader_parameter/erde = ExtResource("2_gsoww")
+shader_parameter/gras = ExtResource("3_rkkao")

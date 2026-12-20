@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://dorf/texturen/stein.png" id="1_a4lcy"]
+[ext_resource type="Texture2D" path="res://dorf/texturen/stein_n.png" id="2_opuuo"]
+
+[resource]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("1_a4lcy")
+metallic_specular = 0.25
+roughness = 0.92
+normal_enabled = true
+normal_scale = 0.9
+normal_texture = ExtResource("2_opuuo")
+texture_filter = 5

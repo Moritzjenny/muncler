@@ -1,57 +1,107 @@
-# Konzept: Muncler Center
+# Idee und Absichten
 
-## Idee in einem Satz
+## Worum es geht
 
-Im Einkaufszentrum sehen alle gleich aus: Die Langfinger klauen unauffällig, die Aufpasser suchen unter
-lauter Doppelgängern die Diebe – und dürfen sich dabei nicht zu oft irren.
+«Man munkelt …» ist der Kern. In **Munkelbach** steht eine goldene Ente auf dem Brunnen, die Schweine
+entlaufen ständig, und am Anschlagbrett hängen Zettel, die stimmen oder auch nicht. Alle Spieler leben im
+**selben Dorf**, ihr Besitz bleibt gespeichert, und fast alles geht besser mit anderen zusammen (oder auf
+deren Kosten).
 
-## Kern
+Wer spielt: Leute, die zwischendurch zehn Minuten im Browser etwas Lustiges machen wollen, und Leute, die
+gern über Wochen etwas aufbauen. Ohne Anmeldung, ohne Installation, auch auf dem Handy.
 
-- **Langfinger gegen Aufpasser** (asymmetrisch): Einer passt auf (ab sechs Spielern zwei), alle anderen
-  klauen zusammen. Die Rolle wechselt jede Runde. Fehlende Spieler ersetzt der Computer.
-- **Doppelgänger**: Jeder Langfinger ist die Kopie einer echten Kundin oder eines echten Kunden. Die
-  Aufpasser entscheiden nie nach dem Aussehen allein, sondern nach dem Verhalten.
-- **Abwägen statt Würfeln**: Jede Entscheidung hat einen Preis.
-  - Einstecken geht schnell, aber die Tasche wird sichtbar voller.
-  - Der Korb ist unauffällig, aber an der Kasse muss man bezahlen oder mogeln (Stichprobe!).
-  - Ein Fernseher passt in keine Tasche: nur über die Kasse.
-  - Ein Etikett piepst am Ausgang. Es zu entfernen kostet einen Gang in die Kabine.
-  - Frech vor den Augen eines Aufpassers bringt ×1,5, ein Kassenzettel als Tarnung +20 %.
-- **Bluffen mit dem Kassenzettel**: Die Aufpasser sehen über jedem Kopf den Betrag des Kassenzettels.
-  Randvolle Tasche und 12 Fr. bezahlt? Das kann ein Dieb sein, oder einfach jemand mit viel Klopapier.
-- **Fehlkontrollen sind teuer und laut**: «Vreni war KEIN Dieb!» – die Langfinger bekommen 100 Fr. Beute,
-  nach drei Fehlkontrollen sind die Aufpasser gefeuert. Kontrollieren ist darum nie gratis.
-- **Beobachtet werden fühlen**: Die Langfinger sehen «Jemand beobachtet dich …», aber nicht, wer.
-- **Kurze Runden** (5 Minuten) mit klarem Sieger, danach die grosse Enthüllung (wer waren die
-  Langfinger, auch die Bots?) und Auszeichnungen statt einer trockenen Rangliste.
-- **Erwischte bleiben dabei**: Sie schauen durch die Überwachungskameras zu und kommen nach 13 s mit
-  neuem Aussehen zurück.
-- **Langzeit-Anreiz**: Punkteliste über alle Runden im Center und eine Karriere mit Titeln, die auf dem
-  Gerät gespeichert bleibt.
+**Das Ziel:** sich einen Platz im Dorf aufbauen. Es gibt keinen Endpunkt, an dem jemand gewonnen hat. Wer heute
+angelt, kann morgen schmieden. Für eine gute Runde reicht ein kleines abgeschlossenes Vorhaben, und am Ende
+weiss man, worauf man beim nächsten Mal Lust hat.
 
-## Warum so
+**Der Massstab:** Wird aus einem einfachen Vorhaben eine Geschichte, die man jemandem erzählen möchte?
 
-Vorbilder für die Regeln sind Spiele, in denen man unter vielen Computer-Figuren einen Menschen suchen
-muss, und asymmetrische Party-Spiele. Was dort Spass macht: Spannung, wenn man beobachtet wird; laute,
-lustige Fehler (die falsche Person beschuldigen); kurze Runden mit Enthüllung am Schluss; leicht
-vorhersagbare Computer-Figuren, damit Menschen auffallen können, wenn sie sich anders benehmen.
+| Zeitraum | Was antreibt | Stand |
+|---|---|---|
+| Erste Minuten | sich zurechtfinden, etwas sammeln, der erste Erlös | eingebaut |
+| Ein Abend | bessere Angel, einem Gerücht nachgehen, zusammen ein Dorfproblem lösen | eingebaut |
+| Mehrere Abende | ein Handwerk meistern, eigener Marktstand, gemeinsam ein Haus bauen | eingebaut |
+| Langfristig | eigener Betrieb, eigenes Haus, die Umgebung erkunden, im Dorf bekannt sein | spätere Idee, bisher nur Ansehen und Rangliste |
 
-Die frühere Fassung im Büro (Git-Tag `v0.3-buero`, Team gegen Chef mit Streichen) hatte dieselbe
-Grundidee. Das Einkaufszentrum macht die Hinweise greifbarer (volle Taschen, Kassenzettel, Alarm) und
-gibt beiden Seiten mehr Entscheidungen.
+«Eingebaut» heisst: spielbar und automatisch geprüft, aber noch nicht mit mehreren Menschen ausprobiert.
 
-## Look
+### Nach dem ersten Verkauf
 
-Spielzeugwelt aus einem Guss: kantige Lowpoly-Formen, runde Schrift (Fredoka), das Center schwebt als
-Insel im Himmel. Die Kamera hängt hinter der Figur unter der Decke, zwischen hohen Regalen kann man sich
-verstecken. Vorbild für die Stimmung (Bilder von Moritz, Dezember 2026): gemütlicher Laden mit warmem
-Holz unter dem Dach, Creme, Petrol und Korallenrot, karierter Boden, Gang-Schilder, Hängepflanzen,
-Markisen und Früchtekisten. Nicht zu grell, und keine Schweizer Fahnen.
+Die wichtigste Prüffrage: Läuft man danach freiwillig nochmals los? Nach den ersten zwei Aufträgen hat man rund
+50 Gold und kann wählen: auf besseres Werkzeug sparen (ab 80), Fisch braten statt roh verkaufen (bringt gut das
+Doppelte), für 15 Gold einen Stand mieten oder einem Gerücht folgen.
 
-## Ideen für später
+Zu zweit wird dieselbe Runde anders: Man teilt sich Sammeln und Kochen auf und tauscht von Hand zu Hand, kauft am
+Stand des anderen, kann sich bei Gerüchten helfen oder hereinlegen, und entlaufene Schweine lassen sich einander
+zutreiben.
 
-- Wiederholung der besten Szene am Rundenende (Replay) oder ein kurzer Clip zum Teilen.
-- «Fallakte»: Was hat welche Petze gesehen, welche Kamera hat wen gefilmt?
-- Bonus-Scanner an der Kasse (manchmal doppelte Punkte), Sonderangebote, die Kundschaft anlocken.
-- Schalter im privaten Center: «Aufpasser spielt der Computer» (reines Zusammenspiel).
-- Schutz vor Schummeln: Der Server schickt den Aufpassern nur, was sie sehen dürfen.
+## Wie es sich anfühlen soll
+
+1. **Lustig vor ernst.** Keine Kämpfe auf Leben und Tod, keine Verluste, die wehtun. Strafen sind peinlich
+   statt teuer: Pranger, Tomaten, weniger Ansehen.
+2. **Gemütlich mit Reibung.** Sammeln geht nebenbei, aber wer im richtigen Moment klickt, ist deutlich schneller.
+3. **Andere Leute sind der Inhalt.** Händler kaufen alles, aber echte Spieler zahlen besser und reden zurück.
+4. **Schön anzusehen.** Warm, rund, farbig, weiche Formen. Immer etwas, das sich bewegt.
+5. **Sofort verständlich.** Oben links steht immer ein nächster Schritt. Nichts muss man lesen, um loszulegen.
+6. **Der Witz funktioniert auch für die betroffene Person.** Wer am Pranger steht oder hereinfällt, soll mitlachen
+   können.
+
+## Warum die Regeln so sind
+
+**Munkeln muss sich mit Wahrheit und mit Lüge lohnen.** Sonst wäre entweder jeder Zettel wahr oder jeder
+gelogen, und das Brett wäre langweilig.
+- Die Wahrheit ist sicher: Gold, Erfahrung und Ansehen. Ansehen bringt bessere Preise, und man glaubt dir eher.
+- Die Lüge ist ein Spiel mit Risiko: Glaubt das Dorf sie, ändert sich der Preis wirklich für zwei Minuten.
+  Wer vorher eingekauft hat, verdient. Fliegt sie auf: Pranger.
+- Ansehen ist das Kapital der Lügner. Man baut es mit Wahrheit auf und verspielt es mit einer grossen Lüge.
+- Wer abstimmt, gewinnt mit gutem Gespür. Hinweise bekommt man durch Lauschen, Hingehen und Überlegen
+  (wer profitiert davon?). Die Fähigkeit *Munkeln* verstärkt das Bauchgefühl.
+- Die Dorfbewohner stimmen mit ab, damit es auch mit wenigen Spielern funktioniert.
+
+**Handel hat vier Wege**, vom bequemsten zum lohnendsten: Händler (immer, aber Preise fallen bei grossen
+Mengen), Preis-Gerüchte abwarten, eigener Stand (verkauft auch, wenn man weg ist), Handel von Hand zu Hand.
+Händler verkaufen teurer, als irgendwer ankauft, damit es keine Goldmaschine ohne Arbeit gibt.
+
+**Alles hängt zusammen.** Holz wird Brett, Brett geht in den Hausbau, der Hausbau gibt ein Fest mit doppelter
+Erfahrung für alle. Verkohlter Fisch ist Wurfmaterial für den Pranger. Nichts ist ganz nutzlos.
+
+**Ereignisse stören die Routine.** Schweine, goldene Ente und Troll bringen Leute am selben Ort zusammen,
+ohne dass man sich verabreden muss.
+
+**Nichts lässt sich wegnehmen.** Man kann Dorfbewohner beklauen, aber keine Mitspieler. Beim Handel müssen
+beide zusagen, und jede Änderung hebt die Zusagen auf. So kann man frech spielen, ohne jemandem den Abend
+zu verderben.
+
+## Grafik
+
+Vorbilder von Moritz: stilisiertes Dorf mit Fachwerk, Wassermühle, Schmiede, Wald mit Zelt und Wegweiser,
+Figuren mit Tunika, Kapuzenkragen und Rucksack, Anzeigen in dunklem Schiefer mit hellem Rand. Zurzeit entstehen
+alle Modelle im Code. Sie sind so abgelegt, dass man sie einzeln durch bessere (z. B. aus Meshy) ersetzen kann.
+
+## Offene Fragen
+
+Für Moritz zu entscheiden, am besten nach dem Ausprobieren mit Freunden:
+
+1. **Tempo:** Kommt man zu schnell oder zu langsam voran? (Stufenkurve und Preise in `daten.gd`)
+2. **Lügen:** Lohnt es sich zu oft, zu selten? Sind 4 Minuten bis zur Auflösung zu lang?
+3. **Belohnung in Abwesenheit:** Wer vor der Auflösung eines Zettels geht, bekommt nichts. Nachzahlen?
+4. **Konto:** Der Spielstand hängt am Gerät. Soll man ihn mit einem Code auf ein anderes Gerät mitnehmen können?
+5. **Kämpfe:** Soll es Kämpfe geben (Wildschweine, Räuber, Turnier) oder bleibt das Dorf friedlich?
+   Schwerter sind zurzeit nur Handelsware.
+6. **Mehr Welt:** Mine, Verlies, Nachbardorf, Burg, Museum mit Ritter-Saal?
+7. **Eigenes Haus:** Nach dem gemeinsamen Hausbau ein Haus besitzen und einrichten?
+8. **Benehmen:** Grobe Schimpfwörter werden ersetzt. Braucht es Stummschalten, Melden, Sperren?
+9. **Gilden, Freundesliste, Briefe** an Leute, die gerade nicht da sind?
+10. **Modelle:** Welche zuerst ersetzen? Vorschlag: eine Figur mit Skelett als Test (Wirt Bodo), dann die Taverne.
+11. **Wirtschaft auf Dauer:** Kommt genug Gold wieder aus dem Spiel (Werkzeug, Taschen, Standmiete)?
+
+Dazugekommen beim Abgleich mit einer zweiten Sicht auf das Spiel (20.12.2026):
+
+12. **Holz als Brennstoff:** Soll Kochen Holz brauchen? Dann brauchen sich Holzfäller und Fischer gegenseitig.
+13. **Falsche Gerüchte:** Glaubt das Dorf eine Lüge, kann ein Preis für zwei Minuten auf die Hälfte fallen. Soll der
+    übliche Preis immer garantiert sein?
+14. **Stufen:** Zurzeit 1 bis 50. Reichen 20, dafür mit mehr Neuem pro Stufe?
+15. **Titel:** «Dorflegende», «Berüchtigter Hühnerdieb» statt nur Ansehen als Zahl?
+16. **Pranger:** Was kann man dort selbst Lustiges tun, statt nur zu warten?
+17. **Springen:** Braucht es das?
+18. **Ente oder Gans?** Im Spiel ist das Wahrzeichen eine goldene Ente.
