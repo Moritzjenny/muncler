@@ -1,7 +1,7 @@
 // Ein Spieler aus Blech: folgt den Hinweisen und spielt die Minispiele vereinfacht nach (ohne Bild und ohne Physik).
 import { RAUM, STATIONEN, freihalten } from '../../src/gemeinsam/grundriss.js';
-import { hinweis } from '../../src/gemeinsam/hinweis.js';
-import { ortVon, abstand } from '../../src/gemeinsam/aktionen.js';
+import { hinweis, zuGross } from '../../src/gemeinsam/hinweis.js';
+import { ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
 import { zerteilen, koerper, drehMal, drehungUm } from '../../src/gemeinsam/form.js';
 import { GERICHTE } from '../../src/gemeinsam/daten.js';
 
@@ -22,7 +22,7 @@ export class Roboter {
   frage(m) { this.antwort = { zeit: 1.2, i: this.kennt ? this.k.fragen[this.id].richtig : Math.floor(this.k.r() * 3) }; }
   schritt(dt) {
     const s = this.s, z = this.k.z; if (!s || z.phase !== 'abend') return; if (this.antwort && (this.antwort.zeit -= dt) < 0) { this.tu({ t: 'name', i: this.antwort.i }); this.antwort = null; } if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return;
-    if (s.mini) { this.mini(s, z, dt); return; } const h = hinweis(z, s); this.ziel = h; if (!h) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }
+    if (s.mini) { this.mini(s, z, dt); return; } const h = hinweis(z, s, this.ziel); this.ziel = h; if (!h) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }
     const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const w = RAUM[s.raum]; if (Math.hypot(s.x - w.tuer, s.z - w.z0) < 0.7) { this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(w.tuer, w.z0 + 0.5, dt); return; }
     if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
   }
@@ -33,7 +33,7 @@ export class Roboter {
   }
   mini(s, z, dt) {
     this.miniZeit += dt; const id = s.mini, g = z.gef[id], art = STATIONEN[id].art, zu = (f) => { this.tu({ t: 'mini', an: false, fertig: f }); this.pause = 0.2; };
-    if (art === 'brett') { if (this.miniZeit < 1) return; this.miniZeit = 0; const st = g.teile.slice().sort((a, b) => koerper(b).anteil - koerper(a).anteil)[0], will = Math.max(2, ...Object.values(z.gaeste).filter((q) => q.zustand === 'wartet').flatMap((q) => GERICHTE[q.gericht].teile.filter((t) => t.z === st.z).map((t) => t.stuecke))); if (g.teile.filter((t) => t.z === st.z).length >= will + 1 || koerper(st).anteil < 0.28) return zu(); const k = koerper(st), w = this.k.r() * 3.14, n = [Math.cos(w), 0, Math.sin(w)], m = k.mitte, schief = (this.k.r() - 0.5) * 0.02, t = zerteilen(st, n, n[0] * (st.p[0] + m[0]) + n[2] * (st.p[2] + m[2]) + schief); if (!t) return; t[1].i = nr++; this.tu({ t: 'stand', z: id, schnitt: true, teile: [...g.teile.filter((x) => x !== st), ...t].map((x) => ({ i: x.i, von: t.includes(x) ? st.i : x.i, s: x.s, p: x.p, q: x.q })) }); return; }
+    if (art === 'brett') { if (this.miniZeit < 1) return; this.miniZeit = 0; const soll = Object.values(z.gaeste).filter((q) => q.zustand === 'wartet').flatMap((q) => GERICHTE[q.gericht].teile).filter((t) => t.stuecke > 1), offen = soll.flatMap((t) => { const l = g.teile.filter((x) => x.z === t.z); return l.length && (l.length < t.stuecke || zuGross(l, t)) ? l : []; }), st = offen.sort((a, b) => koerper(b).anteil - koerper(a).anteil)[0]; if (!st || g.teile.length >= MAX_TEILE) return zu(); const k = koerper(st), w = this.k.r() * 3.14, n = [Math.cos(w), 0, Math.sin(w)], m = k.mitte, schief = (this.k.r() - 0.5) * 0.02, t = zerteilen(st, n, n[0] * (st.p[0] + m[0]) + n[2] * (st.p[2] + m[2]) + schief); if (!t) return; t[1].i = nr++; this.tu({ t: 'stand', z: id, schnitt: true, teile: [...g.teile.filter((x) => x !== st), ...t].map((x) => ({ i: x.i, von: t.includes(x) ? st.i : x.i, s: x.s, p: x.p, q: x.q })) }); return; }
     if (art === 'pfanne') { if (!g.teile.length) return zu(); const max = Math.max(...g.teile.map((t) => Math.max(...t.b))), gar = g.teile.every((t) => t.k > 0.72); if (gar || this.miniZeit > 60) return zu(); if (this.miniZeit > (this.wende || 0) + (this.schlampig ? 14 : 4.5)) { this.wende = this.miniZeit; this.tu({ t: 'stand', z: id, teile: g.teile.map((t) => ({ i: t.i, p: t.p, q: drehMal(drehungUm([this.k.r() - 0.5, 0, this.k.r() - 0.5], Math.PI * (t.z === 'steak' ? 1 : 0.6)), t.q) })) }); if (max > 1.1) this.tu({ t: 'hitze', z: id, s: 1 }); } return; }
     this.wende = 0; if (art === 'topf') { if (g.teile.every((t) => t.k > 0.75)) { this.tu({ t: 'stand', z: id, teile: [], salz: 12 }); return zu(); } if (this.miniZeit % 3 < dt) this.tu({ t: 'stand', z: id, teile: [], ruehrt: true }); return; }
     if (art === 'pass') { if (this.miniZeit < 3) return; const sauce = []; const schlimm = g.teller.teile.filter((t) => Math.max(...t.b) > 1.5 || t.d > 0.1); for (const t of schlimm.length ? schlimm : g.teller.teile.slice(0, 1)) for (let i = 0; i < 12; i++) sauce.push([t.p[0] * 1000 + Math.cos(i * 2.4) * Math.sqrt(i) * 16, t.p[1] * 1000 + 26, t.p[2] * 1000 + Math.sin(i * 2.4) * Math.sqrt(i) * 16, 26]); this.tu({ t: 'stand', z: id, teile: [], sauce, gruen: [[-110, 4, -70, 10]], salz: g.teller.salz }); return zu(true); }

@@ -59,3 +59,10 @@ export function raumAusDatei(puffer, stoff) {
   m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix();
   return m;
 }
+/** Schiebt ausgewählte Dreiecke ans Ende der Liste, damit man sie ausblenden kann: liefert einen Schalter */
+export function schaltbar(m, gehoertDazu) {
+  const i = m.geometry.index.array, p = m.geometry.attributes.position.array, f = m.geometry.attributes.farbe.array, s = m.scale, o = m.position, a = [], b = [];
+  const ort = (v) => [(p[v * 3] / 65535) * s.x + o.x, (p[v * 3 + 1] / 65535) * s.y + o.y, (p[v * 3 + 2] / 65535) * s.z + o.z];
+  for (let k = 0; k < i.length; k += 3) (gehoertDazu([ort(i[k]), ort(i[k + 1]), ort(i[k + 2])], f[i[k] * 4 + 3]) ? b : a).push(i[k], i[k + 1], i[k + 2]);
+  i.set(a); i.set(b, a.length); return (an) => m.geometry.setDrawRange(0, an ? i.length : a.length);
+}

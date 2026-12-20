@@ -1,7 +1,7 @@
 // Die Bühne: zwei Räume, alles Bewegliche darin, Kamera und Licht.
 import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D } from 'three';
 import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL } from '../gemeinsam/grundriss.js';
-import { raumAusDatei, raumStoff } from './raum.js';
+import { raumAusDatei, raumStoff, schaltbar } from './raum.js';
 import { Figur, Hummer, bodenschatten } from './figuren.js';
 import { Haufen, TellerBild, tellerNetz, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
@@ -23,6 +23,9 @@ export function dingBild(ding) {
 }
 function mitte(h) { let x = 0, z = 0, n = 0, y = 9; for (const m of h.netze.values()) { x += m.position.x; z += m.position.z; n++; } if (!n) return; for (const m of h.netze.values()) { m.geometry.computeBoundingSphere(); y = Math.min(y, m.position.y - m.geometry.boundingSphere.radius * 0.6); } h.position.set(-x / n, 0, -z / n); }
 
+// Schriftzug und Ente über der Tür im Saal: alles ohne Holzmaserung in diesem Bereich, ohne die goldene Leiste am Balken
+const GOLDSCHRIFT = (d, muster) => muster === 0 && d.every(([x, y, z]) => z > -3.59 && z < -3.2 && y > 2.29 && Math.abs(x) < (y < 2.72 ? 1.39 : 0.66)) && !d.every(([, y]) => y > 3 && y < 3.05);
+
 export class Welt {
   constructor(leinwand) {
     const r = (this.r = new WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' }));
@@ -35,7 +38,10 @@ export class Welt {
     this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0;
     this.einrichten(); this.groesse(); addEventListener('resize', () => this.groesse());
   }
-  raumDazu(raum, puffer) { const m = raumAusDatei(puffer, this.stoff[raum]); this.raeume[raum].add(m); }
+  raumDazu(raum, puffer) { const m = raumAusDatei(puffer, this.stoff[raum]); this.raeume[raum].add(m); if (raum === 's') this.wandschrift = schaltbar(m, GOLDSCHRIFT); }
+  /** Titelbild: Dort steht das grosse Logo davor, also verschwindet derselbe Schriftzug an der Wand */
+  set titel(an) { this.istTitel = an; this.wandschrift?.(!an); }
+  get titel() { return this.istTitel; }
   groesse() { const b = innerWidth, h = innerHeight; this.r.setSize(b, h, false); this.seite = b / h; this.kamera.aspect = this.seite; this.kamera.updateProjectionMatrix(); this.b = b; this.h = h; }
 
   einrichten() {

@@ -1,4 +1,5 @@
 // Hier läuft alles zusammen: Laden, Menü, eigene Figur, Minispiele, Ereignisse.
+import { koerper } from '../gemeinsam/form.js';
 import { Welt } from './welt.js';
 import { Stand, Allein, Zusammen } from './netz.js';
 import { Oberflaeche, TASTEN, $ } from './oberflaeche.js';
@@ -142,7 +143,7 @@ const kopfOrt = (f, h = 1.62) => (f?.visible ? welt.schirm(f.position.x, f.posit
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
-    langsam = 0.2; ui.kopf(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hinweis(z, hier) : null; ui.hinweis(tipp?.text || ''); ui.lobby(z.phase === 'warten' && netz && !netz.allein ? z : null, code, `${location.origin}/#${code}`, () => sende({ t: 'start' }));
+    langsam = 0.2; ui.kopf(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hinweis(z, hier, tipp) : null; ui.hinweis(tipp?.text || ''); ui.lobby(z.phase === 'warten' && netz && !netz.allein ? z : null, code, `${location.origin}/#${code}`, () => sende({ t: 'start' }));
     const gast = Object.values(z.gaeste).find((g) => ['zurKueche', 'inKueche'].includes(g.zustand)); if (gast) { const l = []; if (PFANNEN.concat('topf').some((p) => z.gef[p].feuer > 0)) l.push('Feuer löschen'); if (Object.values(z.boden).some((b) => b.raum === 'k')) l.push('Boden aufräumen'); if (Object.values(z.pfuetzen).some((p) => p.raum === 'k')) l.push('Pfützen wischen'); if (z.hummer.los) l.push('Hummer fangen'); ui.alarm(gast.zustand === 'inKueche' ? 'KÜCHENBESICHTIGUNG!' : 'JEMAND WILL IN DIE KÜCHE!', l.length ? l.join(' · ') : 'Alles sauber. Lächeln!'); } else ui.alarm(null);
     const feuer = PFANNEN.concat('topf').filter((p) => z.gef[p].feuer > 0).length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
   }
@@ -167,4 +168,4 @@ function bild(t) {
   if (roh < 0.2) { langsamBild += (roh - langsamBild) * 0.04; if (++bilder % 90 === 0) { const g = welt.guete; if (langsamBild > 0.024 && g > 0.7) welt.guete = Math.max(0.7, g * 0.82); else if (langsamBild < 0.0172 && g < Math.min(devicePixelRatio || 1, 2) && bilder % 540 === 0) welt.guete = Math.min(Math.min(devicePixelRatio || 1, 2), g * 1.15); if (g !== welt.guete) { welt.r.setPixelRatio(welt.guete); welt.groesse(); } } }
 }
 requestAnimationFrame(bild);
-if (LOKAL) Object.assign(window, { M: { welt, ui, ton, ich, eingabe, get stand() { return stand; }, get netz() { return netz; }, get mini() { return mini; }, get tipp() { return tipp; }, get ziel() { return ziel; }, get bilder() { return bilder; }, get tempo() { return langsamBild; }, STATIONEN, freihalten, ortVon } });
+if (LOKAL) Object.assign(window, { M: { welt, ui, ton, ich, eingabe, get stand() { return stand; }, get netz() { return netz; }, get mini() { return mini; }, get tipp() { return tipp; }, get ziel() { return ziel; }, get bilder() { return bilder; }, get tempo() { return langsamBild; }, STATIONEN, freihalten, ortVon, anteil: (t) => koerper(t).anteil } });

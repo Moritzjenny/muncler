@@ -11,8 +11,13 @@ export function spiele(n, abend, samen) {
     k.schritt(1 / 30); for (const x of Object.values(R)) x.schritt(1 / 30);
     for (const id in R) { const s = k.z.sp[id], a = R[id], t = a.ziel ? a.ziel.ziel + a.ziel.a : '', u = (steht[id] ||= { t, n: 0, log: 0 }); if (u.t === t && t && !s.mini && u.log === a.log.length) { if (++u.n === 30 * 15) hang.push(`${k.z.t.toFixed(0)}s ${id} ${t}`); } else steht[id] = { t, n: 0, log: a.log.length }; }
   }
-  return { k, hang, ende: k.z.ende };
+  return { k, hang, ende: k.z.ende, R };
+}
+/** Wie oft hebt ein Hinweis den vorigen wieder auf (nehmen, ablegen, nehmen, ablegen)? Scherben zählen nicht, davon gibt es wirklich viele. */
+export function hinUndHer(R) {
+  const aus = []; for (const { log } of Object.values(R)) { const l = log.map((x) => [parseFloat(x), x.slice(x.indexOf(' ') + 1)]); for (let i = 3; i < l.length; i++) if (l[i][1] === l[i - 2][1] && l[i - 1][1] === l[i - 3][1] && l[i][1] !== l[i - 1][1] && l[i][0] - l[i - 3][0] < 5 && !l[i][1].startsWith('Scherben')) aus.push(`${l[i][0]}s ${l[i][1]} <-> ${l[i - 1][1]}`); }
+  return aus;
 }
 export function abende(n) {
-  for (const abend of [1, 2, 4]) for (const samen of [101, 1078, 2055]) test(`${n} Koch/Köche, Abend ${abend}, Samen ${samen}`, () => { const { k, hang, ende } = spiele(n, abend, samen); assert.deepEqual(hang, [], 'niemand hängt fest'); assert.equal(k.z.phase, 'ende'); assert.ok(ende.bedient >= [0, 3, 6, 7, 7][n], `bedient: ${ende.bedient}`); assert.ok(ende.bedient > ende.gegangen); });
+  for (const abend of [1, 2, 4]) for (const samen of [101, 1078, 2055]) test(`${n} Koch/Köche, Abend ${abend}, Samen ${samen}`, () => { const { k, hang, ende, R } = spiele(n, abend, samen); assert.deepEqual(hang, [], 'niemand hängt fest'); const hin = hinUndHer(R); assert.ok(hin.length <= 4, 'Hinweise heben sich auf: ' + hin.slice(0, 5).join(', ')); assert.equal(k.z.phase, 'ende'); assert.ok(ende.bedient >= [0, 3, 6, 7, 7][n], `bedient: ${ende.bedient}`); assert.ok(ende.bedient > ende.gegangen); });
 }

@@ -6,6 +6,7 @@ import { koerper, strahl, zerteilen, drehe, dreheZurueck, braunVon, MAX_SCHNITTE
 import { ZUTATEN, GERICHTE, GAR, MAKEL } from '../gemeinsam/daten.js';
 import { MAX_TEILE } from '../gemeinsam/aktionen.js';
 import { makel } from '../gemeinsam/sicht.js';
+import { zuGross } from '../gemeinsam/hinweis.js';
 import { Physik } from './physik.js';
 import { PFANNE_H } from './welt.js';
 import { TELLERHOEHE, hatDressing, SauceNetz, petersilie, tellerNetz, stueckNetz, faerben } from './essen.js';
@@ -58,7 +59,7 @@ class Schneiden extends Mini {
   }
   zaehle() {
     const n = {}; for (const t of this.teile) n[t.z] = (n[t.z] || 0) + 1; const z = this.stand.z, will = {}; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') for (const t of GERICHTE[g.gericht].teile) if (t.stuecke > 1) will[t.z] = Math.max(will[t.z] || 0, t.stuecke);
-    this.ui.info(Object.entries(n).map(([k, v]) => `${v === 1 ? '1 ' + ZUTATEN[k].name : v + ' Stück ' + ZUTATEN[k].name}${will[k] ? ` (Wunsch: ${will[k]})` : ''}`).join(' · '));
+    this.ui.info(Object.entries(n).map(([k, v]) => `${v === 1 ? '1 ' + ZUTATEN[k].name : v + ' Stück ' + ZUTATEN[k].name}${will[k] ? ` (Wunsch: ${will[k]})` : ''}${v > 1 && will[k] && zuGross(this.teile.filter((t) => t.z === k), { stuecke: will[k] }) ? ' · <span class="schlecht">eins ist noch riesig</span>' : ''}`).join(' · '), true);
   }
   zeiger(art, px, py, e) {
     const [x, z] = this.auf(px, py, 0.05), hand = this.werkzeug === 'hand' || e.button === 2 || this.hand; this.maus = [px, py];
