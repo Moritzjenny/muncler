@@ -2,6 +2,7 @@
 // beginnt am ersten Ort der Laufbahn), einmal zu zweit mit Code über den gepackten Spielserver (build/server), so wie er hochgeladen
 // wird: Dort lädt die Gastgeberin ins Finale ein, und wer dazukommt, muss erst dorthin umziehen. Läuft unsichtbar und stumm.
 //   npm run bau && npm run probe
+//   PROBE_OHNE_GRAFIKKARTE=1 npm run probe     rechnet das Bild wie auf GitHub ohne Grafikkarte (langsam): so lässt sich nachstellen, was nur dort rot wird
 // Braucht einen Browser von Playwright (einmalig: npx playwright-core install chromium).
 // Läuft vor jedem Hochladen (scripts/pruefen.sh) und bei jedem Push auf GitHub (.github/workflows/pruefen.yml).
 import { createServer } from 'node:http';
@@ -56,7 +57,9 @@ const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.re
  *  Wo der Browser die Maus einfängt (Linux), kann eine Mausbewegung den Blick inzwischen verdreht haben. Gibt true zurück, sonst, woran es lag */
 async function tellerNehmen(p) {
   const hin = () => p.evaluate(() => { const k = document.getElementById('klickhin'); if (k) k.style.display = 'none'; const o = M.ortVon(M.stand.z, 'teller'); let best = null; for (let d = 0.35; d < 1.2; d += 0.1) for (let a = 0; a < 6.28; a += 0.26) { const x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d, q = { x, z }; M.freihalten(o.raum, q); const w = Math.hypot(q.x - x, q.z - z) * 5 + d; if (!best || w < best.w) best = { ...q, w }; } M.ich.x = best.x; M.ich.z = best.z; M.ich.vx = M.ich.vz = 0; M.ich.w = M.ich.blick = Math.atan2(o.x - best.x, o.z - best.z); M.ich.neig = -0.3; });
-  for (let i = 0; i < 6; i++) { await hin(); await warte(400); await hin(); await p.keyboard.press('KeyE', { delay: 70 }); if (await p.waitForFunction(() => M.stand.selbst?.hand?.art === 'teller', null, { timeout: 1500 }).then(() => true, () => false)) return true; }
+  // Erst drücken, wenn das Spiel wirklich den Tellerstapel anpeilt: Wo das Bild langsam gerechnet wird (GitHub), gilt sonst noch das Ziel vom Platz davor,
+  // und an der Raststätte ist das die Zitronenschale. Wer die Hand schon voll hat, bekommt keinen Teller mehr
+  for (let i = 0; i < 6; i++) { await hin(); await warte(400); await hin(); if (!(await p.waitForFunction(() => M.ziel?.id === 'teller', null, { timeout: 5000 }).then(() => true, () => false))) continue; await p.keyboard.press('KeyE', { delay: 70 }); if (await p.waitForFunction(() => M.stand.selbst?.hand?.art === 'teller', null, { timeout: 3000 }).then(() => true, () => false)) return true; }
   return p.evaluate(() => { const r = (x) => Math.round(x * 100) / 100, f = document.getElementById('fenster'); return JSON.stringify({ ziel: M.ziel?.id ?? null, aktionen: M.ziel?.aktionen.map((a) => a.a), fenster: f && !f.hidden ? f.textContent.replace(/\s+/g, ' ').slice(0, 60) : null, mausGefangen: !!document.pointerLockElement, fokus: document.hasFocus(), ichSicht: M.welt.ichSicht, raum: M.ich.raum, x: r(M.ich.x), z: r(M.ich.z), w: r(M.ich.w), blick: r(M.ich.blick), hand: M.stand.selbst?.hand?.art ?? null, mini: !!M.mini, phase: M.stand.z.phase, pause: !!M.netz?.pause, t: r(M.stand.z.t) }); });
 }
 
@@ -64,7 +67,7 @@ try {
   console.log(`Probe im Browser (Version ${VERSION})`);
   await paketStartet();
   const adresse = await bedienen();
-  const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] }).catch((e) => { console.error('Kein Browser für die Probe: npx playwright-core install chromium\n' + e.message.split('\n')[0]); process.exit(2); });
+  const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' && !process.env.PROBE_OHNE_GRAFIKKARTE ? ['--use-angle=metal', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] }).catch((e) => { console.error('Kein Browser für die Probe: npx playwright-core install chromium\n' + e.message.split('\n')[0]); process.exit(2); });
   aufraeumen.push(() => browser.close());
 
   // Allein: Die Seite lädt, der Abend beginnt, die Zeit läuft, es wird gezeichnet, und eine Taste bewirkt etwas
