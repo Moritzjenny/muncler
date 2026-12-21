@@ -30,8 +30,8 @@ const A = {
 
 // ---------- Bauteile ----------
 /** Gekachelte Wand über der Strecke a–c am Boden ([x, z]), von y0 bis y1. Die orange Reihe läuft auf 1,41 m. hinter: ein Punkt hinter der Wand */
-function kacheln(b, a, c, y0, y1, hinter) {
-  for (const [u, v, s] of [[0, 1.41, A.kachel], [1.41, 1.645, A.streifen], [1.645, 9, A.kachel]]) { const p = Math.max(u, y0), q = Math.min(v, y1); if (q - p > 0.002) b.mit(s).weg([[a[0], p, a[1]], [c[0], p, c[1]], [c[0], q, c[1]], [a[0], q, a[1]]], hinter); }
+function kacheln(b, a, c, y0, y1, hinter) {      // reicht eine Wand bis unters Holz (H), geht die oberste Reihe 4 cm dahinter hinauf: sonst blieb unter dem Holz eine helle Fuge
+  for (const [u, v, s] of [[0, 1.41, A.kachel], [1.41, 1.645, A.streifen], [1.645, 9, A.kachel]]) { const p = Math.max(u, y0), q = Math.min(v, y1) + (v > 9 - 1e-6 && y1 >= H - 1e-6 ? 0.04 : 0); if (q - p > 0.002) b.mit(s).weg([[a[0], p, a[1]], [c[0], p, c[1]], [c[0], q, c[1]], [a[0], q, a[1]]], hinter); }
 }
 const bodenflaeche = (b, x0, z0, x1, z1, s = A.boden, y = 0) => b.mit(s).flaeche([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]]);
 /** Leuchtstoffröhre in ihrem Blechkasten, entlang x, hängt bei y = 0 */
@@ -42,9 +42,9 @@ function karotuch(b, breit = 0.2, hoch = 0.34) { const n = 4, m = 7, w = breit /
 function wanne(b, breit, tief, hoch, s = A.stahl) { const x = breit / 2, z = tief / 2, d = 0.012; b.mit(s); b.kasten(-x, 0, -z, x, d, z, 0); b.kasten(-x, 0, -z, -x + d, hoch, z, 0.004); b.kasten(x - d, 0, -z, x, hoch, z, 0.004); b.kasten(-x, 0, -z, x, hoch, -z + d, 0.004); b.kasten(-x, 0, z - d, x, hoch, z, 0.004); b.kasten(-x - 0.012, hoch - 0.008, -z - 0.012, x + 0.012, hoch, -z + d, 0.003); b.kasten(-x - 0.012, hoch - 0.008, z - d, x + 0.012, hoch, z + 0.012, 0.003); }
 /** Roter Schalenstuhl auf Stahlbeinen, schaut nach +z */
 function stuhl(b) {
-  b.mit(A.stahl); for (const x of [-0.17, 0.17]) { b.rohr([[x * 1.15, 0, 0.19], [x, 0.4, 0.14]], 0.014, 5); b.rohr([[x * 1.15, 0, -0.21], [x, 0.4, -0.15], [x, 0.74, -0.2]], 0.014, 5); }
+  b.mit(A.stahl); for (const x of [-0.17, 0.17]) { b.rohr([[x * 1.15, 0, 0.19], [x, 0.4, 0.14]], 0.014, 5); b.rohr([[x * 1.15, 0, -0.21], [x, 0.4, -0.16], [x, 0.76, -0.215]], 0.014, 5); }
   b.mit(A.rot).kasten(-0.2, 0.4, -0.18, 0.2, 0.44, 0.19, 0.03); b.mit(A.rotHell).kasten(-0.18, 0.435, -0.16, 0.18, 0.452, 0.17, 0.02);
-  b.mit(A.rot).in(() => { b.schieb(0, 0, -0.2); b.drehX(-0.12); b.prisma([[-0.19, 0.5], [0.19, 0.5], [0.2, 0.78], [0.15, 0.88], [-0.15, 0.88], [-0.2, 0.78]], -0.02, 0.02, 0.016); });
+  b.mit(A.rot).in(() => { b.schieb(0, 0.43, -0.165); b.drehX(-0.08); b.prisma([[-0.19, 0], [0.19, 0], [0.2, 0.3], [0.15, 0.42], [-0.15, 0.42], [-0.2, 0.3]], -0.032, 0, 0.016); });      // Lehne sitzt hinten auf der Sitzschale, nur leicht nach hinten geneigt (Moritz: Sie stand zu weit hinten und schwebte)
 }
 /** Gelber Tisch für zwei, von x0 bis x1; die Plätze sind bei den Stationen ids */
 function tisch(b, x0, x1, z0, z1, ids) {
@@ -133,8 +133,18 @@ function schachtel(b, breit, hoch, tief, flocke = false) {
   b.mit(A.karton).kasten(-breit / 2, 0, -tief / 2, breit / 2, hoch, tief / 2, 0.008); b.mit(A.kartonDunkel).kasten(-breit / 2 - 0.002, hoch - 0.003, -0.03, breit / 2 + 0.002, hoch + 0.003, 0.03, 0); b.kasten(-0.03, hoch * 0.55, tief / 2 - 0.002, 0.03, hoch, tief / 2 + 0.003, 0); b.kasten(breit / 2 - 0.002, hoch * 0.55, -0.03, breit / 2 + 0.003, hoch, 0.03, 0);
   if (flocke) b.bei(breit / 2 + 0.003, hoch * 0.45, 0.02, () => { b.drehY(P2); b.mit(A.weiss); for (let i = 0; i < 3; i++) b.in(() => { b.drehZ((i * Math.PI) / 3); b.kasten(-0.075, -0.01, 0, 0.075, 0.01, 0.003, 0); }); });
 }
+/** Klappschild «Achtung Rutschgefahr»: auf beiden Seiten ein Warndreieck mit einem Strichmännchen, dem gerade die Beine wegrutschen (Moritz: Das alte Zeichen ergab keinen Sinn) */
 function warnschild(b) {
-  for (const s of [-1, 1]) b.in(() => { b.schieb(0, 0, s * 0.13); b.drehX(s * -0.24); b.mit(A.gelbHell).kasten(-0.17, 0, -0.012, 0.17, 0.56, 0.012, 0.012); b.mit(A.schwarz); b.bei(0, 0.3, s * 0.013, () => { b.kasten(-0.012, -0.06, -0.002, 0.012, 0.09, 0.002, 0); b.in(() => { b.drehZ(0.5); b.kasten(-0.01, -0.15, -0.002, 0.01, -0.03, 0.002, 0); }); b.in(() => { b.drehZ(-0.7); b.kasten(-0.01, -0.15, -0.002, 0.01, -0.03, 0.002, 0); }); b.in(() => { b.drehZ(1.1); b.kasten(-0.009, -0.02, -0.002, 0.009, 0.1, 0.002, 0); }); b.bei(0.01, 0.13, 0, () => { b.mass(1, 1, 0.1); b.kugel(0.03, 0, 0); }); }); });
+  const strich = (p) => b.rohr(p.map(([x, y]) => [x, y, 0.004]), 0.0065, 4);
+  const seite = () => {
+    b.mit(A.schwarz); const d = [[-0.15, 0.1], [0.15, 0.1], [0, 0.41]]; for (let i = 0; i < 3; i++) strich([d[i], d[(i + 1) % 3]]);
+    strich([[-0.085, 0.135], [0.085, 0.135]]);      // der nasse Boden
+    strich([[-0.03, 0.14], [0, 0.2], [0.07, 0.217]]); strich([[0, 0.2], [-0.025, 0.262]]); strich([[-0.07, 0.232], [-0.025, 0.262], [0.026, 0.285]]);      // Bein am Boden, Bein in der Luft, Körper nach hinten, Arme rudern
+    b.bei(-0.042, 0.29, 0.004, () => { b.mass(1, 1, 0.35); b.kugel(0.018, 1, 0); });
+    for (const [x, y] of [[0.05, 0.12], [0.075, 0.115]]) b.bei(x, y, 0.002, () => { b.mass(1, 0.35, 0.2); b.kugel(0.012, 1, 0); });      // Tropfen
+    b.bei(0, 0.455, 0, () => schrift(b, 'ACHTUNG', 0.05, 0.002, 0.08, false)); b.bei(0, 0.035, 0, () => schrift(b, 'RUTSCHGEFAHR', 0.03, 0.002, 0.06, false));
+  };
+  for (const s of [-1, 1]) b.in(() => { b.schieb(0, 0, s * 0.13); b.drehX(s * -0.24); b.mit(A.gelbHell).kasten(-0.17, 0, -0.012, 0.17, 0.56, 0.012, 0.012); b.in(() => { if (s < 0) b.drehY(Math.PI); b.schieb(0, 0, 0.012); seite(); }); });
   b.mit(A.gelb).kasten(-0.12, 0.54, -0.03, 0.12, 0.58, 0.03, 0.01);
 }
 function insel(b) {
@@ -197,7 +207,7 @@ const TA = [-1.45, 0.35], TB = [1.45, 3.25], TZ = [-0.02, 0.72], FEN = [-3.9, 2.
 export function saal(b) {
   aussen(b, G, H + RAND, G.z1 + 0.16);
   gastTeil(b); sLinks(b);
-  b.bei(-DX, 0, 0, () => { kuecheInnen(b, G.x0 + DX - 0.01); kuechenwand(b); });
+  b.bei(-DX, 0, 0, () => { kuecheInnen(b, G.x0 + DX - 0.01); kuechenwand(b, G.x0 + DX - 0.01); });
   nurIch(b, 2, sDecke); nurIch(b, 1, sVorderwand);
 }
 /** Was auch die Küche durch die Durchreiche vom Gästebereich sieht: alles ausser der linken Wand mit der Schiene */
@@ -271,18 +281,19 @@ function sLinks(b) {
   b.mit(A.blech).kasten(x + 0.03, 0.735, kz - 0.38, x1 - 0.02, 0.752, kz + 0.38, 0.004);
   b.bei(S.luke1.x - 0.02, 0.752, kz + 0.1, () => { b.drehY(P2); b.mit(A.cremeAlt).kasten(-0.2, 0, -0.17, 0.2, 0.1, 0.19, 0.012); b.in(() => { b.schieb(0, 0.1, 0.02); b.drehX(-0.5); b.mit(A.cremeAlt).kasten(-0.2, 0, -0.12, 0.2, 0.05, 0.14, 0.01); b.mit(A.petrol); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) b.kasten(-0.15 + i * 0.08, 0.05, -0.08 + j * 0.07, -0.1 + i * 0.08, 0.062, -0.035 + j * 0.07, 0.003); }); b.mit(A.cremeAlt).kasten(-0.17, 0.1, -0.17, 0.17, 0.26, -0.06, 0.012); b.mit(stoff(0x9fe8a0, { leucht: 1.1 })).kasten(-0.12, 0.17, -0.06, 0.12, 0.23, -0.054, 0.004); });
   b.bei(S.luke1.x + 0.05, 0.752, kz - 0.25, () => { b.mit(A.blech).dreh([[0.1, 0], [0.11, 0.015], [0.1, 0.03]], 10, { boden: true, deckel: true }); b.mit(A.ocker).bei(0, 0.06, 0, () => { b.mass(1, 0.5, 1); b.kugel(0.075, 1, 0.05); }); b.mit(stoff(0xdfe8ea, { art: 'glanz' })).dreh([[0.105, 0.03], [0.1, 0.1], [0.05, 0.15], [0, 0.155]], 10); });      // Kuchen unter der Haube
-  // Bild: die Passstrasse, zu der hier alle wollen
-  b.bei(x + 0.012, 1.9, -2.2, () => { b.drehY(P2); b.mit(A.gelb).kasten(-0.34, -0.42, 0, 0.34, 0.42, 0.03, 0.01); b.mit(stoff(0x9cc4d4)).kasten(-0.3, -0.38, 0.03, 0.3, 0.38, 0.034, 0); b.mit(A.petrolHell).prisma([[-0.3, -0.38], [0.3, -0.38], [0.3, -0.05], [0.1, 0.2], [-0.05, -0.02], [-0.3, 0.1]], 0.034, 0.038, 0); b.mit(A.weiss).prisma([[0.02, 0.1], [0.18, 0.1], [0.1, 0.2]], 0.038, 0.041, 0); b.mit(A.ocker).prisma([[-0.3, -0.38], [0.1, -0.38], [-0.3, -0.2]], 0.038, 0.041, 0); });
+  // Bild: die Passstrasse, zu der hier alle wollen. Die Berge sind zwei konvexe Flächen: Eine eingebuchtete zerfiel in Dreiecke, die übereinander flimmerten (Moritz)
+  b.bei(x + 0.012, 1.9, -2.2, () => { b.drehY(P2); b.mit(A.gelb).kasten(-0.34, -0.42, 0, 0.34, 0.42, 0.03, 0.01); b.mit(stoff(0x9cc4d4)).kasten(-0.3, -0.38, 0.03, 0.3, 0.38, 0.034, 0); b.mit(A.petrolHell).prisma([[-0.05, -0.38], [0.3, -0.38], [0.3, -0.05], [0.1, 0.2], [-0.05, -0.02]], 0.034, 0.038, 0); b.prisma([[-0.3, -0.38], [-0.05, -0.38], [-0.05, -0.02], [-0.3, 0.1]], 0.034, 0.038, 0); b.mit(A.weiss).prisma([[0.032, 0.1], [0.18, 0.1], [0.1, 0.2]], 0.038, 0.041, 0); b.mit(A.ocker).prisma([[-0.3, -0.38], [0.1, -0.38], [-0.3, -0.2]], 0.038, 0.041, 0); });
 }
 /** Durch die Durchreiche sieht man die Wände der Küche (in den Massen der Küche). Ihre Theke ist dieselbe wie die Schiene hier: Die zeichnet der Gästebereich selbst */
-function kuechenwand(b) {
-  const hz = [0, 1, K.z0 - 9], hl = [K.x0 - 9, 1, 0]; kacheln(b, [K.x0, K.z0], [K.x1, K.z0], 0, H, hz); kacheln(b, [K.x0, VK], [K.x0, K.z0], 0, H, hl); b.mit(A.kachel).weg([[K.x0, 0, VK], [K.x1, 0, VK], [K.x1, H, VK], [K.x0, H, VK]], [0, 1, VK + 9]);
-  b.mit(stoff(0xefe2c8, { leucht: 0.3 })).weg([[K.x0, H, K.z0], [K.x1, H, K.z0], [K.x1, H, VK], [K.x0, H, VK]], [0, 99, 0]);
+function kuechenwand(b, x1 = K.x1) {      // x1: nur bis zur Wand des Gästebereichs. Bis K.x1 standen Rückwand, Vorderwand und Decke der Küche 75 cm weit im Gästebereich
+  const hz = [0, 1, K.z0 - 9], hl = [K.x0 - 9, 1, 0]; kacheln(b, [K.x0, K.z0], [x1, K.z0], 0, H, hz); kacheln(b, [K.x0, VK], [K.x0, K.z0], 0, H, hl); b.mit(A.kachel).weg([[K.x0, 0, VK], [x1, 0, VK], [x1, H, VK], [K.x0, H, VK]], [0, 1, VK + 9]);
+  b.mit(stoff(0xefe2c8, { leucht: 0.3 })).weg([[K.x0, H, K.z0], [x1, H, K.z0], [x1, H, VK], [K.x0, H, VK]], [0, 99, 0]);
 }
 /** Was die Küche durch die Durchreiche sonst noch vom Gästebereich sieht: dessen Vorderwand und Decke, nur von innen. Von oben schaut man durch beide hindurch */
 function gastHuelle(b) {
-  const V = G.z1; b.mit(A.kachel).weg([[G.x0, 0, V], [G.x1, 0, V], [G.x1, H, V], [G.x0, H, V]], [0, 1, V + 9]); b.mit(A.streifen).weg([[G.x0, 1.41, V - 0.004], [G.x1, 1.41, V - 0.004], [G.x1, 1.645, V - 0.004], [G.x0, 1.645, V - 0.004]], [0, 1, V + 9]);
-  b.mit(stoff(0xefe2c8, { leucht: 0.3 })).weg([[G.x0, H, G.z0], [G.x1, H, G.z0], [G.x1, H, V], [G.x0, H, V]], [0, 99, 0]);
+  const V = G.z1, x0 = K.x1 - DX;      // x0: erst hinter der Küchenwand. Ab G.x0 ragten Decke und Vorderwand 75 cm in die Küche (Moritz: komische Fläche unter der Decke, doppelte Wand rechts der Tür)
+  b.mit(A.kachel).weg([[x0, 0, V], [G.x1, 0, V], [G.x1, H, V], [x0, H, V]], [0, 1, V + 9]); b.mit(A.streifen).weg([[x0, 1.41, V - 0.004], [G.x1, 1.41, V - 0.004], [G.x1, 1.645, V - 0.004], [x0, 1.645, V - 0.004]], [0, 1, V + 9]);
+  b.mit(stoff(0xefe2c8, { leucht: 0.3 })).weg([[x0, H, G.z0], [G.x1, H, G.z0], [G.x1, H, V], [x0, H, V]], [0, 99, 0]);
 }
 function sDecke(b) {
   const y = H + RAND, V = G.z1 + 0.16; b.mit(stoff(0xefe2c8, { leucht: 0.14 })).weg([[G.x0, y, G.z0], [G.x1, y, G.z0], [G.x1, y, V], [G.x0, y, V]], [0, 99, 0]);
@@ -297,5 +308,5 @@ function sVorderwand(b) {
   b.mit(A.petrol).kasten(-2.62, 0.95, z - 0.14, -2.18, 1.6, z - 0.06, 0.03); b.mit(A.petrolHell).kasten(-2.42, 0.95, z - 0.146, -2.38, 1.56, z - 0.14, 0); b.mit(A.rot).bei(-1.7, 1.5, z - 0.1, () => { b.mass(1, 0.7, 0.6); b.kugel(0.1, 1, 0.1, 6); });
   // Zeitungsständer und Schirmständer
   b.bei(0.4, 0, z - 0.2, () => { b.mit(A.stahl); for (const x of [-0.3, 0.3]) b.rohr([[x, 0, 0.1], [x, 1.1, 0.02]], 0.012, 5); for (let i = 0; i < 3; i++) { b.mit(A.blech).kasten(-0.3, 0.3 + i * 0.3, 0.02, 0.3, 0.32 + i * 0.3, 0.14, 0.004); b.mit(i === 1 ? A.gelbHell : A.papier).in(() => { b.schieb(0, 0.32 + i * 0.3, 0.06); b.drehX(0.25); b.kasten(-0.26, 0, -0.01, 0.26, 0.24, 0.01, 0.003); }); } });
-  b.bei(2.6, 0, z - 0.22, () => { b.mit(A.petrol).dreh([[0.13, 0], [0.14, 0.02], [0.14, 0.5]], 10, { boden: true }); b.mit(A.rot).rohr([[0.04, 0.05, 0], [0.07, 0.8, 0.02], [0.1, 0.86, 0.02], [0.13, 0.82, 0.02]], 0.014, 5); b.mit(A.schwarz).rohr([[-0.05, 0.05, 0.02], [-0.08, 0.86, -0.02]], 0.02, 5); });
+  b.bei(2.6, 0, z - 0.22, () => { b.mit(A.petrol).dreh([[0.13, 0], [0.14, 0.02], [0.14, 0.5], [0.128, 0.505], [0.126, 0.04], [0, 0.04]], 10, { boden: true }); b.mit(A.rot).rohr([[0.04, 0.05, 0], [0.07, 0.8, 0.02], [0.1, 0.86, 0.02], [0.13, 0.82, 0.02]], 0.014, 5); b.mit(A.schwarz).rohr([[-0.05, 0.05, 0.02], [-0.08, 0.86, -0.02]], 0.02, 5); });      // Schirmständer mit Innenwand und Boden: Von oben sah man sonst durch ihn hindurch (Moritz)
 }

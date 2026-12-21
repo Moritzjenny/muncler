@@ -142,7 +142,10 @@ export function vorhang(b, x0, x1, y0, y1, raff, zu, tiefe = 0.1) {
   b.mit(F.vorhang);
   for (let i = 0; i < n; i++) for (let j = 0; j < reihen; j++) b.flaeche([p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j)]);
   const xk = zu < 0 ? x0 + breite * 0.2 : x1 - breite * 0.2;
-  b.mit(F.gold).bei(xk, raff, 0.1, () => { b.mass(breite * 0.24, 0.045, 0.1); b.kugel(1, 1, 0.05); });
+  // Raffhalter: eine goldene Kordel, die den gerafften Vorhang umschlingt, mit Quaste vorne (vorher nur ein flaches Oval, Moritz: «sollte eher ein Bund sein»)
+  const ex = breite * 0.21, ez = 0.065, cz = 0.088, ring = Array.from({ length: 21 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [xk + Math.cos(a) * ex, raff + Math.sin(a * 3) * 0.006, cz + Math.sin(a) * ez]; });
+  b.mit(F.gold).rohr(ring, 0.016, 7);
+  b.bei(xk + ex * 0.35, raff + 0.01, cz + ez + 0.004, () => { b.kugel(0.022, 1, 0); b.rohr([[0, 0, 0], [0.01, -0.07, 0.006]], 0.007, 5, false); b.bei(0.012, -0.11, 0.008, () => { b.mass(1, 1.7, 1); b.kugel(0.022, 1, 0.02); }); });
 }
 
 /** Rotes Tablett der Selbstbedienung, liegt auf y = 0, lang in z. Es ist so gross, dass ein Teller (Durchmesser 54 cm) in die Mitte passt und eine Tasse in die Ecke: TABLETT = halbe Breite, halbe Länge, Höhe der Fläche */

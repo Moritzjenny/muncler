@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.4.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.5.
 
 | Teil | Stand |
 |---|---|
@@ -17,6 +17,39 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.4
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16.5: Moritz' Korrekturen nach 16.4 (21.12.2026, Server und Webseite)
+
+Moritz hat gespielt und eine Liste geschickt. Alles ist erledigt. **Gilt auch für alle weiteren Orte:** Geworfenes fällt nicht in
+den Boden, keine Lichtdreiecke an Wänden, keine Lampen von oben sichtbar, keine Spalten zwischen Wand und Holzband, keine
+einseitigen Flächen (Becher, Gläser, Schirmständer von innen), keine doppelten Wände, der Nachbarraum hinter der Durchreiche endet an
+der eigenen Wand, Stühle mit Lehne am Sitz, Himmel draussen wie der Dunst (`LICHT.ferne`), Umrisse für `prisma` konvex.
+
+- [x] **Alle Orte:** Was man mit Q wirft, landet mit etwas Physik (Abprallen, Kippen) und liegt dann flach auf dem Boden, nie halb darin
+- [x] **Handy:** Die Frage des Gasts liegt schmal oben statt über Joystick und Knöpfen; Sprechblasen sind kleiner, kürzer, höchstens zwei
+- [ ] Handy, Ich-Sicht: Laufen und Umsehen zugleich ist schwierig (Moritz: «vielleicht muss das auch mal so bleiben»): offen
+- [x] Mensa: Clipping in den Wänden (Rollenbahn, Schöpftisch und Spüle knapp vor der Wand), neben der Rückgabe (die Küche ragte unten
+  links aus dem Bild), Decke im Speisesaal
+- [x] Mensa: Lampen von oben nicht mehr sichtbar (nur in der Ich-Sicht)
+- [x] Mensa: Dreiecke an der Wand und um den Menüplan: Der Lichtbäcker glättet jetzt (gilt für alle Räume)
+- [x] Mensa: Loch unten an der Rollenbahn beim grünen Paneel
+- [x] Mensa: Spalt zwischen Wand und Holzband
+- [x] Mensa: Schirmständer innen sichtbar (Innenwand und Boden)
+- [x] Mensa: Das Tablett rutscht nicht mehr durch den Kartenleser; nach dem Zahlen trägt der Gast es gleich in den Händen an den Tisch
+- [x] Kaffee: läuft über, wenn man zu viel einfüllt (Rinnsale an der Tasse, Lache auf dem Gitter und der Theke); geworfener Kaffee spritzt
+- [x] Finale: Raffhalter ist eine goldene Kordel mit Quaste
+- [x] Finale: Gläser auf dem Barwagen haben eine Innenseite
+- [x] Raststätte: Kartoffelsalat (fertig aus dem Vorrat, auch Bürli und Zitrone) auf den Tellerstapel: Teller mit Salat in der Hand
+- [x] Raststätte: Lichtdreiecke am Dampfabzug und im Gästebereich (Glätten im Lichtbäcker)
+- [x] Raststätte: Fläche unter der Küchendecke bei der Durchreiche: Decke und Vorderwand des Gästebereichs ragten 75 cm in die Küche
+- [x] Raststätte: doppelte Wand rechts der Tür (dieselbe Ursache, und umgekehrt die Küchenwände im Gästebereich)
+- [x] Raststätte: Warnschild «Achtung Rutschgefahr» mit Warndreieck und Strichmännchen, dem die Beine wegrutschen
+- [x] Raststätte: Bild im Gästebereich flimmerte (der Berg war nicht konvex)
+- [x] Raststätte: Stuhllehnen sitzen hinten auf der Sitzschale
+- [x] Raststätte: Himmel draussen wie Dunst statt schwarz (eine doppelte `LICHT`-Angabe hatte die Farbe überschrieben)
+- [x] Raststätte: Wer keinen freien Tisch findet, isst draussen; sein Teller kommt erst danach durch die Rückgabe (vorher sofort)
+
+Danach (Moritz: «nahtlos alle weiteren Räume fertigstellen»): Goldener Ochsen, Berghütte, Hochzeit, Speisewagen. Vor der Lobby Pause.
 
 ## Neu in Version 16.4: der Imbisswagen an der Chilbi (21.12.2026, Server und Webseite)
 

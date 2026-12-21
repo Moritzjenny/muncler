@@ -96,7 +96,7 @@ async function haupt() {
     };
     await rechne();
     for (const min of [0.3, 0.15, 0.075]) {            // feiner teilen, wo das Licht schnell wechselt (Schattenkanten)
-      teile((a, c) => { const l = weite(a, c); if (l < min) return false; const x = farbe[a], y = farbe[c]; if (!x || !y) return false; if (x[3] || y[3]) return l > (x[3] !== y[3] ? 0.17 : 0.45); const h = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]); return Math.abs(h(x) - h(y)) > (L.fein || 0.06) * (nurIch(sto[a]) && nurIch(sto[c]) ? L.feinIch || 1.5 : 1); });      // was nur die Ich-Sicht sieht, wird etwas gröber geteilt: Das spart Daten
+      teile((a, c) => { const l = weite(a, c); if (l < min) return false; const x = farbe[a], y = farbe[c]; if (!x || !y) return false; if (x[3] || y[3]) return l > (x[3] !== y[3] ? 0.09 : 0.45); const h = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]); return Math.abs(h(x) - h(y)) > (L.fein || 0.06) * (nurIch(sto[a]) && nurIch(sto[c]) ? L.feinIch || 1.5 : 1); });      // was nur die Ich-Sicht sieht, wird etwas gröber geteilt: Das spart Daten
       await rechne();
     }
     arbeit.forEach((w) => w.terminate());
@@ -106,7 +106,14 @@ async function haupt() {
       const nachbar = new Map();
       for (const t of netz) for (let i = 0; i < 3; i++) if (farbe[t[i]][3]) { let q = nachbar.get(t[i]); if (!q) nachbar.set(t[i], (q = [])); for (let j = 1; j < 3; j++) { const c = farbe[t[(i + j) % 3]]; if (!c[3]) q.push(c); } }
       if (!nachbar.size) break;
-      for (const [i, q] of nachbar) if (q.length) farbe[i] = [0, 1, 2].map((a) => (q.reduce((x, c) => x + c[a], 0) / q.length) * 0.82);
+      for (const [i, q] of nachbar) if (q.length) farbe[i] = [0, 1, 2].map((a) => (q.reduce((x, c) => x + c[a], 0) / q.length) * 0.97);      // kaum dunkler als die Nachbarn: Bei 0.82 ragten dunkle Zacken unter Bildern, Rahmen und Tafeln hervor (Moritz: «komische Dreiecke»)
+    }
+    // Glätten: Jeder Punkt nimmt etwas von seinen Nachbarn auf derselben Fläche an. Ein einzelner dunkler Punkt am Rand eines Bildes oder einer Tafel zog sonst
+    // spitze dunkle Zacken über die Wand (Moritz: «komische Dreiecke», an Menüplan, Abzug und Fensterband). Zwei Durchgänge nehmen ihnen drei Viertel der Schärfe
+    for (let mal = 0; mal < (L.glatt ?? 2); mal++) {
+      const summe = new Map();
+      for (const t of netz) for (let i = 0; i < 3; i++) { let q = summe.get(t[i]); if (!q) summe.set(t[i], (q = [0, 0, 0, 0])); for (let j = 1; j < 3; j++) { const c = farbe[t[(i + j) % 3]]; q[0] += c[0]; q[1] += c[1]; q[2] += c[2]; q[3]++; } }
+      for (const [i, q] of summe) { const f = farbe[i]; farbe[i] = [f[0] * 0.5 + (q[0] / q[3]) * 0.5, f[1] * 0.5 + (q[1] / q[3]) * 0.5, f[2] * 0.5 + (q[2] / q[3]) * 0.5, ...f.slice(3)]; }
     }
     // Beide Dateien teilen sich dasselbe Raster für die Orte: So passen ihre Kanten ohne Ritzen aneinander.
     // genau: Ein Ort im Freien ist viel grösser als eine Küche. Mit 14 Bit lägen die Punkte dort 2 mm auseinander, und Feines flimmert: Darum bekommt er 16

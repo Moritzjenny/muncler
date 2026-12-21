@@ -347,7 +347,9 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   selbst, was er will (niemand nimmt eine Bestellung auf). Der Koch stellt den Teller von der Küche aus vor ihn in die Durchreiche;
   er darf auch schon dort stehen, bevor der Gast kommt. Der Gast schaut ihn an wie am Tisch (Makel, Ausreden), geht zur Kasse, zahlt
   und setzt sich an einen der vier Plätze. Nach dem Essen bleibt das Tablett stehen: abräumen wie sonst.
-- **Kein Platz frei oder aus dem Reisecar:** Der Gast nimmt es mit. Sein Teller kommt durch die Rückgabe schmutzig in die Spüle.
+- **Kein Platz frei oder aus dem Reisecar:** Der Gast isst draussen. Sein Teller kommt nach der Essenszeit (13 s) durch die Rückgabe
+  schmutzig in die Spüle, nicht sofort.
+- **Fertiges aus dem Vorrat** (Kartoffelsalat, Zitronenschnitz, Bürli): damit auf den Tellerstapel, und man hat einen Teller damit in der Hand.
 - **Sind alle drei Plätze besetzt,** stehen die Nächsten an. Wer ansteht, verliert langsam die Geduld.
 - **Einen leeren Teller** nimmt niemand an: Er bleibt in der Durchreiche stehen, der Gast geht.
 - **Gerichte:** Schnitzel mit Pommes und Zitronenschnitz (17), Portion Pommes mit Ketchup (9); ab der zweiten Schicht Bratwurst mit

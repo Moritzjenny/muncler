@@ -215,7 +215,7 @@ export function lampe(b) {
 }
 export function weinglas(b, wein = true) {
   b.mit(F.weiss).dreh([[0.032, 0], [0.032, 0.005], [0.005, 0.012], [0.005, 0.07]], 8, { boden: true, deckel: true });
-  b.mit(wein ? stoff(0xf3c344, { art: 'glanz', leucht: 0.25 }) : F.weiss).dreh([[0.005, 0.07], [0.034, 0.1], [0.034, 0.13]], 8, { deckel: true }); b.mit(F.weiss).dreh([[0.034, 0.13], [0.03, 0.16]], 8);
+  b.mit(wein ? stoff(0xf3c344, { art: 'glanz', leucht: 0.25 }) : F.weiss).dreh([[0.005, 0.07], [0.034, 0.1], [0.034, 0.13]], 8, { deckel: true }); b.mit(F.weiss).dreh([[0.034, 0.13], [0.03, 0.16], [0.028, 0.16], [0.031, 0.13]], 8);      // mit Innenseite: Von hinten war der Rand unsichtbar (Moritz)
 }
 function stuhl(b) {
   b.mit(F.gold); for (const x of [-0.2, 0.2]) { b.rohr([[x, 0, 0.18], [x, 0.4, 0.18]], 0.022, 5); b.rohr([[x * 1.05, 0, -0.24], [x, 0.42, -0.18], [x, 1.0, -0.25]], 0.025, 5); }

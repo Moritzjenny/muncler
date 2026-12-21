@@ -1,5 +1,5 @@
 // Die Bühne: zwei Räume, alles Bewegliche darin, Kamera und Licht.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D, Quaternion, Euler, SphereGeometry } from 'three';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D, Quaternion, Euler, SphereGeometry, Box3 } from 'three';
 import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL, FLUEGEL, PLAN, amOrt } from '../gemeinsam/grundriss.js';
 import { hatGeraet, steht } from '../gemeinsam/aktionen.js';
 import { regeln, FINALE } from '../gemeinsam/orte/index.js';
@@ -41,6 +41,15 @@ export function dingBild(ding) {
   else if (ding.art === 'sack') { const o = G.sackBild(ding.zutat); o.position.y = -0.1; g.add(o); } else if (ding.art === 'schale') { const o = G.gnSchale(); o.userData.setze(ding); o.position.y = 0.05; g.add(o); }      // Mensa
   return g;
 }
+// Was am Boden liegt, liegt flach und mit der Unterseite auf dem Boden: In der Hand hält man es anders (der Mopp steht dort senkrecht und hängt tief), darum steckte es vorher halb im Boden.
+// Was fliegt, dreht sich um seine Mitte. LIEGT: so wird es hingelegt
+const LIEGT = { mopp: [0, 0, Math.PI / 2], loescher: [0, 0, Math.PI / 2] }, KISTE = new Box3();
+function hinlegen(ding, mittig) {
+  const innen = dingBild(ding), g = new Group(), l = LIEGT[ding.art]; g.userData.art = ding.art; g.add(innen); if (l && !mittig) innen.rotation.set(l[0], l[1], l[2]);
+  innen.updateMatrixWorld(true); KISTE.setFromObject(innen); if (KISTE.isEmpty()) return g;
+  innen.position.set(-(KISTE.min.x + KISTE.max.x) / 2, mittig ? -(KISTE.min.y + KISTE.max.y) / 2 : -KISTE.min.y, -(KISTE.min.z + KISTE.max.z) / 2); g.userData.zeige = innen.userData.zeige; g.userData.hummer = innen.userData.hummer; return g;
+}
+function ueberBoden(g, boden = 0.005, teil = g) { g.updateMatrixWorld(true); KISTE.setFromObject(teil); if (!KISTE.isEmpty() && KISTE.min.y < boden) g.position.y += boden - KISTE.min.y; }      // nichts taucht beim Drehen in den Boden
 function mitte(h) { let x = 0, z = 0, n = 0, y = 9; for (const m of h.netze.values()) { x += m.position.x; z += m.position.z; n++; } if (!n) return; for (const m of h.netze.values()) { m.geometry.computeBoundingSphere(); y = Math.min(y, m.position.y - m.geometry.boundingSphere.radius * 0.6); } h.position.set(-x / n, 0, -z / n); }
 
 // Schriftzug und Ente über dem Eingang im Saal: alles ohne Holzmaserung in diesem Bereich, ohne die goldene Leiste am Balken
@@ -54,7 +63,7 @@ export class Welt {
     this.himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.1); this.sonne = new DirectionalLight(0xfff0d4, 2.3); this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.radius = 3.5; this.sonne.shadow.bias = -0.0008; this.sonne.shadow.normalBias = 0.004; Object.assign(this.sonne.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.3, far: 5 }); this.sonne.shadow.intensity = 0; this.szene.add(this.himmel, this.sonne, this.sonne.target);
     this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; this.raum = 'k'; this.ort = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
     this.teilchen = new Teilchen(); this.szene.add(this.teilchen);
-    this.figuren = new Map(); this.gaeste = new Map(); this.tabletts = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
+    this.figuren = new Map(); this.gaeste = new Map(); this.tabletts = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.hilfQ = new Quaternion(); this.angekommen = null; this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
     this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.mottos = []; this.zuglicht = 0;
     // Ich-Sicht: Blick aus den eigenen Augen. Was man trägt, wird über das fertige Bild gezeichnet (eigene kleine Bühne), damit es nie in einer Wand steckt
     this.ichSicht = false; this.ichNah = 0; this.ichHoch = AUGE; this.ichRoll = 0; this.nurIch = {}; this.handSzene = new Scene(); this.handKamera = new PerspectiveCamera(52, 1, 0.02, 6); this.handHalter = gr(this.handSzene); this.handLicht = [new HemisphereLight(0xffe6c8, 0x9a5c38, 2.2), new DirectionalLight(0xfff0d4, 2.1)]; this.handLicht[1].position.set(-1, 2, 1.4); this.handSzene.add(...this.handLicht);
@@ -76,7 +85,7 @@ export class Welt {
   /** Ich-Sicht an oder aus: Decke und Vorderwand gibt es nur von innen, und die Saaltür ist dann mannshoch */
   set sicht(ich) { this.ichSicht = !!ich; this.ichNah = 0; this.sichtAn(); }
   /** Im Titelbild schaut man von vorne in den Saal wie im Blick von oben: also ohne Vorderwand und mit der halbhohen Tür */
-  sichtAn() { const an = this.ichSicht && !this.istTitel; for (const r in this.nurIch) this.nurIch[r].visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.quer ? 999 : RAUM.s.tuer; const t = this.tuer.s; for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; }
+  sichtAn() { const an = this.ichSicht && !this.istTitel; this.licht(); for (const r in this.nurIch) this.nurIch[r].visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.quer ? 999 : RAUM.s.tuer; const t = this.tuer.s; for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; }
   /** Titelbild: Dort steht das grosse Logo davor, also verschwindet derselbe Schriftzug an der Wand */
   set titel(an) { this.istTitel = an; this.wandschrift?.(!an); this.sichtAn(); }
   get titel() { return this.istTitel; }
@@ -132,7 +141,7 @@ export class Welt {
   licht() {
     const k = this.raum === 'k', d = this.dunkel, m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = (k ? 2.1 : 1.75) * (d ? 0.36 : 1); this.sonne.intensity = (k ? 2.3 : 1.9) * (d ? 0.5 : 1); this.himmel.color.set(d ? 0xffc98a : m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(d ? 0x3a2418 : m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(d ? 0xffb765 : m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
     this.handLicht[0].intensity = d ? 0.9 : 2.2; this.handLicht[1].intensity = d ? 1.1 : 2.1; this.handLicht[0].color.copy(this.himmel.color); this.handLicht[1].color.copy(this.sonne.color);
-    const h = d ? DUNKEL : m ? NACHT : L.grund ?? HINTERGRUND; this.szene.background.set(h); this.blende.material.color.set(h); for (const r of ['k', 's']) { const u = this.stoff[r].uniforms; u.dunkel.value = d ? 1 : 0; u.grund.value.set((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255); }
+    const h = d ? DUNKEL : m ? NACHT : L.grund ?? HINTERGRUND; this.szene.background.set(d || m || !this.ichSicht || this.istTitel ? h : L.ferne ?? h); this.blende.material.color.set(h); for (const r of ['k', 's']) { const u = this.stoff[r].uniforms; u.dunkel.value = d ? 1 : 0; u.grund.value.set((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255); }      // ferne: Wer in der Ich-Sicht steil durchs Fenster hinaufschaut, sieht über die Kulisse hinaus: dort Himmel, nicht Schwarz
   }
   kerzeAuf(f) { if (!f.hut) return; if (this.dunkel && !f.kerze) { f.kerze = kerze(); f.kerze.position.y = 0.325; f.hut.add(f.kerze); } if (f.kerze) f.kerze.visible = !!this.dunkel; }
   /** Wo es beim Stromausfall hell ist: Köche, Flammen, Tische, Klavier. Es flackert ein wenig. Im Minispiel folgt das Licht der Hand. */
@@ -157,7 +166,7 @@ export class Welt {
     if (hat('stapel') && this.stapelN !== z.stapel) { this.stapelN = z.stapel; this.stapel.clear(); const tab = aufTabletts(); for (let i = 0; i < z.stapel; i++) { const t = tab ? tablettNetz() : tellerNetz(); t.position.set((i * 37 % 7 - 3) * 0.002, i * (tab ? STAPELHOEHE : 0.03), (i * 23 % 5 - 2) * 0.002); if (tab) t.rotation.y = -Math.PI / 2 + (i * 37 % 5 - 2) * 0.012; this.stapel.add(t); } }
     this.loescher.visible = z.geraete.loescher; this.mopp.visible = z.geraete.mopp; if (this.beckenHummer) this.beckenHummer.visible = !z.hummer.los && !z.hummer.getragen;
     for (const [id, o] of this.boeden) if (!z.boden[id]) { this.raeume[o.raum].remove(o.g); this.boeden.delete(id); }
-    for (const id in z.boden) if (alles || !this.boeden.has(id) || neu.has('boden/' + id)) { const b = z.boden[id], alt = this.boeden.get(id); if (alt) this.raeume[alt.raum].remove(alt.g); const g = dingBild(b.ding); g.position.set(b.x, 0.01, b.z); g.rotation.y = b.w; g.add(bodenschatten(0.26)); this.raeume[b.raum].add(g); this.boeden.set(id, { g, raum: b.raum }); }
+    for (const id in z.boden) if (alles || !this.boeden.has(id) || neu.has('boden/' + id)) { const b = z.boden[id], alt = this.boeden.get(id); if (alt) this.raeume[alt.raum].remove(alt.g); const g = hinlegen(b.ding); g.position.set(b.x, 0.01, b.z); g.rotation.y = b.w; g.add(bodenschatten(0.26)); this.raeume[b.raum].add(g); const o = { g, raum: b.raum, x: b.x, z: b.z, w: b.w, seit: this.zeit }; this.boeden.set(id, o); if (!alt && !alles) this.landen(o); }
     for (const [id, o] of this.pfuetzen) if (!z.pfuetzen[id]) { this.raeume[o.raum].remove(o.g); this.pfuetzen.delete(id); }
     for (const id in z.pfuetzen) if (!this.pfuetzen.has(id)) { const p = z.pfuetzen[id], g = G.pfuetzeBild(p.art); g.position.set(p.x, 0, p.z); this.raeume[p.raum].add(g); this.pfuetzen.set(id, { g, raum: p.raum }); }
     for (const id in this.tische) { const t = z.tische[id], g = t.gast && z.gaeste[t.gast], b = this.tische[id]; if (g?.teller && ((g.sitzt ?? true) || (g.zustand === 'isst' && STATIONEN[id].steh))) { b.visible = true; b.zeige(g.teller, hatDressing(g.teller.teile)); } else { b.visible = t.dreckig; if (t.dreckig) b.zeige({ teile: [], sauce: [], gruen: [], dreckig: true, tablett: aufTabletts() }); } if (b.userData.tablett) { b.userData.tablett.visible = b.visible; b.userData.tablett.userData.tasse.visible = !!g?.glas && b.visible; } }      // sitzt: An der Schiene ist der Tisch schon vergeben, während der Gast sein Tablett noch hinträgt
@@ -172,6 +181,20 @@ export class Welt {
   }
   /** Schiene: Durch die Durchreiche sieht man, wer im anderen Raum davorsteht. Liefert, um wie viel die Figur im Bild verschoben wird, sonst null */
   /** Dasselbe für Geworfenes: 0 im eigenen Raum; drüben sieht man es nur hinter der eigenen Wand oder auf Breite der Öffnung (dort fliegt es gleich hindurch); sonst null */
+  /** Etwas ist eben am Boden angekommen: Es prallt kurz auf, rollt ein Stück und bleibt dann flach liegen, wo die Küche es hingelegt hat. Kam es geflogen, geht es so weiter, wie es flog; sonst fällt es aus der Hand */
+  landen(o) {
+    const a = this.angekommen, frisch = a && a.raum === o.raum && this.zeit - a.seit < 0.8 && Math.hypot(a.x - o.x, a.z - o.z) < 1.2, z = Math.random() * 6.28;
+    o.schatten = o.g.children.at(-1); o.schatten.visible = false;
+    o.flug = { t: 0, p: frisch ? a.p.clone().setY(Math.max(0.05, a.p.y)) : new Vector3(o.x, 0.8, o.z), v: frisch ? a.v.clone().multiplyScalar(0.8) : new Vector3(0, -0.5, 0), q: frisch ? a.q.clone() : new Quaternion().setFromEuler(new Euler(0.5, o.w, 0.3)), achse: new Vector3(Math.cos(z), 0.4, Math.sin(z)).normalize(), dreh: frisch ? 7 : 3, ziel: new Quaternion().setFromEuler(new Euler(0, o.w, 0)) };
+    if (frisch) this.angekommen = null;
+  }
+  liegenBleiben(o, dt) {
+    const f = o.flug, g = o.g; f.t += dt; f.v.y -= 9.8 * dt; f.p.addScaledVector(f.v, dt); f.v.x *= Math.exp(-dt * 2); f.v.z *= Math.exp(-dt * 2);
+    if (f.p.y < 0.01) { f.p.y = 0.01; if (f.v.y < 0) { f.v.y = Math.min(1.6, -f.v.y * 0.3); f.v.x *= 0.5; f.v.z *= 0.5; f.dreh *= 0.45; } }      // aufprallen: ein Hüpfer, der jedes Mal kleiner wird
+    g.quaternion.copy(f.q); this.hilfQ.setFromAxisAngle(f.achse, f.dreh * dt); f.q.premultiply(this.hilfQ);
+    const w = Math.min(1, Math.max(0, (f.t - 0.3) / 0.45)), s = w * w * (3 - 2 * w); g.position.set(f.p.x + (o.x - f.p.x) * s, f.p.y + (0.01 - f.p.y) * s, f.p.z + (o.z - f.p.z) * s); g.quaternion.slerpQuaternions(f.q, f.ziel, s); ueberBoden(g, 0.01, g.children[0]);
+    if (f.t > 0.75) { o.flug = null; g.position.set(o.x, 0.01, o.z); g.rotation.set(0, o.w, 0); o.schatten.visible = true; }
+  }
   durchFlug(raum, p) { if (raum === this.raum) return 0; const D = PLAN.DURCH; if (!D) return null; const a = D.a, zuK = raum === 's', d = zuK ? D.d : -D.d, v = p[a] + d, hinten = zuK ? D.vor * (v - D.k) > 0 : D.vor * (D.rand - v) > 0, offen = p[D.b] > D.offen[0] && p[D.b] < D.offen[1] && p.y > D.y[0] - 0.15; return (zuK ? D.vor * (p[a] - D.gast) < 0 : D.vor * (p[a] - D.koch) > 0) && (hinten || offen) ? d : null; }
   durch(raum, p) {      // PLAN.DURCH (grundriss.js) sagt, in welcher Richtung der andere Raum liegt (a: 'x' an der Raststätte, 'z' an der Chilbi) und wie weit (d)
     const D = PLAN.DURCH; if (!D || raum === this.raum) return null; const a = D.a, zuK = raum === 's', v = p[a] + (zuK ? D.d : -D.d);
@@ -193,7 +216,7 @@ export class Welt {
     if (!g.tablett || g.mit || g.zustand === 'geht' || g.sitzt || (tab && g.zustand === 'wartet')) { if (b) b.g.visible = false; return; }      // Mensa: Solange er auf sein Essen wartet, liegt sein Tablett auf dem Pass, und das zeichnet der Pass
     if (!b) { const o = new Group(), t = new TellerBild(), m = tab ? null : G.schieneTablett(); if (m) { t.position.y = m.userData.hoch; o.add(m); } t.visible = false; o.add(t); b = { g: o, t, k: m?.userData.tasse, sig: null }; this.tabletts.set(id, b); this.szene.add(o); }      // in der Mensa ist das Tablett selbst der Teller
     const sig = (g.teller ? (g.teller.leer ? 'L' : 'T') : '') + (g.glas ? 'K' : ''); if (b.sig !== sig) { b.sig = sig; if (g.teller) b.t.zeige(g.teller.leer ? { ...g.teller, dreckig: true } : g.teller, hatDressing(g.teller.teile)); else if (tab) b.t.zeige({ teile: [], sauce: [], gruen: [], tablett: true }); if (b.k) b.k.visible = !!g.glas; }
-    b.g.visible = f.visible; if (!f.visible) return; const S = PLAN.SCHIENE, traegt = g.zustand === 'zurueckgeben' || (g.zustand === 'zumPlatz' && Math.abs(p.x - S.kasse[0]) + Math.abs(p.z - S.kasse[1]) > 0.25);      // am Platz liegt das Tablett genau dort, wo der Koch den Teller hinstellt: auf dem Pass
+    b.g.visible = f.visible; if (!f.visible) return; const S = PLAN.SCHIENE, traegt = g.zustand === 'zurueckgeben' || g.zustand === 'zumPlatz';      // Wer bezahlt hat, nimmt sein Tablett gleich in die Hände und trägt es an den Tisch (Moritz: nicht noch weiter über die Bahn schieben)
     b.t.visible = tab || !!g.teller; f.mitTablett = traegt; if (traegt) { const gr = f.d?.gross ?? 1, vor = 0.3 + 0.16 * gr; b.g.position.set(p.x + Math.sin(p.w) * vor, 0.84 * (0.35 + 0.65 * gr), p.z + Math.cos(p.w) * vor); b.g.rotation.y = p.w + (tab ? 0 : Math.PI / 2); } else {
       // Das oberste Tablett bleibt über dem Stapel, bis auch sein hinterer
       // Rand frei ist. Erst dann sinkt es auf die Rollen.
@@ -202,7 +225,8 @@ export class Welt {
         const frei = Math.abs(p.z - S.stapel[1]) - 2 * TABLETT.b - 0.012;
         y += this.stapelN * STAPELHOEHE * Math.max(0, Math.min(1, 1 - frei / 0.085));
       }
-      b.g.position.set(S.x + (dx || 0), y, p.z);
+      const bis = tab && S.kasse ? S.kasse[1] - 0.05 : Infinity;      // Mensa: Das Tablett hält vor dem Kartenleser an. Es ist 60 cm lang, bis zur Mitte des Gasts geschoben steckte es mit dem vorderen Ende im Leser
+      b.g.position.set(S.x + (dx || 0), y, Math.min(p.z, bis));
       b.g.rotation.y = tab ? -Math.PI / 2 : 0;
     }      // Kinder tragen tiefer
   }
@@ -231,7 +255,8 @@ export class Welt {
         if (!f.visible) continue; const sitzt = g.schiene ? !!g.sitzt : ['bestellen', 'wartet', 'schaut', 'isst'].includes(g.zustand); this.zier(f, g.blind > z.t, g.fleck?.bis > z.t ? g.fleck.art : null, false, dt);
         f.schritt(dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt });
       }
-      for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); this.flugbilder.delete(id); } continue; } const dx = this.durchFlug(o.raum, stand.ort(o)), p = this.versetzt(stand.ort(o), dx || null); b.g.visible = dx !== null; b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; if (b.wein && b.g.visible && Math.random() < dt * 34) this.teilchen.spritzer(p.x, p.y, p.z, 0x8a1a34, 1, 0.4); }      // was drüben vor der Durchreiche fliegt, sieht man durch sie hindurch (um dx verschoben); die offene Flasche verliert im Flug Wein
+      for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); this.flugbilder.delete(id); } continue; } const dx = this.durchFlug(o.raum, stand.ort(o)), p = this.versetzt(stand.ort(o), dx || null); b.g.visible = dx !== null; if (dt > 0 && b.g.visible) b.v.set((p.x - b.g.position.x) / dt, (p.y - b.g.position.y) / dt, (p.z - b.g.position.z) / dt); b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; ueberBoden(b.g); if ((b.wein || b.kaffee) && b.g.visible && Math.random() < dt * 34) this.teilchen.spritzer(p.x, p.y, p.z, b.wein ? 0x8a1a34 : 0x4a2a14, 1, 0.4); }
+      for (const o of this.boeden.values()) if (o.flug) this.liegenBleiben(o, dt);      // was drüben vor der Durchreiche fliegt, sieht man durch sie hindurch (um dx verschoben); die offene Flasche verliert im Flug Wein
       const h = stand.orte.h; this.hummer.visible = !!h && h.raum === this.raum; if (this.hummer.visible) this.hummer.schritt(dt, { ...stand.ort(h), g: h.g });
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
       this.ichHand(this.ichSicht && ich && !this.mini && !this.titel ? z.sp[ich.id] : null, dt, ich);
@@ -329,7 +354,7 @@ export class Welt {
     this.buehne?.ereignis?.(this, m);
     switch (m.e) {
       case 'tuer': for (const r of ['k', 's']) this.tuer[r].v += (m.raum === r ? 7.5 : -7.5) * (m.wucht || 1); break;
-      case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = dingBild(m.f.ding); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t, wein: m.f.ding.art === 'wein' && m.f.ding.rest > 0 }); } break;
+      case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = hinlegen(m.f.ding, true); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t, raum: m.f.raum, v: new Vector3(m.f.vx, m.f.vy, m.f.vz), wein: m.f.ding.art === 'wein' && m.f.ding.rest > 0, kaffee: m.f.ding.art === 'kaffee' && m.f.ding.voll > 0.1 }); } break;
       case 'qualm': if (hier) T.puff(q.x, y + 0.1, q.z, 10, FARBE.GRAU, 1.2); break;
       case 'wecker': if (STATIONEN[m.z]?.art !== 'fritteuse') this.klingelt = t + 1.5; break;
       case 'klappe': this.wackel = Math.max(this.wackel, 0.4); break;
@@ -342,7 +367,8 @@ export class Welt {
       case 'bonk': case 'umgehauen': case 'rutsch': case 'plumps': case 'eimer': if (p) { T.sterne(p.x, 0.9, p.z, 9); T.puff(p.x, 0.1, p.z, 7, FARBE.HELL, 0.9); this.wackel = Math.max(this.wackel, 0.55); } break;
       case 'prall': if (m.raum === this.raum) { T.puff(m.x, m.y, m.z, 8, FARBE.HELL, 1); T.sterne(m.x, m.y + 0.3, m.z, 5); this.wackel = Math.max(this.wackel, 0.6); } break;
       case 'scherben': break;
-      case 'aufschlag': if (m.raum === this.raum) { T.puff(m.x, 0.08, m.z, 8, FARBE.HELL, 0.8); if (m.wein) { T.spritzer(m.x, 0.12, m.z, 0x8a1a34, 30, 1.5); this.wackel = Math.max(this.wackel, 0.3); } } break;
+      case 'aufschlag': { const b = this.flugbilder.get(m.f); if (b) { this.szene.remove(b.g); this.flugbilder.delete(m.f); this.angekommen = { raum: m.raum, x: m.x, z: m.z, p: b.g.position.clone(), q: b.g.quaternion.clone(), v: b.v.clone(), seit: this.zeit }; for (const o of this.boeden.values()) if (o.raum === m.raum && this.zeit - o.seit < 0.4 && Math.hypot(o.x - m.x, o.z - m.z) < 0.9) { this.landen(o); break; } } }
+        if (m.raum === this.raum) { T.puff(m.x, 0.08, m.z, 8, FARBE.HELL, 0.8); if (m.wein) { T.spritzer(m.x, 0.12, m.z, 0x8a1a34, 30, 1.5); this.wackel = Math.max(this.wackel, 0.3); } if (m.kaffee) T.spritzer(m.x, 0.1, m.z, 0x4a2a14, 26, 1.3); } break;
       case 'kommt': break;
       case 'serviert': if (p) T.sterne(p.x, 1.3, p.z, 8); break;
       case 'erfuellt': { const g = this.gaeste.get(m.g); if (g?.visible) { T.sterne(g.position.x, 1.6, g.position.z, 16, FARBE.ROT); g.freutBis = t + 2.4; } break; }

@@ -42,7 +42,7 @@ function kappe(b, R, links, rechts, vL, vR, hinten = 16.8) {
 function kulisse(b, s, a, c, hoch, hinter) { const h = H + RAND - 0.02; b.mit(s).weg([[a[0], -1, a[1]], [c[0], -1, c[1]], [c[0], h, c[1]], [a[0], h, a[1]]], hinter); nurIch(b, 1, () => b.mit(s).weg([[a[0], h, a[1]], [c[0], h, c[1]], [c[0], hoch, c[1]], [a[0], hoch, a[1]]], hinter)); }
 /** Gekachelte Wand über der Strecke a–c am Boden ([x, z]), von y0 bis y1: unten Mint, darüber die gelbe Reihe, oben hell. hinter: ein Punkt hinter der Wand */
 function kacheln(b, a, c, y0, y1, hinter, oben = A.kachelHell) {
-  for (const [u, v, s] of [[0, 1.175, A.kachel], [1.175, 1.41, A.streifen], [1.41, 9, oben]]) { const p = Math.max(u, y0), q = Math.min(v, y1); if (q - p > 0.002) b.mit(s).weg([[a[0], p, a[1]], [c[0], p, c[1]], [c[0], q, c[1]], [a[0], q, a[1]]], hinter); }
+  for (const [u, v, s] of [[0, 1.175, A.kachel], [1.175, 1.41, A.streifen], [1.41, 9, oben]]) { const p = Math.max(u, y0), q = Math.min(v, y1) + (v > 9 - 1e-6 && y1 >= H - 1e-6 ? 0.04 : 0); if (q - p > 0.002) b.mit(s).weg([[a[0], p, a[1]], [c[0], p, c[1]], [c[0], q, c[1]], [a[0], q, a[1]]], hinter); }
 }
 const bodenflaeche = (b, x0, z0, x1, z1, s = A.boden, y = 0) => b.mit(s).flaeche([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]]);
 /** Fenster in einer Wand entlang x: petrolgrüner Rahmen mit n Feldern */
@@ -168,10 +168,11 @@ export function kueche(b) {
 }
 /** Alles in der Küche ausser der Wand zum Gästebereich: Das sieht auch der Gast durch die Durchreiche. fremd: von drüben gesehen */
 function kuecheInnen(b, fremd = false) {
-  bodenflaeche(b, K.x0, K.z0, K.x1 - (fremd ? 0.01 : 0), VK);
-  kRueckwand(b); kLinks(b); schalenregal(b); schoepftisch(b); spuele(b);
+  const v = fremd ? VG : VK;      // vom Saal aus reicht die Küche nur so weit nach vorne wie der Saal: Sonst ragte die Spüle unten links aus dem Bild
+  bodenflaeche(b, K.x0, K.z0, K.x1 - (fremd ? 0.01 : 0), v);
+  kRueckwand(b); kLinks(b, v); schalenregal(b); schoepftisch(b); spuele(b, v);
   KS.x.forEach((x, i) => { b.bei(x, 0, KS.z, () => kesselstand(b, i + 1)); b.bei(x, 0, KS.schale, () => schalenwagen(b)); });
-  for (const [x, z] of [[-2.2, -0.9], [0.9, -0.9], [-2.2, 1.5], [0.9, 1.5]]) b.bei(x, H + RAND - 0.02, z, () => lampe(b));
+  nurIch(b, 2, () => { for (const [x, z] of [[-2.2, -0.9], [0.9, -0.9], [-2.2, 1.5], [0.9, 1.5]]) b.bei(x, H + RAND - 0.02, z, () => lampe(b)); });      // die Lampen hängen an der Decke: Von oben sieht man sie nicht (Moritz)
 }
 function kRueckwand(b) {
   const z = K.z0, hz = [0, 1, z - 9], [f0, f1, y0, y1] = FK;
@@ -218,9 +219,9 @@ function schalenwagen(b) {
   b.mit(A.blech).kasten(-w, 0.09, -t, w, 0.105, t, 0.004);
 }
 /** Links: Gestell mit Töpfen, Kühlschrank (Hackbällchen), Tiefkühltruhe (Erbsen), Säcke mit Kartoffelflocken, Schachteln mit Penne */
-function kLinks(b) {
+function kLinks(b, v = VK) {
   const x0 = K.x0, x1 = -3.08, hl = [x0 - 9, 1, 0];
-  kacheln(b, [x0, VK], [x0, K.z0], 0, H, hl); b.mit(A.birkeZ).kasten(x0, H, K.z0, x0 + 0.07, H + RAND, VK, 0.02);
+  kacheln(b, [x0, v], [x0, K.z0], 0, H, hl); b.mit(A.birkeZ).kasten(x0, H, K.z0, x0 + 0.07, H + RAND, v, 0.02);
   // Gestell in der Ecke
   b.mit(A.stahl); for (const x of [x0 + 0.06, x1 - 0.04]) for (const z of [-2.9, -2.12]) b.kasten(x - 0.02, 0, z - 0.02, x + 0.02, 1.5, z + 0.02, 0.004); for (const y of [0.22, 0.86, 1.48]) b.mit(A.blech).kasten(x0 + 0.03, y, -2.94, x1 - 0.01, y + 0.025, -2.08, 0.006);
   b.bei(-3.55, 0.245, -2.5, () => topf(b, 0.24, 0.3)); b.bei(-3.55, 0.885, -2.62, () => topf(b, 0.2, 0.24)); b.bei(-3.5, 0.885, -2.24, () => topf(b, 0.13, 0.14, false)); b.bei(-3.55, 1.505, -2.5, () => topf(b, 0.22, 0.2));
@@ -247,7 +248,7 @@ function schalenregal(b) {
 }
 /** Der Schöpftisch an der Durchreiche: vier Ausschnitte für die Schalen, darunter das Fach für die Reserve, an beiden Enden ein gelber Schrank */
 function schoepftisch(b) {
-  const x0 = 3.10, x1 = K.x1, z0 = -1.35, z1 = 1.35, top = S.pass1.h, d = 0.04, e = 0.004, bx0 = W.x - SCHALE.b - e, bx1 = W.x + SCHALE.b + e, by = top - SCHALE.h - 0.03, ry = W.reserve - SCHALE.h;
+  const x0 = 3.10, x1 = K.x1 - 0.004, z0 = -1.35, z1 = 1.35, top = S.pass1.h, d = 0.04, e = 0.004, bx0 = W.x - SCHALE.b - e, bx1 = W.x + SCHALE.b + e, by = top - SCHALE.h - 0.03, ry = W.reserve - SCHALE.h;
   b.mit(A.stahl).kasten(x0 - 0.02, top - d, z0, bx0, top, z1, 0.006); b.kasten(bx1, top - d, z0, x1, top, z1, 0.006);
   let a = z0; for (const z of [...W.z, 9]) { const c = z === 9 ? z1 : z - SCHALE.t - e; b.kasten(bx0, top - d, a, bx1, top, c, 0.004); a = z + SCHALE.t + e; }
   // die Wannen unter den Ausschnitten: innen dunkles Blech
@@ -267,8 +268,9 @@ function schoepftisch(b) {
   b.bei(x0 - 0.012, top - 0.07, 1.0, () => { b.drehY(-P2); karotuch(b, 0.2, 0.34); });
 }
 /** Vorne rechts: die Spüle mit offenem Becken, darüber die Rückgabe mit ihrer Rutsche */
-function spuele(b) {
-  const x0 = 3.05, x1 = K.x1, z0 = 1.8, z1 = VK - 0.6, sx = S.spuele.x, sz = S.spuele.z, bx0 = sx - 0.36, bx1 = sx + 0.36, bz0 = sz - 0.37, bz1 = sz + 0.37, by = 0.53;
+function spuele(b, v = VK) {
+  const x0 = 3.05, x1 = K.x1 - 0.004, z0 = 1.8, z1 = Math.min(VK - 0.6, v - 0.02), sx = S.spuele.x,      // x1: knapp vor der Wand, sonst flimmern Wand und Rückseite ineinander (Moritz: «Clipping an der Wand neben der Rückgabe»)
+  sz = S.spuele.z, bx0 = sx - 0.36, bx1 = sx + 0.36, bz0 = sz - 0.37, bz1 = sz + 0.37, by = 0.53;
   b.mit(A.stahlDunkel).kasten(x0 + 0.05, 0, z0 + 0.03, x1, 0.1, z1 - 0.03, 0);
   b.mit(A.stahl).kasten(x0, 0.1, z0, x1, 0.71, bz0, 0.008); b.kasten(x0, 0.1, bz1, x1, 0.71, z1, 0.008); b.kasten(x0, 0.1, bz0, bx0, 0.71, bz1, 0); b.kasten(bx1, 0.1, bz0, x1, 0.71, bz1, 0); b.mit(A.blech).kasten(bx0, 0.1, bz0, bx1, by, bz1, 0);
   b.mit(A.stahl).kasten(x0 - 0.02, 0.71, z0 - 0.02, x1, 0.75, bz0, 0.008); b.kasten(x0 - 0.02, 0.71, bz1, x1, 0.75, z1 + 0.02, 0.008); b.kasten(x0 - 0.02, 0.71, bz0, bx0, 0.75, bz1, 0.008); b.kasten(bx1, 0.71, bz0, x1, 0.75, bz1, 0.008);
@@ -276,7 +278,7 @@ function spuele(b) {
   b.mit(A.stahl).rohr([[sx - 0.2, 0.75, bz0 - 0.08], [sx - 0.2, 1.04, bz0 - 0.08], [sx - 0.2, 1.1, bz0 + 0.08], [sx - 0.2, 1.02, bz0 + 0.16]], 0.018, 6); for (const d of [-0.1, 0.1]) b.bei(sx - 0.2 + d * 1.6, 0.75, bz0 - 0.09, () => { b.mit(d < 0 ? A.rot : A.blau).dose(0.024, 0.05, 8, 0.008); });
   for (let z = z0 + 0.06; z + 0.56 < z1; z += 0.62) { b.mit(A.blech).kasten(x0 - 0.012, 0.15, z, x0, 0.62, z + 0.56, 0.006); b.mit(A.stahlDunkel).kasten(x0 - 0.045, 0.52, z + 0.14, x0 - 0.012, 0.545, z + 0.42, 0.008); }
   // Die Rutsche aus der Rückgabe: Darüber kommen die Tabletts ins Becken
-  b.mit(A.blech).weg([[x1, RY[0] + 0.01, RG[0] + 0.06], [x1, RY[0] + 0.01, RG[1] - 0.06], [bx1 + 0.02, 0.752, RG[1] - 0.06], [bx1 + 0.02, 0.752, RG[0] + 0.06]], [x1, -9, sz]);
+  b.mit(A.blech).weg([[K.x1, RY[0] + 0.01, RG[0] + 0.06], [K.x1, RY[0] + 0.01, RG[1] - 0.06], [bx1 + 0.02, 0.752, RG[1] - 0.06], [bx1 + 0.02, 0.752, RG[0] + 0.06]], [K.x1, -9, sz]);
 }
 /** Die Wand zum Gästebereich, von der Küche her: Schwingtür, Durchreiche, Rückgabe */
 function kWand(b) {
@@ -308,7 +310,7 @@ function kVorderwand(b) {
 export function saal(b) {
   kappe(b, G, K.x1 - K.x0 + 6.4, 7.4, VK, VG); pausenhof(b, K.z0, K.x0 - DX, G.x1);
   gastInnen(b); sWand(b);
-  b.bei(-DX, 0, 0, () => { kuecheInnen(b, true); huelle(b, K, VK, -0.01); });
+  b.bei(-DX, 0, 0, () => { kuecheInnen(b, true); huelle(b, K, VG, -0.01); });
   nurIch(b, 2, sDecke); nurIch(b, 1, sVorderwand);
 }
 /** Alles im Gästebereich ausser der Wand zur Küche. fremd: von der Küche her durch die Durchreiche gesehen */
@@ -317,7 +319,7 @@ function gastInnen(b, fremd = false) {
   sRueckwand(b); sRechts(b); rollenbahn(b); geschirrwagen(b);
   langtisch(b, ['tisch1', 'tisch2', 'tisch3', 'tisch4'], 0); langtisch(b, ['tisch5', 'tisch6', 'tisch7', 'tisch8'], 1);
   b.bei(3.9, 0, -2.75, () => pflanze(b, 1.5, 6));
-  for (const [x, z] of [[-1.9, -1.2], [1.6, -1.2], [-1.9, 1.3], [1.6, 1.3]]) b.bei(x, H + RAND - 0.02, z, () => lampe(b, 0.34));
+  nurIch(b, 2, () => { for (const [x, z] of [[-1.9, -1.2], [1.6, -1.2], [-1.9, 1.3], [1.6, 1.3]]) b.bei(x, H + RAND - 0.02, z, () => lampe(b, 0.34)); });
 }
 function sRueckwand(b) {
   const z = G.z0, hz = [0, 1, z - 9], [f0, f1, y0, y1] = FS;
@@ -342,9 +344,10 @@ function sRechts(b) {
 }
 /** Die Rollenbahn vor der Durchreiche: von der Schwingtür bis zur Rückgabe. Hinten liegen die Tabletts, vorne hängt das Gerät für die Legi */
 function rollenbahn(b) {
-  const x0 = G.x0, x1 = -3.72, z0 = PL.BAHN, z1 = 2.7, y = PL.SCHIENE.y, [kx, kz] = PL.SCHIENE.kasseOrt;
-  b.mit(A.stahlDunkel).kasten(x0, 0, z0 + 0.03, x1 - 0.04, 0.1, z1 - 0.03, 0); b.mit(A.stahl).kasten(x1 - 0.03, 0.1, z0, x1, y - 0.07, z1, 0.008); b.kasten(x0, 0.1, z0, x1, y - 0.07, z0 + 0.03, 0); b.kasten(x0, 0.1, z1 - 0.03, x1, y - 0.07, z1, 0);
-  for (let z = z0 + 0.1, i = 0; z + 0.76 < z1; z += 0.84, i++) b.mit(i % 2 ? A.gelb : A.gruen).kasten(x1, 0.16, z, x1 + 0.012, y - 0.14, z + 0.76, 0.006);
+  const x0 = G.x0 + 0.006, x1 = -3.72, z0 = PL.BAHN, z1 = 2.7, y = PL.SCHIENE.y, [kx, kz] = PL.SCHIENE.kasseOrt;      // x0: knapp vor der Wand. Bündig flimmerte die Bahn von der Küche her als grauer Streifen durch die Wand
+  b.mit(A.stahlDunkel).kasten(x0, 0, z0 + 0.03, x1 - 0.04, 0.1, z1 - 0.03, 0); b.mit(A.stahl).kasten(x0, 0.1, z0, x1, y - 0.07, z0 + 0.03, 0); b.kasten(x0, 0.1, z1 - 0.03, x1, y - 0.07, z1, 0);
+  // Vorne: farbige Paneele, dahinter Blech. Das Blech ist in Stücke geteilt, die man sieht (unter, über und zwischen den Paneelen): Ein grosses, fast ganz verdecktes Blech liess das Backen weg, und in den Fugen gähnte ein Loch (Moritz)
+  { let a = z0; b.mit(A.stahl).kasten(x1 - 0.03, 0.1, z0, x1, 0.16, z1, 0.004); b.kasten(x1 - 0.03, y - 0.14, z0, x1, y - 0.07, z1, 0.004); for (let z = z0 + 0.1, i = 0; z + 0.76 < z1; z += 0.84, i++) { b.mit(A.stahl).kasten(x1 - 0.03, 0.16, a, x1, y - 0.14, z, 0); b.mit(i % 2 ? A.gelb : A.gruen).kasten(x1, 0.16, z, x1 + 0.012, y - 0.14, z + 0.76, 0.006); a = z + 0.76; } b.mit(A.stahl).kasten(x1 - 0.03, 0.16, a, x1, y - 0.14, z1, 0); }
   b.mit(A.stahl).kasten(x1 - 0.04, y - 0.07, z0, x1, y + 0.012, z1, 0.006); b.kasten(x0, y - 0.07, z0, x0 + 0.04, y + 0.012, z1, 0.006); b.kasten(x0 + 0.04, y - 0.07, z0, x1 - 0.04, y + 0.012, z0 + 0.03, 0.006); b.kasten(x0 + 0.04, y - 0.07, z1 - 0.03, x1 - 0.04, y + 0.012, z1, 0.006);
   b.mit(A.stahlDunkel).kasten(x0 + 0.04, y - 0.075, z0 + 0.03, x1 - 0.04, y - 0.06, z1 - 0.03, 0);
   for (let z = z0 + 0.075; z < z1 - 0.05; z += 0.085) b.bei(x0 + 0.045, y - 0.022, z, () => { b.drehZ(-P2); b.mit(A.blech).dose(0.02, x1 - x0 - 0.09, 6, 0.003); });

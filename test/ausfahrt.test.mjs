@@ -132,10 +132,11 @@ test('Raststätte: Auch ein Kollege fliegt durch die Durchreiche, wenn man ihn g
     assert.equal(m.k.fluege.length, 0, `von ganz vorne (z ${zz}) landet er auf einem Tisch, hüpft einmal und bleibt dann liegen, statt ewig zwischen den Tischen zu hüpfen`); assert.ok(!y.sp.p1.fliegt && y.sp.p1.raum === 's' && frei('s', y.sp.p1.x, y.sp.p1.z, 0.2), `(${y.sp.p1.x} ${y.sp.p1.z})`); assert.ok(m.e('prall').filter((p) => p.theke).length <= 1); }
 });
 
-test('Raststätte: Wer keinen freien Platz findet, nimmt es mit, und sein Teller kommt durch die Rückgabe in die Spüle', () => {
+test('Raststätte: Wer keinen freien Platz findet, isst draussen, und sein Teller kommt erst danach durch die Rückgabe in die Spüle', () => {
   const { k, e } = rast(1, 1, 9), z = k.z, robo = new Roboter(k, 'p0', { kennt: true }); for (const t of Object.values(z.tische)) t.gast = 'besetzt';      // an allen Tischen sitzt schon jemand
-  const alt = robo.schritt.bind(robo); laufe(k, 150, () => { alt(1 / 30); return e('rueckgabe').length > 0; });
-  assert.equal(e('rueckgabe').length, 1); const g = z.gaeste[e('rueckgabe')[0].g]; assert.equal(g.zustand, 'geht'); assert.ok(g.mit); assert.equal(g.teller, null); assert.ok(z.gef.spuele.schmutzig >= 1); assert.equal(e('zahlt').length, 1);
+  const alt = robo.schritt.bind(robo); laufe(k, 150, () => { alt(1 / 30); return e('draussen').length > 0; });
+  assert.equal(e('draussen').length, 1); const g = z.gaeste[e('draussen')[0].g], t0 = z.t, vorher = z.gef.spuele.schmutzig; assert.equal(g.zustand, 'geht'); assert.ok(g.mit); assert.equal(g.teller, null); assert.equal(e('zahlt').length, 1); assert.equal(e('rueckgabe').length, 0, 'der Teller ist nicht gleich wieder da (Moritz)');
+  laufe(k, 30, () => e('rueckgabe').length > 0); assert.equal(e('rueckgabe').length, 1); assert.ok(z.t - t0 >= datenVon('ausfahrt').ABEND.essen - 0.1, 'erst wenn er gegessen hat'); assert.equal(z.gef.spuele.schmutzig, vorher + 1); assert.equal(e('rueckgabe')[0].name, g.name);
 });
 
 test('Raststätte: Einen leeren Teller nimmt der Gast nicht an. Der Teller bleibt auf dem Pass, der Gast geht, der Platz wird frei', () => {
@@ -228,4 +229,13 @@ test('Zwei Küchen an verschiedenen Orten stören sich nicht', () => {
   for (let i = 0; i < 30 * 120; i++) { a.schritt(1 / 30); b.schritt(1 / 30); }
   for (const g of Object.values(a.z.gaeste)) assert.equal(GERICHTE[g.gericht].ort, 'ausfahrt'); for (const g of Object.values(b.z.gaeste)) { assert.equal(GERICHTE[g.gericht].ort, undefined); assert.ok(g.tisch); }
   assert.ok(Object.keys(a.z.gaeste).length + Object.keys(b.z.gaeste).length >= 2); assert.ok(a.z.gef.fritteuse2 && !b.z.gef.fritteuse2 && b.z.gef.topf && !a.z.gef.topf);
+});
+
+test('Raststätte: Mit einer Kelle Kartoffelsalat in der Hand auf den Tellerstapel: Man hat einen Teller mit dem Salat in der Hand, wie beim Fleisch (Moritz)', () => {
+  const k = new Kueche({ senden() {} }); k.einstellen({ ort: 'ausfahrt', stufe: 2 }); k.beitreten('p0', 'Test 1', 0); k.befehl('p0', { t: 'start' }); const z = k.z, s = z.sp.p0;
+  const geh = (id) => { const st = STATIONEN[id]; Object.assign(s, { raum: st.raum, x: st.x, z: st.z + 0.6 }); }, stapel = Object.keys(STATIONEN).find((id) => STATIONEN[id].art === 'teller');
+  geh('kartoffelsalat'); k.befehl('p0', { t: 'tun', z: 'kartoffelsalat', a: 'nehmen' }); assert.deepEqual(s.hand?.teile.map((t) => t.z), ['kartoffelsalat']);
+  geh(stapel); assert.ok(aktionen(z, s, stapel).some((a) => a.a === 'auflegen')); const n = z.stapel; k.befehl('p0', { t: 'tun', z: stapel, a: 'auflegen' });
+  assert.equal(s.hand?.art, 'teller'); assert.deepEqual(s.hand.teile.map((t) => t.z), ['kartoffelsalat']); assert.equal(z.stapel, n - 1);
+  s.hand = { art: 'stuecke', teile: [neuesStueck(1e6 + 7, 'wurst', 0)] }; assert.ok(!aktionen(z, s, stapel).some((a) => a.a === 'auflegen'), 'eine rohe Wurst gehört zuerst in die Pfanne');
 });

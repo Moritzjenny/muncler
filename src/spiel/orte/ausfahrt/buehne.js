@@ -1,6 +1,6 @@
 // Raststätte «Letzte Ausfahrt»: was sich dort bewegt und darum nicht im gebackenen Raum steckt.
 // Kaffeemaschine mit Tasse, die Zettel «ab morgen», der Reisecar vor dem Fenster und der Regen auf dem Parkplatz.
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, InstancedMesh, BoxGeometry, Object3D, SRGBColorSpace } from 'three';
+import { Group, Mesh, MeshBasicMaterial, MeshPhongMaterial, PlaneGeometry, CanvasTexture, InstancedMesh, BoxGeometry, CylinderGeometry, Object3D, SRGBColorSpace } from 'three';
 import { stoff } from '../../../gemeinsam/bau.js';
 import { STATIONEN, THEKE, RAUM } from '../../../gemeinsam/grundriss.js';
 import { kaffeeVoll, steht } from '../../../gemeinsam/aktionen.js';
@@ -22,7 +22,11 @@ function kaffeemaschine() {
   }));
   const tasse = kaffeetasse(0), strahl = new Mesh(new BoxGeometry(0.012, 0.19, 0.012), new MeshBasicMaterial({ color: KAFFEEBRAUN })), l = new Mesh(new BoxGeometry(0.03, 0.03, 0.008), new MeshBasicMaterial({ color: 0x2a1512 }));
   tasse.position.set(0, 0.056, 0.09); tasse.rotation.y = -0.6; strahl.position.set(0, 0.2, 0.09); l.position.set(0.1, 0.44, 0.18); g.add(tasse, strahl, l); g.scale.setScalar(1.12);
-  Object.assign(g.userData, { tasse, strahl, lampe: (f) => l.material.color.setHex(f) }); return g;
+  // Überlaufen: Ist die Tasse voll und läuft die Maschine weiter, rinnt Kaffee aussen an der Tasse hinunter, die Lache auf dem Tropfblech wird grösser und läuft vorne über auf die Theke
+  const nass = new MeshPhongMaterial({ color: KAFFEEBRAUN, shininess: 140, specular: 0xb08a60 }), rinnsale = [0.2, 1.9, 3.3, 4.6].map((a, i) => { const d = new Group(), r = new Mesh(new BoxGeometry(0.011 + (i % 2) * 0.004, 1, 0.004).translate(0, -0.5, 0), nass); r.position.set(0, 0, 0.059); r.rotation.x = 0.065; d.add(r); d.rotation.y = a; d.position.set(0, 0.056 + 0.106, 0.09); d.visible = false; g.add(d); return r; });
+  const lache = new Mesh(new CylinderGeometry(1, 1, 0.003, 22), nass), theke = new Mesh(new CylinderGeometry(1, 1, 0.003, 22), nass); lache.position.set(0, 0.057, 0.09); theke.position.set(0.02, 0.002, 0.27); theke.scale.set(1, 1, 0.75); lache.visible = theke.visible = false; g.add(lache, theke);
+  const ueber = (v) => { const u = Math.max(0, Math.min(1, (v - 1) / (KAFFEE.ueber - 1))); rinnsale.forEach((r, i) => { r.parent.visible = u > i * 0.08; r.scale.y = Math.min(0.105, 0.02 + u * (0.32 - i * 0.05)); }); lache.visible = u > 0.05; lache.scale.set(0.06 + u * 0.12, 1, 0.06 + u * 0.1); const t = Math.max(0, (u - 0.45) / 0.55); theke.visible = t > 0; theke.scale.set(0.04 + t * 0.2, 1, 0.03 + t * 0.15); return u; };
+  Object.assign(g.userData, { tasse, strahl, ueber, lampe: (f) => l.material.color.setHex(f) }); return g;
 }
 /** Handgeschriebener Zettel als Aufsteller, von beiden Seiten zu lesen */
 export function zettel(zeilen) {
@@ -62,6 +66,7 @@ export const AUSFAHRT = {
     const g = z.gef.kaffee, m = w.kaffee, da = steht(z, 'kaffee'); m.userData.tasse.visible = da && !!g?.tasse; const voll = da && g?.tasse ? kaffeeVoll(g, z.t) : 0, laeuft = voll > 0 && !g.ueber && voll < KAFFEE.ueber;
     if (m.userData.tasse.visible) m.userData.tasse.userData.setze(voll); m.userData.strahl.visible = laeuft; m.userData.lampe(!da ? 0x2a1512 : !g?.tasse ? 0x58e06a : voll > KAFFEE.gut[1] ? (Math.sin(t * 14) > 0 ? 0xff3a22 : 0x4a1410) : voll >= KAFFEE.gut[0] ? 0x58e06a : 0xffa02a);
     if (w.raum === 'k' && laeuft && w.teilchen.rate('kaffee', 5, dt)) w.teilchen.rauch('kaffee', m.position.x, THEKE + 0.2, m.position.z + 0.1, 0.5, dt);
+    const u = m.userData.ueber(voll); if (w.raum === 'k' && u > 0 && laeuft && w.teilchen.rate('kaffeeRinnt', 7, dt)) w.teilchen.spritzer(m.position.x + (Math.random() - 0.5) * 0.12, THEKE + 0.17, m.position.z + 0.06 + Math.random() * 0.08, KAFFEEBRAUN, 1, 0.25);      // es tropft über den Rand
     if (w.raum !== 's') return; w.titelDecke.visible = !!w.titel;
     // Reisecar: fährt von rechts vor, bleibt, solange jemand von ihm im Haus ist, und fährt nach links weg
     const c = w.car, ziel = z.car ? 3.4 : w.carWar ? -34 : 22; if (z.car) w.carWar = true; else if (c.position.x <= -30) { w.carWar = false; c.position.x = 22; }
