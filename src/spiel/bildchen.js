@@ -44,7 +44,7 @@ const KARTENBLICK = { mond: [[0, 0.1, 1], 0.92], seife: [[0.1, 0.75, 1], 0.95], 
 const REZEPTE = {
   steak: [() => netz(stueck('steak', 1, { k: 0.9, b: [0.8, 0.8, 0.9, 0.9, 0.8, 0.8] })), { von: [0.1, 1.2, 0.8] }], kartoffel: [() => netz(stueck('kartoffel'), drehungUm([0, 1, 0.3], 0.6))], karotte: [() => netz(stueck('karotte'), drehungUm([0, 1, 0], 0.75)), { von: [0, 1.3, 0.7] }], tomate: [() => netz(stueck('tomate')), { von: [0.2, 0.8, 1] }], gurke: [() => netz(stueck('gurke'), drehungUm([0, 1, 0], 0.7)), { von: [0, 1.2, 0.8] }], zwiebel: [() => netz(stueck('zwiebel')), { von: [0.2, 0.5, 1] }],
   sauce: [() => G.sauciere(), { von: [0.1, 0.75, 1] }], dressing: [() => G.sauciere(0xe9cf7a), { von: [0.1, 0.75, 1] }], salz: [() => G.salzstreuer(), { von: [0.3, 0.5, 1] }], gruen: [() => petersilie(), { von: [0, 1.6, 0.7] }], messer: [() => schraeg(G.messer(), 1.35, 0, -0.75), { von: [0, 0, 1] }], teller: [() => G_teller(), { von: [0, 1, 0.8] }],
-  hummer: [() => { const h = new Hummer(); h.children[0].visible = false; h.schritt(0.016, { x: 0, y: 0, z: 0, w: 0.6, g: 0 }); return h; }, { von: [0, 0.9, 1] }], loescher: [() => G.loescher(), { von: [0.4, 0.4, 1] }], mopp: [() => G.mopp(), { von: [0.3, 0.3, 1] }],
+  hummer: [() => { const h = new Hummer(); h.children[0].visible = false; h.schritt(0.016, { x: 0, y: 0, z: 0, w: 0.6, g: 0 }); return h; }, { von: [0, 0.9, 1] }], loescher: [() => G.loescher(), { von: [0.4, 0.4, 1] }], mopp: [() => G.mopp(), { von: [0.3, 0.3, 1] }], wein: [() => schraeg(G.weinflasche(), 0, 0, -0.32), { von: [0.25, 0.3, 1] }],
 };
 const G_teller = () => { const t = new TellerBild(); t.zeige({ teile: [], sauce: [], gruen: [] }); return t; };
 const fertig = new Map();

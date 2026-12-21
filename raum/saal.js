@@ -203,8 +203,8 @@ function tisch(b, nr) {
   for (let j = 1; j < 4; j++) for (let i = 0; i < n; i++) { const [r0, y0, w0] = ringe[j - 1], [r1, y1, w1] = ringe[j]; b.flaeche([p(i, r0, y0, w0), p(i + 1, r0, y0, w0), p(i + 1, r1, y1, w1)]); b.flaeche([p(i, r0, y0, w0), p(i + 1, r1, y1, w1), p(i, r1, y1, w1)]); }
   b.flaeche(Array.from({ length: n }, (_, i) => p(i, 0.585, TISCH, 0)));
   b.bei(0, TISCH, 0, () => {
-    b.bei(-0.36, 0, 0.2, () => lampe(b)); b.bei(0.37, 0, 0.18, () => { vase(b, 0.12, 0.055); b.bei(0, 0.165, 0, () => rosen(b, 0.085, 9, nr)); });
-    b.bei(0.36, 0, -0.16, () => weinglas(b)); b.mit(F.gold); for (const [x, l] of [[-0.35, 0.2], [0.29, 0.2]]) b.kasten(x - 0.008, 0, -0.33, x + 0.008, 0.008, -0.33 + l, 0.002);
+    b.bei(-0.36, 0, 0.2, () => lampe(b)); b.bei(-0.4, 0, -0.02, () => { vase(b, 0.12, 0.055); b.bei(0, 0.165, 0, () => rosen(b, 0.085, 9, nr)); });      // links: Vor dem Weinglas (rechts hinten, GLASORT in welt.js) bleibt frei, dort schaut man beim Einschenken hin
+    b.mit(F.gold); for (const [x, l] of [[-0.35, 0.2], [0.29, 0.2]]) b.kasten(x - 0.008, 0, -0.33, x + 0.008, 0.008, -0.33 + l, 0.002);
     b.mit(stoff(0xe9d9c0)).kasten(-0.47, 0, -0.3, -0.39, 0.02, -0.12, 0.006);
   });
   b.bei(0, 0, -STUHL, () => stuhl(b)); 
@@ -251,7 +251,7 @@ function weinwagen(b) {
   b.drehY(-P2);
   b.mit(F.gold); for (const x of [-0.42, 0.42]) for (const z of [-0.28, 0.28]) { b.rohr([[x, 0.1, z], [x, 0.78, z]], 0.018, 5); b.bei(x, 0.06, z, () => b.kugel(0.05, 1, 0)); }
   b.mit(F.holz).kasten(-0.46, 0.7, -0.32, 0.46, 0.745, 0.32, 0.01); b.kasten(-0.44, 0.28, -0.3, 0.44, 0.32, 0.3, 0.01); b.mit(F.gold).kasten(-0.47, 0.7, 0.315, 0.47, 0.75, 0.335, 0.006); b.kasten(-0.47, 0.7, -0.335, 0.47, 0.75, -0.315, 0.006);
-  const flasche = (x, z, f) => b.bei(x, 0.745, z, () => { b.mit(stoff(f, { art: 'glanz' })).dreh([[0.045, 0], [0.047, 0.17], [0.018, 0.24], [0.016, 0.32]], 9, { boden: true, deckel: true }); b.mit(F.creme).dreh([[0.048, 0.05], [0.048, 0.13]], 9); b.mit(F.gold).dreh([[0.019, 0.28], [0.019, 0.325]], 8, { deckel: true }); });
+  const flasche = (x, z, f) => b.bei(x, 0.745, z, () => { b.mass(1.2); b.mit(stoff(f, { art: 'glanz' })).dreh([[0.039, 0], [0.041, 0.012], [0.041, 0.16], [0.032, 0.2], [0.016, 0.235], [0.0145, 0.32]], 10, { boden: true, deckel: true }); b.mit(F.creme).dreh([[0.042, 0.045], [0.042, 0.135]], 10); b.mit(F.gold).dreh([[0.017, 0.28], [0.017, 0.325]], 8, { deckel: true }); });      // so gross wie die Flasche, die man davon wegträgt (geraete.js: FLASCHE)
   flasche(-0.32, -0.14, 0x27532f); flasche(-0.18, -0.17, 0x5b1420); flasche(-0.05, -0.14, 0x27532f); flasche(-0.3, 0.05, 0x5b1420);
   for (const [x, z] of [[0.12, -0.12], [0.24, -0.06], [0.36, -0.14], [0.16, 0.08], [0.32, 0.1]]) b.bei(x, 0.745, z, () => weinglas(b));
   for (let i = 0; i < 6; i++) b.bei(-0.3 + i * 0.12, 0.35, 0, () => { b.drehX(P2); b.mit(stoff(i % 2 ? 0x27532f : 0x5b1420, { art: 'glanz' })).dreh([[0.045, -0.2], [0.047, 0], [0.018, 0.08], [0.016, 0.16]], 8, { boden: true, deckel: true }); });

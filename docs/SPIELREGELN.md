@@ -84,13 +84,13 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 ## Zeitung und Titel
 
 Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
-mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Dekoration»). Es gibt 19, und jeder Browser sammelt
+mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier»). Es gibt 22, und jeder Browser sammelt
 die eigenen. Dazu steht da, was morgen neu ist.
 
 ## Wege und Knöpfe
 
-Laufen (WASD, Pfeile oder Daumen), `E` die naheliegende Aktion, `F` die zweite, `Q` packen und werfen, `Leertaste` Anlauf,
-`T` rufen, `Esc` Menü. Der goldene Pfeil zeigt, was gerade am meisten hilft. Er ist nur ein Vorschlag und lässt sich ausschalten.
+Laufen (WASD, Pfeile oder Daumen), `E` die naheliegende Aktion, `F` die zweite, `Q` packen, werfen und plagen, `Leertaste` Anlauf,
+`T` rufen (sieben Rufe, der letzte ist «BUH!»), `Esc` Menü. Der goldene Pfeil zeigt, was gerade am meisten hilft. Er ist nur ein Vorschlag und lässt sich ausschalten.
 
 **Ich-Sicht** (Vorgabe; `V` oder das Menü schaltet zum Blick von oben und zurück): Die Maus dreht den Blick, man läuft mit WASD dorthin,
 wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maustaste = `E`, rechte = `Q`. Bedient wird, was man ansieht.
@@ -98,7 +98,7 @@ Auf dem Handy läuft der linke Daumen und der rechte wischt den Blick. Wer hinf�
 geworfen wird, schaut von dort, wo er gerade ist. Man sieht die eigenen Hände und was sie halten. Die andern sehen am Kopf, wohin man
 schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von der Seite, an der man gerade steht.
 
-Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, Wein, den Hummer oder einen Kollegen.
+Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasche Wein, den Hummer oder einen Kollegen.
 
 ## Minispiele
 
@@ -112,6 +112,8 @@ Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, Wein, den 
 - **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht.
   Oben steht, was ihm noch auffallen würde. **Das kostet hier noch nichts**, es zählt erst am Tisch.
 - **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen.
+- **Einschenken** (am Tisch, siehe «Wein»): Die Flasche folgt der Maus oder dem Finger, Halten kippt sie. Ein dünner Strahl fällt fast
+  senkrecht, ein kräftiger schiesst über das Glas hinaus, und eine volle Flasche läuft früher als eine fast leere.
 
 Was jemand geschnitten, gebraten oder angerichtet hat, bleibt genau so liegen, und alle arbeiten damit weiter. Fertiges aus der Hand kann man
 am Tellerstapel direkt auf einen Teller legen.
@@ -176,6 +178,26 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
 - **Aurelius Feinzahn, Kritiker**, kommt ab Abend 3 einmal pro Abend (nach 150 s). Er hat 15 % weniger Geduld, zieht je Makel 0.5 mehr ab
   und will danach sicher in die Küche.
 
+## Wein
+
+Ab Abend 2 bestellen manche Gäste Wein dazu (allein 35 %, zu zweit 50 %, zu dritt 55 %, zu viert 60 %). Es steht auf dem Zettel
+(«Wein dazu») und als Glas über dem Gast. Am **Weinwagen** im Saal holt man eine Flasche, sie reicht für **drei Gläser**. Am Tisch wird
+im Minispiel eingeschenkt; geurteilt wird, wenn man «Fertig» drückt. Jeder Gast bekommt ein Glas.
+
+| Im Glas | unter 30 % | bis 55 % | **55 bis 85 % (zwischen den goldenen Ringen)** | darüber |
+|---|---|---|---|---|
+| Er sagt | «Ein Fingerhut?» | «Danke sehr.» | «Ein Kenner!» | «Randvoll! Mutig.» |
+| Rechnung | halber Preis (7) | 14 | 14 **+ 6 Trinkgeld** | 14 |
+| wartet danach länger | 12 s | 30 s | 45 s | 30 s |
+
+- Geld gibt es nur für bestellten Wein, alles mal den Zuschlag des Abends. Ein Glas aufs Haus für einen Gast ohne Bestellung bringt
+  die Wartezeit und, genau richtig eingeschenkt, das Trinkgeld.
+- **Daneben:** Ab einem knappen Fünftel Glas gibt es einen Fleck auf dem Tischtuch: kein Trinkgeld, der Gast wartet 12 s weniger lang
+  («Auf meine HOSE!»). Ab einem halben Glas tropft es auf den Boden: Weinpfütze neben dem Tisch und **−½ Stern**.
+- Solange jemand einschenkt, schaut der Gast zu (höchstens 15 s): Geduld und Essen warten.
+- Der bestellte Wein darf auch noch zum Essen kommen. Kommt er nie: 5 Franken weniger.
+- Wer erschrickt, getroffen wird oder einen Schwips hat (siehe «Streiche»), schenkt entsprechend ein.
+
 ## Küchenbesichtigung
 
 Frühestens nach 95 s, höchstens alle 110 s. Beim ersten Mal kommt sicher einer, sobald 130 s um sind, danach eher, wenn er begeistert
@@ -186,7 +208,8 @@ oder wütend war. Er spaziert eine feste Runde. Was er eine halbe Sekunde lang s
 | −1 Stern | −½ Stern |
 
 Gezählt werden höchstens vier Funde. Nichts gefunden: **+1 Stern und 30 Franken.** Was hilft:
-aufräumen, ihm im Saal Wein bringen (9 s), sich davorstellen (Körper verdecken die Sicht wirklich), ihn hinaustragen (−½ Stern).
+aufräumen, ihm im Saal die Flasche Wein überlassen (9 s), sich davorstellen (Körper verdecken die Sicht wirklich), ihn hinaustragen
+(−½ Stern) oder ihm mit dem Löscher Schaum ins Gesicht sprühen (6 s sieht er nichts und bleibt stehen, −½ Stern).
 
 ## Packen, rempeln, werfen
 
@@ -197,6 +220,26 @@ aufräumen, ihm im Saal Wein bringen (9 s), sich davorstellen (Körper verdecken
   trifft es aber nie jemanden, der gerade arbeitet oder eben erst aufgestanden ist (2.5 s).
 - Auch Essen kann man werfen. Wer freie Hände hat, fängt es. Es landet auch in Pfanne, Topf, auf dem Brett oder im Müll.
 - Neugierige Gäste lassen sich packen und umrennen. Das kostet je −½ Stern.
+
+## Streiche
+
+Dieselbe Taste wie Packen und Werfen (`Q`, rechte Maustaste, am Handy «Plagen»): Steht ein Kollege nah genug (1.15 m, in der Ich-Sicht
+muss man ihn ansehen), tut man ihm mit dem, was man trägt, etwas an. Der Knopf sagt, was. Zwischen zwei Streichen liegen 1.2 s.
+Denselben Streich kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s),
+ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
+
+| In der Hand | Streich | Was dem Opfer passiert |
+|---|---|---|
+| Löscher | einschäumen | 7 s Schaum vor den Augen (er rutscht langsam hinunter), die andern sehen eine Schaumhaube |
+| Mopp | die Füsse wegwischen | fällt um, rutscht weg und lässt alles fallen |
+| Weinflasche | Wein einflössen (kostet ein Glas) | 14 s Schwips: Das Bild schwankt, man läuft Bögen, hat Schluckauf, und im Minispiel zittert die Flasche |
+| Hummer | den Hummer ansetzen | er hängt 4 s am Hintern: Man rennt im Zickzack, das Minispiel geht zu. Danach lässt er los und ist frei |
+| nichts nötig | «BUH!» rufen (`T`, dann `7`) | wer näher als 1.9 m steht, erschrickt: Ein Stück hüpft aus der Hand oder vom Teller; im Minispiel hüpft alles, und die Flasche kippt |
+| etwas werfen | treffen | wer keine Hand frei hat, fängt nicht: Essen und Wein geben 40 s einen Fleck auf der Jacke, Teller, Löscher und Mopp hauen um, der Hummer beisst sich fest |
+
+- Erschrecken kann man jemanden nur alle 7 s, und «BUH!» wirkt höchstens alle 3 s.
+- Streiche kosten nichts und bringen nichts, ausser in der Zeitung: «Plagegeist» und «Blitzableiter».
+- Einziger Streich mit Folgen: ein Gast auf Küchenbesuch (siehe «Küchenbesichtigung»).
 
 ## Was sonst schiefgeht
 

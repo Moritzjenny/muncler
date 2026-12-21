@@ -33,7 +33,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | Pfad | Was |
 |---|---|
 | `src/gemeinsam/` | läuft im Browser **und** auf dem Server |
-| `… /kueche.js` (`Kueche`) | **alle Spielregeln**: Gäste, Herd, Feuer, Hummer, Küchenbesichtigung, Werfen, Wertung |
+| `… /kueche.js` (`Kueche`) | **alle Spielregeln**: Gäste, Herd, Feuer, Hummer, Küchenbesichtigung, Werfen, Streiche, Wein, Wertung |
 | `… /daten.js` | **alle Zahlen und Texte**. Hier wird am Gleichgewicht geschraubt |
 | `… /aktionen.js` | was man womit gerade tun kann (Knöpfe im Browser, Prüfung auf dem Server) |
 | `… /form.js` | schneidbare Zutaten: konvexe Körper aus Ebenen; ein Schnitt ist eine weitere Ebene |
@@ -45,6 +45,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
 | `src/spiel/haende.js` | die eigenen Hände in der Ich-Sicht: Haltungen für alles, was man trägt, Greifen, Stossen, Werfen |
 | `src/spiel/abend.js` | was heute anders ist (Mond, Seife, Gummiband …), soweit es die eigene Figur, Bild und Ton betrifft |
+| `src/spiel/streiche.js` | was einem die Kollegen antun (Schaum vor den Augen, Schwips, Hummer am Hintern), soweit es die eigene Figur betrifft |
 | `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |
 | `raum/` | Küche und Saal als Code; `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht) |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |

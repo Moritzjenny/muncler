@@ -3,13 +3,13 @@
 import { Group, Mesh, InstancedMesh, BoxGeometry, MeshBasicMaterial, Object3D, Vector3, BackSide, IcosahedronGeometry, MeshPhongMaterial, CircleGeometry } from 'three';
 import { STATIONEN, THEKE } from '../gemeinsam/grundriss.js';
 import { koerper, strahl, zerteilen, drehe, dreheZurueck, braunVon, MAX_SCHNITTE, drehMal, drehungUm, zuGross } from '../gemeinsam/form.js';
-import { ZUTATEN, GAR, WUENSCHE } from '../gemeinsam/daten.js';
+import { ZUTATEN, GAR, WUENSCHE, WEIN } from '../gemeinsam/daten.js';
 import { rezept, vorlage } from '../gemeinsam/wuensche.js';
 import { MAX_TEILE } from '../gemeinsam/aktionen.js';
 import { makel, nenne } from '../gemeinsam/sicht.js';
 import { bratStand, allesGar } from '../gemeinsam/hinweis.js';
 import { Physik, WELT } from './physik.js';
-import { PFANNE_H } from './welt.js';
+import { PFANNE_H, GLASORT } from './welt.js';
 import { TELLERHOEHE, hatDressing, SauceNetz, petersilie, tellerNetz, stueckNetz, faerben } from './essen.js';
 import { FARBE } from './teilchen.js';
 import * as G from './geraete.js';
@@ -24,7 +24,7 @@ export const braunText = (b) => (b < GAR.blass ? 'blass' : b < 0.75 ? 'angebrate
 class Mini {
   constructor(u, id) {
     Object.assign(this, u); this.z = id; this.st = STATIONEN[id]; this.bild = this.welt.gef[id]; this.gef = this.stand.z.gef[id]; this.fertigText = 'Fertig'; this.zeit = 0; this.sendeUhr = 0; this.bewegt = false; this.maus = [0, 0]; this.gedrueckt = false; this.werkzeug = null; this.werkzeuge = null;
-    this.teile = (this.gef.teller || this.gef).teile.map((t) => ({ ...t, s: [...t.s], b: [...t.b], p: [...t.p], q: [...t.q] }));
+    this.teile = this.gef ? (this.gef.teller || this.gef).teile.map((t) => ({ ...t, s: [...t.s], b: [...t.b], p: [...t.p], q: [...t.q] })) : [];      // am Tisch (Einschenken) liegt nichts
     this.g = new Group(); this.g.position.set(this.st.x, this.hoehe(), this.st.z); this.welt.raeume[this.st.raum].add(this.g); this.weit = [0.95, 0.66]; this.mitte = [0, 0.02, 0]; this.neigung = 0.96; this.dreh = 0;
     // Ich-Sicht: Die Kamera schaut von der Seite, an der man steht (von: in Vierteldrehungen, 0 = von vorne wie im Blick von oben). rechts und vorn: was dann im Bild nach rechts und zu einem hin zeigt
     this.viertel = this.von ?? 0; if (this.von != null) this.dreh = (this.viertel * Math.PI) / 2; { const i = (this.viertel + 4) % 4, c = [1, 0, -1, 0][i], s = [0, 1, 0, -1][i]; this.rechts = [c, -s]; this.vorn = [s, c]; }
@@ -51,6 +51,8 @@ class Mini {
   neuerStand(g) { const neu = new Map((g.teller || g).teile.map((t) => [t.i, t])); for (const t of this.teile) { const n = neu.get(t.i); if (n) { t.k = n.k; t.b = n.b; t.d = n.d; } } const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h?.netze.get(st.i); if (m) faerben(m, st); } }
   verloren(st, x, z) { this.teile.splice(this.teile.indexOf(st), 1); this.welten?.weg(st.i); (this.bild.h || this.haufen).weg(st.i); this.sende({ t: 'weg', i: st.i, x: R4(x), zz: R4(z) }); this.ton.klang('platsch'); this.ui.ruf('Ups!', 'schlecht'); if (this.hand?.st === st) this.hand = null; }
   zeiger() {} taste() {} rad() {}
+  /** Ein Streich trifft einen mitten in der Arbeit (erschreckt, getroffen, eingeschäumt): Es wackelt, und je nach Minispiel passiert ein Missgeschick */
+  ruck() { this.welt.wackel = Math.max(this.welt.wackel, 0.9); if (!this.welten) return; for (const e of this.welten.koerper.values()) { const m = e.b.mass(); e.b.applyImpulse({ x: Z(-0.45, 0.45) * m, y: Z(0.9, 1.4) * m, z: Z(-0.45, 0.45) * m }, true); } this.bewegt = true; }      // alles hüpft: Was am Rand lag, ist weg
   /** Schilder im Bild: [{ id, p, klasse, zeichen }] */
   schilder() { return []; }
   schritt(dt) { this.zeit += dt; this.sendeUhr += dt; }
@@ -281,5 +283,72 @@ class Abwaschen extends Mini {
   ende() { super.ende(); const b = this.welt.gef[this.z]; b.h.visible = true; b.t.visible = true; }
 }
 
-export const MINIS = { brett: Schneiden, pfanne: Braten, topf: Ruehren, pass: Anrichten, spuele: Abwaschen };
+// ---------- Einschenken ----------
+// Am Tisch, von der Seite gesehen: Die Flasche folgt dem Zeiger, beim Halten kippt sie. Der Wein fällt wirklich (Tropfen mit Schwerkraft):
+// Ein dünner Strahl fällt fast senkrecht, ein kräftiger schiesst weit über das Glas hinaus. Was ins Glas trifft, füllt es; was daneben
+// geht oder überläuft, landet auf dem Tischtuch. Gezählt wird in Gläsern: «voll» (0 bis 1) und «daneben» gehen laufend an den Server.
+const TROPFEN = 150, RUHE = 0.5, WEINROT = new MeshPhongMaterial({ color: 0x8e1230, shininess: 110, specular: 0x66303c }), FLECKSTOFF = new MeshBasicMaterial({ color: 0x7c1630, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), HOCH = new Vector3(0, 1, 0), v3 = new Vector3(), WEINFARBE = new Color(0x8a1a34);
+const flaschenText = (x) => (x < 0.03 ? 'leer' : x < 0.3 ? 'nur noch ein Rest' : `noch für ${{ 0.5: 'ein halbes Glas', 1: 'ein Glas', 1.5: 'anderthalb Gläser', 2: 'zwei Gläser', 2.5: 'zweieinhalb Gläser', 3: 'drei Gläser' }[Math.round(x * 2) / 2] || 'viele Gläser'}`);
+class Einschenken extends Mini {
+  constructor(u, id) {
+    super(u, id); this.titel = 'Einschenken'; this.g.position.x += GLASORT[0]; this.g.position.z += GLASORT[1];      // Ursprung: der Fuss des Glases
+    const t = this.stand.z.tische[id], h = this.stand.selbst?.hand; this.glas0 = t.glas || 0; this.voll = this.glas0; this.neben = 0; this.raus = 0; this.rest0 = h?.art === 'wein' ? h.rest : 0; this.gemeldet = '';
+    this.weit = [0.96, 0.8]; this.neigung = 0.2; { const [x, z] = this.lokal(0.07, 0); this.mitte = [x, 0.29, z]; }      // so weit, dass man dem Gast dabei ins Gesicht sieht und die Flasche rechts im Bild bleibt
+    // Alles Eigene liegt in «sicht»: x im Bild nach rechts, y hoch, z zu einem hin. Die Flasche hängt an ihrer Mündung
+    this.sicht = new Group(); this.sicht.rotation.y = this.dreh; this.g.add(this.sicht); this.flasche = new Group(); { const f = G.weinflasche(); f.position.y = -G.FLASCHE; this.flasche.add(f); } this.sicht.add(this.flasche);
+    this.strahl = new InstancedMesh(new IcosahedronGeometry(1, 1), WEINROT, TROPFEN); this.strahl.count = 0; this.strahl.frustumCulled = false; this.sicht.add(this.strahl); this.tropfen = []; this.flecken = [];
+    this.fx = this.zx = 0.2; this.fy = this.zy = 0.36; this.kipp = RUHE; this.fluss = 0; this.aus = 0; this.ruckUhr = 0; this.platschUhr = 0; this.gluckUhr = 0; this.rufUhr = 0;
+    this.leiste = [[tippen() ? 'finger' : 'maus', 'Flasche führen'], ['klick', 'Halten: kippen']]; this.ui.knopf('Kippen', { halten: (an) => { this.knopfAn = an; } });
+  }
+  /** Zeiger → Ort in der Bildebene durch das Glas: [nach rechts, hoch] */
+  ebene(px, py) { const [o, r] = this.strahlVon(px, py), oz = o[0] * this.vorn[0] + o[2] * this.vorn[1], rz = r[0] * this.vorn[0] + r[2] * this.vorn[1], t = Math.abs(rz) > 1e-5 ? -oz / rz : 0; return [(o[0] + r[0] * t) * this.rechts[0] + (o[2] + r[2] * t) * this.rechts[1], o[1] + r[1] * t]; }
+  zeiger(art, px, py) { this.maus = [px, py]; if (art === 'runter') this.gedrueckt = true; if (art === 'hoch') this.gedrueckt = false; const [x, y] = this.ebene(px, py); this.zx = klemm(x, -0.12, 0.38); this.zy = klemm(y + (tippen() ? 0.05 : 0), G.GLAS.rand + 0.025, 0.52); }
+  taste(k, an) { if (k === 'Space') this.tasteAn = an; }
+  /** Erschrocken oder getroffen: Die Flasche kippt einen Augenblick ganz */
+  ruck() { super.ruck(); this.ruckUhr = 0.4; this.zx = klemm(this.zx + Z(-0.08, 0.08), -0.12, 0.38); }
+  /** Ort im Bild → Ort in der Welt */
+  ort(x, y, z) { const [a, b] = this.lokal(x, z), o = this.g.position; return [o.x + a, o.y + y, o.z + b]; }
+  /** Das ging daneben: aufs Tischtuch (dort bleibt ein Fleck) oder über den Rand hinunter auf den Boden */
+  daneben(t, aufTisch) {
+    this.neben += t.v; const T = this.welt.teilchen; if (T.rate('wn', 26, 0.016)) T.spritzer(...this.ort(t.x, Math.max(0.01, t.y), t.z), 0x8a1a34, 2, 0.5);
+    if (aufTisch) { let f = this.flecken.find((f) => Math.hypot(f.x - t.x, f.z - t.z) < 0.05); if (!f && this.flecken.length < 16) { f = { x: t.x, z: t.z, v: 0, m: new Mesh(new CircleGeometry(1, 14), FLECKSTOFF) }; f.m.rotation.x = -Math.PI / 2; f.m.position.set(t.x, 0.003 + this.flecken.length * 0.0002, t.z); f.m.renderOrder = 2; this.sicht.add(f.m); this.flecken.push(f); } f ||= this.flecken[this.flecken.length - 1]; f.v += t.v; f.m.scale.setScalar(0.012 + 0.125 * Math.sqrt(f.v)); }
+    if (this.platschUhr <= 0) { this.platschUhr = 0.22; this.ton.klang('platsch', 0.3); } if (this.rufUhr <= 0 && this.neben > 0.04) { this.rufUhr = 2.4; this.ui.ruf(this.neben >= WEIN.pfuetze ? 'Der Gast schwimmt!' : this.neben >= WEIN.fleck ? 'Das gibt einen Fleck!' : 'Daneben!', 'schlecht'); this.welt.wackel = Math.max(this.welt.wackel, 0.35); }
+  }
+  schritt(dt) {
+    super.schritt(dt); const W = WEIN, T = this.welt.teilchen, GL = G.GLAS, R = GL.r, z = this.stand.z, drin = Math.max(0, this.rest0 - this.raus); this.ruckUhr -= dt; this.platschUhr -= dt; this.rufUhr -= dt; this.gluckUhr -= dt;
+    // Die Hand ist nicht aus Stein: Die Flasche folgt dem Zeiger weich. Wer einen Schwips hat, schwankt
+    const an = this.gedrueckt || this.knopfAn || this.tasteAn || this.ruckUhr > 0, schwips = this.stand.selbst?.schwips > z.t ? 1 : 0, u = Math.min(1, dt * 13), ax = this.fx, ay = this.fy;
+    this.fx += (this.zx + schwips * Math.sin(this.zeit * 2.3) * 0.07 - this.fx) * u; this.fy += (this.zy + schwips * Math.sin(this.zeit * 3.1) * 0.03 - this.fy) * u;
+    // Kippen: zügig bis kurz vor dem Punkt, an dem es läuft, dann langsam weiter. Eine volle Flasche läuft früher. Loslassen richtet sie rasch auf
+    const ab = 1.42 + 0.5 * (1 - drin / W.glaeser); const ruhe = Math.max(RUHE, Math.acos(klemm((this.fy - G.BAUCH - 0.01) / G.FLASCHE, -1, 1))); this.kipp = klemm(this.kipp + (an ? (this.ruckUhr > 0 ? 9 : this.kipp < ab - 0.06 ? 3.4 : 0.42) : -4.6) * dt, ruhe, ab + 0.72);      // ruhe: Der Flaschenboden bleibt über dem Tischtuch
+    const fluss = drin > 0 ? klemm((this.kipp - ab) * 1.25, 0, 0.6) * (1 + 0.2 * Math.sin(this.zeit * 13) * klemm((this.kipp - ab) * 3, 0, 1)) : 0; this.fluss = fluss; this.flasche.position.set(this.fx, this.fy, 0); this.flasche.rotation.z = this.kipp;
+    // Tropfen verlassen die Mündung in Richtung des Halses, umso schneller, je kräftiger es läuft, und nehmen den Schwung der Hand mit
+    if (fluss > 0) { const hx = -Math.sin(this.kipp), hy = Math.cos(this.kipp), tempo = 0.3 + 1.5 * fluss, vx = klemm((this.fx - ax) / Math.max(dt, 0.004), -3, 3) * 0.6, vy = klemm((this.fy - ay) / Math.max(dt, 0.004), -3, 3) * 0.6; this.aus += dt * 90; while (this.aus >= 1 && this.tropfen.length < TROPFEN) { this.aus -= 1; const v = Math.min(fluss / 90, this.rest0 - this.raus), k = Z(0.95, 1.05) * tempo, vor = Math.random() * dt; if (v <= 0) break; this.raus += v; this.tropfen.push({ x: this.fx + hx * (0.004 + k * vor), y: this.fy + hy * (0.004 + k * vor), z: Z(-0.004, 0.004), vx: hx * k + vx, vy: hy * k + vy, vz: Z(-0.03, 0.03), v }); } } else this.aus = 0;
+    if (drin <= 0.001 && an && !this.leerGesagt) { this.leerGesagt = true; this.ui.ruf('Die Flasche ist leer!', 'schlecht'); }
+    // Flug: durch die Öffnung ins Glas, aussen ans Glas, aufs Tischtuch oder über den Tischrand hinunter
+    const g = WELT.g, spiegel = G.weinHoehe(this.voll); let n = 0, drinnen = 0;
+    for (const t of this.tropfen) {
+      const x0 = t.x, y0 = t.y, z0 = t.z; t.vy -= g * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.z += t.vz * dt;
+      if (!t.in && y0 >= GL.rand && t.y < GL.rand) { const k = (y0 - GL.rand) / (y0 - t.y); if (Math.hypot(x0 + (t.x - x0) * k, z0 + (t.z - z0) * k) < R - 0.004) t.in = true; }
+      if (t.in) { if (t.y <= spiegel) { this.voll += t.v; drinnen += t.v; continue; } const r = Math.hypot(t.x, t.z), grenze = (t.y < GL.kegel ? 0.006 + (R - 0.006) * Math.max(0, (t.y - GL.boden) / (GL.kegel - GL.boden)) : R) - 0.005; if (r > grenze && r > 1e-4) { t.x *= grenze / r; t.z *= grenze / r; t.vx *= 0.3; t.vz *= 0.3; } }
+      else if (t.y < GL.rand && t.y > GL.boden && Math.hypot(t.x, t.z) < (t.y < GL.kegel ? 0.006 + (R - 0.006) * (t.y - GL.boden) / (GL.kegel - GL.boden) : R) + 0.003) { this.daneben(t, true); continue; }
+      else if (t.y <= 0.004) { const [a, b] = this.lokal(t.x, t.z), auf = Math.hypot(a + GLASORT[0], b + GLASORT[1]) < 0.58; if (auf || t.y < -this.st.h) { this.daneben(t, auf); continue; } }
+      this.tropfen[n++] = t;
+    }
+    this.tropfen.length = n; if (drinnen > 0 && T.rate('wi', 30, dt)) T.spritzer(...this.ort(Z(-0.015, 0.015), spiegel + 0.004, Z(-0.015, 0.015)), 0xb03050, 1, 0.25);
+    // Mehr als voll geht nicht: Der Rest läuft aussen hinunter
+    if (this.voll > 1) { const zu = this.voll - 1; this.voll = 1; const w = Z(0, 6.28); this.daneben({ v: zu, x: Math.cos(w) * (R + 0.012), y: 0.004, z: Math.sin(w) * (R + 0.012) }, true); if (T.rate('wu', 40, dt)) { const [x, y, zz] = this.ort(Math.cos(w) * R, GL.rand, Math.sin(w) * R); T.matt.dazu({ x, y, z: zz, vx: Math.cos(w) * 0.12, vy: 0, vz: Math.sin(w) * 0.12, g: -5, r: 0.007, zeit: 0.22, f: WEINFARBE }); } }
+    n = 0; for (const t of this.tropfen) { const v = Math.hypot(t.vx, t.vy, t.vz) || 1, r = 0.0032 + Math.cbrt(t.v) * 0.022; hilf.position.set(t.x, t.y, t.z); hilf.quaternion.setFromUnitVectors(HOCH, v3.set(t.vx / v, t.vy / v, t.vz / v)); hilf.scale.set(r, Math.max(r, v * 0.011), r); hilf.updateMatrix(); this.strahl.setMatrixAt(n++, hilf.matrix); } this.strahl.count = n; this.strahl.instanceMatrix.needsUpdate = true;
+    this.welt.glaeser[this.z].glas.userData.setze(this.voll);
+    // Ton und Anzeigen
+    this.ton.giessen(fluss > 0.01 ? 0.5 + fluss * 1.6 : 0); if (fluss > 0.1 && this.gluckUhr <= 0) { this.gluckUhr = 0.15 + (0.6 - fluss) * 0.25; this.ton.klang('blubb', 0.16 + fluss * 0.3); }
+    const v = this.voll, gut = v >= W.gut[0] && v <= W.gut[1]; this.ui.schildchen(this.welt.schirm(...this.ort(-0.13, GL.rand - 0.02, 0)), v < 0.05 ? 'leer' : v < W.knapp ? 'ein Fingerhut' : v < W.gut[0] ? 'noch etwas mehr' : gut ? 'genau richtig!' : v < 0.985 ? 'sehr voll!' : 'randvoll!', gut ? 'gut' : '');
+    this.ui.info(`Flasche: ${flaschenText(drin)}` + (this.neben >= 0.04 ? ` · <b class="achtung">${this.neben >= W.fleck ? 'Fleck auf dem Tischtuch' : 'ein paar Tropfen daneben'}</b>` : ''), true); this.ui.fertigKnopf('Fertig', gut ? 'bis zum goldenen Ring: genau richtig' : v < W.gut[0] ? 'ein Kenner füllt bis zwischen die goldenen Ringe' : '', gut);
+    const sig = `${R4(this.voll)}/${R4(this.neben)}`; if (this.sendeUhr > 0.2 && sig !== this.gemeldet) this.sagen(sig);
+  }
+  sagen(sig) { this.gemeldet = sig; this.sendeUhr = 0; this.sende({ t: 'schenken', voll: R4(this.voll), daneben: R4(this.neben) }); }
+  ende() { this.sagen(''); this.ton.giessen(0); this.welt.glaeser[this.z].voll = -1; for (const f of this.flecken) f.m.geometry.dispose(); this.strahl.geometry.dispose(); super.ende(); }
+}
+
+export const MINIS = { brett: Schneiden, pfanne: Braten, topf: Ruehren, pass: Anrichten, spuele: Abwaschen, tisch: Einschenken };
 export { drehMal, drehungUm };

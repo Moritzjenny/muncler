@@ -1,17 +1,39 @@
 # Stand
 
-Stand: 20.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 13.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 14.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Neun Gerichte, fünf Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen) | fertig |
+| Neun Gerichte, sechs Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen, einschenken) | fertig |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
 | Packen, werfen, rempeln, losstrampeln | fertig |
+| Wein einschenken, sechs Streiche unter Kollegen (Version 14) | fertig, von Moritz noch nicht gespielt |
 | Acht Überraschungen zur Wahl, Sonderwünsche, Titel, Rekord | fertig, von Moritz noch nicht gespielt |
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 14: Wein und Streiche (21.12.2026, Server und Webseite)
+
+Zwei der fünf Wünsche nach Version 13. Regeln mit Zahlen in `SPIELREGELN.md` («Wein», «Streiche»), Gründe in `ENTSCHEIDUNGEN.md`.
+
+- **Wein einschenken:** Ab Abend 2 bestellen manche Gäste Wein dazu (Zettel «Wein dazu», Glas über dem Gast). Flasche am Weinwagen
+  holen, am Tisch im Minispiel einschenken: Flasche führen, kippen, mit echtem Strahl. Zwischen den goldenen Ringen gibt es Trinkgeld,
+  daneben einen Fleck aufs Tischtuch, viel daneben eine Pfütze und −½ Stern. Glas und Fleck bleiben auf dem Tisch stehen.
+- **Streiche** mit der Taste fürs Packen (`Q`, am Handy «Plagen»), je nachdem, was man trägt: Löscher = einschäumen, Mopp = Füsse
+  wegwischen, Flasche = Wein einflössen (Schwips mit Schluckauf), Hummer = ansetzen. Dazu «BUH!» als siebter Ruf, und Geworfenes
+  trifft, wer keine Hand frei hat (Fleck auf der Jacke). Ein neugieriger Gast lässt sich einschäumen.
+- Die Weinflasche ist grösser, und in der Ich-Sicht hält man sie mit dem Daumen vorn und den Fingern hinten (beides von Moritz).
+- Drei neue Titel für die Zeitung: Plagegeist, Blitzableiter, Sommelier.
+
+- Behoben vor dem Hochladen: In der Ich-Sicht war die Maus schon in der Lobby gefangen (man kam nur mit Esc auf «Türen auf!»), jetzt wird sie
+  erst am Abend eingefangen. Eine Nachricht, an der die Regeln scheitern, beendet nicht mehr den ganzen Server (gab es seit Version 13).
+
+Geprüft: 126 Prüfungen (16 neue in `test/streiche.test.mjs`, die Blechköche schenken ein), Probe im Browser, dazu von Hand im
+unsichtbaren Browser: alle Streiche in beide Richtungen in der Ich-Sicht und von oben, am Handy hoch und quer, in Safaris Motor;
+Einschenken von vorn und von der Seite, erschreckt und mit Schwips. **Nicht geprüft:** echtes Zusammenspiel zweier Menschen, echte
+Telefone, und ob es Spass macht.
 
 ## Neu in Version 13: Kein Abend wie der andere
 
@@ -26,8 +48,8 @@ Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, st
 
 ## Zum Ausprobieren: Ich-Sicht (20.12.2026, nur Webseite)
 
-Erster von fünf Wünschen nach Version 13 (siehe `ENTSCHEIDUNGEN.md`, «Was Moritz will»). Die andern vier folgen: mehr Plagen, Wein
-einschenken, Geräte kaufen, andere Orte (Mensa, Hochzeit).
+Erster von fünf Wünschen nach Version 13 (siehe `ENTSCHEIDUNGEN.md`, «Was Moritz will»). Plagen und Wein sind Version 14, es folgen:
+Geräte kaufen, andere Orte (Mensa, Hochzeit).
 
 - **Man sieht die Küche aus den eigenen Augen.** Maus (oder rechter Daumen) schaut, WASD läuft, Klick = `E`, Rechtsklick = `Q`.
   `V` oder das Menü schaltet zurück zum Blick von oben; das Spiel ist in beiden Sichten dasselbe.
@@ -80,7 +102,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 110 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 126 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -95,6 +117,8 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - Ich-Sicht, zweite Runde: jede Haltung der Hände in Chrome, Safari-Technik und im Handyformat; Brett von drei Seiten, Topf von zwei,
   Pass und Spüle; ein Herz von der Küchenseite gemalt (86 %) und derselbe Teller danach von oben; zu zweit Kopf und Augen; auf dem Handy
   packen und werfen mit beiden Knöpfen; liegend vom Boden; Titelbild quer und hoch.
+- Version 14: siehe oben unter «Neu in Version 14». Die Blechköche holen Wein und schenken ein; die Streiche prüft `streiche.test.mjs`
+  an den Regeln, der Browser dazu ist von Hand durchgespielt (ein Koch im Browser, der zweite über die Regeln ferngesteuert).
 
 ## Was man noch nicht weiss
 
@@ -104,6 +128,8 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - Ob ein Abend für Menschen zu schwer oder zu leicht ist. Blechköche holen immer fast alle Sterne. Zum Schrauben: `ABEND` und `HERD`
   in `daten.js` (viele Zahlen stehen dort je Anzahl Köche).
 - Wie es auf einem alten Handy läuft.
+- Version 14: Machen die Streiche zu zweit Spass, oder nerven sie (vor allem Mopp und Schaum)? Ist der Wein allein zu viel? (Der Pfeil schickt jetzt jeden hin, der ohnehin im Saal steht.) Sind die Schonfristen richtig (`schonung` in `STREICHE`)?
+  Trifft man das Glas mit Maus und Finger gut genug? Zum Schrauben: `WEIN` und `STREICH` in `daten.js`.
 
 ## Ideen für danach (erst nach Rückmeldung)
 

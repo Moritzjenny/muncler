@@ -1,5 +1,5 @@
 // Küchengeräte und lose Dinge als kantige Modelle.
-import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape } from 'three';
+import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape, LatheGeometry, ConeGeometry, DoubleSide } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
@@ -54,6 +54,32 @@ export const loescher = () => bauen((b) => { b.mit(ROT).dreh([[0.085, 0], [0.095
 export const mopp = () => bauen((b) => { b.mit(F.holzHell).rohr([[0, 0.12, 0], [0, 1.18, 0]], 0.016, 6); b.mit(F.gold).zylinder(0.05, 0.03, 0.12, 8); b.mit(F.tuch); for (let i = 0; i < 12; i++) { const w = (i / 12) * Math.PI * 2; b.rohr([[Math.cos(w) * 0.03, 0.07, Math.sin(w) * 0.03], [Math.cos(w) * 0.1, 0.04, Math.sin(w) * 0.1], [Math.cos(w) * 0.16, 0.008, Math.sin(w) * 0.16]], 0.014, 4); } });
 export const muelleimer = () => bauen((b) => { b.mit(F.gruen).dreh([[0.16, 0], [0.175, 0.02], [0.2, 0.46]], 14, { boden: true }); b.mit(stoff(0x140e0c)).dreh([[0.19, 0.46], [0.18, 0.34], [0, 0.34]], 14); b.mit(F.gold).dreh([[0.205, 0.45], [0.212, 0.455], [0.212, 0.48], [0.19, 0.48]], 14); b.dreh([[0.178, 0.03], [0.185, 0.05]], 14); b.bei(0, 0.25, 0.185, () => { b.mass(0.2); ente(b, F.gold, false); }); });
 export const weinglas = () => bauen((b) => { b.mit(F.weiss).dreh([[0.045, 0], [0.045, 0.006], [0.007, 0.014], [0.007, 0.1]], 10, { boden: true }); b.mit(stoff(0xb31f3a, { art: 'glanz' })).dreh([[0.007, 0.1], [0.05, 0.14], [0.052, 0.18]], 10, { deckel: true }); b.mit(F.weiss).dreh([[0.053, 0.18], [0.045, 0.225]], 10); });
+// ---------- Wein ----------
+export const FLASCHE = 0.39, BAUCH = 0.0494;      // so lang und so dick (Halbmesser) ist die Flasche: Boden bei y = 0, Mündung bei y = FLASCHE. Bewusst etwas grösser als in echt: Neben den Figuren wirkt sie sonst verloren
+/** Weinflasche: dunkelgrünes Glas, Etikett mit Wappen, rote Kapsel */
+export const weinflasche = () => bauen((b) => {
+  b.mass(FLASCHE / 0.3); b.mit(stoff(0x1d3a29, { art: 'glanz' })).dreh([[0.034, 0], [0.038, 0.012], [0.038, 0.15], [0.03, 0.185], [0.0145, 0.215], [0.013, 0.258]], 12, { boden: true });
+  b.mit(stoff(0xf2e8d2)).dreh([[0.0388, 0.04], [0.0388, 0.125]], 12); b.mit(F.gold).dreh([[0.0393, 0.108], [0.0393, 0.116]], 12); b.mit(stoff(0x8a1a34)).dreh([[0.0394, 0.056], [0.0394, 0.092]], 3, { start: 4.36, bogen: 0.7 });
+  b.mit(stoff(0x7a1424, { art: 'glanz' })).dreh([[0.0138, 0.25], [0.0158, 0.258], [0.0158, 0.29], [0.0118, 0.3]], 10, { deckel: true });
+});
+// Das Glas auf dem Tisch: Fuss, Stiel, unten ein Kegel, darüber gerade Wände. boden: dort beginnt der Wein, rand: dort läuft er über, r: so weit ist es innen
+export const GLAS = { boden: 0.086, kegel: 0.122, rand: 0.192, r: 0.04 };
+const GLASSTOFF = new MeshPhongMaterial({ color: 0xf4fbff, transparent: true, opacity: 0.3, shininess: 140, specular: 0xffffff, depthWrite: false, side: DoubleSide }), WEINSTOFF = new MeshPhongMaterial({ color: 0x8e1230, shininess: 90, specular: 0x55202c });
+/** Wie hoch steht der Wein im Glas (über dem Tisch), wenn es zu diesem Anteil voll ist? */
+export const weinHoehe = (voll) => GLAS.boden + Math.max(0, Math.min(1, voll)) * (GLAS.rand - 0.004 - GLAS.boden);
+/** Weinglas im Saal: durchsichtig, zwei goldene Ringe zeigen, wie voll ein Kenner einschenkt. userData.setze(voll): 0 leer bis 1 randvoll */
+export function tischglas(von = 0.55, bis = 0.85) {
+  const g = new Group(), G_ = GLAS, hk = G_.kegel - G_.boden; g.add(bauen((b) => { b.mit(F.weiss).dreh([[0.036, 0], [0.036, 0.005], [0.006, 0.013], [0.0055, G_.boden]], 10, { boden: true }); b.mit(F.gold); for (const v of [von, bis]) { const y = weinHoehe(v); b.dreh([[G_.r + 0.0009, y - 0.0019], [G_.r + 0.0009, y + 0.0019]], 16); } }, false));
+  const kegel = new Mesh(new ConeGeometry(G_.r - 0.002, hk, 20).rotateX(Math.PI).translate(0, hk / 2, 0), WEINSTOFF), saeule = new Mesh(new CylinderGeometry(G_.r - 0.002, G_.r - 0.002, 1, 20).translate(0, 0.5, 0), WEINSTOFF); kegel.position.y = G_.boden; saeule.position.y = G_.kegel; g.add(kegel, saeule);
+  const kelch = new Mesh(new LatheGeometry([new Vector2(0.006, G_.boden), new Vector2(G_.r, G_.kegel), new Vector2(G_.r, G_.rand)], 20), GLASSTOFF); kelch.renderOrder = 3; g.add(kelch);
+  g.userData.setze = (voll) => { const h = weinHoehe(voll) - G_.boden; kegel.visible = voll > 0.004; kegel.scale.setScalar(Math.max(0.03, Math.min(1, h / hk))); saeule.visible = h > hk; saeule.scale.y = Math.max(0.0001, h - hk); }; g.userData.setze(0); return g;
+}
+/** Schaum aus dem Feuerlöscher: sitzt jemandem vor dem Gesicht und auf dem Kopf (im Kopf der Figur, Ursprung am Hals) */
+export const schaumhaube = () => bauen((b) => { b.mit(F.weiss); [[0, 0.27, 0.24, 0.13], [-0.12, 0.2, 0.22, 0.11], [0.12, 0.2, 0.22, 0.11], [0, 0.12, 0.25, 0.1], [-0.11, 0.37, 0.13, 0.11], [0.11, 0.37, 0.13, 0.11], [0, 0.43, 0.0, 0.12], [-0.21, 0.3, 0.06, 0.09], [0.21, 0.3, 0.06, 0.09], [0.04, 0.34, 0.27, 0.07]].forEach(([x, y, z, r], i) => b.bei(x, y, z, () => b.kugel(r, 1, 0.1, i + 2))); }, false);
+const JACKE = [[0.06, 0.296], [0.148, 0.308], [0.245, 0.293], [0.325, 0.264], [0.427, 0.192]];      // Umriss der Kochjacke (figuren.js: koch): [Höhe, Halbmesser]
+const jacke = (y) => { let i = 1; while (i < JACKE.length - 1 && y > JACKE[i][0]) i++; const [y0, r0] = JACKE[i - 1], [y1, r1] = JACKE[i]; return [r0 + ((r1 - r0) * (y - y0)) / (y1 - y0), Math.atan2(r0 - r1, y1 - y0)]; };
+/** Fleck auf der Jacke (im Rumpf der Figur): Da hat einen etwas getroffen. Die Kleckse liegen flach auf dem Stoff: [x, Höhe, Grösse, wie weit er hinunterläuft] */
+export const jackenfleck = (farbe) => bauen((b) => { b.mit(stoff(farbe)); [[0.02, 0.272, 0.09, 1], [-0.105, 0.225, 0.052, 1], [0.13, 0.235, 0.044, 1], [-0.07, 0.345, 0.04, 1], [0.135, 0.32, 0.028, 1], [0.045, 0.205, 0.026, 1.9], [-0.15, 0.3, 0.02, 1.6]].forEach(([x, y, r, lang], i) => { const [R, schraeg] = jacke(y), z = Math.sqrt(R * R - x * x); b.bei(x, y, z + 0.003, () => { b.drehY(Math.atan2(x, z)); b.drehX(-schraeg); b.mass(1, lang, 0.2); b.kugel(r, 1, 0.16, i + 5); }); }); }, false);
 export const tablett = () => bauen((b) => { b.mit(F.gold).dreh([[0.17, 0], [0.2, 0.012], [0.2, 0.018], [0.165, 0.008], [0, 0.008]], 18, { boden: true }); });
 export const glocke = () => bauen((b) => { b.mit(F.holzDunkel).dose(0.085, 0.025, 14, 0.006); b.mit(F.gold).dreh([[0.07, 0.025], [0.07, 0.042], [0.055, 0.078], [0.022, 0.096], [0, 0.1]], 14); b.bei(0, 0.11, 0, () => b.kugel(0.016, 1, 0)); });
 export const butter = () => bauen((b) => { b.mit(F.porzellan).kasten(-0.12, 0, -0.075, 0.12, 0.022, 0.075, 0.008); b.mit(stoff(0xffdf72)).kasten(-0.075, 0.022, -0.045, 0.075, 0.09, 0.045, 0.012); });

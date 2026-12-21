@@ -43,10 +43,17 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
   3. **Noch mehr Mechanismen, um andere zu plagen.**
   4. Ausprobieren, wie es wäre, **immer aus der Ich-Sicht** zu arbeiten.
   5. Mit dem Geld **Küchengeräte kaufen**, die die Schritte der einfachen Gerichte der ersten Abende leichter machen und automatisieren.
+- 21.12.2026: Der **Blick von oben bleibt** neben der Ich-Sicht («topdown bitte noch beibehalten»). Die Überraschungskarten fand er «bis jetzt mässig», sie
+  dürfen vorerst bleiben. Die alten, unabhängigen Spiele braucht er nicht mehr. Küchenwalzer: muss er noch hören. Echte Telefone: überlegt er sich.
+- Zur Arbeitsweise (21.12.2026): «Wir sind total in der Aufbauphase.» Prüfen ja, aber im Verhältnis: Tests und Probe im Browser vor jedem Hochladen,
+  ein kurzer eigener Blick je Version. Eine grosse Gegenlesung mit mehreren Lesern erst vor dem Release, wenn Moritz es sagt.
 - Nach der ersten Runde in der Ich-Sicht (21.12.2026): Die eigenen **Hände** sehen («können simple schwebende Hände sein»), für die andern den
   **Kopf mitbewegen**, Minispiele aus der **Himmelsrichtung, in der man an der Arbeitsfläche steht** («neu zentrieren ok, aber nicht 180 Grad
   drehen»), Kollegen hochheben auch auf dem **Handy**. Dazu: halbe Messerklingen, die Tür im Ladebild, die Unterseite des Abzugs. Ob er mit
   «die auchen noch besser machen» die Augen oder die Hände meinte, ist offen: Beides ist gemacht. Stand: erledigt, er probiert es aus.
+- Stand der fünf Wünsche (21.12.2026): Wein (1) und Plagen (3) sind Version 14, die Ich-Sicht (4) ist gebaut und Vorgabe. Offen: zuerst
+  Geräte kaufen (5), dann die Ortswechsel (2). Während des Bauens zur Weinflasche: Sie «wirkt etwas klein», und sie soll so gehalten werden,
+  «dass der Daumen vor der Flasche ist und die Hand hinter der Flasche». Beides ist gemacht, er hat es noch nicht gesehen.
 
 ## Grundsätze
 
@@ -91,6 +98,30 @@ Was dabei gemessen wurde:
   riss es nie, dann kam der Kollege gar nicht zu den hinteren Tischen.
 - **Hinweise:** Wollen zwei Gäste dieselbe Zutat verschieden klein, zählt nur die Bestellung, der das Stück gehört. Sonst schickte der Pfeil
   einen endlos zwischen «nehmen» und «aufs Brett» hin und her.
+
+## Wein und Streiche (Version 14)
+
+Zwei Wünsche von Moritz, zusammen gebaut, weil sie sich gegenseitig brauchen: Mit der Flasche kann man einschenken **oder** dem Kollegen
+einen Schwips verpassen, und wer beim Einschenken erschreckt wird, giesst dem Gast auf die Hose.
+
+| Entscheid | Grund |
+|---|---|
+| **Einschenken ist ein Minispiel mit echtem Strahl** (`Einschenken` in `minispiele.js`): Tropfen fliegen als Wurfbögen, es zählt, was durch die Öffnung ins Glas trifft. Ein dünner Strahl fällt senkrecht, ein kräftiger schiesst darüber hinaus, eine volle Flasche läuft früher | «die Physik in den Minigames ist wichtig, das ist glaub auch das, was es lustig macht». Ein Balken, den man im richtigen Moment stoppt, wäre nur ein Reaktionstest |
+| Gut ist ein breiter Bereich (55 bis 85 %, zwei goldene Ringe am Glas), und schlecht eingeschenkt kostet fast nichts. Teuer ist nur, was **daneben** geht | der Wein soll den Saal beleben, nicht bestrafen. Lustig ist der Fleck, nicht das zu leere Glas |
+| Nur ein Teil der Gäste will Wein, allein der kleinste (35 %), und erst ab Abend 2. Der Gast schaut beim Einschenken zu, so lange warten Geduld und Hunger | allein ist der Weg in den Saal teuer. Abend 1 bleibt, wie er ist: zuerst ein Gericht kennenlernen |
+| Eine Flasche hat drei Gläser. Was daneben geht oder ein Kollege trinkt, fehlt | so überlegt man kurz, ob der Schwips das Glas wert ist, und muss ab und zu zum Weinwagen |
+| **Streiche brauchen keine neue Taste und kein neues Ding:** Was man ohnehin trägt (Löscher, Mopp, Flasche, Hummer), kann man am Kollegen anwenden, mit der Taste fürs Packen. Der Knopf sagt, was passiert (`plagbar` in `aktionen.js`, `STREICHE` in `daten.js`) | auf dem Handy ist kein Platz für mehr Knöpfe, und man entdeckt die Streiche von selbst, sobald man mit dem Löscher neben jemandem steht |
+| Jeder Streich trifft etwas anderes: die Sicht (Schaum), die Beine (Mopp), die Steuerung (Schwips), das Tempo (Hummer), die Hände (BUH, Treffer). Alle dauern nur Sekunden | so stapeln sie sich zu neuem Chaos statt zu mehr vom Gleichen, und niemand ist lange aus dem Spiel |
+| **Streiche kosten keine Sterne.** Ausnahme: der eingeschäumte Gast (−½ Stern, dafür sieht er 6 s nichts) | plagen soll man dürfen, ohne dass der andere einem den Abend vorhält. Beim Gast ist es eine teure Notlösung wie das Hinaustragen |
+| Schutz vor Dauerfeuer: 1.2 s zwischen zwei Streichen desselben Kochs, und **denselben Streich** kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s; `schonung` in `STREICHE`). Ein anderer Streich geht sofort. Erschrecken nur alle 7 s je Opfer. Wer getragen wird oder fliegt, ist tabu; wer liegt, wird nicht nochmals weggewischt, erschreckt oder getroffen (einschäumen, Wein und Hummer gehen auch am Boden) | ohne Schonfrist lag einer mit dem Mopp vor sich 76 % der Zeit am Boden und war mit dem Löscher dauernd blind (nachgemessen). Verschiedene Streiche nacheinander sind dagegen genau das Chaos, das es geben soll |
+| Eine leere Flasche klirrt beim Fallen, gibt aber weder Pfütze noch Fleck. Geht ein Gast mitten im Einschenken, urteilt er nicht mehr | sonst rutscht man auf Wein aus, den es nicht gab, und der Gast lobt im Hinausgehen das Glas |
+| Der Pfeil schickt zum Wein, sobald man **ohnehin im Saal** steht (der Wagen steht dort, und ein Glas schenkt dem wartenden Gast Geduld); aus der Küche erst, wenn nichts drängt. Nie eine zweite Flasche, solange ein Kollege eine trägt; mit einem Rest unter einem rechten Glas nur noch zurück zum Wagen | vorher bekam allein fast niemand seinen Wein (3 von 19 in den Blechabenden, jetzt alle), und zu dritt holte man Flaschen umsonst |
+| «BUH!» ist ein gewöhnlicher Ruf (der siebte). Erschrickt jemand im Minispiel, hüpft dort alles (`Mini.ruck`); das rechnet sein eigener Browser | der Ruf war schon da, und die Physik des Minispiels gehört dem, der es spielt |
+| Geworfenes trifft, wer keine Hand frei hat. Wer freie Hände hat, fängt weiterhin | Fangen bleibt die Belohnung fürs Aufpassen; mit vollem Teller ist man Zielscheibe |
+| Was dem **eigenen** Koch passiert (Schaum vor den Augen, Schwanken, Zickzack), rechnet `streiche.js` im Browser aus den Zeiten im Zustand (`schaum`, `schwips`, `zwick`: «bis zu dieser Spielzeit») | der Server muss nur drei Zahlen je Koch schicken. Am Abendende setzt der Server sie zurück und nimmt den Hummer ab (die Spielzeit steht dann still, von selbst liefe nichts mehr ab) |
+| Mit Schwips lenkt es einen höchstens um rund 30 Grad zur Seite, in langsamen Bögen | in der ersten Fassung waren es bis 47 Grad. Das wäre in der Ich-Sicht eher mühsam als lustig (eigene Einschätzung, von Moritz noch nicht gespielt) |
+| Die Weinflasche ist 39 cm hoch (vorher 30) und in der Ich-Sicht auf 80 % verkleinert statt wie alles andere auf 62 % | Moritz: «wirkt etwas klein». Neben den Händen in wahrer Grösse sah sie aus wie ein Piccolo |
+| Griff in der Ich-Sicht: Die Finger liegen hinter der Flasche, der Daumen quer davor (`HALTEN.wein` in `haende.js`, mit `fest`: Die Flasche sitzt starr in der Hand). Beim Einflössen rollt die Hand nach innen | Moritz: «dass der Daumen vor der Flasche ist und die Hand hinter der Flasche». Nach vorn kippen schwenkte den ganzen Ärmel von oben ins Bild |
 
 ## Spielgefühl
 

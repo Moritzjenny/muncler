@@ -191,7 +191,8 @@ export class Figur extends Group {
    * o: { x, y, z, w, geht, rennt, traegt, sitzt, isst, schaut, liegt, getragen, fliegt, arbeitet, panik, freut, sauer, klavier, redet,
    *      mond: hüpft weit und langsam, zittert: zu viel Espresso, neig: Der Kopf schaut hoch (+) oder hinunter (−), wie die Person in der Ich-Sicht,
    *      ziel: [x, y, z] in der Welt, wohin die Augen schauen (jemand in der Nähe), kopfMit: Der Kopf dreht sich mit dorthin,
-   *      blick, nick: Der Kopf ist so weit zur Seite gedreht und gesenkt (Gäste sehen sich in der Küche um; wen man trägt, der schaut einen an) }
+   *      blick, nick: Der Kopf ist so weit zur Seite gedreht und gesenkt (Gäste sehen sich in der Küche um; wen man trägt, der schaut einen an),
+   *      schwankt: hat einen Schwips (schwere Lider, es wiegt ihn hin und her), huepf: ein Hopser (Schluckauf, Schreck) }
    */
   schritt(dt, o) {
     dt = Math.min(dt, 0.05); if (!dt) return; this.t += dt; const t = this.t, y = o.y || 0;
@@ -227,14 +228,14 @@ export class Figur extends Group {
     const neigung = this.lauf * (o.rennt ? 0.42 : 0.16) * (tragen ? 0.45 : 1);
     this.rumpf.rotation.x = f.rx.hin(neigung + (o.schaut ? 0.34 : 0) + (o.arbeitet ? 0.2 : 0)
       + (o.klavier ? 0.1 + Math.sin(t * 2.3) * 0.06 : 0) - (o.traegt === 'koch' ? 0.1 : 0), dt, -vor * 0.084);
-    this.rumpf.rotation.z = f.rz.hin((o.klavier ? Math.sin(t * 1.15) * 0.1 : 0), dt, seit * 0.06) + schub*0.04;
+    this.rumpf.rotation.z = f.rz.hin((o.klavier ? Math.sin(t * 1.15) * 0.1 : 0) + (o.schwankt ? Math.sin(t * 2.1) * 0.2 : 0), dt, seit * 0.06) + schub*0.04;
     this.rumpf.rotation.y = g * (tragen ? 0.025 : 0.073);
     this.hand.rotation.x = -this.rumpf.rotation.x * 0.85;
     this.hand.rotation.z = -this.rumpf.rotation.z * 0.85;
     const liegen = o.liegt ? -PI / 2 + 0.12 : 0; f.kipp.hin(los ? 0 : liegen, dt); this.alles.rotation.x = o.fliegt ? o.dreh || 0 : o.getragen ? -PI / 2 : f.kipp.x; this.alles.rotation.z = 0; if (!los) { const k = Math.abs(Math.sin(f.kipp.x)); this.alles.position.y = y + k * 0.3; this.alles.position.z = k * 0.55; } else this.alles.position.z = o.getragen ? 0.6 : 0;
     // Kopf und Hut federn nach
     this.kopf.rotation.x = f.kx.hin((o.schaut ? 0.32 : 0) + (o.isst ? 0.12 + Math.sin(t * 7) * 0.05 : 0) + (o.freut ? -0.15 + Math.sin(t * 9) * 0.1 : 0) + (o.liegt ? 0.25 : 0) + (o.nick || 0) - this.rumpf.rotation.x * 0.5 - (o.neig || 0) * 0.62, dt, -vor * 0.05 - hoch * 0.02);
-    this.kopf.rotation.z = f.kz.hin(Math.sin(t * 0.9) * 0.035 + (o.panik ? Math.sin(t * 17) * 0.12 : 0) + (o.sauer ? Math.sin(t * 22) * 0.04 : 0), dt, seit * 0.05);
+    this.kopf.rotation.z = f.kz.hin(Math.sin(t * 0.9) * 0.035 + (o.panik ? Math.sin(t * 17) * 0.12 : 0) + (o.sauer ? Math.sin(t * 22) * 0.04 : 0) + (o.schwankt ? Math.sin(t * 1.7 + 1) * 0.24 : 0), dt, seit * 0.05);
     // Augen: Sie schauen zu dem, der in der Nähe ist, und sonst wandern sie ab und zu. Der Kopf dreht bei Gästen mit, die Augen sind ihm voraus.
     let ax = 0, ay = 0, ky = 0;
     if (o.schaut || o.isst || o.arbeitet) ay = -0.75;
@@ -272,7 +273,7 @@ export class Figur extends Group {
     this.blinzel -= dt;
     if (this.blinzel < 0) this.blinzel = 1.6 + Math.random() * 3.5;
     const offen = o.zu ? 0 : Math.min(1, Math.abs(this.blinzel - 0.085) / 0.063);
-    this.augen.scale.y = 0.13 + offen * (o.panik || los ? 1.06 : 0.87);
+    this.augen.scale.y = 0.13 + offen * (o.panik || los ? 1.06 : o.schwankt ? 0.42 : 0.87);
     const auf = o.panik || los || o.staunt ? 1.25 : o.redet ? 0.45 + Math.abs(Math.sin(t * 13)) * 0.7 : o.isst ? Math.max(0, Math.sin(t * 7)) * 0.7 : o.freut ? 0.9 : 0.01; this.mundAuf += (auf - this.mundAuf) * Math.min(1, dt * 16); this.mund.scale.set(0.85 + this.mundAuf * 0.15, Math.max(0.02, this.mundAuf), 1); this.mund.visible = this.mundAuf > 0.06;
     if (this.laecheln) this.laecheln.visible = !this.mund.visible && !o.sauer;
     const br = o.sauer || this.d.streng ? -0.45 : o.panik || los ? 0.5 : 0.08; this.braueZiel += (br - this.braueZiel) * Math.min(1, dt * 10); this.brauen.forEach((b, i) => {

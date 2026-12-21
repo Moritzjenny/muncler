@@ -1,7 +1,7 @@
 // Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
 import { STATIONEN } from './grundriss.js';
-import { ZUTATEN } from './daten.js';
+import { ZUTATEN, STREICHE } from './daten.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
@@ -17,7 +17,7 @@ const einzeln = (a, l) => { const s = sorten(l); return s.length > 1 ? s.map((z)
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel */
 export function aktionen(z, sp, id) {
   const h = sp.hand, hier = STATIONEN[id];
-  if (sp.liegt > 0 || sp.traeger || sp.fliegt) return [];
+  if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return [];      // mit dem Hummer am Hintern hat man andere Sorgen
   if (!hier) return lose(z, sp, id);
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;
   const stuecke = h?.art === 'stuecke', teller = h?.art === 'teller' && !h.dreckig;
@@ -62,15 +62,16 @@ export function aktionen(z, sp, id) {
       if (!h) return z.geraete[hier.art] ? [A('nehmen', hier.art === 'mopp' ? 'Mopp nehmen' : 'Feuerlöscher nehmen')] : [];
       return h.art === hier.art ? [A('zurueck', 'Zurückhängen')] : [];
     case 'wein':
-      if (!h) return [A('nehmen', 'Glas Wein nehmen')];
-      return h.art === 'wein' ? [A('zurueck', 'Zurückstellen')] : [];
+      if (!h) return [A('nehmen', 'Weinflasche nehmen')];
+      return h.art === 'wein' ? [A('zurueck', h.rest > 0 ? 'Zurückstellen' : 'Leere Flasche abstellen')] : [];
     case 'tisch': {
-      const t = z.tische[id], gast = t.gast && z.gaeste[t.gast];
+      const t = z.tische[id], gast = t.gast && z.gaeste[t.gast], wein = h?.art === 'wein' && h.rest > 0 && gast && !gast.glas && !t.wer;      // jeder Gast bekommt ein Glas
       if (gast?.zustand === 'bestellen') return [A('bestellung', 'Bestellung aufnehmen')];
       if (gast?.zustand === 'wartet') {
         if (h?.art === 'teller' && !h.dreckig) return [A('servieren', 'Servieren')];
-        return h?.art === 'wein' ? [A('wein', 'Wein einschenken')] : [];
+        return wein ? [A('wein', 'Wein einschenken')] : [];
       }
+      if (gast?.zustand === 'isst' && gast.durst && wein) return [A('wein', 'Wein einschenken')];      // der bestellte Wein darf auch noch zum Essen kommen
       if (t.dreckig && !gast) return !h || (h.art === 'teller' && h.dreckig && h.anzahl < 4) ? [A('abraeumen', 'Abräumen')] : [];
       return [];
     }
@@ -88,7 +89,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
     return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
   }
   if (art === 'p') return z.pfuetzen[nr]?.raum === sp.raum && h?.art === 'mopp' ? [A('wischen', 'Aufwischen')] : [];
-  if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && !z.gaeste[nr].liegt && h?.art === 'wein' && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];
+  if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && !z.gaeste[nr].liegt && h?.art === 'wein' && h.rest > 0 && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];
   if (art === 'h') return z.hummer.los && z.hummer.raum === sp.raum && !h ? [A('fangen', 'Hummer fangen')] : [];
   return [];
 }
@@ -123,11 +124,18 @@ export function bestesZiel(z, sp, blick = false) {
   return best;
 }
 
-/** Wen könnte man packen? { wen } oder { gast } oder null */
-export function packbar(z, sp, blick = false) {
-  if (sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt) return null; let best = null, nah = 1.15;
+/** Wer steht einem vor der Nase? { wen, name } oder { gast, name } oder null. koch(o), gast(g): wer überhaupt in Frage kommt */
+function nebenan(z, sp, blick, koch, gast) {
+  let best = null, nah = 1.15;
   const pruefe = (o, was) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = d + (1 - vorne) * (blick ? 1.2 : 0.25); if (blick && vorne < 0.35) return; if (d < 1.15 && w < nah + 0.3) { nah = w; best = { ...was, name: o.name }; } };
-  for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da) pruefe(o, { wen: o.id });
-  for (const g of Object.values(z.gaeste)) if (['zurKueche', 'inKueche'].includes(g.zustand)) pruefe(g, { gast: g.id });
+  for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da && koch(o)) pruefe(o, { wen: o.id });
+  if (gast) for (const g of Object.values(z.gaeste)) if (['zurKueche', 'inKueche'].includes(g.zustand) && gast(g)) pruefe(g, { gast: g.id });
   return best;
+}
+/** Wen könnte man packen? { wen } oder { gast } oder null */
+export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt ? null : nebenan(z, sp, blick, () => true, () => true); }
+/** Wem könnte man mit dem, was man trägt, einen Streich spielen? { wen | gast, name, art, text } oder null (STREICHE in daten.js) */
+export function plagbar(z, sp, blick = false) {
+  const S = STREICHE[sp.hand?.art]; if (!S || z.phase !== 'abend' || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || (S.art === 'schwips' && !(sp.hand.rest > 0)) || (S.art === 'zwick' && z.hummer.an)) return null;
+  const o = nebenan(z, sp, blick, (k) => !(k.schonung?.[S.art] > z.t) && (S.art !== 'wisch' || !(k.liegt > 0)), S.art === 'schaum' ? (g) => !(g.blind > z.t) : null); return o && { ...o, art: S.art, text: S.text };
 }

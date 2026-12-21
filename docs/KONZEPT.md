@@ -20,6 +20,8 @@ schiefging) → servieren → der Gast schaut genau hin, vielleicht fragt er →
 5. **Jeder Abend ist anders verrückt.** Mal ist Vollmond und alles schwebt, mal seid ihr mit Gummiband zusammengebunden. Wer gut
    kocht, soll trotzdem in Schwierigkeiten kommen.
 6. **Schuldfragen.** «WER HAT DENN DIESE KARTOFFEL GESCHNITTEN?!» «Mach einfach Sauce drüber!»
+7. **Sich gegenseitig plagen.** Mit dem, was gerade in der Hand ist: Löscherschaum ins Gesicht, Mopp zwischen die Füsse, ein Schluck
+   aus der Gästeflasche, der Hummer am Hintern. Kurz, harmlos, und der Gast darf nichts merken.
 
 ## Ton
 

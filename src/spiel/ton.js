@@ -176,6 +176,13 @@ export class Ton {
       case 'scherben': for (let i = 0; i < 9; i++) this.glocke(t + Z(0, 0.28), Z(1800, 5200), Z(0.08, 0.3), Z(0.06, 0.2) * k, z, [1, 2.1]); W(0, 0.8, 5200, 0.25, 0.5); break;
       case 'feuer': W(0, 1, 260, 0.6, 0.5); W(0.05, 0.6, 1200, 0.5, 0.5); this.ton_(t, 90, 40, 0.5, 0.9 * k, 'sine', z); break;
       case 'schaum': W(0, 0.5, 2400, 0.2, 0.4); break;
+      case 'sprueh': W(0, 0.7, 3400, 0.5, 0.5); W(0.04, 0.4, 1500, 0.45, 0.6); break;
+      case 'korken': this.ton_(t, 380, 1500, 0.045, 0.7 * k, 'sine', z); W(0.01, 0.5, 1600, 0.05, 1.2); break;
+      case 'hicks': this.ton_(t, 380, 980, 0.07, 0.4 * k, 'triangle', z); this.ton_(t + 0.1, 300, 220, 0.09, 0.2 * k, 'sine', z); break;
+      case 'schnapp': W(0, 0.8, 3600, 0.03, 2); this.ton_(t, 1300, 420, 0.05, 0.5 * k, 'square', z); W(0.09, 0.6, 3000, 0.03, 2); this.ton_(t + 0.09, 1500, 500, 0.05, 0.4 * k, 'square', z); break;
+      case 'klatsch': W(0, 1, 950, 0.09, 0.8); W(0.02, 0.5, 2700, 0.07, 0.8); this.ton_(t, 230, 70, 0.13, 0.7 * k, 'sine', z); break;
+      case 'schluck': for (let i = 0; i < 3; i++) { const f = 210 + i * 40; this.ton_(t + i * 0.13, f, f * 2, 0.07, 0.45 * k, 'sine', z); } break;
+      case 'buh': this.ton_(t, 210, 95, 0.42, 0.75 * k, 'sawtooth', z); this.ton_(t, 105, 60, 0.42, 0.6 * k, 'sine', z); W(0, 0.5, 500, 0.3, 0.6); break;
       case 'muell': W(0, 0.5, 420, 0.14, 0.8); this.glocke(t + 0.06, 330, 0.3, 0.2 * k, z, [1, 1.6, 2.3]); break;
       case 'geld': this.glocke(t, 1568, 0.5, 0.2 * k, z, [1, 2]); this.glocke(t + 0.09, 2093, 0.7, 0.24 * k, z, [1, 2]); W(0, 0.2, 6000, 0.05); break;
       case 'sternplus': [76, 79, 83, 88].forEach((n, i) => this.glocke(t + i * 0.07, hz(n), 0.5, 0.2 * k, z, [1, 2])); break;

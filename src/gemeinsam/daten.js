@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 13;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
+export const VERSION = 14;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -70,6 +70,32 @@ export const ABEND = {
 };
 export const STERNE = 10;                      // halbe Sterne
 
+// ---------- Wein ----------
+// Ab Abend ab bestellt ein Teil der Gäste Wein zum Essen (chance je Anzahl Köche). Eine Flasche reicht für glaeser Gläser.
+// Eingeschenkt wird am Tisch in einem Minispiel. Heraus kommt: voll (Anteil bis zum Rand) und daneben (was auf dem Tischtuch landet, in Gläsern).
+// gut: von da bis da ist es richtig eingeschenkt. knapp: darunter ist es ein Fingerhut. fleck: ab so viel daneben merkt es der Gast,
+// pfuetze: ab so viel tropft es auf den Boden. geduld: so viel länger wartet er danach [Fingerhut, recht, genau richtig], malheur: so viel
+// kürzer nach einem Fleck. preis und trinkgeld (für genau richtig) kommen zur Rechnung; durstig: so viel weniger Trinkgeld, wenn der Wein nie kam.
+// zuschauen: so viele Sekunden schaut ein Gast beim Einschenken höchstens zu, ohne dass seine Geduld weiterläuft.
+export const WEIN = { ab: 2, chance: [0, 0.35, 0.5, 0.55, 0.6], glaeser: 3, preis: 14, trinkgeld: 6, gut: [0.55, 0.85], knapp: 0.3, fleck: 0.18, pfuetze: 0.5, geduld: [12, 30, 45], malheur: 12, durstig: 5, zuschauen: 15 };
+export const WEINSAGT = {
+  bestellt: ['Und dazu ein Glas Roten!', 'Und Wein. Viel Wein.', 'Und ein Gläschen vom Guten!'], gut: ['Ein Kenner!', 'Genau richtig eingeschenkt!', 'Wie im Grand Hotel!'], recht: ['Danke sehr.', 'Zum Wohl!'],
+  knapp: ['Ein Fingerhut?', 'Ist die Flasche schon leer?'], voll: ['Randvoll! Mutig.', 'Oh, Sie meinen es gut mit mir!'], fleck: ['Auf meine HOSE!', 'Das Tischtuch trinkt mit!', 'Der Wein gehört ins GLAS!'],
+  durstig: ['Und mein Wein? Ach, lassen Sie.', 'Den Wein haben Sie wohl selbst getrunken?'],
+};
+
+// ---------- Streiche unter Kollegen ----------
+// Mit dem, was man trägt, lässt sich am Kollegen nebenan etwas anstellen (dieselbe Taste wie Packen und Werfen). art: was dann passiert,
+// text: was auf dem Knopf steht. Dazu kommen: Geworfenes trifft, wer keine Hand frei hat (klatsch), und «BUH!» erschreckt, wer nah steht (schreck).
+// schonung: So viele Sekunden lang kann man demselben Kollegen denselben Streich nicht nochmals spielen (sonst liegt einer dauernd am Boden oder sieht nie mehr etwas).
+// Ein anderer Streich geht sofort: Schaum, dann Mopp, dann Hummer ist erlaubtes Chaos
+export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schonung: 14 }, mopp: { art: 'wisch', text: 'die Füsse wegwischen', schonung: 5 }, wein: { art: 'schwips', text: 'Wein einflössen', schonung: 4 }, hummer: { art: 'zwick', text: 'den Hummer ansetzen', schonung: 7 } };
+// weit: so nah muss man stehen. schaum: Sekunden Schaum vor den Augen, schwips: so lange schwankt alles, zwick: so lange hängt der Hummer am Hintern,
+// fleck: so lange sieht man, was einen getroffen hat. schreck: so nah muss man für «BUH!» stehen, ruhe: so lange erschrickt jemand danach nicht
+// noch einmal. blind: so lange sieht ein eingeschäumter Gast in der Küche nichts (kostet einen halben Stern). pause: so lange kann derselbe Koch nicht nochmals plagen
+export const STREICH = { weit: 1.5, pause: 1.2, schaum: 7, schwips: 14, zwick: 4, fleck: 40, schreck: 1.9, ruhe: 7, blind: 6 };
+export const SCHAUMGAST = ['ICH SEHE NICHTS!', 'Ist das SAHNE?', 'Mein Monokel!'];
+
 // ---------- Kein Abend wie der andere ----------
 // Ab dem zweiten Abend liegen drei Karten auf dem Tisch, und alle Köche stimmen ab. ab: frühester Abend, koeche: so viele braucht es
 // mindestens, lohn: so viel mehr zahlen die Gäste, geduld: so viel länger warten sie. Ab KARTEN.doppelt hat jede Karte zwei davon.
@@ -137,7 +163,8 @@ export const WILLBESCHWEREN = ['Das will ich in der Küche SEHEN!', 'Jetzt rede 
 export const GETRAGEN = ['LASSEN SIE MICH RUNTER!', 'Das ist SEIDE von 1897!', 'Wissen Sie, wer ich BIN?!'];
 export const UMGERANNT = ['UNERHÖRT!', 'Meine Brille!', 'Mein Rücken!'];
 export const STAUNEN = ['Gehört das zum Programm?', 'Bravo! Zugabe!', 'Flog da eben ein Koch?', 'Das stand nicht auf der Karte.'];
-export const RUFE = ['Hilfe!', 'Feuer!', 'Essen ist fertig!', 'Er kommt in die Küche!', 'Wer hat DAS geschnitten?!', 'Einfach Sauce drüber!'];
+export const RUFE = ['Hilfe!', 'Feuer!', 'Essen ist fertig!', 'Er kommt in die Küche!', 'Wer hat DAS geschnitten?!', 'Einfach Sauce drüber!', 'BUH!'];
+export const BUH = 6;                          // «BUH!» in RUFE: Wer nah dabeisteht, erschrickt
 
 export const GAESTE = [
   { name: 'Baron von Schmatz', figur: 'baron', zeichen: 'S' }, { name: 'Madame Pomponette', figur: 'madame', zeichen: 'P' }, { name: 'Herr Direktor Klunker', figur: 'direktor', zeichen: 'K' },
@@ -174,5 +201,8 @@ export const TITEL = {
   boden: { titel: 'Fünf-Sekunden-Regel', text: (n) => `${n}× etwas vom Boden aufgehoben`, mal: 2.5 },
   hummer: { titel: 'Hummerflüsterer', text: (n) => `${n}× den Hummer überredet`, mal: 0.9 },
   weg: { titel: 'Marathonkoch', text: (n) => `${(n / 1000).toFixed(1).replace('.', ',')} km gelaufen`, mal: 750 },
+  plagt: { titel: 'Plagegeist', text: (n) => (n > 1 ? `${n} Streiche gespielt` : 'Einen Streich gespielt, einen guten'), mal: 2.4 },
+  geplagt: { titel: 'Blitzableiter', text: (n) => `${n}× etwas abbekommen`, mal: 2.4 },
+  wein: { titel: 'Sommelier', text: (n) => `${n} ${n > 1 ? 'Gläser' : 'Glas'} genau richtig eingeschenkt`, mal: 1.6 },
   faul: { titel: 'Dekoration', text: (n) => `${Math.round(n / 6) / 10 < 1.5 ? `${Math.round(n)} Sekunden` : `${Math.round(n / 60)} Minuten`} herumgestanden`.replace('.', ','), mal: 130 },
 };

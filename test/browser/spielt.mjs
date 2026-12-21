@@ -76,6 +76,7 @@ try {
   pruefe(/^[A-Z]{4}$/.test(code), `Zu zweit: Küche mit Code ${code} geöffnet`);
   const c = await seite(browser, 'Ada', adresse + '#' + code); await c.click('#k-zusammen');
   await b.waitForFunction(() => Object.values(M.stand.z.sp).filter((s) => s.da).length === 2, null, { timeout: 30000 }); gut('Zu zweit: Die zweite Person ist über den Link dazugekommen');
+  pruefe(await b.evaluate(() => document.pointerLockElement === null), 'Zu zweit: In der Lobby bleibt die Maus frei (sonst kommt niemand auf «Türen auf!»)');
   await b.click('#lobby button.gruen'); await Promise.all([imAbend(b), imAbend(c)]); gut('Zu zweit: Der Abend beginnt bei beiden');
   const ada = (await lage(c)).ich; pruefe(await tellerNehmen(c), 'Zu zweit: Ada nimmt einen Teller');
   await b.waitForFunction((id) => M.stand.z.sp[id]?.hand?.art === 'teller', ada, { timeout: 15000 }); gut('Zu zweit: Bruno sieht den Teller in Adas Hand');

@@ -9,5 +9,6 @@ if [ "${OHNE_PRUEFUNG:-}" = 1 ]; then echo "Achtung: Es wird ohne Prüfung hochg
 STAND="$(find src server test raum scripts web admin package.json package-lock.json -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum | shasum | cut -c1-40)"
 if [ "$(cat build/.geprueft 2>/dev/null || true)" = "$STAND" ]; then echo "Schon geprüft, seither hat sich nichts geändert."; exit 0; fi
 npm test
+npm run -s bau > /dev/null   # die Probe prüft, was in build/ liegt: Ein alter Bau bekäme sonst den Stempel für die neuen Quellen
 node test/browser/spielt.mjs
 echo "$STAND" > build/.geprueft

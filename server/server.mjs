@@ -44,7 +44,7 @@ export function starte({ port, host = '127.0.0.1', statistik = null, lokal = fal
     verbunden++; let raum = null, p = null, guthaben = 200, zuletzt = Date.now(); ws.lebt = true; ws.on('pong', () => { ws.lebt = true; }); const frist = setTimeout(() => { if (!p) ws.terminate(); }, 8000), nein = (grund) => { ws.send(JSON.stringify({ t: 'nein', grund })); ws.close(); };
     ws.on('message', (roh, binaer) => {
       const jetzt = Date.now(); guthaben = Math.min(240, guthaben + (jetzt - zuletzt) * 0.12); zuletzt = jetzt; if (binaer || --guthaben < 0) return; const s = roh.toString(); if (s.includes('__proto__')) return; let m; try { m = JSON.parse(s); } catch { return; } if (!m || typeof m !== 'object') return;
-      if (p) { if (p.ws !== ws) return; if (m.t === 'offen') { raum.offen = !!m.an; return; } raum.kueche.befehl(p.id, m); return; }
+      if (p) { if (p.ws !== ws) return; if (m.t === 'offen') { raum.offen = !!m.an; return; } try { raum.kueche.befehl(p.id, m); } catch (e) { log('Fehler in Küche', raum.code, e); } return; }
       if (m.t !== 'hallo') return; if (m.v !== VERSION) { nein('version'); return; } const code = typeof m.raum === 'string' && /^[A-Z]{4}$/.test(m.raum) ? m.raum : null, schluessel = typeof m.schluessel === 'string' ? m.schluessel.slice(0, 40) : '';
       raum = code ? raeume.get(code) : null; if (code && !raum && !schluessel) { nein('unbekannt'); return; }
       if (!raum) { if (raeume.size > 200) { nein('voll'); return; } let c = code; while (!c || raeume.has(c)) c = codeWuerfeln(); raum = new Raum(c, zahl(m.abend, 1, 999, 1)); }

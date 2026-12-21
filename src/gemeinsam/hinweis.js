@@ -5,7 +5,7 @@
 // 1. planen() teilt Teller und Portionen den Bestellungen zu, und zwar für alle Köche gleich, egal wer gerade was trägt.
 // 2. «Nimm das» heisst es nur, wenn klar ist, wohin damit (wohin() beantwortet beides).
 import { STATIONEN, PFANNEN, RAUM } from './grundriss.js';
-import { ZUTATEN, GAR, HERD, WUENSCHE } from './daten.js';
+import { ZUTATEN, GAR, HERD, WUENSCHE, WEIN } from './daten.js';
 import { koerper, braunVon, dreheZurueck, zuGross } from './form.js';
 import { rezept } from './wuensche.js';
 import { aktionen, ortVon, istGanz, passt, MAX_TEILE } from './aktionen.js';
@@ -62,13 +62,21 @@ export function aufgaben(z, sp, plan = planen(z)) {
   const aufnehmen = () => { for (const g of will) dazu(g.tisch, 'bestellung', `Bestellung an Tisch ${STATIONEN[g.tisch].nr} aufnehmen`, 'bestellung'); };
   const eilig = will.some((g) => g.geduld < g.geduldMax * 0.55); if (!wartet || (eilig && !h)) aufnehmen();
   if (h?.art === 'teller' && h.dreckig) dazu('spuele', 'abstellen', 'Schmutzige Teller in die Spüle', 'abwasch');
+  // Wein: wer ihn bestellt hat und noch kein Glas hat. Mit der Flasche in der Hand gleich hin. Holen: wer ohnehin im Saal steht, sofort (der Wagen steht dort, und ein Glas schenkt dem Gast Geduld),
+  // aus der Küche erst, wenn dort nichts drängt. Nie eine zweite Flasche, solange ein Kollege eine trägt, und nie mit einem Rest, der nur einen Fingerhut gibt
+  const durst = Object.values(z.gaeste).filter((g) => g.durst && !g.glas && ['wartet', 'isst'].includes(g.zustand) && (!z.tische[g.tisch].wer || z.tische[g.tisch].wer === sp.id)).sort((a, b) => (a.seit || 0) - (b.seit || 0));
+  const genug = (d) => d?.art === 'wein' && d.rest >= WEIN.gut[0], traegt = Object.values(z.sp).some((s) => s.da && s.id !== sp.id && genug(s.hand)), gleich = Object.values(z.gaeste).some((g) => g.durst && !g.glas && g.zustand === 'schaut');
+  const weinHolen = () => { if (!h && durst.length && !traegt) dazu('wein', 'nehmen', `Wein für Tisch ${STATIONEN[durst[0].tisch].nr} holen`, 'wein'); };
+  if (genug(h)) for (const g of durst) dazu(g.tisch, 'wein', `Wein einschenken an Tisch ${STATIONEN[g.tisch].nr}`, 'wein');
+  if (sp.raum === 's') weinHolen();
   if (!h && z.stapel < 1) abwasch(z, dazu, frei);
   if (h?.art === 'stuecke') { const w = wohin(z, plan, h.teile, frei, sp.id); if (w) dazu(...w); } else if (sauber(h)) mitTeller(z, sp, plan, dazu, frei); else if (!h) kochen(z, plan, dazu, frei);
   if (wartet && !(eilig && !h)) aufnehmen();
+  if (sp.raum !== 's') weinHolen();
   if (!h) abwasch(z, dazu, frei); if (!besuch) putzen(z, sp, dazu);
   if (h?.art === 'scherben') dazu('muell', 'weg', 'Scherben in den Müll', 'weg');
   if (h?.art === 'stuecke' && wartet) { if (istGanz(h)) dazu(h.teile[0].z === 'steak' ? 'kuehlschrank' : h.teile[0].z, 'zurueck', 'Das braucht gerade niemand: zurücklegen', 'weg'); else dazu('muell', 'weg', 'Das braucht niemand mehr: in den Müll', 'weg'); }
-  if (h?.art === 'mopp' && !Object.keys(z.pfuetzen).length) dazu('mopp', 'zurueck', 'Mopp zurückhängen', 'weg'); if (h?.art === 'wein') dazu('wein', 'zurueck', 'Wein zurückstellen', 'weg');
+  if (h?.art === 'mopp' && !Object.keys(z.pfuetzen).length) dazu('mopp', 'zurueck', 'Mopp zurückhängen', 'weg'); if (h?.art === 'wein' && !(genug(h) && gleich)) dazu('wein', 'zurueck', genug(h) ? 'Wein zurückstellen' : h.rest > 0 ? 'Flasche fast leer: zurück zum Weinwagen' : 'Leere Flasche zurück zum Weinwagen', 'weg');      // schaut der durstige Gast gerade auf seinen Teller, wartet man kurz daneben
   return l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a));
 }
 function abwasch(z, dazu, frei) { for (const id in z.tische) if (z.tische[id].dreckig && !z.tische[id].gast) dazu(id, 'abraeumen', `Tisch ${STATIONEN[id].nr} abräumen`, 'abwasch'); if (z.gef.spuele.schmutzig > 0 && frei('spuele')) dazu('spuele', 'mini', 'Teller abwaschen', 'abwasch'); }
