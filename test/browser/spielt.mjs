@@ -74,7 +74,10 @@ try {
   // Nicht eine feste Frist abwarten: Wo das Bild ohne Grafikkarte gerechnet wird (GitHub), dauern die ersten Bilder lange, und die Spielzeit läuft nur mit den Bildern
   const laeuft = await a.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [vor.t, vor.bilder], { timeout: 30000 }).then(() => true, () => false), nach = await lage(a); pruefe(laeuft, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
   // Zurück ins Menü: Das Titelbild spielt im Finale, dorthin muss das Bild vom ersten Ort zurückwechseln
-  await a.click('#menueknopf'); await a.click('#fenster button:has-text("Küche verlassen")'); const zurueck = await a.waitForFunction((f) => document.body.classList.contains('titel') && M.welt.ort === f && M.welt.titel, FINALE, { timeout: 30000 }).then(() => true, () => false); pruefe(zurueck, 'Allein: Über das Menü zurück zum Titelbild');
+  // Ist die Maus eingefangen (Linux), kommt kein Klick beim Menüknopf an: Dann gibt man sie frei wie mit Escape, und das Spiel macht das Menü selbst auf
+  const verlassen = a.locator('#fenster button:has-text("Küche verlassen")'), warFrei = await a.evaluate(() => { if (!document.pointerLockElement) return true; document.exitPointerLock(); return false; });
+  if (warFrei) await a.click('#menueknopf'); if (!(await verlassen.waitFor({ timeout: 8000 }).then(() => true, () => false))) await a.evaluate(() => document.getElementById('menueknopf').click());
+  await verlassen.click(); const zurueck = await a.waitForFunction((f) => document.body.classList.contains('titel') && M.welt.ort === f && M.welt.titel, FINALE, { timeout: 30000 }).then(() => true, () => false); pruefe(zurueck, 'Allein: Über das Menü zurück zum Titelbild');
   pruefe(!fehler.length, 'Allein: keine Fehler auf der Seite'); await a.context().close();
 
   // Zu zweit: Küche aufmachen, mit dem Einladungslink dazukommen, Türen auf, und was die eine tut, sieht der andere
