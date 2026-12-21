@@ -4,6 +4,8 @@
 import { Group, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { FARBEN } from '../gemeinsam/daten.js';
+import { ORTSFIGUREN } from './orte/figuren.js';
+import { kleidung, zierde, gepaeck, aermel, hose } from './orte/garderobe.js';
 import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
 
@@ -63,9 +65,9 @@ function muetze(b, band) {
   b.mit(WEISS).dreh([[0.2, 0.077], [0.266, 0.098], [0.305, 0.155], [0.309, 0.228],
     [0.277, 0.286], [0.205, 0.319], [0.114, 0.333], [0, 0.338]], 24, { welle: 0.095 });
 }
-function schuh(b, hose) {
+function schuh(b, hose, farbe = SCHUH) {
   b.mit(hose).dreh([[0.074, -0.23], [0.092, -0.16], [0.099, 0.02]], 10, { boden: true, deckel: true });
-  ei(b, SCHUH, 0, -0.235, 0.037, 0.094, 0.069, 0.135);
+  ei(b, farbe, 0, -0.235, 0.037, 0.094, 0.069, 0.135);
 }
 function arm(b, aermel, haut, lang = 0.25) {
   b.mit(aermel).dreh([[0.069, -lang], [0.084, -lang+0.015], [0.085, -lang+0.054],
@@ -87,7 +89,7 @@ function schleife(b, f, g = 1) {
 function koch(nr) {
   const f = FARBEN[nr], hosenstoff = stoff(0x393542), sch = stoff(f.schuerze), tuch = f.schuerze;
   return {
-    haut: f.haut, haar: f.haar, beine: 0.3,
+    haut: f.haut, haar: f.haar, beine: 0.3, gross: 1,
     rumpf: (b) => {
       b.mit(WEISS).dreh([[0.19,-0.04], [0.296,0.06], [0.308,0.148], [0.293,0.245],
         [0.264,0.325], [0.192,0.427], [0.11,0.49]], 16, { boden:true, deckel:true });
@@ -188,6 +190,7 @@ function blumenhut(b) { b.mit(0xb02535).dreh([[0.2, 0.02], [0.36, 0], [0.37, 0.0
 
 // Gäste: Haut, Haare, Kleider und ein paar Extras
 const GAST = {
+  ...ORTSFIGUREN,
   baron: { haut: 0xf6c3a0, haar: 0xf4eee6, anzug: 0x2b2527, weste: 0xe9d3a8, fliege: 0x9c1f2c, bart: 'gross', glatze: true, monokel: true },
   madame: { haut: 0xf5c4a4, haar: 0xa9a2a3, kleid: 0x9c2336, dutt: true, perlen: true, dame: true },
   direktor: { haut: 0xeab58c, haar: 0x2c201c, anzug: 0x2b2f45, weste: 0xf5ece0, fliege: 0xc9242c, kurz: true },
@@ -206,11 +209,14 @@ const GAST = {
   pianist: { haut: 0xf0bd95, haar: 0x241a19, anzug: 0x231f22, weste: 0xfaf3e8, fliege: 0x231f22, bart: 'mittel', lockig: true },
 };
 function gast(art) {
-  const g = GAST[art] || GAST.baron, haar = stoff(g.haar), stoffA = stoff(g.anzug ?? g.kleid);
+  const g = GAST[art] || GAST.baron, haar = stoff(g.haar), stoffA = stoff(g.jacke ?? g.anzug ?? g.kleid);
   return {
-    haut: g.haut, haar: g.haar, beine: 0.32, gast: true, streng: g.streng,
+    haut: g.haut, haar: g.haar, beine: 0.32, gross: g.gross ?? 1, gast: true, streng: g.streng,
     rumpf: (b) => {
-      if (g.dame) {
+      if (g.jacke) {
+        kleidung(b, g);
+        if (g.fliege) b.bei(0, 0.43, 0.205, () => schleife(b, g.fliege, 0.85));
+      } else if (g.dame) {
         b.mit(stoffA).dreh([[0.34, -0.2], [0.315, 0.0], [0.25, 0.17], [0.265, 0.29], [0.2, 0.41], [0.12, 0.47]], 12, { boden: true, deckel: true, welle: 0.04 });
         b.mit(stoff(stoff(g.kleid).f.map((c) => c * 0.72))).dreh([[0.255, 0.16], [0.262, 0.17], [0.262, 0.2], [0.25, 0.21]], 12); b.mit(stoff(g.haut)).dreh([[0.205, 0.405], [0.15, 0.465], [0.1, 0.5]], 12);
       } else {
@@ -219,17 +225,32 @@ function gast(art) {
         b.mit(stoff(stoffA.f.map((c) => Math.min(1, c * 1.5 + 0.03)))); for (const s of [-1, 1]) b.weg([[s * 0.1, 0.42, 0.205], [s * 0.21, 0.36, 0.19], [s * 0.1, 0.18, 0.302]], [0, 0.2, -1]);
         b.mit(WEISS).dreh([[0.13, 0.43], [0.125, 0.5]], 10); b.bei(0, 0.43, 0.205, () => schleife(b, g.fliege, 0.85));
       }
+      zierde(b, g);
       if (g.perlen) for (let i = 0; i < 11; i++) { const w = PI * 0.08 + (i / 10) * PI * 0.84; b.bei(Math.cos(w) * 0.21, 0.42 - Math.sin(w) * 0.046, Math.sin(w) * 0.225, () => b.mit(F.weiss).kugel(0.021, 0, 0)); }
     },
     kopf: (b) => {
       kopfform(b, g.haut, g.dame ? 0.96 : 1); nase(b, g.haut, g.dame ? 0.78 : 1);
       if (g.frisur) g.frisur(b, haar);
+      else if (g.afro) afro(b, haar);
+      else if (g.zoepfe) zoepfe(b, haar);
+      else if (g.bob) bob(b, haar);
+      else if (g.hut && g.jacke && !g.glatze) kurzhaar(b, haar);
       else if (g.glatze) { for (const s of [-1, 1]) for (const [x, y, z, r] of [[0.235, 0.2, -0.03, 0.085], [0.225, 0.1, -0.02, 0.085], [0.17, 0.13, -0.15, 0.09]]) b.bei(x * s, y, z, () => b.mit(haar).kugel(r, 1, 0.12, Math.round(x * 100))); b.bei(0, 0.1, -0.2, () => b.mit(haar).kugel(0.1, 1, 0.1)); } else if (g.dutt) { b.mit(haar); b.bei(0, 0.22, -0.045, () => { b.mass(1.06, 1, 1); b.kugel(0.262, 1, 0.04, 9); }); b.bei(0, 0.46, -0.1, () => b.kugel(0.13, 1, 0.08, 3)); for (const s of [-1, 1]) b.bei(s * 0.2, 0.31, 0.07, () => b.kugel(0.09, 1, 0.08, 4)); } else if (g.lockig) { locken(b, g.haar, 1.1); for (const [x, y, z, r] of [[0, 0.37, -0.02, 0.15], [0.13, 0.35, 0.03, 0.11], [-0.13, 0.35, 0.03, 0.11], [0, 0.36, 0.11, 0.1]]) b.bei(x, y, z, () => b.mit(haar).kugel(r, 1, 0.12, Math.round(x * 70 + 9))); } else if (g.kurz) { b.mit(haar); b.bei(0, 0.215, -0.045, () => { b.mass(1.04, 0.98, 0.98); b.kugel(0.262, 1, 0.035, 8); }); for (const [x, r] of [[-0.1, 0.1], [0.04, 0.11], [0.14, 0.08]]) b.bei(x, 0.39, 0.09, () => b.kugel(r, 1, 0.1, 6)); } else { b.mit(haar); b.bei(0, 0.2, -0.05, () => { b.kugel(0.268, 1, 0.04, 7); }); for (const s of [-1, 1]) b.bei(s * 0.22, 0.03, -0.02, () => b.kugel(0.1, 1, 0.1, 5)); }
       if (g.bart) schnauz(b, g.haar, g.bart); if (g.brille) brille(b, 0x8a6a2c); if (g.monokel) monokel(b);
-      if (g.dame) { for (const s of [-1, 1]) b.bei(s * 0.268, 0.09, 0.02, () => b.mit(F.gold).kugel(0.025, 1, 0)); }
+      if (g.schmuck) g.schmuck(b);
+      if (g.dame || g.ohrringe) { for (const s of [-1, 1]) b.bei(s * 0.268, 0.09, 0.02, () => b.mit(F.gold).kugel(0.025, 1, 0)); }
     },
     hut: g.hut, hutOrt: [0, 0.344, -0.01],
-    arm: (b) => (g.dame ? arm(b, stoffA, 0xf7efe4) : arm(b, stoffA, g.haut)), bein: (b) => schuh(b, g.dame ? stoff(0xd9b89a) : stoffA),
+    arm: (b) => {
+      arm(b, stoffA, g.handschuh ?? (g.dame ? 0xf7efe4 : g.haut));
+      aermel(b, g);
+    },
+    bein: (b) => {
+      schuh(b, g.dame || g.rock ? stoff(0xd9b89a) : g.hose ?? stoffA, g.schuh);
+      hose(b, g);
+    },
+    beintasche: g.taschen || g.stifte,
+    gepaeck: g.tuba || g.rucksack ? (b) => gepaeck(b, g) : null,
   };
 }
 
@@ -251,9 +272,14 @@ export class Figur extends Group {
   /** art: 'koch0' … 'koch3' oder eine Gäste-Figur */
   constructor(art) {
     super(); this.art = art; const d = art.startsWith('koch') ? koch(+art[4]) : gast(art); this.d = d;
-    this.schatten = bodenschatten(0.46); this.add(this.schatten);
+    this.schatten = bodenschatten(0.46 * d.gross); this.add(this.schatten);
     this.alles = G(this, 0, 0, 0);                                       // kippt beim Hinfallen und Fliegen
+    this.alles.scale.setScalar(d.gross);
     this.huefte = G(this.alles, 0, d.beine, 0); this.rumpf = G(this.huefte, 0, 0, 0); this.rumpf.add(teil(art + 'r', d.rumpf));
+    if (d.gepaeck) {
+      this.gepaeck = teil(art + 'g', d.gepaeck);
+      this.rumpf.add(this.gepaeck);
+    }
     this.kopf = G(this.rumpf, 0, 0.47, 0.02); this.kopf.add(teil(art + 'k', d.kopf));
     this.augen = G(this.kopf, 0, 0.251, 0); this.pupillen = teil('augen', (b) => { auge(b, 1); auge(b, -1); }); this.glanz = teil('glanz', (b) => { glanz(b, 1); glanz(b, -1); }); this.augen.add(this.pupillen, this.glanz);
     if (d.gast && !GAST[art]?.bart) {
@@ -266,14 +292,14 @@ export class Figur extends Group {
     this.mund = G(this.kopf, 0, 0.073, 0.234); this.mund.rotation.x = 0.34; this.mund.add(teil('mund', (b) => { b.mit(MUND); b.mass(1, 1, 0.45); b.kugel(0.05, 1, 0); b.mit(ZUNGE); b.bei(0, -0.02, 0.022, () => { b.mass(1, 0.6, 1); b.kugel(0.032, 1, 0); }); }));
     if (d.hut) { this.hut = G(this.kopf, ...d.hutOrt); this.hut.add(teil(art + 'h', d.hut)); }
     this.arme = [-1, 1].map((s) => { const g = G(this.rumpf, s * 0.259, 0.343, 0.029); g.add(teil(art + 'a', d.arm)); g.scale.x = s; return g; });
-    this.beine = [-1, 1].map((s) => { const g = G(this.huefte, s * 0.115, 0.0, 0); g.add(teil(art + 'f', d.bein)); return g; });
+    this.beine = [-1, 1].map((s) => { const g = G(this.huefte, s * 0.115, 0.0, 0); g.add(teil(art + 'f', d.bein)); if (d.beintasche) g.scale.x = s; return g; });
     this.hand = G(this.rumpf, 0, 0.265, 0.47);                             // hier hängt, was jemand trägt
     this.f = { kx: new Feder(90, 9), kz: new Feder(90, 9), hx: new Feder(70, 5.5), hz: new Feder(70, 5.5), rx: new Feder(130, 14), rz: new Feder(130, 14), kipp: new Feder(95, 13), huepf: new Feder(160, 13) };
     this.ar = [0, 1].map(() => [new Feder(110, 10), new Feder(110, 10)]); this.be = [0, 1].map(() => new Feder(150, 13));
     this.t = Math.random() * 9; this.gang = 0; this.lauf = 0; this.blinzel = 1.4 + Math.random() * 2; this.alt = null; this.vel = [0, 0, 0]; this.w = 0; this.mundAuf = 0; this.braueZiel = 0; this.aug = [0, 0]; this.augZiel = [0, 0]; this.augUhr = Math.random() * 2; this.kopfDreh = 0;
   }
   /**
-   * o: { x, y, z, w, geht, rennt, traegt, sitzt, isst, schaut, liegt, getragen, fliegt, arbeitet, panik, freut, sauer, klavier, redet,
+   * o: { x, y, z, w, ansteht, tablett, tanzt, steht, geht, rennt, traegt, sitzt, isst, schaut, liegt, getragen, fliegt, arbeitet, panik, freut, sauer, klavier, redet,
    *      mond: hüpft weit und langsam, zittert: zu viel Espresso, neig: Der Kopf schaut hoch (+) oder hinunter (−), wie die Person in der Ich-Sicht,
    *      ziel: [x, y, z] in der Welt, wohin die Augen schauen (jemand in der Nähe), kopfMit: Der Kopf dreht sich mit dorthin,
    *      blick, nick: Der Kopf ist so weit zur Seite gedreht und gesenkt (Gäste sehen sich in der Küche um; wen man trägt, der schaut einen an),
@@ -298,13 +324,19 @@ export class Figur extends Group {
     const s = Math.sin(this.w), c = Math.cos(this.w), vor = dx * s + dz * c, seit = dx * c - dz * s;
     this.position.set(o.x, 0, o.z); this.rotation.y = this.w; this.alles.position.y = y; this.schatten.visible = !o.getragen; const sg = Math.max(0.35, 1 - y * 0.35); this.schatten.scale.set(sg, sg, 1);
     const tempo = Math.hypot(this.vel[0], this.vel[2]), geht = o.geht && !o.liegt && !o.fliegt && !o.getragen && !o.sitzt, los = o.fliegt || o.getragen;
+    const frei = !los && !o.liegt && !o.sitzt && !o.panik && !o.freut && !o.isst && !o.traegt;
+    const tablett = o.tablett && !los && !o.liegt && !o.sitzt && !o.isst && o.traegt !== 'koch';
+    const tanzt = frei && !tablett && o.tanzt;
+    const tanz = tanzt ? Math.sin(t * 6) : 0;
+    const warten = frei && !geht && !o.tanzt && o.ansteht ? Math.sin(t * 3) : 0;
+    if (this.gepaeck) this.gepaeck.visible = !los && !o.liegt && !o.sitzt && !o.tablett && !o.isst;
     // Anlaufen und ausrollen. Der Gang bleibt auch bei einem Spurt lesbar.
     this.lauf += ((geht ? Math.min(1, tempo * 0.56) : 0) - this.lauf) * anteil;
     this.gang += dt * Math.min(18, 5.8 + tempo * 2.25) * this.lauf * (o.mond ? 0.42 : 1);
     const g = Math.sin(this.gang) * this.lauf, schub = Math.cos(this.gang) * this.lauf;
     const atmen = Math.sin(t * 2.2) * 0.007 * (1 - this.lauf), f = this.f;
     f.huepf.hin(0, dt, o.huepf ? 2.2 : 0);
-    this.huefte.position.y = this.d.beine + atmen + schub*schub*(o.mond ? 0.34 : 0.028) + (o.sitzt ? 0.12 : 0) + (o.mond && !o.sitzt ? Math.sin(t * 1.7) * 0.03 + 0.03 : 0)
+    this.huefte.position.y = this.d.beine + atmen + Math.abs(tanz) * 0.056 + warten * 0.013 + schub*schub*(o.mond ? 0.34 : 0.028) + (o.sitzt ? 0.12 : 0) + (o.mond && !o.sitzt ? Math.sin(t * 1.7) * 0.03 + 0.03 : 0)
       + Math.max(-0.1, f.huepf.x) + (o.panik ? Math.abs(Math.sin(t * 13)) * 0.04 : 0);
     this.huefte.position.x = o.zittert && !o.liegt ? Math.sin(t * 61) * 0.011 : 0; this.huefte.position.z = o.zittert && !o.liegt ? Math.sin(t * 53) * 0.008 : 0;
     if (o.mond) { const s2 = Math.max(0.45, 1 - schub*schub*0.4); this.schatten.scale.set(s2 * sg, s2 * sg, 1); }
@@ -313,11 +345,11 @@ export class Figur extends Group {
     const neigung = this.lauf * (o.rennt ? 0.42 : 0.16) * (tragen ? 0.45 : 1);
     this.rumpf.rotation.x = f.rx.hin(neigung + (o.schaut ? 0.34 : 0) + (o.arbeitet ? 0.2 : 0)
       + (o.klavier ? 0.1 + Math.sin(t * 2.3) * 0.06 : 0) - (o.traegt === 'koch' ? 0.1 : 0), dt, -vor * 0.084);
-    this.rumpf.rotation.z = f.rz.hin((o.klavier ? Math.sin(t * 1.15) * 0.1 : 0) + (o.schwankt ? Math.sin(t * 2.1) * 0.2 : 0), dt, seit * 0.06) + schub*0.04;
+    this.rumpf.rotation.z = f.rz.hin(tanz * 0.19 + warten * 0.041 + (o.klavier ? Math.sin(t * 1.15) * 0.1 : 0) + (o.schwankt ? Math.sin(t * 2.1) * 0.2 : 0), dt, seit * 0.06) + schub*0.04;
     this.rumpf.rotation.y = g * (tragen ? 0.025 : 0.073);
-    this.hand.rotation.x = -this.rumpf.rotation.x * 0.85;
-    this.hand.rotation.z = -this.rumpf.rotation.z * 0.85;
-    const liegen = o.liegt ? -PI / 2 + 0.12 : 0; f.kipp.hin(los ? 0 : liegen, dt); this.alles.rotation.x = o.fliegt ? o.dreh || 0 : o.getragen ? -PI / 2 : f.kipp.x; this.alles.rotation.z = 0; if (!los) { const k = Math.abs(Math.sin(f.kipp.x)); this.alles.position.y = y + k * 0.3; this.alles.position.z = k * 0.55; } else this.alles.position.z = o.getragen ? 0.6 : 0;
+    if (tablett) this.hand.quaternion.copy(this.rumpf.quaternion).invert();
+    else this.hand.rotation.set(-this.rumpf.rotation.x * 0.85, 0, -this.rumpf.rotation.z * 0.85);
+    const liegen = o.liegt ? -PI / 2 + 0.12 : 0; f.kipp.hin(los ? 0 : liegen, dt); this.alles.rotation.x = o.fliegt ? o.dreh || 0 : o.getragen ? -PI / 2 : f.kipp.x; this.alles.rotation.z = 0; if (!los) { const k = Math.abs(Math.sin(f.kipp.x)); this.alles.position.y = y + k * 0.3 * this.d.gross; this.alles.position.z = k * 0.55 * this.d.gross; } else this.alles.position.z = o.getragen ? 0.6 : 0;
     // Kopf und Hut federn nach
     this.kopf.rotation.x = f.kx.hin((o.schaut ? 0.32 : 0) + (o.isst ? 0.12 + Math.sin(t * 7) * 0.05 : 0) + (o.freut ? -0.15 + Math.sin(t * 9) * 0.1 : 0) + (o.liegt ? 0.25 : 0) + (o.nick || 0) - this.rumpf.rotation.x * 0.5 - (o.neig || 0) * 0.62, dt, -vor * 0.05 - hoch * 0.02);
     this.kopf.rotation.z = f.kz.hin(Math.sin(t * 0.9) * 0.035 + (o.panik ? Math.sin(t * 17) * 0.12 : 0) + (o.sauer ? Math.sin(t * 22) * 0.04 : 0) + (o.schwankt ? Math.sin(t * 1.7 + 1) * 0.24 : 0), dt, seit * 0.05);
@@ -340,13 +372,15 @@ export class Figur extends Group {
     // Arme: Ziel je nach Tätigkeit
     for (let i = 0; i < 2; i++) {
       const k = i ? 1 : -1; let x = Math.sin(t * 2 + i) * 0.04, z = 0.25;
-      const schwingen = !(o.traegt || o.arbeitet || o.klavier || o.isst || o.sitzt || o.panik || o.freut || (o.winkt && i) || los || o.liegt);
+      const schwingen = !(tablett || tanzt || o.traegt || o.arbeitet || o.klavier || o.isst || o.sitzt || o.panik || o.freut || (o.winkt && i) || los || o.liegt);
       if (o.traegt === 'koch') { x = -2.95 + Math.sin(t * 9 + i) * 0.06; z = 0.15; } else if (o.traegt) { x = -1.24; z = -0.21; } else if (o.arbeitet) { x = -1.05 + (i ? Math.sin(t * 11) * 0.35 : 0); z = -0.2; } else if (o.klavier) { x = -1.2 + Math.max(0, Math.sin(t * 7.5 + i * 2.4)) * 0.16; z = -0.05 + Math.sin(t * 1.15) * 0.18 * k; } else if (o.isst) { x = i ? -1.1 - Math.max(0, Math.sin(t * 3.5)) * 0.95 : -0.9; z = i ? -0.35 : 0.0; } else if (o.sitzt) { x = -0.75; z = -0.08; } if (o.panik && !o.traegt) { x = -2.7 + Math.sin(t * 19 + i * 2) * 0.35; z = 0.45; } if (o.freut) { x = -2.5 + Math.sin(t * 12 + i) * 0.3; z = 0.2; } if (o.winkt && i) { x = -2.6; z = 0.2 + Math.sin(t * 11) * 0.35; }
+      if (tablett) { x = -1.31; z = -0.1; }
+      else if (tanzt) { x = -1.32 + k * tanz * 0.94; z = 0.58; }
       if (los) { x = -1.5 + Math.sin(t * 17 + i * 2.1) * 1.3; z = 0.75 + Math.cos(t * 14 + i) * 0.5; } if (o.liegt) { x = -0.4; z = 1.25; }
       const [fx, fz] = this.ar[i];
       this.arme[i].rotation.x = fx.hin(x, dt, vor * 0.23 + hoch * 0.1) - (schwingen ? g*k*0.56 : 0);
       this.arme[i].rotation.z = k * Math.max(-0.4, fz.hin(z, dt, Math.abs(hoch) * 0.07 + seit * 0.14 * k));
-      let bx = 0;
+      let bx = Math.min(0, k * tanz) * 0.52;
       if (o.sitzt) bx = -1.45;
       if (los) bx = Math.sin(t * 15 + i * PI);
       if (o.liegt) bx = -1.1 + Math.sin(t * 6 + i * 2) * 0.22;

@@ -1,11 +1,14 @@
 // Musik und Geräusche entstehen im Browser. An der Schwingtür wechseln die
 // Perspektiven, die Band spielt im selben Takt weiter.
 import { spieleTakt, setzeTempo, TAKT } from './musik.js';
+import { ORTSFIGUREN } from './orte/figuren.js';
 import { GAESTE } from '../gemeinsam/daten.js';
 
 const Z = (a, b) => a + Math.random() * (b - a), wahl = (l) => l[Math.floor(Math.random() * l.length)], hz = (n) => 440 * 2 ** ((n - 69) / 12);
 
-const STIMME = { baron: 92, madame: 225, direktor: 108, graefin: 250, monsieur: 135, tante: 190, professor: 118, signora: 270,
+const STIMME = {
+  ...Object.fromEntries(Object.entries(ORTSFIGUREN).map(([id, g]) => [id, g.stimme])),
+  baron: 92, madame: 225, direktor: 108, graefin: 250, monsieur: 135, tante: 190, professor: 118, signora: 270,
   kapitaen: 86, diva: 290, maestro: 155, baronin: 207, krokant: 127, lady: 172,
   kritiker: 100, koch0: 150, koch1: 178, koch2: 128, koch3: 205 };
 const VOKAL = { a: [800, 1250], e: [420, 2000], i: [300, 2300], o: [450, 850], u: [330, 750], ö: [400, 1500], ü: [290, 1800], ä: [620, 1750] };
