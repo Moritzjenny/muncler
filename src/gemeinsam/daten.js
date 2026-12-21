@@ -170,6 +170,12 @@ export const GAESTE = [
   { name: 'Baron von Schmatz', figur: 'baron', zeichen: 'S' }, { name: 'Madame Pomponette', figur: 'madame', zeichen: 'P' }, { name: 'Herr Direktor Klunker', figur: 'direktor', zeichen: 'K' },
   { name: 'Gräfin Trüffel', figur: 'graefin', zeichen: 'T' }, { name: 'Monsieur Baguette', figur: 'monsieur', zeichen: 'B' }, { name: 'Tante Adelheid', figur: 'tante', zeichen: 'A' },
   { name: 'Professor Gaumenfroh', figur: 'professor', zeichen: 'G' }, { name: 'Signora Profiterole', figur: 'signora', zeichen: 'P' },
+  { name: 'Kapitän Backbord', figur: 'kapitaen', zeichen: 'B' },
+  { name: 'Diva Goldkehlchen', figur: 'diva', zeichen: 'G' },
+  { name: 'Maestro Pesto', figur: 'maestro', zeichen: 'P' },
+  { name: 'Baronin Apfelkern', figur: 'baronin', zeichen: 'A' },
+  { name: 'Dr. Krokant', figur: 'krokant', zeichen: 'K' },
+  { name: 'Lady Safran', figur: 'lady', zeichen: 'S' },
 ];
 export const KRITIKER = { name: 'Aurelius Feinzahn, Kritiker', figur: 'kritiker' };
 

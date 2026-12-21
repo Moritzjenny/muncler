@@ -108,16 +108,100 @@ function koch(nr) {
 function brille(b, farbe = 0x2a1d1a) { b.mit(stoff(farbe, { art: 'glanz' })); for (const s of [-1, 1]) { const r = []; for (let i = 0; i <= 10; i++) r.push([s * 0.088 + Math.cos((i / 10) * PI * 2) * 0.052, 0.255 + Math.sin((i / 10) * PI * 2) * 0.052, 0.248]); b.rohr(r, 0.008, 4, false); b.rohr([[s * 0.14, 0.255, 0.248], [s * 0.25, 0.265, 0.08]], 0.007, 4); } b.rohr([[-0.036, 0.255, 0.25], [0.036, 0.255, 0.25]], 0.008, 4); }
 function monokel(b) { const r = []; for (let i = 0; i <= 12; i++) r.push([0.09 + Math.cos((i / 12) * PI * 2) * 0.06, 0.255 + Math.sin((i / 12) * PI * 2) * 0.06, 0.25]); b.mit(F.gold).rohr(r, 0.01, 5, false); b.rohr([[0.14, 0.22, 0.25], [0.17, 0.12, 0.23], [0.16, 0.0, 0.2]], 0.005, 4); }
 
+// Kopfbedeckungen sitzen auf derselben Feder wie die Kochmütze.
+function kapitaensmuetze(b) {
+  const blau = 0x192a49;
+  ei(b, blau, 0, 0.015, 0.18, 0.225, 0.025, 0.145);
+  b.mit(blau).dreh([[0.218, 0], [0.22, 0.084]], 18, { boden: true });
+  b.mit(WEISS).dreh([[0.22, 0.068], [0.276, 0.113], [0.264, 0.162], [0.16, 0.19], [0, 0.194]], 18);
+  b.mit(KNOPF).dreh([[0.221, 0.028], [0.222, 0.044]], 18);
+  ei(b, blau, 0, 0.096, 0.25, 0.061, 0.066, 0.024);
+  b.mit(KNOPF).rohr([[0, 0.134, 0.273], [0, 0.064, 0.273]], 0.008, 5);
+  b.rohr([[-0.037, 0.094, 0.272], [-0.025, 0.072, 0.274], [0, 0.064, 0.274], [0.025, 0.072, 0.274], [0.037, 0.094, 0.272]], 0.007, 5);
+  b.rohr([[-0.021, 0.114, 0.274], [0.021, 0.114, 0.274]], 0.006, 5);
+}
+function barett(b) {
+  b.drehZ(-0.19);
+  b.mit(0x154139).dreh([[0.205, 0], [0.22, 0.07]], 16, { boden: true });
+  ei(b, 0x278361, 0.04, 0.102, -0.01, 0.295, 0.107, 0.26, 2);
+  b.bei(0.04, 0.19, 0, () => b.mit(0x154139).dose(0.024, 0.058, 8));
+}
+function zylinder(b) {
+  b.drehZ(0.065);
+  b.mit(0x261c36).dreh([[0.3, 0], [0.306, 0.018], [0.193, 0.034], [0.17, 0.14],
+    [0.194, 0.268], [0.186, 0.284]], 18, { boden: true, deckel: true });
+  b.mit(0xbb2251).dreh([[0.196, 0.034], [0.184, 0.104]], 18);
+  ei(b, KNOPF, 0.119, 0.07, 0.152, 0.042, 0.042, 0.025);
+}
+function diadem(b) {
+  b.mit(KNOPF).dreh([[0.218, 0.018], [0.222, 0.05]], 16, { boden: true, deckel: true });
+  for (let i = -2; i <= 2; i++) b.in(() => {
+    b.drehY(i * 0.33);
+    const h = 0.074 - Math.abs(i) * 0.015;
+    ei(b, KNOPF, 0, 0.035 + h, 0.22, 0.038, h, 0.02, 0);
+    ei(b, i ? WEISS : 0x49e1c7, 0, 0.035 + h, 0.236, 0.022, h * 0.6, 0.014, 0);
+  });
+}
+function apfelhut(b) {
+  b.drehZ(0.14);
+  b.mit(0xf4cb73).dreh([[0.312, 0], [0.32, 0.02], [0.224, 0.044], [0.199, 0.111], [0, 0.115]], 18, { boden: true });
+  b.mit(0x9d2337).dreh([[0.229, 0.04], [0.215, 0.08]], 18);
+  for (const k of [-1, 1]) ei(b, 0xe03334, k * 0.036, 0.158, 0.009, 0.088, 0.093, 0.099);
+  b.mit(0x603023).rohr([[0, 0.212, 0], [0.02, 0.306, 0]], 0.013, 5);
+  b.bei(0.074, 0.271, 0, () => { b.drehZ(0.47); ei(b, 0x60a03c, 0, 0, 0, 0.084, 0.03, 0.044); });
+}
+function federschmuck(b) {
+  b.mit(KNOPF).dreh([[0.27, -0.013], [0.268, 0.019]], 18);
+  for (const k of [-1, 1]) b.bei(-0.191, -0.008, 0.163, () => {
+    b.drehZ(0.4 + k * 0.23);
+    const h = 0.144 - k * 0.024;
+    ei(b, k < 0 ? 0x167771 : 0x3bd0ab, 0, h, 0, 0.056, h, 0.034);
+    ei(b, KNOPF, 0, h * 1.45, 0.027, 0.03, 0.047, 0.014);
+    ei(b, 0x203450, 0, h * 1.45, 0.038, 0.018, 0.028, 0.01);
+  });
+  ei(b, KNOPF, -0.19, 0, 0.16, 0.056, 0.055, 0.044);
+}
+function kurzhaar(b, haar) {
+  ei(b, haar, 0, 0.155, -0.075, 0.276, 0.206, 0.209, 2);
+  for (const k of [-1, 1]) ei(b, haar, k * 0.221, 0.241, 0.038, 0.05, 0.105, 0.091);
+}
+function bob(b, haar) {
+  ei(b, haar, 0, 0.22, -0.066, 0.279, 0.24, 0.232, 2);
+  for (const k of [-1, 1]) ei(b, haar, k * 0.226, 0.175, 0.026, 0.084, 0.205, 0.132, 2);
+  b.bei(0, 0.358, 0.133, () => { b.drehZ(0.1); ei(b, haar, 0, 0, 0, 0.201, 0.069, 0.087, 2); });
+}
+function afro(b, haar) {
+  ei(b, haar, 0, 0.271, -0.102, 0.336, 0.314, 0.291, 2);
+  for (let i = -4; i <= 4; i++) {
+    const w = i * 0.51;
+    ei(b, haar, 0.273 * Math.sin(w), 0.241 + 0.232 * Math.cos(w), -0.037, 0.107, 0.115, 0.14);
+  }
+}
+function zoepfe(b, haar) {
+  ei(b, haar, 0, 0.22, -0.055, 0.274, 0.23, 0.231, 2);
+  for (const k of [-1, 1]) {
+    for (let i = 0; i < 4; i++) ei(b, haar, k * (0.232 + i * 0.016), 0.258 - i * 0.084, 0.042 + (i % 2) * 0.037, 0.079 - i * 0.008, 0.092, 0.077);
+    b.bei(k * 0.277, -0.028, 0.125, () => schleife(b, 0xb42439, 0.53));
+  }
+}
+function blumenhut(b) { b.mit(0xb02535).dreh([[0.2, 0.02], [0.36, 0], [0.37, 0.012], [0.21, 0.04], [0.19, 0.15], [0.14, 0.18]], 14, { deckel: true, boden: true }); b.mit(F.rotDunkel).dreh([[0.214, 0.04], [0.205, 0.085]], 14); b.bei(0.18, 0.08, 0.1, () => b.mit(F.rose).kugel(0.06, 1, 0.15)); }
+
 // Gäste: Haut, Haare, Kleider und ein paar Extras
 const GAST = {
   baron: { haut: 0xf6c3a0, haar: 0xf4eee6, anzug: 0x2b2527, weste: 0xe9d3a8, fliege: 0x9c1f2c, bart: 'gross', glatze: true, monokel: true },
   madame: { haut: 0xf5c4a4, haar: 0xa9a2a3, kleid: 0x9c2336, dutt: true, perlen: true, dame: true },
   direktor: { haut: 0xeab58c, haar: 0x2c201c, anzug: 0x2b2f45, weste: 0xf5ece0, fliege: 0xc9242c, kurz: true },
-  graefin: { haut: 0xf7cdb0, haar: 0xd9b25c, kleid: 0xb02535, hut: 0xb02535, perlen: true, dame: true },
+  graefin: { haut: 0xf7cdb0, haar: 0xd9b25c, kleid: 0xb02535, hut: blumenhut, perlen: true, dame: true },
   monsieur: { haut: 0xf1b98f, haar: 0x5d3a28, anzug: 0x5a2a3c, weste: 0xd9b36a, fliege: 0x2f6b4b, bart: 'gross', kurz: true },
   tante: { haut: 0xf5c7a8, haar: 0xd8d2cf, kleid: 0x3e6b58, lockig: true, brille: true, perlen: true, dame: true },
   professor: { haut: 0xf3c19d, haar: 0xefe9df, anzug: 0x5d4632, weste: 0x8a9a5c, fliege: 0x3f5f9c, lockig: true, brille: true, bart: 'mittel', glatze: true },
   signora: { haut: 0xc98a5e, haar: 0x1f1719, kleid: 0xc08a24, dutt: true, perlen: true, dame: true },
+  kapitaen: { haut: 0xc18056, haar: 0xe4d7c1, anzug: 0x182e52, weste: 0xfaf0d5, fliege: 0xc83930, glatze: true, bart: 'mittel', hut: kapitaensmuetze },
+  diva: { haut: 0x89452e, haar: 0x291824, kleid: 0x803c99, frisur: afro, hut: diadem, perlen: true, dame: true },
+  maestro: { haut: 0xf2b784, haar: 0xa44421, anzug: 0xb65521, weste: 0xffcc68, fliege: 0x17704c, bart: 'klein', brille: true, frisur: kurzhaar, hut: barett },
+  baronin: { haut: 0xf7c6ae, haar: 0x9d3f22, kleid: 0x298267, frisur: zoepfe, hut: apfelhut, dame: true },
+  krokant: { haut: 0x713d29, haar: 0x21161b, anzug: 0x43294f, weste: 0xeeb959, fliege: 0xc22050, frisur: kurzhaar, hut: zylinder },
+  lady: { haut: 0xe4a977, haar: 0x201928, kleid: 0x10617b, frisur: bob, hut: federschmuck, perlen: true, dame: true },
   kritiker: { haut: 0xf6c3a0, haar: 0xfaf6ef, anzug: 0x1f1b1d, weste: 0xfaf3e8, fliege: 0x8a1a24, bart: 'gross', glatze: true, monokel: true, streng: true },
   pianist: { haut: 0xf0bd95, haar: 0x241a19, anzug: 0x231f22, weste: 0xfaf3e8, fliege: 0x231f22, bart: 'mittel', lockig: true },
 };
@@ -139,11 +223,12 @@ function gast(art) {
     },
     kopf: (b) => {
       kopfform(b, g.haut, g.dame ? 0.96 : 1); nase(b, g.haut, g.dame ? 0.78 : 1);
-      if (g.glatze) { for (const s of [-1, 1]) for (const [x, y, z, r] of [[0.235, 0.2, -0.03, 0.085], [0.225, 0.1, -0.02, 0.085], [0.17, 0.13, -0.15, 0.09]]) b.bei(x * s, y, z, () => b.mit(haar).kugel(r, 1, 0.12, Math.round(x * 100))); b.bei(0, 0.1, -0.2, () => b.mit(haar).kugel(0.1, 1, 0.1)); } else if (g.dutt) { b.mit(haar); b.bei(0, 0.22, -0.045, () => { b.mass(1.06, 1, 1); b.kugel(0.262, 1, 0.04, 9); }); b.bei(0, 0.46, -0.1, () => b.kugel(0.13, 1, 0.08, 3)); for (const s of [-1, 1]) b.bei(s * 0.2, 0.31, 0.07, () => b.kugel(0.09, 1, 0.08, 4)); } else if (g.lockig) { locken(b, g.haar, 1.1); for (const [x, y, z, r] of [[0, 0.37, -0.02, 0.15], [0.13, 0.35, 0.03, 0.11], [-0.13, 0.35, 0.03, 0.11], [0, 0.36, 0.11, 0.1]]) b.bei(x, y, z, () => b.mit(haar).kugel(r, 1, 0.12, Math.round(x * 70 + 9))); } else if (g.kurz) { b.mit(haar); b.bei(0, 0.215, -0.045, () => { b.mass(1.04, 0.98, 0.98); b.kugel(0.262, 1, 0.035, 8); }); for (const [x, r] of [[-0.1, 0.1], [0.04, 0.11], [0.14, 0.08]]) b.bei(x, 0.39, 0.09, () => b.kugel(r, 1, 0.1, 6)); } else { b.mit(haar); b.bei(0, 0.2, -0.05, () => { b.kugel(0.268, 1, 0.04, 7); }); for (const s of [-1, 1]) b.bei(s * 0.22, 0.03, -0.02, () => b.kugel(0.1, 1, 0.1, 5)); }
+      if (g.frisur) g.frisur(b, haar);
+      else if (g.glatze) { for (const s of [-1, 1]) for (const [x, y, z, r] of [[0.235, 0.2, -0.03, 0.085], [0.225, 0.1, -0.02, 0.085], [0.17, 0.13, -0.15, 0.09]]) b.bei(x * s, y, z, () => b.mit(haar).kugel(r, 1, 0.12, Math.round(x * 100))); b.bei(0, 0.1, -0.2, () => b.mit(haar).kugel(0.1, 1, 0.1)); } else if (g.dutt) { b.mit(haar); b.bei(0, 0.22, -0.045, () => { b.mass(1.06, 1, 1); b.kugel(0.262, 1, 0.04, 9); }); b.bei(0, 0.46, -0.1, () => b.kugel(0.13, 1, 0.08, 3)); for (const s of [-1, 1]) b.bei(s * 0.2, 0.31, 0.07, () => b.kugel(0.09, 1, 0.08, 4)); } else if (g.lockig) { locken(b, g.haar, 1.1); for (const [x, y, z, r] of [[0, 0.37, -0.02, 0.15], [0.13, 0.35, 0.03, 0.11], [-0.13, 0.35, 0.03, 0.11], [0, 0.36, 0.11, 0.1]]) b.bei(x, y, z, () => b.mit(haar).kugel(r, 1, 0.12, Math.round(x * 70 + 9))); } else if (g.kurz) { b.mit(haar); b.bei(0, 0.215, -0.045, () => { b.mass(1.04, 0.98, 0.98); b.kugel(0.262, 1, 0.035, 8); }); for (const [x, r] of [[-0.1, 0.1], [0.04, 0.11], [0.14, 0.08]]) b.bei(x, 0.39, 0.09, () => b.kugel(r, 1, 0.1, 6)); } else { b.mit(haar); b.bei(0, 0.2, -0.05, () => { b.kugel(0.268, 1, 0.04, 7); }); for (const s of [-1, 1]) b.bei(s * 0.22, 0.03, -0.02, () => b.kugel(0.1, 1, 0.1, 5)); }
       if (g.bart) schnauz(b, g.haar, g.bart); if (g.brille) brille(b, 0x8a6a2c); if (g.monokel) monokel(b);
       if (g.dame) { for (const s of [-1, 1]) b.bei(s * 0.268, 0.09, 0.02, () => b.mit(F.gold).kugel(0.025, 1, 0)); }
     },
-    hut: g.hut ? (b) => { b.mit(stoff(g.hut)).dreh([[0.2, 0.02], [0.36, 0], [0.37, 0.012], [0.21, 0.04], [0.19, 0.15], [0.14, 0.18]], 14, { deckel: true, boden: true }); b.mit(F.rotDunkel).dreh([[0.214, 0.04], [0.205, 0.085]], 14); b.bei(0.18, 0.08, 0.1, () => b.mit(F.rose).kugel(0.06, 1, 0.15)); } : null, hutOrt: [0, 0.344, -0.01],
+    hut: g.hut, hutOrt: [0, 0.344, -0.01],
     arm: (b) => (g.dame ? arm(b, stoffA, 0xf7efe4) : arm(b, stoffA, g.haut)), bein: (b) => schuh(b, g.dame ? stoff(0xd9b89a) : stoffA),
   };
 }

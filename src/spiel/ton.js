@@ -1,10 +1,13 @@
 // Musik und Geräusche entstehen im Browser. An der Schwingtür wechseln die
 // Perspektiven, die Band spielt im selben Takt weiter.
 import { spieleTakt, setzeTempo, TAKT } from './musik.js';
+import { GAESTE } from '../gemeinsam/daten.js';
 
 const Z = (a, b) => a + Math.random() * (b - a), wahl = (l) => l[Math.floor(Math.random() * l.length)], hz = (n) => 440 * 2 ** ((n - 69) / 12);
 
-const STIMME = { baron: 92, madame: 225, direktor: 108, graefin: 250, monsieur: 135, tante: 190, professor: 118, signora: 270, kritiker: 100, koch0: 150, koch1: 178, koch2: 128, koch3: 205 };
+const STIMME = { baron: 92, madame: 225, direktor: 108, graefin: 250, monsieur: 135, tante: 190, professor: 118, signora: 270,
+  kapitaen: 86, diva: 290, maestro: 155, baronin: 207, krokant: 127, lady: 172,
+  kritiker: 100, koch0: 150, koch1: 178, koch2: 128, koch3: 205 };
 const VOKAL = { a: [800, 1250], e: [420, 2000], i: [300, 2300], o: [450, 850], u: [330, 750], ö: [400, 1500], ü: [290, 1800], ä: [620, 1750] };
 
 // Je Raum: Lautstärke, wenn man drin steht; Rest durch die geschlossene Tür; wie dumpf dieser Rest ist (Hz)
@@ -138,7 +141,7 @@ export class Ton {
     // Rauchmelder: in der Küche nicht zu überhören, im Saal nur noch ein feines Piepsen hinter der Tür.
     // Wenn es erst qualmt, piepst er einzeln und langsamer: Dann ist noch Zeit
     if (this.brennt && this.piep < bis) { const t = Math.max(c.currentTime, this.piep || 0) + 0.02, feuer = this.brennt > 1; for (const d of feuer ? [0, 0.16, 0.32] : [0]) { this.ton_(t + d, 2090, 2090, 0.1, 0.078, 'triangle', this.kanal.k.effekt); if (this.wo === 's') this.ton_(t + d, 2090, 2090, 0.1, feuer ? 0.009 : 0.013, 'sine', this.kanal.s.effekt); } this.piep = t + (feuer ? 1.25 : 1.9); }
-    if (this.gemurmel < bis) { if (Math.random() < 0.3) this.klang('glas', 0.14, 's'); else this.rede(wahl(Object.keys(STIMME).slice(0, 8)), 'mamu la romi na wenu', 's', 0.05); this.gemurmel = c.currentTime + Z(1.2, 3.6); }
+    if (this.gemurmel < bis) { if (Math.random() < 0.3) this.klang('glas', 0.14, 's'); else this.rede(wahl(GAESTE).figur, 'mamu la romi na wenu', 's', 0.05); this.gemurmel = c.currentTime + Z(1.2, 3.6); }
     const b = this.stufen.kochen; if (b > 0 && this.blubb < bis) { this.klang('blubb', b * Z(0.15, 0.4)); this.blubb = c.currentTime + Z(0.05, 0.28) / (0.4 + b); }
   }
   // ---------- Dauergeräusche ----------
