@@ -1,9 +1,10 @@
 // Licht der Räume. Werte sind nach Augenmass auf die Konzeptbilder abgestimmt.
 import { STATIONEN as S, RAUM, HINDERNISSE, amOrt } from '../src/gemeinsam/grundriss.js';
 import '../src/gemeinsam/orte/index.js';      // trägt die Grundrisse aller Orte ein
-const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7], REGEN = [0.68, 0.82, 0.98];
+const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7], REGEN = [0.68, 0.82, 0.98], MITTAG = [1.0, 0.95, 0.8], WEISS = [1.0, 0.96, 0.86];
 /** Jeder Raum, der gebacken wird: an welchem Ort er steht, in welcher Datei er gebaut wird und wie die Funktion dort heisst */
-export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche' }, saal: { ort: 'cuisine', datei: 'saal', baut: 'saal' }, 'ausfahrt-kueche': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'kueche' }, 'ausfahrt-saal': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'saal' } };
+export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche' }, saal: { ort: 'cuisine', datei: 'saal', baut: 'saal' }, 'ausfahrt-kueche': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'kueche' }, 'ausfahrt-saal': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'saal' },
+  'mensa-kueche': { ort: 'mensa', datei: 'mensa', baut: 'kueche' }, 'mensa-saal': { ort: 'mensa', datei: 'mensa', baut: 'saal' } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
 const weit = (y, z) => [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) => [[x, y, z], [x, y - 1.6, z - 1.2]]);
@@ -73,6 +74,29 @@ const LICHT = {
       { ort: [-0.8, 1.7, -4.7], radius: 1.0, farbe: REGEN, staerke: 3.2, frei: 0.4 },                    // graues Morgenlicht durchs Fenster
       { ort: [3.3, 1.6, -4.4], radius: 0.6, farbe: REGEN, staerke: 1.6, frei: 0.4 },                     // und durch die Tür
       ...[[-9.05, -2.3], [-5.85, -2.3], [-7.25, 1.4]].map(([x, z]) => ({ ort: [x, 2.6, z], radius: 0.3, farbe: NEON, staerke: 2.5, frei: 0.25 })),      // Küche
+    ],
+  }),
+  // Mensa: kurz vor zwölf, die Sonne steht hoch über dem Pausenhof und scheint durch die Fensterbänder. Dazu runde Deckenlampen. Nebenan (8,4 m) der andere Raum
+  'mensa-kueche': () => ({
+    auge: [0, 4.7, 7.4], kameras: [...weit(5.6, 8.8), ...weit(4.8, 7.2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
+    grund: [0.3, 0.3, 0.26],
+    himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.46 + 0.5 * oben + 0.36 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.6 : 0); aus[0] = k; aus[1] = k * 0.96; aus[2] = k * 0.84; },
+    lampen: [
+      ...[[-2.2, -0.9], [0.9, -0.9], [-2.2, 1.5], [0.9, 1.5]].map(([x, z]) => ({ ort: [x, 2.85, z], radius: 0.3, farbe: WEISS, staerke: 1.9, frei: 0.25 })),
+      ...[-1.8, 1.2].map((x) => ({ ort: [x, 3.2, -4.6], radius: 1.0, farbe: MITTAG, staerke: 3.4, frei: 0.4 })),      // Sonne durchs Fensterband
+      ...[[6.5, -1.2], [10.0, 1.3]].map(([x, z]) => ({ ort: [x, 2.85, z], radius: 0.34, farbe: WEISS, staerke: 2.4, frei: 0.3 })),      // Gästebereich
+      { ort: [8.6, 2.2, -4.9], radius: 1.1, farbe: MITTAG, staerke: 3.0, frei: 0.4 },
+    ],
+  }),
+  'mensa-saal': () => ({
+    auge: [0, 4.9, 8.0], kameras: [...weit(5.8, 9.9), ...weit(5.0, 8.0), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 3.6], [0, 2.4, 5.6]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    grund: [0.27, 0.27, 0.23],
+    himmel: (x, y, z, aus) => { const k = 0.34 + 0.45 * Math.max(0, y) + 0.36 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0); aus[0] = k; aus[1] = k * 0.96; aus[2] = k * 0.84; },
+    lampen: [
+      ...[[-1.9, -1.2], [1.6, -1.2], [-1.9, 1.3], [1.6, 1.3]].map(([x, z]) => ({ ort: [x, 2.85, z], radius: 0.34, farbe: WEISS, staerke: 1.9, frei: 0.3 })),
+      ...[-1.4, 1.8].map((x) => ({ ort: [x, 2.0, -4.9], radius: 1.1, farbe: MITTAG, staerke: 3.6, frei: 0.4 })),      // Sonne durch die grossen Fenster
+      { ort: [6.2, 1.6, -1.7], radius: 0.8, farbe: MITTAG, staerke: 2.0, frei: 0.4 },                                   // und durch die Tür zum Pausenhof
+      ...[[-10.6, -0.9], [-7.5, -0.9], [-10.6, 1.5], [-7.5, 1.5]].map(([x, z]) => ({ ort: [x, 2.85, z], radius: 0.3, farbe: WEISS, staerke: 1.6, frei: 0.25 })),      // Küche
     ],
   }),
 };

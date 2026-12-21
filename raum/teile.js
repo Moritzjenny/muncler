@@ -2,6 +2,7 @@
 import { stoff } from '../src/gemeinsam/bau.js';
 import { grundform, zufall } from '../src/gemeinsam/form.js';
 import { F } from './farben.js';
+import { TABLETT as FT, SCHALE } from '../src/gemeinsam/tablett.js';
 
 export const ZUTATFARBE = { kartoffel: 0xc98c42, karotte: 0xf07f22, tomate: 0xd92f20, gurke: 0x3f7d33, zwiebel: 0xd39a4a, steak: 0xb5322c, schnitzel: 0xd9a05a, wurst: 0xc98a6a, zitrone: 0xf2d23c, kartoffelsalat: 0xe8cf7a };
 const P2 = Math.PI * 2;
@@ -161,4 +162,17 @@ export function aussen(b, R, h, vorne) {
   b.flaeche([[R.x0 - w, h, R.z0], [R.x1 + w, h, R.z0], [R.x1 + w, h, R.z0 - w], [R.x0 - w, h, R.z0 - w]]);
   b.flaeche([[R.x0 - w, h, vorne], [R.x0, h, vorne], [R.x0, h, R.z0], [R.x0 - w, h, R.z0]]);
   b.flaeche([[R.x1, h, vorne], [R.x1 + w, h, vorne], [R.x1 + w, h, R.z0], [R.x1, h, R.z0]]);
+}
+
+/** Das Tablett der Mensa mit drei Fächern (Masse: tablett.js). Der Boden der Fächer liegt auf y = dick, das Tablett steht auf y = 0 */
+export function faechertablett(b, s = stoff(0x517eb0, { art: 'glanz' })) {
+  const { b: x, t: z, innenB: ix, innenT: iz, rand, steg, stegX, dick: d } = FT, e = 0.006;
+  b.mit(s).kasten(-x, 0, -z, x, d, z, 0.006); b.kasten(-x, d, -z, -ix, d + rand, z, 0.005); b.kasten(ix, d, -z, x, d + rand, z, 0.005); b.kasten(-ix, d, -z, ix, d + rand, -iz, 0.005); b.kasten(-ix, d, iz, ix, d + rand, z, 0.005);
+  b.kasten(stegX - e, d, -iz, stegX + e, d + steg, iz, 0.004); b.kasten(stegX + e, d, -e, ix, d + steg, e, 0.004);
+}
+/** Einsatzschale aus Blech, innen hohl. Der Ursprung liegt in der Mitte auf der Höhe ihres Rands */
+export function gnschale(b, s = F.stahl) {
+  const { b: x, t: z, h, rand: r } = SCHALE, d = 0.006;
+  b.mit(s); b.kasten(-x, -h, -z, x, -h + d, z, 0.004); b.kasten(-x, -h, -z, -x + d, 0, z, 0.003); b.kasten(x - d, -h, -z, x, 0, z, 0.003); b.kasten(-x, -h, -z, x, 0, -z + d, 0.003); b.kasten(-x, -h, z - d, x, 0, z, 0.003);
+  b.kasten(-x - r, -0.006, -z - r, x + r, 0, -z + d, 0.002); b.kasten(-x - r, -0.006, z - d, x + r, 0, z + r, 0.002); b.kasten(-x - r, -0.006, -z, -x + d, 0, z, 0.002); b.kasten(x - d, -0.006, -z, x + r, 0, z, 0.002);
 }

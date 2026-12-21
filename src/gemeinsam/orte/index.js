@@ -10,7 +10,7 @@ import { HOCHZEIT } from './hochzeit.js';
 import { ZUG } from './zug.js';
 import { CUISINE } from './cuisine.js';
 import * as BASIS from '../daten.js';
-import { eintragen } from '../grundriss.js';
+import { eintragen, PLAN } from '../grundriss.js';
 
 /** Die Laufbahn von unten nach oben */
 export const LEITER = [AUSFAHRT, CHILBI, MENSA, OCHSEN, HUETTE, HOCHZEIT, ZUG, CUISINE];
@@ -44,6 +44,10 @@ export const regeln = (id) => REGELN[id] || REGELN[FINALE];
 const TIEF = ['MAKEL', 'ENTSETZT', 'SAALWURF', 'ABSCHIED', 'UNGEDULD', 'ZEILEN', 'GERAET'], DATEN = {};
 function mische(a, b) { const aus = { ...a }; for (const k in b) aus[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a?.[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? mische(a[k], b[k]) : b[k]; return aus; }
 /** Alle Zahlen und Texte, wie sie an diesem Ort gelten */
+/** Dasselbe für den Ort, der gerade gilt (amOrt): für alles, was keinen Zustand zur Hand hat */
+export const hier = () => datenVon(PLAN.id);
+/** Wie spät es am Ort ist, in Stunden. Ein Abend dauert vier Stunden; in der Mensa wird bis zwölf vorgekocht (z.zwoelf), dann läuft der Mittag bis eins */
+export function stunde(z) { const D = datenVon(z.ort), M = D.MITTAG; if (!M) return (ORTE[z.ort]?.uhr ?? 19) + Math.min(4, (z.t / D.ABEND.dauer) * 4); return z.t < z.zwoelf ? M.uhr[0] + (12 - M.uhr[0]) * (z.t / z.zwoelf) : 12 + (M.uhr[1] - 12) * Math.min(1, (z.t - z.zwoelf) / Math.max(1, D.ABEND.dauer - z.zwoelf)); }
 export function datenVon(id) { const o = ort(id); return (DATEN[o.id] ||= { ...BASIS, ...Object.fromEntries(Object.entries(o.daten || {}).map(([k, v]) => [k, TIEF.includes(k) ? mische(BASIS[k], v) : v])) }); }
 /** Die Gerichte, die an diesem Ort auf der Karte stehen können */
 export const gerichteVon = (id) => { const von = (o) => Object.keys(BASIS.GERICHTE).filter((g) => (BASIS.GERICHTE[g].ort || FINALE) === o), l = von(ort(id).id); return l.length ? l : von(FINALE); };      // ein Ort, der noch keine eigenen hat, kocht die des Finales

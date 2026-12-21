@@ -154,6 +154,10 @@ export const AUSFAHRT = {
     { name: 'Turnvater Köbi', figur: 'reisegast', zeichen: 'K', muss: true, sieht: 'Reisecar-Gast: Glatze mit weissem Haarkranz, weisser Schnauz, Trainingsanzug in Petrol und Violett, weisse Turnschuhe' },
     { name: 'Frau Hurtig', figur: 'mantelmutter', zeichen: 'H', muss: true, sieht: 'dunkler Dutt, gelber Mantel mit Knöpfen, braune Handtasche, hat es eilig' },
     { name: 'Noldi (7)', figur: 'kind', zeichen: 'N', sieht: 'Kind, etwa zwei Drittel so gross: gelbe Kappe, roter Pulli. Kommt an fast jedem Ort wieder vor' },
+    { name: 'Pannenhelfer Dragan', figur: 'pannenhilfe', zeichen: 'D', sieht: 'dunkelblaue Jacke mit gelben Leuchtstreifen, Wollmütze, schaut streng' },
+    { name: 'Töff-Trudi', figur: 'bikerin', zeichen: 'T', sieht: 'rote Zöpfe, schwarze Lederjacke, roter Schal, Handschuhe, Brille' },
+    { name: 'Camper Wisi', figur: 'camper', zeichen: 'W', sieht: 'Sonnenhut, grüne Jacke, grosser Rucksack, kleiner Bart' },
+    { name: 'Linienbus-Lydia', figur: 'busfahrerin', zeichen: 'L', sieht: 'dunkelblaue Uniform, türkise Krawatte, Schirmmütze, Brille' },
   ],
   gerichte: [
     { name: 'Schnitzel mit Pommes', ab: 1, wie: 'Schnitzel in der Pfanne wenden, Kartoffel in Stäbchen schneiden und frittieren, ein Schnitz Zitrone aus der Schale' },

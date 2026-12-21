@@ -208,6 +208,7 @@ export class Ton {
       case 'trommel': for (let i = 0; i < 16; i++) W(i * 0.075, 0.1 + i * 0.016, 900, 0.06, 1.2); this.glocke(t + 1.25, 1046, 0.9, 0.2 * k, z); break;
       case 'schritt': W(0, 0.06, Z(350, 520), 0.05, 1); break;
       case 'wecker': for (let i = 0; i < 22; i++) this.glocke(t + i * 0.06, i % 2 ? 2350 : 2120, 0.09, 0.2 * k, z, [1, 2.4, 3.1]); break;
+      case 'schulglocke': for (let i = 0; i < 26; i++) this.glocke(t + i * 0.055, i % 2 ? 1560 : 1640, 0.1, 0.17 * k, z, [1, 2.4, 3.6]); break;
       case 'pieps': for (let i = 0; i < 3; i++) this.ton_(t + i * 0.22, 1760, 1760, 0.12, 0.2 * k, 'square', z); break;
       case 'saege': this.ton_(t, 130, 210, 2.1, 0.22 * k, 'sawtooth', z); W(0, 0.25, 4200, 2.1, 0.4); for (let i = 0; i < 8; i++) W(0.25 + i * 0.22, 0.5, 6200, 0.07, 1.6); break;
       case 'spuelt': W(0, 0.5, 900, 1.3, 0.5); W(0.1, 0.3, 2600, 1.1, 0.6); this.ton_(t, 70, 62, 1.3, 0.3 * k, 'sine', z); break;

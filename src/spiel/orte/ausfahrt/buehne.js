@@ -25,7 +25,7 @@ function kaffeemaschine() {
   Object.assign(g.userData, { tasse, strahl, lampe: (f) => l.material.color.setHex(f) }); return g;
 }
 /** Handgeschriebener Zettel als Aufsteller, von beiden Seiten zu lesen */
-function zettel(zeilen) {
+export function zettel(zeilen) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 144; const x = c.getContext('2d'); x.fillStyle = '#f5edd6'; x.fillRect(0, 0, 256, 144); x.strokeStyle = '#b53622'; x.lineWidth = 8; x.strokeRect(6, 6, 244, 132);
   x.fillStyle = '#8e2a1c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 46px Georgia, serif'; x.fillText(zeilen[0], 128, 52); x.fillStyle = '#3a2a22'; x.font = '600 26px Georgia, serif'; x.fillText(zeilen[1], 128, 104);
   const bild = new CanvasTexture(c); bild.colorSpace = SRGBColorSpace; const m = new MeshBasicMaterial({ map: bild }), g = new Group();

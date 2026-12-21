@@ -1,10 +1,13 @@
 // Küchengeräte und lose Dinge als kantige Modelle.
-import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape, LatheGeometry, ConeGeometry, DoubleSide, SphereGeometry } from 'three';
+import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape, LatheGeometry, ConeGeometry, DoubleSide, SphereGeometry, InstancedMesh, Object3D, Color } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
-import { pfeffermuehle, ente, schienentablett, TABLETT } from '../../raum/teile.js';
-import { zufall } from '../gemeinsam/form.js';
+import { pfeffermuehle, ente, schienentablett, TABLETT, gnschale } from '../../raum/teile.js';
+import { zufall, neuesStueck } from '../gemeinsam/form.js';
+import { ZUTATEN, GAR } from '../gemeinsam/daten.js';
+import { SCHALE } from '../gemeinsam/tablett.js';
+import { stueckNetz, faerben, ESSEN } from './essen.js';
 
 const P2 = Math.PI / 2, EISEN = stoff(0x3a3432, { art: 'metall' }), EISEN2 = stoff(0x4c4542, { art: 'glanz' }), INNEN = stoff(0x2c2724, { art: 'glanz' }), GRIFF = stoff(0x5a2f1e, { art: 'glanz' }), KLINGE = stoff(0xd8d6d2, { art: 'metall' }), SCHNEIDE = stoff(0xf4f2ee, { art: 'metall' }), ROT = stoff(0xc9242c, { art: 'glanz' });
 
@@ -99,7 +102,8 @@ export const serviette = () => bauen((b) => { b.mit(F.tuch).kasten(-0.09, 0, -0.
 export const scherben = () => bauen((b) => { const r = zufall(8); for (let i = 0; i < 9; i++) b.bei((r() - 0.5) * 0.42, 0.006, (r() - 0.5) * 0.36, () => { b.drehY(r() * 6); b.drehX((r() - 0.5) * 0.5); b.mit(i % 3 ? F.porzellan : F.gold); const g = 0.04 + r() * 0.05; b.weg([[0, 0.006, -g], [g * 0.9, 0.012, g * 0.5], [-g * 0.7, 0.004, g * 0.7]], [0, -1, 0]); b.weg([[0, 0, -g], [g * 0.9, 0.006, g * 0.5], [-g * 0.7, 0, g * 0.7]], [0, 1, 0]); }); });
 /** Pfütze: eine flache, unregelmässige Lache mit Glanzlichtern und ein paar Spritzern */
 export function pfuetzeBild(art) {
-  const [f, hell] = { wasser: [0xaadbe6, 0xffffff], sauce: [0x8f3d12, 0xe9a05c], wein: [0x8a1a34, 0xe0708a], oel: [0xe0ad3c, 0xfff0b0], kaffee: [0x4a2814, 0xb98a5c] }[art] || [0xaadbe6, 0xffffff], g = new Group(), stoff_ = (c, o, n) => new MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 - n, polygonOffsetUnits: -3 - n });
+  if (art === 'erbsen') { const g = new Group(), m = new InstancedMesh(new SphereGeometry(0.017, 8, 6), new MeshPhongMaterial({ color: 0x86b440, shininess: 60 }), 34), h = new Object3D(); for (let i = 0; i < 34; i++) { const w = i * 2.39996, r = 0.05 + 0.4 * Math.sqrt((i * 0.618) % 1); h.position.set(Math.cos(w) * r, 0.017, Math.sin(w) * r * 0.8); h.updateMatrix(); m.setMatrixAt(i, h.matrix); } m.frustumCulled = false; g.add(m); return g; }      // Erbsen am Boden: lauter kleine Kugellager
+  const [f, hell] = { wasser: [0xaadbe6, 0xffffff], sauce: [0x8f3d12, 0xe9a05c], wein: [0x8a1a34, 0xe0708a], oel: [0xe0ad3c, 0xfff0b0], kaffee: [0x4a2814, 0xb98a5c], brei: [0xe6d08a, 0xfff6cf] }[art] || [0xaadbe6, 0xffffff], g = new Group(), stoff_ = (c, o, n) => new MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 - n, polygonOffsetUnits: -3 - n });
   const lache = (x, z, r, m, n, w = 1) => { const p = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, q = r * (1 + 0.16 * w * Math.sin(2 * a + n) + 0.11 * w * Math.sin(3 * a + n * 2.1) + 0.05 * w * Math.sin(5 * a + n)); p.push(new Vector2(Math.cos(a) * q, Math.sin(a) * q * 0.78)); } const k = new Mesh(new ShapeGeometry(new Shape(p)), m); k.rotation.x = -Math.PI / 2; k.position.set(x, 0.006 + n * 0.0004, z); k.renderOrder = 1 + n * 0.1; g.add(k); };
   const grund = stoff_(f, art === 'wasser' ? 0.6 : 0.94, 0), glanz = stoff_(hell, 0.5, 2); lache(0, 0, 0.38, grund, 0); for (const [x, z, r] of [[0.5, -0.12, 0.05], [-0.46, 0.2, 0.06], [0.28, 0.36, 0.04]]) lache(x, z, r, grund, 1, 0.4); lache(-0.12, -0.1, 0.09, glanz, 3, 0.5); lache(0.08, -0.17, 0.035, glanz, 4, 0.3); return g;
 }
@@ -168,3 +172,51 @@ export const tuerfluegel = (breite, hoehe, glas, T = {}) => {
     b.mit(zier); for (const s of [1, -1]) { const ring = []; for (let i = 0; i <= 18; i++) ring.push([m + Math.cos((i / 18) * Math.PI * 2) * (r + 0.015), y + Math.sin((i / 18) * Math.PI * 2) * (r + 0.015), s * vorn]); b.rohr(ring, 0.026, 6, false); b.kasten(0.03, 0.03, s > 0 ? vorn : -vorn - 0.012, breite - 0.03, 0.32, s > 0 ? vorn + 0.012 : -vorn, 0.004); b.kasten(breite - 0.14, 0.78, s > 0 ? vorn : -vorn - 0.05, breite - 0.09, 1.18, s > 0 ? vorn + 0.05 : -vorn, 0.012); for (const q of [0.3, hoehe - 0.3]) b.kasten(-0.01, q - 0.07, s > 0 ? vorn : -vorn - 0.02, 0.12, q + 0.07, s > 0 ? vorn + 0.02 : -vorn, 0.006); }
   }, false)); const s = new Mesh(new CylinderGeometry(breite * 0.27, breite * 0.27, 0.01, 20), glas); s.rotation.x = P2; s.position.set(breite / 2, hoehe * 0.72, 0); g.add(s); return g;
 };
+
+// ---------- Mensa: Schalen, Säcke und Kellen ----------
+const MENSASTAHL = stoff(0xb6afa4, { art: 'metall', rau: 0.45 }), hilfM = new Object3D();
+const MENGE = { erbse: [56, -0.004], hackball: [12, -0.014], stock: [5, 0.002], penne: [22, -0.004] };      // so viele Stücke liegen obenauf, und so tief stecken sie in der Masse
+/** Die Farbe dessen, was im Kessel oder in der Schale liegt: von roh nach gar, und angebrannt wird es dunkel */
+export function inhaltFarbe(zutat, k = 0.8, b = 0) { const Z = ZUTATEN[zutat], c = new Color(Z.haut).lerp(new Color(Z.gar), Math.min(1, k / 0.8)); if (b > GAR.verbrannt) c.multiplyScalar(0.28); else if (b > 0.75) c.lerp(new Color(0x4a2610), Math.min(0.8, (b - 0.75) * 0.7)); return c; }
+/**
+ * Was in einer Schale oder einem Kessel liegt: eine Masse in der Farbe der Zutat, obenauf einzelne Stücke. form: [halbe Breite, halbe Tiefe] oder ein Halbmesser.
+ * Der Ursprung liegt am Boden. userData.setze(zutat, n, voll, tief, k, b): n Portionen von «voll», das Gefäss ist «tief»
+ */
+export function inhalt(form) {
+  const g = new Group(), rund = typeof form === 'number', masse = new Mesh(rund ? new CylinderGeometry(form, form * 0.94, 1, 22).translate(0, -0.5, 0) : new BoxGeometry(form[0] * 2, 1, form[1] * 2).translate(0, -0.5, 0), new MeshPhongMaterial({ shininess: 26, specular: 0x554433 })); g.add(masse); let stuecke = null, art = null, sig = ''; g.visible = false;
+  g.userData.setze = (zutat, n = 0, voll = 8, tief = 0.13, k = 0.8, b = 0) => {
+    g.visible = !!zutat && n > 0.02; if (!g.visible) return;
+    if (art !== zutat) {
+      if (stuecke) { g.remove(stuecke); stuecke.geometry.dispose(); } art = zutat; sig = ''; const [zahl, sinkt] = MENGE[zutat] || [12, 0], st = neuesStueck(1, zutat, 0), m = stueckNetz(st); stuecke = new InstancedMesh(m.geometry, ESSEN, zahl); stuecke.frustumCulled = false; Object.assign(stuecke.userData, { m, st, zahl }); g.add(stuecke);
+      for (let i = 0; i < zahl; i++) { const u = (i * 0.618034) % 1, v = (i * 0.754877) % 1, w = i * 2.39996; if (rund) { const r = (form - 0.05) * Math.sqrt((i + 0.5) / zahl); hilfM.position.set(Math.cos(w) * r, sinkt, Math.sin(w) * r); } else { const rd = zutat === 'stock' ? 0.075 : 0.03; hilfM.position.set((u * 2 - 1) * (form[0] - rd), sinkt, (v * 2 - 1) * (form[1] - rd)); } hilfM.rotation.set(zutat === 'stock' ? 0 : zutat === 'penne' ? (u - 0.5) * 0.5 : i * 1.3, i * 2.1, zutat === 'stock' || zutat === 'penne' ? 0 : i * 0.7); hilfM.updateMatrix(); stuecke.setMatrixAt(i, hilfM.matrix); }
+      stuecke.instanceMatrix.needsUpdate = true;
+    }
+    const s = k.toFixed(1) + '|' + b.toFixed(1); if (sig !== s) { sig = s; const st = stuecke.userData.st; st.k = k; st.b = st.b.map(() => b); faerben(stuecke.userData.m, st); masse.material.color.copy(inhaltFarbe(zutat, k, b)); }
+    const h = Math.max(0.01, tief * (0.1 + 0.82 * Math.min(1, n / voll))); masse.scale.y = h; masse.position.y = h; stuecke.position.y = h; stuecke.count = Math.max(1, Math.round(stuecke.userData.zahl * Math.min(1, n / 1.2)));
+  };
+  return g;
+}
+/** Einsatzschale aus Blech mit dem, was drin ist. Der Ursprung liegt in der Mitte auf der Höhe ihres Rands. userData.setze(schale, voll): schale = { zutat, n, k, b } oder nichts */
+export function gnSchale(s = MENSASTAHL) {
+  const g = new Group(), i = inhalt([SCHALE.b - 0.008, SCHALE.t - 0.008]); i.position.y = -SCHALE.h + 0.006; g.add(bauen((b) => gnschale(b, s)), i);
+  g.userData.setze = (d, voll = 8) => i.userData.setze(d?.zutat, d?.n || 0, voll, SCHALE.h - 0.016, d?.k, d?.b); return g;
+}
+/** Was man aus dem Vorrat der Mensa holt: der Sack Erbsen (tiefgekühlt), der Papiersack Kartoffelflocken, die Kiste Hackbällchen, der Sack Penne. Steht auf y = 0 */
+export function sackBild(zutat) {
+  const farbe = Number.parseInt(ZUTATEN[zutat].farbe.slice(1), 16);
+  return bauen((b) => {
+    if (zutat === 'hackball') { b.mit(stoff(0xbd8d58)).kasten(-0.2, 0, -0.14, 0.2, 0.2, 0.14, 0.008); b.mit(stoff(0x9c7242)).kasten(-0.202, 0.185, -0.025, 0.202, 0.203, 0.025, 0); b.mit(stoff(farbe, { art: 'glanz' })).kasten(-0.12, 0.05, 0.14, 0.12, 0.15, 0.144, 0); b.kasten(-0.12, 0.05, -0.144, 0.12, 0.15, -0.14, 0); return; }
+    const s = zutat === 'erbse' ? stoff(0xe9f2ee, { art: 'glanz' }) : stoff(0xdcc9a2);
+    b.mit(s).kasten(-0.17, 0, -0.09, 0.17, 0.34, 0.09, 0.07); b.kasten(-0.15, 0.33, -0.012, 0.15, 0.39, 0.012, 0.008);      // oben zugenäht
+    b.mit(stoff(farbe, { art: 'glanz' })); b.kasten(-0.13, 0.1, 0.088, 0.13, 0.25, 0.094, 0.004); b.kasten(-0.13, 0.1, -0.094, 0.13, 0.25, -0.088, 0.004);
+    if (zutat === 'erbse') for (let i = 0; i < 5; i++) b.bei(-0.07 + (i % 3) * 0.07, 0.15 + Math.floor(i / 3) * 0.055, 0.095, () => { b.mit(stoff(0x9ccf5a, { art: 'glanz' })); b.kugel(0.016, 0, 0); });
+  });
+}
+/** Schöpfkelle: Der Ursprung liegt in der Mitte der Schöpfe auf der Höhe ihres Rands, der Stiel zeigt nach +x und nach oben. userData.lade(zutat, k, b): was drin liegt, oder nichts */
+export function schoepfkelle() {
+  const g = new Group(), r = 0.058, voll = new Mesh(new SphereGeometry(r - 0.004, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), new MeshPhongMaterial({ shininess: 30 })); voll.scale.y = 0.42; voll.position.y = -0.012; voll.visible = false;
+  g.add(bauen((b) => { b.mit(MENSASTAHL).dreh([[0, -r * 0.92], [r * 0.5, -r * 0.8], [r * 0.87, -r * 0.46], [r, 0], [r - 0.005, 0], [r * 0.83, -r * 0.42], [r * 0.46, -r * 0.72], [0, -r * 0.82]], 16); b.rohr([[r - 0.004, -0.004, 0], [r + 0.04, 0.03, 0], [r + 0.075, 0.12, 0], [r + 0.09, 0.3, 0]], 0.0065, 6); b.mit(stoff(0x2a2624, { art: 'glanz' })).rohr([[r + 0.09, 0.3, 0], [r + 0.095, 0.4, 0]], 0.011, 6); }), voll);
+  g.userData.lade = (was, k, b) => { voll.visible = was != null; if (typeof was === 'number') voll.material.color.setHex(was); else if (was) voll.material.color.copy(inhaltFarbe(was, k, b)); }; return g;      // was: eine Zutat oder eine Farbe (Sauce)
+}
+/** Käsereibe mit einem Stück Käse: für den Reibkäse über den Penne. Der Ursprung liegt unten an der Reibe */
+export const kaesereibe = () => bauen((b) => { b.mit(MENSASTAHL).kasten(-0.035, 0, -0.004, 0.035, 0.15, 0.004, 0.003); b.mit(stoff(0x2a2624, { art: 'glanz' })).kasten(-0.03, 0.15, -0.008, 0.03, 0.2, 0.008, 0.006); b.mit(stoff(0x6c6661)); for (let i = 0; i < 12; i++) b.kasten(-0.024 + (i % 3) * 0.02, 0.02 + Math.floor(i / 3) * 0.03, 0.004, -0.012 + (i % 3) * 0.02, 0.028 + Math.floor(i / 3) * 0.03, 0.006, 0); b.mit(stoff(0xf2d572, { art: 'glanz' })).bei(0, 0.07, 0.03, () => { b.drehX(0.3); b.prisma([[-0.03, -0.03], [0.03, -0.03], [0, 0.04]], -0.02, 0.02, 0.004); }); });

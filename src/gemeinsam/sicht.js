@@ -2,7 +2,8 @@
 // kann ihm auffallen. Darum hilft es wirklich, die verbrannte Seite nach unten zu drehen, Sauce drüber
 // zu giessen oder Petersilie davor zu legen.
 import { strahl, koerper, braunVon, HAUT } from './form.js';
-import { GAR, ZUTATEN, MAKEL, WUENSCHE } from './daten.js';
+import { GAR, ZUTATEN } from './daten.js';
+import { hier } from './orte/index.js';
 import { rezept, pruefe } from './wuensche.js';
 import { durcheinander } from './tablett.js';
 
@@ -50,7 +51,7 @@ export function sicht(teller) {
 }
 
 /** Ein Makel in Worten: «Kartoffel verbrannt», «ohne Sauce» */
-export const nenne = (m) => (m.wunsch ? WUENSCHE[m.wunsch].was : `${m.z ? ZUTATEN[m.z].name + ' ' : ''}${MAKEL[m.art].was}`);
+export const nenne = (m) => { const D = hier(); return m.wunsch ? D.WUENSCHE[m.wunsch].was : `${m.z ? ZUTATEN[m.z].name + ' ' : ''}${D.MAKEL[m.art].was}`; };      // Wünsche und manche Makel heissen je Ort anders
 
 /**
  * Alle Makel eines Tellers für einen Gast: [{ art, z, sichtbar }]. sichtbar = der Gast merkt es.

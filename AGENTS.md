@@ -9,6 +9,7 @@ Einstieg für alle, die am Spiel arbeiten (Menschen und KI-Agenten). Bei grösse
 | `docs/SPIELREGELN.md` | alle Regeln mit Zahlen |
 | `docs/STAND.md` | was fertig ist, was geprüft ist, was als Nächstes kommt |
 | `docs/ORTE.md` | **Version 16:** die Laufbahn über acht Orte (Plan, Geschichte, was gebaut ist, wie ein Ort im Code zusammenhängt, wer was baut) |
+| `docs/GASTFIGUREN.md` | die 56 Gästemodelle des zweiten Agenten: Schlüssel je Ort, Grösse, Haltungen |
 | `docs/DEPLOYMENT.md` | Server, Webseite, Admin-Seite |
 | `docs/bilder/` | Konzeptbilder von Moritz: sie geben Stil, Kamera, Farben und Minispiele vor |
 | `docs/bilder/orte/` | Vorlagen für die acht Orte der Version 16: je Ort Küche, Gästebereich, Figuren und Gerichte; `Bauvorlage.md` erklärt sie, `Orte.json` hat Farben und Listen |
@@ -40,6 +41,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /aktionen.js` | was man womit gerade tun kann (Knöpfe im Browser, Prüfung auf dem Server) |
 | `… /form.js` | schneidbare Zutaten: konvexe Körper aus Ebenen; ein Schnitt ist eine weitere Ebene |
 | `… /sicht.js` | was der Gast auf dem Teller sieht, und daraus die Makel |
+| `… /tablett.js` | Mensa: Masse von Tablett und Schale, die drei Fächer, was durcheinander liegt |
 | `… /wuensche.js` | Sonderwünsche der Gäste (Turm, Herz, Monogramm …): ob der Teller sie erfüllt, und das Rezept einer Bestellung (`rezept(g)`) |
 | `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
 | `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (im Finale ist die Tür in der Küche oben im Bild, im Saal unten; an der Raststätte sitzt sie in der Seitenwand neben der Durchreiche: `quer`). Je Ort ein Plan: `amOrt(id)` schaltet um, `PLAN`, `RAUM`, `STATIONEN` … zeigen auf den Ort, der gerade gilt |
@@ -53,7 +55,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `src/spiel/geraete.js` | Modelle der Küchengeräte und Werkzeuge (Messer, Fritteuse, Schneidemaschine, Geschirrspüler, Wecker, Spender) |
 | `src/spiel/streiche.js` | was einem die Kollegen antun (Schaum vor den Augen, Schwips, Hummer am Hintern), soweit es die eigene Figur betrifft |
 | `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |
-| `raum/` | die Räume als Code (`kueche.js` und `saal.js`: Finale; sonst je Ort eine Datei, Tabelle `RAEUME` in `licht.mjs`); `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht). `node raum/backen.mjs ausfahrt 24`: ein Ort als schnelle Vorschau |
+| `raum/` | die Räume als Code (`kueche.js` und `saal.js`: Finale; sonst je Ort eine Datei, Tabelle `RAEUME` in `licht.mjs`); `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht). `node raum/backen.mjs ausfahrt 24`: ein Ort als schnelle Vorschau. `npm run dev` zeigt die Räume aus `build/web`: nach dem Backen neu bauen |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |
 | `web/`, `admin/` | Startseite, Titelbild, Admin-Seite |
 | `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt; `browser/spielt.mjs` spielt die gebaute Seite in einem echten Browser an |

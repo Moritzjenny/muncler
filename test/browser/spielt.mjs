@@ -14,11 +14,11 @@ import { join, extname, resolve, dirname, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { VERSION } from '../../src/gemeinsam/daten.js';
-import { LEITER, FINALE } from '../../src/gemeinsam/orte/index.js';
+import { LEITER, FINALE, regeln, datenVon } from '../../src/gemeinsam/orte/index.js';
 
 const W = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), WEB = join(W, 'build/web'), PAKET = join(W, 'build/server/muncler-server.mjs');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' };
-const warte = (ms) => new Promise((f) => setTimeout(f, ms)), fehler = [], aufraeumen = [], ERSTER = LEITER.find((o) => o.gebaut), FINALE_AB = LEITER.slice(0, -1).reduce((s, o) => s + o.abende, 0) + 1;
+const warte = (ms) => new Promise((f) => setTimeout(f, ms)), fehler = [], aufraeumen = [], ERSTER = LEITER.find((o) => o.gebaut), FINALE_AB = LEITER.slice(0, -1).reduce((s, o) => s + o.abende, 0) + 1, ALLE = LEITER.map((o, i) => [o, LEITER.slice(0, i).reduce((s, x) => s + x.abende, 0) + 1]).filter(([o]) => o.gebaut);
 const gut = (text) => console.log('  ✓ ' + text), pruefe = (ok, text) => { if (!ok) throw new Error(text); gut(text); };
 /** Wartet auf etwas im Browser, gibt aber sofort auf, wenn die Seite inzwischen einen Fehler gemeldet hat */
 const bis = (v, was) => { let i; return Promise.race([v, new Promise((_, nein) => { i = setInterval(() => { if (fehler.length) nein(new Error('Fehler auf der Seite')); }, 200); })]).catch((e) => { throw new Error(`${was}: ${e.message.split('\n')[0]}`); }).finally(() => clearInterval(i)); };
@@ -82,6 +82,15 @@ try {
   if (warFrei) await a.click('#menueknopf'); if (!(await verlassen.waitFor({ timeout: 8000 }).then(() => true, () => false))) await a.evaluate(() => document.getElementById('menueknopf').click());
   await verlassen.click(); const zurueck = await a.waitForFunction((f) => document.body.classList.contains('titel') && M.welt.ort === f && M.welt.titel, FINALE, { timeout: 30000 }).then(() => true, () => false); pruefe(zurueck, 'Allein: Über das Menü zurück zum Titelbild');
   pruefe(!fehler.length, 'Allein: keine Fehler auf der Seite'); await a.context().close();
+  // Jeder gebaute Ort für sich: mit gewählter Stufe allein hinein. Seine Räume werden erst jetzt geladen; die Zeit muss laufen, es muss gezeichnet werden,
+  // und am Schluss muss die Zeitung erscheinen (sie ist das Einzige, was aus dem Ende einer Schicht wieder hinausführt), auch mit einem Sonderwunsch im Album
+  for (const [o, ab] of ALLE) {
+    const p = await seite(browser, 'Bruno', adresse, { 'mc.stufe': ab, 'mc.stufeWahl': ab }); await p.click('#k-allein'); await imAbend(p); const v = await lage(p), dort = v.ort === o.id && v.bild === o.id; pruefe(dort, `${o.name}: Der Einsatz beginnt dort, wenn man die Stufe ${ab} wählt` + (dort ? '' : ` Regeln: ${v.ort}, Bild: ${v.bild}`));
+    const geht = await p.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [v.t, v.bilder], { timeout: 30000 }).then(() => true, () => false); pruefe(geht, `${o.name}: Die Zeit läuft und es wird gezeichnet`);
+    const wunsch = regeln(o.id).wuensche ? Object.keys(datenVon(o.id).WUENSCHE).at(-1) : null; await p.evaluate((w) => { const K = M.netz.kueche; K.album.push({ teller: { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] }, gericht: K.z.karte[0], gast: 'Probe', note: 4, makel: [], wunsch: w, erfuellt: true }); K.beenden(false); }, wunsch);
+    const zeitung = await bis(p.waitForFunction(() => { const f = document.getElementById('fenster'); return f && !f.hidden && !!f.querySelector('.zeitung'); }, null, { timeout: 20000 }), `${o.name}: Die Zeitung erscheint nicht`).then(() => true); pruefe(zeitung, `${o.name}: Am Schluss erscheint die Zeitung` + (wunsch ? ` (mit dem Wunsch «${datenVon(o.id).WUENSCHE[wunsch].kurz}» im Album)` : ''));
+    pruefe(!fehler.length, `${o.name}: keine Fehler auf der Seite`); await p.context().close();
+  }
 
   // Zu zweit: Küche aufmachen, mit dem Einladungslink dazukommen, Türen auf, und was die eine tut, sieht der andere
   const b = await seite(browser, 'Bruno', adresse, { 'mc.stufe': FINALE_AB, 'mc.stufeWahl': FINALE_AB }); await b.click('#k-zusammen'); await b.waitForSelector('#lobby .codefeld', { timeout: 30000 }); const code = (await b.textContent('#lobby .codefeld')).trim();

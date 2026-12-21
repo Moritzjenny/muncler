@@ -2,6 +2,8 @@
 // Masse in Metern im Bild des Tabletts: x nach rechts, z zu der Seite hin, an der geschöpft wird. Der Boden der Fächer ist y = 0.
 // Regeln (was liegt im falschen Fach?), Physik (Rand und Stege) und Bild rechnen mit denselben Zahlen.
 export const TABLETT = { b: 0.3, t: 0.22, innenB: 0.28, innenT: 0.2, rand: 0.024, steg: 0.016, stegX: 0.02, dick: 0.012 };      // b, t: halbe Breite und Tiefe aussen; rand, steg: so hoch stehen sie über dem Boden der Fächer
+/** Die Einsatzschale aus Blech (nur fürs Bild): halbe Breite und Tiefe innen, Höhe, und wie weit der Rand übersteht. Sie hängt an ihrem Rand */
+export const SCHALE = { b: 0.18, t: 0.23, h: 0.15, rand: 0.016 };
 /** Die Fächer: das grosse links, rechts ein hinteres und ein vorderes. [x0, z0, x1, z1] */
 export const FAECHER = [[-TABLETT.innenB, -TABLETT.innenT, TABLETT.stegX, TABLETT.innenT], [TABLETT.stegX, -TABLETT.innenT, TABLETT.innenB, 0], [TABLETT.stegX, 0, TABLETT.innenB, TABLETT.innenT]];
 /** In welchem Fach liegt dieser Punkt? 0 bis 2, oder -1: auf dem Rand oder daneben */

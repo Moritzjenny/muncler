@@ -316,7 +316,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Raststätte. Nach dem letzten Abend eines Orts sagt die Zeitung, warum es weitergeht, und der Knopf heisst «Weiter: <nächster Ort>».
   Orte, die noch nicht gebaut sind, werden übersprungen. Stufe 0 ist das freie Spiel (ohne Laufbahn, immer am selben Ort).
 - **Null Sterne:** Das Lokal wird geschlossen, und derselbe Abend kommt noch einmal.
-- **Auf der Startseite** («Wo geht es weiter?») lässt sich jede schon erreichte Stufe wählen. Wer eine Küche öffnet, bestimmt ihre Stufe;
+- **Auf der Startseite** («Wo geht es weiter?») lässt sich jede schon erreichte Stufe wählen (solange gebaut wird: jeder gebaute Ort, siehe `docs/ORTE.md`). Wer eine Küche öffnet, bestimmt ihre Stufe;
   wer dazukommt, spielt dort mit.
 - **Kasse und Geräte** reisen mit. Ein gekauftes Gerät wirkt aber nur an Orten, an denen es einen Platz hat (`regeln.laden`), und nur
   diese Geräte bietet der Laden dort an.
@@ -349,3 +349,34 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   der Durchreiche. Wer seinen Kaffee nicht bekommt, zahlt 3 Franken weniger.
 - **Selber trinken:** 20 Sekunden lang geht man 1.3-mal so schnell, und die Hand zittert in den Minispielen (halb so stark wie bei
   «Fünf Espresso»).
+
+### Mensa (Berufsschule, Stufen 5 und 6)
+
+- **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 105 Sekunden, zu zweit 92, zu
+  dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 10 Leute
+  (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Keine Karten, kein Wein, kein Hummer, keine
+  Küchenbesichtigung, kein Kritiker, kein Laden. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
+- **Kessel:** Einen Sack vom Vorrat in einen der drei Kippkessel leeren: Das gibt 16 Portionen. Gar nach 15 Sekunden (Erbsen), 20
+  (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
+  13, Erbsen nie; danach brennt es in 10 Sekunden an (die Lampe am Kessel blinkt orange). Ist es gar (Lampe grün), hält der Kessel
+  warm. Nur die Penne verkochen: nach 62 Sekunden.
+- **Kippen:** Eine Schale auf den Wagen vor dem Kessel stellen und die Taste halten: 2,6 Portionen je Sekunde laufen hinein, eine
+  Schale fasst 8. Wer weiterhält, wenn sie voll ist, oder ohne Schale kippt: Ab 2,2 Portionen daneben liegt eine Pfütze (Erbsen am
+  Boden sind Kugellager).
+- **Schöpftisch:** vier Plätze für Schalen, unter jedem ein Fach für die Reserve. Ist die obere Schale leer, holt ein Griff die
+  Reserve herauf; die leere wandert ins Fach darunter und will zurück unter den Kessel.
+- **Schöpfen:** Der Gast nimmt ein Tablett vom Stapel und stellt sich an einen der zwei Plätze der Durchreiche. Sein Tablett liegt
+  auf dem Pass. Im Minispiel hat jede Zutat ihre Kelle: Eine Kelle gibt 3 Hackbällchen, 1 Kartoffelstock, 7 Erbsen oder 6 Penne und
+  braucht eine Portion aus der Schale. Was aus der Kelle fällt, fällt wirklich; was neben dem Tablett landet, liegt am Boden. «Tablett
+  rüberschieben» (oder Enter) gibt es dem Gast: Er schaut es an wie einen Teller (Makel, Ausreden), hält die Karte ans Gerät und
+  setzt sich. Esc, E oder «Zurück»: Man tritt zurück, das Tablett bleibt liegen, der Gast wartet weiter (etwa um eine Schale zu
+  holen). Eine Schale mit einem Rest unter einer Kelle gilt als leer; unter einem Kessel wird der Rest verworfen.
+- **Gerichte:** Menü 1 (9 Franken): Hackbällchen (mindestens 2), Kartoffelstock, Erbsen (mindestens 4), jedes in seinem Fach, sonst
+  «durcheinander». Ab dem zweiten Mittag Menü 2 (8): Penne (mindestens 4) mit Tomatensauce aus der Saucenkelle und Reibkäse (mindestens
+  dreimal reiben).
+- **Wünsche:** «Ohne Erbsen», «Doppelt Stock» (zwei Kellen), «Ohne Käse». Am ersten Mittag jeder Fünfte, am zweiten jeder Dritte.
+- **Die Schlange:** Stehen schon 5 an (zu zweit 6, zu dritt 7, zu viert 8), kehrt der Nächste um und geht zum Kebab. Jeder zweite,
+  der so geht, kostet einen halben Stern.
+- **Tabletts:** Es gibt 8 (zu zweit 9, zu dritt 10, zu viert 11). Nach dem Essen bringt der Gast seins zur Rückgabe: Es rutscht
+  schmutzig in die Spüle. Die Rückgabe fasst 6; ist sie voll, bleibt das Tablett auf dem Tisch stehen und muss abgeräumt werden. Ohne
+  sauberes Tablett auf dem Stapel steht die Schlange: abwaschen.

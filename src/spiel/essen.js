@@ -5,7 +5,8 @@ import { ZUTATEN, RIESIG } from '../gemeinsam/daten.js';
 import { DRECK_GITTER } from '../gemeinsam/sicht.js';
 import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
-import { gruenzeug, stern, ente } from '../../raum/teile.js';
+import { gruenzeug, stern, ente, faechertablett } from '../../raum/teile.js';
+import { TABLETT } from '../gemeinsam/tablett.js';
 import { stoff as baustoff } from '../gemeinsam/bau.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
 
@@ -82,7 +83,7 @@ export function faerben(m, st) {
 }
 
 // ---------- Sauce, Petersilie, Salz ----------
-const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }), ketchup: new MeshPhongMaterial({ color: 0xb3261e, shininess: 110, specular: 0xf0b0a0 }) };
+const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }), ketchup: new MeshPhongMaterial({ color: 0xb3261e, shininess: 110, specular: 0xf0b0a0 }), tomatensauce: new MeshPhongMaterial({ color: 0xc2371c, shininess: 70, specular: 0xe0a080 }) };
 /** Was über den Teller kommt: die Tunke des Orts (an der Raststätte Ketchup), sonst Dressing auf Salat und Sauce auf allem anderen */
 export const saucenArt = (dressing) => PLAN.TUNKE?.art || (dressing ? 'dressing' : 'fleisch');
 const TROPFEN = new IcosahedronGeometry(1, 3), hilf = new Object3D();
@@ -124,6 +125,18 @@ export function tellerNetz(dreckig = false) {
 }
 export function bruehe() { return bauen((b) => { b.mit(baustoff(0xd98f2e, { art: 'glanz' })).dreh([[0.205, 0.0265], [0, 0.0268]], 28); for (let i = 0; i < 12; i++) b.bei(Math.cos(i * 2.4) * (0.03 + i * 0.013), 0.027, Math.sin(i * 2.4) * (0.03 + i * 0.013), () => { b.mit(baustoff(0xf2bd52, { art: 'glanz' })); b.dreh([[0.008 + (i % 3) * 0.003, 0], [0, 0.0012]], 8); }); }, false); }
 
+/** Das Tablett der Mensa mit seinen drei Fächern (Masse: tablett.js). Der Boden der Fächer liegt bei y = TABLETT.dick */
+export function tablettNetz(dreckig = false) {
+  return bauen((b) => {
+    faechertablett(b);
+    if (dreckig) for (let i = 0; i < 10; i++) b.bei((((i * 0.618) % 1) - 0.5) * 0.5, TABLETT.dick, (((i * 0.377) % 1) - 0.5) * 0.34, () => { b.mit(baustoff([0x8a4f2c, 0x86b440, 0xf3df94, 0xc2371c][i % 4], { art: 'glanz' })); b.mass(1, 0.14, 0.8); b.kugel(0.016 + (i % 4) * 0.006, 1, 0.1, i); });
+  });
+}
+/** Reibkäse: ein Häufchen heller Späne */
+export function reibkaese() { return bauen((b) => { b.mit(baustoff(0xf6e3a1)); for (let i = 0; i < 9; i++) b.bei(Math.cos(i * 2.4) * 0.0065 * Math.sqrt(i), 0.0015 + (i % 3) * 0.0024, Math.sin(i * 2.4) * 0.0065 * Math.sqrt(i), () => { b.drehY(i * 1.9); b.drehZ(((i % 3) - 1) * 0.25); b.kasten(-0.014, 0, -0.0018, 0.014, 0.003, 0.0018, 0); }); }, false); }
+/** Liegt das Essen an diesem Ort auf Tabletts statt auf Tellern? */
+export const aufTabletts = () => !!PLAN.SCHOEPF;
+
 /** Zeigt eine Liste von Stücken und hält sie aktuell. */
 export class Haufen extends Group {
   constructor() { super(); this.netze = new Map(); }
@@ -139,15 +152,15 @@ export class Haufen extends Group {
   weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); m.geometry.dispose(); this.netze.delete(i); } }
   leeren() { for (const i of [...this.netze.keys()]) this.weg(i); }
 }
-/** Ein Teller mit allem darauf */
+/** Ein Teller mit allem darauf. In der Mensa (t.tablett) ist es ein Tablett mit drei Fächern, und statt Petersilie liegt Reibkäse darauf */
 export class TellerBild extends Group {
-  constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); }
+  constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); this.hoch = TELLERHOEHE; }
   zeige(t, dressing = false) {
-    const d = !!t.dreckig; if (!this.teller || this.dreckig !== d) { if (this.teller) this.remove(this.teller); this.teller = tellerNetz(d); this.dreckig = d; this.add(this.teller); }
+    const d = !!t.dreckig, tab = !!t.tablett; if (!this.teller || this.dreckig !== d || this.tablett !== tab) { if (this.teller) this.remove(this.teller); this.teller = tab ? tablettNetz(d) : tellerNetz(d); this.dreckig = d; this.tablett = tab; this.add(this.teller); this.hoch = tab ? TABLETT.dick : TELLERHOEHE; this.haufen.position.y = this.gruen.position.y = this.hoch; if (this.sauce) this.sauce.position.y = this.hoch; this.gruenStand = null; }
     this.haufen.zeige(t.teile || []);
     if (!!t.bruehe !== !!this.suppe) { if (this.suppe) this.remove(this.suppe); this.suppe = t.bruehe ? bruehe() : null; if (this.suppe) this.add(this.suppe); }
-    const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = saucenArt(dressing); if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = TELLERHOEHE; this.add(this.sauce); } this.sauce?.zeige(t.sauce || []); }
-    const g = JSON.stringify(t.gruen || []); if (g !== this.gruenStand) { this.gruenStand = g; this.gruen.clear(); for (const [x, y, z, w] of t.gruen || []) { const p = petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gruen.add(p); } }
+    const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = saucenArt(dressing); if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = this.hoch; this.add(this.sauce); } this.sauce?.zeige(t.sauce || []); }
+    const g = JSON.stringify(t.gruen || []); if (g !== this.gruenStand) { this.gruenStand = g; this.gruen.clear(); for (const [x, y, z, w] of t.gruen || []) { const p = tab ? reibkaese() : petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gruen.add(p); } }
   }
 }
 export const hatDressing = (teile) => !teile.some((t) => t.z === 'steak') && teile.some((t) => t.z === 'gurke' || t.z === 'tomate');

@@ -79,15 +79,24 @@ Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma 
 
 ### 3 · Mensa (Berufsschule) — viel, schnell, aus drei Kesseln
 
+**Gebaut (Version 16.2).** Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md` unter «Mensa».
+
 - **Ablauf in zwei Teilen:** Bis zwölf wird vorgekocht: Kessel füllen, rühren, Schalen an den Schöpftisch tragen. Um Punkt zwölf geht
   die gelbe Tür auf, und die Lernenden schieben ihre Tabletts über die Rollenbahn. Am Schöpftisch füllt man die Fächer. Leere Schale
-  gegen volle tauschen (Kessel kippen: nicht zu weit). Tabletts kommen aufs Rückgaberegal und müssen gewaschen werden.
-- **Küche:** drei Kippkessel hinten, Schöpftisch mit drei Schalen vorn, Tablettstapel beidseits, Abwasch rechts.
+  gegen volle tauschen (Kessel kippen: nicht zu weit). Tabletts kommen durch die Rückgabe in die Spüle und müssen gewaschen werden.
+- **Küche:** hinten drei Kippkessel, vor jedem ein Wagen für die Schale; links Vorrat (Säcke auf Paletten); rechts an der Wand zum
+  Gästebereich der Schöpftisch mit vier Schalenplätzen (darunter je eine Reserve) und zwei Pässen, daneben die Tür und vorne die Spüle
+  mit der Rückgabe. Der Gästebereich liegt wie an der Raststätte rechts neben der Küche: Rollenbahn mit Tablettstapel und Kartenleser,
+  zwei lange Tische mit acht Plätzen, hinten die gelbe Tür zum Pausenhof.
 - **Gerichte:** Menü 1 (Hackbällchen, Kartoffelstock, Erbsen); am zweiten Mittag dazu Menü 2 (Penne mit Tomatensauce und Käse).
 - **Kniff: die Uhr.** Was um zwölf nicht im Kessel ist, fehlt. Die Lernenden sind nicht heikel, aber viele: Wird die Schlange zu
   lang, gehen die Hintersten zum Kebab. Und Erbsen am Boden sind Kugellager.
-- **Neu:** das Minispiel **Schöpfen** (Kelle eintauchen, über dem richtigen Fach kippen; der Gast sieht, was im falschen Fach liegt
-  und was über den Rand hängt), Kippkessel, Tabletts mit Fächern. Wünsche im Mensa-Ton: «Ohne Erbsen!», «Doppelt Stock».
+- **Neu:** das Minispiel **Schöpfen** (je Zutat eine Kelle; ein Klick kippt sie dort aus, wo der Zeiger ist, und was herausfällt,
+  fällt wirklich: Der Gast sieht, was im falschen Fach liegt), Kippkessel, Tabletts mit Fächern. Wünsche im Mensa-Ton: «Ohne
+  Erbsen!», «Doppelt Stock», «Ohne Käse».
+- **Im Code:** `src/gemeinsam/orte/mensa.js` (Plan, Regeln, Zahlen), `raum/mensa.js`, `src/spiel/orte/mensa/buehne.js` (Kessel,
+  Schalen, Uhrzeiger, Hoftür), `Schoepfen` in `minispiele.js` (`miniFuer` wählt es am Pass), `tablett.js` (Masse von Tablett und
+  Schale, Fächer), `test/mensa.test.mjs`.
 
 ### 4 · Goldener Ochsen (Dorfbeiz) — zum ersten Mal an den Tisch
 
@@ -168,7 +177,7 @@ Zwei Agenten arbeiten nebeneinander, getrennt nach Dateien:
 | `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste dieses Orts | **zweiter Agent** |
 | `src/spiel/figuren.js`, Block `STIMME` in `src/spiel/ton.js` | Baukasten der Figuren, Stimmen | **zweiter Agent** |
 | `raum/`, `src/gemeinsam/` sonst, `src/spiel/` sonst, `test/`, `docs/` | Räume, Regeln, Bild, Minispiele | erster Agent |
-| `docs/bilder/orte/` | Vorlagen | zweiter Agent liefert, erster legt ab |
+| `docs/bilder/orte/` | Vorlagen der acht Orte; `00-Lagerhalle/`: die Lobby (noch nicht gebaut) | zweiter Agent |
 
 Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hochzeit`, `zug`, `cuisine`.
 
@@ -187,6 +196,10 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
   `TUER`, `EIMER`, `LICHT` (Farben), `TUNKE` (was beim Anrichten aus der Flasche kommt), `SCHIENE.durch` (Blick durch die Durchreiche).
 - **Bild:** `welt.js` baut Küche und Gästebereich aus dem Plan und wechselt mit `ortWechseln(ort)`. Was nur ein Ort hat, steht in
   seinem Bühnenbild (`buehne.js`: `einrichten`, `uebernehmen`, `schritt`, `ereignis`).
+- **Was man von oben nicht sehen soll** (Pausenhof, Nachbarraum hinter der Wand): Der Raum bekommt aussen eine dunkle Kappe auf
+  Wandhöhe (`kappe` in `raum/mensa.js`). Ihr Stoff ist `fest` (der Bäcker lässt die Farbe genau so, in der Farbe des Hintergrunds) und
+  `grob` (wird nicht fein geteilt). Sie verdeckt nur den Blick von oben: kein Schatten, und aus der Ich-Sicht sieht man durch sie
+  den Himmel. Was höher ist als die Wand (Himmel, Baumkronen), gehört in `nurIch`.
 - **Laden:** Die gebackenen Räume eines Orts (`web/raum-<ort>-kueche.bin` …, Tabelle `RAEUME` in `haupt.js`) werden erst geholt, wenn
   man dorthin geht. Das Titelbild spielt immer im Finale.
 - **Ein neuer Ort braucht also:** `plan`, `regeln`, `daten` in `src/gemeinsam/orte/<id>.js`, die Räume in `raum/<id>.js` samt Eintrag
@@ -197,6 +210,8 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
 
 Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in die Quere kommt:
 
+- **Stand 21.12.2026:** Der zweite Agent hat 56 Figuren für die sieben neuen Orte geliefert (`docs/GASTFIGUREN.md`). Raststätte und
+  Mensa haben je acht eigene Gäste. Das Spiel gibt `ansteht` und `tablett` mit und hebt Kinder im Sitzen an (`figur.d.gross`).
 - **Der Schlüssel ist die Abmachung.** In `src/gemeinsam/orte/<id>.js` steht je Gast `figur` (Schlüssel), `name`, `sieht`
   (Aussehen nach der Vorlage) und `muss: true` für die drei aus der Vorlage; diese zuerst, in der Reihenfolge der Leiter. Das Spiel
   ruft nur `new Figur('<schluessel>')`. Fehlt ein Schlüssel noch, steht der Baron da: Beide Seiten können in jeder Reihenfolge pushen.
@@ -222,9 +237,9 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
 1. **Gerüst** (gebaut)**:** Ort in den Regeln (Grundriss, Gerichte, Sprüche je Ort), Laufbahn im Browser (Stufe, Startseite, Zeitung mit
    Geschichte), Räume je Ort backen und nachladen, Blechköche und Probe je Ort. Das Finale muss dabei grün bleiben.
 2. **Letzte Ausfahrt** (gebaut)**:** prüft die Tablettschiene. Damit ist die Laufbahn spielbar: Raststätte, dann Finale.
-3. **Mensa:** prüft das Schöpfen.
-4. **Hochzeit:** prüft Tablett, Torte und den freien Service.
-5. **Chilbi, Goldener Ochsen, Berghütte, Speisewagen** in dieser Reihenfolge.
+3. **Mensa** (gebaut, Version 16.2)**:** prüft das Schöpfen.
+4. **Chilbi** (als Nächstes, Wunsch von Moritz: «der Foodtruck»), dann **Hochzeit** (Tablett, Torte, freier Service).
+5. **Goldener Ochsen, Berghütte, Speisewagen** in dieser Reihenfolge.
 
 Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 
@@ -233,7 +248,10 @@ Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 - **Wer schon gespielt hat** (so gebaut)**:** Wer neu ist, beginnt an der Raststätte. Wer vor Version 16 schon Abende in der Muncler
   Cuisine hatte, behält sie: Bei ihm steht unter «Wo geht es weiter?» sein Abend im Finale, und mit dem Pfeil nach links kommt er
   an jede Stufe davor, auch an die Raststätte.
-- **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, dann
-  Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
+- **Alles wählbar, solange gebaut wird** (Wunsch von Moritz, 21.12.2026)**:** Unter «Wo geht es weiter?» steht jeder gebaute Ort von
+  Anfang an zur Wahl, niemand muss die Laufbahn erst durchspielen (`ALLES_OFFEN` in `src/spiel/haupt.js`). Der wirklich erreichte
+  Stand bleibt gespeichert. **Vor der Veröffentlichung wieder ausschalten.**
+- **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, Mensa,
+  dann Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
 - **Anzahl Abende:** 2, 2, 2, 3, 2, 1, 2. Das Fest ist ein einziger langer Abend.
 - **Chilbi zu viert:** siehe dort.

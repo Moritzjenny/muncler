@@ -1,6 +1,7 @@
 // Echte Physik (Rapier) für die Minispiele und fürs Ablegen von Stücken.
 // Rapier ist gross (0,5 MB) und wird darum erst geladen, wenn die Titelseite schon da ist.
 import { koerper, braunVon, dreheZurueck, tiefe, massstab, RIESE } from '../gemeinsam/form.js';
+import { TABLETT } from '../gemeinsam/tablett.js';
 
 let R = null, laden = null;
 export const physikDa = () => !!R;
@@ -14,7 +15,7 @@ export function ladePhysik(url) {
 export const WELT = { g: 9.8, reibung: 1, hoch: 1, lang: 1, bebt: 0 };
 export function abendPhysik(g = 9.8, reibung = 1) { const hoch = 0.4 + 0.6 * Math.sqrt(g / 9.8); Object.assign(WELT, { g, reibung, hoch, lang: (hoch * 9.8) / g }); }
 
-const FEIN = new Set(['pfanne', 'teller', 'brett']), klemm = (x, a, b) => Math.max(a, Math.min(b, x)), Z = (a, b) => a + Math.random() * (b - a), AB = [0, -1, 0], stossen = (k, s) => { k.setLinvel(s.v, true); k.setAngvel(s.w, true); };
+const FEIN = new Set(['pfanne', 'teller', 'brett', 'tablett']), klemm = (x, a, b) => Math.max(a, Math.min(b, x)), Z = (a, b) => a + Math.random() * (b - a), AB = [0, -1, 0], stossen = (k, s) => { k.setLinvel(s.v, true); k.setAngvel(s.w, true); };
 const viertel = (achse, w) => { const s = Math.sin(w / 2), c = Math.cos(w / 2); return { x: achse === 'x' ? s : 0, y: achse === 'y' ? s : 0, z: achse === 'z' ? s : 0, w: c }; };
 const mal = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w });
 
@@ -36,7 +37,7 @@ function huelle(k) {
 }
 
 export class Physik {
-  /** art: brett | pfanne | topf | teller | schuessel | spuele. Der Ursprung liegt auf dem Boden des Gefässes. */
+  /** art: brett | pfanne | topf | teller | schuessel | spuele | tablett. Der Ursprung liegt auf dem Boden des Gefässes. */
   constructor(art) {
     this.w = new R.World({ x: 0, y: -WELT.g, z: 0 }); this.w.timestep = 1 / 60; this.w.integrationParameters.lengthUnit = 0.15; this.w.numSolverIterations = 6;
     this.koerper = new Map(); this.rest = 0; this.art = art; this.zaeh = 0; this.grob = false;
@@ -52,6 +53,13 @@ export class Physik {
     if (art === 'teller') { boden(0.18, 0.05, { reibung: 0.7 }); rand(0.172, 0.105, 1.36, 20, { reibung: 0.7 }); k(R.ColliderDesc.cuboid(0.6, 0.05, 0.5).setTranslation(0, -0.066, 0)); }
     if (art === 'schuessel') { boden(0.1, 0.05); rand(0.1, 0.17, 0.75, 14); }
     if (art === 'spuele') k(R.ColliderDesc.cuboid(0.4, 0.05, 0.28).setTranslation(0, -0.05, 0));
+    if (art === 'tablett') {      // Mensa (Masse: tablett.js): der Boden der drei Fächer, aussen der Rand, dazwischen die Stege, darunter der Tisch
+      const T = TABLETT, u = 0.03, kante = (bx, h, bz, x, z, o) => k(R.ColliderDesc.cuboid(bx, (h + u) / 2, bz).setTranslation(x, (h - u) / 2, z), o);
+      k(R.ColliderDesc.cuboid(T.b, u, T.t).setTranslation(0, -u, 0), { reibung: 0.8, sprung: 0.04 });
+      for (const s of [-1, 1]) { kante(T.b, T.rand, (T.t - T.innenT) / 2, 0, (s * (T.t + T.innenT)) / 2, { sprung: 0.05 }); kante((T.b - T.innenB) / 2, T.rand, T.t, (s * (T.b + T.innenB)) / 2, 0, { sprung: 0.05 }); }
+      kante(0.006, T.steg, T.innenT, T.stegX, 0, { sprung: 0.05 }); kante((T.innenB - T.stegX) / 2, T.steg, 0.006, (T.innenB + T.stegX) / 2, 0, { sprung: 0.05 });
+      k(R.ColliderDesc.cuboid(1.2, 0.05, 0.7).setTranslation(0, -T.dick - 0.05, 0));
+    }
   }
   dazu(st, o = {}) {
     const d = R.RigidBodyDesc.dynamic().setTranslation(...(o.p || st.p)).setRotation({ x: st.q[0], y: st.q[1], z: st.q[2], w: st.q[3] }).setCcdEnabled(true).setLinearDamping(0.25).setAngularDamping(0.7);
@@ -90,7 +98,7 @@ export class Physik {
   frei() { this.w.free(); this.koerper.clear(); }
 }
 
-/** Lässt Stücke nacheinander in ein Gefäss fallen und liefert, wie sie am Ende liegen. Dauert nur ein paar Millisekunden. */
+/** Lässt Stücke nacheinander in ein Gefäss fallen und liefert, wie sie am Ende liegen. Dauert nur ein paar Millisekunden. art: wie die Station heisst, oder 'tablett' für das Tablett der Mensa */
 export function setzen(art, teile, neue = teile) {
   if (!R) return null;
   const w = new Physik(art === 'pass' ? 'teller' : art), neu = new Set(neue.map((t) => t.i)), liste = teile.map((t) => ({ ...t, p: [...t.p], q: [...t.q] }));

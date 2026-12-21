@@ -50,10 +50,16 @@ export function aktionen(z, sp, id) {
       }
       return g.n > 0 ? [...ruehren, A('leeren', 'Kessel ausleeren (alles weg)')] : [];
     }
-    case 'schale': {      // ein Platz im Schöpftisch
-      const b = g.schale; if (besetzt) return [];
-      if (h?.art === 'schale') return b ? (kelleDrin(b) && !kelleDrin(h) ? [] : [A('tauschen', kelleDrin(b) ? 'Schalen tauschen' : 'Gegen die leere Schale tauschen')]) : [A('abstellen', 'Schale in den Schöpftisch')];
-      return !h && b && !kelleDrin(b) ? [A('nehmen', 'Leere Schale herausnehmen')] : [];
+    case 'schale': {      // ein Platz im Schöpftisch: oben die Schale, aus der geschöpft wird, im Fach darunter eine Reserve
+      const b = g.schale, r = g.reserve; if (besetzt) return [];
+      if (h?.art === 'schale') {
+        if (!b) return [A('abstellen', 'Schale in den Schöpftisch')];
+        const tauschen = kelleDrin(b) && !kelleDrin(h) ? [] : [A('tauschen', kelleDrin(b) ? 'Schalen tauschen' : 'Gegen die leere Schale tauschen')], reserve = !r && kelleDrin(h) ? [A('reserve', 'Als Reserve ins Fach darunter')] : [];
+        return kelleDrin(b) ? [...reserve, ...tauschen] : [...tauschen, ...reserve];
+      }
+      if (h) return [];
+      const hoch = kelleDrin(r) && !kelleDrin(b) ? [A('hoch', `Reserve heraufholen (${ZUTATEN[r.zutat].name})`)] : [], leer = (b && !kelleDrin(b)) || (r && !kelleDrin(r));
+      return [...hoch, ...(leer ? [A('nehmen', 'Leere Schale herausnehmen')] : [])];
     }
     case 'schalen':
       if (!h) return [A('nehmen', 'Leere Schale nehmen')];
@@ -112,7 +118,7 @@ export function aktionen(z, sp, id) {
       if (stuecke && h.teile.some((t) => t.d > 0.05) && !g.teile.length) return [A('ablegen', 'Abwaschen')];
       if (h) return [];
       if (g.teile.length) return g.teile.some((t) => t.d > 0.05) ? [A('mini', 'Abwaschen'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen')];
-      return [...(g.sauber > 0 ? [A('ausraeumen', `Geschirrspüler ausräumen (${g.sauber})`)] : []), ...(g.schmutzig > 0 ? [A('mini', `Teller waschen (${g.schmutzig})`)] : [])];
+      return [...(g.sauber > 0 ? [A('ausraeumen', `Geschirrspüler ausräumen (${g.sauber})`)] : []), ...(g.schmutzig > 0 ? [A('mini', `${regeln(z.ort).ausgabe === 'schoepftisch' ? 'Tabletts' : 'Teller'} waschen (${g.schmutzig})`)] : [])];
     case 'muell':
       if (stuecke || h?.art === 'scherben') return [A('weg', 'Wegwerfen')];
       if (h?.art === 'kaffee') return [A('weg', 'Kaffee wegschütten')];

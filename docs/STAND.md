@@ -1,12 +1,13 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.1.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.2.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Laufbahn über acht Orte (Version 16): Gerüst, erster Ort «Letzte Ausfahrt» (Raststätte), Finale | fertig, von Moritz noch nicht gespielt. Sechs Orte fehlen noch und werden übersprungen; die Gäste der Raststätte sehen noch aus wie der Baron (Figuren: zweiter Agent) |
-| Dreizehn Gerichte (sechs einfache für den ersten Abend), sechs Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen, einschenken) | fertig |
+| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Mensa, Finale | Raststätte von Moritz gespielt, Mensa noch nicht. Fünf Orte fehlen noch und werden übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
+| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte und Mensa haben je acht eigene Gäste |
+| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, zwei in der Mensa; sieben Minispiele mit Physik (schneiden, braten, kochen, anrichten, schöpfen, abwaschen, einschenken) | fertig |
 | Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -16,6 +17,52 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.1
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16.2: die Mensa (21.12.2026, Server und Webseite)
+
+Der dritte Ort der Laufbahn steht: die Mensa der Berufsschule. Regeln mit allen Zahlen: `docs/SPIELREGELN.md` unter «Mensa».
+
+- **Zwei Teile:** Bis zwölf wird vorgekocht (drei Kippkessel füllen, rühren, in Schalen kippen, Schalen an den Schöpftisch tragen).
+  Um zwölf läutet die Schulglocke, die gelbe Tür geht auf, und alle kommen auf einmal. Oben rechts steht, wie viele noch kommen.
+- **Neues Minispiel «Schöpfen»:** Man sieht den Schöpftisch von der Küche her, hinten das Tablett des Gasts mit drei Fächern. Jede
+  Zutat hat ihre Kelle; ein Klick kippt sie dort aus, wo der Zeiger ist, und was herausfällt, fällt wirklich (wer die Kelle dabei
+  schnell bewegt, schleudert es). Die nächste Kelle, die dem Gast noch fehlt, liegt von selbst in der Hand; ein Klick auf eine Schale
+  nimmt ihre Kelle. Am zweiten Mittag dazu Saucenkelle und Käsereibe für Menü 2.
+- **Der Raum:** Mintgrüne Kacheln mit gelber Reihe, Fenster auf den Pausenhof mit dem Schulhaus, Rollenbahn mit Tablettstapel und
+  Kartenleser, zwei lange Tische. Küche und Gästebereich liegen wie an der Raststätte nebeneinander, mit Durchreiche und Tür in
+  derselben Wand. Was sich bewegt (Kessel, Deckel, Schalen, Lampen an den Kesseln, Uhrzeiger, Hoftür), steht im Bühnenbild.
+- **Alle Orte wählbar:** Unter «Wo geht es weiter?» steht jeder gebaute Ort von Anfang an (Raststätte, Mensa, Finale), ohne die
+  Laufbahn durchzuspielen. Wunsch von Moritz für die Aufbauphase (`ALLES_OFFEN` in `haupt.js`).
+- **Figuren:** Die 56 Gäste des zweiten Agenten sind eingebaut. Raststätte und Mensa haben je acht eigene Leute (neu an der
+  Raststätte: Pannenhelfer Dragan, Töff-Trudi, Camper Wisi, Linienbus-Lydia; in der Mensa: Malik vom Zeichensaal, Noemi im ersten
+  Lehrjahr, Herr Zgraggen vom Hausdienst). Wer ansteht, wippt; wer ein Tablett trägt, hält es mit beiden Händen; Noldi sitzt höher.
+- **Bäcker:** Flächen können `fest` (bleiben genau in ihrer Farbe) und `grob` (werden nicht fein geteilt) sein. Damit bekommt ein
+  Raum aussen eine dunkle Kappe in der Farbe des Hintergrunds: Von oben sieht man nicht mehr über die Wände auf den Pausenhof.
+- **Geprüft:** `npm test` (228), darunter 31 für die Mensa (geübte Blechköche zu 1 bis 4 spielen beide Mittage, alle Gäste satt).
+  Im Browser ohne Fenster und Ton: beide Räume von oben und aus der Ich-Sicht, Kessel kippen, Schöpfen von Menü 1 und Menü 2 mit
+  echten Mausklicks, Gast nimmt das Tablett und isst, Abwaschen von Tabletts, Sack, Schale und Tabletts in den Händen, Startseite
+  mit der Wahl des Orts. Zu zweit über den Spielserver: beide kochen vor, einer schöpft an beiden Plätzen, der Stand ist bei
+  beiden gleich. An der Raststätte: neue Gäste, das Kind sitzt auf Tischhöhe. Vier Leser haben die Änderungen gegengelesen, jeder Fund wurde nachgeprüft. Die Probe im Browser
+  geht neu an jeden gebauten Ort (Stufe wählen, Räume laden, Zeit läuft, am Schluss erscheint die Zeitung, auch mit einem
+  Sonderwunsch im Album, kein Fehler) und ist grün, auch ohne Grafikkarte.
+- **Dabei gefunden und behoben:** Der unsichtbare Knopf beim Ziel («E Schöpfen») blieb im Minispiel anklickbar und schluckte am
+  zweiten Schöpfplatz die Klicks ins Erbsenfach (betraf im Prinzip jedes Minispiel). Wer beim Schöpfen am Nachbarplatz steht,
+  stand mit dem Rücken im Bild: Er wird für den, der schöpft, ausgeblendet (`imWeg` im Minispiel).
+- **Von den Gegenlesern gefunden und behoben** (neun Funde, alle nachgeprüft):
+  - Die Zeitung am Schluss stürzte ab, sobald ein Gast mit Sonderwunsch im Album stand (an jedem Ort, auch im Finale): Der Text
+    des Wunschs kommt jetzt aus den Daten des Orts. Die Probe im Browser hält das fest.
+  - Eine Schale mit einem Rest unter einer Kelle gilt überall als leer, nahm unter einem Kessel mit anderem Inhalt aber nichts
+    auf: Wer dem goldenen Pfeil folgte, kippte den ganzen Kessel auf den Boden (bei Anfänger-Blechköchen in 9 von 96 Mittagen).
+    Der Rest wird jetzt beim Kippen verworfen.
+  - Das Schöpfen liess sich nur verlassen, indem man das Tablett dem Gast gab. Jetzt: Esc, E und der Knopf «Zurück» treten
+    zurück, das Tablett bleibt liegen; nur «Tablett rüberschieben» (oder Enter) gibt es hinüber (`nurKnopf` im Minispiel).
+  - Lehnt der Server eine Kelle ab (der Kollege hat die letzte genommen oder die Schale getauscht), verschwinden die Stücke
+    nach gut einer Sekunde auch im eigenen Bild, mit Zuruf (`abgleich` in `Schoepfen`).
+  - Solange alles wählbar ist (`ALLES_OFFEN`), zählt ein Abend an einem vorgewählten Ort nicht als erreichter Stand.
+  - Kleineres: Von Hand aufs Tablett Gelegtes setzt sich mit der Physik des Tabletts, der Dampf bleibt beim Raumwechsel
+    zurück, erfundene `stand`-Meldungen werfen nichts mehr, und der Schlüssel fürs gebackene Licht auf GitHub kennt `tablett.js`.
+- **Noch offen an der Mensa:** Von Menschen gespielt hat sie noch niemand. Der Saucenspender und die anderen Geräte haben hier
+  keinen Platz.
 
 ## Neu in Version 16.1: Raststätte nachgebessert (21.12.2026, Server und Webseite)
 
@@ -179,7 +226,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 195 Prüfungen (7 davon für die Gliederung der Orte, 31 für Raststätte und Laufbahn), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 228 Prüfungen (7 davon für die Gliederung der Orte, 31 für Raststätte und Laufbahn, 31 für die Mensa), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -207,6 +254,9 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - Wie es auf einem alten Handy läuft.
 - Version 14: Machen die Streiche zu zweit Spass, oder nerven sie (vor allem Mopp und Schaum)? Ist der Wein allein zu viel? (Der Pfeil schickt jetzt jeden hin, der ohnehin im Saal steht.) Sind die Schonfristen richtig (`schonung` in `STREICHE`)?
   Trifft man das Glas mit Maus und Finger gut genug? Zum Schrauben: `WEIN` und `STREICH` in `daten.js`.
+- Version 16.2: Reicht die Zeit bis zwölf zum Vorkochen, oder ist sie zu lang? Trifft man mit der Kelle das richtige Fach? Ist das
+  Kippen (Taste halten, rechtzeitig loslassen) verständlich? Gehen zu viele zum Kebab? Zum Schrauben: `DATEN` (`MITTAG`, `KESSEL`)
+  in `src/gemeinsam/orte/mensa.js`.
 - Version 16: Ist die Raststätte als Einstieg leicht genug und trotzdem lustig? Kommt der Reisecar zu früh, zu oft, mit zu vielen
   Leuten? Reichen drei Plätze an der Durchreiche? Merkt man, dass man durch die Durchreiche reicht statt zu servieren? Ist der Kaffee
   ein Spass oder eine Last? Zum Schrauben: `DATEN` und `REGELN` in `src/gemeinsam/orte/ausfahrt.js`, `KAFFEE` in `daten.js`.
@@ -223,13 +273,16 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - **Version 16, die Laufbahn** (Moritz, 21.12.2026): Die Muncler AG fängt an einer Raststätte an und arbeitet sich über acht Orte bis ins
   Fünfsternhaus von heute hoch, jeder Ort mit eigener Küche, eigenem Ablauf und einem Kniff. **Der ganze Plan steht in `docs/ORTE.md`**
   (Leiter, Geschichte, jeder Ort einzeln, Reihenfolge des Bauens, wer was baut).
-  - **Gebaut:** das Gerüst und der erste Ort, die Raststätte (siehe oben «Neu in Version 16»).
-  - **Als Nächstes:** die Mensa (Schöpfen), dann die Hochzeit (Tablett, Torte), danach Chilbi, Goldener Ochsen, Berghütte und
-    Speisewagen. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
-  - **Figuren:** Der zweite Agent baut die Gäste in `src/spiel/orte/<id>/figuren.js`; bis dahin steht der Baron da. Lokal zeigt
-    `?ort=mensa` die Gäste eines Orts, der noch nicht gebaut ist, im Saal des Finales; `?ort=ausfahrt&abend=2` führt direkt an die
-    Raststätte.
-  - **Offen an der Raststätte:** Tüte für Gäste, die es mitnehmen; Tablett in der Hand der neuen Figuren (`figur.hand`).
+  - **Gebaut:** das Gerüst, die Raststätte und die Mensa (siehe oben).
+  - **Als Nächstes, in dieser Reihenfolge** (Moritz, 21.12.2026): an der Raststätte Sachen **durch die Durchreiche in den
+    Gästebereich werfen** (wen es trifft, an dem prallt es ab, und er ist wütend); dann der **Imbisswagen an der Chilbi** («der
+    Foodtruck»); dann Hochzeit, Goldener Ochsen, Berghütte und Speisewagen. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
+  - **Figuren:** Der zweite Agent hat alle 56 geliefert (`docs/GASTFIGUREN.md`). Lokal zeigt `?ort=chilbi` die Gäste eines Orts,
+    der noch nicht gebaut ist, im Saal des Finales; `?ort=mensa&abend=2` führt direkt in die Mensa.
+  - **Lagerhalle als Lobby** (Idee von Moritz): Dort wartet man vor jeder Schicht, kauft Geräte, lagert sie ein und wählt zwei
+    oder drei für den Einsatz. Die Vorlage des zweiten Agenten liegt vor (`docs/bilder/orte/00-Lagerhalle/`, Text in
+    `Bauvorlage.md`: Grundriss, 16 Geräteplätze, Ablauf vom Kauf bis zur Abfahrt). Gebaut wird sie, wenn Moritz es sagt.
+  - **Offen an der Raststätte:** Tüte für Gäste, die es mitnehmen.
   - **Vorlagen:** `docs/bilder/orte/` (je Ort Küche, Gästebereich, drei Gäste und zwei Gerichte; `Bauvorlage.md`).
   - **Version 17:** die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) als eigenes Spiel.
 
