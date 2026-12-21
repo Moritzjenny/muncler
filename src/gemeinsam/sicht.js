@@ -68,7 +68,7 @@ export function makel(teller, gast, dunkel = false) {
     if (t.art !== 'roh') {
       const kalt = st.filter((x) => x.k < GAR.roh), m = (l) => l.reduce((a, x) => a + koerper(x).anteil, 0);
       if (m(kalt) > menge * 0.3) dazu('roh', t.z, true);                    // merkt er spätestens beim Hineinbeissen
-      if (t.z === 'steak') { if (m(st.filter((x) => x.k > GAR.matsch)) > menge * 0.5) dazu('trocken', t.z, true); } else if (t.art === 'gekocht' && m(st.filter((x) => x.k > GAR.matsch)) > menge * 0.4) dazu('matsch', t.z, true);
+      if (ZUTATEN[t.z].fleisch) { if (m(st.filter((x) => x.k > GAR.matsch)) > menge * 0.5) dazu('trocken', t.z, true); } else if (t.art === 'gekocht' && m(st.filter((x) => x.k > GAR.matsch)) > menge * 0.4) dazu('matsch', t.z, true);
     }
   }
   for (const x of teile) {

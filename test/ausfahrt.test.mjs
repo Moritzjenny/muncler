@@ -1,0 +1,158 @@
+// Ort 1, «Letzte Ausfahrt»: Tablettschiene, Kasse, Reisecar und Kaffee. Und die Laufbahn, die hier beginnt.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Kueche } from '../src/gemeinsam/kueche.js';
+import { GERICHTE, ZUTATEN, KAFFEE } from '../src/gemeinsam/daten.js';
+import { amOrt, STATIONEN, RAUM, PLAN, freihalten, vorTuer, hatPlan } from '../src/gemeinsam/grundriss.js';
+import { aktionen, hatGeraet, steht } from '../src/gemeinsam/aktionen.js';
+import { LEITER, ORTE, FINALE, stufe, naechsteStufe, regeln, datenVon, gerichteVon } from '../src/gemeinsam/orte/index.js';
+import { spiele, hinUndHer } from './hilfe/abende.mjs';
+import { Roboter, Anfaenger } from './hilfe/roboter.mjs';
+
+const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+/** Eine Küche an der Raststätte mit n Köchen, Schicht 1 oder 2. aus: alle Nachrichten */
+function rast(n = 1, schicht = 1, samen = 7) {
+  const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push(m) });
+  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: schicht }); k.los([]); return { k, aus, e: (name) => aus.filter((m) => m.e === name) };
+}
+const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(1 / 30); };
+const frei = (raum, x, z, r) => { const p = freihalten(raum, { x, z }, r); return Math.hypot(p.x - x, p.z - z) < 0.03; };
+
+test('Jeder gebaute Ort hat einen Grundriss, in dem man an alles herankommt', () => {
+  for (const o of LEITER.filter((x) => x.gebaut)) {
+    assert.ok(hatPlan(o.id), `${o.id}: Grundriss fehlt`); amOrt(o.id); assert.equal(PLAN.id, o.id);
+    for (const id of ['spuele', 'teller', 'muell', 'loescher', 'mopp']) assert.ok(STATIONEN[id], `${o.id}: ${id} fehlt`);
+    assert.ok(PLAN.PASS.length >= 1 && PLAN.BRETTER.length >= 1 && PLAN.PFANNEN.length + PLAN.FRITTEUSEN.length >= 1 && PLAN.TISCHE.length >= 2, `${o.id}: Pass, Brett, Herd, Tische`);
+    for (const [id, s] of Object.entries(STATIONEN)) {      // irgendwo in Reichweite kann man stehen
+      const w = RAUM[s.raum]; assert.ok(s.x >= w.x0 && s.x <= w.x1 && s.z >= w.z0 && s.z <= w.z1, `${o.id}: ${id} steht ausserhalb`);
+      let nah = false; for (let a = 0; a < 6.3 && !nah; a += 0.2) for (const d of [0.5, 0.7, 0.9, 1.1]) if (frei(s.raum, s.x + Math.sin(a) * d, s.z + Math.cos(a) * d, 0.27) && Math.abs(s.x + Math.sin(a) * d) < 9) { const x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d; if (x > w.x0 + 0.2 && x < w.x1 - 0.2 && z > w.z0 + 0.2 && z < w.z1 - 0.2) { nah = true; break; } }
+      assert.ok(nah, `${o.id}: an ${id} kommt niemand heran`);
+    }
+    for (let i = 0; i < 4; i++) { const [x, z] = PLAN.START(i); assert.ok(frei('k', x, z, 0.27), `${o.id}: Koch ${i} steht zu Beginn in etwas drin`); }
+    for (const raum of ['k', 's']) { const t = vorTuer(raum, 0.6); assert.ok(frei(raum, t.x, t.z, 0.27), `${o.id}: Vor der Tür (${raum}) steht etwas`); }
+    for (const z of gerichteVon(o.id).flatMap((g) => GERICHTE[g].teile)) { assert.ok(PLAN.VORRAT[z.z], `${o.id}: kein Vorrat für ${z.z}`); if (z.art === 'gekocht') assert.ok(PLAN.TOEPFE.length, `${o.id}: ${z.z} braucht einen Topf`); if (z.art === 'gebraten') assert.ok(PLAN.PFANNEN.length, `${o.id}: ${z.z} braucht eine Pfanne`); }
+  }
+  amOrt(FINALE);
+});
+
+test('Raststätte: Die Schiene hat für jeden Pass einen Stehplatz, eine Kasse und eine Schlange, und nirgends steht ein Gast in den Möbeln', () => {
+  amOrt('ausfahrt'); const S = PLAN.SCHIENE, R = regeln('ausfahrt');
+  assert.equal(R.ausgabe, 'schiene'); assert.deepEqual(Object.keys(S.platz), PLAN.PASS);
+  for (const p of PLAN.PASS) { const [x, z] = S.platz[p], luke = Object.values(STATIONEN).find((s) => s.art === 'luke' && s.pass === p); assert.ok(luke, `${p}: Auf der Gästeseite fehlt die Luke`); assert.equal(luke.z, STATIONEN[p].z, 'Pass und Luke liegen sich gegenüber'); assert.equal(z, luke.z); assert.ok(frei('s', x, z, 0.22), `${p}: Stehplatz`); }
+  for (const [x, z] of [S.kasse, S.tabletts, ...[0, 1, 2, 3, 4].map(S.schlange), ...S.herein.slice(1), ...S.zumSitz(1.9, -0.39).slice(0, -1), ...S.mitnehmen.slice(0, 3)]) assert.ok(frei('s', x, z, 0.2), `Wegpunkt ${x}, ${z} liegt in den Möbeln`);
+  for (const t of PLAN.TISCHE) { const s = STATIONEN[t]; for (const p of [...S.zumSitz(s.x, s.z - 0.74).slice(0, -1), ...PLAN.hinaus(s.x, s.z - 0.74).slice(0, 2)]) assert.ok(frei('s', p[0], p[1], 0.15), `${t}: Weg ${p}`); }
+  const D = datenVon('ausfahrt'); assert.equal(D.MAKEL.verbrannt.namen[0], 'Trucker-Kruste'); assert.ok(D.MAKEL.verbrannt.was, 'was der Makel ist, kommt weiter aus daten.js'); assert.notEqual(datenVon(FINALE).MAKEL.verbrannt.namen[0], 'Trucker-Kruste');
+  assert.equal(D.GERAET.fritteuse.platz, datenVon(FINALE).GERAET.fritteuse.platz); assert.ok(D.GERAET.fritteuse.braun > datenVon(FINALE).GERAET.fritteuse.braun, 'die alten Fritteusen verzeihen mehr');
+  amOrt(FINALE);
+});
+
+test('Jeder Ort kocht seine eigenen Gerichte, und was er dafür braucht, kennt das Spiel', () => {
+  const rast = gerichteVon('ausfahrt'), fein = gerichteVon(FINALE);
+  assert.deepEqual(rast, ['schnipo', 'portion', 'wurstsalat', 'wurstpommes']); assert.ok(fein.length >= 13 && !fein.some((g) => rast.includes(g)));
+  for (const g of rast) { assert.equal(GERICHTE[g].ort, 'ausfahrt'); assert.ok(GERICHTE[g].preis < 20, 'an der Raststätte ist alles billig'); for (const t of GERICHTE[g].teile) assert.ok(ZUTATEN[t.z], t.z); }
+  assert.deepEqual(rast.filter((g) => GERICHTE[g].ab === 1), ['schnipo', 'portion'], 'in der ersten Schicht gibt es zwei Gerichte');
+  for (const l of regeln('ausfahrt').tagesmenue) for (const g of l) assert.ok(rast.includes(g), `Tagesmenü ${g}`);
+  const { k } = rast1(); assert.deepEqual([...k.z.karte].sort(), ['portion', 'schnipo']);
+  function rast1() { return rast_(1); } function rast_(s) { return { k: (() => { const x = new Kueche({ r: zufall(3), senden() {} }); x.beitreten('a', 'A', 0); x.einstellen({ stufe: s }); x.los([]); return x; })() }; }
+  assert.deepEqual([...rast_(2).k.z.karte].sort(), ['portion', 'schnipo', 'wurstpommes', 'wurstsalat']);
+});
+
+test('Raststätte: Der Gast kommt an die Durchreiche, bestellt selbst, bekommt den Teller gereicht, zahlt an der Kasse, setzt sich und lässt sein Tablett stehen', () => {
+  const { k, aus, e } = rast(1, 1, 5), z = k.z, robo = new Roboter(k, 'p0', { kennt: true }), weg = {}, geld = {};
+  for (let i = 0; i < 30 * 200 && z.phase === 'abend' && !Object.values(z.tische).some((t) => t.dreckig); i++) {
+    k.schritt(1 / 30); robo.schritt(1 / 30); for (const m of aus.splice(0)) { if (m.t === 'frage') robo.frage(m); if (m.e === 'zahlt') geld[m.g] = (geld[m.g] || 0) + 1; if (m.e === 'bestellung') assert.equal(m.wer, undefined, 'niemand nimmt die Bestellung auf'); }
+    for (const g of Object.values(z.gaeste)) { const l = (weg[g.id] ||= []); if (l.at(-1) !== g.zustand) l.push(g.zustand); if (g.zustand === 'wartet') { amOrt('ausfahrt'); assert.deepEqual([g.x, g.z], PLAN.SCHIENE.platz[g.platz]); assert.equal(z.gef[g.platz].gast, g.id); assert.ok(g.tablett, 'er hat ein Tablett geholt'); assert.equal(g.sitzt, false); } if (g.zustand === 'isst') { assert.ok(g.sitzt && z.tische[g.tisch].gast === g.id); assert.equal(z.gef[g.platz].gast === g.id, false, 'der Platz an der Durchreiche ist wieder frei'); } }
+  }
+  const erster = Object.keys(weg)[0]; assert.deepEqual(weg[erster], ['kommt', 'wartet', 'schaut', 'zurKasse', 'zumPlatz', 'isst', 'geht']); assert.equal(geld[erster], 1, 'er zahlt genau einmal, an der Kasse');
+  assert.ok(z.geld > 0); assert.equal(Object.values(z.tische).filter((t) => t.dreckig).length, 1); void e;
+});
+
+test('Raststätte: Wer keinen freien Platz findet, nimmt es mit, und sein Teller kommt durch die Rückgabe in die Spüle', () => {
+  const { k, e } = rast(1, 1, 9), z = k.z, robo = new Roboter(k, 'p0', { kennt: true }); for (const t of Object.values(z.tische)) t.gast = 'besetzt';      // an allen Tischen sitzt schon jemand
+  const alt = robo.schritt.bind(robo); laufe(k, 150, () => { alt(1 / 30); return e('rueckgabe').length > 0; });
+  assert.equal(e('rueckgabe').length, 1); const g = z.gaeste[e('rueckgabe')[0].g]; assert.equal(g.zustand, 'geht'); assert.ok(g.mit); assert.equal(g.teller, null); assert.ok(z.gef.spuele.schmutzig >= 1); assert.equal(e('zahlt').length, 1);
+});
+
+test('Raststätte: Einen leeren Teller nimmt der Gast nicht an. Der Teller bleibt auf dem Pass, der Gast geht, der Platz wird frei', () => {
+  const { k, aus } = rast(1, 1, 4), z = k.z; laufe(k, 60, () => Object.values(z.gaeste).some((g) => g.zustand === 'wartet'));
+  const g = Object.values(z.gaeste).find((x) => x.zustand === 'wartet'), s = z.sp.p0, st = STATIONEN[g.platz]; assert.ok(g && amOrt('ausfahrt'));
+  Object.assign(s, { x: st.x - 0.75, z: st.z, hand: { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [], fertig: true } });
+  assert.deepEqual(aktionen(z, s, g.platz).map((a) => a.a), ['reichen', 'abstellen'], 'mit dem fertigen Teller: zuerst reichen'); s.hand.fertig = false; assert.deepEqual(aktionen(z, s, g.platz).map((a) => a.a), ['abstellen', 'reichen']);
+  k.befehl('p0', { t: 'tun', z: g.platz, a: 'reichen' }); assert.equal(g.zustand, 'schaut'); assert.ok(g.entsetzt); assert.equal(s.hand, null);
+  const frage = aus.find((m) => m.t === 'frage'); assert.ok(frage.entsetzt); k.befehl('p0', { t: 'name', i: (k.fragen.p0.richtig + 1) % 3 });
+  assert.equal(g.zustand, 'geht'); assert.ok(z.gef[g.platz].teller, 'der Teller steht wieder auf dem Pass'); assert.equal(z.gef[g.platz].gast, null); assert.equal(z.sterne, 9);
+  assert.ok(aus.some((m) => m.e === 'stern' && m.warum.startsWith(g.name)), 'die Meldung nennt den Gast beim Namen, nicht einen Tisch');
+});
+
+test('Raststätte: Der Reisecar hupt, dann steigen alle aus und wollen das Tagesmenü; wer keinen Platz findet, steht an', () => {
+  let sam = 31; const r = () => ((sam = (sam * 16807) % 2147483647) / 2147483647), aus = [], k = new Kueche({ r, senden: (an, m) => aus.push(m) }), R = {}, z = k.z;
+  for (let i = 0; i < 4; i++) { k.beitreten('p' + i, 'K' + i, i); R['p' + i] = new Roboter(k, 'p' + i, { kennt: true }); } k.einstellen({ stufe: 1 }); k.los([]);
+  let hupt = -1, erster = -1, schlange = 0, nebenher = 0; const leute = new Set(), D = datenVon('ausfahrt');
+  for (let i = 0; i < 30 * 600 && z.phase === 'abend'; i++) {
+    k.schritt(1 / 30); for (const x of Object.values(R)) x.schritt(1 / 30); for (const m of aus.splice(0)) { if (m.t === 'frage') R[Object.keys(R).find((id) => k.fragen[id])]?.frage(m); if (m.e === 'car') { hupt = z.t; assert.equal(m.gericht, 'portion'); assert.equal(m.n, 5); } if (m.e === 'carWeg') assert.ok(m.alle, 'vier Blechköche machen den ganzen Car satt'); if (m.e === 'gast' && z.car && !z.gaeste[m.g].car && z.t > hupt + 1) nebenher++; }
+    for (const g of Object.values(z.gaeste)) if (g.car) { if (erster < 0) erster = z.t; leute.add(g.id); assert.equal(g.gericht, 'portion'); assert.equal(g.figur, D.CAR.figur); if (g.zustand === 'ansteht') schlange++; assert.notEqual(g.zustand, 'isst', 'sie essen im Car'); }
+  }
+  assert.ok(hupt > 150 - 13 && hupt < 150 + 13, `er hupt um ${hupt}`); assert.ok(erster - hupt >= D.CAR.vor - 0.1 && erster - hupt < D.CAR.vor + 1, 'so lange hat die Küche Zeit'); assert.equal(leute.size, 5); assert.ok(schlange > 0, 'bei drei Plätzen stehen von fünf Leuten welche an'); assert.equal(nebenher, 0, 'solange der Car da ist, kommt sonst niemand');
+  assert.equal(z.phase, 'ende'); assert.equal(z.ende.car, 5); assert.equal(z.car, null);
+});
+
+test('Raststätte: Die Kaffeemaschine füllt die Tasse von selbst und läuft über, wenn man sie vergisst', () => {
+  const { k, e } = rast(1, 2, 12), z = k.z, s = z.sp.p0; amOrt('ausfahrt'); const m = STATIONEN.kaffee; assert.ok(steht(z, 'kaffee')); k.plan.gast = 1e9; k.plan.car = [];
+  Object.assign(s, { x: m.x, z: m.z + 0.8 }); assert.deepEqual(aktionen(z, s, 'kaffee').map((a) => a.a), ['starten']); k.befehl('p0', { t: 'tun', z: 'kaffee', a: 'starten' }); assert.deepEqual(aktionen(z, s, 'kaffee'), [], 'noch fast leer');
+  laufe(k, KAFFEE.dauer * 0.95); k.befehl('p0', { t: 'tun', z: 'kaffee', a: 'nehmen' }); assert.equal(s.hand.art, 'kaffee'); assert.ok(s.hand.voll >= KAFFEE.gut[0] && s.hand.voll <= KAFFEE.gut[1], `so voll: ${s.hand.voll}`);
+  // ein Gast an der Durchreiche will einen
+  const id = k.id(), g = z.gaeste[id] = { id, name: 'Testgast', figur: 'chauffeur', gericht: 'portion', schiene: true, zustand: 'wartet', raum: 's', x: -3.05, z: -1, w: 0, geduld: 50, geduldMax: 100, platz: 'pass1', durst: true, weg: [] }; z.gef.pass1.gast = id;
+  Object.assign(s, { x: STATIONEN.pass1.x - 0.75, z: STATIONEN.pass1.z }); assert.deepEqual(aktionen(z, s, 'pass1').map((a) => a.a), ['kaffee']); k.befehl('p0', { t: 'tun', z: 'pass1', a: 'kaffee' });
+  assert.equal(s.hand, null); assert.ok(g.glas); assert.equal(g.weingeld, KAFFEE.preis + KAFFEE.trinkgeld); assert.equal(g.geduld, 50 + KAFFEE.geduld); assert.equal(e('eingeschenkt').length, 1);
+  Object.assign(s, { x: m.x, z: m.z + 0.8 }); k.befehl('p0', { t: 'tun', z: 'kaffee', a: 'starten' }); laufe(k, KAFFEE.dauer * KAFFEE.ueber + 0.5);
+  assert.ok(z.gef.kaffee.ueber); assert.equal(Object.values(z.pfuetzen).filter((p) => p.art === 'kaffee').length, 1); assert.equal(e('kaffeeUeber').length, 1);
+  k.befehl('p0', { t: 'tun', z: 'kaffee', a: 'nehmen' }); assert.ok(s.hand.voll > KAFFEE.gut[1]); k.befehl('p0', { t: 'tun', z: 'kaffee', a: 'trinken' }); assert.equal(s.hand, null); assert.ok(s.wach > z.t + KAFFEE.wach - 1);
+  const frueh = rast(1, 1, 12); amOrt('ausfahrt'); assert.equal(steht(frueh.k.z, 'kaffee'), false, 'in der ersten Schicht ist die Maschine noch kaputt'); assert.deepEqual(aktionen(frueh.k.z, frueh.k.z.sp.p0, 'kaffee'), []); assert.equal(steht(frueh.k.z, 'wurst'), false);
+});
+
+test('Raststätte: Gekaufte Geräte zählen nur, wo sie einen Platz haben', () => {
+  const { k } = rast(1, 1, 3), z = k.z; k.ausstatten({ besitz: ['wecker', 'spender', 'schneider', 'spueler', 'fritteuse'] });
+  assert.ok(hatGeraet(z, 'wecker') && hatGeraet(z, 'spender')); assert.ok(!hatGeraet(z, 'schneider') && !hatGeraet(z, 'spueler') && !hatGeraet(z, 'fritteuse'));
+  amOrt('ausfahrt'); assert.ok(steht(z, 'fritteuse') && steht(z, 'fritteuse2'), 'die zwei Fritteusen der Raststätte gehören zum Haus');
+  const fein = new Kueche({ senden() {} }); fein.beitreten('a', 'A', 0); fein.ausstatten({ besitz: ['schneider'] }); assert.ok(hatGeraet(fein.z, 'schneider')); assert.ok(!steht(fein.z, 'fritteuse'), 'im Finale muss man die Fritteuse kaufen');
+});
+
+for (const n of [1, 2, 3, 4]) for (const schicht of [1, 2]) for (const samen of [101, 2055]) test(`Raststätte: ${n} Blechkoch/-köche, Schicht ${schicht}, Samen ${samen}`, () => {
+  const { k, hang, ende, R } = spiele(n, 1, samen, Roboter, { stufe: schicht }); assert.equal(k.z.ort, 'ausfahrt'); assert.equal(k.z.abend, schicht);
+  assert.deepEqual(hang, [], 'niemand hängt fest'); const hin = hinUndHer(R); assert.ok(hin.length <= 4, 'Hinweise heben sich auf: ' + hin.slice(0, 5).join(', '));
+  assert.equal(k.z.phase, 'ende'); assert.equal(ende.zu, false); assert.ok(ende.bedient >= [0, 7, 11, 13, 13][n], `bedient: ${ende.bedient}`); assert.ok(ende.gegangen <= 1, `gegangen: ${ende.gegangen}`);
+  assert.equal(ende.car, datenVon('ausfahrt').CAR.leute[n] * schicht, 'alle aus dem Reisecar wurden satt'); assert.equal(ende.weiter, schicht === 2 ? stufe(naechsteStufe(2)).ort : null);
+});
+
+test('Raststätte: Auch wer zum ersten Mal kocht, bringt beide Schichten allein zu Ende', () => {
+  for (const schicht of [1, 2]) { const { k, hang, ende } = spiele(1, 1, 77 + schicht, Anfaenger, { stufe: schicht }); assert.deepEqual(hang, []); assert.equal(k.z.phase, 'ende'); assert.equal(ende.zu, false, 'die Raststätte bleibt offen'); assert.ok(ende.bedient >= 5 && ende.sterne >= 6, `bedient ${ende.bedient}, Sterne ${ende.sterne}`); }
+});
+
+test('Laufbahn: Sie beginnt an der Raststätte, zieht nach der letzten Schicht weiter und wiederholt eine Schicht, die mit null Sternen endet', () => {
+  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.beitreten('b', 'B', 1);
+  assert.equal(z.ort, FINALE); assert.equal(z.stufe, 0, 'ohne Angabe: freies Spiel im Finale');
+  k.einstellen({ stufe: 1 }); assert.deepEqual([z.ort, z.abend, z.stufe], ['ausfahrt', 1, 1]); assert.ok(aus.some((m) => m.t === 'alles' && m.z.ort === 'ausfahrt'), 'alle erfahren vom Umzug');
+  amOrt('ausfahrt'); for (const s of Object.values(z.sp)) { assert.equal(s.raum, 'k'); assert.ok(frei('k', s.x, s.z, 0.27), 'nach dem Umzug steht niemand in den Möbeln'); }
+  k.befehl('a', { t: 'start' }); assert.equal(z.phase, 'abend', 'an der Raststätte gibt es keine Überraschungskarten'); k.beenden(true); assert.equal(z.ende.weiter, null);
+  k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['ausfahrt', 1, 1], 'geschlossen: dieselbe Schicht noch einmal'); k.beenden(false); assert.equal(z.ende.weiter, null); assert.equal(z.ende.ort, 'ausfahrt');
+  k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['ausfahrt', 2, 2]); k.beenden(false);
+  const dann = naechsteStufe(2), wo = stufe(dann); assert.equal(z.ende.weiter, wo.ort, 'die Zeitung weiss, wohin es geht'); assert.equal(ORTE[wo.ort].gebaut, true);
+  k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], [wo.ort, 1, dann]); amOrt(z.ort); for (const s of Object.values(z.sp)) assert.ok(s.x >= RAUM.k.x0 && s.x <= RAUM.k.x1 && frei('k', s.x, s.z, 0.27));
+  amOrt(FINALE);
+});
+
+test('Laufbahn: Orte, die es noch nicht gibt, werden übersprungen; im freien Spiel bleibt man, wo man ist', () => {
+  for (let n = 0; n < 16; n++) { const m = naechsteStufe(n); assert.ok(m > n && ORTE[stufe(m).ort].gebaut); for (let i = n + 1; i < m; i++) assert.ok(!ORTE[stufe(i).ort].gebaut); }
+  const k = new Kueche({ senden() {} }), z = k.z; k.beitreten('a', 'A', 0);
+  const luecke = LEITER.findIndex((o) => !o.gebaut); if (luecke >= 0) { const n = LEITER.slice(0, luecke).reduce((a, o) => a + o.abende, 0) + 1; k.einstellen({ stufe: n }); assert.equal(z.stufe, naechsteStufe(n - 1)); assert.ok(ORTE[z.ort].gebaut); }
+  k.einstellen({ ort: FINALE, abend: 5 }); assert.deepEqual([z.ort, z.abend, z.stufe], [FINALE, 5, 0]); k.beenden(false); k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], [FINALE, 6, 0]);
+  const frisch = new Kueche({ senden() {} }); frisch.einstellen({ ort: 'gibtesnicht', abend: 3 }); assert.deepEqual([frisch.z.ort, frisch.z.abend], [FINALE, 3]); frisch.einstellen({ ort: 'ausfahrt', abend: 2 }); assert.deepEqual([frisch.z.ort, frisch.z.abend, frisch.z.stufe], ['ausfahrt', 2, 0], 'freies Spiel an einem gebauten Ort');
+  frisch.einstellen({ stufe: 99999 }); assert.equal(frisch.z.ort, FINALE); assert.ok(frisch.z.stufe <= 999);
+});
+
+test('Zwei Küchen an verschiedenen Orten stören sich nicht', () => {
+  const a = new Kueche({ r: zufall(5), senden() {} }), b = new Kueche({ r: zufall(5), senden() {} }); a.beitreten('x', 'X', 0); b.beitreten('y', 'Y', 0); a.einstellen({ stufe: 1 }); a.los([]); b.z.abend = 2; b.los([]); b.plan.kontrolle = b.plan.hummer = 1e9;
+  for (let i = 0; i < 30 * 120; i++) { a.schritt(1 / 30); b.schritt(1 / 30); }
+  for (const g of Object.values(a.z.gaeste)) assert.equal(GERICHTE[g.gericht].ort, 'ausfahrt'); for (const g of Object.values(b.z.gaeste)) { assert.equal(GERICHTE[g.gericht].ort, undefined); assert.ok(g.tisch); }
+  assert.ok(Object.keys(a.z.gaeste).length + Object.keys(b.z.gaeste).length >= 2); assert.ok(a.z.gef.fritteuse2 && !b.z.gef.fritteuse2 && b.z.gef.topf && !a.z.gef.topf);
+});

@@ -1,13 +1,16 @@
 // Alle Spielregeln eines Abends in der Muncler Cuisine.
 // Läuft auf dem Server (eine Küche je Runde) und beim Alleinspielen direkt im Browser.
 // z ist der ganze Zustand als einfache Daten; was sich ändert, wird mit neu('pfad') vorgemerkt und verschickt.
-import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, freihalten, vorTuer, hinterTuer, wegweiser, HINDERNISSE, amOrt } from './grundriss.js';
+import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, PLAN, freihalten, vorTuer, hinterTuer, wegweiser, HINDERNISSE, amOrt } from './grundriss.js';
 import { koerper, neuesStueck, dreheZurueck, braeunen, SORTEN, MAX_SCHNITTE, tiefe, RIESE, drehungUm, zerteilen, ecken } from './form.js';
-import * as D from './daten.js';
+import * as BASIS from './daten.js';
 import { makel, nenne } from './sicht.js';
-import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei } from './aktionen.js';
+import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll } from './aktionen.js';
 import { bratStand, istGar } from './hinweis.js';
-import { FINALE, gaesteVon } from './orte/index.js';
+import { FINALE, ORTE, gaesteVon, regeln, datenVon, gerichteVon, stufe, naechsteStufe } from './orte/index.js';
+
+// Zahlen, Texte und Regeln des Orts, an dem die Küche steht, die gerade rechnet (umgestellt wird ganz unten, vor jeder Methode)
+let D = BASIS, REGEL = regeln(FINALE);
 
 const R3 = (x) => Math.round(x * 1000) / 1000, R4 = (x) => Math.round(x * 10000) / 10000;
 const GEWICHT = { falsch: 3, fehlt: 3, roh: 3, dreck: 3, verbrannt: 3, salz: 3, wunsch: 2, matsch: 2, trocken: 2, klotz: 2, fad: 1.5, sauce: 1.5, trockenteller: 1.5, gruen: 1 };
@@ -17,11 +20,14 @@ function flachLegen(t) { const e = ecken(koerper(t)), w = [0, 1, 2].map((j) => {
 /** In der Fritteuse, für jedes Stück: warten, gut (gar und golden, raus damit), eilt (gleich schwarz), schwarz */
 const frittStand = (t) => { const b = Math.max(...t.b); return b > D.GAR.verbrannt ? 'schwarz' : b > D.GAR.eilt ? 'eilt' : istGar(t, 'gebraten') && b > D.GAR.wenden ? 'gut' : 'warten'; };
 const bremse = (b) => { for (const [ab, f] of D.HERD.bremse) if (b > ab) return f; return 1; };
-const amTisch = (g) => `Tisch ${STATIONEN[g.tisch].nr}`;
-/** Weg eines Gastes durch den Mittelgang zum Ausgang */
-const hinaus = (z) => [[0, z], ...EINGANG.slice().reverse()];
+/** Wie eine Meldung den Gast nennt: am Tisch nach der Nummer, an der Schiene beim Namen */
+const amTisch = (g) => (REGEL.ausgabe === 'tisch' && STATIONEN[g.tisch] ? `Tisch ${STATIONEN[g.tisch].nr}` : g.name);
+/** Weg eines Gastes von (x, z) im Gästebereich zum Ausgang */
+const hinaus = (x, z) => PLAN.hinaus(x, z).map((q) => [...q]);
 const ort = (p) => [p.x, p.z];
 const leererTeller = () => ({ art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] });
+/** Einer aus der Liste. Steht nur einer drin, wird nicht gewürfelt */
+const eins = (k, l) => (l.length > 1 ? k.wahl(l) : l[0]);
 
 export class Kueche {
   /** senden(spielerId | null für alle, nachricht, ausser) · r: Zufall · notiz(ereignis, daten): für die Statistik */
@@ -30,7 +36,8 @@ export class Kueche {
     this.nr = 1; this.offen = new Set(); this.uhr = 0; this.garUhr = 0; this.ortUhr = 0; this.fluege = [];
     this.gehabt = {}; this.wuensche = []; this.werke = {};      // welche Karten und Wünsche schon da waren, was jeder Koch heute angestellt hat
     this.neuGekauft = []; this.neuDa = []; this.letzte = [];
-    amOrt(FINALE); this.z = { phase: 'warten', ort: FINALE, abend: 1, kasse: 0, besitz: [], karte: [], motto: [], karten: null, stimmen: {}, gewaehlt: null, t: 0, sterne: D.STERNE, geld: 0, sp: {}, gef: {}, boden: {}, pfuetzen: {}, gaeste: {}, tische: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: 0, z: 0, w: 0 }, stapel: 4 };
+    amOrt(FINALE); D = datenVon(FINALE); REGEL = regeln(FINALE);      // stufe: der wievielte Abend der Laufbahn (0: freies Spiel an einem festen Ort), abend: der wievielte an diesem Ort
+    this.z = { phase: 'warten', ort: FINALE, stufe: 0, abend: 1, car: null, kasse: 0, besitz: [], karte: [], motto: [], karten: null, stimmen: {}, gewaehlt: null, t: 0, sterne: D.STERNE, geld: 0, sp: {}, gef: {}, boden: {}, pfuetzen: {}, gaeste: {}, tische: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: 0, z: 0, w: 0 }, stapel: 4 };
     this.aufraeumen();
   }
   neu(pfad) { this.offen.add(pfad); }
@@ -54,16 +61,17 @@ export class Kueche {
       if (a === 'brett') z.gef[id] = { teile: [], wer: null };
       if (a === 'pfanne') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, glut: 0 };
       if (a === 'topf') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, salz: 0, ruhe: 0 };
-      if (a === 'pass') z.gef[id] = { teller: null, wer: null };
+      if (a === 'pass') z.gef[id] = { teller: null, wer: null, gast: null };      // gast: wer an der Tablettschiene gerade davorsteht
+      if (a === 'kaffee') z.gef[id] = { tasse: false, seit: 0, ueber: false, wer: null };      // tasse: Es läuft gerade eine voll, seit dieser Spielzeit
       if (a === 'spuele') z.gef[id] = { teile: [], schmutzig: 0, wer: null, drin: 0, bis: 0, sauber: 0 };      // Geschirrspüler: drin = so viele Teller laufen gerade (bis zu dieser Spielzeit), sauber = so viele warten hinter der offenen Klappe
       if (a === 'fritteuse') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, glut: 0 };
       if (a === 'schneider') z.gef[id] = { teile: [], wer: null, laeuft: 0 };      // laeuft: bis zu dieser Spielzeit rattert sie
     }
     z.tische = Object.fromEntries(TISCHE.map((t) => [t, { gast: null, dreckig: false, wer: null, glas: 0, neben: 0, fleck: 0 }]));      // wer: schenkt hier gerade ein, glas: so voll ist das Glas, neben: so viel ging gerade daneben, fleck: so gross ist der Fleck im Tischtuch
-    Object.assign(z, { boden: {}, pfuetzen: {}, gaeste: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: -3.5, z: -2.2, w: 0 }, stapel: D.ABEND.teller[this.leute] });
+    Object.assign(z, { car: null, boden: {}, pfuetzen: {}, gaeste: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: -3.5, z: -2.2, w: 0 }, stapel: D.ABEND.teller[this.leute] });
     for (const s of Object.values(z.sp)) Object.assign(s, { hand: null, mini: null, liegt: 0, rutsch: null, traeger: null, fliegt: null, eimer: false, schaum: 0, schwips: 0, zwick: 0, schonung: {}, fleck: null });      // schaum, schwips, zwick: bis zu dieser Zeit (z.t), schonung: { Streich: bis }, fleck: { art, bis }
-    const H = D.ABEND.hummer; this.fluege = []; this.plan = { gast: 4, kontrolle: D.ABEND.kontrolleNach, hummer: H.ab + this.r() * H.dazu, hummerMal: H.mal[this.leute], ersatz: [], zug: D.ZUG.ab + this.r() * D.ZUG.dazu, bebt: 0, sass: 0 }; this.gruppe = null; this.bebt = false; this.werke = {};
-    this.zahlen = { bedient: 0, gegangen: 0, vertuscht: 0, entdeckt: 0, erfuellt: 0, trinkgeld: 0, braende: 0, wein: 0 }; this.album = []; this.kontrollen = 0; this.fragen = {}; this.ausschank = {};
+    const H = D.ABEND.hummer; this.fluege = []; this.plan = { gast: 4, kontrolle: D.ABEND.kontrolleNach, hummer: H.ab + this.r() * H.dazu, hummerMal: H.mal[this.leute], ersatz: [], zug: D.ZUG.ab + this.r() * D.ZUG.dazu, bebt: 0, sass: 0, car: D.CAR ? (D.CAR.zeiten[Math.min(z.abend, D.CAR.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.CAR.streuung) : [] }; this.gruppe = null; this.bebt = false; this.werke = {}; this.carMal = 0;
+    this.zahlen = { bedient: 0, gegangen: 0, vertuscht: 0, entdeckt: 0, erfuellt: 0, trinkgeld: 0, braende: 0, wein: 0, car: 0 }; this.album = []; this.kontrollen = 0; this.fragen = {}; this.ausschank = {};      // car: so viele aus dem Reisecar wurden satt
   }
 
   // ---------- Spieler ----------
@@ -72,7 +80,7 @@ export class Kueche {
     if (!s) {
       if (Object.keys(z.sp).length >= D.MAX_SPIELER) return null;
       const frei = D.FARBEN.map((_, i) => i).filter((i) => !Object.values(z.sp).some((x) => x.farbe === i));
-      s = z.sp[id] = { id, name, farbe: frei.includes(wunsch) ? wunsch : frei[0], raum: 'k', x: 2.2 - frei[0] * 0.8, z: 2.4, w: Math.PI, g: 0, hand: null, mini: null, liegt: 0, da: true };
+      const [x, zz] = PLAN.START(frei[0]); s = z.sp[id] = { id, name, farbe: frei.includes(wunsch) ? wunsch : frei[0], raum: 'k', x, z: zz, w: Math.PI, g: 0, hand: null, mini: null, liegt: 0, da: true };
       if (z.phase === 'abend' && this.koeche.length > 1) { z.stapel++; this.neu('stapel'); }
     }
     s.da = true; s.name = name; this.neu('sp/' + id);
@@ -117,7 +125,7 @@ export class Kueche {
   bSpender(s) { const st = STATIONEN[s.mini]; if (!st || st.art !== 'pass' || !hatGeraet(this.z, 'spender') || this.z.phase !== 'abend') return; s.gepumpt = (s.gepumpt || 0) + 1; const daneben = s.gepumpt > 1; if (daneben) this.pfuetze(s.raum, s.x - 0.35, s.z + (this.r() - 0.5) * 0.5, 'sauce'); this.ereignis('spender', { wer: s.id, z: s.mini, daneben }); }
   /** Die Karte von heute: was neu ist, sicher, dazu zufällig vom Rest (KARTE in daten.js). Gerichte mit «braucht» nur, wenn das Gerät da ist */
   karteZiehen() {
-    const z = this.z, K = D.KARTE, G = D.GERICHTE, da = Object.keys(G).filter((g) => G[g].ab <= z.abend && (!G[g].braucht || z.besitz.includes(G[g].braucht)));
+    const z = this.z, K = D.KARTE, G = D.GERICHTE, da = gerichteVon(z.ort).filter((g) => G[g].ab <= z.abend && (!G[g].braucht || z.besitz.includes(G[g].braucht)));
     const neu = da.filter((g) => (G[g].braucht ? this.neuGekauft.includes(G[g].braucht) : G[g].ab === z.abend && z.abend > 1)), rest = da.filter((g) => !neu.includes(g)).map((g) => [this.r(), g]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     const gross = K.gross[Math.min(z.abend, K.gross.length - 1)], karte = [...neu]; let einfach = 0;
     for (const g of rest) { if (karte.length >= gross) break; if (G[g].einfach && z.abend > 1 && ++einfach > K.einfach) continue; karte.push(g); }
@@ -144,18 +152,33 @@ export class Kueche {
   bRuf(s, m) { if (Number.isInteger(m.i) && D.RUFE[m.i] && this.uhr - (s.gerufen ?? -9) > 0.8) { s.gerufen = this.uhr; this.ereignis('ruf', { wer: s.id, i: m.i }); if (m.i === D.BUH) this.erschrecken(s); } }
   bStart() {
     const z = this.z; if (z.phase === 'abend' || z.phase === 'wahl') return;
-    if (z.phase === 'ende' && !this.geschlossen) z.abend++;
-    if (z.abend < D.KARTEN.ab) { this.los([]); return; }
+    if (z.phase === 'ende' && !this.geschlossen) this.weiter();
+    if (!REGEL.karten || z.abend < D.KARTEN.ab) { this.los([]); return; }
     Object.assign(z, { phase: 'wahl', karten: this.austeilen(), stimmen: {}, gewaehlt: null }); this.wahlBis = 0; for (const p of ['abend', 'karten', 'stimmen', 'gewaehlt', 'phase']) this.neu(p);
+  }
+  // ---------- Die Laufbahn ----------
+  /** Wo gespielt wird. stufe: der n-te Abend der Laufbahn (orte/index.js). Ohne Stufe ist es freies Spiel: an einem festen Ort, am Abend abend */
+  einstellen({ stufe: n, ort, abend } = {}) {
+    const z = this.z; if (z.phase === 'abend' || z.phase === 'wahl') return;
+    if (Number.isFinite(n) && n >= 1) { z.stufe = naechsteStufe(Math.min(999, Math.floor(n)) - 1); const s = stufe(z.stufe); z.abend = s.abend; this.umziehen(s.ort); } else { z.stufe = 0; z.abend = Number.isFinite(abend) ? Math.max(1, Math.min(999, Math.floor(abend))) : 1; this.umziehen(typeof ort === 'string' && Object.hasOwn(ORTE, ort) && ORTE[ort].gebaut ? ort : FINALE); }
+    this.neu('stufe'); this.neu('abend');
+  }
+  /** Der nächste Abend: im freien Spiel am selben Ort, in der Laufbahn eine Stufe weiter, vielleicht an einem neuen Ort */
+  weiter() { const z = this.z; if (!z.stufe) { z.abend++; return; } z.stufe = naechsteStufe(z.stufe); const s = stufe(z.stufe); z.abend = s.abend; this.neu('stufe'); this.umziehen(s.ort); }
+  /** An einen anderen Ort: Dort gilt ein anderer Grundriss, und alle stehen wieder in der Küche */
+  umziehen(ort) {
+    const z = this.z; if (ort === z.ort) return; z.ort = ort; amOrt(ort); D = datenVon(ort); REGEL = regeln(ort); z.motto = []; this.aufraeumen();
+    for (const s of Object.values(z.sp)) { const [x, zz] = PLAN.START(s.farbe); Object.assign(s, { raum: 'k', x, z: zz, w: Math.PI }); }
+    this.senden(null, { t: 'alles', v: D.VERSION, z: this.zustandFuer() }); this.offen.clear();
   }
   /** Der Abend beginnt. motto: was heute anders ist (Namen aus MOTTOS) */
   los(motto) {
     for (const m of motto) this.gehabt[m] = (this.gehabt[m] || 0) + D.KARTEN.gespielt;
     this.z.motto = motto; this.aufraeumen(); this.z.karte = this.karteZiehen();
     Object.assign(this.z, { phase: 'abend', t: 0, sterne: D.STERNE, geld: 0, karten: null, stimmen: {}, gewaehlt: null }); this.geschlossen = false; delete this.z.ende;
-    this.notiz('abend', { abend: this.z.abend, koeche: this.koeche.length, motto: motto.join('+') });
+    this.notiz('abend', { abend: this.z.abend, ort: this.z.ort, koeche: this.koeche.length, motto: motto.join('+') });
     this.senden(null, { t: 'alles', v: D.VERSION, z: this.zustandFuer() }); this.offen.clear();
-    this.ereignis('start', { abend: this.z.abend, motto, karte: this.z.karte });
+    this.ereignis('start', { abend: this.z.abend, ort: this.z.ort, motto, karte: this.z.karte });
   }
 
   // ---------- Was ist heute anders? Drei Karten, alle stimmen ab ----------
@@ -190,6 +213,7 @@ export class Kueche {
         if (st.art === 'loescher' || st.art === 'mopp') { z.geraete[st.art] = false; this.neu('geraete'); s.hand = { art: st.art }; return fertig('nimmt'); }
         if (st.art === 'wein') { s.hand = { art: 'wein', rest: D.WEIN.glaeser }; return fertig('klirr'); }      // eine Flasche: rest Gläser sind noch drin
         if (st.art === 'pass' || st.art === 'luke') { s.hand = g.teller; g.teller = null; return fertig('klirr'); }
+        if (st.art === 'kaffee') { s.hand = { art: 'kaffee', voll: R3(kaffeeVoll(g, z.t)) }; g.tasse = g.ueber = false; return fertig('klirr'); }
         s.hand = { art: 'stuecke', teile: holen() }; if ('salz' in g) { if (new Set(s.hand.teile.map((t) => t.z)).size > 1) s.hand.bruehe = true; for (const t of s.hand.teile) t.salz = g.salz; if (!g.teile.length) g.salz = 0; } return fertig('nimmt');
       case 'zurueck':
         if (st.art === 'teller') { z.stapel++; this.neu('stapel'); } else if (st.art === 'loescher' || st.art === 'mopp') { z.geraete[st.art] = true; this.neu('geraete'); } else if (st.art === 'becken') { z.hummer.los = false; z.hummer.getragen = false; this.neu('hummer'); this.plan.hummer = z.t + D.ABEND.hummer.pause + this.r() * 60; s.hand = null; return fertig('platsch'); }
@@ -212,6 +236,14 @@ export class Kueche {
       case 'abstellen':
         if (st.art === 'spuele') { const n = h.anzahl || 1; s.hand = null; if (spuelerFrei(z, n)) { g.drin += n; g.bis = R3(z.t + D.GERAET.spueler.dauer); return fertig('spuelt'); } g.schmutzig += n; return fertig('klirr'); }
         g.teller = h; g.setzen = h.teile.length ? s.id : null; s.hand = null; return fertig('klirr');
+      case 'starten': Object.assign(g, { tasse: true, seit: R3(z.t), ueber: false }); return fertig('kaffeeAn');
+      case 'trinken': s.hand = null; s.wach = R3(z.t + D.KAFFEE.wach); this.zaehle(s.id, 'kaffee'); return fertig('schluerf');
+      case 'reichen': { const gast = z.gaeste[g.gast]; if (!h) { s.hand = g.teller; g.teller = null; this.neu('gef/' + gid); } return this.servieren(gast, s); }      // über die Durchreiche: aus der Hand, oder der Teller, der dort schon steht
+      case 'kaffee': {
+        const gast = z.gaeste[g.gast], K = D.KAFFEE, art = h.voll < K.gut[0] ? 'knapp' : h.voll <= K.gut[1] ? 'gut' : 'voll', geld = Math.round((K.preis * (art === 'knapp' ? 0.5 : 1) + (art === 'gut' ? K.trinkgeld : 0)) * this.mal('lohn'));
+        s.hand = null; Object.assign(gast, { glas: true, weingeld: geld, geduld: Math.min(gast.geduldMax, gast.geduld + K.geduld) }); this.zahlen.wein++; if (art === 'gut') this.zaehle(s.id, 'wein'); this.neu('gaeste/' + gast.id);
+        this.sagt(gast, this.wahl(K.sagt[art]), 3); this.notiz('kaffee', { art, name: s.name }); return fertig('eingeschenkt', { g: gast.id, art, geld, kaffee: true });
+      }
       case 'ausraeumen': z.stapel += g.sauber; g.sauber = 0; this.neu('stapel'); return fertig('klirr');
       case 'weg':
         if (h.art === 'teller') { const voll = h.sauce.length > 0; s.hand = voll ? { art: 'teller', dreckig: true, anzahl: 1, teile: [], sauce: [] } : leererTeller(); } else s.hand = null;
@@ -309,7 +341,7 @@ export class Kueche {
       for (let i = 0; i < (ding.anzahl || 1); i++) this.plan.ersatz.push(this.z.t + 18 + i * 6); this.zaehle(s.id, 'scherben', ding.anzahl || 1);
       this.aufBoden(s.raum, p.x, p.z, { art: 'scherben' }); if (ding.teile.length) this.aufBoden(s.raum, p.x + 0.22, p.z + 0.12, { art: 'stuecke', teile: ding.teile });
       if (ding.sauce?.length > 8) this.pfuetze(s.raum, p.x, p.z, 'sauce'); this.ereignis('scherben', { raum: s.raum });
-    } else if (ding.art === 'hummer') { Object.assign(this.z.hummer, { los: true, getragen: false, raum: s.raum, x: p.x, z: p.z, seit: this.z.t }); this.neu('hummer'); } else if (ding.art === 'wein') { if (ding.rest > 0) this.pfuetze(s.raum, p.x, p.z, 'wein'); this.ereignis('scherben', { raum: s.raum }); } else if (ding.art === 'koch' || ding.art === 'gast') this.absetzen(ding, s.raum, p.x, p.z, 0, 0); else this.aufBoden(s.raum, p.x, p.z, ding);
+    } else if (ding.art === 'hummer') { Object.assign(this.z.hummer, { los: true, getragen: false, raum: s.raum, x: p.x, z: p.z, seit: this.z.t }); this.neu('hummer'); } else if (ding.art === 'wein') { if (ding.rest > 0) this.pfuetze(s.raum, p.x, p.z, 'wein'); this.ereignis('scherben', { raum: s.raum }); } else if (ding.art === 'kaffee') { if (ding.voll > 0.1) this.pfuetze(s.raum, p.x, p.z, 'kaffee'); this.ereignis('scherben', { raum: s.raum }); } else if (ding.art === 'koch' || ding.art === 'gast') this.absetzen(ding, s.raum, p.x, p.z, 0, 0); else this.aufBoden(s.raum, p.x, p.z, ding);
   }
   pfuetze(raum, x, z, art) { if (Object.keys(this.z.pfuetzen).length > 5) return; const id = this.id(), p = freihalten(raum, { x, z }, 0.3); this.z.pfuetzen[id] = { id, raum, x: R3(p.x), z: R3(p.z), art, r: 0.42 }; this.neu('pfuetzen/' + id); }
   hinfallen(s, wie, vx = 0, vz = 0, zeit = 1.2) {
@@ -321,7 +353,7 @@ export class Kueche {
     const p = freihalten(raum, { x, z }, 0.27);
     if (ding.art === 'koch') { const o = this.z.sp[ding.id]; if (!o) return; Object.assign(o, { raum, x: R3(p.x), z: R3(p.z), traeger: null, fliegt: null, liegt: 0 }); if (Math.hypot(vx, vz) > 0.5) o.w = R3(Math.atan2(-vx, -vz)); this.hinfallen(o, wie, vx, vz, zeit); return; }
     const g = this.z.gaeste[ding.id]; if (!g) return;
-    Object.assign(g, { raum, x: R3(p.x), z: R3(p.z), traeger: null, fliegt: null, liegt: 1.8, zustand: 'geht', tempo: 2.1, weg: raum === 'k' ? [[...ort(vorTuer('k', 0.45)), 0, 's'], ...hinaus(vorTuer('s', 1).z)] : hinaus(R3(p.z)) }); this.neu('gaeste/' + g.id); this.ereignis(wie, { g: g.id, raum });
+    Object.assign(g, { raum, x: R3(p.x), z: R3(p.z), traeger: null, fliegt: null, liegt: 1.8, zustand: 'geht', tempo: 2.1, weg: raum === 'k' ? [[...ort(vorTuer('k', 0.45)), 0, 's'], ...hinaus(...ort(vorTuer('s', 1)))] : hinaus(R3(p.x), R3(p.z)) }); this.neu('gaeste/' + g.id); this.ereignis(wie, { g: g.id, raum });
   }
   bPacken(s, m) {                       // einen Kollegen (oder einen schnüffelnden Gast) hochheben
     if (s.hand || s.mini || s.liegt > 0 || s.traeger || s.fliegt) return; const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < 1.5;
@@ -390,9 +422,9 @@ export class Kueche {
     for (const p of this.koeche) if (p !== o && p.raum === f.raum && !p.liegt && !p.traeger && !p.fliegt && (p.id !== f.von || f.t > 0.4) && f.y < 1.3 && Math.hypot(p.x - f.x, p.z - f.z) < 0.55) { this.hinfallen(p, 'umgehauen', f.vx * 0.6, f.vz * 0.6); f.vx *= 0.6; f.vz *= 0.6; }
     for (const g of Object.values(z.gaeste)) if (g !== o && g.raum === f.raum && ['zurKueche', 'inKueche', 'kommt'].includes(g.zustand) && !g.liegt && f.y < 1.3 && Math.hypot(g.x - f.x, g.z - f.z) < 0.55) this.gastUmhauen(g);
     if (f.raum === 'k' && f.y < 1.35) {
-      for (const id of [...PFANNEN, 'topf', 'fritteuse']) { const g = z.gef[id], s = STATIONEN[id]; if (g.feuer > 0 && Math.hypot(s.x - f.x, s.z - f.z) < 0.62) { this.geloescht(id); if (f.ding.art === 'koch') this.zaehle(o.id, 'geloescht'); this.ereignis('poloesch', { z: id }); this.melden(`${o.name} hat das Feuer mit dem Hintern gelöscht!`, 'gut'); this.notiz('poloesch', { name: o.name }); } }
+      for (const id of PLAN.HEISS) { const g = z.gef[id], s = STATIONEN[id]; if (g.feuer > 0 && Math.hypot(s.x - f.x, s.z - f.z) < 0.62) { this.geloescht(id); if (f.ding.art === 'koch') this.zaehle(o.id, 'geloescht'); this.ereignis('poloesch', { z: id }); this.melden(`${o.name} hat das Feuer mit dem Hintern gelöscht!`, 'gut'); this.notiz('poloesch', { name: o.name }); } }
       const m = STATIONEN.muell; if (f.vy < 0 && f.y < 0.85 && Math.hypot(m.x - f.x, m.z - f.z) < 0.42) { f.weg = true; this.absetzen(f.ding, 'k', m.x, m.z, 0, 0, 'eimer', 2.6); Object.assign(o, { x: m.x, z: m.z, eimer: true }); this.ereignis('aufschlag', { f: f.id, raum: 'k', x: m.x, z: m.z, person: true }); return; }
-      const b = STATIONEN.becken; if (f.vy < 0 && f.y < 1.2 && Math.hypot(b.x - f.x, b.z - f.z) < 0.5 && !f.nass) { f.nass = true; this.ereignis('platsch', { z: 'becken', gross: true }); this.pfuetze('k', b.x + 0.3, b.z + 0.8, 'wasser'); if (!z.hummer.los && !z.hummer.getragen) { this.plan.hummer = 0; this.plan.hummerMal = Math.max(1, this.plan.hummerMal); } }      // einen Kollegen ins Becken geworfen: da hält ihn nichts mehr
+      const b = STATIONEN.becken; if (b && f.vy < 0 && f.y < 1.2 && Math.hypot(b.x - f.x, b.z - f.z) < 0.5 && !f.nass) { f.nass = true; this.ereignis('platsch', { z: 'becken', gross: true }); this.pfuetze('k', b.x + 0.3, b.z + 0.8, 'wasser'); if (!z.hummer.los && !z.hummer.getragen) { this.plan.hummer = 0; this.plan.hummerMal = Math.max(1, this.plan.hummerMal); } }      // einen Kollegen ins Becken geworfen: da hält ihn nichts mehr
     }
     const hoch = this.hochAuf(f);
     if (hoch && f.y < THEKE + 0.1 && f.vy < 0) { const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.35), dx = p.x - f.x, dz = p.z - f.z, l = Math.hypot(dx, dz) || 1; f.y = THEKE + 0.1; f.vy = 1.7; f.vx = (dx / l) * Math.max(2, l * 2.2); f.vz = (dz / l) * Math.max(2, l * 2.2); this.ereignis('prall', { raum: f.raum, x: R3(f.x), y: R3(f.y), z: R3(f.z), theke: true }); return; }
@@ -432,8 +464,8 @@ export class Kueche {
     if (!nah) sag([...S.getroffen[art], ...S.bleibt], 3.5); else if (!stumm) sag(m === 'streng' ? S.sagtStreng : S.sieht[art]);
   }
   saalGeht(g, satz, grund) {
-    const z = this.z, t = z.tische[g.tisch]; for (const k in this.fragen) if (this.fragen[k].gast === g.id) delete this.fragen[k];
-    this.sagt(g, satz, 4); this.zahlen.gegangen++; this.notiz('gegangen', { gericht: g.gericht, bestellt: g.zustand !== 'bestellen', wurf: true }); if (g.teller) { t.dreckig = true; g.teller = null; }
+    for (const k in this.fragen) if (this.fragen[k].gast === g.id) delete this.fragen[k];
+    this.sagt(g, satz, 4); this.zahlen.gegangen++; this.notiz('gegangen', { gericht: g.gericht, bestellt: g.zustand !== 'bestellen', wurf: true }); this.tellerBleibt(g);
     this.gehen(g); this.ereignis('sauer', { g: g.id }); this.stern(-1, `${amTisch(g)} ist gegangen: ${grund}`);
   }
   hochAuf(f) { return HINDERNISSE[f.raum].eckig.some(([a, b, c, d]) => f.x > a && f.x < c && f.z > b && f.z < d); }
@@ -523,20 +555,91 @@ export class Kueche {
     if (this.z.sterne !== alt || n < 0) this.ereignis('stern', { n, warum }); if (!this.z.sterne && this.z.phase === 'abend') this.beenden(true);
   }
   neuerGast() {
+    if (REGEL.ausgabe === 'schiene') return this.gastAnSchiene();
     const z = this.z, frei = TISCHE.filter((t) => !z.tische[t].gast && !z.tische[t].dreckig), n = this.leute;
     const da = Object.values(z.gaeste).filter((g) => g.zustand !== 'geht').length, platz = Math.min(frei.length, D.ABEND.tische[n] - da); if (platz < 1) return false;
     const alle = gaesteVon(z.ort), unbekannt = () => { const neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)); return this.wahl(neue.length ? neue : alle); }, zwillinge = this.hat('zwillinge');
     if (zwillinge && !this.gruppe) { if (platz < 2 && ++this.plan.sass < 7) return false; this.plan.sass = 0; this.gruppe = { n: Math.max(1, platz), i: 0, wer: unbekannt(), gericht: null }; }      // lieber warten, bis für zwei gedeckt ist
-    const G = this.gruppe, kritiker = !G && z.abend >= 3 && !this.kritikerDa && z.t > 150, wer = G ? { ...G.wer, name: G.n > 1 ? `${G.wer.name} ${['I.', 'II.', 'III.', 'IV.'][G.i]}` : G.wer.name } : kritiker ? D.KRITIKER : unbekannt();
+    const G = this.gruppe, kritiker = REGEL.kritiker && !G && z.abend >= 3 && !this.kritikerDa && z.t > 150, wer = G ? { ...G.wer, name: G.n > 1 ? `${G.wer.name} ${['I.', 'II.', 'III.', 'IV.'][G.i]}` : G.wer.name } : kritiker ? D.KRITIKER : unbekannt();
     if (kritiker) this.kritikerDa = true;
     const id = this.id(), tisch = frei[0] === this.letzterTisch && frei[1] ? frei[1] : frei[0]; this.letzterTisch = tisch;
-    const karte = z.karte.length ? z.karte : ['steak_kartoffel'], mal = this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1;
+    const karte = z.karte.length ? z.karte : gerichteVon(z.ort).slice(0, 1), mal = this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1;
     // Was neu auf der Karte steht, kommt sicher dran: Ab dem zweiten Gast des Abends bestellt es einer nach dem andern. Sonst Zufall, aber nie dreimal dasselbe hintereinander
     const neu = mal > 1 && !G?.gericht && this.neuDa.shift(), dreimal = (g) => this.letzte.length > 1 && this.letzte.every((x) => x === g), gericht = G?.gericht || neu || this.wahl(karte.filter((g) => !dreimal(g) || karte.length === 1)); this.letzte = [gericht, this.letzte[0]].filter(Boolean);
     if (G) { G.gericht = gericht; if (++G.i >= G.n) this.gruppe = null; }
     const geduld = (D.ABEND.geduldBestellen[n] + (mal === 1 ? 60 : 0)) * this.mal('geduld'), s = STATIONEN[tisch], gast = { id, name: wer.name, figur: wer.figur, zeichen: wer.zeichen || 'A', kritiker, tisch, gericht, zustand: 'kommt', raum: 's', x: EINGANG[0][0], z: EINGANG[0][1], w: -Math.PI / 2, geduld, geduldMax: geduld, weg: [...EINGANG.slice(1), [0, s.z - STUHL], [s.x, s.z - STUHL + 0.12]], tempo: this.hat('espresso') ? 2.5 : 1.5 };
     gast.wunsch = this.wuenschtSich(gast); gast.teile = this.rezeptFuer(gast); z.gaeste[id] = gast;
     z.tische[tisch].gast = id; this.neu('tische/' + tisch); this.neu('gaeste/' + id); this.ereignis('gast', { g: id }); return true;
+  }
+  // ---------- Tablettschiene: Der Gast kommt selbst an die Durchreiche, sagt dort, was er will, zahlt an der Kasse und setzt sich ----------
+  /** Wer an der Durchreiche steht, ansteht oder dorthin unterwegs ist */
+  anSchiene() { return Object.values(this.z.gaeste).filter((g) => ['kommt', 'ansteht', 'wartet', 'schaut'].includes(g.zustand)); }
+  /** Ein neuer Gast für die Schiene. car: { i } = der i-te aus dem Reisecar (will das Tagesmenü, isst im Car, stellt sich an, wenn kein Platz frei ist) */
+  gastAnSchiene(car) {
+    const z = this.z, n = this.leute, S = PLAN.SCHIENE, C = D.CAR, da = this.anSchiene(), frei = !da.some((g) => !g.platz) && PLAN.PASS.find((p) => !z.gef[p].gast);
+    if (!car && (!frei || da.length >= D.ABEND.tische[n])) return false;
+    const alle = gaesteVon(z.ort), neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)), wer = car ? { name: C.namen[car.i % C.namen.length], figur: C.figur, zeichen: 'M' } : this.wahl(neue.length ? neue : alle);
+    const karte = z.karte.length ? z.karte : gerichteVon(z.ort).slice(0, 1), mal = this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1, dreimal = (g) => this.letzte.length > 1 && this.letzte.every((x) => x === g);
+    const gericht = car ? z.car.gericht : (mal > 1 && this.neuDa.shift()) || this.wahl(karte.filter((g) => !dreimal(g) || karte.length === 1)); if (!car) this.letzte = [gericht, this.letzte[0]].filter(Boolean);
+    const id = this.id(), geduld = D.ABEND.geduldBestellen[n] * (car ? C.schlange : 1) * this.mal('geduld');      // diese Geduld gilt in der Schlange; die fürs Essen beginnt, wenn er bestellt hat
+    const g = z.gaeste[id] = { id, name: wer.name, figur: wer.figur, zeichen: wer.zeichen || 'A', gericht, schiene: true, car: !!car, sitzt: false, tablett: false, platz: null, zustand: 'kommt', raum: 's', x: EINGANG[0][0], z: EINGANG[0][1], w: -Math.PI / 2, geduld, geduldMax: geduld, weg: S.herein.map((q) => [...q]), tempo: 1.6 };
+    this.neu('gaeste/' + id); this.ereignis('gast', { g: id }); if (frei) this.anPlatz(g, frei); return true;
+  }
+  /** Dieser Platz an der Durchreiche gehört jetzt ihm: Tablett holen und hin */
+  anPlatz(g, p) { const S = PLAN.SCHIENE; g.platz = p; this.z.gef[p].gast = g.id; this.neu('gef/' + p); Object.assign(g, { zustand: 'kommt', weg: [...g.weg, ...(g.tablett ? [] : [[...S.tabletts, 0.5, 'tablett']]), [...S.platz[p]]] }); this.neu('gaeste/' + g.id); }
+  platzFrei(g) { const p = this.z.gef[g.platz]; if (p?.gast === g.id) { p.gast = null; this.neu('gef/' + g.platz); } }
+  /** Ein Gast der Schiene ist dort angekommen, wo er hinwollte */
+  schieneWeiter(g, dt) {
+    const z = this.z, S = PLAN.SCHIENE;
+    if (g.zustand === 'geht') { delete z.gaeste[g.id]; this.neu('gaeste/' + g.id); return; }
+    if (g.zustand === 'kommt') { if (!g.platz) { g.zustand = 'ansteht'; this.neu('gaeste/' + g.id); return; } const [x, zz] = S.platz[g.platz]; Object.assign(g, { x, z: zz, w: R3(S.blick) }); return this.bestellen(g, null); }      // er sagt selbst, was er will
+    if (g.zustand === 'ansteht') return this.inSchlange(g, dt);
+    if (g.zustand === 'zurKasse') return this.anKasse(g);
+    if (g.zustand === 'zumPlatz') { const st = STATIONEN[g.tisch]; Object.assign(g, { zustand: 'isst', sitzt: true, x: st.x, z: R3(st.z - STUHL + 0.06), w: 0, warten: D.ABEND.essen }); this.neu('gaeste/' + g.id); this.ereignis('sitzt', { g: g.id }); }
+  }
+  /** In der Schlange: aufrücken. Wer vorne steht, geht an den nächsten freien Platz. Solange wartet er nicht ewig */
+  inSchlange(g, dt) {
+    const z = this.z, S = PLAN.SCHIENE, i = Object.values(z.gaeste).filter((x) => x.zustand === 'ansteht').indexOf(g), frei = PLAN.PASS.find((p) => !z.gef[p].gast);
+    if (i === 0 && frei) return this.anPlatz(g, frei);
+    const [x, zz] = S.schlange(i); if (Math.hypot(x - g.x, zz - g.z) > 0.08) { g.weg = [[x, zz]]; return; }
+    g.w = R3(S.blick); this.geduldig(g, dt, 'schlange');
+  }
+  /** Der Gast hat geurteilt: Er gibt den Platz an der Durchreiche frei und schiebt sein Tablett zur Kasse */
+  zurKasse(g) { this.platzFrei(g); Object.assign(g, { zustand: 'zurKasse', tempo: 1.3, warten: 1.2, weg: [[...PLAN.SCHIENE.kasse, 1.3]] }); this.neu('gaeste/' + g.id); }
+  /** An der Kasse: zahlen, dann an einen freien, sauberen Platz. Wer aus dem Car kommt oder keinen Platz findet, nimmt es mit: Sein Teller kommt durch die Rückgabe in die Spüle */
+  anKasse(g) {
+    const z = this.z, S = PLAN.SCHIENE, durstig = g.durst && !g.glas; g.zahlt = Math.max(0, g.zahlt + (g.bonus || 0) - (g.abzug || 0) - (durstig ? D.KAFFEE.durstig : 0)); z.geld += g.zahlt; this.neu('geld');
+    this.ereignis('zahlt', { g: g.id, n: g.zahlt, kasse: true }); this.sagt(g, this.wahl(durstig ? D.KAFFEE.sagt.durstig : D.ABSCHIED[g.note >= 7 ? 'gut' : g.note >= 4 ? 'mittel' : 'schlecht']));
+    if (g.car && z.car) { z.car.bedient++; this.zahlen.car++; }
+    const frei = g.car ? [] : TISCHE.filter((t) => !z.tische[t].gast && !z.tische[t].dreckig);
+    if (!frei.length) { g.teller = null; z.gef.spuele.schmutzig++; this.neu('gef/spuele'); this.ereignis('rueckgabe', { g: g.id }); Object.assign(g, { zustand: 'geht', mit: true, tempo: 1.7, weg: S.mitnehmen.map((q) => [...q]) }); this.neu('gaeste/' + g.id); return; }
+    const t = this.wahl(frei), st = STATIONEN[t]; g.tisch = t; z.tische[t].gast = g.id; this.neu('tische/' + t); Object.assign(g, { zustand: 'zumPlatz', tempo: 1.4, weg: S.zumSitz(st.x, R3(st.z - STUHL + 0.06)) }); this.neu('gaeste/' + g.id);
+  }
+  /** Der Gast lässt seinen Teller stehen: am Tisch bleibt er dort (abräumen). An der Durchreiche kommt er zurück auf den Pass, und ist der belegt, in die Spüle */
+  tellerBleibt(g) {
+    const z = this.z, t = z.tische[g.tisch], p = z.gef[g.platz]; if (!g.teller) return;
+    if (t) { t.dreckig = true; this.neu('tische/' + g.tisch); } else if (p && !p.teller) { p.teller = { ...g.teller, fertig: false }; this.neu('gef/' + g.platz); } else { z.gef.spuele.schmutzig++; this.neu('gef/spuele'); }
+    g.teller = null;
+  }
+  /** Die Geduld läuft ab: Bei wenig Rest meldet sich der Gast, am Ende geht er. wie: 'will' (bestellen), 'wartet' (aufs Essen) oder 'schlange' */
+  geduldig(g, dt, wie) {
+    const vor = g.geduld / g.geduldMax, U = D.ABEND.ungeduldig, T = { will: ['Will endlich bestellen!', 'niemand nahm die Bestellung auf', -1], wartet: ['Wo bleibt das Essen?', 'das Essen kam nicht', -2], schlange: ['Die Schlange ist zu lang!', 'die Schlange war zu lang', -1] }[wie]; g.geduld -= dt;
+    if (vor > U && g.geduld / g.geduldMax <= U) { this.sagt(g, eins(this, D.UNGEDULD[wie === 'wartet' ? 'wartet' : 'will'])); this.melden(`${amTisch(g)} wird ungeduldig: ${T[0]}`, 'warnung'); }
+    if (g.geduld <= 0) { this.sagt(g, eins(this, D.UNGEDULD.geht), 4); this.zahlen.gegangen++; this.notiz('gegangen', { gericht: g.gericht, bestellt: wie === 'wartet' }); this.gehen(g); this.ereignis('sauer', { g: g.id }); this.stern(T[2], `${amTisch(g)} ist gegangen, ${T[1]}`); }
+  }
+  // ---------- Der Reisecar ----------
+  /** Er hupt, und kurz darauf steigt einer nach dem andern aus. Alle wollen das Tagesmenü. Sind alle wieder draussen, fährt er weiter */
+  carSchritt() {
+    const z = this.z, C = D.CAR, P = this.plan;
+    if (!z.car && P.car.length && z.t >= P.car[0]) {
+      P.car.shift(); const l = REGEL.tagesmenue[Math.min(z.abend, REGEL.tagesmenue.length) - 1], gericht = l[this.carMal % l.length]; this.carMal++;
+      z.car = { an: R3(z.t + C.vor), n: C.leute[this.leute], gericht, da: 0, bedient: 0 }; this.neu('car'); this.ereignis('car', { in: C.vor, n: z.car.n, gericht }); this.melden(`Ein Reisecar biegt ein! Gleich wollen ${z.car.n} Leute ${D.GERICHTE[gericht].name}.`, 'warnung'); return;
+    }
+    const c = z.car; if (!c) return;
+    if (c.da < c.n) { if (z.t >= c.an + c.da * C.abstand) { this.gastAnSchiene({ i: c.da }); c.da++; this.neu('car'); } return; }
+    if (Object.values(z.gaeste).some((g) => g.car)) return;
+    const alle = c.bedient >= c.n; z.car = null; this.neu('car'); this.ereignis('carWeg', { alle, n: c.n, bedient: c.bedient });
+    if (alle) { z.geld += C.dank; this.neu('geld'); this.melden(`Der Reisecar fährt weiter: alle ${c.n} satt. Der Chauffeur legt ${C.dank} Franken drauf.`, 'gut'); this.stern(1, 'Der ganze Reisecar ist satt'); } else this.melden(`Der Reisecar fährt weiter. ${c.n - c.bedient} von ${c.n} sind hungrig wieder eingestiegen.`, 'schlecht');
   }
   /** Sekunden bis zum nächsten Gast */
   bisNaechster() {
@@ -545,7 +648,7 @@ export class Kueche {
   }
   /** Ein Sonderwunsch, der zum Gericht und zum Abend passt, oder null. Was schon lange nicht mehr da war, kommt eher. */
   wuenschtSich(g) {
-    const z = this.z, C = D.WUNSCH.chance, r = D.GERICHTE[g.gericht]; if (g.kritiker || this.r() > C[Math.min(z.abend, C.length - 1)]) return null;
+    const z = this.z, C = D.WUNSCH.chance, r = D.GERICHTE[g.gericht]; if (!REGEL.wuensche || g.kritiker || this.r() > C[Math.min(z.abend, C.length - 1)]) return null;
     const stueck = r.teile.reduce((a, t) => a + t.stuecke, 0), geht = { turm: !!r.turm && !this.hat('seife'), abstand: stueck <= 9 && stueck > 1, gesicht: stueck >= 4, see: r.sauce, ohnesauce: r.sauce, fein: !this.hat('riesen') && r.teile.some((t) => t.stuecke > 1 && !t.hoechst) };
     const l = Object.keys(D.WUENSCHE).filter((w) => geht[w] !== false && (z.abend > 2 || D.WUENSCHE[w].leicht)).map((w) => [this.wuensche.lastIndexOf(w) + this.r() * 3, w]).sort((a, b) => a[0] - b[0]), w = l[0][1]; this.wuensche.push(w); return w;
   }
@@ -557,9 +660,9 @@ export class Kueche {
   }
   bestellen(g, s) {
     g.zustand = 'wartet'; const n = this.leute, f = Math.max(0.7, 1.05 - this.z.abend * 0.05) * (g.kritiker ? 0.85 : 1);
-    const R = D.GERICHTE[g.gericht], W = D.WUENSCHE[g.wunsch]; g.geduldMax = g.geduld = (D.ABEND.geduldEssen[n] * f + (this.zahlen.gaeste <= 1 ? 50 : 0)) * this.mal('geduld') * (R.zeit || 1) * (W ? 1.1 : 1); g.seit = this.z.t;
-    g.durst = this.z.abend >= D.WEIN.ab && this.r() < D.WEIN.chance[n]; this.neu('gaeste/' + g.id);      // manche wollen Wein dazu: am Weinwagen eine Flasche holen und am Tisch einschenken
-    this.sagt(g, [`${this.wahl(D.BESTELLT)} ${R.name}!`, W && this.wahl(W.sagt), g.durst && this.wahl(D.WEINSAGT.bestellt)].filter(Boolean).join(' '), W && g.durst ? 6.5 : W || g.durst ? 5 : 3); this.ereignis('bestellung', { g: g.id, wer: s.id, gericht: g.gericht, wunsch: g.wunsch, durst: g.durst });
+    const R = D.GERICHTE[g.gericht], W = D.WUENSCHE[g.wunsch]; g.geduldMax = g.geduld = (D.ABEND.geduldEssen[n] * f + (this.zahlen.gaeste <= 1 ? 50 : 0)) * this.mal('geduld') * (R.zeit || 1) * (W ? 1.1 : 1) * (g.car ? D.CAR.geduld : 1); g.seit = this.z.t;
+    g.durst = REGEL.wein ? this.z.abend >= D.WEIN.ab && this.r() < D.WEIN.chance[n] : !!REGEL.getraenk && !g.car && steht(this.z, REGEL.getraenk) && this.r() < D.KAFFEE.chance[n]; this.neu('gaeste/' + g.id);      // manche wollen Wein dazu: am Weinwagen eine Flasche holen und am Tisch einschenken
+    this.sagt(g, [`${this.wahl(D.BESTELLT)} ${R.name}!`, W && this.wahl(W.sagt), g.durst && this.wahl(REGEL.wein ? D.WEINSAGT.bestellt : D.KAFFEE.sagt.bestellt)].filter(Boolean).join(' '), W && g.durst ? 6.5 : W || g.durst ? 5 : 3); this.ereignis('bestellung', { g: g.id, wer: s?.id, gericht: g.gericht, wunsch: g.wunsch, durst: g.durst });
   }
   servieren(g, s) {
     const t = s.hand; s.hand = null; this.neu('sp/' + s.id); g.teller = t; g.zustand = 'schaut'; g.makel = makel(t, g, this.hat('dunkel')); g.erfuellt = !!g.makel.wunsch?.ok; this.neu('gaeste/' + g.id); this.zaehle(s.id, 'serviert'); if (g.erfuellt) this.zaehle(t.von ?? s.id, 'erfuellt');
@@ -583,14 +686,14 @@ export class Kueche {
     g.warten = 1.8; const frech = f.glueck !== undefined, gut = m.i === f.richtig && (!frech || this.r() < f.glueck); this.zaehle(s.id, gut ? 'gelogen' : 'ertappt'); g.mist = !gut;
     if (frech) { if (!gut) { this.ereignis('durchschaut', { g: g.id, wer: s.id }); return this.abgelehnt(g, this.wahl(D.ENTSETZT.nein)); } g.entsetzt = false; for (const x of g.makel) if (x.art === 'fehlt' || x.art === 'falsch') x.verziehen = true; this.neu('gaeste/' + g.id); this.sagt(g, this.wahl(D.ENTSETZT.glaubt).replace('{gericht}', D.GERICHTE[g.gericht].name), 3.5); this.ereignis('ueberzeugt', { g: g.id, wer: s.id, frech: true }); return; }
     if (gut) g.makel.find((x) => x.art === f.art).verziehen = true;
-    this.sagt(g, gut ? this.wahl(D.UEBERZEUGT) : 'Papperlapapp!', 2.5); this.ereignis(gut ? 'ueberzeugt' : 'durchschaut', { g: g.id, wer: s.id });
+    this.sagt(g, gut ? this.wahl(D.UEBERZEUGT) : eins(this, D.DURCHSCHAUT), 2.5); this.ereignis(gut ? 'ueberzeugt' : 'durchschaut', { g: g.id, wer: s.id });
   }
   /** Der entsetzte Gast nimmt den Teller nicht an: Er geht, ohne zu zahlen, und der Teller bleibt stehen */
   abgelehnt(g, satz) {
     const z = this.z; for (const k in this.fragen) if (this.fragen[k].gast === g.id) delete this.fragen[k];
     this.album.push({ teller: JSON.parse(JSON.stringify(g.teller)), gericht: g.gericht, gast: g.name, note: 0, makel: g.makel, wunsch: g.wunsch, erfuellt: false, abgelehnt: true }); if (this.album.length > 14) this.album.shift();
     this.zahlen.gegangen++; this.zahlen.entdeckt++; this.notiz('teller', { gericht: g.gericht, note: 0, offen: g.makel.filter((m) => m.sichtbar).map((m) => m.art), vertuscht: [], abgelehnt: true, name: z.sp[g.kellner]?.name });
-    this.sagt(g, satz, 4); z.tische[g.tisch].dreckig = true; g.teller = null; g.entsetzt = false; this.gehen(g); this.ereignis('sauer', { g: g.id });
+    this.sagt(g, satz, 4); this.tellerBleibt(g); g.entsetzt = false; this.gehen(g); this.ereignis('sauer', { g: g.id });
     this.stern(g.kritiker ? -2 : -1, `${amTisch(g)} ist entsetzt gegangen: ${D.GERICHTE[g.gericht].name} war das nicht`);
   }
   essen(g) {
@@ -607,18 +710,20 @@ export class Kueche {
     // Die Sterne ändern sich genau jetzt, wo er den Teller gesehen hat, und die Meldung sagt, welcher Tisch und warum
     const schuld = offen.filter((m) => !m.verziehen).sort((a, b) => GEWICHT[b.art] - GEWICHT[a.art]).slice(0, 2).map(nenne).join(', ');
     this.stern(note >= 8.5 ? 1 : note >= 6 ? 0 : note >= 3 ? -1 : -2, note >= 8.5 ? `${amTisch(g)} ist begeistert` : `${amTisch(g)} hat es gemerkt: ${schuld || 'da stimmt etwas nicht'}`);
+    if (g.schiene && this.z.phase === 'abend') this.zurKasse(g);
   }
   fertigGegessen(g) {
-    const z = this.z; this.tischZu(g.tisch); const durstig = g.durst && !g.glas; if (durstig) g.zahlt = Math.max(0, g.zahlt - D.WEIN.durstig);      // der bestellte Wein kam nie
+    const z = this.z; this.tischZu(g.tisch); if (g.schiene) { this.tellerBleibt(g); return this.gehen(g); }      // gezahlt hat er schon an der Kasse: Das Tablett bleibt stehen
+    const durstig = g.durst && !g.glas; if (durstig) g.zahlt = Math.max(0, g.zahlt - D.WEIN.durstig);      // der bestellte Wein kam nie
     g.zahlt = Math.max(0, g.zahlt + (g.bonus || 0) - (g.abzug || 0));      // wer im Saal etwas abbekommen hat, zahlt weniger; wer darüber lachen konnte, legt etwas drauf
     z.geld += g.zahlt; this.neu('geld'); z.tische[g.tisch].dreckig = true; g.teller = null; this.neu('tische/' + g.tisch); this.neu('gaeste/' + g.id);
     this.ereignis('zahlt', { g: g.id, n: g.zahlt }); this.sagt(g, this.wahl(durstig ? D.WEINSAGT.durstig : D.ABSCHIED[g.note >= 7 ? 'gut' : g.note >= 4 ? 'mittel' : 'schlecht']));
-    const andere = Object.values(z.gaeste).some((x) => ['zurKueche', 'inKueche', 'getragen'].includes(x.zustand)), reif = z.t > this.plan.kontrolle && !andere;
+    const andere = Object.values(z.gaeste).some((x) => ['zurKueche', 'inKueche', 'getragen'].includes(x.zustand)), reif = REGEL.kontrolle && z.t > this.plan.kontrolle && !andere;
     // In die Küche will am liebsten jemand, wenn es dort gerade peinlich aussieht: Vom Zahlen bis zur Tür bleibt Zeit zum Aufräumen
     const chaos = this.unordnung().length, lust = (g.kritiker ? 1 : !this.kontrollen && z.t > 230 ? 1 : g.note >= 8.5 ? 0.35 : g.note < 4 ? 0.6 : 0.2) + chaos * 0.4;
     if (reif && this.r() < lust) this.zurKueche(g); else this.gehen(g);
   }
-  gehen(g) { const z = this.z, t = z.tische[g.tisch]; g.zustand = 'geht'; if (t?.gast === g.id) { this.tischZu(g.tisch); t.gast = null; if (!t.dreckig) t.glas = t.fleck = 0; this.neu('tische/' + g.tisch); } Object.assign(g, { zustand: 'geht', tempo: 1.7, weg: g.raum === 's' ? hinaus(g.z) : g.weg }); this.neu('gaeste/' + g.id); }
+  gehen(g) { const z = this.z, t = z.tische[g.tisch]; g.zustand = 'geht'; this.platzFrei(g); g.sitzt = false; if (t?.gast === g.id) { this.tischZu(g.tisch); t.gast = null; if (!t.dreckig) t.glas = t.fleck = 0; this.neu('tische/' + g.tisch); } Object.assign(g, { zustand: 'geht', tempo: 1.7, weg: g.raum === 's' ? hinaus(g.x, g.z) : g.weg }); this.neu('gaeste/' + g.id); }
   zurKueche(g) {
     this.kontrollen++; this.plan.kontrolle = this.z.t + D.ABEND.kontrollePause; this.z.tische[g.tisch].gast = null; this.neu('tische/' + g.tisch);
     Object.assign(g, { zustand: 'zurKueche', warten: 4.5, tempo: 0.95, gesehen: {}, weg: [[0, g.z], ort(vorTuer('s', 2.4)), ort(vorTuer('s', 0.45))] }); this.neu('gaeste/' + g.id);
@@ -632,7 +737,7 @@ export class Kueche {
   /** Alles, was in der Küche peinlich ist */
   unordnung() {
     const z = this.z, l = [];
-    for (const p of PFANNEN.concat('topf', 'fritteuse')) { const g = z.gef[p], s = STATIONEN[p]; if (g.feuer > 0) l.push(['feuer', p, s.x, s.z]); else if (g.teile.some((t) => Math.max(...t.b) > 2)) l.push(['kohle', p, s.x, s.z]); }
+    for (const p of PLAN.HEISS) { const g = z.gef[p], s = STATIONEN[p]; if (g.feuer > 0) l.push(['feuer', p, s.x, s.z]); else if (g.teile.some((t) => Math.max(...t.b) > 2)) l.push(['kohle', p, s.x, s.z]); }
     for (const b of Object.values(z.boden)) if (b.raum === 'k' && ['stuecke', 'scherben'].includes(b.ding.art)) l.push([b.ding.art === 'scherben' ? 'scherben' : 'boden', 'b' + b.id, b.x, b.z]);
     for (const p of Object.values(z.pfuetzen)) if (p.raum === 'k') l.push(['pfuetze', 'p' + p.id, p.x, p.z]);
     if (z.hummer.los && z.hummer.raum === 'k') l.push(['hummer', 'hummer', z.hummer.x, z.hummer.z]);
@@ -643,7 +748,7 @@ export class Kueche {
       if (g.gesehen[id]) continue; const dx = x - g.x, dz = z - g.z, d = Math.hypot(dx, dz);
       let sieht = d < 4.4 && (dx * Math.sin(g.w) + dz * Math.cos(g.w)) / (d || 1) > 0.5;
       if (sieht) for (const s of this.koeche) if (s.raum === 'k' && !s.traeger && !s.liegt) { const u = ((s.x - g.x) * dx + (s.z - g.z) * dz) / (d * d || 1); if (u > 0.05 && u < 1 && Math.hypot(g.x + dx * u - s.x, g.z + dz * u - s.z) < 0.36) { sieht = false; if (!s.deckt || this.uhr - s.deckt > 3) { s.deckt = this.uhr; this.ereignis('deckt', { wer: s.id }); } } }   // «Stell dich davor!»
-      if (sieht && art !== 'feuer') { const [a, b, c, e] = HINDERNISSE.k.eckig[4]; for (let u = 0.1; u < 1; u += 0.1) { const px = g.x + dx * u, pz = g.z + dz * u; if (px > a && px < c && pz > b && pz < e) sieht = false; } }
+      if (sieht && art !== 'feuer' && HINDERNISSE.k.eckig[PLAN.INSEL]) { const [a, b, c, e] = HINDERNISSE.k.eckig[PLAN.INSEL]; for (let u = 0.1; u < 1; u += 0.1) { const px = g.x + dx * u, pz = g.z + dz * u; if (px > a && px < c && pz > b && pz < e) sieht = false; } }
       g.sah[id] = sieht ? (g.sah[id] || 0) + dt : Math.max(0, (g.sah[id] || 0) - dt);
       if (g.sah[id] > 0.5) { g.gesehen[id] = true; g.funde++; g.warten = Math.max(g.warten || 0, 1.2); const U = D.UNORDNUNG[art]; this.sagt(g, U.text, 2.5); this.ereignis('entdeckt', { g: g.id, art, x: R3(x), z: R3(z) }); this.notiz('entdeckt', { art }); if (g.funde <= 4) this.stern(-U.sterne, `Besuch in der Küche sieht ${U.sieht}`); if (this.z.phase !== 'abend') return; }
     }
@@ -652,29 +757,28 @@ export class Kueche {
     const z = this.z;
     for (const g of Object.values(z.gaeste)) {
       if (g.traeger || g.fliegt) continue; if (g.liegt > 0) { g.liegt = Math.max(0, g.liegt - dt); if (!g.liegt) this.neu('gaeste/' + g.id); continue; }
-      const gehend = ['kommt', 'geht', 'zurKueche', 'inKueche'].includes(g.zustand);
+      const gehend = ['kommt', 'geht', 'zurKueche', 'inKueche', 'ansteht', 'zurKasse', 'zumPlatz'].includes(g.zustand);
       if (g.zustand === 'inKueche' && !(g.blind > z.t)) { this.umsehen(g, dt); if (z.phase !== 'abend') return; }
-      if (['wartet', 'isst'].includes(g.zustand) && z.tische[g.tisch].wer && (g.zugeschaut = (g.zugeschaut || 0) + dt) < D.WEIN.zuschauen) continue;      // wem eingeschenkt wird, der schaut zu: Geduld und Hunger warten so lange
+      if (['wartet', 'isst'].includes(g.zustand) && z.tische[g.tisch]?.wer && (g.zugeschaut = (g.zugeschaut || 0) + dt) < D.WEIN.zuschauen) continue;      // wem eingeschenkt wird, der schaut zu: Geduld und Hunger warten so lange
       if (gehend) {
         if (g.warten > 0) { g.warten -= dt; g.g = 0; if (g.zustand === 'inKueche') g.w = R3(g.w + Math.sin(this.uhr * 3) * dt * 1.6); continue; }
         const p = g.weg[0];
         if (p) {
           const dx = p[0] - g.x, dz = p[1] - g.z, d = Math.hypot(dx, dz), s = g.tempo * dt; g.g = 1;
-          if (d <= s) { g.x = p[0]; g.z = p[1]; g.weg.shift(); if (p[2]) g.warten = p[2]; if (p[3]) { Object.assign(g, { raum: 's', ...vorTuer('s', 0.6) }); this.neu('gaeste/' + g.id); this.ereignis('tuer', { raum: 's' }); } } else { g.x = R3(g.x + (dx / d) * s); g.z = R3(g.z + (dz / d) * s); const w = Math.atan2(dx, dz), u = ((w - g.w + 9.42478) % 6.28319) - 3.14159; g.w = R3(g.w + u * Math.min(1, dt * 6)); }
+          if (d <= s) { g.x = p[0]; g.z = p[1]; g.weg.shift(); if (p[2]) g.warten = p[2]; if (p[3] === 's') { Object.assign(g, { raum: 's', ...vorTuer('s', 0.6) }); this.neu('gaeste/' + g.id); this.ereignis('tuer', { raum: 's' }); } else if (p[3] === 'tablett') { g.tablett = true; this.neu('gaeste/' + g.id); this.ereignis('tablett', { g: g.id }); } } else { g.x = R3(g.x + (dx / d) * s); g.z = R3(g.z + (dz / d) * s); const w = Math.atan2(dx, dz), u = ((w - g.w + 9.42478) % 6.28319) - 3.14159; g.w = R3(g.w + u * Math.min(1, dt * 6)); }
           continue;
         }
         g.g = 0;
+        if (g.schiene) { this.schieneWeiter(g, dt); if (z.phase !== 'abend') return; continue; }
         if (g.zustand === 'kommt') { const s = STATIONEN[g.tisch]; Object.assign(g, { zustand: 'bestellen', x: s.x, z: s.z - STUHL + 0.06, w: 0 }); this.neu('gaeste/' + g.id); this.ereignis('sitzt', { g: g.id }); } else if (g.zustand === 'geht') { delete z.gaeste[g.id]; this.neu('gaeste/' + g.id); } else if (g.zustand === 'zurKueche') { this.inKueche(g); } else if (g.zustand === 'inKueche') {
           Object.assign(g, { raum: 's', ...vorTuer('s', 0.6), w: R3(Math.PI) }); this.ereignis('tuer', { raum: 's' });
           if (!g.funde) { this.sagt(g, 'Blitzsauber! Wie aus dem Bilderbuch!', 4); z.geld += 30; this.neu('geld'); this.ereignis('zahlt', { g: g.id, n: 30 }); this.stern(2, 'saubere Küche'); } else this.sagt(g, g.funde > 2 ? 'Ich habe genug gesehen!' : 'Interessante Küche. SEHR interessant.', 4);
-          this.ereignis('entwarnung', { funde: g.funde }); this.notiz('kontrolle', { funde: g.funde }); g.weg = hinaus(g.z); g.zustand = 'geht'; g.tempo = 1.7; this.neu('gaeste/' + g.id);
+          this.ereignis('entwarnung', { funde: g.funde }); this.notiz('kontrolle', { funde: g.funde }); g.weg = hinaus(g.x, g.z); g.zustand = 'geht'; g.tempo = 1.7; this.neu('gaeste/' + g.id);
         }
         continue;
       }
       if (g.zustand === 'bestellen' || g.zustand === 'wartet') {
-        const vor = g.geduld / g.geduldMax, U = D.ABEND.ungeduldig, bestellt = g.zustand === 'wartet'; g.geduld -= dt;
-        if (vor > U && g.geduld / g.geduldMax <= U) { this.sagt(g, bestellt ? 'Dauert das noch lange?' : 'Huhu? Bedienung?'); this.melden(`${amTisch(g)} wird ungeduldig: ${bestellt ? 'Wo bleibt das Essen?' : 'Will endlich bestellen!'}`, 'warnung'); }
-        if (g.geduld <= 0) { this.sagt(g, 'Ich gehe! So etwas habe ich noch NIE erlebt!', 4); this.zahlen.gegangen++; this.notiz('gegangen', { gericht: g.gericht, bestellt }); this.gehen(g); this.ereignis('sauer', { g: g.id }); this.stern(bestellt ? -2 : -1, `${amTisch(g)} ist gegangen, ${bestellt ? 'das Essen kam nicht' : 'niemand nahm die Bestellung auf'}`); if (z.phase !== 'abend') return; }
+        this.geduldig(g, dt, g.zustand === 'wartet' ? 'wartet' : 'will'); if (z.phase !== 'abend') return;
       } else { g.warten -= dt; if (g.warten <= 0) { if (g.zustand === 'schaut') { this.essen(g); if (z.phase !== 'abend') return; } else if (g.zustand === 'isst') this.fertigGegessen(g); } }
     }
   }
@@ -696,28 +800,32 @@ export class Kueche {
       if (!g.glut) { this.ereignis('qualm', { z: id }); if (!g.wer) this.melden('Da qualmt eine Pfanne!', 'schlecht'); }
       if ((g.glut += dt * H.stufen[g.hitze]) > H.feuerNach[this.leute]) this.anzuenden(id);
     }
-    const f = z.gef.fritteuse, F = D.GERAET.fritteuse;      // rundum gleich braun, ohne Wenden. Zu lange drin: erst schwarz, dann brennt das Fett
-    if (f.feuer > 0) this.brennen('fritteuse', f, dt);
-    else if (f.teile.length && f.hitze) { let heiss = 0; for (const t of f.teile) { const d = Math.max(0.012, koerper(t).dicke); for (let i = 0; i < 6; i++) t.b[i] = Math.min(3, t.b[i] + dt / F.braun); t.k = Math.min(3, t.k + (dt / (H.kern * D.ZUTATEN[t.z].kern * d * d)) * F.kern); heiss = Math.max(heiss, ...t.b); } if (heiss > F.brand) { this.anzuenden('fritteuse'); f.feuer = F.feuer; } }
+    const F = D.GERAET.fritteuse;      // rundum gleich braun, ohne Wenden. Zu lange drin: erst schwarz, dann brennt das Fett
+    for (const id of PLAN.FRITTEUSEN) {
+      const f = z.gef[id]; if (f.feuer > 0) this.brennen(id, f, dt);
+      else if (f.teile.length && f.hitze) { let heiss = 0; for (const t of f.teile) { const d = Math.max(0.012, koerper(t).dicke); for (let i = 0; i < 6; i++) t.b[i] = Math.min(3, t.b[i] + dt / F.braun); t.k = Math.min(3, t.k + (dt / (H.kern * D.ZUTATEN[t.z].kern * d * d)) * F.kern); heiss = Math.max(heiss, ...t.b); } if (heiss > F.brand) { this.anzuenden(id); f.feuer = F.feuer; } }
+    }
     // Es klingelt, wenn etwas gewendet werden oder heraus muss: die Fritteuse von selbst, die Pfannen mit dem Küchenwecker. Nicht, solange jemand davorsteht und brät
-    for (const id of [...PFANNEN, 'fritteuse']) {
-      const p = z.gef[id]; if (!p.teile.length || p.feuer > 0 || (id !== 'fritteuse' && !hatGeraet(z, 'wecker'))) { p.weckt = null; continue; }
-      const l = p.teile.map(id === 'fritteuse' ? frittStand : bratStand), w = l.includes('eilt') ? 'eilt' : l.includes('wenden') ? 'wenden' : l.includes('gut') && l.every((x) => x === 'gut' || x === 'schwarz') ? 'gut' : null;
+    for (const id of [...PFANNEN, ...PLAN.FRITTEUSEN]) {
+      const p = z.gef[id], fritt = STATIONEN[id].art === 'fritteuse'; if (!p.teile.length || p.feuer > 0 || (!fritt && !hatGeraet(z, 'wecker'))) { p.weckt = null; continue; }
+      const l = p.teile.map(fritt ? frittStand : bratStand), w = l.includes('eilt') ? 'eilt' : l.includes('wenden') ? 'wenden' : l.includes('gut') && l.every((x) => x === 'gut' || x === 'schwarz') ? 'gut' : null;
       if (w && w !== p.weckt && !p.wer) this.ereignis('wecker', { z: id, was: w }); p.weckt = w;
     }
-    const g = z.gef.topf;
-    if (g.feuer > 0) this.brennen('topf', g, dt);
-    else if (g.teile.length) {
-      for (const t of g.teile) { const d = Math.max(0.012, koerper(t).dicke); t.k = Math.min(3, t.k + (dt / (H.kern * d * d)) * H.kochen * H.kernStufen[g.hitze]); t.d = Math.max(0, t.d - dt * 0.05); for (let i = 0; i < 6; i++) if (t.b[i] > 1.4) t.b[i] -= dt * 0.02; }
-      g.ruhe += dt * H.stufen[g.hitze]; if (g.ruhe > H.ueberkochen) { g.ruhe = 8; this.pfuetze('k', STATIONEN.topf.x + 0.1, -2.1, 'wasser'); this.ereignis('kochtUeber'); this.melden('Der Topf kocht über!', 'schlecht'); }
-    } else g.ruhe = 0;
+    for (const id of PLAN.TOEPFE) {
+      const g = z.gef[id];
+      if (g.feuer > 0) this.brennen(id, g, dt);
+      else if (g.teile.length) {
+        for (const t of g.teile) { const d = Math.max(0.012, koerper(t).dicke); t.k = Math.min(3, t.k + (dt / (H.kern * d * d)) * H.kochen * H.kernStufen[g.hitze]); t.d = Math.max(0, t.d - dt * 0.05); for (let i = 0; i < 6; i++) if (t.b[i] > 1.4) t.b[i] -= dt * 0.02; }
+        g.ruhe += dt * H.stufen[g.hitze]; if (g.ruhe > H.ueberkochen) { g.ruhe = 8; this.pfuetze('k', STATIONEN[id].x + 0.1, STATIONEN[id].z + 0.88, 'wasser'); this.ereignis('kochtUeber'); this.melden('Der Topf kocht über!', 'schlecht'); }
+      } else g.ruhe = 0;
+    }
   }
   anzuenden(id) { const g = this.z.gef[id]; if (g.feuer > 0) return; g.feuer = 0.5; g.brennt = 0; this.zahlen.braende++; if (g.von) this.zaehle(g.von, 'braende'); this.neu('gef/' + id); if (g.wer) { const s = this.z.sp[g.wer]; if (s) this.miniZu(s); } this.ereignis('feuer', { z: id }); this.melden('FEUER! Der Löscher hängt neben der Tür.', 'schlecht'); this.notiz('feuer', {}); }
   /** Feuer aus: Platte abgestellt, das Essen ist hinüber, fängt aber nicht gleich wieder an */
   geloescht(id) { const g = this.z.gef[id]; Object.assign(g, { feuer: 0, glut: 0, brennt: 0, hitze: 0 }); for (const t of g.teile) t.b = t.b.map((x) => Math.min(x, D.HERD.nachFeuer)); this.neu('gef/' + id); }
   brennen(id, g, dt) {
     g.brennt = (g.brennt || 0) + dt; g.feuer = Math.min(1, g.feuer + dt * 0.12); for (const t of g.teile) { for (let i = 0; i < 6; i++) t.b[i] = Math.min(3, t.b[i] + dt * 0.5); t.k = Math.min(3, t.k + dt * 0.2); }
-    if (g.brennt > D.HERD.springt[this.leute]) { g.brennt = 0; const l = [...PFANNEN, 'topf'], i = l.indexOf(id), n = i < 0 ? [] : [l[i - 1], l[i + 1]].filter((x) => x && !this.z.gef[x].feuer); if (n.length) this.anzuenden(this.wahl(n)); }      // die Fritteuse steht abseits: Von ihr springt nichts über
+    if (g.brennt > D.HERD.springt[this.leute]) { g.brennt = 0; const l = [...PFANNEN, ...PLAN.TOEPFE], i = l.indexOf(id), n = i < 0 ? [] : [l[i - 1], l[i + 1]].filter((x) => x && !this.z.gef[x].feuer); if (n.length) this.anzuenden(this.wahl(n)); }      // die Fritteuse steht abseits: Von ihr springt nichts über
   }
 
   // ---------- Hummer ----------
@@ -776,19 +884,21 @@ export class Kueche {
     if (z.phase === 'abend') {
       z.t += dt; this.kochen(dt); this.gaesteSchritt(dt);
       if (z.phase === 'abend') {
-        this.hummerSchritt(dt);
+        if (REGEL.hummer) this.hummerSchritt(dt); if (D.CAR) this.carSchritt();
+        { const k = z.gef.kaffee, st = STATIONEN.kaffee; if (k?.tasse && !k.ueber && kaffeeVoll(k, z.t) >= D.KAFFEE.ueber) { k.ueber = true; this.neu('gef/kaffee'); this.pfuetze('k', st.x, st.z + 0.85, 'kaffee'); this.ereignis('kaffeeUeber', { z: 'kaffee' }); this.melden('Die Kaffeemaschine läuft über!', 'schlecht'); } }
         for (const s of this.koeche) if (s.g && !s.mini && !s.liegt && !s.traeger && !s.fliegt && this.uhr - (s.steht ?? -9) > 1.6) for (const p of Object.values(z.pfuetzen)) if (p.raum === s.raum && Math.hypot(p.x - s.x, p.z - s.z) < p.r * 0.8 && s.hand?.art !== 'mopp') { this.hinfallen(s, 'rutsch'); break; }
         { const sp = z.gef.spuele, st = STATIONEN.spuele, K = D.GERAET.spueler; if (sp.drin && z.t >= sp.bis) { sp.sauber = sp.drin; sp.drin = 0; this.neu('gef/spuele'); this.ereignis('spuelerFertig', { n: sp.sauber }); }
           if (sp.sauber > 0) for (const s of this.koeche) if (s.raum === 'k' && s.g === 2 && !s.mini && !s.liegt && !s.traeger && !s.fliegt && this.uhr - (s.steht ?? -9) > 1.6 && Math.hypot(s.x - (st.x - 0.8), s.z - st.z) < K.klappe) { this.hinfallen(s, 'bonk', -1.5, 0); this.ereignis('klappe', { wer: s.id }); } }      // über die offene Klappe stolpert, wer rennt
         this.plan.ersatz = this.plan.ersatz.filter((t) => { if (z.t < t) return true; z.stapel++; this.neu('stapel'); return false; });
         if (this.hat('zug')) this.zugSchritt(dt); for (const s of this.koeche) if (!s.g && !s.mini && !s.liegt && !s.traeger && !s.fliegt) this.zaehle(s.id, 'faul', dt);
-        this.plan.gast -= dt; const da = Object.keys(z.gaeste).length;
+        if (!z.car) this.plan.gast -= dt;      // solange der Reisecar da ist, kommt sonst niemand
+        const da = Object.keys(z.gaeste).length + (z.car ? 1 : 0);
         if (z.t < D.ABEND.dauer && (this.plan.gast <= 0 || (!da && this.plan.gast > 6))) { if (!da) this.plan.gast = Math.min(this.plan.gast, 4); if (this.plan.gast <= 0) this.plan.gast = this.neuerGast() ? this.bisNaechster() : 3; }
         if (z.t >= D.ABEND.dauer && !da) this.beenden(false);
       }
     }
     this.garUhr += dt; this.ortUhr += dt;
-    if (this.garUhr >= 0.4) { this.garUhr = 0; if (z.phase === 'abend') for (const id of [...PFANNEN, 'topf', 'fritteuse']) { const g = z.gef[id]; if (g.teile.length || g.feuer) this.senden(null, { t: 'gar', z: id, f: R3(g.feuer), r: R3(g.ruhe || 0), l: g.teile.map((t) => [t.i, Math.round(t.k * 100), ...t.b.map((x) => Math.round(x * 100))]) }); } }
+    if (this.garUhr >= 0.4) { this.garUhr = 0; if (z.phase === 'abend') for (const id of PLAN.HEISS) { const g = z.gef[id]; if (g.teile.length || g.feuer) this.senden(null, { t: 'gar', z: id, f: R3(g.feuer), r: R3(g.ruhe || 0), l: g.teile.map((t) => [t.i, Math.round(t.k * 100), ...t.b.map((x) => Math.round(x * 100))]) }); } }
     if (this.ortUhr >= 0.075) { this.ortUhr = 0; this.verschicken(); }
   }
   verschicken() {
@@ -803,8 +913,9 @@ export class Kueche {
     const z = this.z, titel = this.titel(); z.phase = 'ende'; this.geschlossen = zu; for (const s of Object.values(z.sp)) { this.miniZu(s); Object.assign(s, { hand: null, schaum: 0, schwips: 0, zwick: 0, schonung: {} }); this.neu('sp/' + s.id); }
     if (z.hummer.an) { Object.assign(z.hummer, { an: null, los: false, getragen: false }); this.neu('hummer'); }      // die Spielzeit steht ab jetzt still: Von selbst liefe nichts mehr ab
     z.kasse += z.geld; this.neu('kasse');
-    z.ende = { zu, abend: z.abend, sterne: z.sterne, geld: z.geld, kasse: z.kasse, motto: z.motto, ...this.zahlen, album: this.album, titel, zeile: schlagzeile(this) }; this.neu('ende'); this.neu('phase');
-    this.notiz('abendEnde', { abend: z.abend, sterne: z.sterne, geld: z.geld, motto: z.motto.join('+'), titel: titel.map((t) => t.id), zu, ...this.zahlen }); this.kritikerDa = false; this.ereignis('ende', { zu });
+    const st = z.stufe ? stufe(z.stufe) : null, weiter = st?.letzter && !zu ? stufe(naechsteStufe(z.stufe)).ort : null;      // weiter: Nach diesem Abend zieht die Muncler AG an diesen Ort
+    z.ende = { zu, ort: z.ort, stufe: z.stufe, weiter, abend: z.abend, sterne: z.sterne, geld: z.geld, kasse: z.kasse, motto: z.motto, ...this.zahlen, album: this.album, titel, zeile: schlagzeile(this) }; this.neu('ende'); this.neu('phase');
+    this.notiz('abendEnde', { abend: z.abend, ort: z.ort, sterne: z.sterne, geld: z.geld, motto: z.motto.join('+'), titel: titel.map((t) => t.id), zu, ...this.zahlen }); this.kritikerDa = false; this.ereignis('ende', { zu });
   }
   /** Für jeden Koch den Titel, der am besten passt (jeden nur einmal): [{ von, name, farbe, id, n }] */
   titel() {
@@ -815,15 +926,18 @@ export class Kueche {
 
 function schlagzeile(k) {
   const a = k.album, schlimm = a.slice().sort((x, y) => x.note - y.note)[0], gut = a.slice().sort((x, y) => y.note - x.note)[0], z = k.zahlen;
-  if (k.geschlossen) return 'SKANDAL! Gesundheitsamt schliesst die Muncler Cuisine. Die goldene Ente schweigt.';
-  if (!a.length) return 'Muncler Cuisine: das erste Restaurant ganz ohne Essen. Die Kritik ist begeistert von der Ruhe.';
+  const Z = D.ZEILEN;      // jeder Ort hat sein eigenes Blatt (ZEILEN in daten.js)
+  if (k.geschlossen) return Z.zu;
+  if (!a.length) return Z.leer;
   if (k.z.motto.length && k.r() < 0.5) return D.MOTTOS[k.wahl(k.z.motto)].zeile;
-  if (z.vertuscht >= 4) return `«Man spürt, dass hier jemand etwas verbirgt. Vermutlich Genie.» ${z.vertuscht} Pannen, und keiner hat etwas gemerkt.`;
-  if (schlimm.note < 4) { const m = schlimm.makel.find((x) => x.sichtbar); return `«${D.GERICHTE[schlimm.gericht].name}» spaltet die Feinschmecker: ${m ? nenne(m) : 'mutig'}, aber mit Haltung serviert.`; }
-  if (z.braende > 1) return `${z.braende} Brände an einem Abend: «Endlich wieder eine Küche mit Feuer!»`;
-  return `${gut.gast} unter Tränen: «${D.GERICHTE[gut.gericht].name} hat mein Leben verändert.»`;
+  if (z.vertuscht >= 4) return Z.vertuscht(z.vertuscht);
+  if (schlimm.note < 4) { const m = schlimm.makel.find((x) => x.sichtbar); return Z.schlimm(D.GERICHTE[schlimm.gericht].name, m ? nenne(m) : 'mutig'); }
+  if (z.braende > 1) return Z.braende(z.braende);
+  if (z.car >= 3 && Z.car && k.r() < 0.5) return Z.car(z.car);
+  return Z.gut(gut.gast, D.GERICHTE[gut.gericht].name);
 }
 
 // Auf dem Server laufen mehrere Küchen nebeneinander, vielleicht an verschiedenen Orten. Der Grundriss ist aber einer für alle
-// (grundriss.js). Darum wählt jede Methode zuerst den Plan ihres Orts; ist er schon gewählt, kostet das einen Vergleich.
-for (const n of Object.getOwnPropertyNames(Kueche.prototype)) { const f = Object.getOwnPropertyDescriptor(Kueche.prototype, n).value; if (n !== 'constructor' && typeof f === 'function') Kueche.prototype[n] = function (...a) { amOrt(this.z.ort); return f.apply(this, a); }; }
+// (grundriss.js), und ebenso Zahlen, Texte und Regeln (D, REGEL). Darum wählt jede Methode zuerst, was an ihrem Ort gilt; ist es schon
+// gewählt, kostet das fast nichts.
+for (const n of Object.getOwnPropertyNames(Kueche.prototype)) { const f = Object.getOwnPropertyDescriptor(Kueche.prototype, n).value; if (n !== 'constructor' && typeof f === 'function') Kueche.prototype[n] = function (...a) { const o = this.z.ort; amOrt(o); D = datenVon(o); REGEL = regeln(o); return f.apply(this, a); }; }

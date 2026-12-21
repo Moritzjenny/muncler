@@ -63,7 +63,7 @@ test('Alle Gerichte bestehen aus bekannten Zutaten', () => { for (const g of Obj
 // (so sah man in der Ich-Sicht einmal nicht mehr vom Boden hoch). Darum: Nach «//» darf kein Code mehr kommen.
 test('Kein Kommentar verschluckt den Rest seiner Zeile', async () => {
   const { readdirSync, readFileSync } = await import('node:fs'), aus = [];
-  for (const ordner of ['src/gemeinsam', 'src/spiel', 'raum', 'server', 'scripts']) for (const f of readdirSync(new URL(`../${ordner}/`, import.meta.url))) {
+  for (const ordner of ['src/gemeinsam', 'src/gemeinsam/orte', 'src/spiel', 'raum', 'server', 'scripts']) for (const f of readdirSync(new URL(`../${ordner}/`, import.meta.url))) {
     if (!/\.m?js$/.test(f)) continue; readFileSync(new URL(`../${ordner}/${f}`, import.meta.url), 'utf8').split('\n').forEach((zeile, i) => { const k = zeile.match(/[;{}]\s+\/\/ (.*)$/); if (k && /[;)] (const|let|return|if \(|for \(|this\.[A-Za-z.]+ ?[-+*]?= |[A-Za-z_.]+\(|[A-Za-z_.[\]]+ [-+*]?= )/.test(k[1])) aus.push(`${ordner}/${f}:${i + 1}`); });
   }
   assert.deepEqual(aus, []);

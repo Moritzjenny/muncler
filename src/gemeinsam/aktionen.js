@@ -1,14 +1,19 @@
 // Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
 import { STATIONEN, amOrt } from './grundriss.js';
-import { ZUTATEN, STREICHE, GERAET, GAR } from './daten.js';
+import { ZUTATEN, STREICHE, GERAET, GAR, KAFFEE } from './daten.js';
+import { regeln } from './orte/index.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
 
 const heil = (t) => t.s.length === 0;
-/** Steht dieses Gerät in der Küche? (GERAETE in daten.js) */
-export const hatGeraet = (z, g) => !!z.besitz?.includes(g);
+/** Steht dieses Gerät in der Küche? (GERAETE in daten.js.) Gekauft sein muss es, und es braucht an diesem Ort einen Platz */
+export const hatGeraet = (z, g) => !!z.besitz?.includes(g) && regeln(z.ort).laden.includes(g);
+/** Gibt es diese Station heute? Manche muss man erst kaufen (geraet), manche kommen an einem Ort erst an einem späteren Abend dazu (ab) */
+export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.ab || 1) <= z.abend; };
+/** So voll ist die Tasse unter der Kaffeemaschine gerade (1 = voll, mehr läuft über) */
+export const kaffeeVoll = (g, t) => (g?.tasse ? Math.max(0, Math.min(KAFFEE.ueber, (t - g.seit) / KAFFEE.dauer)) : 0);
 export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length === 1 && heil(ding.teile[0]) && ding.teile[0].k < 0.05 && ding.teile[0].d < 0.05 && Math.max(...ding.teile[0].b) < 0.05;
 export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
 const A = (a, text) => ({ a, text });
@@ -22,7 +27,7 @@ export function aktionen(z, sp, id) {
   const h = sp.hand, hier = STATIONEN[id];
   if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return [];      // mit dem Hummer am Hintern hat man andere Sorgen
   if (!hier) return lose(z, sp, id);
-  if (hier.geraet && !hatGeraet(z, hier.geraet)) return [];      // noch nicht gekauft
+  if (!steht(z, id)) return [];      // noch nicht gekauft, oder das gibt es hier erst später
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;
   const stuecke = h?.art === 'stuecke', teller = h?.art === 'teller' && !h.dreckig;
   switch (hier.art) {
@@ -53,11 +58,21 @@ export function aktionen(z, sp, id) {
       if (!h) return g.teile.length ? [A('nehmen', 'Nehmen'), ...einzeln('nehmen', g.teile)] : [];
       if (stuecke && !g.teile.length && h.teile.length <= GERAET.schneider.platz) return [A('ablegen', 'In die Schneidemaschine')];
       return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
-    case 'pass': case 'luke':
+    case 'pass': case 'luke': {
+      // Tablettschiene: Auf der anderen Seite der Durchreiche steht der Gast (g.gast). Ihm reicht man den Teller hinüber, und den Kaffee
+      const da = hier.art === 'pass' && g.gast ? z.gaeste[g.gast] : null, kunde = da?.zustand === 'wartet' ? da : null, reichen = kunde && A('reichen', `Teller für ${kunde.name} hinüberreichen`);
+      if (h?.art === 'kaffee') return da?.durst && !da.glas && ['wartet', 'schaut'].includes(da.zustand) ? [A('kaffee', `Kaffee für ${da.name} hinstellen`)] : [];
       if (besetzt) return [];
-      if (!g.teller) return h?.art === 'teller' && !h.dreckig ? [A('abstellen', hier.art === 'pass' ? 'Zum Anrichten abstellen' : 'Abstellen')] : [];
-      if (!h) return hier.art === 'luke' ? [A('nehmen', 'Teller nehmen')] : g.teller.fertig ? [A('nehmen', 'Teller nehmen'), A('mini', 'Anrichten')] : [A('mini', 'Anrichten'), A('nehmen', 'Teller nehmen')];
+      if (!g.teller) { if (!teller) return []; const ab = A('abstellen', hier.art === 'pass' ? 'Zum Anrichten abstellen' : 'Abstellen'); return !kunde ? [ab] : h.fertig ? [reichen, ab] : [ab, reichen]; }
+      if (!h) { if (hier.art === 'luke') return [A('nehmen', 'Teller nehmen')]; const l = g.teller.fertig ? [A('nehmen', 'Teller nehmen'), A('mini', 'Anrichten')] : [A('mini', 'Anrichten'), A('nehmen', 'Teller nehmen')]; return !kunde ? l : g.teller.fertig ? [reichen, ...l] : [...l, reichen]; }
+      if (teller && kunde) return [reichen];      // hier steht schon ein anderer Teller: den eigenen gleich aus der Hand hinüber
       return stuecke && passt(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+    }
+    case 'kaffee':      // füllt eine Tasse von selbst. Wer sie stehen lässt, hat eine Pfütze
+      if (h?.art === 'kaffee') return [A('trinken', 'Selber trinken (macht wach und zittrig)')];
+      if (h) return [];
+      if (!g.tasse) return [A('starten', 'Kaffee machen')];
+      { const v = kaffeeVoll(g, z.t); return v < KAFFEE.nehmen ? [] : [A('nehmen', v > KAFFEE.gut[1] ? 'Tasse nehmen (randvoll)' : v >= KAFFEE.gut[0] ? 'Tasse nehmen: genau richtig!' : 'Tasse nehmen (erst halb voll)')]; }
     case 'teller':
       if (!h) return z.stapel > 0 ? [A('nehmen', 'Teller nehmen')] : [];
       if (stuecke) return z.stapel > 0 && !istGanz(h) ? [A('auflegen', 'Auf einen Teller legen')] : [];
@@ -71,6 +86,7 @@ export function aktionen(z, sp, id) {
       return [...(g.sauber > 0 ? [A('ausraeumen', `Geschirrspüler ausräumen (${g.sauber})`)] : []), ...(g.schmutzig > 0 ? [A('mini', `Teller waschen (${g.schmutzig})`)] : [])];
     case 'muell':
       if (stuecke || h?.art === 'scherben') return [A('weg', 'Wegwerfen')];
+      if (h?.art === 'kaffee') return [A('weg', 'Kaffee wegschütten')];
       return h?.art === 'teller' && (h.teile.length || h.sauce?.length) ? [A('weg', 'Teller leeren')] : [];
     case 'becken': return h?.art === 'hummer' ? [A('zurueck', 'Zurück ins Becken')] : [];
     case 'loescher': case 'mopp':

@@ -13,17 +13,24 @@ export const FARBEN = [                  // die vier Köche aus den Konzeptbilde
 // ---------- Zutaten ----------
 // In der Pfanne: braun = so schnell bräunt es (1 = wie HERD.braun), kern = so viel länger braucht es innen
 export const ZUTATEN = {
-  steak: { name: 'Steak', mehr: 'Steaks', ein: 'ein Steak', braun: 0.9, kern: 1, haut: 0xb5322c, schnitt: 0xc43a34, gar: 0x8d5238, farbe: '#b5322c' },
+  steak: { fleisch: true, name: 'Steak', mehr: 'Steaks', ein: 'ein Steak', braun: 0.9, kern: 1, haut: 0xb5322c, schnitt: 0xc43a34, gar: 0x8d5238, farbe: '#b5322c' },
   kartoffel: { name: 'Kartoffel', mehr: 'Kartoffeln', ein: 'eine Kartoffel', braun: 0.6, kern: 1.35, haut: 0xc98c42, schnitt: 0xf6dc6a, gar: 0xf7cf45, farbe: '#c98c42' },
   karotte: { name: 'Karotte', mehr: 'Karotten', ein: 'eine Karotte', braun: 0.6, kern: 1.35, haut: 0xf07f22, schnitt: 0xffa040, gar: 0xf57a14, farbe: '#f07f22' },
   tomate: { name: 'Tomate', mehr: 'Tomaten', ein: 'eine Tomate', braun: 1, kern: 1, haut: 0xd92f20, schnitt: 0xf0604a, gar: 0xc04028, farbe: '#d92f20' },
   gurke: { name: 'Gurke', mehr: 'Gurken', ein: 'eine Gurke', braun: 1, kern: 1, haut: 0x3f7d33, schnitt: 0xd3e7a2, gar: 0xb4c070, farbe: '#4f9a3b' },
   zwiebel: { name: 'Zwiebel', mehr: 'Zwiebeln', ein: 'eine Zwiebel', braun: 0.6, kern: 1.2, haut: 0xd39a4a, schnitt: 0xf6ecdd, gar: 0xe8cf95, farbe: '#d39a4a' },
+  // Raststätte (Version 16). fertig: liegt schon zubereitet bereit und kommt so auf den Teller, wie man es aus der Schale nimmt.
+  // fleisch: gehört in die Pfanne (nicht in die Fritteuse) und wird trocken, wenn es zu lange brät
+  schnitzel: { fleisch: true, name: 'Schnitzel', mehr: 'Schnitzel', ein: 'ein Schnitzel', braun: 0.8, kern: 4.4, haut: 0xe6cc98, schnitt: 0xeadcc4, gar: 0xd8b070, farbe: '#d9a441' },
+  wurst: { fleisch: true, name: 'Bratwurst', mehr: 'Bratwürste', ein: 'eine Bratwurst', braun: 0.75, kern: 1.8, haut: 0xecd8c6, schnitt: 0xf0e2d4, gar: 0xd9b48c, farbe: '#d9b48c' },
+  zitrone: { name: 'Zitronenschnitz', mehr: 'Zitronenschnitze', ein: 'einen Zitronenschnitz', braun: 1, kern: 1, haut: 0xf4d23a, schnitt: 0xf8eba0, gar: 0xd8c060, farbe: '#f4d23a', fertig: true },
+  kartoffelsalat: { name: 'Kartoffelsalat', mehr: 'Kellen Kartoffelsalat', ein: 'eine Kelle Kartoffelsalat', braun: 1, kern: 1, haut: 0xf0e0a2, schnitt: 0xf4e8b8, gar: 0xe0cc88, farbe: '#eedc9a', fertig: true },
 };
 
 // ---------- Gerichte ----------
 // teile: Zutat, Zubereitung (roh, gebraten, gekocht), Anzahl Stücke, in die sie geschnitten wird, hoechst: so gross darf ein Stück
-// sein (Anteil am Ganzen, sonst die Hälfte). zeit: so viel länger als üblich warten die Gäste darauf
+// sein (Anteil am Ganzen, sonst die Hälfte). zeit: so viel länger als üblich warten die Gäste darauf.
+// ort: an welchem Ort der Laufbahn es auf der Karte steht (ohne Angabe: in der Muncler Cuisine). ab: ab welchem Abend dort
 export const GERICHTE = {
   steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 48, ab: 1, einfach: true, sauce: true, turm: 0.18, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
   steak_nature: { name: 'Steak Nature', zusatz: 'nur das Steak, mit Sauce', preis: 34, ab: 1, einfach: true, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }] },
@@ -37,6 +44,11 @@ export const GERICHTE = {
   tatar: { name: 'Tartare 1897', zusatz: 'rohes Steak, klein gehackt, mit Zwiebel', preis: 52, ab: 4, sauce: false, turm: 0.145, teile: [{ z: 'steak', art: 'roh', stuecke: 8, hoechst: 0.25 }, { z: 'zwiebel', art: 'roh', stuecke: 4 }] },
   frites: { name: 'Steak Frites', zusatz: 'mit einem Berg Pommes', preis: 58, ab: 2, braucht: 'fritteuse', sauce: true, zeit: 1.15, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 10, hoechst: 0.2 }] },
   suppe: { name: 'Potage Rouge', zusatz: 'Tomate, Karotte und Zwiebel aus dem Topf', preis: 38, ab: 6, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'karotte', art: 'gekocht', stuecke: 3 }, { z: 'zwiebel', art: 'gekocht', stuecke: 2 }] },
+  // Letzte Ausfahrt (Raststätte): wenig Geld, wenig Schritte. Ketchup statt Sauce
+  schnipo: { ort: 'ausfahrt', name: 'Schnitzel mit Pommes', zusatz: 'paniert, mit einem Schnitz Zitrone', preis: 17, ab: 1, sauce: false, teile: [{ z: 'schnitzel', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 6, hoechst: 0.3 }, { z: 'zitrone', art: 'roh', stuecke: 1 }] },
+  portion: { ort: 'ausfahrt', name: 'Portion Pommes', zusatz: 'mit Ketchup', preis: 9, ab: 1, sauce: true, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 8, hoechst: 0.25 }] },
+  wurstsalat: { ort: 'ausfahrt', name: 'Bratwurst mit Kartoffelsalat', zusatz: 'eine Kelle aus der Schale', preis: 15, ab: 2, sauce: false, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffelsalat', art: 'roh', stuecke: 1 }] },
+  wurstpommes: { ort: 'ausfahrt', name: 'Bratwurst mit Pommes', zusatz: 'und Ketchup', preis: 15, ab: 2, sauce: true, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 6, hoechst: 0.3 }] },
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
@@ -178,6 +190,9 @@ export const MAKEL = {
 export const LOB = ['Magnifique!', 'Ein Gedicht!', 'Ich weine gleich!', 'Das schmeckt nach Paris!', 'Fünf Sterne!', 'Meine Grossmutter wäre neidisch!'];
 export const TADEL = ['Unerhört!', 'Das wird ein Nachspiel haben!', 'Ich schreibe eine Rezension!', 'Für DAS bezahle ich?', 'Skandal!'];
 export const ABSCHIED = { gut: ['Behalten Sie den Rest!', 'Ich komme wieder!', 'Das erzähle ich allen!'], mittel: ['Nun ja. Es war … warm.', 'Die Rechnung. Bitte.'], schlecht: ['Nie wieder!', 'Das steht morgen in der Zeitung!'] };   // beim Zahlen
+// Wenn die Geduld knapp wird (wartet: aufs Essen, will: bestellen) und wenn sie aus ist (geht)
+export const UNGEDULD = { wartet: ['Dauert das noch lange?'], will: ['Huhu? Bedienung?'], geht: ['Ich gehe! So etwas habe ich noch NIE erlebt!'] };
+export const DURCHSCHAUT = ['Papperlapapp!'];
 export const UEBERZEUGT = ['Ach SO! Wie raffiniert!', 'Natürlich! Das kenne ich aus Paris.', 'Oh! Das ist ja Kunst!', 'Ich wollte es gerade sagen.'];
 // Entsetzen: Liegt von dem, was bestellt war, so gut wie nichts auf dem Teller, hilft der feine Name nur noch mit Glück (chance; leer: bei einem leeren Teller).
 // Sonst steht der Gast auf und geht, ohne zu zahlen. {gericht}: was er bestellt hat, {da}: was stattdessen daliegt
@@ -258,4 +273,23 @@ export const TITEL = {
   geplagt: { titel: 'Blitzableiter', text: (n) => `${n}× etwas abbekommen`, mal: 2.4 },
   wein: { titel: 'Sommelier', text: (n) => `${n} ${n > 1 ? 'Gläser' : 'Glas'} genau richtig eingeschenkt`, mal: 1.6 },
   faul: { titel: 'Dekoration', text: (n) => `${Math.round(n / 6) / 10 < 1.5 ? `${Math.round(n)} Sekunden` : `${Math.round(n / 60)} Minuten`} herumgestanden`.replace('.', ','), mal: 130 },
+};
+
+// ---------- Kaffee (Raststätte) ----------
+// Die Maschine füllt eine Tasse in dauer Sekunden (voll = 1). nehmen: ab so voll kann man sie wegnehmen, gut: so voll ist sie richtig,
+// ueber: so voll läuft sie über (Pfütze). chance: so viele Gäste wollen einen (je Anzahl Köche). wach: so lange wirkt einer, den man selbst trinkt
+export const KAFFEE = {
+  dauer: 6, nehmen: 0.3, gut: [0.75, 1.15], ueber: 1.6, chance: [0, 0.3, 0.4, 0.45, 0.5], preis: 4, trinkgeld: 3, geduld: 25, durstig: 3, wach: 20,
+  sagt: { bestellt: ['Und einen Kaffee!', 'Dazu einen Kaffee, schwarz.', 'Und Kaffee. Viel Kaffee.'], gut: ['Der weckt Tote!', 'So muss Kaffee!', 'Merci, den brauch ich.'], knapp: ['Ist das ein Espresso?', 'Halb leer. Oder halb voll?'], voll: ['Randvoll! Den trag ich wie ein rohes Ei.', 'Hoppla, der schwappt.'], durstig: ['Und mein Kaffee?', 'Ohne Kaffee fahr ich in den Graben.'] },
+};
+
+// ---------- Die Zeitung am Morgen danach ----------
+// zeitung: wie das Blatt heisst. Die Schlagzeile sucht sich die Küche aus (schlagzeile in kueche.js); jeder Ort hat seine eigenen
+export const ZEILEN = {
+  zeitung: 'Le Canard Doré', zu: 'SKANDAL! Gesundheitsamt schliesst die Muncler Cuisine. Die goldene Ente schweigt.',
+  leer: 'Muncler Cuisine: das erste Restaurant ganz ohne Essen. Die Kritik ist begeistert von der Ruhe.',
+  vertuscht: (n) => `«Man spürt, dass hier jemand etwas verbirgt. Vermutlich Genie.» ${n} Pannen, und keiner hat etwas gemerkt.`,
+  schlimm: (gericht, makel) => `«${gericht}» spaltet die Feinschmecker: ${makel}, aber mit Haltung serviert.`,
+  braende: (n) => `${n} Brände an einem Abend: «Endlich wieder eine Küche mit Feuer!»`,
+  gut: (gast, gericht) => `${gast} unter Tränen: «${gericht} hat mein Leben verändert.»`,
 };

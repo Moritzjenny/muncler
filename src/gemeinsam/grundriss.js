@@ -66,7 +66,6 @@ const C_STATIONEN = {
 
 export const STUHL = 0.8;           // der Gast sitzt so weit hinter dem Tisch
 const C_TISCHE = ['tisch1', 'tisch2', 'tisch3', 'tisch4'];
-const C_PFANNEN = ['pfanne1', 'pfanne2', 'pfanne3'];
 
 // Hindernisse: Rechtecke [x0,z0,x1,z1] und Kreise [x,z,r]
 const C_HINDERNISSE = {
@@ -83,12 +82,21 @@ const C_HINDERNISSE = {
 // ---------- Welcher Plan gilt ----------
 const PLAENE = {};
 export let RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL, PLAN = null;
-/** Trägt den Plan eines Orts ein: { RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL? } */
-export function eintragen(id, plan) { for (const s in plan.STATIONEN) plan.STATIONEN[s].id = s; plan.id = id; PLAENE[id] = plan; return plan; }
+/**
+ * Trägt den Plan eines Orts ein: { RAUM, STATIONEN, HINDERNISSE, EINGANG, FLUEGEL?, hinaus? }. Was sich aus den Stationen ergibt, steht danach
+ * auch im Plan: PFANNEN, TOEPFE, FRITTEUSEN, HEISS (alle drei zusammen), BRETTER, PASS, TISCHE und VORRAT (Zutat → Station).
+ * hinaus(x, z): der Weg eines Gastes von dort zum Ausgang. START(i): wo der i-te Koch zu Beginn steht.
+ */
+export function eintragen(id, plan) {
+  const S = plan.STATIONEN, von = (art) => Object.keys(S).filter((k) => S[k].art === art); for (const s in S) S[s].id = s; plan.id = id;
+  Object.assign(plan, { PFANNEN: von('pfanne'), TOEPFE: von('topf'), FRITTEUSEN: von('fritteuse'), BRETTER: von('brett'), PASS: von('pass'), TISCHE: von('tisch'), VORRAT: Object.fromEntries(von('vorrat').map((k) => [S[k].zutat, k])) });
+  plan.HEISS = [...plan.PFANNEN, ...plan.TOEPFE, ...plan.FRITTEUSEN]; plan.FLUEGEL ||= null; plan.START ||= (i) => [2.2 - i * 0.8, 2.4]; plan.hinaus ||= (x, z) => [[plan.EINGANG.at(-1)[0], z], ...plan.EINGANG.slice().reverse()];
+  PLAENE[id] = plan; return plan;
+}
 /** Ab jetzt gilt der Plan dieses Orts. Ein Ort ohne eigenen Plan (noch nicht gebaut) steht in der Muncler Cuisine */
 export function amOrt(id) { const p = PLAENE[id] || PLAENE.cuisine; if (p !== PLAN) { PLAN = p; ({ RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL } = p); } return p; }
 export const hatPlan = (id) => !!PLAENE[id];
-eintragen('cuisine', { RAUM: C_RAUM, STATIONEN: C_STATIONEN, HINDERNISSE: C_HINDERNISSE, TISCHE: C_TISCHE, PFANNEN: C_PFANNEN, EINGANG: C_EINGANG, FLUEGEL: C_FLUEGEL }); amOrt('cuisine');
+eintragen('cuisine', { RAUM: C_RAUM, STATIONEN: C_STATIONEN, HINDERNISSE: C_HINDERNISSE, EINGANG: C_EINGANG, FLUEGEL: C_FLUEGEL, INSEL: 4 }); amOrt('cuisine');      // INSEL: dieses Hindernis der Küche verdeckt einem Gast den Blick auf den Boden dahinter
 
 /** Schiebt einen Kreis (Figur) aus Wänden und Möbeln heraus. Verändert p = {x, z}. */
 export function freihalten(raum, p, r = 0.27) {

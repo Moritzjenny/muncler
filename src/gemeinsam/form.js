@@ -134,7 +134,7 @@ function laengs(seiten, breiten, r) {    // Richtungen für längliche Dinge ent
   return aus;
 }
 
-export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2 };
+export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2, schnitzel: 3, wurst: 2, zitrone: 2, kartoffelsalat: 2 };
 export const STEAK_DICKE = [0.042, 0.052, 0.062, 0.078];     // «wenn's fett ist» dauert es länger
 
 function ebenen(z, v) {
@@ -158,7 +158,15 @@ function ebenen(z, v) {
       const a = ((i + (r() - 0.5) * 0.35) / k) * 2 * Math.PI, n = [Math.cos(a), 0, Math.sin(a)], d = h(n) * (1 - r() * 0.02);
       aus.push([n, d], [[n[0] * w2, w2, n[2] * w2], (d + t - f) * w2], [[n[0] * w2, -w2, n[2] * w2], (d + t - f) * w2]);
     }
-  }
+  } else if (z === 'schnitzel') {      // gross und flach geklopft, paniert: unregelmässiger Rand, kaum dicker als ein Finger
+    const t = [0.0085, 0.0095, 0.0105][v], f = 0.005, w2 = Math.SQRT1_2, h = huelle([[-0.056, 0, 0.013, 0.083 + v * 0.004], [0.056, 0, -0.013, 0.078], [0.009, 0, 0.031, 0.085], [-0.011, 0, -0.036, 0.074]]), k = 19;
+    aus.push([[0, 1, 0], t], [[0, -1, 0], t]);
+    for (let i = 0; i < k; i++) { const a = ((i + (r() - 0.5) * 0.4) / k) * 2 * Math.PI, n = [Math.cos(a), 0, Math.sin(a)], d = h(n) * (1 - r() * 0.07); aus.push([n, d], [[n[0] * w2, w2, n[2] * w2], (d + t - f) * w2], [[n[0] * w2, -w2, n[2] * w2], (d + t - f) * w2]); }
+  } else if (z === 'wurst') mit(laengs(9, [-80, -50, -14, 0, 14, 50, 80], r), huelle([[-0.078, 0, 0.007 + v * 0.004, 0.024], [0, 0, -0.005, 0.026], [0.078, 0, 0.007 + v * 0.004, 0.024]]), 0.012);      // rund und leicht krumm: Sie rollt
+  else if (z === 'zitrone') {      // ein Schnitz: die Schale oben, zwei Schnittflächen unten
+    mit(rundum(34, r), huelle([[0, 0, 0, 0.047, 0.036, 0.036]]), 0.02);
+    const w = 0.62 + v * 0.1; aus.push([[0, -Math.cos(w), Math.sin(w)], 0.002], [[0, -Math.cos(w), -Math.sin(w)], 0.002]);
+  } else if (z === 'kartoffelsalat') { mit(rundum(38, r), huelle([[-0.012, 0, 0, 0.05, 0.034, 0.046], [0.022, 0.004 + v * 0.006, 0.006, 0.04, 0.034, 0.04]]), 0.09); aus.push([[0, -1, 0], 0.012]); }      // eine Kelle voll: ein Klacks, unten flach
   return aus;
 }
 

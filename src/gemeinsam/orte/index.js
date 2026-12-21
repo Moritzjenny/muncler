@@ -9,6 +9,8 @@ import { HUETTE } from './huette.js';
 import { HOCHZEIT } from './hochzeit.js';
 import { ZUG } from './zug.js';
 import { CUISINE } from './cuisine.js';
+import * as BASIS from '../daten.js';
+import { eintragen } from '../grundriss.js';
 
 /** Die Laufbahn von unten nach oben */
 export const LEITER = [AUSFAHRT, CHILBI, MENSA, OCHSEN, HUETTE, HOCHZEIT, ZUG, CUISINE];
@@ -28,3 +30,20 @@ export function stufe(n, nurGebaut = false) {
   for (const o of LEITER) { if (nurGebaut && !o.gebaut) continue; if (rest <= o.abende) return { ort: o.id, abend: rest, von: o.abende, letzter: rest === o.abende }; rest -= o.abende; }
   return { ort: FINALE, abend: rest, von: Infinity, letzter: false };
 }
+
+/** Der nächste Abend der Laufbahn nach dem n-ten (gezählt über alle acht Orte), an einem Ort, den es schon gibt. n = 0: der erste */
+export function naechsteStufe(n) { let m = Math.max(0, Math.floor(n)) + 1; while (!ORTE[stufe(m).ort].gebaut) m++; return m; }
+
+// ---------- Was an einem Ort gilt ----------
+for (const o of LEITER) if (o.plan) eintragen(o.id, o.plan);
+// Die Vorgabe ist das Finale: Tische, Überraschungskarten, Wein, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche, alle Geräte
+const VORGABE = { ausgabe: 'tisch', karten: true, wein: true, getraenk: null, hummer: true, kontrolle: true, kritiker: true, wuensche: true, laden: Object.keys(BASIS.GERAETE), tagesmenue: null };
+const REGELN = Object.fromEntries(LEITER.map((o) => [o.id, { ...VORGABE, ...o.regeln }]));
+export const regeln = (id) => REGELN[id] || REGELN[FINALE];
+// Zahlen und Texte: daten.js, und darüber das, was der Ort anders will. Tabellen mit Einträgen je Makel oder Lage werden Eintrag um Eintrag gemischt
+const TIEF = ['MAKEL', 'ENTSETZT', 'SAALWURF', 'ABSCHIED', 'UNGEDULD', 'ZEILEN', 'GERAET'], DATEN = {};
+function mische(a, b) { const aus = { ...a }; for (const k in b) aus[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a?.[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? mische(a[k], b[k]) : b[k]; return aus; }
+/** Alle Zahlen und Texte, wie sie an diesem Ort gelten */
+export function datenVon(id) { const o = ort(id); return (DATEN[o.id] ||= { ...BASIS, ...Object.fromEntries(Object.entries(o.daten || {}).map(([k, v]) => [k, TIEF.includes(k) ? mische(BASIS[k], v) : v])) }); }
+/** Die Gerichte, die an diesem Ort auf der Karte stehen können */
+export const gerichteVon = (id) => { const von = (o) => Object.keys(BASIS.GERICHTE).filter((g) => (BASIS.GERICHTE[g].ort || FINALE) === o), l = von(ort(id).id); return l.length ? l : von(FINALE); };      // ein Ort, der noch keine eigenen hat, kocht die des Finales
