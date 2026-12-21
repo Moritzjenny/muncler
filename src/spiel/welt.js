@@ -11,6 +11,7 @@ import { Teilchen, FARBE } from './teilchen.js';
 import { HERD, WEIN, STREICH, ZUTATEN, GAR } from '../gemeinsam/daten.js';
 import * as G from './geraete.js';
 import { Haende, HALTEN } from './haende.js';
+import { STAPELHOEHE, TABLETT } from '../gemeinsam/tablett.js';
 import { FARBEN } from '../gemeinsam/daten.js';
 
 const hilf = new Object3D();
@@ -24,7 +25,7 @@ export const GLASORT = [0.36, -0.16];
 // Ich-Sicht: Wen man trägt, liegt quer vor einem auf den Armen. Ort im Bild der Hände: nach rechts, nach oben, nach vorne (−z)
 const TRAGEN = [-0.12, -0.46, -0.8];
 // Ich-Sicht: wo das Getragene im Bild ist (rechts, unten, nach vorne)
-const HAND = { kaffee: [0.17, -0.21, -0.56], stuecke: [0.15, -0.2, -0.56], teller: [0.13, -0.225, -0.56], loescher: [0.24, -0.16, -0.6], mopp: [0.27, -0.02, -0.7], wein: [0.21, -0.17, -0.62], hummer: [0.2, -0.2, -0.56], scherben: [0.15, -0.21, -0.56], sack: [0, -0.33, -0.62], schale: [0, -0.2, -0.6] };
+const HAND = { kaffee: [0.17, -0.21, -0.56], stuecke: [0.15, -0.2, -0.56], teller: [0.13, -0.225, -0.56], loescher: [0.24, -0.16, -0.6], mopp: [0.27, -0.02, -0.7], wein: [0.21, -0.17, -0.62], hummer: [0.2, -0.2, -0.56], scherben: [0.15, -0.21, -0.56], sack: [0, -0.33, -0.62], schale: [0, -0.222, -0.67], tablett: [0, -0.235, -0.68] };
 
 const QA = new Quaternion(), QB = new Quaternion(), EU = new Euler();
 /** Ich-Sicht: Die Flasche steht fest in der Faust (HALTEN.wein in haende.js). Dreht sich die Hand nach innen (kipp), dreht sie sich starr mit */
@@ -34,7 +35,7 @@ function flaschenlage(g, kipp = 0) { const p = HALTEN.wein.r; QA.setFromEuler(EU
 export function dingBild(ding) {
   const g = new Group(); g.userData.art = ding.art;
   if (ding.art === 'stuecke') { const h = new Haufen(); h.zeige(ding.teile); mitte(h); g.add(h); g.userData.zeige = (d) => { h.zeige(d.teile); mitte(h); }; } else if (ding.art === 'teller') {
-    if (ding.dreckig) { const n = ding.anzahl || 1, tab = aufTabletts(); for (let i = 0; i < n; i++) { const t = tab ? tablettNetz(i === n - 1) : tellerNetz(i === n - 1); t.position.y = i * (tab ? 0.022 : 0.028); g.add(t); } } else { const t = new TellerBild(); t.zeige(ding, hatDressing(ding.teile)); g.add(t); g.userData.zeige = (d) => t.zeige(d, hatDressing(d.teile)); }
+    if (ding.dreckig) { const n = ding.anzahl || 1, tab = aufTabletts(); for (let i = 0; i < n; i++) { const t = tab ? tablettNetz(i === n - 1) : tellerNetz(i === n - 1); t.position.y = i * (tab ? STAPELHOEHE : 0.028); g.add(t); } } else { const t = new TellerBild(); t.zeige(ding, hatDressing(ding.teile)); g.add(t); g.userData.zeige = (d) => t.zeige(d, hatDressing(d.teile)); }
   } else if (ding.art === 'loescher') { const o = G.loescher(); o.position.y = -0.2; o.rotation.y = -Math.PI / 2; g.add(o); } else if (ding.art === 'mopp') { const o = G.mopp(); o.position.set(0.12, -0.42, 0.1); o.rotation.x = 0.35; g.add(o); } else if (ding.art === 'wein') { const o = G.weinflasche(); o.position.y = -0.17; g.add(o); } else if (ding.art === 'scherben') g.add(G.scherben()); else if (ding.art === 'kaffee') { const o = G.kaffeetasse(ding.voll); o.position.y = -0.06; g.add(o); }
   else if (ding.art === 'hummer') { const h = new Hummer(); h.children[0].visible = false; g.userData.hummer = h; g.add(h); }
   else if (ding.art === 'sack') { const o = G.sackBild(ding.zutat); o.position.y = -0.1; g.add(o); } else if (ding.art === 'schale') { const o = G.gnSchale(); o.userData.setze(ding); o.position.y = 0.05; g.add(o); }      // Mensa
@@ -91,7 +92,7 @@ export class Welt {
     for (const id of PLAN.BRETTER) { const q = STATIONEN[id], g = gr(k, q.x, q.h + 0.001, q.z), h = new Haufen(), m = G.messer(); m.rotation.set(Math.PI / 2, 0, 0.12); m.position.set(0.16, 0.008, -0.2); g.add(h, m); this.gef[id] = { g, h, m }; }
     for (const id of PLAN.PASS) { const q = STATIONEN[id], l = Object.values(STATIONEN).find((x) => x.art === 'luke' && x.pass === id), a = new TellerBild(), b = new TellerBild(); a.position.set(q.x, fein ? THEKE + 0.002 : q.h + 0.002, q.z); b.position.set(l.x, fein ? 0.747 : l.h + 0.002, l.z); a.visible = b.visible = false; if (aufTabletts()) a.rotation.y = b.rotation.y = -Math.PI / 2; k.add(a); s.add(b); this.gef[id] = { teller: a, spiegel: b, ort: q }; }      // Tabletts liegen quer: Die Seite, an der geschöpft wird, schaut zur Küche
     { const q = STATIONEN.spuele, g = gr(k, q.x, 0.545, q.z), h = new Haufen(), t = gr(g); g.add(h); this.gef.spuele = { g, h, t, n: -1 }; }
-    { const q = STATIONEN.teller, S = PLAN.SCHIENE?.stapel; this.stapel = q ? gr(k, q.x, fein ? THEKE : q.h - 0.008, q.z) : gr(s, S[0], PLAN.SCHIENE.y + 0.013, S[1]); this.stapelN = -1; }      // Mensa: Statt Tellern liegen die gewaschenen Tabletts hinten auf der Rollenbahn
+    { const q = STATIONEN.teller, S = PLAN.SCHIENE?.stapel; this.stapel = q ? gr(k, q.x, fein ? THEKE : q.h - 0.008, q.z) : gr(s, S[0], PLAN.SCHIENE.y, S[1]); this.stapelN = -1; }      // Mensa: Statt Tellern liegen die gewaschenen Tabletts hinten auf der Rollenbahn
     // Fritteusen und Schneidemaschine: Sie stehen von Anfang an bereit und werden nur sichtbar geschaltet (gekauft, oder sie gehören zum Haus)
     for (const id of PLAN.FRITTEUSEN) { const q = STATIONEN[id], g = gr(k, q.x, THEKE, q.z), m = G.fritteuse(), h = new Haufen(); h.position.y = G.FRITT.korb * G.FRITT.mass; g.add(m, h); g.visible = false; g.traverse(schatten); this.gef[id] = { g, h, m }; melder(id); }
     if (STATIONEN.schneider) { const q = STATIONEN.schneider, g = gr(k, q.x, THEKE, q.z), m = G.schneidemaschine(), h = new Haufen(); h.position.set(G.SCHNEID.mitte, G.SCHNEID.hoch, 0); g.add(m, h); g.visible = false; g.traverse(schatten); this.gef.schneider = { g, h, m }; melder('schneider'); }
@@ -149,11 +150,11 @@ export class Welt {
     for (const id in this.gef) if (hat('gef/' + id) || hat('gar/' + id)) {
       const g = z.gef[id], b = this.gef[id]; if (!g) continue; if (this.mini?.z === id) { this.mini.neuerStand?.(g); if (!['pfanne', 'topf'].includes(STATIONEN[id].art)) continue; }
       if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) b.h.zeige(g.teile);
-      if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); const tab = aufTabletts(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const oben = i === Math.min(6, g.schmutzig) - 1, t = tab ? tablettNetz(oben) : tellerNetz(oben); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, 0.01 + i * (tab ? 0.026 : 0.035), 0); t.rotation.set(0.06 * (i % 3 - 1), tab ? (i % 3 - 1) * 0.14 : i * 2, 0.05 * (i % 2)); b.t.add(t); } }
+      if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); const tab = aufTabletts(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const oben = i === Math.min(6, g.schmutzig) - 1, t = tab ? tablettNetz(oben) : tellerNetz(oben); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, tab ? i * STAPELHOEHE * t.scale.y - 0.014 : 0.01 + i * 0.035, 0); if (tab) t.rotation.y = (i % 3 - 1) * 0.14; else t.rotation.set(0.06 * (i % 3 - 1), i * 2, 0.05 * (i % 2)); b.t.add(t); } }
     }
     for (const id in this.geraete) this.geraete[id].visible = hatGeraet(z, id); for (const id of PLAN.FRITTEUSEN) this.gef[id].g.visible = steht(z, id); if (this.gef.schneider) this.gef.schneider.g.visible = steht(z, 'schneider');
     if (hat('gef/spuele') && this.geraete.spueler) { const g = z.gef.spuele, n = g.sauber || 0; if (this.spuelerN !== n) { this.spuelerN = n; if (n) this.geraete.spueler.userData.teller(n); } }
-    if (hat('stapel') && this.stapelN !== z.stapel) { this.stapelN = z.stapel; this.stapel.clear(); const tab = aufTabletts(); for (let i = 0; i < z.stapel; i++) { const t = tab ? tablettNetz() : tellerNetz(); t.position.set((i * 37 % 7 - 3) * 0.002, i * (tab ? 0.02 : 0.03), (i * 23 % 5 - 2) * 0.002); if (tab) t.rotation.y = -Math.PI / 2 + (i * 37 % 5 - 2) * 0.012; this.stapel.add(t); } }
+    if (hat('stapel') && this.stapelN !== z.stapel) { this.stapelN = z.stapel; this.stapel.clear(); const tab = aufTabletts(); for (let i = 0; i < z.stapel; i++) { const t = tab ? tablettNetz() : tellerNetz(); t.position.set((i * 37 % 7 - 3) * 0.002, i * (tab ? STAPELHOEHE : 0.03), (i * 23 % 5 - 2) * 0.002); if (tab) t.rotation.y = -Math.PI / 2 + (i * 37 % 5 - 2) * 0.012; this.stapel.add(t); } }
     this.loescher.visible = z.geraete.loescher; this.mopp.visible = z.geraete.mopp; if (this.beckenHummer) this.beckenHummer.visible = !z.hummer.los && !z.hummer.getragen;
     for (const [id, o] of this.boeden) if (!z.boden[id]) { this.raeume[o.raum].remove(o.g); this.boeden.delete(id); }
     for (const id in z.boden) if (alles || !this.boeden.has(id) || neu.has('boden/' + id)) { const b = z.boden[id], alt = this.boeden.get(id); if (alt) this.raeume[alt.raum].remove(alt.g); const g = dingBild(b.ding); g.position.set(b.x, 0.01, b.z); g.rotation.y = b.w; g.add(bodenschatten(0.26)); this.raeume[b.raum].add(g); this.boeden.set(id, { g, raum: b.raum }); }
@@ -177,7 +178,17 @@ export class Welt {
     if (!b) { const o = new Group(), t = new TellerBild(), m = tab ? null : G.schieneTablett(); if (m) { t.position.y = m.userData.hoch; o.add(m); } t.visible = false; o.add(t); b = { g: o, t, k: m?.userData.tasse, sig: null }; this.tabletts.set(id, b); this.szene.add(o); }      // in der Mensa ist das Tablett selbst der Teller
     const sig = (g.teller ? (g.teller.leer ? 'L' : 'T') : '') + (g.glas ? 'K' : ''); if (b.sig !== sig) { b.sig = sig; if (g.teller) b.t.zeige(g.teller.leer ? { ...g.teller, dreckig: true } : g.teller, hatDressing(g.teller.teile)); else if (tab) b.t.zeige({ teile: [], sauce: [], gruen: [], tablett: true }); if (b.k) b.k.visible = !!g.glas; }
     b.g.visible = f.visible; if (!f.visible) return; const S = PLAN.SCHIENE, traegt = g.zustand === 'zurueckgeben' || (g.zustand === 'zumPlatz' && Math.abs(p.x - S.kasse[0]) + Math.abs(p.z - S.kasse[1]) > 0.25);      // am Platz liegt das Tablett genau dort, wo der Koch den Teller hinstellt: auf dem Pass
-    b.t.visible = tab || !!g.teller; f.mitTablett = traegt; if (traegt) { const gr = f.d?.gross ?? 1, vor = 0.3 + 0.16 * gr; b.g.position.set(p.x + Math.sin(p.w) * vor, 0.84 * (0.35 + 0.65 * gr), p.z + Math.cos(p.w) * vor); b.g.rotation.y = p.w + (tab ? 0 : Math.PI / 2); } else { b.g.position.set(S.x + (dx || 0), S.y, p.z); b.g.rotation.y = tab ? -Math.PI / 2 : 0; }      // Kinder tragen tiefer
+    b.t.visible = tab || !!g.teller; f.mitTablett = traegt; if (traegt) { const gr = f.d?.gross ?? 1, vor = 0.3 + 0.16 * gr; b.g.position.set(p.x + Math.sin(p.w) * vor, 0.84 * (0.35 + 0.65 * gr), p.z + Math.cos(p.w) * vor); b.g.rotation.y = p.w + (tab ? 0 : Math.PI / 2); } else {
+      // Das oberste Tablett bleibt über dem Stapel, bis auch sein hinterer
+      // Rand frei ist. Erst dann sinkt es auf die Rollen.
+      let y = S.y;
+      if (tab && this.stapelN > 0) {
+        const frei = Math.abs(p.z - S.stapel[1]) - 2 * TABLETT.b - 0.012;
+        y += this.stapelN * STAPELHOEHE * Math.max(0, Math.min(1, 1 - frei / 0.085));
+      }
+      b.g.position.set(S.x + (dx || 0), y, p.z);
+      b.g.rotation.y = tab ? -Math.PI / 2 : 0;
+    }      // Kinder tragen tiefer
   }
   inHand(f, ding) { const s = ding ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; if (f.handStand === s) return; f.handStand = s; f.hand.clear(); f.traegt = ding ? (ding.art === 'koch' || ding.art === 'gast' ? 'koch' : ding.art) : null; if (ding && f.traegt !== 'koch') f.hand.add(dingBild(ding)); }
 
@@ -273,11 +284,18 @@ export class Welt {
   umhaengen(f, gross) { if ((f.imHand || 0) === gross) return; if (!f.imHand !== !gross) { (gross ? this.handSzene : this.szene).add(f); f.alt = null; } f.imHand = gross; f.scale.setScalar(gross || 1); }
   /** Ich-Sicht: Was man in der Hand hat, sieht man unten rechts im Bild */
   ichHand(selbst, dt, ich) {
-    const H = this.handHalter, ding = selbst?.hand, s = ding && !['koch', 'gast'].includes(ding.art) ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = ding.art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(a === 'wein' ? 0.8 : a === 'kaffee' ? 0.9 : 0.62); if (a === 'wein') flaschenlage(g); if (a === 'kaffee') g.rotation.y = Math.PI * 0.86; if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
+    const H = this.handHalter, ding = selbst?.hand;
+    const art = ding?.art === 'teller' && aufTabletts() ? 'tablett' : ding?.art;
+    const breit = art === 'schale' || art === 'tablett';
+    const s = ding && !['koch', 'gast'].includes(ding.art) ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(a === 'wein' ? 0.8 : a === 'kaffee' ? 0.9 : 0.62); if (a === 'wein') flaschenlage(g); if (a === 'kaffee') g.rotation.y = Math.PI * 0.86; if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
     if (!selbst) { this.stoss = 0; return; } const g = H.children[0], hu = g?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 2.6, g: 1 }); if (g) { g.position.x = Math.min(g.userData.ort[0], 0.4877 * -g.userData.ort[2] * this.seite * 0.56); const a = this.stoss > 0 ? Math.sin((1 - this.stoss) * Math.PI) : 0, wein = g.userData.art === 'wein'; g.position.y = g.userData.ort[1] + a * (wein ? 0.1 : 0.06) - (wein ? (1 - Math.min(1, this.seite * 1.25)) * 0.12 : 0); g.position.z = g.userData.ort[2] - a * (wein ? 0.12 : 0.22); this.handKipp = wein ? a * 1.45 : 0; if (wein) flaschenlage(g, this.handKipp); if (this.stoss > 0) this.stoss -= dt / (wein ? 0.6 : 0.42); } else this.handKipp = this.stoss = 0;      // im Hochformat rückt es zur Mitte, sonst wäre es nicht im Bild
     // Die eigenen Hände, in der Hautfarbe des eigenen Kochs. Im Hochformat rücken sie zusammen
     if (this.haende?.farbe !== FARBEN[selbst.farbe]) { if (this.haende) this.handSzene.remove(this.haende); this.haende = new Haende(FARBEN[selbst.farbe] || FARBEN[0]); this.handSzene.add(this.haende); }
-    this.haende.scale.x = Math.min(1, this.seite * 1.25); this.haende.schritt(dt, { ding: ding?.art || null, ort: g ? [g.position.x / this.haende.scale.x, g.position.y, g.position.z] : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: this.stoss > 0 });
+    // Griff und Gefäss zusammen ins Hochformat einpassen. Die Handgelenke
+    // liegen ausserhalb der Seitenwände, die Daumen über dem Rand.
+    this.haende.scale.x = Math.min(1, this.seite * 1.25);
+    if (breit && g) g.scale.x = g.scale.y * this.haende.scale.x;
+    this.haende.schritt(dt, { ding: art || null, ort: g ? [g.position.x / this.haende.scale.x, g.position.y, g.position.z] : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: breit || this.stoss > 0 });
     const geht = ich.g ? 1 : 0; this.handGang = (this.handGang || 0) + (geht - (this.handGang || 0)) * Math.min(1, dt * 8); H.position.set(Math.sin(this.zeit * 5.8) * 0.006 * this.handGang, Math.abs(Math.sin(this.zeit * 5.8)) * -0.012 * this.handGang - (1 - this.ichNah) * 0.5, 0); this.haende.position.copy(H.position);
   }
   /** Punkt in der Welt → Bildschirm (in Pixeln); hinter der Kamera: null */

@@ -8,7 +8,7 @@ import { WUNSCH } from '../daten.js';
 // Küche: hinten drei Kippkessel (davor steht je eine Schale), links der Vorrat, rechts der Schöpftisch an der Durchreiche, vorne rechts die Spüle an der Rückgabe,
 // hinten rechts die Schwingtür. Gästebereich: links die Rollenbahn (hinten die Tabletts, vorne die Rückgabe), in der Mitte zwei lange Tische, rechts die gelbe Tür
 // zum Pausenhof. Der Gästebereich liegt wirklich rechts neben der Küche: Schwingtür (TZ, TB: Mitte und Breite), Durchreiche und Rückgabe sitzen in derselben Wand.
-const KX = 3.76, SX = 3.38, GX = -4.08, STEH = -3.3, GANG = -2.75, PZ = [-0.55, 0.55], SZ = [-0.81, -0.27, 0.27, 0.81], KES = [-2.4, -0.9, 0.6], TZ = -2.2, TB = 1.0;      // KX: dort liegt das Tablett auf dem Schöpftisch, SX: dort stehen die Schalen
+const KX = 3.76, SX = 3.33, GX = -4.08, STEH = -3.3, GANG = -2.75, PZ = [-0.55, 0.55], SZ = [-0.81, -0.27, 0.27, 0.81], KES = [-2.4, -0.9, 0.6], TZ = -2.2, TB = 1.0;      // KX: dort liegt das Tablett auf dem Schöpftisch, SX: dort stehen die Schalen
 const BAHN = TZ + TB / 2 + 0.1;      // dort beginnt die Rollenbahn: gleich neben der Schwingtür
 const EIN = [[5.7, -1.7], [4.0, -1.7], [3.3, -1.9]], RAUS = [[GANG, 2.5], [3.3, 2.5], [3.3, -1.7], EIN[1], EIN[0]], SITZ = [-1.2, -0.3, 0.6, 1.5], T1 = -0.75, T2 = 1.25;
 const gang = (z) => (z < -1 ? -2.0 : 0.04);      // hinter welcher Stuhlreihe man zu diesem Platz geht

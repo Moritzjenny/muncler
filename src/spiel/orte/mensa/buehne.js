@@ -17,12 +17,12 @@ function kesseltopf() {
   const K = PLAN.KESSEL, r = K.r, yb = K.boden - K.achse[0], yr = K.rand - K.achse[0], z0 = K.z - K.achse[1], g = new Group(), i = G.inhalt(r - 0.022); i.position.set(0, yb + 0.032, z0);
   g.add(bauen((b) => {
     b.bei(0, 0, z0, () => {
-      b.mit(STAHL).dreh([[0, yb], [r * 0.6, yb], [r * 0.93, yb + 0.07], [r, yb + 0.2], [r, yr], [r + 0.028, yr + 0.014], [r + 0.028, yr + 0.034], [r - 0.014, yr + 0.034], [r - 0.014, yb + 0.2], [r * 0.9, yb + 0.085], [r * 0.56, yb + 0.03], [0, yb + 0.03]], 28);
-      b.mit(STAHL2).dreh([[r + 0.004, yr - 0.14], [r + 0.012, yr - 0.13], [r + 0.012, yr - 0.1], [r + 0.004, yr - 0.09]], 28);      // Zierring
+      b.mit(STAHL).dreh([[0, yb], [r * 0.6, yb], [r * 0.93, yb + 0.07], [r, yb + 0.2], [r, yr], [r + 0.028, yr + 0.014], [r + 0.028, yr + 0.034], [r - 0.014, yr + 0.034], [r - 0.014, yb + 0.2], [r * 0.9, yb + 0.085], [r * 0.56, yb + 0.03], [0, yb + 0.03]], 40);
+      b.mit(STAHL2).dreh([[r + 0.004, yr - 0.14], [r + 0.012, yr - 0.13], [r + 0.012, yr - 0.1], [r + 0.004, yr - 0.09]], 40);      // Zierring
       b.in(() => { b.drehX(P2); b.mit(STAHL).prisma([[-0.09, r - 0.02], [0.09, r - 0.02], [0.045, r + 0.075], [-0.045, r + 0.075]], -(yr + 0.03), -(yr + 0.004), 0.004); });      // die Schnauze
     });
     for (const s of [-1, 1]) b.bei(s * (r + 0.02), 0, 0, () => { b.drehZ(s * -P2); b.mit(STAHL2).bei(0, -0.03, 0, () => b.dose(0.05, 0.07, 10, 0.008)); });      // die Zapfen in den Ständern
-  }), i); g.userData.inhalt = i; return g;
+  }, true, true), i); g.userData.inhalt = i; return g;
 }
 /** Deckel aus Blech für das vierte Becken im Schöpftisch, solange es Menü 2 noch nicht gibt */
 const deckel = () => bauen((b) => { b.mit(STAHL).kasten(-0.2, 0, -0.25, 0.2, 0.012, 0.25, 0.006); b.mit(SCHWARZ).rohr([[-0.06, 0.012, 0], [-0.06, 0.05, 0], [0.06, 0.05, 0], [0.06, 0.012, 0]], 0.008, 6); });
@@ -35,12 +35,12 @@ export const MENSA = {
   einrichten(w, k, s) {
     const K = PLAN.KESSEL, W = PLAN.SCHOEPF, dx = RAUM.k.x1 - RAUM.s.x0, voll = datenVon(PLAN.id).KESSEL;
     w.kessel = {}; PLAN.KESSEL_ORTE.forEach((id, i) => {
-      const g = kesseltopf(), schale = G.gnSchale(), l = licht(); g.position.set(K.x[i], K.achse[0], K.achse[1]); schale.position.set(K.x[i], K.hoch + 0.002, K.schale); schale.visible = false; l.position.set(K.x[i] + K.r + 0.115, K.achse[0] + 0.17, K.z + 0.22);
+      const g = kesseltopf(), schale = G.gnSchale(), l = licht(); g.position.set(K.x[i], K.achse[0], K.achse[1]); schale.position.set(K.x[i], K.hoch, K.schale); schale.visible = false; l.position.set(K.x[i] + K.r + 0.115, K.achse[0] + 0.17, K.z + 0.22);
       for (const o of [g, schale]) o.traverse((x) => { x.castShadow = true; }); k.add(g, schale, l); w.kessel[id] = { g, schale, l, kipp: 0, x: K.x[i], sack: voll.sack, fasst: voll.schale };
     });
     // Schöpftisch: je Becken die Schale oben und die Reserve im Fach darunter. Vom Gästebereich her sieht man dieselben durch die Durchreiche
     w.schalen = {}; for (const id of PLAN.SCHALEN) {
-      const st = STATIONEN[id], paar = (raum, x) => { const a = G.gnSchale(), b = G.gnSchale(), d = deckel(); a.position.set(x, st.h + 0.002, st.z); b.position.set(x, W.reserve, st.z); d.position.set(x, st.h + 0.001, st.z); a.visible = b.visible = d.visible = false; raum.add(a, b, d); return { a, b, d }; };
+      const st = STATIONEN[id], paar = (raum, x) => { const a = G.gnSchale(), b = G.gnSchale(), d = deckel(); a.position.set(x, st.h + 0.006, st.z); b.position.set(x, W.reserve, st.z); d.position.set(x, st.h, st.z); a.visible = b.visible = d.visible = false; raum.add(a, b, d); return { a, b, d }; };
       w.schalen[id] = { hier: paar(k, st.x), drueben: paar(s, st.x - dx), fasst: voll.schale };
     }
     // Was es erst am zweiten Mittag gibt, trägt bis dahin einen Zettel

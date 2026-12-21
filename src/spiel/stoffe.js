@@ -24,7 +24,7 @@ export const STOFF = {
   leucht: new MeshBasicMaterial({ vertexColors: true }),
 };
 
-// Nur die Figurenteile teilen sich Eckpunkte. So interpoliert die GPU die Normalen
+// Abgerundete Modelle teilen sich Eckpunkte. So interpoliert die GPU die Normalen
 // auf der Haut und dem Stoff. Unterschiedliche Farben bleiben an der Naht getrennt.
 const weich = new Map();
 function rundeForm(liste, material) {

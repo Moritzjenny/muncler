@@ -6,7 +6,7 @@ import { stoff, MUSTER as M } from '../src/gemeinsam/bau.js';
 import { TISCH, STUHL } from '../src/gemeinsam/grundriss.js';
 import { zufall } from '../src/gemeinsam/form.js';
 import { MENSA } from '../src/gemeinsam/orte/mensa.js';
-import { SCHALE } from '../src/gemeinsam/tablett.js';
+import { SCHALE, STAPELHOEHE } from '../src/gemeinsam/tablett.js';
 import { nurIch, topf, faechertablett, gnschale } from './teile.js';
 import { schrift } from './schrift.js';
 
@@ -16,7 +16,7 @@ const VK = K.z1 + 1.1, VG = G.z1 + 0.16;     // so weit nach vorne reichen die R
 const T0 = K.tuerZ - K.tuerBreite / 2, T1 = K.tuerZ + K.tuerBreite / 2, TH = 2.05;      // die Schwingtür: von z bis z, so hoch
 const O = [-1.2, 1.2], OY = [S.pass1.h, 1.86];      // die Durchreiche über dem Schöpftisch: von z bis z, von y bis y
 const RG = [1.96, 2.74], RY = [S.pass1.h, 1.34];    // die Rückgabe über der Spüle
-const FK = [-2.95, 2.35, 1.74, 2.6], FS = [-2.5, 2.9, 0.96, 2.5];      // Fenster in Küche und Gästebereich (x0, x1, y0, y1)
+const FK = [-2.95, 2.35, 1.98, 2.7], FS = [-2.5, 2.9, 0.96, 2.5];      // Fenster in Küche und Gästebereich (x0, x1, y0, y1)
 const A = {
   kachel: stoff(0x8fb59a, { art: 'glanz', muster: M.kacheln }), kachelHell: stoff(0xb4d0b4, { art: 'glanz', muster: M.kacheln }), streifen: stoff(0xf4bb2e, { art: 'glanz', muster: M.kacheln }), creme: stoff(0xf4e6b6, { art: 'glanz', muster: M.kacheln }),
   boden: stoff(0x86a48f, { art: 'glanz', muster: M.kacheln }), stahl: stoff(0xb6afa4, { art: 'metall', rau: 0.45 }), blech: stoff(0x9d968e, { art: 'metall', rau: 0.7 }), stahlDunkel: stoff(0x6c6661, { art: 'metall', rau: 0.6 }), eisen: stoff(0x37302e, { art: 'metall', rau: 0.6 }),
@@ -24,7 +24,7 @@ const A = {
   birke: stoff(0xe8bb73, { muster: M.holzX }), birkeZ: stoff(0xe8bb73, { muster: M.holzZ }), holz: stoff(0xb9824a, { muster: M.holzX }), fenster: stoff(0x36545b), weiss: stoff(0xf6f1e6, { art: 'glanz' }), schwarz: stoff(0x1f1c1c), gummi: stoff(0x2a2624),
   papier: stoff(0xe9dcc0), sack: stoff(0xd9c7a0), karton: stoff(0xbd8d58), kartonDunkel: stoff(0x9c7242), rot: stoff(0xb53622, { art: 'glanz' }), grau: stoff(0x8e9499, { art: 'glanz' }), tuchGelb: stoff(0xf2c23a), tuchWeiss: stoff(0xf6efe2),
   blatt: stoff(0x5aa343), blattDunkel: stoff(0x3f8236), topfErde: stoff(0xb86a42), bluete: stoff(0xf6cf2f), lampe: stoff(0xfff4d6, { leucht: 3.4 }), zifferblatt: stoff(0xf8f1dc, { leucht: 0.25 }),
-  himmel: stoff(0xcfe7f7, { leucht: 1.5 }), dunst: stoff(0xdcecd2, { leucht: 1.0 }), wiese: stoff(0x93c356, { leucht: 0.5 }), weg: stoff(0xe0cfa6, { leucht: 0.5 }), laub: stoff(0x8fc23c, { leucht: 0.45 }), laubHell: stoff(0xcfdc4e, { leucht: 0.5 }), stamm: stoff(0x6e4a30, { leucht: 0.25 }),
+  himmel: stoff(0x9ad7ef, { leucht: 1.0 }), dunst: stoff(0xdcecd2, { leucht: 1.0 }), wiese: stoff(0x93c356, { leucht: 0.5 }), weg: stoff(0xe0cfa6, { leucht: 0.5 }), laub: stoff(0x8fc23c, { leucht: 0.45 }), laubHell: stoff(0xcfdc4e, { leucht: 0.5 }), stamm: stoff(0x6e4a30, { leucht: 0.25 }),
   backstein: stoff(0xb85a40, { leucht: 0.4 }), scheibe: stoff(0x6f93a8, { art: 'glanz', leucht: 0.3 }), sims: stoff(0xe9dfc8, { leucht: 0.45 }), hofboden: stoff(0xcdbf9f, { leucht: 0.45 }),
 };
 
@@ -57,7 +57,7 @@ function uhr(b) {
 /** Gelb kariertes Tuch, hängt von y = 0 nach unten, schaut nach +z */
 function karotuch(b, breit = 0.2, hoch = 0.34) { const n = 4, m = 7, w = breit / n, h = hoch / m; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) b.mit((i + j) & 1 ? A.tuchGelb : A.tuchWeiss).flaeche([[i * w - breit / 2, -(j + 1) * h, 0.004], [(i + 1) * w - breit / 2, -(j + 1) * h, 0.004], [(i + 1) * w - breit / 2, -j * h, 0.004], [i * w - breit / 2, -j * h, 0.004]]); }
 /** Der gelbe Rahmen einer Öffnung in der Wand bei x: von z bis z, von y bis y. Dicke nach beiden Seiten */
-function rahmen(b, x, z0, z1, y0, y1, s = A.gelb, unten = false) { b.mit(s); for (const z of [z0, z1]) b.kasten(x - 0.07, y0, z - 0.06, x + 0.07, y1, z + 0.06, 0.015); b.kasten(x - 0.07, y1 - 0.03, z0 - 0.06, x + 0.07, y1 + 0.09, z1 + 0.06, 0.018); if (unten) b.kasten(x - 0.07, y0 - 0.03, z0 - 0.06, x + 0.07, y0, z1 + 0.06, 0.01); }
+function rahmen(b, x, z0, z1, y0, y1, s = A.gelb, unten = false) { b.mit(s); for (const z of [z0, z1]) b.kasten(x - 0.07, y0, z - 0.06, x + 0.07, y1, z + 0.06, 0.015); b.kasten(x - 0.07, y1, z0 - 0.06, x + 0.07, y1 + 0.09, z1 + 0.06, 0.018); if (unten) b.kasten(x - 0.07, y0 - 0.03, z0 - 0.06, x + 0.07, y0, z1 + 0.06, 0.01); }
 /** Schalenstuhl auf Stahlbeinen, schaut nach +z */
 function stuhl(b, s, hell) {
   b.mit(A.stahl); for (const x of [-0.17, 0.17]) { b.rohr([[x * 1.15, 0, 0.19], [x, 0.4, 0.14]], 0.014, 5); b.rohr([[x * 1.15, 0, -0.21], [x, 0.4, -0.15], [x, 0.74, -0.2]], 0.014, 5); }
@@ -66,19 +66,95 @@ function stuhl(b, s, hell) {
 }
 /** Topfpflanze, steht auf y = 0 */
 function pflanze(b, gross = 1, samen = 4) { b.mit(A.topfErde).dreh([[0.1 * gross, 0], [0.14 * gross, 0.2 * gross], [0.15 * gross, 0.21 * gross]], 10, { boden: true }); const r = zufall(samen); for (let i = 0; i < 18; i++) b.in(() => { b.drehY(i * 2.4); b.drehZ(0.25 + r() * 1.0); b.schieb((0.1 + r() * 0.18) * gross, 0.16 * gross, 0); b.mit(i % 2 ? A.blatt : A.blattDunkel); b.mass(1, 0.3, 0.6); b.kugel(0.09 * gross, 0, 0.2, i + 2); }); }
+/** Blick zum Schulhaus. Die zusätzlichen Details liegen nur im Paket der Ich-Sicht. */
+function schulhaus(b, mitte, z) {
+  const glas = stoff(0x477788, { leucht: 0.38 }), rahmen = stoff(0x365c60, { leucht: 0.32 });
+  b.bei(mitte, 0, z, () => {
+    b.mit(A.backstein).kasten(-10.3, 0, -3, 10.3, 5.62, 0, 0);
+    b.mit(A.sims).kasten(-10.38, 2.62, -0.1, 10.38, 2.74, 0.095, 0);
+    b.mit(rahmen).kasten(-10.5, 5.62, -3.2, 10.5, 5.82, 0.26, 0);
+    for (let i = -6; i <= 6; i++) {
+      const x = i * 1.56;
+      for (const y of [0.75, 3.42]) {
+        if (i === 0 && y < 1) continue;
+        b.mit(A.sims).kasten(x - 0.57, y - 0.08, 0, x + 0.57, y + 1.5, 0.045, 0);
+        b.mit(i % 3 ? glas : A.scheibe).kasten(x - 0.5, y, 0.045, x + 0.5, y + 1.43, 0.065, 0);
+        b.mit(A.sims).kasten(x - 0.025, y, 0.065, x + 0.025, y + 1.43, 0.09, 0);
+        b.kasten(x - 0.5, y + 1.03, 0.066, x + 0.5, y + 1.08, 0.09, 0);
+        if ((i + (y < 1 ? 1 : 0)) % 3 === 0) b.mit(A.gelb).kasten(x - 0.61, y + 1.29, 0.1, x + 0.61, y + 1.43, 0.53, 0);
+      }
+    }
+    b.mit(rahmen).kasten(-0.86, 0, 0, 0.86, 2.4, 0.08, 0);
+    b.mit(A.gelb).kasten(-1.42, 2.27, 0.08, 1.42, 2.46, 1.3, 0.025);
+    for (const s of [-1, 1]) {
+      b.mit(glas).kasten(0.4 * s - 0.35, 0.18, 0.08, 0.4 * s + 0.35, 2.18, 0.1, 0);
+      b.mit(A.sims).kasten(1.23 * s - 0.045, 0, 1.12, 1.23 * s + 0.045, 2.27, 1.21, 0);
+    }
+  });
+}
+
+/** Ein Bäumchen mit sichtbaren Astgabeln und mehreren Grüntönen. */
+function hofbaum(b, x, z, h, samen) {
+  const rnd = zufall(samen);
+  b.bei(x, 0, z, () => {
+    b.mit(A.stamm).zylinder(0.14, 0.082, h, 8);
+    nurIch(b, 1, () => {
+      for (let j = 0; j < 5; j++) {
+        const w = j * 2.4, dx = Math.cos(w) * 0.78, dz = Math.sin(w) * 0.78;
+        b.mit(A.stamm).rohr([[0, h - 0.94 + rnd() * 0.4, 0], [dx * 0.65, h - 0.26, dz * 0.65], [dx, h + 0.22, dz]], [0.085, 0.057, 0.035], 5);
+        b.bei(dx, h + 0.32 + rnd() * 0.51, dz, () => {
+          b.mit(j % 2 ? A.laub : A.blatt); b.mass(1.1, 0.88, 1); b.kugel(0.86 + rnd() * 0.32, 1, 0.18, samen + j);
+        });
+      }
+      b.bei(0, h + 1.35, 0, () => { b.mit(A.laubHell).mass(1.33, 1, 1.2); b.kugel(1.02, 1, 0.14, samen); });
+    });
+  });
+}
+
+/** Blick durch die Hoftür auf Sportplatz und Zaun, lokal entlang +x. */
+function sportplatz(b) {
+  const gruen = stoff(0x35756a, { leucht: 0.45 });
+  b.mit(gruen).kasten(2, 0, -1.44, 6.8, 0.014, 4.3, 0);
+  for (const x of [2.16, 6.55]) b.mit(A.weiss).kasten(x, 0.014, -1.25, x + 0.06, 0.022, 4.1, 0);
+  for (let i = 0; i < 10; i++) b.mit(A.fenster).kasten(6.78, 0, i * 0.68 - 1.45, 6.85, 1.56, i * 0.68 - 1.38, 0);
+  for (const y of [0.38, 0.87, 1.4]) b.mit(A.fenster).kasten(6.71, y, -1.45, 6.78, y + 0.06, 4.8, 0);
+  b.bei(5.75, 0, 0.48, () => {
+    b.mit(A.fenster).kasten(0, 0, -0.06, 0.12, 2.76, 0.06, 0);
+    b.mit(A.weiss).kasten(-0.1, 2.07, -0.82, 0, 3.13, 0.82, 0.02);
+    b.mit(A.rot).kasten(-0.12, 2.19, -0.37, -0.1, 2.74, 0.37, 0);
+    b.mit(A.weiss).kasten(-0.13, 2.24, -0.32, -0.12, 2.69, 0.32, 0);
+    b.bei(-0.38, 2.22, 0, () => { b.mit(A.rot).dreh([[0.26, 0], [0.26, 0.04], [0.225, 0.04], [0.225, 0], [0.26, 0]], 14); });
+  });
+  b.bei(3.6, 0.13, 0.06, () => b.mit(0xe46927).kugel(0.12, 1, 0));
+  b.mit(A.blatt);
+  for (let i = 0; i < 6; i++) b.bei(6.88, 0.92, -1.25 + i * 1.24, () => { b.mass(0.5, 1.55, 1); b.kugel(1, 1, 0.16, i + 9); });
+}
+
 /** Draussen vor den Fenstern der Rückwand z: Wiese, Bäume, das Schulhaus aus Backstein, viel Himmel. Es ist kurz vor zwölf und sonnig */
 function pausenhof(b, z, x0, x1) {
   const a = x0 - 6, c = x1 + 6, r = zufall(9);
   b.mit(A.wiese).flaeche([[a, -0.02, z], [c, -0.02, z], [c, -0.02, z - 16], [a, -0.02, z - 16]]); b.mit(A.weg).flaeche([[a, -0.01, z - 5.2], [c, -0.01, z - 5.2], [c, -0.01, z - 6.6], [a, -0.01, z - 6.6]]);
   kulisse(b, A.himmel, [a, z - 16], [c, z - 16], 12, [0, 1, z - 40]); for (const x of [a, c]) kulisse(b, A.dunst, [x, z - 16], [x, z], 12, [x * 3, 1, 0]);
-  // Schulhaus: zwei Geschosse Backstein mit hellen Simsen
-  { const h0 = (x0 + x1) / 2 - 6, h1 = h0 + 12, hz = z - 11, og = 3.06; b.mit(A.backstein).kasten(h0, 0, hz - 3, h1, og, hz, 0); b.mit(A.sims).kasten(h0, 2.5, hz, h1, 2.62, hz + 0.05, 0);
-    const fenster = (y) => { for (let i = 0; i < 8; i++) { const x = h0 + 0.6 + i * 1.45; b.mit(A.sims).kasten(x - 0.06, y - 0.06, hz, x + 0.96, y + 1.36, hz + 0.04, 0); b.mit(A.scheibe).kasten(x, y, hz + 0.04, x + 0.9, y + 1.3, hz + 0.05, 0); } }; fenster(0.9);
-    nurIch(b, 1, () => { b.mit(A.backstein).kasten(h0, og, hz - 3, h1, 5.2, hz, 0); b.mit(A.sims).kasten(h0 - 0.1, 5.2, hz - 3.1, h1 + 0.1, 5.45, hz + 0.1, 0.02); fenster(3.3); }); }
-  // Bäume mit hellem Maigrün
-  const baeume = Math.round((c - a) / 3.4); for (let i = 0; i < baeume; i++) { const x = a + 2 + i * ((c - a - 4) / (baeume - 1)) + (r() - 0.5) * 1.2, tz = z - 3.2 - r() * 4.5, h = 2.2 + r() * 0.9; b.bei(x, 0, tz, () => { b.mit(A.stamm).zylinder(0.16, 0.11, h, 6); nurIch(b, 1, () => { for (let j = 0; j < 5; j++) b.bei((r() - 0.5) * 1.5, h + 0.5 + r() * 1.2, (r() - 0.5) * 1.3, () => { b.mit(j % 2 ? A.laubHell : A.laub); b.mass(1, 0.8, 1); b.kugel(0.85 + r() * 0.45, 1, 0.12, i * 5 + j); }); }); }); }
+  const mitte = (x0 + x1) / 2;
+  nurIch(b, 1, () => {
+    schulhaus(b, mitte, z - 11);
+    b.mit(A.weg).kasten(mitte - 1.1, -0.024, z - 11, mitte + 1.1, -0.008, z - 6.6, 0);
+    // Sonnenschirme und bunte Wimpel markieren den Weg zum Pausenplatz.
+    for (const x of [x0 + 1.4, x1 - 1.8]) b.bei(x, 0, z - 4.1, () => {
+      b.mit(A.sims).zylinder(0.031, 0.031, 2.36, 6);
+      for (let i = 0; i < 10; i++) b.mit(i % 2 ? A.sims : A.rot).dreh([[1.24, 1.94], [1.24, 2.04], [0, 2.42]], 1, { start: i * Math.PI / 5, bogen: Math.PI / 5 });
+    });
+    const punkt = i => [mitte - 9 + i * 0.75, 2.96 - Math.abs(Math.sin(i * Math.PI / 12)) * 0.65, z - 7.75];
+    for (const i of [0, 12, 24]) { const [x,y,t] = punkt(i); b.mit(A.fenster).kasten(x - 0.03, 0, t - 0.03, x + 0.03, y + 0.06, t + 0.03, 0); }
+    for (let i = 0; i < 24; i++) {
+      b.mit(A.stamm).rohr([punkt(i), punkt(i + 1)], 0.012, 4, false);
+      const p = punkt(i + 0.5); p[1] -= 0.37;
+      b.mit([A.rot, A.gelb, A.gruen, A.sims][i % 4]).flaeche([punkt(i + 0.2), p, punkt(i + 0.8)]);
+    }
+  });
+  for (const [i, x] of [-10.8, -8, -3.5, 1.9, 6.9, 10.4].entries()) hofbaum(b, mitte + x, z - (i % 2 ? 6.98 : 4.86), 2.35 + r() * 0.55, i + 21);
   // Hecke am Weg: Sie sieht man auch von oben durchs Fenster
-  const hecke = Math.round((c - a - 6) / 1.75); for (let i = 0; i <= hecke; i++) b.bei(a + 3 + i * ((c - a - 6) / hecke), 0.35, z - 7.4 + (i % 2) * 0.3, () => { b.mit(i % 3 ? A.laub : A.laubHell); b.mass(1.5, 0.7, 0.8); b.kugel(0.75, 1, 0.14, i + 40); });
+  const hecke = Math.round((c - a - 6) / 1.75); for (let i = 0; i <= hecke; i++) if (Math.abs(i - hecke / 2) > 1) b.bei(a + 3 + i * ((c - a - 6) / hecke), 0.35, z - 7.4 + (i % 2) * 0.3, () => { b.mit(i % 3 ? A.laub : A.laubHell); b.mass(1.5, 0.7, 0.8); b.kugel(0.75, 1, 0.14, i + 40); });
   // Tische im Hof
   for (const x of [x0 + 1.4, (x0 + x1) / 2 + 0.6, x1 - 1.8]) b.bei(x, 0, z - 4.1, () => { b.mit(A.holz).kasten(-0.7, 0.5, -0.3, 0.7, 0.56, 0.3, 0.01); for (const s of [-1, 1]) b.kasten(-0.7, 0.3, s * 0.52 - 0.12, 0.7, 0.34, s * 0.52 + 0.12, 0.01); for (const x2 of [-0.55, 0.55]) b.mit(A.stamm).kasten(x2 - 0.04, 0, -0.6, x2 + 0.04, 0.5, 0.6, 0.01); });
 }
@@ -120,16 +196,25 @@ function kesselstand(b, nr) {
   // Handrad vorne am rechten Ständer, darunter die Nummer
   b.bei(a + d, 0.5, 0.31, () => { b.drehX(P2); b.mit(A.stahl).dreh([[0.07, 0], [0.095, 0], [0.095, 0.02], [0.07, 0.02], [0.07, 0]], 14); b.dose(0.025, 0.04, 8, 0.006); for (let i = 0; i < 3; i++) b.in(() => { b.drehY((i * Math.PI * 2) / 3); b.kasten(-0.008, 0.004, 0, 0.008, 0.016, 0.08, 0.003); }); b.mit(A.schwarz).bei(0.07, 0.02, 0, () => b.dose(0.014, 0.045, 6, 0.004)); });
   b.mit(A.gelb).kasten(-a - d - 0.045, 0.24, 0.3, -a - d + 0.045, 0.36, 0.306, 0.004); b.mit(A.schwarz).bei(-a - d, 0.265, 0.306, () => schrift(b, String(nr), 0.075, 0.003, 0.03, false));
-  // Deckel: hinten angeschlagen, steht offen und lehnt gegen die Wand
-  b.mit(A.stahl).kasten(-a - d, KS.rand - 0.08, -KS.r - 0.07, a + d, KS.rand - 0.02, -KS.r - 0.01, 0.01);
-  b.bei(0, KS.rand + 0.02, -KS.r - 0.04, () => { b.drehX(-P2 - 0.17); b.bei(0, 0, KS.r + 0.02, () => { b.mit(A.stahl).dreh([[KS.r + 0.02, 0], [KS.r, 0.03], [KS.r * 0.55, 0.075], [0, 0.085]], 20, { boden: true }); b.mit(A.schwarz).bei(0, 0.085, 0, () => b.dose(0.03, 0.035, 8, 0.008));
-    b.mit(A.stahl).bei(0, -0.016, 0, () => b.dreh([[KS.r - 0.03, 0], [KS.r + 0.02, 0], [KS.r + 0.02, 0.016], [KS.r - 0.03, 0.016], [KS.r - 0.03, 0]], 20)); b.mit(A.stahlDunkel).bei(0, -0.008, 0, () => b.dose(KS.r - 0.028, 0.008, 20, 0.002)); for (const x of [-0.14, 0.14]) b.mit(A.eisen).kasten(x - 0.02, -0.016, -KS.r - 0.05, x + 0.02, 0.02, -KS.r + 0.06, 0.004); }); });      // innen dunkler, mit Rand und zwei Scharnieren: Man schaut ja in den offenen Deckel
+  // Deckel: hinten angeschlagen, leicht nach vorne geneigt. Auch der Griff bleibt vor der Fensterbank
+  b.mit(A.stahl).kasten(-a - d, KS.rand - 0.08, -KS.r - 0.07, a + d, KS.rand - 0.02, -KS.r - 0.015, 0.01);
+  for (const s of [-1, 1]) b.rohr([[s * (a + d), ay + 0.08, -0.16], [s * (a + d), KS.rand - 0.05, -KS.r - 0.04]], 0.028, 8);
+  b.bei(0, KS.rand + 0.02, -KS.r - 0.04, () => {
+    b.drehX(-P2 + 0.12);
+    // Die Scharniere verbinden den Rand mit der Traverse.
+    for (const x of [-0.14, 0.14]) b.mit(A.eisen).kasten(x - 0.02, -0.018, -0.065, x + 0.02, 0.018, 0.067, 0.004);
+    b.schieb(0, 0, KS.r + 0.02);
+    const aussen = KS.r + 0.02, innen = KS.r - 0.03;
+    b.mit(A.stahl).dreh([[innen, -0.016], [aussen - 0.005, -0.016], [aussen, -0.011], [aussen, 0], [KS.r, 0.03], [KS.r * 0.55, 0.075], [0, 0.085]], 40);
+    b.mit(A.stahlDunkel).dreh([[0, -0.008], [innen, -0.008], [innen, -0.016]], 40);
+    b.mit(A.schwarz).bei(0, 0.085, 0, () => b.dose(0.03, 0.035, 12, 0.008));
+  });
 }
 /** Der Wagen, auf dem die Schale vor dem Kessel steht: Ihr Rand liegt auf dem Rahmen */
 function schalenwagen(b) {
-  const w = SCHALE.b + 0.014, t = SCHALE.t + 0.014, y = KS.hoch - 0.006, e = 0.014;
-  for (const [x, z] of [[-w, -t], [w, -t], [w, t], [-w, t]]) { b.mit(A.stahl).kasten(x - e, 0.08, z - e, x + e, y, z + e, 0.004); b.bei(x, 0.045, z, () => { b.drehZ(P2); b.mit(A.gummi).bei(0, -0.015, 0, () => b.dose(0.045, 0.03, 8, 0.008)); }); }
-  b.mit(A.stahl); b.kasten(-w - e, y - 0.026, -t - e, w + e, y, -t + e, 0.004); b.kasten(-w - e, y - 0.026, t - e, w + e, y, t + e, 0.004); b.kasten(-w - e, y - 0.026, -t, -w + e, y, t, 0.004); b.kasten(w - e, y - 0.026, -t, w + e, y, t, 0.004);
+  const w = SCHALE.b + 0.018, t = SCHALE.t + 0.018, y = KS.hoch - 0.006, e = 0.014;
+  for (const [x, z] of [[-w, -t], [w, -t], [w, t], [-w, t]]) { b.mit(A.stahl).kasten(x - e, 0.08, z - e, x + e, y - 0.026, z + e, 0.004); b.bei(x, 0.045, z, () => { b.drehZ(P2); b.mit(A.gummi).bei(0, -0.015, 0, () => b.dose(0.045, 0.03, 8, 0.008)); }); }
+  b.mit(A.stahl); b.kasten(-w - e, y - 0.026, -t - e, w + e, y, -t + e, 0.004); b.kasten(-w - e, y - 0.026, t - e, w + e, y, t + e, 0.004); b.kasten(-w - e, y - 0.026, -t + e, -w + e, y, t - e, 0.004); b.kasten(w - e, y - 0.026, -t + e, w + e, y, t - e, 0.004);
   b.mit(A.blech).kasten(-w, 0.09, -t, w, 0.105, t, 0.004);
 }
 /** Links: Gestell mit Töpfen, Kühlschrank (Hackbällchen), Tiefkühltruhe (Erbsen), Säcke mit Kartoffelflocken, Schachteln mit Penne */
@@ -162,14 +247,23 @@ function schalenregal(b) {
 }
 /** Der Schöpftisch an der Durchreiche: vier Ausschnitte für die Schalen, darunter das Fach für die Reserve, an beiden Enden ein gelber Schrank */
 function schoepftisch(b) {
-  const x0 = 3.12, x1 = K.x1, z0 = -1.35, z1 = 1.35, top = S.pass1.h, d = 0.04, e = 0.004, bx0 = W.x - SCHALE.b - e, bx1 = W.x + SCHALE.b + e, by = top - SCHALE.h - 0.03, ry = W.reserve - SCHALE.h - 0.012;
+  const x0 = 3.10, x1 = K.x1, z0 = -1.35, z1 = 1.35, top = S.pass1.h, d = 0.04, e = 0.004, bx0 = W.x - SCHALE.b - e, bx1 = W.x + SCHALE.b + e, by = top - SCHALE.h - 0.03, ry = W.reserve - SCHALE.h;
   b.mit(A.stahl).kasten(x0 - 0.02, top - d, z0, bx0, top, z1, 0.006); b.kasten(bx1, top - d, z0, x1, top, z1, 0.006);
   let a = z0; for (const z of [...W.z, 9]) { const c = z === 9 ? z1 : z - SCHALE.t - e; b.kasten(bx0, top - d, a, bx1, top, c, 0.004); a = z + SCHALE.t + e; }
   // die Wannen unter den Ausschnitten: innen dunkles Blech
-  for (const z of W.z) { const u = z - SCHALE.t - e, v = z + SCHALE.t + e, p = (bx0 + bx1) / 2; b.mit(A.stahlDunkel).weg([[bx0, by, u], [bx1, by, u], [bx1, by, v], [bx0, by, v]], [p, -9, z]); for (const [q, r] of [[[bx0, u], [bx1, u]], [[bx1, u], [bx1, v]], [[bx1, v], [bx0, v]], [[bx0, v], [bx0, u]]]) b.mit(A.blech).weg([[q[0], by, q[1]], [r[0], by, r[1]], [r[0], top - d, r[1]], [q[0], top - d, q[1]]], [q[0] + r[0] - p, by, q[1] + r[1] - z]); b.mit(A.blech).kasten(bx0 - 0.012, by - 0.012, u - 0.012, bx1 + 0.012, by, v + 0.012, 0); }
+  for (const z of W.z) {
+    const u = z - SCHALE.t - e, v = z + SCHALE.t + e, f = 0.009;
+    // Die Wannen sind von unten und von innen sichtbar. Ein Boden pro
+    // Wanne, mit Wänden bis zur Unterseite der Platte, ohne doppelte Flächen.
+    b.mit(A.stahlDunkel).kasten(bx0 - f, by - f, u - f, bx1 + f, by, v + f, 0);
+    b.mit(A.blech).kasten(bx0 - f, by, u - f, bx0, top - d, v + f, 0);
+    b.kasten(bx1, by, u - f, bx1 + f, top - d, v + f, 0);
+    b.kasten(bx0, by, u - f, bx1, top - d, u, 0);
+    b.kasten(bx0, by, v, bx1, top - d, v + f, 0);
+  }
   // Unterbau: Beine, das Fach für die Reserve, die Rückwand zur Bahn hin, gelbe Schränke an den Enden
-  b.mit(A.stahl); for (const z of [z0 + 0.3, -0.54, 0, 0.54, z1 - 0.3]) b.kasten(x0, 0.08, z - 0.02, x0 + 0.04, top - d, z + 0.02, 0.004); b.mit(A.blech).kasten(x0, ry - 0.025, z0 + 0.28, x1 - 0.03, ry, z1 - 0.28, 0.006); b.mit(A.stahl).kasten(x1 - 0.03, 0.08, z0, x1, top - d, z1, 0); b.mit(A.stahlDunkel).kasten(x0 + 0.05, 0, z0 + 0.03, x1, 0.08, z1 - 0.03, 0);
-  for (const [u, v] of [[z0, z0 + 0.28], [z1 - 0.28, z1]]) { b.mit(A.stahl).kasten(x0, 0.08, u, x1 - 0.03, top - d, v, 0.006); b.mit(A.gelb).kasten(x0 - 0.012, 0.13, u + 0.025, x0, top - d - 0.05, v - 0.025, 0.006); b.mit(A.stahlDunkel).kasten(x0 - 0.04, top - 0.2, u + 0.08, x0 - 0.012, top - 0.18, v - 0.08, 0.006); }
+  b.mit(A.stahl); for (const z of [z0 + 0.255, -0.54, 0, 0.54, z1 - 0.255]) b.kasten(x0, 0.08, z - 0.02, x0 + 0.04, top - d, z + 0.02, 0.004); b.mit(A.blech).kasten(x0 + 0.042, ry - 0.025, z0 + 0.235, x1 - 0.03, ry, z1 - 0.235, 0.006); b.mit(A.stahl).kasten(x1 - 0.03, 0.08, z0, x1, top - d, z1, 0); b.mit(A.stahlDunkel).kasten(x0 + 0.05, 0, z0 + 0.03, x1 - 0.03, 0.08, z1 - 0.03, 0);
+  for (const [u, v] of [[z0, z0 + 0.235], [z1 - 0.235, z1]]) { b.mit(A.stahl).kasten(x0, 0.08, u, x1 - 0.03, top - d, v, 0.006); b.mit(A.gelb).kasten(x0 - 0.012, 0.13, u + 0.025, x0, top - d - 0.05, v - 0.025, 0.006); b.mit(A.stahlDunkel).kasten(x0 - 0.04, top - 0.2, u + 0.08, x0 - 0.012, top - 0.18, v - 0.08, 0.006); }
   b.bei(x0 - 0.012, top - 0.07, 1.0, () => { b.drehY(-P2); karotuch(b, 0.2, 0.34); });
 }
 /** Vorne rechts: die Spüle mit offenem Becken, darüber die Rückgabe mit ihrer Rutsche */
@@ -242,7 +336,8 @@ function sRechts(b) {
   kacheln(b, [x, G.z0], [x, z0], 0, H, hr, A.creme); kacheln(b, [x, z0], [x, z1], th, H, hr, A.creme); kacheln(b, [x, z1], [x, VG], 0, H, hr, A.creme); b.mit(A.birkeZ).kasten(x - 0.07, H, G.z0, x, H + RAND, VG, 0.02);
   rahmen(b, x, z0, z1, 0, th);
   b.mit(A.hofboden).flaeche([[x, -0.01, 3], [x + 7, -0.01, 3], [x + 7, -0.01, G.z0], [x, -0.01, G.z0]]); kulisse(b, A.himmel, [x + 7, G.z0 - 1], [x + 7, 4], 9, [x + 30, 1, 0]); for (const z of [G.z0 - 1, 4]) kulisse(b, A.dunst, [x, z], [x + 7, z], 9, [x, 1, z * 9]);
-  b.bei(x + 5.2, 0, -2.6, () => { b.mit(A.stamm).zylinder(0.16, 0.11, 2.4, 6); nurIch(b, 1, () => { for (let j = 0; j < 4; j++) b.bei((j - 1.5) * 0.5, 2.9 + (j % 2) * 0.6, (j % 2 - 0.5) * 0.8, () => { b.mit(j % 2 ? A.laubHell : A.laub); b.kugel(0.95, 1, 0.12, j + 3); }); }); });
+  hofbaum(b, x + 4.8, 1.5, 2.3, 42);
+  nurIch(b, 1, () => b.bei(x, 0, (z0 + z1) / 2, () => sportplatz(b)));
   b.mit(A.gummi).kasten(x - 0.75, 0, z0 + 0.12, x - 0.1, 0.012, z1 - 0.12, 0.004);
 }
 /** Die Rollenbahn vor der Durchreiche: von der Schwingtür bis zur Rückgabe. Hinten liegen die Tabletts, vorne hängt das Gerät für die Legi */
@@ -250,7 +345,7 @@ function rollenbahn(b) {
   const x0 = G.x0, x1 = -3.72, z0 = PL.BAHN, z1 = 2.7, y = PL.SCHIENE.y, [kx, kz] = PL.SCHIENE.kasseOrt;
   b.mit(A.stahlDunkel).kasten(x0, 0, z0 + 0.03, x1 - 0.04, 0.1, z1 - 0.03, 0); b.mit(A.stahl).kasten(x1 - 0.03, 0.1, z0, x1, y - 0.07, z1, 0.008); b.kasten(x0, 0.1, z0, x1, y - 0.07, z0 + 0.03, 0); b.kasten(x0, 0.1, z1 - 0.03, x1, y - 0.07, z1, 0);
   for (let z = z0 + 0.1, i = 0; z + 0.76 < z1; z += 0.84, i++) b.mit(i % 2 ? A.gelb : A.gruen).kasten(x1, 0.16, z, x1 + 0.012, y - 0.14, z + 0.76, 0.006);
-  b.mit(A.stahl).kasten(x1 - 0.04, y - 0.07, z0, x1, y + 0.012, z1, 0.006); b.kasten(x0, y - 0.07, z0, x0 + 0.04, y + 0.012, z1, 0.006); b.kasten(x0, y - 0.07, z0, x1, y + 0.012, z0 + 0.03, 0.006); b.kasten(x0, y - 0.07, z1 - 0.03, x1, y + 0.012, z1, 0.006);
+  b.mit(A.stahl).kasten(x1 - 0.04, y - 0.07, z0, x1, y + 0.012, z1, 0.006); b.kasten(x0, y - 0.07, z0, x0 + 0.04, y + 0.012, z1, 0.006); b.kasten(x0 + 0.04, y - 0.07, z0, x1 - 0.04, y + 0.012, z0 + 0.03, 0.006); b.kasten(x0 + 0.04, y - 0.07, z1 - 0.03, x1 - 0.04, y + 0.012, z1, 0.006);
   b.mit(A.stahlDunkel).kasten(x0 + 0.04, y - 0.075, z0 + 0.03, x1 - 0.04, y - 0.06, z1 - 0.03, 0);
   for (let z = z0 + 0.075; z < z1 - 0.05; z += 0.085) b.bei(x0 + 0.045, y - 0.022, z, () => { b.drehZ(-P2); b.mit(A.blech).dose(0.02, x1 - x0 - 0.09, 6, 0.003); });
   // Das Gerät für die Legi: Hier zahlt jeder selbst
@@ -269,7 +364,7 @@ function langtisch(b, ids, reihe) {
 function geschirrwagen(b) {
   const x0 = 3.8, x1 = G.x1 - 0.04, z0 = 0.36, z1 = 2.14;
   b.mit(A.stahl); for (const x of [x0 + 0.02, x1 - 0.02]) for (const z of [z0 + 0.02, (z0 + z1) / 2, z1 - 0.02]) b.kasten(x - 0.018, 0.07, z - 0.018, x + 0.018, 1.62, z + 0.018, 0.004); for (const y of [0.2, 0.68, 1.14, 1.6]) b.mit(A.blech).kasten(x0, y, z0, x1, y + 0.022, z1, 0.006);
-  for (const [y, z, n] of [[1.162, 0.85, 5], [1.162, 1.65, 3], [0.702, 1.6, 6], [1.622, 0.9, 2]]) b.bei((x0 + x1) / 2, y, z, () => { b.drehY(P2); for (let i = 0; i < n; i++) b.bei((i * 37 % 5 - 2) * 0.004, i * 0.03, 0, () => faechertablett(b, i % 2 ? A.blauDunkel : A.blau)); });
+  for (const [y, z, n] of [[1.162, 0.85, 5], [1.162, 1.65, 3], [0.702, 1.6, 6], [1.622, 0.9, 2]]) b.bei((x0 + x1) / 2, y, z, () => { b.drehY(P2); for (let i = 0; i < n; i++) b.bei((i * 37 % 5 - 2) * 0.004, i * STAPELHOEHE, 0, () => faechertablett(b, i % 2 ? A.blauDunkel : A.blau)); });
   for (const [y, z] of [[0.222, 0.75], [0.222, 1.6], [0.702, 0.8]]) b.bei((x0 + x1) / 2, y, z, () => { b.mit(A.grau).kasten(-0.24, 0, -0.32, 0.24, 0.26, 0.32, 0.02, '+y'); b.mit(stoff(0x6f757a)).weg([[-0.22, 0.03, -0.3], [0.22, 0.03, -0.3], [0.22, 0.03, 0.3], [-0.22, 0.03, 0.3]], [0, -9, 0]); });
   for (const x of [x0 + 0.02, x1 - 0.02]) for (const z of [z0 + 0.02, z1 - 0.02]) b.bei(x, 0.04, z, () => { b.drehZ(P2); b.mit(A.gummi).bei(0, -0.015, 0, () => b.dose(0.04, 0.03, 8, 0.008)); });
 }

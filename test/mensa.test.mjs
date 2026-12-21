@@ -6,7 +6,7 @@ import { GERICHTE, ZUTATEN } from '../src/gemeinsam/daten.js';
 import { amOrt, STATIONEN, RAUM, PLAN, HINDERNISSE, freihalten, vorTuer, tuerBlick } from '../src/gemeinsam/grundriss.js';
 import { aktionen, steht } from '../src/gemeinsam/aktionen.js';
 import { FINALE, stufe, naechsteStufe, regeln, datenVon, gerichteVon, gaesteVon } from '../src/gemeinsam/orte/index.js';
-import { fachMitte, fachVon, durcheinander } from '../src/gemeinsam/tablett.js';
+import { SCHALE, TABLETT, fachMitte, fachVon, durcheinander } from '../src/gemeinsam/tablett.js';
 import { nenne } from '../src/gemeinsam/sicht.js';
 import { spiele, hinUndHer } from './hilfe/abende.mjs';
 import { Roboter, Anfaenger } from './hilfe/roboter.mjs';
@@ -45,6 +45,19 @@ test('Mensa: Sie ist gebaut, kommt nach der Raststätte und hat ihre eigenen Reg
   for (const s of Object.values(z.sp)) assert.ok(s.raum === 'k' && frei('k', s.x, s.z, 0.27), 'niemand steht zu Beginn in den Möbeln');
   assert.ok(!steht(z, 'penne') && !steht(z, 'schale4'), 'am ersten Mittag gibt es weder Penne noch den vierten Platz im Schöpftisch'); const zwei = mensa(1, 2); assert.deepEqual([...zwei.z.karte].sort(), ['menu1', 'menu2']); assert.ok(steht(zwei.z, 'penne') && steht(zwei.z, 'schale4')); assert.equal(zwei.z.kommen, D.MITTAG.gaeste[1] + D.MITTAG.dazu);
   k.beenden(false); assert.equal(z.ende.ort, 'mensa');
+});
+
+test('Mensa: Schalenränder lassen Platz für die Tabletts am Pass und für die Reserve', () => {
+  amOrt('mensa');
+  const w = PLAN.SCHOEPF;
+  // Das Tablett liegt quer. In x zählt seine halbe Tiefe.
+  for (const id of PLAN.PASS) {
+    const pass = STATIONEN[id];
+    assert.ok(pass.x - TABLETT.t > w.x + SCHALE.b + SCHALE.rand, id + ': Tablett stösst an den Einsatz');
+    assert.ok(pass.x + TABLETT.t <= RAUM.k.x1, id + ': Tablett ragt in die Rollenbahn');
+    assert.ok(w.reserve < pass.h - SCHALE.h, 'Reserve stösst oben an');
+  }
+  for (const [i, z] of w.z.entries()) if (i) assert.ok(z - w.z[i - 1] > 2 * (SCHALE.t + SCHALE.rand));
 });
 
 test('Mensa: Die Tür liegt in der Wand des Schöpftischs. Wer durchgeht, kommt drüben auf gleicher Höhe heraus', () => {

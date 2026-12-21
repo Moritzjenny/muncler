@@ -183,16 +183,34 @@ export function inhaltFarbe(zutat, k = 0.8, b = 0) { const Z = ZUTATEN[zutat], c
  * Der Ursprung liegt am Boden. userData.setze(zutat, n, voll, tief, k, b): n Portionen von «voll», das Gefäss ist «tief»
  */
 export function inhalt(form) {
-  const g = new Group(), rund = typeof form === 'number', masse = new Mesh(rund ? new CylinderGeometry(form, form * 0.94, 1, 22).translate(0, -0.5, 0) : new BoxGeometry(form[0] * 2, 1, form[1] * 2).translate(0, -0.5, 0), new MeshPhongMaterial({ shininess: 26, specular: 0x554433 })); g.add(masse); let stuecke = null, art = null, sig = ''; g.visible = false;
+  const g = new Group(), rund = typeof form === 'number', masse = new Mesh(rund ? new CylinderGeometry(form, form * 0.56, 1, 36).translate(0, -0.5, 0) : new BoxGeometry(form[0] * 2, 1, form[1] * 2).translate(0, -0.5, 0), new MeshPhongMaterial({ shininess: 26, specular: 0x554433 })); g.add(masse); let stuecke = null, art = null, sig = ''; g.visible = false;
+  // Den Boden der Füllung an den eingezogenen Schalenboden anpassen.
+  // Oben wächst der Querschnitt mit dem Füllstand.
+  const rand = rund ? null : masse.geometry.attributes.position;
+  const weite = (hoehe) => {
+    const einzug = SCHALE.einzug * Math.max(0, 1 - hoehe / (SCHALE.h - 0.006));
+    for (let i = 0; i < rand.count; i++) {
+      const d = rand.getY(i) < 0 ? SCHALE.einzug : einzug;
+      rand.setX(i, Math.sign(rand.getX(i)) * (form[0] - d));
+      rand.setZ(i, Math.sign(rand.getZ(i)) * (form[1] - d));
+    }
+    rand.needsUpdate = true;
+  };
   g.userData.setze = (zutat, n = 0, voll = 8, tief = 0.13, k = 0.8, b = 0) => {
     g.visible = !!zutat && n > 0.02; if (!g.visible) return;
     if (art !== zutat) {
       if (stuecke) { g.remove(stuecke); stuecke.geometry.dispose(); } art = zutat; sig = ''; const [zahl, sinkt] = MENGE[zutat] || [12, 0], st = neuesStueck(1, zutat, 0), m = stueckNetz(st); stuecke = new InstancedMesh(m.geometry, ESSEN, zahl); stuecke.frustumCulled = false; Object.assign(stuecke.userData, { m, st, zahl }); g.add(stuecke);
-      for (let i = 0; i < zahl; i++) { const u = (i * 0.618034) % 1, v = (i * 0.754877) % 1, w = i * 2.39996; if (rund) { const r = (form - 0.05) * Math.sqrt((i + 0.5) / zahl); hilfM.position.set(Math.cos(w) * r, sinkt, Math.sin(w) * r); } else { const rd = zutat === 'stock' ? 0.075 : 0.03; hilfM.position.set((u * 2 - 1) * (form[0] - rd), sinkt, (v * 2 - 1) * (form[1] - rd)); } hilfM.rotation.set(zutat === 'stock' ? 0 : zutat === 'penne' ? (u - 0.5) * 0.5 : i * 1.3, i * 2.1, zutat === 'stock' || zutat === 'penne' ? 0 : i * 0.7); hilfM.updateMatrix(); stuecke.setMatrixAt(i, hilfM.matrix); }
+      for (let i = 0; i < zahl; i++) { const u = (i * 0.618034) % 1, v = (i * 0.754877) % 1, w = i * 2.39996; if (rund) { const r = (form - 0.05) * Math.sqrt((i + 0.5) / zahl); hilfM.position.set(Math.cos(w) * r, sinkt, Math.sin(w) * r); } else { const rd = zutat === 'stock' ? 0.085 : 0.052; hilfM.position.set((u * 2 - 1) * (form[0] - rd), sinkt, (v * 2 - 1) * (form[1] - rd)); } hilfM.rotation.set(zutat === 'stock' ? 0 : zutat === 'penne' ? (u - 0.5) * 0.5 : i * 1.3, i * 2.1, zutat === 'stock' || zutat === 'penne' ? 0 : i * 0.7); hilfM.updateMatrix(); stuecke.setMatrixAt(i, hilfM.matrix); }
       stuecke.instanceMatrix.needsUpdate = true;
     }
     const s = k.toFixed(1) + '|' + b.toFixed(1); if (sig !== s) { sig = s; const st = stuecke.userData.st; st.k = k; st.b = st.b.map(() => b); faerben(stuecke.userData.m, st); masse.material.color.copy(inhaltFarbe(zutat, k, b)); }
-    const h = Math.max(0.01, tief * (0.1 + 0.82 * Math.min(1, n / voll))); masse.scale.y = h; masse.position.y = h; stuecke.position.y = h; stuecke.count = Math.max(1, Math.round(stuecke.userData.zahl * Math.min(1, n / 1.2)));
+    const h = Math.max(0.01, tief * (0.1 + 0.82 * Math.min(1, n / voll)));
+    if (rund) {
+      // Bei kleinen Resten ist der Kessel nahe dem Boden schmaler.
+      const breit = Math.min(1, 0.56 + h * 2.55);
+      masse.scale.x = masse.scale.z = stuecke.scale.x = stuecke.scale.z = breit;
+    } else if (masse.scale.y !== h) weite(h);
+    masse.scale.y = h; masse.position.y = h; stuecke.position.y = h; stuecke.count = Math.max(1, Math.round(stuecke.userData.zahl * Math.min(1, n / 1.2)));
   };
   return g;
 }

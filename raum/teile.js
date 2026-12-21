@@ -172,7 +172,18 @@ export function faechertablett(b, s = stoff(0x517eb0, { art: 'glanz' })) {
 }
 /** Einsatzschale aus Blech, innen hohl. Der Ursprung liegt in der Mitte auf der Höhe ihres Rands */
 export function gnschale(b, s = F.stahl) {
-  const { b: x, t: z, h, rand: r } = SCHALE, d = 0.006;
-  b.mit(s); b.kasten(-x, -h, -z, x, -h + d, z, 0.004); b.kasten(-x, -h, -z, -x + d, 0, z, 0.003); b.kasten(x - d, -h, -z, x, 0, z, 0.003); b.kasten(-x, -h, -z, x, 0, -z + d, 0.003); b.kasten(-x, -h, z - d, x, 0, z, 0.003);
-  b.kasten(-x - r, -0.006, -z - r, x + r, 0, -z + d, 0.002); b.kasten(-x - r, -0.006, z - d, x + r, 0, z + r, 0.002); b.kasten(-x - r, -0.006, -z, -x + d, 0, z, 0.002); b.kasten(x - d, -0.006, -z, x + r, 0, z, 0.002);
+  // Eine zusammenhängende Blechhaut. Der Einzug lässt bei 28 mm Stapelabstand
+  // gut 4 mm für die 3 mm starke Wand der nächsten Schale.
+  const { b: x, t: z, h, rand: r, einzug: u, blech: d } = SCHALE;
+  const ring = (a, y) => [[-x - a, y, z + a], [x + a, y, z + a], [x + a, y, -z - a], [-x - a, y, -z - a]];
+  const profil = [ring(-u, -h), ring(0, -0.006), ring(r, -0.006), ring(r, -0.002), ring(r - 0.002, 0), ring(-d, 0), ring(-u - d, -h + d)];
+  b.mit(s).flaeche(profil[0].slice().reverse());
+  for (let i = 1; i < profil.length; i++) {
+    const unten = profil[i - 1], oben = profil[i];
+    for (let j = 0; j < 4; j++) {
+      const k = (j + 1) % 4;
+      b.flaeche([unten[j], unten[k], oben[k], oben[j]]);
+    }
+  }
+  b.flaeche(profil.at(-1));
 }
