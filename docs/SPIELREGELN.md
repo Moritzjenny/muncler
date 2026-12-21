@@ -70,6 +70,9 @@ und beim Anrichten zeigt die Zeile oben, wie weit man ist.
 | Hoch gestapelt | der Turm hoch genug ist: Steak Muncler 18 cm, Salade 19, Steak Royal 14, Poêlée 19, Tartare 14.5 (Riesengemüse ×1.35) |
 | Ein lachendes Gesicht | Augen und Mund liegen (Sauce, Petersilie oder Gemüse) |
 | Herz oder Monogramm aus Sauce | drei Viertel der goldenen Punkte bedeckt sind und daneben noch Teller zu sehen ist |
+
+Was gemalt wird (Gesicht, Herz, Monogramm), darf in jede der vier Richtungen zeigen: Der Teller ist rund. Die Vorlage steht so, wie der
+erste Koch am Teller stand, und bleibt für alle dort.
 | Nichts darf sich berühren | zwischen allen Stücken Luft ist |
 | Ganz viel Petersilie | neun Zweige darauf liegen (der «Petersilien-Wald» zählt dann nicht als Makel) |
 | Es muss schwimmen / OHNE Sauce | 42 % des Tellers voll Sauce sind / kein Tropfen darauf ist |
@@ -92,7 +95,8 @@ Laufen (WASD, Pfeile oder Daumen), `E` die naheliegende Aktion, `F` die zweite, 
 **Ich-Sicht** (Vorgabe; `V` oder das Menü schaltet zum Blick von oben und zurück): Die Maus dreht den Blick, man läuft mit WASD dorthin,
 wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maustaste = `E`, rechte = `Q`. Bedient wird, was man ansieht.
 Auf dem Handy läuft der linke Daumen und der rechte wischt den Blick. Wer hinfällt, sieht die Küche schief vom Boden; wer getragen oder
-geworfen wird, schaut von dort, wo er gerade ist.
+geworfen wird, schaut von dort, wo er gerade ist. Man sieht die eigenen Hände und was sie halten. Die andern sehen am Kopf, wohin man
+schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von der Seite, an der man gerade steht.
 
 Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, Wein, den Hummer oder einen Kollegen.
 

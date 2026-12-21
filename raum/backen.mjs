@@ -187,7 +187,9 @@ function arbeiter() {
         const F = [0, 0, 0];
         if (metall || glanz) {                     // Spiegelung, so wie die feste Kamera sie sieht
           const K = L.auge, vx = px - K[0], vy = py - K[1], vz = pz - K[2], vl = Math.hypot(vx, vy, vz), ix = vx / vl, iy = vy / vl, iz = vz / vl, cn = ix * nx + iy * ny + iz * nz;
-          const rx = ix - 2 * cn * nx, ry = iy - 2 * cn * ny, rz = iz - 2 * cn * nz, rau = metall ? st[s + 5] : 0.16, M = metall ? Math.max(24, strahlen >> 1) : Math.max(10, strahlen >> 3), S = [0, 0, 0]; let m = 0;
+          // Zeigt die Fläche von der festen Kamera weg (Unterseiten, Rückseiten: Das sieht nur die Ich-Sicht), gibt es keine Spiegelung «wie die Kamera sie sieht»:
+          // Dann spiegelt sich, was gerade vor der Fläche liegt. Sonst träfe kaum ein Strahl, und das Metall würde fleckig.
+          const weg = cn > -0.04, rx = weg ? nx : ix - 2 * cn * nx, ry = weg ? ny : iy - 2 * cn * ny, rz = weg ? nz : iz - 2 * cn * nz, rau = metall ? st[s + 5] : 0.16, M = metall ? Math.max(24, strahlen >> 1) : Math.max(10, strahlen >> 3), S = [0, 0, 0]; let m = 0;
           for (let k = 0; k < M; k++) {
             let x = rx + (r() + r() + r() - 1.5) * rau, y = ry + (r() + r() + r() - 1.5) * rau, z = rz + (r() + r() + r() - 1.5) * rau; const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l;
             if (x * nx + y * ny + z * nz <= 0.01) continue;

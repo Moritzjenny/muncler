@@ -29,7 +29,7 @@ export function kochwasser() { const m = new Mesh(new CylinderGeometry(0.212, 0.
 /** Messer: Schneide entlang x von −0.21 bis 0.21, Spitze bei −x, unten y=0 */
 export const messer = () => bauen((b) => {
   const u = [[-0.21, 0.0], [-0.12, 0.0], [0.1, 0.0], [0.1, 0.088], [-0.05, 0.08], [-0.15, 0.048]], d = 0.006;
-  b.mit(KLINGE); for (const s of [1, -1]) { const v = u.map(([x, y]) => [x, y, s * d * Math.min(1, y * 22)]); b.weg(v, [0, 0.04, -s]); }
+  b.mit(KLINGE); for (const s of [1, -1]) { const v = u.map(([x, y]) => [x, y, s * d * Math.min(1, y * 22)]); b.flaeche(s > 0 ? v : v.slice().reverse()); }      // die ersten drei Punkte liegen auf einer Geraden: Darum hier die Richtung selbst angeben, sonst fehlt eine Seite der Klinge
   b.mit(SCHNEIDE); for (const s of [1, -1]) b.weg([[-0.21, 0, 0], [0.1, 0, 0], [0.1, 0.016, s * d * 0.5], [-0.185, 0.016, s * d * 0.5]], [0, 0.04, -s * 2]);
   b.mit(KLINGE).weg([[0.1, 0.088, d], [0.1, 0.088, -d], [-0.05, 0.08, -d], [-0.05, 0.08, d]], [0, 0, 0]); b.weg([[-0.05, 0.08, d], [-0.05, 0.08, -d], [-0.15, 0.048, -d], [-0.15, 0.048, d]], [0, 0, 0]); b.weg([[-0.15, 0.048, d], [-0.15, 0.048, -d], [-0.21, 0, 0]], [0, 0, 0]);
   b.mit(stoff(0x4a2418, { art: 'glanz' })).kasten(0.098, 0.028, -0.014, 0.16, 0.09, 0.014, 0.008); b.rohr([[0.15, 0.06, 0], [0.22, 0.062, 0], [0.285, 0.045, 0]], [0.03, 0.026, 0.028], 7); b.mit(F.stahl); for (const x of [0.17, 0.235]) for (const s of [-1, 1]) b.bei(x, 0.062, s * 0.024, () => { b.mass(1, 1, 0.5); b.kugel(0.011, 1, 0); });

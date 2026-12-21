@@ -55,11 +55,19 @@ export function pruefe(teller, g, saucenAnteil = 0) {
     case 'ohnesauce': return { ok: !teller.sauce.length, text: teller.sauce.length ? 'da ist Sauce!' : 'trocken' };
     case 'fein': { const n = rezept(g).teile.reduce((a, t) => a + (t.stuecke > 1 ? teile.filter((x) => x.z === t.z && zuGross([x], t)).length : 0), 0); return { ok: !n, text: n ? `${n} ${n === 1 ? 'Stück ist' : 'Stücke sind'} zu gross` : 'alles winzig' }; }
   }
-  const v = vorlage(g.wunsch, g.zeichen); if (!v) return { ok: true, text: '' };
+  const v0 = vorlage(g.wunsch, g.zeichen); if (!v0) return { ok: true, text: '' };
   // Ein Gesicht darf auch aus Gemüse sein, Herz und Monogramm nur aus Sauce (oder Petersilie)
   const belegt = (x, z) => imKlecks(teller, x, z, 0.011) || teller.gruen.some(([a, , c]) => Math.hypot(a / 1000 - x, c / 1000 - z) < 0.03) || (g.wunsch === 'gesicht' && teile.some((st) => strahl(st, [x, 1, z], [0, -1, 0])));
-  const p = v.map(([x, z, auge]) => [x, z, belegt(x, z), auge]), da = p.filter((q) => q[2]).length / p.length;
-  // Alles zuzukleistern gilt nicht: Neben der Vorlage muss der Teller noch zu sehen sein
-  let frei = 0, voll = 0; for (let x = -0.18; x <= 0.18; x += 0.036) for (let z = -0.18; z <= 0.18; z += 0.036) if (Math.hypot(x, z) < 0.2 && !v.some(([a, b]) => Math.hypot(a - x, b - z) < 0.046)) { frei++; if (imKlecks(teller, x, z, 0)) voll++; }
-  const schmier = voll > frei * 0.4; return { ok: da >= W.deckt && !schmier && p.every((q) => !q[3] || q[2]), text: schmier ? 'zu viel Sauce daneben' : `${Math.min(100, Math.round((da / W.deckt) * 100))} %`, punkte: p };
+  // Der Teller ist rund: Das Bild darf in jede der vier Richtungen zeigen. So malt man es aufrecht, von welcher Seite man auch am Pass steht.
+  // teller.dreh: die Richtung (in Vierteldrehungen), in der auf diesem Teller zu malen begonnen wurde. In ihr steht die Vorlage; fertig sein darf das Bild in jeder.
+  const erst = Number.isInteger(teller.dreh) ? ((teller.dreh % 4) + 4) % 4 : 0; let best = null;
+  for (let i = 0; i < 4; i++) {
+    const r = (erst + i) % 4, c = [1, 0, -1, 0][r], s = [0, 1, 0, -1][r], v = r ? v0.map(([x, z, auge]) => [x * c + z * s, z * c - x * s, auge]) : v0;
+    const p = v.map(([x, z, auge]) => [x, z, belegt(x, z), auge]), da = p.filter((q) => q[2]).length / p.length;
+    // Alles zuzukleistern gilt nicht: Neben der Vorlage muss der Teller noch zu sehen sein
+    let frei = 0, voll = 0; for (let x = -0.18; x <= 0.18; x += 0.036) for (let z = -0.18; z <= 0.18; z += 0.036) if (Math.hypot(x, z) < 0.2 && !v.some(([a, b]) => Math.hypot(a - x, b - z) < 0.046)) { frei++; if (imKlecks(teller, x, z, 0)) voll++; }
+    const schmier = voll > frei * 0.4, e = { ok: da >= W.deckt && !schmier && p.every((q) => !q[3] || q[2]), text: schmier ? 'zu viel Sauce daneben' : `${Math.min(100, Math.round((da / W.deckt) * 100))} %`, punkte: p, dreh: r };
+    if (e.ok || !best) best = e; if (e.ok) break;
+  }
+  return best;
 }

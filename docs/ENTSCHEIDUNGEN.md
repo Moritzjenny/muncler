@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Was gilt, warum, und von wem es kommt. Neueste Wünsche von Moritz gehen vor. Stand: 20.12.2026.
+Was gilt, warum, und von wem es kommt. Neueste Wünsche von Moritz gehen vor. Stand: 21.12.2026.
 
 ## Der Weg hierher
 
@@ -43,6 +43,10 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
   3. **Noch mehr Mechanismen, um andere zu plagen.**
   4. Ausprobieren, wie es wäre, **immer aus der Ich-Sicht** zu arbeiten.
   5. Mit dem Geld **Küchengeräte kaufen**, die die Schritte der einfachen Gerichte der ersten Abende leichter machen und automatisieren.
+- Nach der ersten Runde in der Ich-Sicht (21.12.2026): Die eigenen **Hände** sehen («können simple schwebende Hände sein»), für die andern den
+  **Kopf mitbewegen**, Minispiele aus der **Himmelsrichtung, in der man an der Arbeitsfläche steht** («neu zentrieren ok, aber nicht 180 Grad
+  drehen»), Kollegen hochheben auch auf dem **Handy**. Dazu: halbe Messerklingen, die Tür im Ladebild, die Unterseite des Abzugs. Ob er mit
+  «die auchen noch besser machen» die Augen oder die Hände meinte, ist offen: Beides ist gemacht. Stand: erledigt, er probiert es aus.
 
 ## Grundsätze
 
@@ -116,6 +120,10 @@ Was dabei gemessen wurde:
 | Ich-Sicht am Computer: Die Maus ist eingefangen und dreht den Blick, linke Taste = `E`, rechte = `Q`. `Esc` gibt die Maus frei und öffnet die Pause. Minispiele und Fenster bekommen den Zeiger zurück, danach wird er von selbst wieder eingefangen (`zeigerPruefen`) | so braucht man nur WASD und die Maus. Lehnt der Browser das Einfangen ab (er verlangt einen Klick), steht «Klick ins Bild» da |
 | Ich-Sicht auf dem Handy: linker Daumen läuft, rechter Daumen wischt den Blick, die Knöpfe bleiben | ein zweiter Stick wäre den Knöpfen im Weg |
 | Liegt das Ziel des goldenen Pfeils nicht im Bild, zeigt ein Pfeil am Bildrand die Drehrichtung | in der Ich-Sicht sieht man den Pfeil im Rücken nicht |
+| **Ich-Sicht: Ein Minispiel zeigt die Arbeitsfläche von der Seite, an der man steht** (`seiteVon` in `haupt.js`, `Mini.viertel`: 0 vorn, 1 rechts, 2 hinten, −1 links). Es rastet auf Vierteldrehungen ein, und es zählen nur Seiten, an denen man wirklich stehen kann. Werkzeug, Beilagen, Licht und das Ein- und Ausgleiten drehen mit (`Mini.lokal`). Von oben bleibt alles, wie es war | Moritz: Wer von hinten ans Brett tritt, dem dreht es das Bild um 180 Grad, das sei «komisch». «Neu zentrieren ok, aber nicht 180 Grad drehen» |
+| Was beim Schneiden vom Brett fällt, landet auf der Seite, an der man steht (auch hinter der Insel) | es fiel sonst immer nach vorn, also durch die Insel hindurch vor die Füsse der andern |
+| **Gemalte Wünsche (Herz, Gesicht, Monogramm) gelten in jeder der vier Richtungen.** Der Teller merkt sich, in welcher Richtung zu malen begonnen wurde (`teller.dreh`); dort steht die Vorlage für alle, auch für den, der von einer anderen Seite weitermalt | am Pass steht man in der Ich-Sicht quer zum Blick von oben. Der Teller ist rund, dem Gast ist es gleich; und eine Vorlage, die beim Malen umspringt, wäre gemein |
+| Handy: Der grosse Knopf «… packen» packt wirklich (er rief vorher nichts auf), der kleine Knopf «Packen» wird hell, sobald jemand in Reichweite ist, und heisst danach «Werfen» | Moritz fand auf dem Handy nicht heraus, wie man Kollegen hochhebt |
 
 ## Bild
 
@@ -134,6 +142,12 @@ Was dabei gemessen wurde:
 | Decke, Vorderwand der Küche (Lieferantentür, Tafel «Tage ohne Brand: 0», Garderobe) und die volle Wand zwischen Saal und Küche gibt es **nur in der Ich-Sicht** | von oben schaut man genau dort hindurch. Sie stehen in eigenen Dateien (`raum-*-ich.bin`), zusammen mit allen Rückseiten der Möbel, die der Blick von oben nie sieht |
 | Für das Licht gibt es diese Bauteile nicht (ausser untereinander): Die Räume sind beleuchtet, als wären sie offen | so sieht der Blick von oben genau aus wie vorher, und die Wände sind in beiden Sichten gleich hell. Die Küchendecke bekommt kein direktes Lampenlicht, sonst zeichnen die Lampenschirme ein unruhiges Muster |
 | Im Saal ist die Schwingtür in der Ich-Sicht mannshoch, von oben halbhoch | halbhoch sähe man in der Ich-Sicht in ein Loch; von oben verdeckte eine ganze Tür die Gäste |
+| Das Titelbild zeigt den Saal immer von oben, also mit halbhoher Tür und ohne die Bauteile der Ich-Sicht (`Welt.sichtAn`) | Moritz: Im Ladebild war «die Tür bisschen im Weg» |
+| **Die eigenen Hände in der Ich-Sicht** (`haende.js`): zwei schwebende Hände mit Fingern, Daumen und einem Stück Ärmel in der Farbe des Kochs. Sie halten, was man trägt (Teller mit beiden Händen, Tablett auf einer, Löscher, Mopp, den zappelnden Hummer mit Abstand), schwingen beim Gehen, ballen sich beim Spurt, greifen bei `E`, stossen die Tür auf und werfen. Wer liegt oder getragen wird, rudert | Moritz: «können simple schwebende Hände sein, muss nicht mit Armen sein». Arme müssten an einem Körper hängen, den es in der Ich-Sicht nicht gibt |
+| **Der Kopf zeigt, wohin jemand schaut**: Die Ich-Sicht schickt die Neigung des Blicks mit (`n` im Wunsch `o`, achter Wert je Koch in der Meldung `l`). `VERSION` bleibt dafür 13 | Moritz: «für Multiplayer Kopf mitbewegen». Alter Browser und neuer Server (und umgekehrt) vertragen sich: Fehlt der Wert, schaut der Kopf geradeaus |
+| **Augen schauen jemanden an**: Köche und Gäste schauen zum nächsten Koch in der Nähe, in der Ich-Sicht genau in die Kamera. Gäste am Tisch drehen den Kopf mit, die Augen sind dem Kopf voraus. Ist niemand da, wandern sie ab und zu. Zwei Glanzlichter bleiben fast stehen, wenn das Auge wandert. Die Knopfaugen der Konzeptbilder bleiben | in der Ich-Sicht steht man den andern zum ersten Mal Nase an Nase gegenüber. Ein starrer Blick wirkt dort wie eine Puppe |
+| Der Abzug ist von unten ausgebaut: goldener Rahmen, dunkelgrüner Schacht, vier Fettfilter aus Stahl mit Griff, drei Lampen (`haubeUnten` in `raum/kueche.js`). Gold und Stahl sind dort matt und leuchten einen Hauch selber | Moritz: «die Unterseite des Abzugs ist nicht so ausgereift». Blankes Metall spiegelte von unten nur den schwarzen Herd und wäre fast schwarz |
+| Beim Backen: Metall, das von der festen Kamera wegzeigt (Unterseiten, Rückseiten), spiegelt, was gerade vor ihm liegt (`backen.mjs`) | die Spiegelung «wie die Kamera sie sieht» gibt es dort nicht; es traf kaum ein Strahl, und das Gold wurde fleckig |
 
 ## Ton
 
@@ -172,3 +186,4 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Für die Physik hat jedes Stück eine leicht andere Form als im Bild: Jede grössere Fläche behält vier weit auseinanderliegende Ecken, die übrigen rücken um Bruchteile eines Millimeters nach innen (`huelle` in `physik.js`) | Rapier stützt eine Fläche nur auf ihre ersten vier Ecken. Eine Schnittfläche hat ein Dutzend, und die ersten vier liegen nebeneinander: Jedes vierte Kartoffelviertel kippte darüber hinaus, steckte mit einer Ecke im Boden und zappelte. Zusätzliche kleine Körper als Füsse halfen auch, kosteten aber das Vierfache an Rechenzeit |
 | In Pfanne, Teller und Brett rechnet die Physik zwei- bis viermal je Sechzigstelsekunde (`Physik.fein`); kommt das Gerät nicht nach, einmal | Was gedreht durch die Luft fliegt, schlägt mit einer Kante auf und tauchte kurz bis 4 cm in den Boden ein. Das Vorausrechnen beim Wenden bleibt grob: gleich treffsicher, ein Viertel der Zeit |
 | Browser-Proben laufen unsichtbar und stumm (auch Safari: der Weg zum Lautsprecher wird in der Probe gekappt) | Moritz sitzt am selben Computer und hörte die Spielmusik der Proben |
+| Der Code steht in langen Zeilen. **Ein `//`-Kommentar steht darum nur am Zeilenende**; `regeln.test.mjs` sucht nach Kommentaren, hinter denen noch Code folgt | zweimal hat ein Kommentar mitten in der Zeile den Rest verschluckt, ohne dass etwas abstürzte (Blick vom Boden, wippende Hand). Das merkt man erst im Spiel |

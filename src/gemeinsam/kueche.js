@@ -88,7 +88,7 @@ export class Kueche {
   bOrt(s, m) {
     if (![m.x, m.z, m.w].every(Number.isFinite) || s.liegt > 0 || s.traeger || s.fliegt) return;
     const w = RAUM[s.raum]; if (m.r !== s.raum) return;
-    const x = s.x, z = s.z; s.x = R3(Math.max(w.x0, Math.min(w.x1, m.x))); s.z = R3(Math.max(w.z0, Math.min(w.z1, m.z))); s.w = R3(m.w); { const l = Math.hypot(s.x - x, s.z - z); if (l < 1.5) this.zaehle(s.id, 'weg', l); } s.g = m.g === 2 ? 2 : m.g ? 1 : 0; if (s.g === 2) s.spurt = this.uhr;
+    const x = s.x, z = s.z; s.x = R3(Math.max(w.x0, Math.min(w.x1, m.x))); s.z = R3(Math.max(w.z0, Math.min(w.z1, m.z))); s.w = R3(m.w); s.n = Number.isFinite(m.n) ? Math.round(Math.max(-1.3, Math.min(1.2, m.n)) * 20) / 20 : 0; { const l = Math.hypot(s.x - x, s.z - z); if (l < 1.5) this.zaehle(s.id, 'weg', l); } s.g = m.g === 2 ? 2 : m.g ? 1 : 0; if (s.g === 2) s.spurt = this.uhr;
   }
   bTuer(s) {
     const von = vorTuer(s.raum); if (Math.hypot(s.x - von.x, s.z - von.z) > 1.6 || s.mini || s.liegt > 0 || s.traeger || s.fliegt) return;
@@ -227,7 +227,7 @@ export class Kueche {
     } else { const alt = new Map(ziel.teile.map((t) => [t.i, t])); for (const n of m.teile.slice(0, 40)) { const t = alt.get(n.i); if (t) lage(t, n); } }
     if (g.teller && s.mini === gid) {
       const liste = (l, n, k) => (Array.isArray(l) ? l.slice(0, n).filter((x) => Array.isArray(x) && x.length === k && x.every(Number.isFinite)).map((x) => x.map((y) => Math.round(zahl(y, -999, 999)))) : null);
-      const s0 = ziel.sauce.length, g0 = ziel.gruen.length; ziel.sauce = liste(m.sauce, 90, 4) || ziel.sauce; ziel.gruen = liste(m.gruen, 14, 4) || ziel.gruen; this.zaehle(s.id, 'sauce', Math.max(0, ziel.sauce.length - s0)); this.zaehle(s.id, 'gruen', Math.max(0, ziel.gruen.length - g0)); if (Number.isFinite(m.salz)) ziel.salz = Math.round(zahl(m.salz, 0, 200));
+      const s0 = ziel.sauce.length, g0 = ziel.gruen.length; ziel.sauce = liste(m.sauce, 90, 4) || ziel.sauce; ziel.gruen = liste(m.gruen, 14, 4) || ziel.gruen; this.zaehle(s.id, 'sauce', Math.max(0, ziel.sauce.length - s0)); this.zaehle(s.id, 'gruen', Math.max(0, ziel.gruen.length - g0)); if (Number.isFinite(m.salz)) ziel.salz = Math.round(zahl(m.salz, 0, 200)); if (Number.isInteger(m.dreh)) ziel.dreh = ((m.dreh % 4) + 4) % 4;      // in welcher Richtung auf dem Teller gemalt wird
     }
     if (st.art === 'topf' && s.mini === gid) { if (Number.isFinite(m.salz)) g.salz = Math.round(zahl(m.salz, 0, 200)); if (m.ruehrt) g.ruhe = 0; }
     g.setzen = null; this.neu('gef/' + gid);
@@ -236,7 +236,7 @@ export class Kueche {
     const gid = s.mini, g = this.z.gef[gid], st = STATIONEN[gid]; if (!g) return;
     const ziel = g.teller || g, i = ziel.teile.findIndex((t) => t.i === m.i); if (i < 0) return;
     const [t] = ziel.teile.splice(i, 1); this.neu('gef/' + gid);
-    const p = { x: st.x + Math.max(-1.4, Math.min(1.4, Number(m.x) || 0)), z: st.z + Math.max(-0.5, Math.min(1.8, Number(m.zz) || 0.8)) }; freihalten(st.raum, p, 0.15);
+    const p = { x: st.x + Math.max(-1.4, Math.min(1.4, Number(m.x) || 0)), z: st.z + Math.max(-1.8, Math.min(1.8, Number(m.zz) || 0.8)) }; freihalten(st.raum, p, 0.15);      // hinter die Insel fällt es auch: Dort steht, wer von der anderen Seite schneidet
     this.aufBoden(st.raum, p.x, p.z, { art: 'stuecke', teile: [t] }); this.ereignis('platsch', { z: gid, boden: true });
   }
   bSauber(s, m) {                       // Spüle: ein Teller ist geschrubbt oder das Essen ist wieder sauber
@@ -600,7 +600,7 @@ export class Kueche {
   verschicken() {
     const z = this.z;
     if (this.offen.size) { const d = {}; for (const p of this.offen) { let v = z; for (const k of p.split('/')) v = v?.[k]; d[p] = v ?? null; } this.offen.clear(); this.senden(null, { t: 'd', d }); }
-    const sp = Object.values(z.sp).map((s) => [s.id, s.raum, s.x, s.z, s.w, s.g, this.lage(s)]), ga = Object.values(z.gaeste).map((g) => [g.id, g.raum, g.x, g.z, g.w, g.g || 0, Math.round((g.geduld / g.geduldMax) * 100), this.lage(g)]);
+    const sp = Object.values(z.sp).map((s) => [s.id, s.raum, s.x, s.z, s.w, s.g, this.lage(s), s.n || 0]), ga = Object.values(z.gaeste).map((g) => [g.id, g.raum, g.x, g.z, g.w, g.g || 0, Math.round((g.geduld / g.geduldMax) * 100), this.lage(g)]);
     this.senden(null, { t: 'l', u: R3(z.t), sp, ga, h: z.hummer.los ? [z.hummer.raum, z.hummer.x, z.hummer.z, z.hummer.w, z.hummer.g || 0] : null, f: this.fluege.map((f) => [f.id, f.raum, R3(f.x), R3(f.y), R3(f.z)]) });
   }
   /** 0 steht, 1 liegt, 2 wird getragen, 3 steckt im Eimer, sonst Flughöhe + 10 */

@@ -59,3 +59,21 @@ test('Ich-Sicht: Es zählt, wohin man schaut', () => {
   s.hand = null; hin(k, 'p0', 0, 2.2, 0); hin(k, 'p1', 0.5, 1.9, 0); assert.equal(packbar(z, s)?.wen, 'p1'); assert.equal(packbar(z, s, true), null); hin(k, 'p0', 0, 2.2, Math.atan2(0.5, -0.3)); assert.equal(packbar(z, s, true)?.wen, 'p1');
 });
 test('Alle Gerichte bestehen aus bekannten Zutaten', () => { for (const g of Object.values(GERICHTE)) for (const t of g.teile) assert.ok(ZUTATEN[t.z], t.z); void aktionen; void bestesZiel; void drehungUm; });
+// Der Code steht in langen Zeilen. Ein Kommentar mitten in so einer Zeile schaltet alles dahinter stumm aus, ohne dass etwas abstürzt
+// (so sah man in der Ich-Sicht einmal nicht mehr vom Boden hoch). Darum: Nach «//» darf kein Code mehr kommen.
+test('Kein Kommentar verschluckt den Rest seiner Zeile', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs'), aus = [];
+  for (const ordner of ['src/gemeinsam', 'src/spiel', 'raum', 'server', 'scripts']) for (const f of readdirSync(new URL(`../${ordner}/`, import.meta.url))) {
+    if (!/\.m?js$/.test(f)) continue; readFileSync(new URL(`../${ordner}/${f}`, import.meta.url), 'utf8').split('\n').forEach((zeile, i) => { const k = zeile.match(/[;{}]\s+\/\/ (.*)$/); if (k && /[;)] (const|let|return|if \(|for \(|this\.[A-Za-z.]+ ?[-+*]?= |[A-Za-z_.]+\(|[A-Za-z_.[\]]+ [-+*]?= )/.test(k[1])) aus.push(`${ordner}/${f}:${i + 1}`); });
+  }
+  assert.deepEqual(aus, []);
+});
+test('Ich-Sicht: Der Kopf folgt dem Blick, und das sehen die anderen', () => {
+  const { k, aus } = neu(2), kopf = () => { aus.length = 0; for (let i = 0; i < 12; i++) k.schritt(1 / 30); return aus.filter((m) => m.t === 'l').at(-1).sp.find(([id]) => id === 'p0')[7]; };
+  k.befehl('p0', { t: 'o', r: 'k', x: 2.4, z: 1, w: 0, g: 0, n: 0.63 }); assert.ok(Math.abs(kopf() - 0.65) < 0.03);
+  k.befehl('p0', { t: 'o', r: 'k', x: 2.4, z: 1, w: 0, g: 0, n: -99 }); assert.equal(kopf(), -1.3); k.befehl('p0', { t: 'o', r: 'k', x: 2.4, z: 1, w: 0, g: 0, n: 'hoch' }); assert.equal(kopf(), 0); k.befehl('p0', { t: 'o', r: 'k', x: 2.4, z: 1, w: 0, g: 0 }); assert.equal(kopf(), 0);
+});
+test('Ich-Sicht: Wer hinter der Insel schneidet, dem fällt das Stück auch dort hinunter', () => {
+  const { k, z } = neu(1), s = z.sp.p0; s.x = -1.08; s.z = -0.1; s.hand = { art: 'stuecke', teile: [neuesStueck(1, 'kartoffel', 0)] }; k.befehl('p0', { t: 'tun', z: 'brett1', a: 'ablegen' }); k.befehl('p0', { t: 'tun', z: 'brett1', a: 'mini' }); assert.equal(s.mini, 'brett1');
+  k.befehl('p0', { t: 'weg', i: 1, x: 0, zz: -0.8 }); const b = Object.values(z.boden)[0]; assert.ok(b && b.z < STATIONEN.brett1.z - 0.4, JSON.stringify(b && [b.x, b.z])); assert.equal(z.gef.brett1.teile.length, 0);
+});

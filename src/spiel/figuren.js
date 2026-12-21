@@ -42,7 +42,11 @@ function schnauz(b, f, art) {
 }
 function auge(b, k) {
   ei(b, AUGE, k*0.09, 0, 0.225, 0.026, 0.04, 0.021);
-  ei(b, ZAHN, k*0.09 - 0.005, 0.012, 0.246, 0.006, 0.007, 0.004, 0);
+}
+/** Glanzlichter: ein grosses oben, ein kleines unten. Wandert das Auge, bleiben sie fast stehen: So wirkt es rund und feucht statt aufgemalt. */
+function glanz(b, k) {
+  ei(b, ZAHN, k*0.09 - 0.006, 0.013, 0.2462, 0.0075, 0.0085, 0.004);
+  ei(b, ZAHN, k*0.09 + 0.007, -0.015, 0.2452, 0.0034, 0.004, 0.003, 0);
 }
 function braue(b, f) {
   b.mit(f).rohr([[-0.047, -0.006, 0], [-0.019, 0.006, 0.004], [0.008, 0.008, 0.006],
@@ -166,7 +170,7 @@ export class Figur extends Group {
     this.alles = G(this, 0, 0, 0);                                       // kippt beim Hinfallen und Fliegen
     this.huefte = G(this.alles, 0, d.beine, 0); this.rumpf = G(this.huefte, 0, 0, 0); this.rumpf.add(teil(art + 'r', d.rumpf));
     this.kopf = G(this.rumpf, 0, 0.47, 0.02); this.kopf.add(teil(art + 'k', d.kopf));
-    this.augen = G(this.kopf, 0, 0.251, 0); this.augen.add(teil('augen', (b) => { auge(b, 1); auge(b, -1); }));
+    this.augen = G(this.kopf, 0, 0.251, 0); this.pupillen = teil('augen', (b) => { auge(b, 1); auge(b, -1); }); this.glanz = teil('glanz', (b) => { glanz(b, 1); glanz(b, -1); }); this.augen.add(this.pupillen, this.glanz);
     if (d.gast && !GAST[art]?.bart) {
       this.laecheln = teil('laecheln', (b) => b.mit(MUND).rohr(
         [[-0.057,0.107,0.243],[-0.032,0.089,0.244],[0,0.084,0.244],[0.032,0.089,0.244],[0.057,0.107,0.243]],
@@ -181,11 +185,12 @@ export class Figur extends Group {
     this.hand = G(this.rumpf, 0, 0.265, 0.47);                             // hier hängt, was jemand trägt
     this.f = { kx: new Feder(90, 9), kz: new Feder(90, 9), hx: new Feder(70, 5.5), hz: new Feder(70, 5.5), rx: new Feder(130, 14), rz: new Feder(130, 14), kipp: new Feder(95, 13), huepf: new Feder(160, 13) };
     this.ar = [0, 1].map(() => [new Feder(110, 10), new Feder(110, 10)]); this.be = [0, 1].map(() => new Feder(150, 13));
-    this.t = Math.random() * 9; this.gang = 0; this.lauf = 0; this.blinzel = 1.4 + Math.random() * 2; this.alt = null; this.vel = [0, 0, 0]; this.w = 0; this.mundAuf = 0; this.braueZiel = 0;
+    this.t = Math.random() * 9; this.gang = 0; this.lauf = 0; this.blinzel = 1.4 + Math.random() * 2; this.alt = null; this.vel = [0, 0, 0]; this.w = 0; this.mundAuf = 0; this.braueZiel = 0; this.aug = [0, 0]; this.augZiel = [0, 0]; this.augUhr = Math.random() * 2; this.kopfDreh = 0;
   }
   /**
    * o: { x, y, z, w, geht, rennt, traegt, sitzt, isst, schaut, liegt, getragen, fliegt, arbeitet, panik, freut, sauer, klavier, redet,
-   *      mond: hüpft weit und langsam, zittert: zu viel Espresso }
+   *      mond: hüpft weit und langsam, zittert: zu viel Espresso, neig: Der Kopf schaut hoch (+) oder hinunter (−), wie die Person in der Ich-Sicht,
+   *      ziel: [x, y, z] in der Welt, wohin die Augen schauen (jemand in der Nähe), kopfMit: Der Kopf dreht sich mit dorthin }
    */
   schritt(dt, o) {
     dt = Math.min(dt, 0.05); if (!dt) return; this.t += dt; const t = this.t, y = o.y || 0;
@@ -227,8 +232,18 @@ export class Figur extends Group {
     this.hand.rotation.z = -this.rumpf.rotation.z * 0.85;
     const liegen = o.liegt ? -PI / 2 + 0.12 : 0; f.kipp.hin(los ? 0 : liegen, dt); this.alles.rotation.x = o.fliegt ? o.dreh || 0 : o.getragen ? -PI / 2 : f.kipp.x; this.alles.rotation.z = 0; if (!los) { const k = Math.abs(Math.sin(f.kipp.x)); this.alles.position.y = y + k * 0.3; this.alles.position.z = k * 0.55; } else this.alles.position.z = o.getragen ? 0.6 : 0;
     // Kopf und Hut federn nach
-    this.kopf.rotation.x = f.kx.hin((o.schaut ? 0.32 : 0) + (o.isst ? 0.12 + Math.sin(t * 7) * 0.05 : 0) + (o.freut ? -0.15 + Math.sin(t * 9) * 0.1 : 0) + (o.liegt ? 0.25 : 0) - this.rumpf.rotation.x * 0.5, dt, -vor * 0.05 - hoch * 0.02);
-    this.kopf.rotation.z = f.kz.hin(Math.sin(t * 0.9) * 0.035 + (o.panik ? Math.sin(t * 17) * 0.12 : 0) + (o.sauer ? Math.sin(t * 22) * 0.04 : 0), dt, seit * 0.05); this.kopf.rotation.y = o.blick || Math.sin(t * 0.6) * 0.06;
+    this.kopf.rotation.x = f.kx.hin((o.schaut ? 0.32 : 0) + (o.isst ? 0.12 + Math.sin(t * 7) * 0.05 : 0) + (o.freut ? -0.15 + Math.sin(t * 9) * 0.1 : 0) + (o.liegt ? 0.25 : 0) - this.rumpf.rotation.x * 0.5 - (o.neig || 0) * 0.62, dt, -vor * 0.05 - hoch * 0.02);
+    this.kopf.rotation.z = f.kz.hin(Math.sin(t * 0.9) * 0.035 + (o.panik ? Math.sin(t * 17) * 0.12 : 0) + (o.sauer ? Math.sin(t * 22) * 0.04 : 0), dt, seit * 0.05);
+    // Augen: Sie schauen zu dem, der in der Nähe ist, und sonst wandern sie ab und zu. Der Kopf dreht bei Gästen mit, die Augen sind ihm voraus.
+    let ax = 0, ay = 0, ky = 0;
+    if (o.schaut || o.isst || o.arbeitet) ay = -0.75;
+    else if (o.ziel && !o.zu && !los && !o.liegt) {
+      const zx = o.ziel[0] - o.x, zz = o.ziel[2] - o.z, lx = zx * c - zz * s, lz = zx * s + zz * c, d = Math.hypot(lx, lz);
+      if (d > 0.08 && lz > -0.3 * d) { const wy = Math.atan2(lx, lz); if (o.kopfMit) ky = Math.max(-0.75, Math.min(0.75, wy * 0.62)); ax = Math.max(-1, Math.min(1, (wy - this.kopfDreh) / 0.7)); ay = Math.max(-1, Math.min(1, (Math.atan2(o.ziel[1] - (y + this.huefte.position.y + 0.72), d) + this.kopf.rotation.x) / 0.55)); }
+    } else if (!los) { this.augUhr -= dt; if (this.augUhr < 0) { this.augUhr = 0.7 + Math.random() * 2.6; this.augZiel = Math.random() < 0.45 ? [0, 0] : [(Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 0.7]; } [ax, ay] = this.augZiel; }
+    const ru = Math.min(1, dt * 18); this.aug[0] += (ax - this.aug[0]) * ru; this.aug[1] += (ay - this.aug[1]) * ru;
+    this.pupillen.position.set(this.aug[0] * 0.012, this.aug[1] * 0.008, 0); this.glanz.position.set(this.aug[0] * 0.0045, this.aug[1] * 0.003, 0);
+    this.kopfDreh += ((o.blick || ky) - this.kopfDreh) * Math.min(1, dt * (o.blick ? 14 : 5)); this.kopf.rotation.y = this.kopfDreh + Math.sin(t * 0.6) * 0.06;
     if (this.hut) {
       const grenze = (x) => Math.max(-0.24, Math.min(0.24, x));
       this.hut.rotation.x = grenze(f.hx.hin(-0.05 - this.kopf.rotation.x * 0.35 + g*0.04, dt, -vor*0.23 - hoch*0.09));

@@ -140,8 +140,11 @@ function herd(b) {
 
 function haube(b) {
   const x0 = -2.25, x1 = 1.45, y0 = 1.88, t = 1.0, y1 = H + 0.34, mx = (x0 + x1) / 2;
-  b.mit(F.gruen).kasten(x0, y0, 0, x1, y0 + 0.22, t, 0.012);
-  b.mit(F.gold).kasten(x0 - 0.025, y0 - 0.03, 0, x1 + 0.025, y0 + 0.02, t + 0.025, 0.01); b.kasten(x0 - 0.025, y0 + 0.2, 0, x1 + 0.025, y0 + 0.25, t + 0.025, 0.01);
+  b.mit(F.gruen).kasten(x0, y0, 0, x1, y0 + 0.22, t, 0.012, '-y');
+  // Goldrand unten: ohne Boden und Deckel (sonst sähe man von unten nicht in den Abzug hinein); vom Deckel bleibt nur der Streifen, der vorsteht
+  b.mit(F.gold).kasten(x0 - 0.025, y0 - 0.03, 0, x1 + 0.025, y0 + 0.02, t + 0.025, 0.01, '-y+y'); for (const [p, q, r, s] of [[x0 - 0.015, 0.01, x0 + 0.01, t + 0.015], [x1 - 0.01, 0.01, x1 + 0.015, t + 0.015], [x0 + 0.01, t - 0.01, x1 - 0.01, t + 0.015]]) b.weg([[p, y0 + 0.02, q], [r, y0 + 0.02, q], [r, y0 + 0.02, s], [p, y0 + 0.02, s]], [0, -99, 0]);
+  b.kasten(x0 - 0.025, y0 + 0.2, 0, x1 + 0.025, y0 + 0.25, t + 0.025, 0.01);
+  haubeUnten(b, x0, x1, y0, t);
   for (let i = 0; i < 9; i++) knauf(b, x0 + 0.2 + i * ((x1 - x0 - 0.4) / 8), y0 + 0.11, t + 0.005, 0.034);
   // geschwungener Schirm
   const prof = [[1, 0], [0.86, 0.3], [0.74, 0.62], [0.66, 1]], hy = y1 - y0 - 0.25, bx = (x1 - x0) / 2;
@@ -156,6 +159,31 @@ function haube(b) {
   // Stange mit Haken
   b.kasten(-0.95, 1.5, 0.05, 0.1, 1.535, 0.085, 0.008); for (const x of [-0.9, -0.42, 0.05]) b.kasten(x - 0.015, 1.5, 0, x + 0.015, 1.54, 0.07, 0.005);
 }
+
+/** Der Abzug von unten (das sieht nur die Ich-Sicht): goldener Rahmen, innen dunkelgrün, vier Fettfilter aus Stahl mit Griff, vorne drei Lampen */
+function haubeUnten(b, x0, x1, y0, t) {
+  const yu = y0 - 0.03, yc = y0 + 0.1, a = x0 + 0.06, c = x1 - 0.06, v = 0.05, h = t - 0.06, unten = [0, 99, 0], mitte = [(a + c) / 2, yu, (v + h) / 2];
+  // Rahmen: die Unterseite des Goldrands, mit Öffnung
+  const A = x0 - 0.015, C = x1 + 0.015, V = 0.01, Hh = t + 0.015;
+  b.mit(U.gold); for (const q of [[[A, V], [C, V], [c, v], [a, v]], [[C, V], [C, Hh], [c, h], [c, v]], [[C, Hh], [A, Hh], [a, h], [c, h]], [[A, Hh], [A, V], [a, v], [a, h]]]) b.weg(q.map(([x, z]) => [x, yu, z]), unten);
+  // Schacht und Decke
+  b.mit(U.innen); for (const [[p, q], [r, s]] of [[[a, v], [c, v]], [[c, v], [c, h]], [[c, h], [a, h]], [[a, h], [a, v]]]) b.weg([[p, yu, q], [r, yu, s], [r, yc, s], [p, yc, q]], [p + r - mitte[0], yu, q + s - mitte[2]]);      // die Wände schauen nach innen
+  b.weg([[a, yc, v], [c, yc, v], [c, yc, h], [a, yc, h]], unten);
+  // Fettfilter: Rahmen, Lamellen vor dunklem Grund, Griff
+  const n = 4, luft = 0.05, br = (c - a - luft * (n + 1)) / n, z0 = v + 0.04, z1 = 0.6, yf = y0 + 0.03, rd = 0.034;
+  for (let i = 0; i < n; i++) {
+    const f0 = a + luft + i * (br + luft), f1 = f0 + br, m = (f0 + f1) / 2;
+    b.mit(U.stahl); b.kasten(f0, yf, z0, f1, yf + 0.03, z0 + rd, 0.005); b.kasten(f0, yf, z1 - rd, f1, yf + 0.03, z1, 0.005); b.kasten(f0, yf, z0 + rd, f0 + rd, yf + 0.03, z1 - rd, 0.005); b.kasten(f1 - rd, yf, z0 + rd, f1, yf + 0.03, z1 - rd, 0.005);
+    b.mit(U.lamelle); const zahl = 9, w = (br - 2 * rd) / zahl; for (let k = 0; k < zahl; k++) { const x = f0 + rd + (k + 0.5) * w; b.kasten(x - w * 0.3, yf + 0.009, z0 + rd, x + w * 0.3, yf + 0.021, z1 - rd, 0); }
+    b.mit(U.grund).weg([[f0 + rd, yf + 0.026, z0 + rd], [f1 - rd, yf + 0.026, z0 + rd], [f1 - rd, yf + 0.026, z1 - rd], [f0 + rd, yf + 0.026, z1 - rd]], unten);
+    b.mit(U.gold).rohr([[m - 0.07, yf + 0.004, z1 - rd / 2], [m - 0.07, yf - 0.026, z1 - rd / 2], [m + 0.07, yf - 0.026, z1 - rd / 2], [m + 0.07, yf + 0.004, z1 - rd / 2]], 0.007, 5);
+  }
+  // Lampen: Goldring und Glas
+  for (const x of [-1.2, 0, 1.2]) b.bei((a + c) / 2 + x, yc, (z1 + h) / 2 + 0.01, () => { b.drehX(Math.PI); b.mit(U.gold).dreh([[0.108, 0], [0.108, 0.018], [0.082, 0.032]], 14); b.mit(U.glas).dreh([[0.082, 0.028], [0.06, 0.045], [0, 0.052]], 14); });
+}
+// Von unten sind Gold und Stahl matt und haben einen Hauch Eigenlicht: Blankes Metall spiegelte hier nur den schwarzen Herd und wäre fast schwarz.
+// Das Eigenlicht steht für den Schein, den der hell beleuchtete Herd in Wirklichkeit zurückwirft.
+const U = { gold: stoff(0xe3a83f, { leucht: 0.3 }), stahl: stoff(0x8f8c88, { leucht: 0.24 }), lamelle: stoff(0xaeaba6, { leucht: 0.2 }), innen: stoff(0x1d4a34, { leucht: 0.12 }), grund: stoff(0x2a2422), glas: stoff(0xfff0c8, { leucht: 1.0 }) };
 
 function links(b) {
   b.bei(R.x0, 0, 0, () => {

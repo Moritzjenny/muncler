@@ -71,3 +71,18 @@ test('Aus Versehen stösst man niemanden vom Brett weg und niemanden gleich noch
   for (let i = 0; i < 300 && b.liegt > 0; i++) k.schritt(1 / 30); assert.ok(!b.liegt); Object.assign(b, { x: 0.5, z: 2.2 }); laufe(k, 0.7); k.befehl('p0', { t: 'rempeln', wen: 'p1' }); assert.ok(!b.liegt, 'eben erst aufgestanden'); laufe(k, 3); b.mini = 'brett1'; k.befehl('p0', { t: 'rempeln', wen: 'p1' }); assert.ok(!b.liegt, 'arbeitet gerade');
   k.befehl('p0', { t: 'o', r: 'k', x: 0, z: 2.2, w: 1.57, g: 2 }); k.befehl('p0', { t: 'rempeln', wen: 'p1' }); assert.ok(b.liegt > 0, 'mit Anlauf ist es Absicht');
 });
+// Ich-Sicht: Am Pass steht man von der Küche her vor dem Teller, also um eine Vierteldrehung anders als im Blick von oben. Der Teller ist rund:
+// Darum gilt ein Bild in jeder der vier Richtungen, und beim Anrichten bleibt die Vorlage in der Richtung stehen, in der man angefangen hat.
+test('Herz und Monogramm gelten in jeder der vier Richtungen', () => {
+  for (const g of [{ gericht: 'steak_kartoffel', wunsch: 'herz' }, { gericht: 'steak_kartoffel', wunsch: 'monogramm', zeichen: 'K' }, { gericht: 'steak_kartoffel', wunsch: 'gesicht' }]) {
+    const v = vorlage(g.wunsch, g.zeichen), leer = { teile: [], sauce: [], gruen: [], salz: 0 };
+    for (let r = 0; r < 4; r++) {
+      const c = [1, 0, -1, 0][r], s = [0, 1, 0, -1][r], t = { ...leer, sauce: v.map(([x, z]) => [Math.round((x * c + z * s) * 1000), 30, Math.round((z * c - x * s) * 1000), 18]) }, u = pruefe(t, g);
+      assert.ok(u.ok, `${g.wunsch} um ${r} Vierteldrehungen: ${u.text}`);
+    }
+    // Noch nichts gemalt: Die Vorlage steht so, wie man gerade am Teller steht
+    for (const d of [0, -1, 2, 1]) { const u = pruefe({ ...leer, dreh: d }, g); assert.equal(u.dreh, (d + 4) % 4); assert.ok(!u.ok); }
+    // Halb fertig: Die Vorlage bleibt in der Richtung stehen, die sich der Teller gemerkt hat, auch wenn jemand von einer anderen Seite dazukommt
+    const halb = { ...leer, dreh: 3, sauce: v.slice(0, Math.ceil(v.length * 0.6)).map(([x, z]) => [Math.round(-z * 1000), 30, Math.round(x * 1000), 18]) }, u = pruefe(halb, g); assert.equal(u.dreh, 3, g.wunsch); assert.ok(!u.ok && u.punkte.filter((q) => q[2]).length > u.punkte.length * 0.5, g.wunsch);
+  }
+});

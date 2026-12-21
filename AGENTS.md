@@ -43,6 +43,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (in der Küche ist die Tür oben im Bild, im Saal unten) |
 | `… /bau.js` | Modellbaukasten (kantige Formen) |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
+| `src/spiel/haende.js` | die eigenen Hände in der Ich-Sicht: Haltungen für alles, was man trägt, Greifen, Stossen, Werfen |
 | `src/spiel/abend.js` | was heute anders ist (Mond, Seife, Gummiband …), soweit es die eigene Figur, Bild und Ton betrifft |
 | `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |
 | `raum/` | Küche und Saal als Code; `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht) |

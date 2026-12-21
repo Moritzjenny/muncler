@@ -36,6 +36,20 @@ einschenken, Geräte kaufen, andere Orte (Mensa, Hochzeit).
 - Was man trägt, sieht man unten rechts. Wen man trägt, hält man vor sich. Wer hinfällt, liegt schief am Boden.
 - Offen: ob Moritz die Ich-Sicht behalten will. Dann lohnt es sich, die Räume geschlossen zu beleuchten und den Blick von oben aufzugeben.
 
+## Ich-Sicht, zweite Runde (21.12.2026, Server und Webseite, weiterhin Version 13)
+
+Nach Moritz' erster Runde in der Ich-Sicht:
+
+- **Hände:** Man sieht die eigenen Hände. Sie halten, was man trägt, greifen, stossen die Tür auf und werfen.
+- **Minispiele drehen nicht mehr um:** Schneiden, Kochen, Anrichten und Abwaschen zeigen die Arbeitsfläche von der Seite, an der man steht.
+  Ein Herz darf auf dem Teller in jede der vier Richtungen zeigen.
+- **Kopf und Augen:** Die andern sehen am Kopf, wohin man schaut. Köche und Gäste schauen einen an, Gäste drehen den Kopf zum Kellner.
+- **Handy:** Kollegen packen und werfen geht mit dem Knopf «Packen» und mit dem grossen Knopf.
+- Messer auf den Brettern haben wieder beide Seiten der Klinge. Im Titelbild steht die Tür nicht mehr im Weg. Der Abzug hat von unten
+  Filter und Lampen.
+- Zwei eigene Fehler der ersten Runde behoben: Liegend sah man nicht vom Boden, und die Hand wippte nicht beim Gehen. Beide Male hatte ein
+  Kommentar mitten in der Zeile den Rest verschluckt. Eine Prüfung sucht jetzt danach.
+
 ## Nachbesserung: Pfanne (20.12.2026, nur Webseite)
 
 - **Nichts fällt mehr durch die Pfanne.** Sie ist in der Physik so gross wie im Bild und massiv, bewegt sich gleichmässig, und der Wender
@@ -61,7 +75,7 @@ einschenken, Geräte kaufen, andere Orte (Mensa, Hochzeit).
 
 ## Was geprüft ist
 
-- `npm test`: 106 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 110 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -73,6 +87,9 @@ einschenken, Geräte kaufen, andere Orte (Mensa, Hochzeit).
 - Ich-Sicht: Bilder aus allen Ecken beider Räume, ein ganzes Gericht in Chrome und Safari-Technik, Handy quer und hoch mit echten
   Berührungen, zu zweit packen, tragen und werfen. Das Einfangen der Maus lässt sich ohne Fenster nicht prüfen (der Browser lehnt es ab):
   Dort ist nur der Ablauf mit nachgestelltem Einfang geprüft. **Mit echter Maus hat es noch niemand gespielt.**
+- Ich-Sicht, zweite Runde: jede Haltung der Hände in Chrome, Safari-Technik und im Handyformat; Brett von drei Seiten, Topf von zwei,
+  Pass und Spüle; ein Herz von der Küchenseite gemalt (86 %) und derselbe Teller danach von oben; zu zweit Kopf und Augen; auf dem Handy
+  packen und werfen mit beiden Knöpfen; liegend vom Boden; Titelbild quer und hoch.
 
 ## Was man noch nicht weiss
 

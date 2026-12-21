@@ -86,9 +86,9 @@ const eingabe = new Eingabe($('leinwand'), {
     const n = TASTEN.indexOf(k.slice(3)); if (n >= 0 && k.startsWith('Key')) druecken(an ? ziel?.aktionen[n] : null, an); if (!an) return; if (k === 'KeyQ') packen(); if (k === 'Space' || k === 'ShiftLeft' || k === 'ShiftRight') spurten(); if (k === 'KeyT') rufen(); if (k === 'KeyV') sichtSetzen(welt.ichSicht ? 'oben' : 'ich', true);
   },
 });
-function druecken(a, an) { if (!an) { gedrueckt = null; return; } if (!a || !ziel) return; gedrueckt = { z: ziel.id, a: a.a }; haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
+function druecken(a, an) { if (!an) { gedrueckt = null; return; } if (a?.a === 'packen') { packen(); return; } if (!a || !ziel) return; gedrueckt = { z: ziel.id, a: a.a }; haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); welt.haende?.greifen('eine'); }
 ui.klick = (a, an) => druecken(a, an);
-function packen() { const s = stand.selbst; if (!s || s.liegt > 0) return; if (s.traeger) { sende({ t: 'zappeln' }); return; } if (s.hand) sende({ t: 'wurf', w: ich.w }); else if (packt) sende({ t: 'packen', ...(packt.wen ? { wen: packt.wen } : { gast: packt.gast }) }); }
+function packen() { const s = stand.selbst; if (!s || s.liegt > 0) return; if (s.traeger) { sende({ t: 'zappeln' }); return; } if (s.hand) { sende({ t: 'wurf', w: ich.w }); welt.haende?.greifen('wurf'); } else if (packt) { sende({ t: 'packen', ...(packt.wen ? { wen: packt.wen } : { gast: packt.gast }) }); welt.haende?.greifen('beide'); } }
 function spurten() { if (ich.ruhe > 0 || ich.fremd) return; ich.spurt = 0.34; ich.ruhe = 1.1; ich.gerempelt = false; ton.klang('wusch', 0.5); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: 2 }); }
 function rufen() { if (ui.kartenE) return; if (!ui.frageTaste) ui.rufliste((i) => sende({ t: 'ruf', i })); else if (!ui.frageBis) { ui.fensterZu(); ui.frageTaste = null; } }
 for (const [id, an, aus] of [['t-eins', () => druecken($('t-eins').was, true), () => druecken(null, false)], ['t-zwei', () => druecken($('t-zwei').was, true), () => druecken(null, false)], ['t-packen', () => packen()], ['t-spurt', () => { if (stand.selbst?.traeger) sende({ t: 'zappeln' }); else spurten(); }], ['t-ruf', () => rufen()]]) { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); ton.start(); an(); }); if (aus) for (const x of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(x, aus); }
@@ -108,10 +108,10 @@ function bewegen(dt) {
       const nx = dx / d, nz = dz / d, gegen = ich.vx * nx + ich.vz * nz; if (gegen < 0) { ich.vx -= nx * gegen; ich.vz -= nz * gegen; p.x -= nx * gegen * dt; p.z -= nz * gegen * dt; } if (l > 0.08) { const k = Math.min(0.46 - d, dt); p.x += nx * k; p.z += nz * k; } else if (d < 0.32) p.x += (s.id < id ? -0.6 : 0.6) * dt; freihalten(ich.raum, ich); }
     if (ich.spurt > 0 && !ich.gerempelt) for (const [id, a] of stand.orte.ga) if (a.raum === ich.raum && a.g && !a.l) { const q = stand.ort(a); if (Math.hypot(ich.x - q.x, ich.z - q.z) < 0.6) { ich.gerempelt = true; sende({ t: 'rempeln', gast: id }); } }
     const v = Math.hypot(ich.vx, ich.vz); ich.g = ich.spurt > 0 ? 2 : v > 0.35 ? 1 : 0; if (ich.g && (ich.schritt += v * dt) > 0.95) { ich.schritt = 0; ton.klang('schritt'); }
-    const w = RAUM[ich.raum]; if (Math.abs(ich.x - w.tuer) < w.tuerBreite * 0.5 && hinterTuer(ich.raum, ich.z) < 0.42 && ich.vz * w.hinein < -0.4 && jetzt() - ich.tuer > 0.45) { ich.tuer = jetzt(); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); sende({ t: 'tuer' }); }
+    const w = RAUM[ich.raum]; if (Math.abs(ich.x - w.tuer) < w.tuerBreite * 0.5 && hinterTuer(ich.raum, ich.z) < 0.42 && ich.vz * w.hinein < -0.4 && jetzt() - ich.tuer > 0.45) { ich.tuer = jetzt(); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); sende({ t: 'tuer' }); welt.haende?.greifen('beide'); }
   }
   if (!welt.ichSicht) ich.blick = ich.w;
-  ich.ort += dt; const sig = `${ich.x.toFixed(2)}${ich.z.toFixed(2)}${ich.w.toFixed(1)}${ich.g}`; if (ich.ort > 0.066 && (sig !== ich.sig || ich.ort > 0.7)) { ich.ort = 0; ich.sig = sig; sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); }
+  ich.ort += dt; const neig = welt.ichSicht ? Math.round(ich.neig * 10) / 10 : 0, sig = `${ich.x.toFixed(2)}${ich.z.toFixed(2)}${ich.w.toFixed(1)}${ich.g}${neig}`; if (ich.ort > 0.066 && (sig !== ich.sig || ich.ort > 0.7)) { ich.ort = 0; ich.sig = sig; sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g, n: neig }); }      // n: Kopf hoch oder runter, damit die anderen sehen, wohin man schaut
 }
 
 // ---------- Minispiele ----------
@@ -119,9 +119,11 @@ function bewegen(dt) {
 function mitnehmen(id) { const s = stand.selbst, a = s && aufgaben(stand.z, { ...s, mini: null, hand: null }).find((x) => x.ziel === id && x.a.startsWith('nehmen')); return a?.a || 'nehmen'; }
 function miniZu(melden) { if (!mini) return; const id = mini.z, raus = mini.raus ? mitnehmen(id) : null, fuer = mini.fuer; mini.ende(); mini = null; welt.mini = null; ui.miniZu(); stand.geaendert.add('gef/' + id); if (melden) { zu = id; sende({ t: 'mini', an: false, fertig: true, raus, fuer }); ton.klang(STATIONEN[id].art === 'pass' ? 'ding' : 'legt'); } }
 const fertig = () => miniZu(true);
+/** Ich-Sicht: Von welcher Seite steht man an der Station? In Vierteldrehungen: 0 von vorne (wie im Blick von oben), 1 von rechts, 2 von hinten, −1 von links. Es zählen nur Seiten, an denen man überhaupt stehen kann. */
+function seiteVon(id) { const st = STATIONEN[id], a = Math.atan2(ich.x - st.x, ich.z - st.z); let best = 0, wert = 9; for (const v of [0, 1, 2, -1]) { const w = (v * Math.PI) / 2, p = { x: st.x + Math.sin(w) * 0.85, z: st.z + Math.cos(w) * 0.85 }, q = freihalten(st.raum, { ...p }); if (Math.hypot(q.x - p.x, q.z - p.z) > 0.25) continue; const d = Math.abs(((a - w + 9.42478) % 6.28319) - Math.PI); if (d < wert) { wert = d; best = v; } } return best; }
 function miniPruefen() {
   const id = stand.selbst?.mini || null; if (!id) zu = null; if (mini && mini.z !== id) miniZu(false); if (!id || mini || zu === id) return; if (!physikDa()) return;
-  mini = new MINIS[STATIONEN[id].art]({ welt, stand, ui, ton, sende, fertig }, id); welt.mini = mini; ui.miniAuf(mini, fertig); ui.knoepfe(null, []); ui.hinweis(''); gedrueckt = null;
+  mini = new MINIS[STATIONEN[id].art]({ welt, stand, ui, ton, sende, fertig, von: welt.ichSicht ? seiteVon(id) : null }, id); welt.mini = mini; ui.miniAuf(mini, fertig); ui.knoepfe(null, []); ui.hinweis(''); gedrueckt = null;
 }
 /** Was jemand abgelegt hat, fällt mit echter Physik ins Gefäss. Das rechnet der Browser der Person, die es abgelegt hat. */
 function setzenPruefen() {
@@ -164,7 +166,7 @@ function anzeigen(dt) {
     qualmt = PFANNEN.filter((p) => z.gef[p].hitze && !z.gef[p].feuer && z.gef[p].teile.some((t) => Math.max(...t.b) > HERD.feuerAb)); brennt = PFANNEN.concat('topf').filter((p) => z.gef[p].feuer > 0); const feuer = brennt.length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer, qualmt.length); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
   }
   if (gedrueckt?.a === 'loeschen' && (haltUhr -= dt) < 0) { haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
-  ziel = packt = null; if (!mini && !s.mini && !ich.fremd && !ui.kartenE && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' ? bestesZiel(z, hier, welt.ichSicht) : null; packt = packbar(z, hier, welt.ichSicht); }
+  ziel = packt = null; if (!mini && !s.mini && !ich.fremd && !ui.kartenE && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' ? bestesZiel(z, hier, welt.ichSicht) : null; packt = packbar(z, hier, welt.ichSicht); } welt.handBereit = !!(ziel || packt);
   if (ziel) { const o = ortVon(z, ziel.id), st = STATIONEN[ziel.id]; ui.knoepfe(welt.schirm(o.x, st ? st.h + (['tisch'].includes(st.art) ? 1.15 : 0.38) : ziel.id[0] === 'g' ? 1.8 : 0.5, o.z), ziel.aktionen); } else if (packt) { const f = packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast); ui.knoepfe(kopfOrt(f, 1.85), [{ a: 'packen', text: `${packt.name} packen`, taste: 'Q' }]); } else ui.knoepfe(null, []);
   if (ui.touch) { const b = $('t-packen'), t = s.traeger ? 'Zappeln!' : s.hand ? 'Werfen' : 'Packen'; if (b.textContent !== t) b.textContent = t; b.style.opacity = s.hand || packt || s.traeger ? 1 : 0.45; $('daumen').hidden = !!mini || (ui.offen && !ui.frageTaste); $('stick').hidden = !!mini; }
   { const p = packt && (packt.wen ? welt.figuren.get(packt.wen) : welt.gaeste.get(packt.gast)); welt.ring.visible = !!p; if (p) welt.ring.position.set(p.position.x, 0.02, p.position.z); }

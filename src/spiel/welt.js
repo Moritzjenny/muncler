@@ -7,6 +7,8 @@ import { Haufen, TellerBild, tellerNetz, hatDressing, TELLERHOEHE } from './esse
 import { Teilchen, FARBE } from './teilchen.js';
 import { HERD } from '../gemeinsam/daten.js';
 import * as G from './geraete.js';
+import { Haende } from './haende.js';
+import { FARBEN } from '../gemeinsam/daten.js';
 
 const hilf = new Object3D();
 const gr = (eltern, x = 0, y = 0, z = 0) => { const g = new Group(); g.position.set(x, y, z); eltern.add(g); return g; };
@@ -15,7 +17,7 @@ const HINTERGRUND = 0x24140e, NACHT = 0x12152a, DUNKEL = 0x080505;
 // Ich-Sicht: Augenhöhe. Die Köche sind klein (Augen auf 1,1 m, darüber die Mütze): Von hier sieht man Kollegen und Gästen ins Gesicht und doch auf die Arbeitsfläche
 const AUGE = 1.36;
 // Ich-Sicht: wo das Getragene im Bild ist (rechts, unten, nach vorne)
-const HAND = { stuecke: [0.25, -0.19, -0.58], teller: [0.22, -0.22, -0.56], loescher: [0.28, -0.16, -0.6], mopp: [0.27, -0.02, -0.7], wein: [0.22, -0.21, -0.56], hummer: [0.22, -0.2, -0.56], scherben: [0.23, -0.21, -0.56] };
+const HAND = { stuecke: [0.15, -0.2, -0.56], teller: [0.13, -0.225, -0.56], loescher: [0.24, -0.16, -0.6], mopp: [0.27, -0.02, -0.7], wein: [0.21, -0.2, -0.56], hummer: [0.2, -0.2, -0.56], scherben: [0.15, -0.21, -0.56] };
 
 /** Ein getragenes, geworfenes oder liegendes Ding */
 export function dingBild(ding) {
@@ -49,9 +51,11 @@ export class Welt {
   /** Was man nur in der Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel): eigene Datei, kommt nach dem Menü */
   raumIch(raum, puffer) { const m = raumAusDatei(puffer, this.stoff[raum]); m.visible = this.ichSicht && !this.titel; this.nurIch[raum] = m; this.raeume[raum].add(m); }
   /** Ich-Sicht an oder aus: Decke und Vorderwand gibt es nur von innen, und die Saaltür ist dann mannshoch */
-  set sicht(ich) { this.ichSicht = !!ich; this.ichNah = 0; for (const r in this.nurIch) this.nurIch[r].visible = this.ichSicht && !this.titel; this.stoff.s.uniforms.vorne.value = this.ichSicht ? 99 : RAUM.s.z1 + 0.16; const t = this.tuer.s; for (const f of t.halb) f.visible = !this.ichSicht; for (const f of t.ganz) f.visible = this.ichSicht; }
+  set sicht(ich) { this.ichSicht = !!ich; this.ichNah = 0; this.sichtAn(); }
+  /** Im Titelbild schaut man von vorne in den Saal wie im Blick von oben: also ohne Vorderwand und mit der halbhohen Tür */
+  sichtAn() { const an = this.ichSicht && !this.istTitel; for (const r in this.nurIch) this.nurIch[r].visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; const t = this.tuer.s; for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; }
   /** Titelbild: Dort steht das grosse Logo davor, also verschwindet derselbe Schriftzug an der Wand */
-  set titel(an) { this.istTitel = an; this.wandschrift?.(!an); for (const r in this.nurIch) this.nurIch[r].visible = this.ichSicht && !an; }
+  set titel(an) { this.istTitel = an; this.wandschrift?.(!an); this.sichtAn(); }
   get titel() { return this.istTitel; }
   groesse() { const b = innerWidth, h = innerHeight; this.r.setSize(b, h, false); this.seite = b / h; this.kamera.aspect = this.seite; this.kamera.updateProjectionMatrix(); this.handKamera.aspect = this.seite; this.handKamera.updateProjectionMatrix(); this.b = b; this.h = h; }
 
@@ -130,22 +134,25 @@ export class Welt {
     this.zeit += dt; const z = stand.z, t = this.zeit; this.uebernehmen(stand);
     if (z) {
       const brand = Object.values(z.gef).filter((g) => g.feuer > 0).length; this.panik += ((brand ? 1 : 0) - this.panik) * Math.min(1, dt * 2); const fl = 0.9 + 0.1 * Math.sin(t * 19) * Math.sin(t * 7.3); { const M = this.mond && !this.titel ? [0.66, 0.8, 1.2] : [1, 1, 1], L = 1 + this.zuglicht * 0.3; this.stoff.k.uniforms.toenung.value.setRGB(M[0] * L * (1 + this.panik * 0.12 * fl), M[1] * L * (1 - this.panik * 0.1 * fl), M[2] * L * (1 - this.panik * 0.2 * fl)); this.stoff.s.uniforms.toenung.value.setRGB(M[0] * L, M[1] * L, M[2] * L); } if (this.dunkel) this.lampen(z, t);
+      // Wohin die Augen schauen: zum nächsten Koch in der Nähe. In der Ich-Sicht schauen sie einem dabei wirklich ins Gesicht (Ort der Kamera)
+      const leute = []; for (const [id, f] of this.figuren) { if (!f.imRaum) continue; const k = this.kamera.position; leute.push(id === ich?.id && this.ichSicht && !this.mini ? [k.x, k.y, k.z, id] : [f.position.x, f.alles.position.y + f.huefte.position.y + 0.72, f.position.z, id]); }
+      const nah = (x, zz, ausser, weit) => { let b = null; for (const q of leute) { if (q[3] === ausser) continue; const d = Math.hypot(q[0] - x, q[2] - zz); if (d < weit) { weit = d; b = q; } } return b; };
       for (const [id, f] of this.figuren) {
-        const s = z.sp[id], o = stand.orte.sp.get(id); if (!s) continue; const selbst = id === ich?.id; let p = o ? stand.ort(o) : { x: s.x, y: 0, z: s.z, w: s.w }, l = o?.l || 0, g = o?.g || 0, raum = o?.raum || s.raum; if (selbst && !ich.fremd) { p = { x: ich.x, y: 0, z: ich.z, w: ich.w }; g = ich.g; raum = s.raum; l = 0; }
+        const s = z.sp[id], o = stand.orte.sp.get(id); if (!s) { f.imRaum = false; continue; } const selbst = id === ich?.id; let p = o ? stand.ort(o) : { x: s.x, y: 0, z: s.z, w: s.w }, l = o?.l || 0, g = o?.g || 0, raum = o?.raum || s.raum; if (selbst && !ich.fremd) { p = { x: ich.x, y: 0, z: ich.z, w: ich.w }; g = ich.g; raum = s.raum; l = 0; }
         if (s.traeger) { const tr = this.figuren.get(s.traeger); if (tr) { p = this.getragen(tr, s.traeger, ich); l = 2; raum = z.sp[s.traeger]?.raum || raum; } }
-        f.visible = raum === this.raum && s.da && !(this.mini && selbst) && !(this.ichSicht && selbst); if (!f.visible && raum !== this.raum) continue;
-        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini, panik: f.panikBis > t, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso') }); if (l === 3) f.alles.position.y = 0.42;
+        f.imRaum = raum === this.raum && s.da; f.visible = f.imRaum && !(this.mini && selbst) && !(this.ichSicht && selbst); if (!f.visible && raum !== this.raum) continue;
+        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini, panik: f.panikBis > t, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), neig: selbst || l || s.mini ? 0 : o?.neig || 0, ziel: nah(p.x, p.z, id, 3.2) }); if (l === 3) f.alles.position.y = 0.42;
         if (g === 2 && this.teilchen.rate('s' + id, 14, dt)) this.teilchen.puff(p.x, 0.06, p.z, 1, FARBE.HELL, 0.5);
       }
       for (const [id, f] of this.gaeste) {
         const g = z.gaeste[id], o = stand.orte.ga.get(id); if (!g) continue; let p = o ? stand.ort(o) : g, l = o?.l || 0, raum = o?.raum || g.raum; if (g.traeger) { const tr = this.figuren.get(g.traeger); if (tr) { p = this.getragen(tr, g.traeger, ich); l = 2; raum = z.sp[g.traeger]?.raum || raum; } }
         f.visible = raum === this.raum; if (!f.visible) continue; const sitzt = ['bestellen', 'wartet', 'schaut', 'isst'].includes(g.zustand);
-        f.schritt(dt, { ...p, geht: (o?.g || 0) > 0, sitzt, isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: (o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst', liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0, staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso') });
+        f.schritt(dt, { ...p, geht: (o?.g || 0) > 0, sitzt, isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: (o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst', liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0, staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt });
       }
       for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); this.flugbilder.delete(id); } continue; } const p = stand.ort(o); b.g.visible = o.raum === this.raum; b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; }
       const h = stand.orte.h; this.hummer.visible = !!h && h.raum === this.raum; if (this.hummer.visible) this.hummer.schritt(dt, { ...stand.ort(h), g: h.g });
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
-      this.ichHand(this.ichSicht && ich && !this.mini && !this.titel ? z.sp[ich.id]?.hand : null, dt, ich);
+      this.ichHand(this.ichSicht && ich && !this.mini && !this.titel ? z.sp[ich.id] : null, dt, ich);
       if (this.raum === 'k') this.herd(z, dt, t);
     }
     if (this.raum === 's') { const { x, z: fz, dreh, hocker } = FLUEGEL; this.pianist.schritt(dt, { x: x + Math.sin(dreh) * hocker, y: 0.08, z: fz + Math.cos(dreh) * hocker, w: dreh + Math.PI, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } else this.beckenHummer.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
@@ -162,7 +169,8 @@ export class Welt {
   kameraZiel(ich, dt) {
     const k = this.kam; k.direkt = false; if (this.mini) { this.ichNah = 0; this.mini.kamera(k, this.seite); return; } const s = this.raum === 's', breit = this.seite, w = RAUM[this.raum], vor = s ? 0.5 : 0; k.hart = 5; k.fov = s ? 43 : 40; k.nah = 0.1;
     if (this.ichSicht && ich?.id && !this.titel) {      // Ich-Sicht: Augenhöhe, Blick frei. Wer liegt, schaut schief vom Boden hoch; wer getragen wird oder fliegt, schaut von dort
-      const L = ich.lage || 0, liegt = L === 1 || L === 3, hoch = liegt ? 0.42 : L === 2 ? 2.0 : L >= 10 ? 0.5 : AUGE;      // getragen: über der Mütze des Trägers, sonst steckt der Blick darin this.ichHoch += (hoch - this.ichHoch) * Math.min(1, dt * 9); this.ichRoll += ((liegt ? 0.4 : 0) - this.ichRoll) * Math.min(1, dt * 7);
+      const L = ich.lage || 0, liegt = L === 1 || L === 3, hoch = liegt ? 0.42 : L === 2 ? 2.0 : L >= 10 ? 0.5 : AUGE;      // getragen: über der Mütze des Trägers, sonst steckt der Blick darin
+      this.ichHoch += (hoch - this.ichHoch) * Math.min(1, dt * 9); this.ichRoll += ((liegt ? 0.4 : 0) - this.ichRoll) * Math.min(1, dt * 7);
       const gang = ich.g && !ich.fremd ? Math.sin(this.zeit * (ich.g === 2 ? 17 : 11.5)) * 0.014 : 0, y = Math.max(0.36, (L >= 10 ? ich.y || 0 : 0) + this.ichHoch) + gang, c = Math.cos(ich.neig);
       k.von.set(ich.x, y, ich.z); k.nach.set(ich.x + Math.sin(ich.blick) * c, y + Math.sin(ich.neig), ich.z + Math.cos(ich.blick) * c); k.fov = Math.max(58, Math.min(92, (2 * Math.atan(1 / breit) * 180) / Math.PI)); k.nah = 0.07; k.hart = 14; this.ichNah = Math.min(1, this.ichNah + dt * 3.2); k.direkt = this.ichNah >= 1; return;
     }
@@ -180,16 +188,20 @@ export class Welt {
   /** Wo jemand ist, der getragen wird. In der Ich-Sicht hält man ihn vor sich: Über dem Kopf wäre er mitten im Bild */
   getragen(tr, traeger, ich) { if (this.ichSicht && !this.mini && traeger === ich?.id) return { x: tr.position.x + Math.sin(ich.blick) * 0.72, y: 0.7, z: tr.position.z + Math.cos(ich.blick) * 0.72, w: ich.blick + Math.PI / 2 }; return { x: tr.position.x, y: 1.28, z: tr.position.z, w: tr.w + Math.PI / 2 }; }
   /** Ich-Sicht: Was man in der Hand hat, sieht man unten rechts im Bild */
-  ichHand(ding, dt, ich) {
-    const H = this.handHalter, s = ding && !['koch', 'gast'].includes(ding.art) ? JSON.stringify(ding) : ''; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = ding.art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(0.62); if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
-    if (!s) return; const g = H.children[0], hu = g.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 2.6, g: 1 }); g.position.x = Math.min(g.userData.ort[0], 0.4877 * -g.userData.ort[2] * this.seite * 0.56);      // im Hochformat rückt es zur Mitte, sonst wäre es nicht im Bild const geht = ich.g ? 1 : 0; this.handGang = (this.handGang || 0) + (geht - (this.handGang || 0)) * Math.min(1, dt * 8); H.position.set(Math.sin(this.zeit * 5.8) * 0.006 * this.handGang, Math.abs(Math.sin(this.zeit * 5.8)) * -0.012 * this.handGang - (1 - this.ichNah) * 0.5, 0);
+  ichHand(selbst, dt, ich) {
+    const H = this.handHalter, ding = selbst?.hand, s = ding && !['koch', 'gast'].includes(ding.art) ? JSON.stringify(ding) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = ding.art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(0.62); if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
+    if (!selbst) return; const g = H.children[0], hu = g?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 2.6, g: 1 }); if (g) g.position.x = Math.min(g.userData.ort[0], 0.4877 * -g.userData.ort[2] * this.seite * 0.56);      // im Hochformat rückt es zur Mitte, sonst wäre es nicht im Bild
+    // Die eigenen Hände, in der Hautfarbe des eigenen Kochs. Im Hochformat rücken sie zusammen
+    if (this.haende?.farbe !== FARBEN[selbst.farbe]) { if (this.haende) this.handSzene.remove(this.haende); this.haende = new Haende(FARBEN[selbst.farbe] || FARBEN[0]); this.handSzene.add(this.haende); }
+    this.haende.scale.x = Math.min(1, this.seite * 1.25); this.haende.schritt(dt, { ding: ding?.art || null, ort: g ? [g.position.x / this.haende.scale.x, g.position.y, g.position.z] : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8) });
+    const geht = ich.g ? 1 : 0; this.handGang = (this.handGang || 0) + (geht - (this.handGang || 0)) * Math.min(1, dt * 8); H.position.set(Math.sin(this.zeit * 5.8) * 0.006 * this.handGang, Math.abs(Math.sin(this.zeit * 5.8)) * -0.012 * this.handGang - (1 - this.ichNah) * 0.5, 0); this.haende.position.copy(H.position);
   }
   /** Punkt in der Welt → Bildschirm (in Pixeln); hinter der Kamera: null */
   schirm(x, y, z) { const v = (this.v ||= new Vector3()).set(x, y, z).project(this.kamera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.b, y: (-v.y * 0.5 + 0.5) * this.h }; }
-  bild() { this.r.render(this.szene, this.kamera); if (this.handStand && this.ichSicht && !this.mini) { this.r.autoClear = false; this.r.clearDepth(); this.r.render(this.handSzene, this.handKamera); this.r.autoClear = true; } }
+  bild() { this.r.render(this.szene, this.kamera); if (this.handAn && this.ichSicht && !this.mini) { this.r.autoClear = false; this.r.clearDepth(); this.r.render(this.handSzene, this.handKamera); this.r.autoClear = true; } }
 
   // ---------- Licht und Schatten fürs Minispiel ----------
-  miniLicht(x, y, z) { if (this.dunkel) { this.himmel.intensity *= 2.1; this.sonne.intensity *= 1.5; } this.sonne.position.set(x - 0.75, y + 1.9, z + 0.75); this.sonne.target.position.set(x, y, z); this.sonne.shadow.intensity = 1; this.r.shadowMap.autoUpdate = true; this.schattenfang.position.set(x, y + 0.003, z); this.schattenfang.visible = true; }
+  miniLicht(x, y, z, [lx, lz] = [-0.75, 0.75]) { if (this.dunkel) { this.himmel.intensity *= 2.1; this.sonne.intensity *= 1.5; } this.sonne.position.set(x + lx, y + 1.9, z + lz); this.sonne.target.position.set(x, y, z); this.sonne.shadow.intensity = 1; this.r.shadowMap.autoUpdate = true; this.schattenfang.position.set(x, y + 0.003, z); this.schattenfang.visible = true; }
   weltLicht() { this.licht(); this.sonne.position.set(-2.5, 4.5, 4); this.sonne.target.position.set(0, 0, 0); this.sonne.shadow.intensity = 0; this.r.shadowMap.autoUpdate = false; this.schattenfang.visible = false; }
 
   // ---------- Ereignisse ----------
