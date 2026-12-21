@@ -21,7 +21,7 @@ export function dreckig(ort, d) {
 }
 
 export function sicht(teller) {
-  const aus = { strahlen: 0, frei: 0, sauce: 0, gruen: 0, stuecke: {}, verbrannt: {}, dreck: {}, blass: {} };
+  const aus = { strahlen: 0, frei: 0, sauce: 0, gruen: 0, stuecke: {}, verbrannt: {}, dreck: {}, blass: {} };      // sauce: beide Flaschen zusammen
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const x = ((i + 0.5) / N - 0.5) * 2 * TELLER_R, z = ((j + 0.5) / N - 0.5) * 2 * TELLER_R;
     if (x * x + z * z > TELLER_R * TELLER_R) continue;
@@ -82,6 +82,8 @@ export function makel(teller, gast, dunkel = false) {
   // Was sonst ein Makel wäre, kann genau der Wunsch sein
   if (s.sauce > s.strahlen * 0.5 && w !== 'see') dazu('sauce', null, true);
   if (g.sauce && !teller.sauce.length && w !== 'ohnesauce') dazu('trockenteller', null, true);
+  // Zwei Flaschen (Chilbi): Ein Klecks mit einer 1 am Ende kommt aus der zweiten. Das Gericht sagt, welche dazugehört (tunke: 2 = die zweite); drei Kleckse aus der falschen fallen auf
+  if (g.sauce && w !== 'ohnesauce' && w !== 'beides') { const zwei = teller.sauce.filter((k) => k[4]).length; if ((g.tunke === 2 ? teller.sauce.length - zwei : zwei) >= 3) dazu('falschetunke', null, true); }
   if (teller.gruen.length > 7 && w !== 'gruen') dazu('gruen', null, true);
   if (g.kaese && teller.gruen.length < g.kaese && w !== 'ohnekaese') dazu('kaese', null, true);
   if (teller.tablett) { const d = durcheinander(teile).filter((x) => x.z !== 'erbse' || x.n > 1).sort((a, b) => b.n - a.n)[0]; if (d) dazu('gemischt', d.z, true); }      // eine verirrte Erbse sieht keiner

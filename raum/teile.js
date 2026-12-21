@@ -4,7 +4,7 @@ import { grundform, zufall } from '../src/gemeinsam/form.js';
 import { F } from './farben.js';
 import { TABLETT as FT, SCHALE } from '../src/gemeinsam/tablett.js';
 
-export const ZUTATFARBE = { kartoffel: 0xc98c42, karotte: 0xf07f22, tomate: 0xd92f20, gurke: 0x3f7d33, zwiebel: 0xd39a4a, steak: 0xb5322c, schnitzel: 0xd9a05a, wurst: 0xc98a6a, zitrone: 0xf2d23c, kartoffelsalat: 0xe8cf7a };
+export const ZUTATFARBE = { kartoffel: 0xc98c42, karotte: 0xf07f22, tomate: 0xd92f20, gurke: 0x3f7d33, zwiebel: 0xd39a4a, steak: 0xb5322c, schnitzel: 0xd9a05a, wurst: 0xc98a6a, zitrone: 0xf2d23c, kartoffelsalat: 0xe8cf7a, buerli: 0xc48a44 };
 const P2 = Math.PI * 2;
 
 /** Ente mit Kochmütze und Lorbeer, das Wappen des Hauses. Blickt nach links, Breite etwa 1. */

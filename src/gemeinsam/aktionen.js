@@ -73,8 +73,8 @@ export function aktionen(z, sp, id) {
       if (g.feuer > 0) return h?.art === 'loescher' ? [A('loeschen', 'Löschen (gedrückt halten)')] : [];
       if (besetzt) return [];
       const pf = hier.art === 'pfanne';
-      if (!h) return g.teile.length ? [A('mini', pf ? 'Braten' : 'Umrühren'), A('nehmen', 'Herausnehmen'), ...einzeln('nehmen', g.teile)] : [];
-      if (stuecke && passt(g.teile, h.teile)) return [A('ablegen', pf ? 'In die Pfanne' : 'In den Topf')];
+      if (!h) return g.teile.length ? [A('mini', hier.rost ? 'Grillieren' : pf ? 'Braten' : 'Umrühren'), A('nehmen', hier.rost ? 'Vom Rost nehmen' : 'Herausnehmen'), ...einzeln('nehmen', g.teile)] : [];
+      if (stuecke && passt(g.teile, h.teile)) return [A('ablegen', hier.rost ? 'Auf den Rost' : pf ? 'In die Pfanne' : 'In den Topf')];
       return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
     }
     case 'fritteuse':      // brät von selbst, rundum gleichmässig. Wer sie vergisst, hat einen Fettbrand
@@ -109,12 +109,12 @@ export function aktionen(z, sp, id) {
       if (!g.tasse) return [A('starten', 'Kaffee machen')];
       { const v = kaffeeVoll(g, z.t); return v < KAFFEE.nehmen ? [] : [A('nehmen', v > KAFFEE.gut[1] ? 'Tasse nehmen (randvoll)' : v >= KAFFEE.gut[0] ? 'Tasse nehmen: genau richtig!' : 'Tasse nehmen (erst halb voll)')]; }
     case 'teller':
-      if (!h) return z.stapel > 0 ? [A('nehmen', 'Teller nehmen')] : [];
-      if (stuecke) return z.stapel > 0 && !istGanz(h) ? [A('auflegen', 'Auf einen Teller legen')] : [];
+      if (!h) return z.stapel > 0 ? [A('nehmen', regeln(z.ort).karton ? 'Kartonteller nehmen' : 'Teller nehmen')] : [];
+      if (stuecke) return z.stapel > 0 && !istGanz(h) ? [A('auflegen', regeln(z.ort).karton ? 'Auf einen Kartonteller legen' : 'Auf einen Teller legen')] : [];
       return teller && !h.teile.length && !h.sauce.length ? [A('zurueck', 'Zurückstellen')] : [];
     case 'spuele':
       if (besetzt) return [];
-      if (h?.art === 'teller' && h.dreckig) return [A('abstellen', spuelerFrei(z, h.anzahl || 1) ? 'In den Geschirrspüler' : 'In die Spüle')];
+      if (h?.art === 'teller' && h.dreckig) return regeln(z.ort).karton ? [] : [A('abstellen', spuelerFrei(z, h.anzahl || 1) ? 'In den Geschirrspüler' : 'In die Spüle')];      // Karton wäscht keiner ab
       if (stuecke && h.teile.some((t) => t.d > 0.05) && !g.teile.length) return [A('ablegen', 'Abwaschen')];
       if (h) return [];
       if (g.teile.length) return g.teile.some((t) => t.d > 0.05) ? [A('mini', 'Abwaschen'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen')];
@@ -124,6 +124,7 @@ export function aktionen(z, sp, id) {
       if (h?.art === 'kaffee') return [A('weg', 'Kaffee wegschütten')];
       if (h?.art === 'schale') return kelleDrin(h) || h.n > 0 ? [A('weg', 'Schale ausleeren')] : [];
       if (h?.art === 'sack') return [A('weg', 'Wegwerfen')];
+      if (h?.art === 'teller' && regeln(z.ort).karton) return h.dreckig || h.teile.length || h.sauce?.length ? [A('weg', h.dreckig ? 'Kartonteller wegwerfen' : 'Alles in den Kübel')] : [];
       return h?.art === 'teller' && (h.teile.length || h.sauce?.length) ? [A('weg', 'Teller leeren')] : [];
     case 'becken': return h?.art === 'hummer' ? [A('zurueck', 'Zurück ins Becken')] : [];
     case 'loescher': case 'mopp':

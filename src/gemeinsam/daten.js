@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 16.3;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
+export const VERSION = 16.4;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -24,6 +24,7 @@ export const ZUTATEN = {
   schnitzel: { fleisch: true, name: 'Schnitzel', mehr: 'Schnitzel', ein: 'ein Schnitzel', braun: 0.8, kern: 4.4, haut: 0xe6cc98, schnitt: 0xeadcc4, gar: 0xd8b070, farbe: '#d9a441' },
   wurst: { fleisch: true, name: 'Bratwurst', mehr: 'Bratwürste', ein: 'eine Bratwurst', braun: 0.75, kern: 1.8, haut: 0xecd8c6, schnitt: 0xf0e2d4, gar: 0xd9b48c, farbe: '#d9b48c' },
   zitrone: { name: 'Zitronenschnitz', mehr: 'Zitronenschnitze', ein: 'einen Zitronenschnitz', braun: 1, kern: 1, haut: 0xf4d23a, schnitt: 0xf8eba0, gar: 0xd8c060, farbe: '#f4d23a', fertig: true },
+  buerli: { name: 'Bürli', mehr: 'Bürli', ein: 'ein Bürli', braun: 1, kern: 1, haut: 0xc48a44, schnitt: 0xf3e3c2, gar: 0xa8702f, farbe: '#c48a44', fertig: true },      // Chilbi: aus dem Brotkorb, so wie es ist
   kartoffelsalat: { name: 'Kartoffelsalat', mehr: 'Kellen Kartoffelsalat', ein: 'eine Kelle Kartoffelsalat', braun: 1, kern: 1, haut: 0xf0e0a2, schnitt: 0xf4e8b8, gar: 0xe0cc88, farbe: '#eedc9a', fertig: true },
   // Mensa (Version 16): Das kommt sackweise in den Kessel und mit der Kelle aufs Tablett. kelle: so viele Stücke sind eine Kelle voll,
   // sack: so heisst, was man aus dem Vorrat holt
@@ -55,6 +56,10 @@ export const GERICHTE = {
   portion: { ort: 'ausfahrt', name: 'Portion Pommes', zusatz: 'mit Ketchup', preis: 9, ab: 1, sauce: true, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 8, hoechst: 0.25 }] },
   wurstsalat: { ort: 'ausfahrt', name: 'Bratwurst mit Kartoffelsalat', zusatz: 'eine Kelle aus der Schale', preis: 15, ab: 2, sauce: false, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffelsalat', art: 'roh', stuecke: 1 }] },
   wurstpommes: { ort: 'ausfahrt', name: 'Bratwurst mit Pommes', zusatz: 'und Ketchup', preis: 15, ab: 2, sauce: true, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 6, hoechst: 0.3 }] },
+  // Chilbi: vom Schwenkrost und aus der Fritteuse auf den Kartonteller. tunke: 2 = dazu gehört die zweite Flasche des Orts (Ketchup), sonst die erste (Senf)
+  bratwurst: { ort: 'chilbi', name: 'Bratwurst mit Bürli', zusatz: 'vom Rost, mit Senf', preis: 12, ab: 1, sauce: true, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'buerli', art: 'roh', stuecke: 1 }] },
+  chilbipommes: { ort: 'chilbi', name: 'Pommes Chilbi', zusatz: 'mit Ketchup', preis: 8, ab: 1, sauce: true, tunke: 2, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 8, hoechst: 0.25 }] },
+  zwiebelwurst: { ort: 'chilbi', name: 'Zwiebelwurst', zusatz: 'Bratwurst mit Zwiebeln vom Rost, Bürli und Senf', preis: 15, ab: 2, sauce: true, zeit: 1.1, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'zwiebel', art: 'gebraten', stuecke: 3 }, { z: 'buerli', art: 'roh', stuecke: 1 }] },
   // Mensa: aus dem Kessel in die Schale, mit der Kelle aufs Tablett. mind: so viele Stücke müssen es mindestens sein (hier wird nichts geschnitten).
   // kaese: so viel Reibkäse gehört mindestens darüber
   menu1: { ort: 'mensa', name: 'Menü 1', zusatz: 'Hackbällchen, Kartoffelstock und Erbsen', preis: 9, ab: 1, sauce: false, teile: [{ z: 'hackball', art: 'gekocht', stuecke: 3, mind: 2 }, { z: 'stock', art: 'gekocht', stuecke: 1, mind: 1 }, { z: 'erbse', art: 'gekocht', stuecke: 7, mind: 4 }] },
@@ -176,7 +181,7 @@ export const WUENSCHE = {
   ohnesauce: { kurz: 'OHNE Sauce', tu: 'Keine Sauce nehmen!', leicht: true, sagt: ['Aber OHNE Sauce, ich bin misstrauisch!', 'Und keine Sauce! Ich will sehen, was ich esse!'], danke: ['Endlich sieht man, was man isst!', 'Ehrliche Küche!'], was: 'doch mit Sauce', frage: ['Ich sagte OHNE Sauce!', 'Was ist das Braune?'], namen: ['Luft, stark eingekocht', 'Schatten vom Steak', 'Tau der Provence'] },
   fein: { kurz: 'Alles ganz klein', tu: 'Nur ganz kleine Stücke!', sagt: ['Und bitte ganz klein geschnitten!', 'Aber fein, ich habe einen kleinen Mund!'], danke: ['So fein! Haben Sie eine Lupe benutzt?', 'Wie für ein Vögelchen!'], was: 'zu grob', frage: ['Das soll klein sein?', 'Wie gross ist denn Ihr Mund?'], namen: ['Fein, in der Grossfassung', 'Mikro-Küche, vergrössert', 'Miniatur «Elefant»'] },
 };
-export const WUNSCH = { chance: [0, 0, 0.45, 0.55, 0.6], turmRiesen: 1.35, gruen: 9, see: 0.42, deckt: 0.75, luft: 0.003, trinkgeld: 14 };      // chance je Abend; turmRiesen: So viel höher muss der Turm aus Riesengemüse sein, see: Anteil Sauce, deckt: so viel der Vorlage muss gemalt sein
+export const WUNSCH = { chance: [0, 0, 0.45, 0.55, 0.6], turmRiesen: 1.35, gruen: 9, see: 0.42, deckt: 0.75, luft: 0.003, trinkgeld: 14, beides: 3 };      // chance je Abend; turmRiesen: So viel höher muss der Turm aus Riesengemüse sein, see: Anteil Sauce, deckt: so viel der Vorlage muss gemalt sein
 
 // ---------- Makel und ihre feinen Namen ----------
 // Wer den Namen zum richtigen Makel sagt, hat die Panne in eine Spezialität verwandelt.

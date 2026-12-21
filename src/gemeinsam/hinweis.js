@@ -15,7 +15,7 @@ import { regeln, datenVon } from './orte/index.js';
 // weiterer Herd (brät von selbst), aus der Schneidemaschine nimmt man Geschnittenes wie vom Brett
 const fritteusen = (z) => PLAN.FRITTEUSEN.filter((id) => steht(z, id)), hitze = (z) => [...PFANNEN, ...PLAN.TOEPFE, ...fritteusen(z)], brater = (z) => [...PFANNEN, ...fritteusen(z)];
 const bretter = (z) => (STATIONEN.schneider && steht(z, 'schneider') ? [...PLAN.BRETTER, 'schneider'] : PLAN.BRETTER), istFritteuse = (id) => STATIONEN[id]?.art === 'fritteuse', istTopf = (id) => STATIONEN[id]?.art === 'topf';
-const schiene = (z) => regeln(z.ort).ausgabe === 'schiene';
+const schiene = (z) => ['schiene', 'klappe'].includes(regeln(z.ort).ausgabe);      // der Gast steht selbst an der Durchreiche: Dort reicht man ihm den Teller hinüber
 const menge = (l) => l.reduce((a, t) => a + koerper(t).anteil, 0), von = (l, z) => l.filter((t) => t.z === z), sorten = (l) => [...new Set(l.map((t) => t.z))], N = (z) => ZUTATEN[z].name;
 export const istGar = (t, art) => (art === 'gekocht' ? t.k >= GAR.roh + 0.12 : t.k >= GAR.roh + 0.08);
 /** Beim Braten, für jedes Stück: warten, wenden (Unterseite golden), eilt (gleich schwarz), gut (gar und braun, raus damit), schwarz */
@@ -60,7 +60,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   const brand = hitze(z).find((id) => z.gef[id].feuer > 0);
   if (brand) { if (h?.art === 'loescher') dazu(brand, 'loeschen', 'Löschen! Knopf gedrückt halten', 'feuer'); else if (!h && z.geraete.loescher) dazu('loescher', 'nehmen', 'Feuerlöscher holen!', 'feuer'); }
   if (h?.art === 'loescher' && !brand) dazu('loescher', 'zurueck', 'Löscher zurückhängen', 'weg');
-  if (!h) for (const id of brater(z)) { const g = z.gef[id], s = sorten(g.teile), heiss = s.filter((x) => von(g.teile, x).some((t) => Math.max(...t.b) > 1.4)), wo = istFritteuse(id) ? 'Fritteuse' : 'Pfanne'; if (frei(id) && !g.feuer && heiss.length) dazu(id, heiss.length < s.length ? 'nehmen:' + heiss[0] : 'nehmen', g.hitze ? `Schnell aus der ${wo}, da raucht es!` : `Verkohltes aus der ${wo} nehmen`, 'retten'); }
+  if (!h) for (const id of brater(z)) { const g = z.gef[id], s = sorten(g.teile), heiss = s.filter((x) => von(g.teile, x).some((t) => Math.max(...t.b) > 1.4)), wo = istFritteuse(id) ? 'aus der Fritteuse' : STATIONEN[id].rost ? 'vom Rost' : 'aus der Pfanne'; if (frei(id) && !g.feuer && heiss.length) dazu(id, heiss.length < s.length ? 'nehmen:' + heiss[0] : 'nehmen', g.hitze ? `Schnell ${wo}, da raucht es!` : `Verkohltes ${wo} nehmen`, 'retten'); }
   // Kaffee (Raststätte): Die Maschine füllt die Tasse von selbst. Ist sie voll, muss sie weg, sonst läuft sie über. Bestellt hat ihn, wer an der Durchreiche steht
   const R = regeln(z.ort), maschine = R.getraenk === 'kaffee' && steht(z, 'kaffee') ? z.gef.kaffee : null, kaffee = !maschine ? [] : Object.values(z.gaeste).filter((g) => g.durst && !g.glas && g.platz && ['wartet', 'schaut'].includes(g.zustand)).sort((a, b) => (a.seit || 0) - (b.seit || 0));
   if (maschine && !h && maschine.tasse && kaffeeVoll(maschine, z.t) >= KAFFEE.gut[0]) dazu('kaffee', 'nehmen', 'Der Kaffee ist durch: Tasse nehmen, bevor sie überläuft', 'retten');
@@ -72,7 +72,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   const will = Object.values(z.gaeste).filter((g) => g.zustand === 'bestellen').sort((a, b) => a.geduld - b.geduld), wartet = plan.best.length;
   const aufnehmen = () => { for (const g of will) dazu(g.tisch, 'bestellung', `Bestellung an Tisch ${STATIONEN[g.tisch].nr} aufnehmen`, 'bestellung'); };
   const eilig = will.some((g) => g.geduld < g.geduldMax * 0.55); if (!wartet || (eilig && !h)) aufnehmen();
-  if (h?.art === 'teller' && h.dreckig) dazu('spuele', 'abstellen', spuelerFrei(z, h.anzahl || 1) ? 'Schmutzige Teller in den Geschirrspüler' : 'Schmutzige Teller in die Spüle', 'abwasch');
+  if (h?.art === 'teller' && h.dreckig) { if (R.karton) dazu(Object.keys(STATIONEN).find((id) => STATIONEN[id].art === 'muell' && STATIONEN[id].raum === sp.raum) || 'muell', 'weg', 'Kartonteller in den Kübel', 'abwasch'); else dazu('spuele', 'abstellen', spuelerFrei(z, h.anzahl || 1) ? 'Schmutzige Teller in den Geschirrspüler' : 'Schmutzige Teller in die Spüle', 'abwasch'); }
   // Wein: wer ihn bestellt hat und noch kein Glas hat. Mit der Flasche in der Hand gleich hin. Holen: wer ohnehin im Saal steht, sofort (der Wagen steht dort, und ein Glas schenkt dem Gast Geduld),
   // aus der Küche erst, wenn dort nichts drängt. Nie eine zweite Flasche, solange ein Kollege eine trägt, und nie mit einem Rest, der nur einen Fingerhut gibt
   const durst = !R.wein ? [] : Object.values(z.gaeste).filter((g) => g.durst && !g.glas && ['wartet', 'isst'].includes(g.zustand) && (!z.tische[g.tisch].wer || z.tische[g.tisch].wer === sp.id)).sort((a, b) => (a.seit || 0) - (b.seit || 0));
@@ -141,7 +141,7 @@ function mensa(z, sp, dazu, frei) {
   schoepfen(false);
   abwasch(z, dazu, frei); putzen(z, sp, dazu);
 }
-function abwasch(z, dazu, frei) { for (const id in z.tische) if (z.tische[id].dreckig && !z.tische[id].gast) dazu(id, 'abraeumen', `Tisch ${STATIONEN[id].nr} abräumen`, 'abwasch'); if (z.gef.spuele.sauber > 0 && frei('spuele')) dazu('spuele', 'ausraeumen', 'Geschirrspüler ausräumen', 'abwasch'); if (z.gef.spuele.schmutzig > 0 && frei('spuele')) dazu('spuele', 'mini', 'Teller abwaschen', 'abwasch'); }
+function abwasch(z, dazu, frei) { for (const id in z.tische) if (z.tische[id].dreckig && !z.tische[id].gast) dazu(id, 'abraeumen', `${STATIONEN[id].steh ? 'Stehtisch' : 'Tisch'} ${STATIONEN[id].nr} abräumen`, 'abwasch'); if (z.gef.spuele.sauber > 0 && frei('spuele')) dazu('spuele', 'ausraeumen', 'Geschirrspüler ausräumen', 'abwasch'); if (z.gef.spuele.schmutzig > 0 && frei('spuele')) dazu('spuele', 'mini', 'Teller abwaschen', 'abwasch'); }
 function putzen(z, sp, dazu, nass) {
   const h = sp.hand, wischen = () => { const l = Object.values(z.pfuetzen), weit = (p) => Math.hypot(p.x - RAUM[p.raum].tuer, p.z - RAUM[p.raum].tuerZ) + (p.raum === sp.raum ? 0 : 1), p = l.sort((a, b) => weit(a) - weit(b))[0]; if (p) { if (h?.art === 'mopp') dazu('p:' + p.id, 'wischen', 'Pfütze aufwischen', 'putzen'); else if (!h && z.geraete.mopp) dazu('mopp', 'nehmen', 'Mopp holen, da ist es rutschig', 'putzen'); } };
   if (nass) { wischen(); return; }
@@ -169,7 +169,7 @@ function wohin(z, plan, l, frei, wer) {
   const brett = platz(z, frei, l.length), fuer = meine.length ? meine : auch, gross = fuer.find((o) => zuGross(o.l, o.teil)); if (!fuer.length || s.every((x) => ZUTATEN[x].fertig)) return null;      // was fertig aus der Schale kommt, legt niemand aufs Brett
   if (gross && hatGeraet(z, 'schneider') && frei('schneider') && !z.gef.schneider.teile.length && l.length <= GERAET.schneider.platz) return ['schneider', 'ablegen', `${N(gross.teil.z)} in die Schneidemaschine`, 'ablegen'];
   if (gross && brett) return [brett, 'ablegen', `${N(gross.teil.z)} aufs Brett`, 'ablegen'];
-  if (!schwarz(l) && !fuer.every((o) => bereit(o.l, o.teil))) for (const o of [...fuer, ...auch.filter((o) => !zuGross(o.l, o.teil))]) if (o.teil.art !== 'roh' && !bereit(o.l, o.teil)) { const k = herdFrei(z, frei, o.teil, l); if (k) return [k, 'ablegen', `${N(o.teil.z)} ${istTopf(k) ? 'in den Topf' : istFritteuse(k) ? 'in die Fritteuse' : 'in die Pfanne'}`, 'ablegen']; }
+  if (!schwarz(l) && !fuer.every((o) => bereit(o.l, o.teil))) for (const o of [...fuer, ...auch.filter((o) => !zuGross(o.l, o.teil))]) if (o.teil.art !== 'roh' && !bereit(o.l, o.teil)) { const k = herdFrei(z, frei, o.teil, l); if (k) return [k, 'ablegen', `${N(o.teil.z)} ${istTopf(k) ? 'in den Topf' : istFritteuse(k) ? 'in die Fritteuse' : STATIONEN[k].rost ? 'auf den Rost' : 'in die Pfanne'}`, 'ablegen']; }
   return brett ? [brett, 'ablegen', `${N(s[0])} kurz aufs Brett legen`, 'ablegen'] : null;
 }
 /** Mit einem sauberen Teller in der Hand */
@@ -189,7 +189,7 @@ function kochen(z, plan, dazu, frei) {
   for (const id of PLAN.TOEPFE) if (z.gef[id].teile.length && z.gef[id].ruhe > HERD.ueberkochen * 0.62 && frei(id)) dazu(id, 'mini', 'Umrühren, sonst kocht es über!', 'kochen');
   for (const b of plan.best) for (const o of b.offen) if (fertig(o) && brater(z).includes(o.q.wo)) holen(b, o);      // Gares in der Pfanne wartet nicht
   for (const b of plan.best) {
-    if (!b.offen.length) { if (!amPass(b, frei)) continue; if (b.teller.t.fertig) { if (b.teller.wo === b.g.platz) dazu(b.teller.wo, 'reichen', `Teller für ${b.g.name} hinüberreichen`, 'servieren'); else dazu(b.teller.wo, 'nehmen', 'Fertigen Teller nehmen', 'teller'); } else dazu(b.teller.wo, 'mini', b.g.wunsch ? `Anrichten: ${WUENSCHE[b.g.wunsch].tu}` : b.r.sauce ? 'Anrichten: Sauce drüber, Pannen verstecken' : 'Anrichten: Pannen verstecken', 'anrichten'); continue; }
+    if (!b.offen.length) { if (!amPass(b, frei)) continue; if (b.teller.t.fertig) { if (b.teller.wo === b.g.platz) dazu(b.teller.wo, 'reichen', `Teller für ${b.g.name} hinüberreichen`, 'servieren'); else dazu(b.teller.wo, 'nehmen', 'Fertigen Teller nehmen', 'teller'); } else dazu(b.teller.wo, 'mini', b.g.wunsch ? `Anrichten: ${datenVon(z.ort).WUENSCHE[b.g.wunsch].tu}` : b.r.sauce ? `Anrichten: ${PLAN.TUNKE2 ? (b.r.tunke === 2 ? PLAN.TUNKE2 : PLAN.TUNKE).name + ' drauf' : 'Sauce drüber'}, Pannen verstecken` : 'Anrichten: Pannen verstecken', 'anrichten'); continue; }
     for (const o of b.offen) {
       const { teil, q } = o; if (!q && ZUTATEN[teil.z].fertig) { if (amPass(b, frei)) spaeter.push(() => dazu(PLAN.VORRAT[teil.z], 'nehmen', `${N(teil.z)} holen`, 'holen')); else if (!b.teller) spaeter.push(tellerHolen); continue; }      // liegt fertig in der Schale: erst holen, wenn der Teller dasteht
       if (!q) { if (teil.z === 'steak' ? herdFrei(z, frei, teil, [1]) || platz(z, frei, 1) : platz(z, frei, 1)) spaeter.push(() => dazu(PLAN.VORRAT[teil.z], 'nehmen', teil.z === 'steak' ? 'Steak aus dem Kühlschrank holen' : `${N(teil.z)} holen`, 'holen')); continue; }
@@ -198,7 +198,7 @@ function kochen(z, plan, dazu, frei) {
       else if (istTopf(q.wo)) zuletzt.push(() => dazu(q.wo, 'mini', b.r.salz && z.gef[q.wo].salz < 4 ? 'Umrühren und salzen, bis alles gar ist' : 'Umrühren, bis alles gar ist', 'kochen'));      // der Topf kocht auch ohne Aufsicht, die Pfanne nicht
       else if (istFritteuse(q.wo)) continue;      // die brät von selbst, bis sie klingelt
       else if (q.wo === 'schneider') { if (zuGross(q.l, teil) || herdFrei(z, frei, teil, q.l)) dazu(q.wo, 'nehmen' + nur(z, q, b, false), `${N(teil.z)} aus der Schneidemaschine nehmen`, 'nehmen'); }
-      else if (PFANNEN.includes(q.wo)) dazu(q.wo, 'mini', `${N(teil.z)} braten: wenden, sobald es golden leuchtet`, 'kochen');
+      else if (PFANNEN.includes(q.wo)) dazu(q.wo, 'mini', `${N(teil.z)} ${STATIONEN[q.wo].rost ? 'grillieren' : 'braten'}: wenden, sobald es golden leuchtet`, 'kochen');
       else if (zuGross(q.l, teil) && z.gef[q.wo].teile.length < MAX_TEILE) dazu(q.wo, 'mini', q.l.length >= teil.stuecke ? `${N(teil.z)}: Ein Stück ist noch viel zu gross` : `${N(teil.z)} in ${teil.stuecke} Stücke schneiden`, 'schneiden');
       else if (herdFrei(z, frei, teil, q.l)) dazu(q.wo, 'nehmen' + nur(z, q, b, false), `${N(teil.z)} nehmen`, 'nehmen');
     }

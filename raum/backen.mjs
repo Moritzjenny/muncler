@@ -108,14 +108,15 @@ async function haupt() {
       if (!nachbar.size) break;
       for (const [i, q] of nachbar) if (q.length) farbe[i] = [0, 1, 2].map((a) => (q.reduce((x, c) => x + c[a], 0) / q.length) * 0.82);
     }
-    // Beide Dateien teilen sich dasselbe Raster für die Orte: So passen ihre Kanten ohne Ritzen aneinander
-    const rand = { min: [9e9, 9e9, 9e9], max: [-9e9, -9e9, -9e9] }; for (const t of netz) for (let i = 0; i < 3; i++) for (let a = 0; a < 3; a++) { const x = pos[t[i]][a]; if (x < rand.min[a]) rand.min[a] = x; if (x > rand.max[a]) rand.max[a] = x; }
+    // Beide Dateien teilen sich dasselbe Raster für die Orte: So passen ihre Kanten ohne Ritzen aneinander.
+    // genau: Ein Ort im Freien ist viel grösser als eine Küche. Mit 14 Bit lägen die Punkte dort 2 mm auseinander, und Feines flimmert: Darum bekommt er 16
+    const rand = { min: [9e9, 9e9, 9e9], max: [-9e9, -9e9, -9e9], stufen: RAEUME[name].genau ? 65535 : 16383 }; for (const t of netz) for (let i = 0; i < 3; i++) for (let a = 0; a < 3; a++) { const x = pos[t[i]][a]; if (x < rand.min[a]) rand.min[a] = x; if (x > rand.max[a]) rand.max[a] = x; }
     schreibe(name, netz.filter((t) => !nurIch(t[4])), pos, farbe, sto, stoffe, rand); schreibe(`${name}-ich`, netz.filter((t) => nurIch(t[4])), pos, farbe, sto, stoffe, rand);
     console.log(`${name}: ${alle.length} Dreiecke, davon ${obenZahl} von oben und ${sichtbar.length - obenZahl} nur in der Ich-Sicht zu sehen → ${netz.length} gebacken (${netz.filter((t) => nurIch(t[4])).length} nur Ich-Sicht) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
 }
 
-function schreibe(name, netz, pos, farbe, sto, stoffe, { min, max }) {
+function schreibe(name, netz, pos, farbe, sto, stoffe, { min, max, stufen }) {
   const neu = new Map(), vp = [], vc = [], ind = [];
   for (const t of netz) for (let i = 0; i < 3; i++) {
     const p = pos[t[i]], c = farbe[t[i]].slice(0, 3).map((x) => Math.max(0, Math.min(255, Math.round(srgb(x) * 255)))), m = stoffe[sto[t[i]] % stoffe.length].muster;
@@ -124,14 +125,14 @@ function schreibe(name, netz, pos, farbe, sto, stoffe, { min, max }) {
     ind.push(j);
   }
   const nV = vp.length, nI = ind.length;
-  const kopf = Buffer.alloc(40); kopf.writeUInt32LE(0x4d434e32, 0); kopf.writeUInt32LE(nV, 4); kopf.writeUInt32LE(nI, 8);
+  const kopf = Buffer.alloc(40); kopf.writeUInt32LE(0x4d434e32, 0); kopf.writeUInt32LE(nV, 4); kopf.writeUInt32LE(nI, 8); kopf.writeUInt32LE(stufen, 12);
   for (let a = 0; a < 3; a++) { kopf.writeFloatLE(min[a], 16 + a * 4); kopf.writeFloatLE(max[a] - min[a], 28 + a * 4); }
   // Punkte stehen in der Reihenfolge ihres ersten Gebrauchs: der Abstand zum neuesten Punkt ist meist sehr klein
   const ebene = (werte, bytes) => { const n = werte.length, aus = Buffer.alloc(n * bytes); for (let i = 0; i < n; i++) for (let b = 0; b < bytes; b++) aus[b * n + i] = (werte[i] >>> (8 * b)) & 255; return aus; };
   let neuester = 0; const iz = ind.map((i) => { const d = neuester - i; if (!d) neuester++; return d; });
   const zick = (d, bits) => { const h = 1 << (bits - 1), m = (1 << bits) - 1; d = ((d + h) & m) - h; return (d << 1) ^ (d >> 31); };
   const teile = [kopf, ebene(iz, 3)];
-  for (let a = 0; a < 3; a++) { let alt = 0; teile.push(ebene(vp.map((p) => { const q = Math.round(((p[a] - min[a]) / (max[a] - min[a])) * 16383), d = zick(q - alt, 16); alt = q; return d; }), 2)); }
+  for (let a = 0; a < 3; a++) { let alt = 0; teile.push(ebene(vp.map((p) => { const q = Math.round(((p[a] - min[a]) / (max[a] - min[a])) * stufen), d = zick(q - alt, 16); alt = q; return d; }), 2)); }
   for (let a = 0; a < 4; a++) { let alt = 0; teile.push(ebene(vc.map((c) => { const d = zick(c[a] - alt, 8) & 255; alt = c[a]; return d; }), 1)); }
   const alles = Buffer.concat(teile);
   writeFileSync(new URL(`../web/raum-${name}.bin`, import.meta.url), alles);

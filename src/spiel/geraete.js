@@ -18,6 +18,15 @@ export const pfanne = () => bauen((b) => {
   b.mit(EISEN).dreh([[0.215, -0.016], [0.25, -0.01], [0.345, 0.085], [0.345, 0.098]], 20, { boden: true });
   b.in(() => { b.drehY(-0.62); b.mit(F.gold).rohr([[0.335, 0.07, 0], [0.43, 0.105, 0]], [0.034, 0.028], 6); b.mit(GRIFF).rohr([[0.42, 0.1, 0], [0.5, 0.13, 0], [0.68, 0.165, 0], [0.78, 0.165, 0]], [0.026, 0.036, 0.038, 0.026], 7); b.mit(F.gold).bei(0.6, 0.19, 0, () => b.kugel(0.016, 1, 0)); });
 });
+/** Schwenkrost der Chilbi: liegt wie die Pfanne (Boden bei y = 0, gleicher Rand), hängt aber an drei Ketten. Die Glut darunter gehört zum Raum */
+export const schwenkrost = () => bauen((b) => {
+  const reif = (r, y, d) => b.dreh([[r - d, y], [r, y - d], [r + d, y], [r, y + d], [r - d, y]], 28);
+  b.mit(EISEN); reif(0.25, -0.004, 0.009); reif(0.34, 0.098, 0.009); for (let i = -8; i <= 8; i++) { const x = i * 0.029, l = Math.sqrt(0.25 * 0.25 - x * x); b.rohr([[x, -0.004, -l], [x, -0.004, l]], 0.0045, 4); }
+  for (const z of [-0.12, 0.12]) { const l = Math.sqrt(0.25 * 0.25 - z * z); b.rohr([[-l, -0.009, z], [l, -0.009, z]], 0.0055, 4); }
+  for (let i = 0; i < 14; i++) { const w = (i / 14) * Math.PI * 2; b.rohr([[Math.cos(w) * 0.25, -0.004, Math.sin(w) * 0.25], [Math.cos(w) * 0.34, 0.098, Math.sin(w) * 0.34]], 0.004, 4); }
+  b.mit(EISEN2); for (let i = 0; i < 3; i++) { const w = 0.5 + (i / 3) * Math.PI * 2, a = [Math.cos(w) * 0.34, 0.098, Math.sin(w) * 0.34]; for (let j = 0; j < 9; j++) { const u = j / 9, v = (j + 0.8) / 9, p = (t) => [a[0] * (1 - t), a[1] + (0.94 - a[1]) * t, a[2] * (1 - t)]; b.rohr([p(u), p(v)], j % 2 ? 0.0075 : 0.005, 4); } }
+  b.bei(0, 0.94, 0, () => reif(0.03, 0, 0.007));
+});
 export const OEL = new MeshPhongMaterial({ color: 0xd8a636, transparent: true, opacity: 0.32, shininess: 160, specular: 0xfff0c8, depthWrite: false });
 export function oel() { const m = new Mesh(new CylinderGeometry(0.236, 0.236, 0.004, 24), OEL); m.position.y = 0.003; m.receiveShadow = true; return m; }
 

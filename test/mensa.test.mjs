@@ -36,8 +36,8 @@ function mitGast(mittag = 1, samen = 7, wunsch = null, gericht = 'menu1') {
   gast.gericht = gericht; gast.wunsch = wunsch; delete gast.teile; const t = k.rezeptFuer(gast); if (t) gast.teile = t; k.plan.gast = 1e9; return { ...m, gast, pass: gast.platz };      // er will genau dieses Menü mit diesem Wunsch, und heute kommt sonst keiner mehr
 }
 
-test('Mensa: Sie ist gebaut, kommt nach der Raststätte und hat ihre eigenen Regeln, Gerichte und Gäste', () => {
-  const o = stufe(ERSTE); assert.deepEqual([o.ort, o.abend], ['mensa', 1]); assert.equal(naechsteStufe(2), ERSTE, 'nach der zweiten Schicht an der Raststätte geht es in die Mensa'); assert.equal(stufe(naechsteStufe(ERSTE)).ort, 'mensa'); assert.notEqual(stufe(naechsteStufe(ERSTE + 1)).ort, 'mensa');
+test('Mensa: Sie ist gebaut, kommt nach der Chilbi und hat ihre eigenen Regeln, Gerichte und Gäste', () => {
+  const o = stufe(ERSTE); assert.deepEqual([o.ort, o.abend], ['mensa', 1]); assert.equal(naechsteStufe(4), ERSTE, 'nach dem zweiten Abend an der Chilbi geht es in die Mensa'); assert.equal(stufe(naechsteStufe(ERSTE)).ort, 'mensa'); assert.notEqual(stufe(naechsteStufe(ERSTE + 1)).ort, 'mensa');
   const R = regeln('mensa'), D = datenVon('mensa'); assert.equal(R.ausgabe, 'schoepftisch'); assert.ok(!R.karten && !R.wein && !R.hummer && !R.kontrolle);
   assert.deepEqual(gerichteVon('mensa'), ['menu1', 'menu2']); assert.ok(gaesteVon('mensa').length >= 5);
   for (const g of gerichteVon('mensa')) for (const t of GERICHTE[g].teile) { assert.ok(ZUTATEN[t.z].sack && ZUTATEN[t.z].kelle >= 1, `${t.z} kommt sackweise und kellenweise`); assert.ok(D.KESSEL.zeit[t.z] && D.KESSEL.ansetzen[t.z], `${t.z} hat eine Kochzeit`); assert.ok(t.stuecke <= ZUTATEN[t.z].kelle, `${t.z}: Eine Kelle reicht für eine Portion`); }
@@ -211,8 +211,8 @@ test('Mensa: Auch Anfänger bringen beide Mittage zu Ende, und die Mensa bleibt 
   for (const n of [1, 2, 4]) for (const mittag of [1, 2]) { const { k, hang, ende } = spiele(n, 1, 77 + mittag, Anfaenger, { stufe: ERSTE - 1 + mittag }); assert.deepEqual(hang, [], `${n} Köche, Mittag ${mittag}: niemand hängt fest`); assert.equal(k.z.phase, 'ende'); assert.equal(ende.zu, false, 'die Mensa bleibt offen'); assert.ok(ende.bedient >= 6 && ende.sterne >= 4, `${n} Köche, Mittag ${mittag}: bedient ${ende.bedient}, Sterne ${ende.sterne}`); }
 });
 
-test('Laufbahn: Von der Raststätte geht es in die Mensa und von dort weiter; die Zeitung weiss, wohin', () => {
-  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.einstellen({ stufe: 2 }); k.los([]); k.beenden(false); assert.equal(z.ende.weiter, 'mensa');
+test('Laufbahn: Von der Chilbi geht es in die Mensa und von dort weiter; die Zeitung weiss, wohin', () => {
+  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.einstellen({ stufe: ERSTE - 1 }); k.los([]); assert.equal(z.ort, 'chilbi'); k.beenden(false); assert.equal(z.ende.weiter, 'mensa');
   aus.length = 0; k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe, z.phase], ['mensa', 1, ERSTE, 'abend']); assert.ok(aus.some((m) => m.t === 'alles' && m.z.ort === 'mensa'), 'alle erfahren vom Umzug'); assert.ok(z.gef.kessel1 && z.gef.schale1 && !z.gef.pfanne1, 'in der Mensa stehen Kessel statt Pfannen');
   k.beenden(false); assert.equal(z.ende.weiter, null, 'noch ein Mittag am selben Ort'); k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['mensa', 2, ERSTE + 1]);
   k.beenden(false); const dann = stufe(naechsteStufe(ERSTE + 1)); assert.equal(z.ende.weiter, dann.ort); k.befehl('a', { t: 'start' }); assert.equal(z.ort, dann.ort); assert.ok(!z.gef.kessel1, 'nach der Mensa sind die Kessel weg');

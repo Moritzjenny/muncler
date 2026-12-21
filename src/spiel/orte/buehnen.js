@@ -2,5 +2,6 @@
 // welt.js ruft die Bühne des Orts auf: einrichten(welt, kueche, saal), uebernehmen(welt, z), schritt(welt, dt, z, t), ereignis(welt, m).
 import { AUSFAHRT } from './ausfahrt/buehne.js';
 import { MENSA } from './mensa/buehne.js';
+import { CHILBI } from './chilbi/buehne.js';
 
-export const BUEHNEN = { ausfahrt: AUSFAHRT, mensa: MENSA };
+export const BUEHNEN = { ausfahrt: AUSFAHRT, mensa: MENSA, chilbi: CHILBI };

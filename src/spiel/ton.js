@@ -209,6 +209,11 @@ export class Ton {
       case 'schritt': W(0, 0.06, Z(350, 520), 0.05, 1); break;
       case 'wecker': for (let i = 0; i < 22; i++) this.glocke(t + i * 0.06, i % 2 ? 2350 : 2120, 0.09, 0.2 * k, z, [1, 2.4, 3.1]); break;
       case 'schulglocke': for (let i = 0; i < 26; i++) this.glocke(t + i * 0.055, i % 2 ? 1560 : 1640, 0.1, 0.17 * k, z, [1, 2.4, 3.6]); break;
+      // Chilbi: Der Trommler zählt vier Schläge vor, dann der Tusch (zwei kurze, ein langer Akkord, Pauke und Becken) und ein paar Takte Humpa hinterher
+      case 'anzaehlen': for (let i = 0; i < 4; i++) { W(i * 0.8, 0.5, 2600, 0.035, 3); this.ton_(t + i * 0.8, 1500, 900, 0.03, 0.3 * k, 'triangle', z); } break;
+      case 'tusch': { const blech = (dt, n, d, l) => { const f = hz(n); this.ton_(t + dt, f * 0.97, f, d, l * k, 'sawtooth', z); this.ton_(t + dt, f * 2, f * 2, d * 0.8, l * 0.3 * k, 'square', z); this.ton_(t + dt, f * 1.005, f * 1.005, d, l * 0.5 * k, 'sawtooth', z); };
+        for (const [dt, d] of [[0, 0.13], [0.2, 0.13], [0.4, 0.95]]) { for (const n of [53, 60, 65, 69, 72]) blech(dt, n, d, n === 72 ? 0.11 : 0.075); this.ton_(t + dt, 120, 48, 0.2, 0.8 * k, 'sine', z); } W(0.4, 0.55, 7600, 1.1, 0.4); W(0.4, 0.3, 4200, 0.7, 0.5);
+        for (let i = 0; i < 6; i++) { const u = 1.5 + i * 0.3, leise = 1 - i * 0.13; if (i % 2) for (const n of [65, 69, 72]) blech(u, n, 0.1, 0.04 * leise); else { blech(u, i % 4 ? 48 : 41, 0.2, 0.13 * leise); this.ton_(t + u, 110, 50, 0.14, 0.4 * leise * k, 'sine', z); } } break; }
       case 'pieps': for (let i = 0; i < 3; i++) this.ton_(t + i * 0.22, 1760, 1760, 0.12, 0.2 * k, 'square', z); break;
       case 'saege': this.ton_(t, 130, 210, 2.1, 0.22 * k, 'sawtooth', z); W(0, 0.25, 4200, 2.1, 0.4); for (let i = 0; i < 8; i++) W(0.25 + i * 0.22, 0.5, 6200, 0.07, 1.6); break;
       case 'spuelt': W(0, 0.5, 900, 1.3, 0.5); W(0.1, 0.3, 2600, 1.1, 0.6); this.ton_(t, 70, 62, 1.3, 0.3 * k, 'sine', z); break;

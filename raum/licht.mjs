@@ -4,10 +4,13 @@ import '../src/gemeinsam/orte/index.js';      // trägt die Grundrisse aller Ort
 const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7], REGEN = [0.68, 0.82, 0.98], MITTAG = [1.0, 0.95, 0.8], WEISS = [1.0, 0.96, 0.86];
 /** Jeder Raum, der gebacken wird: an welchem Ort er steht, in welcher Datei er gebaut wird und wie die Funktion dort heisst */
 export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche' }, saal: { ort: 'cuisine', datei: 'saal', baut: 'saal' }, 'ausfahrt-kueche': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'kueche' }, 'ausfahrt-saal': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'saal' },
-  'mensa-kueche': { ort: 'mensa', datei: 'mensa', baut: 'kueche' }, 'mensa-saal': { ort: 'mensa', datei: 'mensa', baut: 'saal' } };
+  'mensa-kueche': { ort: 'mensa', datei: 'mensa', baut: 'kueche' }, 'mensa-saal': { ort: 'mensa', datei: 'mensa', baut: 'saal' },
+  'chilbi-kueche': { ort: 'chilbi', datei: 'chilbi', baut: 'kueche', genau: true }, 'chilbi-saal': { ort: 'chilbi', datei: 'chilbi', baut: 'saal', genau: true } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
 const weit = (y, z) => [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) => [[x, y, z], [x, y - 1.6, z - 1.2]]);
+// Dieselben Kameras für einen Ort, an dem der Blick von oben näher heranfährt (KAMERA im Plan): breites Bild, schmales Bild, Handy im Hochformat. bis: so weit fährt die Kamera zur Seite mit
+const heran = (saal, m, bis, vor = 0.5) => [-1, -0.5, 0, 0.5, 1].flatMap((f) => { const x = f * bis, v = saal ? vor : 0, n = [0.6, (saal ? -0.4 : -0.6) + v], zu = (p, q = n) => [x, q[0] + (p[0] - q[0]) * m, q[1] + (p[1] - q[1]) * m]; return [zu([5.3, (saal ? 8.8 : 8) + v]), zu([4.49, (saal ? 8.8 : 8) * 0.8 + v]), zu([9.9, saal ? 8.6 : 8], [0.1, saal ? -0.1 : -0.3])]; });
 // Ich-Sicht: Augen überall, wo man stehen (1,4 m) oder liegen (0,45 m) kann. Was nur von dort zu sehen ist, wird im Blick von oben nicht gezeichnet
 const ich = (raum, schritt = 0.9) => {
   const w = RAUM[raum], h = HINDERNISSE[raum], aus = [];
@@ -24,7 +27,7 @@ const seiten = (raum) => {
   const w = RAUM[raum], h = HINDERNISSE[raum], frei = (x, z) => x > w.x0 + 0.2 && x < w.x1 - 0.2 && z > w.z0 + 0.2 && z < w.z1 - 0.2 && !h.eckig.some(([a, c, e, g]) => x > a && x < e && z > c && z < g);
   return Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([x, z]) => frei(s.x + x * 0.85, s.z + z * 0.85)).flatMap(([x, z]) => [[s.x + x * 0.55, s.h + 0.78, s.z + z * 0.55], [s.x + x * 0.75, s.h + 1.1, s.z + z * 0.75]]));
 };
-const augen = (raum) => [...ich(raum), ...seiten(raum)];
+const augen = (raum, schritt) => [...ich(raum, schritt), ...seiten(raum)];
 
 const LICHT = {
   kueche: () => ({
@@ -99,6 +102,41 @@ const LICHT = {
       ...[[-10.6, -0.9], [-7.5, -0.9], [-10.6, 1.5], [-7.5, 1.5]].map(([x, z]) => ({ ort: [x, 2.85, z], radius: 0.3, farbe: WEISS, staerke: 1.6, frei: 0.25 })),      // Küche
     ],
   }),
+  // Chilbi: blaue Stunde. Vom Himmel kommt nur noch kühles Restlicht, warm sind die Kugellampen im Wagen, die Lichterketten, die Laternen und die Bühne.
+  // Der Festplatz liegt 3,14 m hinter der Klappe (in z): Seine Lampen stehen in der Küche um so viel weiter hinten, die des Wagens draussen um so viel weiter vorne
+  'chilbi-kueche': () => ({
+    auge: [0, 3.4, 4.6], kameras: [...heran(false, 0.6, 2.6), ...nah('k')], ich: augen('k', 0.7), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
+    grund: [0.2, 0.2, 0.24],
+    himmel: CHILBI_HIMMEL,
+    lampen: [
+      ...[-1.3, 1.1].map((x) => ({ ort: [x, 2.5, 0.1], radius: 0.3, farbe: WARM, staerke: 3.4, frei: 0.25 })),                              // Licht unter dem Dach
+      ...[[-2.2, 1.95, -0.62], [1.32, 1.95, -0.62], [-1.98, 1.72, 0.86], [1.98, 1.77, 0.55]].map((ort) => ({ ort, radius: 0.16, farbe: WARM, staerke: 0.7, frei: 0.5, weich: 0.3 })),      // Kugellampen: Ihr Licht kommt ein Stück vor der Wand her. Streift es die Wand, wirft jeder Rahmen einen langen, fleckigen Schatten
+      { ort: [-2.08, 0.95, 0.3], radius: 0.12, farbe: KERZE, staerke: 0.45, frei: 0.1 },                                                    // die Glut unter dem Rost
+      ...chilbiPlatz(-3.14),
+    ],
+  }),
+  'chilbi-saal': () => ({
+    auge: [0, 4.8, 8.4], kameras: [...heran(true, 0.9, 5.6, -0.25), ...heran(true, 0.9, 5.6, 0.2), ...nah('s'), [0, 1.6, 3.6]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    grund: [0.17, 0.19, 0.27],
+    himmel: CHILBI_HIMMEL,
+    lampen: [
+      ...chilbiPlatz(0),
+      ...[-1.3, 1.1].map((x) => ({ ort: [x, 2.5, 3.24], radius: 0.3, farbe: WARM, staerke: 3.0, frei: 0.25 })),                             // im Wagen
+    ],
+  }),
 };
+// Kühles Restlicht von oben, vom Horizont hinter der Bühne noch ein rosa Schein
+function CHILBI_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.2 + 0.42 * oben + 0.2 * Math.max(0, z), rot = Math.max(0, -z) * Math.max(0, 1 - oben * 2.2) * 0.5; aus[0] = k * 0.56 + rot; aus[1] = k * 0.68 + rot * 0.55; aus[2] = k * 1.0 + rot * 0.7; }
+/** Die Lampen des Festplatzes, um dz verschoben: Laternen, Lichterketten, Bühne, Buden, das Licht aus der Klappe und die Laternen auf den Stehtischen */
+function chilbiPlatz(dz) {
+  const an = (x, y, z, radius, farbe, staerke, frei = 0.3) => ({ ort: [x, y, z + dz], radius, farbe, staerke, frei });
+  return [
+    an(-4.6, 3.46, -2.9, 0.2, WARM, 5.5), an(4.55, 3.46, -2.75, 0.2, WARM, 5.5),
+    an(-3.2, 2.85, -3.6, 0.5, WARM, 1.6, 0.2), an(3.2, 2.85, -3.5, 0.5, WARM, 1.6, 0.2), an(0, 2.75, -2.8, 0.9, WARM, 2.2, 0.2), an(-5.8, 2.85, -1.3, 0.5, WARM, 1.4, 0.2), an(5.8, 2.85, -1.9, 0.5, WARM, 1.4, 0.2),
+    an(0, 2.5, -4.6, 0.8, WARM, 3.0, 0.2), an(-5.6, 2.1, -5.5, 0.6, WARM, 2.0, 0.2), an(5.9, 2.1, -5.3, 0.6, WARM, 2.0, 0.2),
+    an(-0.4, 1.7, 1.45, 0.5, WARM, 1.5, 0.15), an(-0.4, 1.55, 2.2, 0.4, WARM, 1.2, 0.15),
+    ...Object.values(S).filter((s) => s.art === 'tisch').map((s) => an(s.x + 0.2, s.h + 0.16, s.z - 0.16, 0.03, KERZE, 0.22, 0.08)),
+  ];
+}
 /** Das Licht eines Raums. Stellt dabei den Grundriss seines Orts ein: Kameras und Lampen richten sich nach dessen Stationen */
 export function licht(name) { amOrt(RAEUME[name].ort); return LICHT[name](); }

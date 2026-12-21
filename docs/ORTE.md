@@ -1,6 +1,6 @@
 # Die Laufbahn: acht Orte (Version 16)
 
-Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, der erste Ort («Letzte Ausfahrt») und das Finale**; die sechs
+Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, die Raststätte («Letzte Ausfahrt»), die Chilbi, die Mensa und das Finale**; die vier
 Orte dazwischen sind Plan und werden vorerst übersprungen (siehe «Im Code» und «Reihenfolge des Bauens»). Bilder zu jedem Ort:
 `docs/bilder/orte/`, dort erklärt `Bauvorlage.md` Stationen, Laufwege und Farben.
 
@@ -66,16 +66,37 @@ Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma 
 
 ### 2 · Chilbi (Imbisswagen) — alles in Griffweite, alle schauen zu
 
-- **Ablauf:** Vor der Klappe steht eine Schlange. Der Vorderste bestellt, bekommt sein Essen in die Hand und geht an den Stehtisch.
-- **Küche:** ein U von zwei Quadratmetern: Rost und Fritteuse links, Brett und Saucen unter der Klappe, Crêpeplatte rechts. Zwei
-  Köche kommen nicht aneinander vorbei, ausser der eine hebt den andern hinüber.
-- **Gerichte:** Bratwurst im Brot mit Senf; ab dem zweiten Abend Erdbeercrêpe.
-- **Kniff:** **Über der Theke sieht der Gast alles, darunter nichts.** Ein Feuer auf dem Rost sieht er sofort, die Wurst am Boden
-  nicht. Dazu der **Tusch der Blasmusik**: «Zwo, drei, vier!», dann hüpft, was niemand festhält.
-- **Neu:** Rost (mehrere Würste, einzeln wenden), Senflinie (Sauce als Schlangenlinie; «viel», «ohne», «Senf und Ketchup»), Crêpe
-  (giessen, verteilen, wenden, falten).
-- **Offen:** Was tun der dritte und vierte Koch? Vorschlag: draussen Stehtische abräumen und den Generator anwerfen, wenn die
-  Lichterkette ausgeht.
+**Gebaut (Version 16.4).** Vorlage: `docs/bilder/orte/02-Chilbi/`. Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md`
+unter «Chilbi».
+
+- **Ablauf:** Vor der Klappe steht eine Schlange. Wer vorne steht, tritt an einen der zwei Plätze an der Klappe, bestellt, bekommt
+  seinen Kartonteller auf den Sims gestellt, schaut ihn an, zahlt gleich dort, nimmt ihn in die Hand und isst an einem Stehtisch.
+  Kein Tablett, keine Kasse, kein Abwasch: Kartonteller gehen nie aus und nie kaputt, schmutzige kommen in den Kübel.
+- **Küche:** der Wagen von innen, 5 m breit und gut 2 m tief. Hinten (oben im Bild) die Theke unter der Klappe: zwei Bretter, zwei
+  Plätze auf dem Sims, die Kartonteller; daneben die Tür. Links hängt der Schwenkrost an seinem Galgen, in der Ecke dahinter
+  steht die Fritteuse (quer, Griff zum Gang). Vorne die Kühlbox mit den Würsten, der Brotkorb, die Kartoffeln, ab dem zweiten
+  Abend die Zwiebeln, daneben das Becken mit dem Kanister und der Kübel. Der Gang dazwischen ist gut einen Meter tief.
+- **Draussen** (der Festplatz) liegt wirklich hinter der Klappe: Die Durchreiche sitzt hier in der hinteren Wand der Küche, der
+  Versatz geht in z (`SCHIENE.durch.dz`), die Tür sitzt in derselben Wand. Von innen sieht man die Gesichter an der Klappe und
+  dahinter die Bühne, von draussen den Wagen mit Markise und Lichterkette, die Schlange, vier Stehtische mit karierten
+  Tüchern, die Buden, die Blasmusik auf ihrer Bühne und das Riesenrad (es dreht sich).
+- **Gerichte:** Bratwurst mit Bürli (Wurst vom Rost, das Bürli ganz dazu, Senf), Pommes Chilbi (Kartoffel in Stäbchen, Fritteuse,
+  Ketchup), ab dem zweiten Abend Zwiebelwurst (dazu drei Zwiebelscheiben vom Rost). Beim Anrichten stehen **zwei Flaschen**
+  bereit, Senf und Ketchup: Wer die falsche erwischt, hat einen Makel («Ketchup auf der Bratwurst?!»). Wünsche: «ohne Senf»,
+  «Senf UND Ketchup», «eine Schlangenlinie Senf», «im Ketchup ertränkt».
+- **Schwenkrost:** Er ist im Code eine Pfanne mit `rost: true`: Hitze, Bräune, Wenden, Feuer und Hinweise gelten wie dort. Im
+  Bild hängt er an Ketten über der Glut und pendelt leise; wer daran grilliert, hält ihn fest.
+- **Kniff 1, der Gast schaut zu:** Wer an der Klappe steht, sieht in den Wagen. Brennt der Rost oder die Fritteuse, hat er es
+  nach 0.7 Sekunden gesehen: ein halber Stern, Geduld und Trinkgeld weg. **Ausser ein Koch stellt sich in die Sichtlinie**
+  (für die Fritteuse heisst das: in die Ecke davor). Was am Boden liegt, sieht keiner.
+- **Kniff 2, der Tusch:** Die Blasmusik zählt an (vier Schläge, 3.2 Sekunden), dann kommt der Tusch: Was auf dem Rost liegt und
+  niemand festhält, dreht sich, und manchmal hüpft ein Stück herunter. Im offenen Minispiel am Rost ruckt alles. Am ersten
+  Abend zweimal, am zweiten dreimal.
+- **Zu dritt und zu viert:** Zwei passen bequem in den Wagen. Bei vielen Köchen lassen die Gäste ihre Kartonteller auf den
+  Stehtischen liegen, und einer muss hinaus und abräumen: Findet ein Gast deswegen keinen Tisch, isst er im Gehen, und jeder
+  zweite kostet einen halben Stern. Allein räumen die Gäste selbst ab.
+- **Werfen:** Die Klappe ist offen wie die Durchreichen (Version 16.3): Was hinausfliegt, trifft, wer davorsteht.
+- **Noch nicht gebaut:** Erdbeercrêpe (Teig giessen, verteilen, wenden, falten) und der Generator für die Lichterkette.
 
 ### 3 · Mensa (Berufsschule) — viel, schnell, aus drei Kesseln
 
@@ -238,8 +259,8 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
    Geschichte), Räume je Ort backen und nachladen, Blechköche und Probe je Ort. Das Finale muss dabei grün bleiben.
 2. **Letzte Ausfahrt** (gebaut)**:** prüft die Tablettschiene. Damit ist die Laufbahn spielbar: Raststätte, dann Finale.
 3. **Mensa** (gebaut, Version 16.2)**:** prüft das Schöpfen.
-4. **Chilbi** (als Nächstes, Wunsch von Moritz: «der Foodtruck»), dann **Hochzeit** (Tablett, Torte, freier Service).
-5. **Goldener Ochsen, Berghütte, Speisewagen** in dieser Reihenfolge.
+4. **Chilbi** (gebaut, Version 16.4)**:** prüft die Klappe: anstehen, zuschauen, Kartonteller, zwei Flaschen.
+5. **Goldener Ochsen, Berghütte, Hochzeit, Speisewagen** in dieser Reihenfolge (Moritz, 21.12.2026).
 
 Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 
@@ -251,7 +272,7 @@ Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 - **Alles wählbar, solange gebaut wird** (Wunsch von Moritz, 21.12.2026)**:** Unter «Wo geht es weiter?» steht jeder gebaute Ort von
   Anfang an zur Wahl, niemand muss die Laufbahn erst durchspielen (`ALLES_OFFEN` in `src/spiel/haupt.js`). Der wirklich erreichte
   Stand bleibt gespeichert. **Vor der Veröffentlichung wieder ausschalten.**
-- **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, Mensa,
-  dann Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
+- **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, Chilbi,
+  Mensa, dann Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
 - **Anzahl Abende:** 2, 2, 2, 3, 2, 1, 2. Das Fest ist ein einziger langer Abend.
 - **Chilbi zu viert:** siehe dort.

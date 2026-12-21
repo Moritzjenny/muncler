@@ -3,7 +3,7 @@ import { RAUM, STATIONEN, PLAN, freihalten, vorTuer } from '../../src/gemeinsam/
 import { hinweis, planen, bratStand, allesGar } from '../../src/gemeinsam/hinweis.js';
 import { ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
 import { zerteilen, koerper, drehMal, drehungUm, zuGross } from '../../src/gemeinsam/form.js';
-import { ABEND, ZUTATEN } from '../../src/gemeinsam/daten.js';
+import { ABEND, ZUTATEN, GERICHTE } from '../../src/gemeinsam/daten.js';
 import { rezept, vorlage } from '../../src/gemeinsam/wuensche.js';
 import { fachMitte } from '../../src/gemeinsam/tablett.js';
 
@@ -41,7 +41,7 @@ export class Roboter {
     this.wende = 0; if (art === 'topf') { if (g.teile.every((t) => t.k > 0.75)) { this.tu({ t: 'stand', z: id, teile: [], salz: 12 }); return zu(); } if (this.miniZeit % 3 < dt) this.tu({ t: 'stand', z: id, teile: [], ruehrt: true }); return; }
     if (art === 'pass' && g.teller?.tablett) return this.schoepfen(z, g, zu);
     if (art === 'pass' && this.miniZeit >= 3) { const g0 = planen(z).teller.find((p) => p.wo === id)?.b?.g, w = g0?.wunsch && richteAn(g.teller, g0); if (w) { this.tu({ t: 'stand', z: id, salz: g.teller.salz, ...w }); this.tu({ t: 'mini', an: false, fertig: true, fuer: g0.id }); this.pause = 0.2; return; } }
-    if (art === 'pass') { if (this.miniZeit < 3) return; const sauce = []; const schlimm = g.teller.teile.filter((t) => Math.max(...t.b) > 1.5 || t.d > 0.1); for (const t of schlimm.length ? schlimm : g.teller.teile.slice(0, 1)) for (let i = 0; i < 12; i++) sauce.push([t.p[0] * 1000 + Math.cos(i * 2.4) * Math.sqrt(i) * 16, t.p[1] * 1000 + 26, t.p[2] * 1000 + Math.sin(i * 2.4) * Math.sqrt(i) * 16, 26]); this.tu({ t: 'stand', z: id, teile: [], sauce, gruen: [[-110, 4, -70, 10]], salz: g.teller.salz }); return zu(true); }
+    if (art === 'pass') { if (this.miniZeit < 3) return; const sauce = [], zwei = GERICHTE[planen(z).teller.find((p) => p.wo === id)?.b?.g.gericht]?.tunke === 2; const schlimm = g.teller.teile.filter((t) => Math.max(...t.b) > 1.5 || t.d > 0.1); for (const t of schlimm.length ? schlimm : g.teller.teile.slice(0, 1)) for (let i = 0; i < 12; i++) sauce.push([t.p[0] * 1000 + Math.cos(i * 2.4) * Math.sqrt(i) * 16, t.p[1] * 1000 + 26, t.p[2] * 1000 + Math.sin(i * 2.4) * Math.sqrt(i) * 16, 26, ...(zwei ? [1] : [])]); this.tu({ t: 'stand', z: id, teile: [], sauce, gruen: [[-110, 4, -70, 10]], salz: g.teller.salz }); return zu(true); }
     if (art === 'spuele') { if (this.miniZeit > 2.5) { this.miniZeit = 0; this.tu(g.teile.length ? { t: 'sauber', teile: true } : { t: 'sauber' }); if (g.teile.length || g.schmutzig < 1) zu(); } }
   }
   /** Mensa: Kelle um Kelle ins richtige Fach (die Schlampigen treffen manchmal das falsche), bei Penne Sauce und Käse darüber, dann hinüberschieben */
@@ -55,7 +55,8 @@ export class Roboter {
 }
 
 /** Erfüllt einen Sonderwunsch so, wie es ein geschickter Mensch mit Physik auch könnte: neue Lage der Stücke, Sauce und Petersilie */
-export function richteAn(teller, g) {
+export function richteAn(teller, g) { const e = richte(teller, g), zwei = GERICHTE[g.gericht].tunke === 2; if (g.wunsch === 'beides') e.sauce = e.sauce.map((k, i) => (i % 2 ? [...k, 1] : k)); else if (zwei) e.sauce = e.sauce.map((k) => [...k, 1]); return e; }      // Chilbi: aus der richtigen Flasche, bei «beides» abwechselnd
+function richte(teller, g) {
   const teile = teller.teile, rund = (n, r, h) => Array.from({ length: n }, (_, i) => [Math.cos(i * 2.4) * Math.sqrt((i + 0.5) / n) * r, h, Math.sin(i * 2.4) * Math.sqrt((i + 0.5) / n) * r].map(Math.round)), gleich = teile.map((t) => ({ i: t.i, p: t.p, q: t.q })), normal = rund(12, 70, 40).map((p) => [...p, 24]), v = vorlage(g.wunsch, g.zeichen);
   if (v) return { teile: gleich, sauce: v.map(([x, z]) => [Math.round(x * 1000), 30, Math.round(z * 1000), 18]), gruen: [] };
   if (g.wunsch === 'gruen') return { teile: gleich, sauce: normal, gruen: rund(11, 150, 40).map((p) => [...p, 10]) };

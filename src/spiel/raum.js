@@ -59,7 +59,7 @@ export function raumAusDatei(puffer, stoff) {
   g.setAttribute('position', new BufferAttribute(pos, 3, true));
   g.setAttribute('farbe', new BufferAttribute(farbe, 4, true));
   const m = new Mesh(g, stoff);
-  const z = 65535 / 16383;
+  const z = 65535 / (k.getUint32(12, true) || 16383);      // so fein sind die Orte gerastert: 14 Bit, im Freien 16
   m.position.set(f(16), f(20), f(24)); m.scale.set(f(28) * z, f(32) * z, f(36) * z);
   m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix();
   return m;

@@ -366,6 +366,33 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Selber trinken:** 20 Sekunden lang geht man 1.3-mal so schnell, und die Hand zittert in den Minispielen (halb so stark wie bei
   «Fünf Espresso»).
 
+### Chilbi (Imbisswagen, Stufen 3 und 4)
+
+- **Ein Abend** dauert 5 Minuten (ab 18 Uhr). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung und
+  keinen Kritiker, aber Sonderwünsche (am ersten Abend bei 30 %, am zweiten bei 50 % der Gäste). Im Laden: der Küchenwecker.
+- **Klappe:** Zwei Plätze. Der Gast stellt sich hin, bestellt selbst, der Kartonteller kommt vor ihn auf den Sims
+  (`pass1`, `pass2`), er schaut ihn an, zahlt dort und isst zwölf Sekunden an einem der vier Stehtische. Sind beide Plätze
+  besetzt, steht man an. An Klappe und Schlange zusammen stehen höchstens 3, 4, 5, 6 Leute (ein bis vier Köche).
+- **Kartonteller** gehen nie aus und zerbrechen nicht. Fällt einer, liegt am Boden, was drauf war, und der Teller ist hin.
+  Schmutzige kommen in den Kübel, nie in die Spüle (im Becken wäscht man nur, was am Boden lag).
+- **Gerichte:** Bratwurst mit Bürli (Fr. 12: Wurst vom Rost, das Bürli ganz dazu, Senf), Pommes Chilbi (Fr. 8: acht Stäbchen,
+  keines grösser als ein Viertel der Kartoffel, Fritteuse, Ketchup), ab dem zweiten Abend Zwiebelwurst (Fr. 15: dazu drei
+  Zwiebelscheiben vom Rost).
+- **Zwei Flaschen:** Im Anrichten stehen Senf und Ketchup. Welche das Gericht verlangt, steht bei ihm (`tunke: 2` = Ketchup).
+  Die falsche Flasche ist der Makel «falsche Sauce». Wünsche: «ohne Senf», «Senf UND Ketchup», «eine Schlangenlinie Senf»,
+  «im Ketchup ertränkt».
+- **Der Gast schaut zu** (`KLAPPE`): Brennt der Rost oder die Fritteuse und steht kein Koch in der Sichtlinie (näher als 0.56 m
+  daran, nicht am Boden), hat es jeder an der Klappe nach 0.7 Sekunden gesehen. Das kostet einen halben Stern (je Feuer nur
+  einmal), ein Fünftel der Geduld und Fr. 3 Trinkgeld. Über dasselbe Feuer erschrickt ein Gast nur einmal.
+- **Der Tusch** (`TUSCH`): am ersten Abend nach etwa 100 und 215 Sekunden, am zweiten nach 62, 150 und 238 (je ± 10). Die Musik
+  zählt 3.2 Sekunden vorher an. Was dann auf dem Rost liegt und niemand festhält (im Minispiel am Rost), dreht sich, und mit
+  40 % hüpft ein Stück auf den Boden.
+- **Stehtische:** Allein räumen die Gäste selbst ab. Zu zweit bleiben 30 % der Kartonteller liegen, zu dritt 85 %, zu viert
+  alle. Ein Tisch mit Teller ist besetzt. Findet ein Gast keinen freien Tisch, isst er im Gehen; liegt das an liegen gelassenen
+  Tellern, kostet jeder zweite einen halben Stern.
+- **Werfen:** Die Klappe (3 m breit, von 0.9 bis 1.95 m hoch) ist offen wie die Durchreichen. Wer davorsteht, bekommt ab, was
+  hinausfliegt.
+
 ### Mensa (Berufsschule, Stufen 5 und 6)
 
 - **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 105 Sekunden, zu zweit 92, zu

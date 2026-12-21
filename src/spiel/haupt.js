@@ -6,7 +6,7 @@ import { Oberflaeche, TASTEN, $, wunschText, woGast, nrGast, abendName } from '.
 import { Abend } from './abend.js';
 import { Eingabe } from './eingabe.js';
 import { Ton } from './ton.js';
-import { Titelszene } from './titelszene.js';
+import { Titelszene, TITELORT } from './titelszene.js';
 import { miniFuer } from './minispiele.js';
 import { aufTabletts } from './essen.js';
 import { ladePhysik, physikDa, setzen } from './physik.js';
@@ -44,17 +44,17 @@ async function hole(adresse, was, versuch = 0) {
 }
 // Die gebackenen Räume je Ort: Küche, Gästeraum, und was davon nur die Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel).
 // Die Namen stehen ausgeschrieben da, weil scripts/bau.mjs beim Packen ihren Fingerabdruck einsetzt
-const RAEUME = { cuisine: ['/raum-kueche.bin', '/raum-saal.bin', '/raum-kueche-ich.bin', '/raum-saal-ich.bin'], ausfahrt: ['/raum-ausfahrt-kueche.bin', '/raum-ausfahrt-saal.bin', '/raum-ausfahrt-kueche-ich.bin', '/raum-ausfahrt-saal-ich.bin'], mensa: ['/raum-mensa-kueche.bin', '/raum-mensa-saal.bin', '/raum-mensa-kueche-ich.bin', '/raum-mensa-saal-ich.bin'] }, dateien = {};
+const RAEUME = { cuisine: ['/raum-kueche.bin', '/raum-saal.bin', '/raum-kueche-ich.bin', '/raum-saal-ich.bin'], ausfahrt: ['/raum-ausfahrt-kueche.bin', '/raum-ausfahrt-saal.bin', '/raum-ausfahrt-kueche-ich.bin', '/raum-ausfahrt-saal-ich.bin'], mensa: ['/raum-mensa-kueche.bin', '/raum-mensa-saal.bin', '/raum-mensa-kueche-ich.bin', '/raum-mensa-saal-ich.bin'], chilbi: ['/raum-chilbi-kueche.bin', '/raum-chilbi-saal.bin', '/raum-chilbi-kueche-ich.bin', '/raum-chilbi-saal-ich.bin'] }, dateien = {};
 const raumLaden = (ort, i, was = 'x') => (dateien[RAEUME[ort][i]] ||= hole(RAEUME[ort][i], was).then((p) => (i < 2 ? welt.raumDazu(i ? 's' : 'k', p, ort) : welt.raumIch(i === 2 ? 'k' : 's', p, ort))).catch((e) => { delete dateien[RAEUME[ort][i]]; throw e; }));
 /** Alle Räume eines Orts, jede Datei nur einmal. Ein Ort, den es noch nicht gibt, spielt im Fünfsternhaus */
 const ortLaden = (ort) => { const id = RAEUME[ort] ? ort : FINALE; return Promise.all([0, 1, 2, 3].map((i) => raumLaden(id, i))); };
 const startOrt = () => { const o = stufeVon(ich_.weiter).ort; return RAEUME[o] ? o : FINALE; };
-// Zuerst nur, was das Titelbild braucht (der Saal des Fünfsternhauses) und die Küche, in der es gleich losgeht. Der Rest kommt hinterher, während man im Menü ist
+// Zuerst nur, was das Titelbild braucht (der Gästebereich der Raststätte) und die Küche, in der es gleich losgeht. Der Rest dieser beiden Orte kommt hinterher, während man im Menü ist. Jeder andere Ort wird erst geholt, wenn die Küche dorthin zieht
 const bereit = (async () => {
-  const saal = raumLaden(FINALE, 1, 's').then(() => { if (titel) { szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); document.body.classList.add('buehne'); } });
+  const saal = raumLaden(TITELORT, 1, 's').then(() => { if (titel) { welt.ortWechseln(TITELORT); szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); document.body.classList.add('buehne'); } });
   await Promise.all([saal, raumLaden(startOrt(), 0, 'k')]); await ladePhysik('/physik.js'); fortschritt.p = 1; zeigeLaden(); document.body.classList.remove('laedt');
 })(); bereit.catch(() => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'));
-bereit.then(() => ortLaden(startOrt())).then(() => ortLaden(FINALE)).catch(() => {});
+bereit.then(() => ortLaden(startOrt())).then(() => ortLaden(TITELORT)).catch(() => {});
 
 // ---------- Menü ----------
 const nameFeld = $('name'); nameFeld.value = ich_.name; nameFeld.oninput = () => { ich_.name = nameFeld.value.trim(); merken('name', ich_.name); };
@@ -85,7 +85,7 @@ function betreten(neu) {
 }
 function verlassen() {
   miniZu(false); netz?.ende(); netz = null; ui.karten(null); ui.fensterZu(); abend.setze([]); ui.lobby(null); ui.alarm(null); ui.hinweis(''); ui.verbindung(null); ui.knoepfe(null, []); ui.schilder_([]); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); ui.tasten(false); ton.pause(false); ton.hektik = 0; ton.herd(0, 0); welt.pfeil.visible = welt.ring.visible = false; for (const [, f] of welt.figuren) f.removeFromParent(); welt.figuren.clear(); for (const [, f] of welt.gaeste) f.removeFromParent(); welt.gaeste.clear(); welt.panik = 0;
-  titel = true; code = null; if (location.hash) history.replaceState(null, '', location.pathname); $('uhr').hidden = true; $('menueknopf').hidden = true; amOrt(FINALE); welt.ortWechseln(FINALE); szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); ton.raum('s'); document.body.classList.add('titel', 'buehne'); menueText(); offene();      // das Titelbild spielt immer im Saal des Fünfsternhauses
+  titel = true; code = null; if (location.hash) history.replaceState(null, '', location.pathname); $('uhr').hidden = true; $('menueknopf').hidden = true; amOrt(TITELORT); welt.ortWechseln(TITELORT); szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); ton.raum('s'); document.body.classList.add('titel', 'buehne'); menueText(); offene();      // das Titelbild spielt immer an der Raststätte, wo die Laufbahn anfängt
 }
 const menue = () => { if (titel || (ui.offen && !ui.kartenE)) return; if (netz.allein) { netz.pause = true; ton.pause(true); } const zurueck = () => { ui.fensterZu(); netz.pause = false; ton.pause(false); }; ui.menue({ code, werte, weiter: zurueck, menue: () => { zurueck(); verlassen(); }, setze: (k, x) => { if (k === 'sicht') { sichtSetzen(x); ton.klang('klick'); return; } werte[k] = x; merken('werte', werte); if (k === 'musik' || k === 'effekte') { if (netz.allein) ton.pause(false); ton.setze(k, x); ton.klang('klick'); } } }); }; $('menueknopf').onclick = menue;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (netz?.allein) { netz.pause = true; } ton.pause(true); } else { if (netz && !ui.offen) netz.pause = false; ton.pause(false); } });
@@ -178,7 +178,7 @@ function verdrahten() {
       case 'ueberzeugt': ton.klang('gut'); ui.ruf(m.frech ? 'Geschluckt!' : 'Aaah!'); break; case 'durchschaut': ton.klang('schlecht'); break;
       case 'entsetzt': { const g = st.z.gaeste[m.g]; ton.klang('kreisch', 0.5); if (g && m.wer !== ich.id) ui.meldung(`${g.name}${woGast(g) ? ` an ${woGast(g)}` : ''} ist entsetzt über den Teller.`, 'warnung'); break; }
       case 'gasttreffer': { const g = st.z.gaeste[m.g]; ton.klang('klatsch'); if (m.wer === ich.id) ui.ruf('Oha!', 'schlecht'); if (g) ui.meldung(`${st.z.sp[m.wer]?.name || 'Jemand'} trifft ${g.name}${woGast(g) ? ` an ${woGast(g)}` : ''}${m.wein ? ' mit der Weinflasche' : m.zutat ? ` mit ${ZUTATEN[m.zutat].ein.replace(/^eine /, 'einer ').replace(/^ein /, 'einem ')}` : ''}.`, 'warnung'); break; }
-      case 'saalschreck': if (ich.raum === 's' || (st.z.gaeste[m.g] && welt.durch('s', st.z.gaeste[m.g].x) !== null)) ton.klang(m.lacht ? 'lacher' : 'huch', (m.wie === 'nah' ? 0.6 : 0.9) * (ich.raum === 's' ? 1 : 0.6)); break; case 'durchreiche': ton.klang('hui', m.wer === ich.id ? 0.5 : 0.3); break; case 'sauer': ton.klang('schlecht'); break; case 'deckt': ui.meldung('Gut gedeckt! Der Gast sieht nur deinen Rücken.', 'gut'); break;      // saalschreck: Wer an der Durchreiche steht, den hört man auch in der Küche
+      case 'saalschreck': if (ich.raum === 's' || (st.z.gaeste[m.g] && welt.durch('s', st.z.gaeste[m.g]) !== null)) ton.klang(m.lacht ? 'lacher' : 'huch', (m.wie === 'nah' ? 0.6 : 0.9) * (ich.raum === 's' ? 1 : 0.6)); break; case 'durchreiche': ton.klang('hui', m.wer === ich.id ? 0.5 : 0.3); break; case 'sauer': ton.klang('schlecht'); break; case 'deckt': ui.meldung('Gut gedeckt! Der Gast sieht nur deinen Rücken.', 'gut'); break;      // saalschreck: Wer an der Durchreiche steht, den hört man auch in der Küche
       case 'zahlt': { const g = st.z.gaeste[m.g]; if (g?.raum === ich.raum) ui.ruf(`+${m.n}`); break; } case 'entwarnung': ui.alarm(null); if (!m.funde && !m.getragen) ui.ruf('Blitzsauber!'); break;
       case 'kommt': if (netz && !netz.allein) { ui.meldung(`${m.name} kommt in die Küche.`); ton.klang('frage'); } break; case 'geht': ui.meldung(`${m.name} ist gegangen.`); break;
       case 'streich': {      // wer: wer es war (fehlt, wenn es ein Versehen war), wen: der Koch, den es trifft, g: der Gast
@@ -188,11 +188,14 @@ function verdrahten() {
         break;
       }
       case 'zwickAus': if (m.wer === ich.id) ui.ruf('Er lässt los!'); break;
-      case 'wecker': { const fr = STATIONEN[m.z]?.art === 'fritteuse', wo = fr ? (PLAN.FRITTEUSEN.length > 1 ? `Fritteuse ${PLAN.FRITTEUSEN.indexOf(m.z) + 1}` : 'Die Fritteuse') : `Pfanne ${PFANNEN.indexOf(m.z) + 1}`; ton.klang(fr ? 'pieps' : 'wecker', ich.raum === 'k' ? 1 : 0.6); ui.meldung(m.was === 'gut' ? `${wo} ist fertig: heraus damit!` : m.was === 'wenden' ? `Der Wecker klingelt: ${wo} wenden!` : `${wo}: schnell, gleich ist es schwarz!`, m.was === 'eilt' ? 'warnung' : ''); break; }
+      case 'wecker': { const fr = STATIONEN[m.z]?.art === 'fritteuse', wo = fr ? (PLAN.FRITTEUSEN.length > 1 ? `Fritteuse ${PLAN.FRITTEUSEN.indexOf(m.z) + 1}` : 'Die Fritteuse') : STATIONEN[m.z]?.rost ? 'Der Rost' : `Pfanne ${PFANNEN.indexOf(m.z) + 1}`; ton.klang(fr ? 'pieps' : 'wecker', ich.raum === 'k' ? 1 : 0.6); ui.meldung(m.was === 'gut' ? `${wo} ist fertig: heraus damit!` : m.was === 'wenden' ? `Der Wecker klingelt: ${wo} wenden!` : `${wo}: schnell, gleich ist es schwarz!`, m.was === 'eilt' ? 'warnung' : ''); break; }
       case 'gekauft': ton.klang('kasse'); ui.meldung(`${st.z.sp[m.wer]?.name || 'Jemand'} kauft: ${GERAETE[m.was].name}. Steht ab sofort in der Küche.`, 'gut'); break;
       case 'mitgebracht': ui.meldung(`Neu in der Küche: ${m.was.map((g) => GERAETE[g].name).join(', ')} (mitgebracht).`, 'gut'); break;
       case 'spender': if (m.daneben) { ton.klang('platsch'); if (m.wer === ich.id) ui.ruf('Zu viel gepumpt!'); } break;
       case 'klappe': if (m.wer === ich.id) ui.ruf('Die Klappe!'); break;
+      // Chilbi: Die Blasmusik zählt an (m.in Sekunden vorher), dann der Tusch. Wer gerade am Rost steht, spürt ihn im Minispiel
+      case 'tusch': if (m.in) { ton.klang('anzaehlen', ich.raum === 's' ? 0.9 : 0.6); ui.meldung('Die Blasmusik zählt an: Gleich kommt der Tusch. Wer hält den Rost fest?', 'warnung'); } else { ton.klang('tusch', ich.raum === 's' ? 1 : 0.7); if (mini?.rost) mini.ruck(); else welt.wackel = Math.max(welt.wackel, 0.5); ui.ruf('TÄTÄRÄÄ!'); } break;
+      case 'klappeSieht': ton.klang('huch', ich.raum === 's' ? 0.9 : 0.6); welt.wackel = Math.max(welt.wackel, 0.3); break;
       case 'eingeschenkt': { const g = st.z.gaeste[m.g]; if (!g || (m.wer !== ich.id && g.raum !== ich.raum && !m.kaffee)) break; if (m.fleck) ton.klang('schlecht'); else if (m.art === 'gut') { ton.klang('gut'); if (m.wer === ich.id) ui.ruf(m.kaffee ? (m.geld ? `Wohl bekomms! +${m.geld}` : 'Wohl bekomms!') : m.geld ? `Zum Wohl! +${m.geld}` : 'Zum Wohl!'); } else ton.klang('glas', 0.7); break; }
       // Raststätte: Reisecar, Kaffeemaschine, Tabletts
       case 'car': ton.klang('hupe', ich.raum === 's' ? 1 : 0.7); ui.ansageText('Ein Reisecar biegt ein!', `In ${m.in} Sekunden wollen ${m.n} Leute: ${GERICHTE[m.gericht].name}. Jetzt vorkochen!`, 5); break;
@@ -253,4 +256,4 @@ function bild(t) {
   if (roh < 0.2) { langsamBild += (roh - langsamBild) * 0.04; if (++bilder % 90 === 0) { const g = welt.guete; if (langsamBild > 0.024 && g > 0.7) welt.guete = Math.max(0.7, g * 0.82); else if (langsamBild < 0.0172 && g < Math.min(devicePixelRatio || 1, 2) && bilder % 540 === 0) welt.guete = Math.min(Math.min(devicePixelRatio || 1, 2), g * 1.15); if (g !== welt.guete) { welt.r.setPixelRatio(welt.guete); welt.groesse(); } } }
 }
 sichtSetzen(werte.sicht); requestAnimationFrame(bild);
-if (LOKAL) Object.assign(window, { M: { welt, ui, ton, abend, ich, eingabe, get stand() { return stand; }, get netz() { return netz; }, get mini() { return mini; }, get tipp() { return tipp; }, get ziel() { return ziel; }, get packt() { return packt; }, streiche, HALTEN, get bilder() { return bilder; }, get tempo() { return langsamBild; }, STATIONEN, freihalten, ortVon, anteil: (t) => koerper(t).anteil } });
+if (LOKAL) Object.assign(window, { M: { welt, ui, ton, abend, ich, eingabe, get stand() { return stand; }, get netz() { return netz; }, get mini() { return mini; }, get tipp() { return tipp; }, get ziel() { return ziel; }, get packt() { return packt; }, streiche, HALTEN, get bilder() { return bilder; }, get tempo() { return langsamBild; }, get STATIONEN() { return STATIONEN; }, freihalten, ortVon, anteil: (t) => koerper(t).anteil } });

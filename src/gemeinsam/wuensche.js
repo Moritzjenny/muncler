@@ -19,13 +19,14 @@ const BUCHSTABEN = {
 };
 const herz = Array.from({ length: 49 }, (_, i) => { const t = (i / 48) * 2 * Math.PI; return [0.0083 * 16 * Math.sin(t) ** 3, -0.0083 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5)]; });
 const mund = Array.from({ length: 13 }, (_, i) => { const w = ((24 + i * 11) * Math.PI) / 180; return [0.118 * Math.cos(w), -0.012 + 0.118 * Math.sin(w)]; });
+const welle = Array.from({ length: 41 }, (_, i) => { const x = -0.15 + i * 0.0075; return [x, 0.034 * Math.sin((x + 0.15) * 31.4)]; });      // Chilbi: eine Schlangenlinie Senf quer über den Teller, anderthalb Wellen
 const SCHRITT = 0.024;
 function punkte(strich) { const aus = [[...strich[0]]]; let rest = SCHRITT; for (let i = 1; i < strich.length; i++) { const [ax, az] = strich[i - 1], [bx, bz] = strich[i], l = Math.hypot(bx - ax, bz - az); let s = rest; for (; s <= l; s += SCHRITT) aus.push([ax + ((bx - ax) * s) / l, az + ((bz - az) * s) / l]); rest = s - l; } return aus; }
 const vorlagen = new Map();
 /** Punkte, die bedeckt sein müssen: [x, z], bei Augen mit 1 dahinter (die müssen alle da sein). null: Für diesen Wunsch wird nichts gemalt */
 export function vorlage(wunsch, zeichen) {
   const name = wunsch === 'monogramm' ? wunsch + zeichen : wunsch; if (vorlagen.has(name)) return vorlagen.get(name); let l = null;
-  if (wunsch === 'herz') l = punkte(herz); else if (wunsch === 'gesicht') l = [[-0.076, -0.072, 1], [0.076, -0.072, 1], ...punkte(mund)]; else if (wunsch === 'monogramm') l = (BUCHSTABEN[zeichen] || BUCHSTABEN.A).flatMap((s) => punkte(s.map(([x, z]) => [x * 0.088, z * 0.102])));
+  if (wunsch === 'herz') l = punkte(herz); else if (wunsch === 'welle') l = punkte(welle); else if (wunsch === 'gesicht') l = [[-0.076, -0.072, 1], [0.076, -0.072, 1], ...punkte(mund)]; else if (wunsch === 'monogramm') l = (BUCHSTABEN[zeichen] || BUCHSTABEN.A).flatMap((s) => punkte(s.map(([x, z]) => [x * 0.088, z * 0.102])));
   if (l) { const einzeln = []; for (const p of l) if (!einzeln.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < SCHRITT * 0.45)) einzeln.push(p); l = einzeln; } vorlagen.set(name, l); return l;
 }
 const imKlecks = (teller, x, z, mehr) => teller.sauce.some(([a, , c, r]) => Math.hypot(a / 1000 - x, c / 1000 - z) < r / 1000 + mehr);
@@ -53,6 +54,7 @@ export function pruefe(teller, g, saucenAnteil = 0) {
     case 'gruen': return { ok: teller.gruen.length >= W.gruen, text: `${teller.gruen.length} von ${W.gruen} Zweigen` };
     case 'see': return { ok: saucenAnteil >= W.see, text: `${Math.min(100, Math.round((saucenAnteil / W.see) * 100))} %` };
     case 'ohnesauce': return { ok: !teller.sauce.length, text: teller.sauce.length ? 'da ist Sauce!' : 'trocken' };
+    case 'beides': { const zwei = teller.sauce.filter((k) => k[4]).length, eins = teller.sauce.length - zwei; return { ok: eins >= W.beides && zwei >= W.beides, text: eins >= W.beides && zwei >= W.beides ? 'beides drauf' : eins < W.beides && zwei < W.beides ? 'noch keines von beiden' : eins < W.beides ? 'der Senf fehlt' : 'der Ketchup fehlt' }; }      // Chilbi: aus beiden Flaschen
     case 'ohneerbsen': { const n = teile.filter((x) => x.z === 'erbse').length; return { ok: !n, text: n ? `${n} ${n === 1 ? 'Erbse liegt' : 'Erbsen liegen'} drauf!` : 'keine Erbse' }; }      // Mensa
     case 'doppelt': { const n = teile.filter((x) => x.z === 'stock').length; return { ok: n >= 2, text: `${Math.min(n, 2)} von 2 Kellen` }; }
     case 'ohnekaese': return { ok: !teller.gruen.length, text: teller.gruen.length ? 'da ist Käse!' : 'kein Käse' };

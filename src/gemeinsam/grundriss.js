@@ -92,10 +92,14 @@ export let RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL, PLAN
  * Trägt den Plan eines Orts ein: { RAUM, STATIONEN, HINDERNISSE, EINGANG, FLUEGEL?, hinaus? }. Was sich aus den Stationen ergibt, steht danach
  * auch im Plan: PFANNEN, TOEPFE, FRITTEUSEN, HEISS (alle drei zusammen), BRETTER, PASS, TISCHE, KESSEL_ORTE, SCHALEN und VORRAT (Zutat → Station).
  * hinaus(x, z): der Weg eines Gastes von dort zum Ausgang. START(i): wo der i-te Koch zu Beginn steht.
+ * DURCH: die offene Durchreiche (aus SCHIENE.durch), für beide Lagen gleich beschrieben. a: die Achse quer zur gemeinsamen Wand ('x': Der Gästebereich liegt
+ * rechts neben der Küche, 'z': Er liegt dahinter), b: die Achse entlang der Wand, d: der Versatz (Ort drüben + d = Ort in der Küche), vor: in welche Richtung
+ * es von der Küche aus hinübergeht (1 oder −1), k und s: wo die Wand in der Küche und drüben steht, rand: bis dorthin fliegt drüben etwas, offen und y: die Öffnung
  */
 export function eintragen(id, plan) {
   const S = plan.STATIONEN, von = (art) => Object.keys(S).filter((k) => S[k].art === art); for (const s in S) S[s].id = s; plan.id = id;
   Object.assign(plan, { PFANNEN: von('pfanne'), TOEPFE: von('topf'), FRITTEUSEN: von('fritteuse'), BRETTER: von('brett'), PASS: von('pass'), TISCHE: von('tisch'), KESSEL_ORTE: von('kessel'), SCHALEN: von('schale'), VORRAT: Object.fromEntries(von('vorrat').map((k) => [S[k].zutat, k])) });
+  { const L = plan.SCHIENE?.durch, K = plan.RAUM.k, G = plan.RAUM.s; plan.DURCH = !L ? null : L.dz !== undefined ? { a: 'z', b: 'x', d: L.dz, vor: -1, k: K.z0, s: Math.min(G.z1, K.z0 - L.dz), rand: Math.min(G.z1, K.z0 - L.dz), offen: L.x, y: L.y, gast: L.gast, koch: L.koch } : L.z ? { a: 'x', b: 'z', d: L.dx, vor: 1, k: K.x1, s: Math.max(G.x0, K.x1 - L.dx), rand: G.x0, offen: L.z, y: L.y, gast: L.gast, koch: L.koch } : null; }
   plan.HEISS = [...plan.PFANNEN, ...plan.TOEPFE, ...plan.FRITTEUSEN]; plan.FLUEGEL ||= null; plan.START ||= (i) => [2.2 - i * 0.8, 2.4]; plan.hinaus ||= (x, z) => [[plan.EINGANG.at(-1)[0], z], ...plan.EINGANG.slice().reverse()];
   PLAENE[id] = plan; return plan;
 }

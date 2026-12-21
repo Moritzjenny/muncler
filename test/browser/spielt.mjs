@@ -80,7 +80,7 @@ try {
   // Ist die Maus eingefangen (Linux), kommt kein Klick beim Menüknopf an: Dann gibt man sie frei wie mit Escape, und das Spiel macht das Menü selbst auf
   const verlassen = a.locator('#fenster button:has-text("Küche verlassen")'), warFrei = await a.evaluate(() => { if (!document.pointerLockElement) return true; document.exitPointerLock(); return false; });
   if (warFrei) await a.click('#menueknopf'); if (!(await verlassen.waitFor({ timeout: 8000 }).then(() => true, () => false))) await a.evaluate(() => document.getElementById('menueknopf').click());
-  await verlassen.click(); const zurueck = await a.waitForFunction((f) => document.body.classList.contains('titel') && M.welt.ort === f && M.welt.titel, FINALE, { timeout: 30000 }).then(() => true, () => false); pruefe(zurueck, 'Allein: Über das Menü zurück zum Titelbild');
+  await verlassen.click(); const zurueck = await a.waitForFunction((f) => document.body.classList.contains('titel') && M.welt.ort === f && M.welt.titel && M.welt.gaeste.size >= 3, ERSTER.id, { timeout: 30000 }).then(() => true, () => false); pruefe(zurueck, 'Allein: Über das Menü zurück zum Titelbild (es spielt am ersten Ort der Laufbahn, mit Gästen)');
   pruefe(!fehler.length, 'Allein: keine Fehler auf der Seite'); await a.context().close();
   // Jeder gebaute Ort für sich: mit gewählter Stufe allein hinein. Seine Räume werden erst jetzt geladen; die Zeit muss laufen, es muss gezeichnet werden,
   // und am Schluss muss die Zeitung erscheinen (sie ist das Einzige, was aus dem Ende einer Schicht wieder hinausführt), auch mit einem Sonderwunsch im Album

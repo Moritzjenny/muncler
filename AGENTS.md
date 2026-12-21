@@ -51,6 +51,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste eines Orts: **gehört dem zweiten Agenten**, wie `figuren.js` und die Stimmen in `ton.js` |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
 | `src/spiel/haende.js` | die eigenen Hände in der Ich-Sicht: Haltungen für alles, was man trägt, Greifen, Stossen, Werfen |
+| `src/spiel/titelszene.js` | was hinter dem Menü der Startseite spielt (`TITELORT`: die Raststätte; Kamera, Gäste und der brennende Koch je Ort) |
 | `src/spiel/abend.js` | was heute anders ist (Mond, Seife, Gummiband …), soweit es die eigene Figur, Bild und Ton betrifft |
 | `src/spiel/geraete.js` | Modelle der Küchengeräte und Werkzeuge (Messer, Fritteuse, Schneidemaschine, Geschirrspüler, Wecker, Spender) |
 | `src/spiel/streiche.js` | was einem die Kollegen antun (Schaum vor den Augen, Schwips, Hummer am Hintern), soweit es die eigene Figur betrifft |

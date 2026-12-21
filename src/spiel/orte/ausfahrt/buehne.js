@@ -54,13 +54,15 @@ export const AUSFAHRT = {
     w.car = reisecar(); w.car.position.set(22, -0.02, RAUM.s.z0 - 5.6); s.add(w.car); w.carTempo = 0;
     w.regen = new InstancedMesh(new BoxGeometry(0.012, 0.34, 0.012), new MeshBasicMaterial({ color: 0xc9d8e2, transparent: true, opacity: 0.5 }), REGEN); w.regen.frustumCulled = false; s.add(w.regen);
     w.tropfen = Array.from({ length: REGEN }, (_, i) => ({ x: -9 + ((i * 7.31) % 20), z: RAUM.s.z0 - 0.5 - ((i * 3.77) % 9), y: (i * 1.93) % 4.2, v: 7.5 + (i % 5) * 0.6 }));
+    // Titelbild: Dort schaut man von vorne über die Wände hinweg in den Raum. Eine Decke schliesst ihn, knapp unter der Oberkante der Wände (in der Ich-Sicht ist sie gebacken, im Blick von oben wäre sie im Weg)
+    w.titelDecke = new Mesh(new PlaneGeometry(RAUM.s.x1 - RAUM.s.x0 + 1.2, 12), new MeshBasicMaterial({ color: 0xcdc1a8 })); w.titelDecke.rotation.x = P2; w.titelDecke.position.set((RAUM.s.x0 + RAUM.s.x1) / 2, 3.11, RAUM.s.z0 + 5.4); w.titelDecke.visible = false; s.add(w.titelDecke);
   },
   uebernehmen(w, z) { for (const id in w.zettel) w.zettel[id].visible = !steht(z, id); },
   schritt(w, dt, z, t) {
     const g = z.gef.kaffee, m = w.kaffee, da = steht(z, 'kaffee'); m.userData.tasse.visible = da && !!g?.tasse; const voll = da && g?.tasse ? kaffeeVoll(g, z.t) : 0, laeuft = voll > 0 && !g.ueber && voll < KAFFEE.ueber;
     if (m.userData.tasse.visible) m.userData.tasse.userData.setze(voll); m.userData.strahl.visible = laeuft; m.userData.lampe(!da ? 0x2a1512 : !g?.tasse ? 0x58e06a : voll > KAFFEE.gut[1] ? (Math.sin(t * 14) > 0 ? 0xff3a22 : 0x4a1410) : voll >= KAFFEE.gut[0] ? 0x58e06a : 0xffa02a);
     if (w.raum === 'k' && laeuft && w.teilchen.rate('kaffee', 5, dt)) w.teilchen.rauch('kaffee', m.position.x, THEKE + 0.2, m.position.z + 0.1, 0.5, dt);
-    if (w.raum !== 's') return;
+    if (w.raum !== 's') return; w.titelDecke.visible = !!w.titel;
     // Reisecar: fährt von rechts vor, bleibt, solange jemand von ihm im Haus ist, und fährt nach links weg
     const c = w.car, ziel = z.car ? 3.4 : w.carWar ? -34 : 22; if (z.car) w.carWar = true; else if (c.position.x <= -30) { w.carWar = false; c.position.x = 22; }
     const weg = ziel - c.position.x, soll = Math.max(-9, Math.min(9, weg * 1.4)); w.carTempo += (soll - w.carTempo) * Math.min(1, dt * 2.2); c.position.x += w.carTempo * dt; c.position.y = -0.02 + (Math.abs(w.carTempo) < 0.3 ? Math.sin(t * 9) * 0.006 : 0); c.visible = c.position.x < 21 && c.position.x > -29;

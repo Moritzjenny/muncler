@@ -9,6 +9,7 @@ import { gruenzeug, stern, ente, faechertablett } from '../../raum/teile.js';
 import { TABLETT } from '../gemeinsam/tablett.js';
 import { stoff as baustoff } from '../gemeinsam/bau.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
+import { regeln } from '../gemeinsam/orte/index.js';
 
 const TYP = { steak: 1, kartoffel: 2, karotte: 3, tomate: 4, gurke: 5, zwiebel: 6 };      // was hier fehlt (Schnitzel, Wurst …), hat kein eigenes Muster: nur Farbe und Bräune
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -83,9 +84,11 @@ export function faerben(m, st) {
 }
 
 // ---------- Sauce, Petersilie, Salz ----------
-const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }), ketchup: new MeshPhongMaterial({ color: 0xb3261e, shininess: 110, specular: 0xf0b0a0 }), tomatensauce: new MeshPhongMaterial({ color: 0xc2371c, shininess: 70, specular: 0xe0a080 }) };
+const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }), ketchup: new MeshPhongMaterial({ color: 0xb3261e, shininess: 110, specular: 0xf0b0a0 }), tomatensauce: new MeshPhongMaterial({ color: 0xc2371c, shininess: 70, specular: 0xe0a080 }), senf: new MeshPhongMaterial({ color: 0xd9a320, shininess: 100, specular: 0xfff0b0 }) };
 /** Was über den Teller kommt: die Tunke des Orts (an der Raststätte Ketchup), sonst Dressing auf Salat und Sauce auf allem anderen */
 export const saucenArt = (dressing) => PLAN.TUNKE?.art || (dressing ? 'dressing' : 'fleisch');
+/** Wo zwei Flaschen stehen (Chilbi: Senf und Ketchup), trägt ein Klecks aus der zweiten eine 1 als fünften Wert. Liefert beide Sorten getrennt */
+export const zweiSaucen = (liste) => (PLAN.TUNKE2 ? [liste.filter((x) => !x[4]), liste.filter((x) => x[4])] : [liste, []]);
 const TROPFEN = new IcosahedronGeometry(1, 3), hilf = new Object3D();
 export class SauceNetz extends InstancedMesh {
   constructor(art = 'fleisch', n = 130) { super(TROPFEN, SAUCE_STOFF[art], n); this.count = 0; this.castShadow = false; this.receiveShadow = true; this.frustumCulled = false; }
@@ -115,7 +118,18 @@ export class SalzNetz extends InstancedMesh {
 
 // ---------- Geschirr ----------
 export const TELLERHOEHE = 0.016;
+/** Wo es Kartonteller gibt (Chilbi), ist jeder Teller einer */
+export const karton = () => !!regeln(PLAN.id).karton;
+const KARTON = baustoff(0xe7d3a8), KARTON2 = baustoff(0xd6bd8c), FETT = baustoff(0xb98f4a, { art: 'glanz' });
+/** Kartonteller: gleich gross und gleich tief wie der Porzellanteller (dieselbe Physik), mit gewelltem Rand. Der schmutzige ist fleckig, und die Serviette liegt zerknüllt darauf */
+export function kartonNetz(dreckig = false) {
+  return bauen((b) => {
+    b.mit(KARTON2).dreh([[0, 0], [0.15, 0], [0.2, 0.01], [0.275, 0.033]], 36, { welle: 0.02 }); b.mit(KARTON).dreh([[0.275, 0.033], [0.268, 0.037], [0.2, 0.021], [0.172, TELLERHOEHE], [0, TELLERHOEHE]], 36, { welle: 0.02 });
+    if (dreckig) { for (let i = 0; i < 7; i++) { const w = i * 2.4, r = 0.03 + (i % 5) * 0.028; b.bei(Math.cos(w) * r, TELLERHOEHE, Math.sin(w) * r, () => { b.mit(i % 3 ? FETT : baustoff(i % 2 ? 0xb3261e : 0xd9a320, { art: 'glanz' })); b.mass(1, 0.1, 0.8); b.kugel(0.02 + (i % 4) * 0.007, 1, 0.1, i); }); } b.mit(baustoff(0xf6efdc)).bei(0.06, TELLERHOEHE + 0.03, -0.05, () => { b.mass(1, 0.62, 0.9); b.kugel(0.055, 1, 0.3, 5); }); }
+  });
+}
 export function tellerNetz(dreckig = false) {
+  if (karton()) return kartonNetz(dreckig);
   return bauen((b) => {
     b.mit(F.porzellan).dreh([[0, 0], [0.15, 0], [0.2, 0.012], [0.272, 0.03], [0.276, 0.036], [0.27, 0.038], [0.2, 0.022], [0.172, TELLERHOEHE], [0, TELLERHOEHE]], 32);
     b.mit(F.gold).dreh([[0.277, 0.034], [0.277, 0.0385], [0.268, 0.0395], [0.268, 0.037]], 32); b.dreh([[0.258, 0.0362], [0.2545, 0.0355]], 32);
@@ -156,10 +170,11 @@ export class Haufen extends Group {
 export class TellerBild extends Group {
   constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); this.hoch = TELLERHOEHE; }
   zeige(t, dressing = false) {
-    const d = !!t.dreckig, tab = !!t.tablett; if (!this.teller || this.dreckig !== d || this.tablett !== tab) { if (this.teller) this.remove(this.teller); this.teller = tab ? tablettNetz(d) : tellerNetz(d); this.dreckig = d; this.tablett = tab; this.add(this.teller); this.hoch = tab ? TABLETT.dick : TELLERHOEHE; this.haufen.position.y = this.gruen.position.y = this.hoch; if (this.sauce) this.sauce.position.y = this.hoch; this.gruenStand = null; }
+    const d = !!t.dreckig, tab = !!t.tablett, kt = karton(); if (!this.teller || this.dreckig !== d || this.tablett !== tab || this.karton !== kt) { if (this.teller) this.remove(this.teller); this.teller = tab ? tablettNetz(d) : tellerNetz(d); this.dreckig = d; this.tablett = tab; this.karton = kt; this.add(this.teller); this.hoch = tab ? TABLETT.dick : TELLERHOEHE; this.haufen.position.y = this.gruen.position.y = this.hoch; for (const s of [this.sauce, this.sauce2]) if (s) s.position.y = this.hoch; this.gruenStand = null; }
     this.haufen.zeige(t.teile || []);
     if (!!t.bruehe !== !!this.suppe) { if (this.suppe) this.remove(this.suppe); this.suppe = t.bruehe ? bruehe() : null; if (this.suppe) this.add(this.suppe); }
-    const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = saucenArt(dressing); if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = this.hoch; this.add(this.sauce); } this.sauce?.zeige(t.sauce || []); }
+    const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = saucenArt(dressing); if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = this.hoch; this.add(this.sauce); } const [eins, zwei] = zweiSaucen(t.sauce || []); this.sauce?.zeige(eins);
+      if (zwei.length && this.sauce2?.art !== PLAN.TUNKE2?.art) { if (this.sauce2) this.remove(this.sauce2); this.sauce2 = new SauceNetz(PLAN.TUNKE2.art); this.sauce2.art = PLAN.TUNKE2.art; this.sauce2.position.y = this.hoch; this.add(this.sauce2); } this.sauce2?.zeige(zwei); }
     const g = JSON.stringify(t.gruen || []); if (g !== this.gruenStand) { this.gruenStand = g; this.gruen.clear(); for (const [x, y, z, w] of t.gruen || []) { const p = tab ? reibkaese() : petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gruen.add(p); } }
   }
 }

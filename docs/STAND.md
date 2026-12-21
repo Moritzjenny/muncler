@@ -1,13 +1,13 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.3.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.4.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Mensa, Finale | Raststätte von Moritz gespielt, Mensa noch nicht. Fünf Orte fehlen noch und werden übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
-| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte und Mensa haben je acht eigene Gäste |
-| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, zwei in der Mensa; sieben Minispiele mit Physik (schneiden, braten, kochen, anrichten, schöpfen, abwaschen, einschenken) | fertig |
+| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Finale | Raststätte von Moritz gespielt, Chilbi und Mensa noch nicht. Vier Orte fehlen noch und werden übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
+| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte, Chilbi und Mensa haben je acht eigene Gäste |
+| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa; sieben Minispiele mit Physik (schneiden, braten, kochen, anrichten, schöpfen, abwaschen, einschenken) | fertig |
 | Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -17,6 +17,33 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.3
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16.4: der Imbisswagen an der Chilbi (21.12.2026, Server und Webseite)
+
+Der zweite Ort der Laufbahn (Stufen 3 und 4). Plan und Bild: `docs/ORTE.md`, Zahlen: `docs/SPIELREGELN.md` unter «Chilbi».
+
+- **Der Wagen:** Klappe mit zwei Plätzen und Schlange davor, Kartonteller statt Geschirr, der Schwenkrost an Ketten über der
+  Glut (er pendelt), die Fritteuse in der Ecke, zwei Bretter, Kühlbox, Brotkorb, Kartoffeln, ab dem zweiten Abend Zwiebeln.
+- **Drei Gerichte:** Bratwurst mit Bürli, Pommes Chilbi, Zwiebelwurst. Im Anrichten stehen zwei Flaschen, Senf und Ketchup;
+  vier Sonderwünsche dazu.
+- **Zwei Kniffe:** Wer an der Klappe steht, sieht Feuer im Wagen, ausser ein Koch stellt sich davor. Und die Blasmusik spielt
+  einen Tusch (sie zählt an): Was auf dem Rost liegt und niemand festhält, dreht sich oder hüpft herunter.
+- **Der Festplatz:** vier Stehtische mit karierten Tüchern und Laternen, Buden, Lichterketten, eine Bühne mit vier Musikanten
+  (sie heben die Instrumente zum Tusch), ein Riesenrad, das sich dreht. Abendhimmel statt Wand: Der Ort ist im Freien.
+- **Startseite:** Hinter dem Menü sieht man jetzt die Raststätte statt des Fünfsternhauses: Gäste mit Schnitzel am Tisch, einer
+  an der Schiene, der Reisecar im Regen vor dem Fenster. Der brennende Koch rennt quer durch den Raum hinaus in den Regen und
+  kommt dampfend zurück. Im Hochformat eigener Bildausschnitt. Vorgeladen wird nur noch die Raststätte und der Ort, an dem es
+  weitergeht (`TITELORT` in `src/spiel/titelszene.js`). Das Ladebild (`web/titel.webp`, die Fassade) ist geblieben.
+- **Dabei behoben:** Das Anrichten zeichnete Sauce und Deko auf Thekenhöhe statt auf der Höhe des Passes (Raststätte 1 cm zu
+  tief, an der Chilbi wären es 5 cm gewesen). Räume im Freien werden feiner gespeichert (16 Bit je Achse), sonst flimmern
+  dünne Teile.
+- **Gegen Clipping geprüft** (Wunsch von Moritz): 18 Nahaufnahmen aus der Ich-Sicht im Wagen und auf dem Festplatz. Behoben: Rost
+  an Wand und Galgen, Fritteusengriff in den Ketten, Flimmern am Sims, Lämpchen und Stützen vor der Preistafel, Tafel in der
+  Türnische, Stehtisch zu hoch und zu klein für Teller und Laterne, Kübel im Unterschrank, fleckiges Licht an den Wänden.
+- **Geprüft:** `npm test` (262), darunter `test/chilbi.test.mjs` mit 29 Prüfungen (Anstehen, Klappe, Kartonteller, Stehtische,
+  Werfen durch die Klappe, Feuer sehen und verdecken an beiden Plätzen, Tusch, Flaschen und Wünsche, Anfänger über beide
+  Abende, Umzug von der Raststätte); die Probe im Browser; eigene Bilder von Wagen, Festplatz, Minispielen und Startseite.
+- **Noch offen:** Moritz hat die Chilbi noch nicht gespielt. Erdbeercrêpe und Generator sind nicht gebaut.
 
 ## Neu in Version 16.3: Werfen durch die Durchreiche (21.12.2026, Server und Webseite)
 
@@ -305,11 +332,11 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - **Version 16, die Laufbahn** (Moritz, 21.12.2026): Die Muncler AG fängt an einer Raststätte an und arbeitet sich über acht Orte bis ins
   Fünfsternhaus von heute hoch, jeder Ort mit eigener Küche, eigenem Ablauf und einem Kniff. **Der ganze Plan steht in `docs/ORTE.md`**
   (Leiter, Geschichte, jeder Ort einzeln, Reihenfolge des Bauens, wer was baut).
-  - **Gebaut:** das Gerüst, die Raststätte und die Mensa (siehe oben).
-  - **Als Nächstes, in dieser Reihenfolge** (Moritz, 21.12.2026): der **Imbisswagen an der Chilbi** («der Foodtruck»); dann
-    Hochzeit, Goldener Ochsen, Berghütte und Speisewagen. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt. (Das Werfen
+  - **Gebaut:** das Gerüst, die Raststätte, die Chilbi und die Mensa (siehe oben).
+  - **Als Nächstes, in dieser Reihenfolge** (Moritz, 21.12.2026): Goldener Ochsen, Berghütte, Hochzeit und Speisewagen.
+    An der Chilbi fehlen noch die Erdbeercrêpe und der Generator. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt. (Das Werfen
     durch die Durchreiche ist seit 16.3 da.)
-  - **Figuren:** Der zweite Agent hat alle 56 geliefert (`docs/GASTFIGUREN.md`). Lokal zeigt `?ort=chilbi` die Gäste eines Orts,
+  - **Figuren:** Der zweite Agent hat alle 56 geliefert (`docs/GASTFIGUREN.md`). Lokal zeigt `?ort=ochsen` die Gäste eines Orts,
     der noch nicht gebaut ist, im Saal des Finales; `?ort=mensa&abend=2` führt direkt in die Mensa.
   - **Lagerhalle als Lobby** (Idee von Moritz): Dort wartet man vor jeder Schicht, kauft Geräte, lagert sie ein und wählt zwei
     oder drei für den Einsatz. Die Vorlage des zweiten Agenten liegt vor (`docs/bilder/orte/00-Lagerhalle/`, Text in
