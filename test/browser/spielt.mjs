@@ -1,0 +1,89 @@
+// Probe im Browser: Lädt die frisch gebaute Seite (build/web) wirklich, und kann man damit spielen? Einmal allein, einmal zu
+// zweit mit Code über den gepackten Spielserver (build/server), so wie er hochgeladen wird. Läuft unsichtbar und stumm.
+//   npm run bau && npm run probe
+// Braucht einen Browser von Playwright (einmalig: npx playwright-core install chromium).
+// Läuft vor jedem Hochladen (scripts/pruefen.sh) und bei jedem Push auf GitHub (.github/workflows/pruefen.yml).
+import { createServer } from 'node:http';
+import { createServer as freierPort } from 'node:net';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { join, extname, resolve, dirname, normalize } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
+import { VERSION } from '../../src/gemeinsam/daten.js';
+
+const W = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), WEB = join(W, 'build/web'), PAKET = join(W, 'build/server/muncler-server.mjs');
+const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' };
+const warte = (ms) => new Promise((f) => setTimeout(f, ms)), fehler = [], aufraeumen = [];
+const gut = (text) => console.log('  ✓ ' + text), pruefe = (ok, text) => { if (!ok) throw new Error(text); gut(text); };
+/** Wartet auf etwas im Browser, gibt aber sofort auf, wenn die Seite inzwischen einen Fehler gemeldet hat */
+const bis = (v, was) => { let i; return Promise.race([v, new Promise((_, nein) => { i = setInterval(() => { if (fehler.length) nein(new Error('Fehler auf der Seite')); }, 200); })]).catch((e) => { throw new Error(`${was}: ${e.message.split('\n')[0]}`); }).finally(() => clearInterval(i)); };
+if (!existsSync(join(WEB, 'index.html')) || !existsSync(PAKET)) { console.error('Zuerst «npm run bau» ausführen: build/web oder build/server fehlt.'); process.exit(2); }
+const frist = setTimeout(() => { console.error('Die Probe hängt (länger als vier Minuten).'); process.exit(1); }, 240000); frist.unref();
+
+/** Der gepackte Server, gestartet wie auf dem richtigen Server (systemd setzt nur MUNCLER_PORT): Er muss «ok <Version>» sagen */
+async function paketStartet() {
+  const port = await new Promise((f) => { const s = freierPort().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => f(p)); }); });
+  const k = spawn(process.execPath, [PAKET], { env: { ...process.env, MUNCLER_PORT: String(port), MUNCLER_STATS: '' }, stdio: ['ignore', 'ignore', 'pipe'] }); let laut = ''; k.stderr.on('data', (d) => (laut += d)); aufraeumen.push(() => k.kill());
+  let antwort = ''; for (let i = 0; i < 50 && !antwort && k.exitCode === null; i++) { await warte(200); try { antwort = await (await fetch(`http://127.0.0.1:${port}/kueche/gesund`)).text(); } catch { /* noch nicht da */ } }
+  k.kill(); pruefe(antwort === `ok ${VERSION}`, `Der gepackte Spielserver startet und sagt «ok ${VERSION}»` + (antwort === `ok ${VERSION}` ? '' : ` (Antwort: «${antwort}» ${laut.slice(0, 400)})`));
+}
+
+/** Seite und Spielserver auf zwei Ports nebeneinander: Die Seite sucht den Spielserver lokal auf ihrem Port + 1 */
+async function bedienen() {
+  const { starte } = await import(pathToFileURL(PAKET).href);
+  for (let n = 0; n < 12; n++) {
+    const S = await starte({ port: 0, lokal: true, log() {} });
+    const http = createServer(async (q, a) => { const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^([/\\.])+/, '') || 'index.html'; try { const d = await readFile(join(WEB, p)); a.writeHead(200, { 'Content-Type': TYP[extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); a.end(d); } catch { a.writeHead(404); a.end('gibt es nicht'); } });
+    const frei = await new Promise((f) => { http.once('error', () => f(false)); http.listen(S.port - 1, '127.0.0.1', () => f(true)); });
+    if (frei) { aufraeumen.push(() => S.zu(), () => new Promise((f) => { http.close(() => f()); http.closeAllConnections?.(); })); return `http://127.0.0.1:${S.port - 1}/`; }
+    await S.zu();
+  }
+  throw new Error('Keine zwei freien Ports nebeneinander gefunden.');
+}
+
+async function seite(browser, name, adresse) {
+  const k = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await k.addInitScript((n) => { for (const [a, x] of Object.entries({ 'mc.gelesen': true, 'mc.name': n, 'mc.farbe': n === 'Ada' ? 2 : 1 })) if (localStorage.getItem(a) === null) localStorage.setItem(a, JSON.stringify(x)); }, name);
+  const p = await k.newPage(); p.on('pageerror', (e) => fehler.push(`${name}: ${e.message} ${(e.stack || '').split('\n').slice(1, 3).join(' | ')}`)); p.on('console', (m) => { if (m.type() === 'error') fehler.push(`${name} (Konsole): ${m.text().slice(0, 300)}`); });
+  await p.goto(adresse); await bis(p.waitForFunction(() => !document.body.classList.contains('laedt'), null, { timeout: 90000 }), `${name}: Die Seite lädt nicht`); return p;
+}
+const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst, null, { timeout: 45000 }), 'Der Abend beginnt nicht');
+const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id }));
+/** Stellt die eigene Figur vor den Tellerstapel und nimmt mit der echten Taste einen Teller */
+async function tellerNehmen(p) {
+  await p.evaluate(() => { const k = document.getElementById('klickhin'); if (k) k.style.display = 'none'; const o = M.ortVon(M.stand.z, 'teller'); let best = null; for (let d = 0.35; d < 1.2; d += 0.1) for (let a = 0; a < 6.28; a += 0.26) { const x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d, q = { x, z }; M.freihalten(o.raum, q); const w = Math.hypot(q.x - x, q.z - z) * 5 + d; if (!best || w < best.w) best = { ...q, w }; } M.ich.x = best.x; M.ich.z = best.z; M.ich.vx = M.ich.vz = 0; M.ich.w = M.ich.blick = Math.atan2(o.x - best.x, o.z - best.z); M.ich.neig = -0.3; });
+  for (let i = 0; i < 6; i++) { await warte(400); await p.keyboard.press('KeyE', { delay: 70 }); if (await p.waitForFunction(() => M.stand.selbst?.hand?.art === 'teller', null, { timeout: 1500 }).then(() => true, () => false)) return true; }
+  return false;
+}
+
+try {
+  console.log(`Probe im Browser (Version ${VERSION})`);
+  await paketStartet();
+  const adresse = await bedienen();
+  const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] }).catch((e) => { console.error('Kein Browser für die Probe: npx playwright-core install chromium\n' + e.message.split('\n')[0]); process.exit(2); });
+  aufraeumen.push(() => browser.close());
+
+  // Allein: Die Seite lädt, der Abend beginnt, die Zeit läuft, es wird gezeichnet, und eine Taste bewirkt etwas
+  const a = await seite(browser, 'Chef', adresse); gut('Die Seite lädt');
+  await a.click('#k-allein'); await imAbend(a); const vor = await lage(a); gut('Allein: Der Abend beginnt');
+  pruefe(await tellerNehmen(a), 'Allein: Mit der Taste E einen Teller vom Stapel genommen');
+  await warte(1500); const nach = await lage(a); pruefe(nach.t > vor.t + 0.3 && nach.bilder > vor.bilder + 3, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
+  pruefe(!fehler.length, 'Allein: keine Fehler auf der Seite'); await a.context().close();
+
+  // Zu zweit: Küche aufmachen, mit dem Einladungslink dazukommen, Türen auf, und was die eine tut, sieht der andere
+  const b = await seite(browser, 'Bruno', adresse); await b.click('#k-zusammen'); await b.waitForSelector('#lobby .codefeld', { timeout: 30000 }); const code = (await b.textContent('#lobby .codefeld')).trim();
+  pruefe(/^[A-Z]{4}$/.test(code), `Zu zweit: Küche mit Code ${code} geöffnet`);
+  const c = await seite(browser, 'Ada', adresse + '#' + code); await c.click('#k-zusammen');
+  await b.waitForFunction(() => Object.values(M.stand.z.sp).filter((s) => s.da).length === 2, null, { timeout: 30000 }); gut('Zu zweit: Die zweite Person ist über den Link dazugekommen');
+  await b.click('#lobby button.gruen'); await Promise.all([imAbend(b), imAbend(c)]); gut('Zu zweit: Der Abend beginnt bei beiden');
+  const ada = (await lage(c)).ich; pruefe(await tellerNehmen(c), 'Zu zweit: Ada nimmt einen Teller');
+  await b.waitForFunction((id) => M.stand.z.sp[id]?.hand?.art === 'teller', ada, { timeout: 15000 }); gut('Zu zweit: Bruno sieht den Teller in Adas Hand');
+  pruefe(!fehler.length, 'Keine Fehler auf der Seite');
+  console.log('Probe bestanden.');
+} catch (e) {
+  console.error('\nProbe NICHT bestanden: ' + e.message); for (const f of fehler) console.error('  Fehler auf der Seite: ' + f); process.exitCode = 1;
+} finally {
+  for (const f of aufraeumen.reverse()) await Promise.resolve().then(f).catch(() => {});
+  clearTimeout(frist);
+}

@@ -49,7 +49,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `raum/` | Küche und Saal als Code; `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht) |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |
 | `web/`, `admin/` | Startseite, Titelbild, Admin-Seite |
-| `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt |
+| `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt; `browser/spielt.mjs` spielt die gebaute Seite in einem echten Browser an |
 
 ### Netzwerk
 
@@ -63,5 +63,6 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 
 ### Vor dem Hochladen
 
-`npm test`, dann **zuerst** `./scripts/deploy-server.sh` (wenn sich `server/` oder Regeln geändert haben), danach `./scripts/deploy.sh`
-(Webseite). Beide bauen selbst. Vorher nachsehen, ob gerade jemand spielt. Einzelheiten in `docs/DEPLOYMENT.md`. Zum Ausprobieren: `npm run dev`, http://localhost:8120.
+**Zuerst** `./scripts/deploy-server.sh` (wenn sich `server/` oder Regeln geändert haben), danach `./scripts/deploy.sh` (Webseite). Beide bauen
+selbst und prüfen vorher selbst (`scripts/pruefen.sh`: `npm test` und die Probe im Browser `npm run probe`); ist etwas rot, geht nichts hoch.
+Dasselbe läuft bei jedem Push auf GitHub (`.github/workflows/pruefen.yml`): nach dem Push nachsehen, ob der Lauf grün ist. Vorher nachsehen, ob gerade jemand spielt. Einzelheiten in `docs/DEPLOYMENT.md`. Zum Ausprobieren: `npm run dev`, http://localhost:8120.

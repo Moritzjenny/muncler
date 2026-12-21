@@ -11,6 +11,8 @@ SERVER="${SERVER_SSH:-root@play.muncler.ch}"
 NUR_ADMIN=0; [ "${1:-}" = "--nur-admin" ] && NUR_ADMIN=1
 # Immer frisch bauen: Ein alter Bau mit alter VERSION sperrt sonst alle aus, die zusammen spielen wollen.
 [ $NUR_ADMIN = 1 ] || (cd "$ROOT" && node scripts/bau.mjs >/dev/null)
+# Nichts geht hoch, was die Prüfungen oder die Probe im Browser nicht besteht
+[ $NUR_ADMIN = 1 ] || "$ROOT/scripts/pruefen.sh"
 
 ssh "$SERVER" "mkdir -p /opt/muncler/cuisine /opt/muncler/www/admin /opt/muncler/stats /opt/muncler/statsd"
 rsync -az "$ROOT/admin/index.html" "$ROOT/web/bitter.woff2" "$SERVER:/opt/muncler/www/admin/"

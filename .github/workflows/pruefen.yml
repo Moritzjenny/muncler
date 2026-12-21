@@ -1,0 +1,42 @@
+# Bei jedem Push: alle Prüfungen auf Linux mit dem Node des Spielservers, dann bauen und die Seite in einem echten Browser
+# anspielen (allein und zu zweit). Hochgeladen wird hier nichts: Das geschieht vom eigenen Computer aus (scripts/deploy*.sh),
+# und diese Skripte prüfen vorher selbst noch einmal dasselbe. Darum liegen bei GitHub auch keine Zugangsdaten.
+name: Prüfen
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruefen:
+    name: Prüfungen, Bau und Probe im Browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prüfungen (Regeln, Physik, Server)
+        run: npm test
+      - name: Gebackenes Licht vom letzten Mal
+        id: licht
+        uses: actions/cache@v6
+        with:
+          path: web/raum-*.bin
+          key: raum-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'package-lock.json') }}
+      - name: Licht backen
+        if: steps.licht.outputs.cache-hit != 'true'
+        run: npm run raum
+      - name: Bauen
+        run: npm run bau
+      - name: Browser für die Probe
+        run: npx playwright-core install --with-deps --only-shell chromium
+      - name: Probe im Browser (allein und zu zweit)
+        run: npm run probe

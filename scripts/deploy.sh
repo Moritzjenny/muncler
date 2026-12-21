@@ -15,6 +15,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${DEPLOY_PATH:?DEPLOY_PATH fehlt (.deploy.env)}"
 SRC="$ROOT/build/web/"
 (cd "$ROOT" && node scripts/bau.mjs)
+# Nichts geht hoch, was die Prüfungen oder die Probe im Browser nicht besteht
+"$ROOT/scripts/pruefen.sh"
 # Läuft der Spielserver schon mit derselben Version? Sonst könnte niemand mehr zusammen spielen.
 SOLL="$(sed -nE 's/^export const VERSION = ([0-9]+);.*/\1/p' "$ROOT/src/gemeinsam/daten.js")"; IST="$(curl -s --max-time 8 https://play.muncler.ch/kueche/gesund | tr -dc '0-9' || true)"
 [ "$SOLL" = "$IST" ] || { echo "Der Spielserver läuft mit Version ${IST:-?}, hier ist es $SOLL. Zuerst ./scripts/deploy-server.sh ausführen." >&2; exit 1; }

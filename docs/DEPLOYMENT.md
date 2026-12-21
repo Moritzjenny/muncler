@@ -11,10 +11,17 @@ Repo und gehört nie hinein. Im Repo, in Meldungen und in Commits stehen auch ke
 ## Jedes Mal
 
 ```bash
-npm test                       # muss ohne Fehler durchlaufen
 ./scripts/deploy-server.sh     # zuerst der Server, wenn sich server/ oder die Regeln in src/gemeinsam geändert haben
 ./scripts/deploy.sh            # dann die Webseite
 ```
+
+- **Beide Skripte prüfen zuerst selbst** (`scripts/pruefen.sh`, rund 20 s) und laden nichts hoch, wenn etwas rot ist:
+  `npm test` (Regeln, Physik, Server, ganze Abende mit Blechköchen) und `npm run probe` (`test/browser/spielt.mjs`): Die frisch gebaute Seite
+  wird unsichtbar und stumm in einem echten Browser geladen und angespielt, allein und zu zweit mit Code über den gepackten Spielserver.
+  Was schon grün war und sich nicht geändert hat, läuft beim zweiten Skript nicht noch einmal. Im Notfall: `OHNE_PRUEFUNG=1` davor.
+- Die Probe braucht einmalig einen Browser: `npx playwright-core install chromium`.
+- **Auf GitHub** läuft dasselbe bei jedem Push (`.github/workflows/pruefen.yml`, Reiter «Actions»), auf Linux mit Node 22 wie auf dem Spielserver.
+  Dort wird nur geprüft, nie hochgeladen: Bei GitHub liegen keine Zugangsdaten. Ist der letzte Lauf rot, zuerst das beheben.
 
 - **Haben sich Regeln oder Nachrichten so geändert, dass alt und neu nicht zusammenpassen:** `VERSION` in `src/gemeinsam/daten.js` erhöhen
   und beides hochladen, zuerst den Server. Wer noch die alte Seite offen hat, wird gebeten, neu zu laden.
