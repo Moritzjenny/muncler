@@ -7,6 +7,7 @@ import * as D from './daten.js';
 import { makel, nenne } from './sicht.js';
 import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei } from './aktionen.js';
 import { bratStand, istGar } from './hinweis.js';
+import { FINALE, gaesteVon } from './orte/index.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, R4 = (x) => Math.round(x * 10000) / 10000;
 const GEWICHT = { falsch: 3, fehlt: 3, roh: 3, dreck: 3, verbrannt: 3, salz: 3, wunsch: 2, matsch: 2, trocken: 2, klotz: 2, fad: 1.5, sauce: 1.5, trockenteller: 1.5, gruen: 1 };
@@ -29,7 +30,7 @@ export class Kueche {
     this.nr = 1; this.offen = new Set(); this.uhr = 0; this.garUhr = 0; this.ortUhr = 0; this.fluege = [];
     this.gehabt = {}; this.wuensche = []; this.werke = {};      // welche Karten und Wünsche schon da waren, was jeder Koch heute angestellt hat
     this.neuGekauft = []; this.neuDa = []; this.letzte = [];
-    this.z = { phase: 'warten', abend: 1, kasse: 0, besitz: [], karte: [], motto: [], karten: null, stimmen: {}, gewaehlt: null, t: 0, sterne: D.STERNE, geld: 0, sp: {}, gef: {}, boden: {}, pfuetzen: {}, gaeste: {}, tische: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: 0, z: 0, w: 0 }, stapel: 4 };
+    this.z = { phase: 'warten', ort: FINALE, abend: 1, kasse: 0, besitz: [], karte: [], motto: [], karten: null, stimmen: {}, gewaehlt: null, t: 0, sterne: D.STERNE, geld: 0, sp: {}, gef: {}, boden: {}, pfuetzen: {}, gaeste: {}, tische: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: 0, z: 0, w: 0 }, stapel: 4 };
     this.aufraeumen();
   }
   neu(pfad) { this.offen.add(pfad); }
@@ -524,7 +525,7 @@ export class Kueche {
   neuerGast() {
     const z = this.z, frei = TISCHE.filter((t) => !z.tische[t].gast && !z.tische[t].dreckig), n = this.leute;
     const da = Object.values(z.gaeste).filter((g) => g.zustand !== 'geht').length, platz = Math.min(frei.length, D.ABEND.tische[n] - da); if (platz < 1) return false;
-    const unbekannt = () => this.wahl(D.GAESTE.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur))), zwillinge = this.hat('zwillinge');
+    const alle = gaesteVon(z.ort), unbekannt = () => { const neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)); return this.wahl(neue.length ? neue : alle); }, zwillinge = this.hat('zwillinge');
     if (zwillinge && !this.gruppe) { if (platz < 2 && ++this.plan.sass < 7) return false; this.plan.sass = 0; this.gruppe = { n: Math.max(1, platz), i: 0, wer: unbekannt(), gericht: null }; }      // lieber warten, bis für zwei gedeckt ist
     const G = this.gruppe, kritiker = !G && z.abend >= 3 && !this.kritikerDa && z.t > 150, wer = G ? { ...G.wer, name: G.n > 1 ? `${G.wer.name} ${['I.', 'II.', 'III.', 'IV.'][G.i]}` : G.wer.name } : kritiker ? D.KRITIKER : unbekannt();
     if (kritiker) this.kritikerDa = true;

@@ -134,7 +134,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 157 Prüfungen, darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 164 Prüfungen (7 davon für die Gliederung der Orte), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -172,16 +172,17 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - **Geräte, zweiter Teil:** solche, die neue Gerichte bringen (Mixer, Backofen, Rührwerk, Dessertstation), dazu Servierwagen, Sprinkler,
   Wischroboter. Moritz (21.12.2026): Die Geräte müssen dort stehen, wo man sie **auch von oben** sieht. Die Rückwand ist voll und von der
   eigenen Figur verdeckt; für mehr Geräte braucht die Küche Platz an der Ostseite oder frei im Raum.
-- **Version 16, Ortswechsel als Aufstieg** (Moritz, 21.12.2026): Man fängt in einer ranzigen Autobahnraststätte an und arbeitet sich von Ort
-  zu Ort hoch, am Schluss steht das edle Restaurant von heute. Jeder Ort hat eigene Gäste, eigene Gerichte und einen eigenen Kniff.
-  Vorschlag: Raststätte «Letzte Ausfahrt» (Tablettschiene), Imbisswagen an der Chilbi (alles auf 2 m², durch die Klappe), Mensa (schöpfen im
-  Takt), Dorfbeiz (Stammtisch), Berghütte (Holzofen, die Gondel kommt), Hochzeit im Festzelt (Tabletts durch Tanzende, Torte),
-  Speisewagen (alles rutscht), Muncler Cuisine. Zuerst Raststätte, Mensa, Hochzeit.
-  **Die Vorlagen des zweiten Agenten liegen in `docs/bilder/orte/`** (je Ort Küche, Gästebereich, drei Gäste und zwei Gerichte; `Bauvorlage.md`
-  beschreibt Stationen, Laufwege und Farben). Die Küchen folgen dem heutigen Plan: Vorrat links, Hitze hinten, Insel in der Mitte,
-  Durchreiche rechts. Die Figuren der Gäste baut der zweite Agent. Gebaut wird erst nach Absprache mit Moritz.
-  **Die Sprüche der Gäste hängen am Ort:** Was jetzt in `daten.js` steht (Entsetzen, Würfe, Lob, Tadel), passt zum Sternelokal; jeder Ort
-  braucht dieselben Reaktionen in seinem eigenen Ton (der Lastwagenfahrer sagt etwas anderes als Lady Safran).
+- **Version 16, die Laufbahn** (Moritz, 21.12.2026): Die Muncler AG fängt an einer Raststätte an und arbeitet sich über acht Orte bis ins
+  Fünfsternhaus von heute hoch, jeder Ort mit eigener Küche, eigenem Ablauf und einem Kniff. **Der ganze Plan steht in `docs/ORTE.md`**
+  (Leiter, Geschichte, jeder Ort einzeln, Reihenfolge des Bauens, wer was baut).
+  - **Gepusht ist die Gliederung:** `src/gemeinsam/orte/` (je Ort eine Datei mit Namen, Abenden, Geschichte, Gästen und geplanten
+    Gerichten, dazu `LEITER` und `stufe(n)`), `src/spiel/orte/<id>/figuren.js` (dorthin baut der zweite Agent die Gäste) und
+    `test/orte.test.mjs`. Im Spiel wirkt davon erst eines: Die Küche kennt ihren Ort (`z.ort`, Vorgabe `cuisine`), und die Gäste
+    kommen von dort. Lokal zeigt `?ort=mensa` die Gäste eines Orts im heutigen Saal.
+  - **Als Nächstes das Gerüst** (Grundriss, Gerichte und Sprüche je Ort; Stufe der Laufbahn im Browser; Räume je Ort backen und
+    nachladen), dann die Raststätte, die Mensa und die Hochzeit, danach die übrigen vier.
+  - **Vorlagen:** `docs/bilder/orte/` (je Ort Küche, Gästebereich, drei Gäste und zwei Gerichte; `Bauvorlage.md`).
+  - **Version 17:** die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) als eigenes Spiel.
 
 ## Ideen für danach (erst nach Rückmeldung)
 

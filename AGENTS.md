@@ -8,6 +8,7 @@ Einstieg für alle, die am Spiel arbeiten (Menschen und KI-Agenten). Bei grösse
 | `docs/KONZEPT.md` | Idee, Ton, was lustig sein soll |
 | `docs/SPIELREGELN.md` | alle Regeln mit Zahlen |
 | `docs/STAND.md` | was fertig ist, was geprüft ist, was als Nächstes kommt |
+| `docs/ORTE.md` | **Version 16:** die Laufbahn über acht Orte (Plan, Geschichte, wer was baut) |
 | `docs/DEPLOYMENT.md` | Server, Webseite, Admin-Seite |
 | `docs/bilder/` | Konzeptbilder von Moritz: sie geben Stil, Kamera, Farben und Minispiele vor |
 | `docs/bilder/orte/` | Vorlagen für die acht Orte der Version 16: je Ort Küche, Gästebereich, Figuren und Gerichte; `Bauvorlage.md` erklärt sie, `Orte.json` hat Farben und Listen |
@@ -43,6 +44,8 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
 | `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (in der Küche ist die Tür oben im Bild, im Saal unten) |
 | `… /bau.js` | Modellbaukasten (kantige Formen) |
+| `… /orte/` | die acht Orte der Laufbahn: `index.js` (`LEITER`, `stufe`), je Ort eine Datei mit Geschichte, Gästen und Gerichten |
+| `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste eines Orts: **gehört dem zweiten Agenten**, wie `figuren.js` und die Stimmen in `ton.js` |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
 | `src/spiel/haende.js` | die eigenen Hände in der Ich-Sicht: Haltungen für alles, was man trägt, Greifen, Stossen, Werfen |
 | `src/spiel/abend.js` | was heute anders ist (Mond, Seife, Gummiband …), soweit es die eigene Figur, Bild und Ton betrifft |

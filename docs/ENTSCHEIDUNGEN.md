@@ -260,3 +260,20 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | In Pfanne, Teller und Brett rechnet die Physik zwei- bis viermal je Sechzigstelsekunde (`Physik.fein`); kommt das Gerät nicht nach, einmal | Was gedreht durch die Luft fliegt, schlägt mit einer Kante auf und tauchte kurz bis 4 cm in den Boden ein. Das Vorausrechnen beim Wenden bleibt grob: gleich treffsicher, ein Viertel der Zeit |
 | Browser-Proben laufen unsichtbar und stumm (auch Safari: der Weg zum Lautsprecher wird in der Probe gekappt) | Moritz sitzt am selben Computer und hörte die Spielmusik der Proben |
 | Der Code steht in langen Zeilen. **Ein `//`-Kommentar steht darum nur am Zeilenende**; `regeln.test.mjs` sucht nach Kommentaren, hinter denen noch Code folgt | zweimal hat ein Kommentar mitten in der Zeile den Rest verschluckt, ohne dass etwas abstürzte (Blick vom Boden, wippende Hand). Das merkt man erst im Spiel |
+
+## Die Laufbahn über acht Orte (Version 16, Plan)
+
+Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
+
+| Entscheidung | Warum |
+|---|---|
+| Die Orte sind eine Laufbahn in fester Reihenfolge: Raststätte, Chilbi, Mensa, Dorfbeiz, Berghütte, Hochzeit, Speisewagen, Muncler Cuisine | Moritz: «wir arbeiten uns meistens HOCH», die Reihenfolge «wird hart gecodet». Das Spiel von heute ist das Finale |
+| Zweimal geht es wegen Umständen zurück (Raststätte → Wurstwagen, Hochzeit → Billette abkochen im Zug) | Moritz: «es kann auch sein, dass wir mal einen Schritt zurück müssen». Beide Male folgt gleich darauf das Glück |
+| Jeder Ort hat einen anderen Ablauf und eine andere Küche, höchstens ein neues Minispiel und einen Kniff, der sich ankündigt | Moritz: «nicht nur Skin Changes … wirklich andere Prozesse, andere Twists (nicht zu mühsame)» |
+| 2, 2, 2, 3, 2, 1, 2 Abende, dann endlos im Finale | Moritz liess es offen («so dass es Sinn macht»). Zwei Abende zeigen einen Ort und seinen Kniff; die Beiz braucht drei für den Stammtisch, das Fest ist ein einziger langer Abend |
+| Die Überraschungskarten gibt es erst im Finale; ihre Mechaniken kommen vorher als Eigenheit eines Orts wieder (Beben als Kurve, Stromausfall als Tunnel) | Moritz fand die Karten «mässig»; so ist der Ort die Abwechslung, und Gebautes wird wiederverwendet |
+| Die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) kommt in Version 17 | Moritz: «kommt dann in V17 oder so» |
+| Es bleibt überall bei zwei Räumen `k` (Küche) und `s` (Gäste); der Grundriss wird eine Tabelle je Ort | `'k'` und `'s'` stehen an rund 170 Stellen; Tür, Klappe und Durchreiche sind dasselbe in anderer Form |
+| Zwei Agenten, getrennt nach Dateien: Der zweite baut die Figuren (`src/spiel/orte/<id>/figuren.js`, `figuren.js`, Stimmen), der erste alles andere. Abmachung ist der Schlüssel `figur` in `src/gemeinsam/orte/<id>.js` | Moritz: Der andere Agent soll «parallel schon die Charaktere» bauen, ohne Konflikte. Fehlt eine Figur noch, steht der Baron da |
+| Orte, die noch nicht gebaut sind, überspringt die Laufbahn (`gebaut: false`) | so kann nach jedem fertigen Ort hochgeladen und gespielt werden |
+

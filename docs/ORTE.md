@@ -1,0 +1,216 @@
+# Die Laufbahn: acht Orte (Version 16)
+
+Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut ist davon erst die Gliederung** (siehe «Im Code»). Bilder zu jedem Ort:
+`docs/bilder/orte/`, dort erklärt `Bauvorlage.md` Stationen, Laufwege und Farben.
+
+## In einem Satz
+
+Die Muncler AG hat keine Ahnung vom Kochen, fängt an einer Raststätte an und landet durch Zufall und unverschämtes Glück im
+Fünfsternhaus. Jeder Ort ist eine andere Küche mit einem anderen Ablauf, nicht nur eine andere Tapete.
+
+## Die Leiter
+
+Die Reihenfolge ist fest. Meist geht es hinauf, zweimal wegen Umständen einen Schritt zurück. 14 Abende bis zum Finale, dort geht es
+endlos weiter.
+
+| # | Ort | Abende | Wie das Essen zum Gast kommt | Der Kniff | Warum wir weiterziehen |
+|---|---|---|---|---|---|
+| 1 | **Letzte Ausfahrt**, Raststätte | 2 Schichten | Tablettschiene an der Durchreiche | der Reisecar | Die Ausfahrt wird gesperrt. **Schritt zurück:** Die Blasmusik aus dem Car leiht uns ihren Wurstwagen |
+| 2 | **Chilbi**, Imbisswagen | 2 Abende | durch die Klappe in die Hand | 2 m², und der Gast schaut zu | Der Schulabwart stand jeden Abend an: Seine Mensaköchin hat im Lotto gewonnen |
+| 3 | **Mensa**, Berufsschule | 2 Mittage | schöpfen am Schöpftisch | die Uhr: um zwölf kommen alle | Sommerferien. Die Mutter des Poliers sucht einen Koch für die Beiz |
+| 4 | **Goldener Ochsen**, Dorfbeiz | 3 Abende | erster Tischservice | der Stammtisch | Trumpf-Rösli gewinnt beim Jassen eine Berghütte und hat keine Zeit dafür |
+| 5 | **Berghütte**, Sonnenterrasse | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
+| 6 | **Hochzeit am See**, Festzelt | 1 langes Fest | Tablett durch die Tanzenden, Torte | drei Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
+| 7 | **Speisewagen**, Panoramazug | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
+| 8 | **Muncler Cuisine** | endlos | wie heute | alles auf einmal | — |
+
+Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma heisst zufällig auch so. Mehr braucht Amalie nicht.
+
+## Grundsätze
+
+- **Unsere Regeln bleiben überall:** fünf Sterne je Abend, bei null «Skandal» und nochmals; es zählt nur, was der Gast sieht; aus
+  Makeln redet man sich heraus; packen, werfen und plagen geht immer; Kasse, Laden und Titel laufen durch.
+- **Je Ort ein anderer Ablauf**, eine andere Küche und ein Kniff. Höchstens ein neues Minispiel je Ort, höchstens zwei neue Dinge je
+  Abend. Der erste Abend an einem Ort zeigt ihn mit einem Gericht, der zweite bringt den Kniff ganz.
+- **Nicht mühsam:** Jeder Kniff kündigt sich an (Hupe, Gondel am Geländer, Quietschen vor der Kurve), und wer aufpasst, kann sich
+  darauf einrichten. Wie beim Reisecar: Wer die Fritteuse vorher füllt, gewinnt.
+- **Gelerntes kommt wieder, schwerer:** Schöpfen (Raststätte → Mensa → Zug), Rösti (Ochsen → Hütte auf Holz), Einschenken (Bier →
+  Kaffee im Zug → Wein). Auch die Überraschungskarten kommen als Eigenheit eines Orts zurück: das Beben des Nachtzugs als Tusch der
+  Blasmusik und als Kurve, der Stromausfall als Tunnel, die fünf Espresso als Kaffee an der Raststätte.
+- **Die Sprüche hängen am Ort.** Was der Gast sagt, wenn er entsetzt ist, getroffen wird, lobt oder schimpft, und womit man sich
+  herausredet, klingt an der Raststätte anders als im Finale («Das ist die Trucker-Kruste, Chef» statt «Röstung Vésuve»).
+- **Die Karten «Was heute anders ist»** gibt es erst wieder im Finale. Vorher ist der Ort die Überraschung.
+- **Noldi (7)** kommt an fast jedem Ort vor: Er verschüttet an der Raststätte Pommes, hat an der Chilbi Zuckerwatte und nascht an der
+  Hochzeit von der Torte. An der Hochzeit sitzen Leute von früher (Tuba-Toni, Bauer Chrigel) neben denen von später (der Baron).
+
+## Die Orte einzeln
+
+### 1 · Letzte Ausfahrt (Raststätte) — kochen lernen, ohne zu laufen
+
+- **Ablauf:** Der Gast schiebt sein Tablett der Schiene entlang und sagt an der Durchreiche, was er will. Der Koch stellt den Teller
+  dort aufs Tablett, der Gast schaut ihn an, zahlt an der Kasse und setzt sich. Kein Servieren; hinaus muss nur, wer Tabletts
+  zurückholt oder wischt.
+- **Küche:** Vorrat links (Kühlschrank, Tiefkühltruhe), hinten zwei Fritteusen und eine Pfanne, in der Mitte die Insel mit dem Brett,
+  rechts die lange gelbe Durchreiche mit dem Tablettstapel, Kaffeemaschine neben der Tür.
+- **Gerichte:** Schnitzel mit Pommes und Zitrone, Portion Pommes; ab der zweiten Schicht Bratwurst mit Kartoffelsalat und Kaffee.
+- **Kniff: der Reisecar.** Er hupt, man sieht ihn durchs Fenster, und 25 Sekunden später wollen fünf Leute das Tagesmenü.
+- **Neu:** Tablett und Schiene, Schnitzel (gross und flach: wenden), Wurst (rollt), eine Kelle Kartoffelsalat, Kaffeemaschine (läuft
+  über, wenn man sie vergisst; wer selbst einen trinkt, ist 20 Sekunden schneller und zittrig).
+- **Bleibt:** Schneiden, Braten, Fritteuse, Anrichten, Pfützen, Feuer.
+
+### 2 · Chilbi (Imbisswagen) — alles in Griffweite, alle schauen zu
+
+- **Ablauf:** Vor der Klappe steht eine Schlange. Der Vorderste bestellt, bekommt sein Essen in die Hand und geht an den Stehtisch.
+- **Küche:** ein U von zwei Quadratmetern: Rost und Fritteuse links, Brett und Saucen unter der Klappe, Crêpeplatte rechts. Zwei
+  Köche kommen nicht aneinander vorbei, ausser der eine hebt den andern hinüber.
+- **Gerichte:** Bratwurst im Brot mit Senf; ab dem zweiten Abend Erdbeercrêpe.
+- **Kniff:** **Über der Theke sieht der Gast alles, darunter nichts.** Ein Feuer auf dem Rost sieht er sofort, die Wurst am Boden
+  nicht. Dazu der **Tusch der Blasmusik**: «Zwo, drei, vier!», dann hüpft, was niemand festhält.
+- **Neu:** Rost (mehrere Würste, einzeln wenden), Senflinie (Sauce als Schlangenlinie; «viel», «ohne», «Senf und Ketchup»), Crêpe
+  (giessen, verteilen, wenden, falten).
+- **Offen:** Was tun der dritte und vierte Koch? Vorschlag: draussen Stehtische abräumen und den Generator anwerfen, wenn die
+  Lichterkette ausgeht.
+
+### 3 · Mensa (Berufsschule) — viel, schnell, aus drei Kesseln
+
+- **Ablauf in zwei Teilen:** Bis zwölf wird vorgekocht: Kessel füllen, rühren, Schalen an den Schöpftisch tragen. Um Punkt zwölf geht
+  die gelbe Tür auf, und die Lernenden schieben ihre Tabletts über die Rollenbahn. Am Schöpftisch füllt man die Fächer. Leere Schale
+  gegen volle tauschen (Kessel kippen: nicht zu weit). Tabletts kommen aufs Rückgaberegal und müssen gewaschen werden.
+- **Küche:** drei Kippkessel hinten, Schöpftisch mit drei Schalen vorn, Tablettstapel beidseits, Abwasch rechts.
+- **Gerichte:** Menü 1 (Hackbällchen, Kartoffelstock, Erbsen); am zweiten Mittag dazu Menü 2 (Penne mit Tomatensauce und Käse).
+- **Kniff: die Uhr.** Was um zwölf nicht im Kessel ist, fehlt. Die Lernenden sind nicht heikel, aber viele: Wird die Schlange zu
+  lang, gehen die Hintersten zum Kebab. Und Erbsen am Boden sind Kugellager.
+- **Neu:** das Minispiel **Schöpfen** (Kelle eintauchen, über dem richtigen Fach kippen; der Gast sieht, was im falschen Fach liegt
+  und was über den Rand hängt), Kippkessel, Tabletts mit Fächern. Wünsche im Mensa-Ton: «Ohne Erbsen!», «Doppelt Stock».
+
+### 4 · Goldener Ochsen (Dorfbeiz) — zum ersten Mal an den Tisch
+
+- **Ablauf:** wie das Spiel von heute im Kleinen: bestellen, kochen, anrichten, durch die Ochsentür tragen, servieren, herausreden.
+- **Küche:** Gusseisenherd links, Insel für die Rösti, Pass mit Glocke rechts (wer sie läutet, wird in beiden Räumen gehört).
+- **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce, eine Stange vom Zapfhahn; ab dem zweiten Abend Älplermagronen mit Apfelmus.
+- **Kniff: der Stammtisch.** Vier Leute sitzen den ganzen Abend da und jassen. Sie wollen volle Gläser, und jeder weiss, wie die
+  Rösti richtig geht (der eine dunkel, die andere hell; Apfelmus darauf oder daneben). Bezahlt wird am Schluss, je nach Laune des
+  Tischs. Die Pöstlerin setzt sich auf den freien Stuhl: Was sie erlebt, weiss morgen das Dorf.
+- **Neu:** Rösti (klein schneiden, in der Pfanne zu einem Kuchen drücken, **als Ganzes wenden**), Bier zapfen (zwei Finger Schaum),
+  ein Tisch, der bleibt und eine Laune hat.
+- **Abende:** 1 Rösti und Bier · 2 Magronen, der Stammtisch isst mit · 3 Jassturnier, die Stube ist voll.
+
+### 5 · Berghütte (Sonnenterrasse) — Holz und Gondel
+
+- **Ablauf:** Bestellt wird an der Ausgabe. Ist der Teller fertig, läutet man die Glocke, und der Gast holt ihn. Das Fondue trägt
+  man selbst hinaus: ein Caquelon für den ganzen Tisch.
+- **Küche:** schwarzer Holzofen links, Scheiterbeige daneben (Nachschub liegt draussen im Schnee), Insel mit Käserad und Brot,
+  Ausgabe zur Terrasse.
+- **Gerichte:** Rösti mit Spiegelei; am zweiten Tag Käsefondue mit Brotwürfeln.
+- **Kniff:** **Der Ofen hat keinen Drehknopf.** Die Hitze ist das Feuer: Scheit nachlegen gibt Hitze für eine Weile, zu viele
+  verbrennen alles, zu wenige, und es geht aus. Und **die Gondel**: Man sieht sie über dem Geländer steigen, zwanzig Sekunden später
+  stehen vier Leute an der Ausgabe.
+- **Neu:** Holzofen, Ei aufschlagen, Fondue rühren (in Achten, sonst scheidet es), Käse und Brot würfeln. Verschütteter Käse klebt:
+  Wer hineintritt, wird langsam statt umzufallen.
+
+### 6 · Hochzeit am See (Festzelt) — ein Abend, drei Akte
+
+- **Akt 1, Apéro:** Häppchen im Akkord belegen und auf dem Goldtablett durch die Gäste tragen. Wer steht, nimmt sich eines. **Das
+  Tablett kippt**, wenn man rennt, bremst oder angerempelt wird. Tanzende Paare wirbeln einen herum.
+- **Akt 2, die Torte bauen:** drei Stöcke stapeln, mit Rosen verzieren, während draussen die Rede läuft («noch 90 Sekunden»).
+- **Akt 3, der Einzug:** Zu zweit trägt man die Torte über die Tanzfläche (allein: auf dem Rolltisch über Kabel und Teppichkanten),
+  schneidet sie in gleich grosse Stücke und verteilt sie. Noldi nascht, wenn niemand hinschaut: **Die Braut darf die Lücke nicht
+  sehen.** Also die Torte drehen oder die Lücke mit Rosen zudecken.
+- **Küche:** Küchenzelt mit Kühlkisten, Blechwagen und Rolltisch; die Torte braucht rundum Platz.
+- **Neu:** Tablett balancieren, zu zweit tragen, eine Torte als «Teller» (stapeln, verzieren, schneiden). Die Brautmutter ist die
+  Strengste im Zelt.
+
+### 7 · Speisewagen (Panoramazug) — alles rutscht
+
+- **Ablauf:** Tischservice in den Nischen links und rechts des Gangs. Die Küche ist selbst ein Gang zwischen zwei Zeilen.
+- **Gerichte:** Tomatensuppe mit Brötli; auf der zweiten Fahrt Schokoladentorte mit Kaffee.
+- **Kniff:** **Kurven** (es quietscht, die Landschaft neigt sich, dann rutscht drei Sekunden lang alles Lose nach aussen; die
+  Messingreling fängt, was langsam kommt; die Suppe schwappt). **Halte:** Jeder Gast hat ein Ziel. An seinem Halt steigt er aus,
+  bedient oder nicht, und neue steigen zu. Auf der zweiten Fahrt dazu der **Tunnel** (sechs Sekunden dunkel). Der **Kondukteur** geht
+  nach Fahrplan durch die Küche und sieht, was am Boden liegt.
+- **Neu:** Suppe mit Pegel tragen, ein Stück von der Torte schneiden (weder hauchdünn noch für den Kondukteur), Kaffee am Tisch
+  einschenken, während es rüttelt.
+
+### 8 · Muncler Cuisine — das Finale
+
+Das Spiel bis Version 15, vollständig: 13 Gerichte, Sonderwünsche, Wein, Kritiker, Hummer, Küchenbesichtigung, Überraschungskarten,
+alle Geräte. Ab hier endlos.
+
+## Was über alle Orte läuft
+
+- **Fortschritt:** Der Browser merkt sich die Stufe der Laufbahn. Auf der Startseite steht, wo es weitergeht («Chilbi, 2. Abend»),
+  und jede erreichte Stufe lässt sich wieder wählen. Wer einer Küche beitritt, spielt deren Stufe.
+- **Die Zeitung** heisst an jedem Ort anders und erzählt am letzten Abend, warum es weitergeht (`ankunft`, `abschied` in den Daten).
+- **Kasse und Laden:** Das Geld läuft durch. Die Geräte gehören der Muncler AG und reisen mit; jeder Ort hat Plätze für die, die dort
+  Sinn ergeben (kein Geschirrspüler im Wurstwagen). Preise der Gerichte sind am Anfang klein und wachsen mit der Leiter.
+- **Länge eines Abends:** vorerst überall 5½ Minuten wie heute; das Fest rund 7, der Mittag in der Mensa eher kürzer und dichter.
+- **Version 17 (nicht jetzt):** die Überfahrt zwischen den Orten als eigenes Spiel. Alle steigen ein, eine Person fährt die Crew
+  in zwei bis drei Minuten heil hin. Womit, steht schon in den Daten (`weiter`): Minivan, Helikopter auf die Hütte, Boot zur
+  Hochzeit, der Zug, die Limousine ins Finale.
+
+## Im Code
+
+Gepusht ist die Gliederung, damit zwei Agenten nebeneinander arbeiten können:
+
+| Pfad | Was | Wem es gehört |
+|---|---|---|
+| `src/gemeinsam/orte/index.js` | `LEITER`, `ORTE`, `stufe(n)`, `gaesteVon(id)` | erster Agent |
+| `src/gemeinsam/orte/<id>.js` | je Ort: Name, Abende, Kniff, Geschichte, Farben, **Gäste**, Gerichte (Plan) | erster Agent |
+| `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste dieses Orts | **zweiter Agent** |
+| `src/spiel/figuren.js`, Block `STIMME` in `src/spiel/ton.js` | Baukasten der Figuren, Stimmen | **zweiter Agent** |
+| `raum/`, `src/gemeinsam/` sonst, `src/spiel/` sonst, `test/`, `docs/` | Räume, Regeln, Bild, Minispiele | erster Agent |
+| `docs/bilder/orte/` | Vorlagen | zweiter Agent liefert, erster legt ab |
+
+Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hochzeit`, `zug`, `cuisine`.
+
+**Schon verdrahtet:** `z.ort` (Vorgabe `cuisine`), und die Gäste eines Abends kommen aus `gaesteVon(z.ort)`. Im Finale ändert sich
+dadurch nichts. Alles andere in den Ortsdateien ist Plan (`gebaut: false`): Solange ein Ort nicht gebaut ist, lässt ihn die Laufbahn
+aus (`stufe(n, true)`), so bleibt das Spiel spielbar, während Ort um Ort dazukommt. `test/orte.test.mjs` prüft, dass die Gliederung
+in sich stimmt.
+
+**Noch zu bauen, bevor der erste Ort spielbar ist (das Gerüst):** Der Grundriss ist heute eine feste Tabelle (`grundriss.js`:
+`RAUM`, `STATIONEN`, `HINDERNISSE`, `TISCHE`). Er wird zu einer Tabelle je Ort. Es bleibt bei zwei Räumen: `k` ist überall die
+Küche, `s` überall der Gästebereich, dazwischen Tür, Klappe oder Durchreiche. Gerichte, Zutaten, Sprüche und Zahlen bekommen eine
+Schicht je Ort über `daten.js`. Die Räume werden je Ort gebacken und erst geladen, wenn man dort ist (Ladezeit).
+
+## Wer baut was: die Figuren
+
+Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in die Quere kommt:
+
+- **Der Schlüssel ist die Abmachung.** In `src/gemeinsam/orte/<id>.js` steht je Gast `figur` (Schlüssel), `name`, `sieht`
+  (Aussehen nach der Vorlage) und `muss: true` für die drei aus der Vorlage; diese zuerst, in der Reihenfolge der Leiter. Das Spiel
+  ruft nur `new Figur('<schluessel>')`. Fehlt ein Schlüssel noch, steht der Baron da: Beide Seiten können in jeder Reihenfolge pushen.
+- **Wohin:** in `src/spiel/orte/<id>/figuren.js`. Wie `figuren.js` die Tabellen einliest, entscheidet der zweite Agent. Neue
+  Körper (Trainingsanzug, Überkleid, Skianzug, Brautkleid) gehören in seinen Baukasten.
+- **Anschauen, bevor der Ort gebaut ist:** `npm run dev`, dann `http://localhost:8120/?ort=mensa` und «Allein». Dann kommen im
+  heutigen Saal die Gäste der Mensa. Der Schalter wirkt nur lokal.
+- **Jede Figur muss können, was Gäste heute können:** gehen, sitzen, essen, reden, sich freuen, sauer sein, erschrecken, getragen
+  und geworfen werden, am Boden liegen. Was jemand trägt (Tablett, Tasse, Zuckerwatte, Tortenstück), hängt das Spiel an `figur.hand`:
+  Dieser Punkt muss frei bleiben. Zusatzteile (Tuba, Rucksack, Schleier, Kamera, Skihelm) dürfen beim Sitzen nicht durch Tisch und
+  Stuhl stechen und beim Tragen nicht durch den Träger.
+- **Noldi** ist kleiner (etwa zwei Drittel). Die Figur sagt ihre Grösse als `figur.d.gross` (Vorgabe 1); Sitzhöhe und Tragen
+  richtet der erste Agent danach.
+- **Neue Haltungen**, die das Spiel später in `schritt(dt, o)` mitgibt und die bis dahin einfach nichts tun: `ansteht` (wartet in der
+  Schlange, wippt), `tablett` (trägt ein Tablett waagrecht vor sich), `tanzt` (Hochzeit), `steht` zusammen mit `isst` (am
+  Stehtisch).
+- **Stimmen:** je Schlüssel eine Tonhöhe in `STIMME`.
+- **Namen und Listen** ändert nur der erste Agent. Wünsche dazu über Moritz.
+
+## Reihenfolge des Bauens
+
+1. **Gerüst:** Ort in den Regeln (Grundriss, Gerichte, Sprüche je Ort), Laufbahn im Browser (Stufe, Startseite, Zeitung mit
+   Geschichte), Räume je Ort backen und nachladen, Blechköche und Probe je Ort. Das Finale muss dabei grün bleiben.
+2. **Letzte Ausfahrt:** prüft die Tablettschiene. Danach ist die Laufbahn spielbar: Raststätte, dann Finale.
+3. **Mensa:** prüft das Schöpfen.
+4. **Hochzeit:** prüft Tablett, Torte und den freien Service.
+5. **Chilbi, Goldener Ochsen, Berghütte, Speisewagen** in dieser Reihenfolge.
+
+Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
+
+## Offen (Vorschlag steht jeweils da; ohne Einwand wird so gebaut)
+
+- **Wer schon gespielt hat:** Die Laufbahn beginnt für alle an der Raststätte. Wer die Muncler Cuisine schon kennt, kann sie
+  daneben weiter direkt wählen («Freies Spiel»), mit seinem erreichten Abend.
+- **Halbfertige Leiter:** Orte, die noch nicht gebaut sind, werden übersprungen. Nach Schritt 2 heisst das: Raststätte, dann Finale.
+- **Anzahl Abende:** 2, 2, 2, 3, 2, 1, 2. Das Fest ist ein einziger langer Abend.
+- **Chilbi zu viert:** siehe dort.

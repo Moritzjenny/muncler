@@ -1,0 +1,73 @@
+// Die Orte der Laufbahn (Version 16): Die Gliederung muss in sich stimmen, damit zwei Agenten daran bauen können, ohne sich zu stören.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { Kueche } from '../src/gemeinsam/kueche.js';
+import { GAESTE } from '../src/gemeinsam/daten.js';
+import { LEITER, ORTE, FINALE, ort, stufe, gaesteVon } from '../src/gemeinsam/orte/index.js';
+
+const W = new URL('..', import.meta.url), gibt = (pfad) => existsSync(new URL(pfad, W));
+const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+test('Die Leiter hat acht Orte in fester Reihenfolge und endet in der Muncler Cuisine', () => {
+  assert.deepEqual(LEITER.map((o) => o.id), ['ausfahrt', 'chilbi', 'mensa', 'ochsen', 'huette', 'hochzeit', 'zug', 'cuisine']);
+  assert.deepEqual(LEITER.map((o) => o.nr), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(LEITER.at(-1).id, FINALE); assert.equal(ORTE[FINALE].abende, Infinity); assert.equal(ORTE[FINALE].gebaut, true);
+  assert.equal(ort('gibtesnicht').id, FINALE, 'ein unbekannter Ort ist das Finale');
+});
+
+test('Jeder Ort hat Namen, Geschichte, Farben und seine Vorlagen', () => {
+  for (const o of LEITER) {
+    assert.match(o.id, /^[a-z]+$/, `${o.id}: Schlüssel ohne Umlaute`);
+    for (const feld of ['name', 'art', 'vorlage', 'licht', 'abendHeisst', 'ausgabe', 'kniff', 'ankunft']) assert.ok(typeof o[feld] === 'string' && o[feld].length > 2, `${o.id}: ${feld} fehlt`);
+    assert.ok(o.id === FINALE ? o.abschied === null : o.abschied.length > 20, `${o.id}: Wie es weitergeht, fehlt`);
+    assert.ok(o.abende >= 1 && (o.abende === Infinity || o.abende <= 4), `${o.id}: Abende`);
+    assert.equal(Object.keys(o.farben).length, 6, `${o.id}: sechs Farben`); for (const [n, f] of Object.entries(o.farben)) { assert.match(n, /^[a-z]+$/); assert.ok(Number.isInteger(f) && f >= 0 && f <= 0xffffff); }
+    for (const bild of ['01-Kueche', '02-Gaeste', '03-Figuren-und-Gerichte']) assert.ok(gibt(`docs/bilder/orte/${o.vorlage}/${bild}.webp`), `${o.id}: Vorlage ${bild} fehlt`);
+    if (o.id !== FINALE) { assert.ok(o.gerichte.length >= 2, `${o.id}: mindestens zwei Gerichte`); for (const g of o.gerichte) assert.ok(g.name && g.wie && g.ab >= 1 && g.ab <= o.abende, `${o.id}: ${g.name}`); assert.ok(o.gerichte.some((g) => g.ab === 1), `${o.id}: am ersten Abend gibt es etwas zu kochen`); }
+  }
+});
+
+test('Bis zum Finale sind es 14 Abende, und stufe() weiss, wo man am n-ten Abend steht', () => {
+  assert.equal(LEITER.slice(0, -1).reduce((n, o) => n + o.abende, 0), 14);
+  assert.deepEqual(stufe(1), { ort: 'ausfahrt', abend: 1, von: 2, letzter: false });
+  assert.deepEqual(stufe(2), { ort: 'ausfahrt', abend: 2, von: 2, letzter: true });
+  assert.deepEqual(stufe(9), { ort: 'ochsen', abend: 3, von: 3, letzter: true });
+  assert.deepEqual(stufe(12), { ort: 'hochzeit', abend: 1, von: 1, letzter: true });
+  assert.deepEqual(stufe(14), { ort: 'zug', abend: 2, von: 2, letzter: true });
+  assert.deepEqual(stufe(15), { ort: FINALE, abend: 1, von: Infinity, letzter: false });
+  assert.deepEqual(stufe(40), { ort: FINALE, abend: 26, von: Infinity, letzter: false });
+  assert.equal(stufe(0).ort, 'ausfahrt'); assert.equal(stufe(-3).abend, 1);
+});
+
+test('Orte, die noch nicht gebaut sind, lässt die Laufbahn aus', () => {
+  const gebaut = LEITER.filter((o) => o.gebaut); let n = 1;
+  for (const o of gebaut) { if (o.abende === Infinity) { assert.equal(stufe(n, true).ort, o.id); break; } assert.deepEqual(stufe(n, true), { ort: o.id, abend: 1, von: o.abende, letzter: o.abende === 1 }); n += o.abende; }
+  assert.equal(stufe(999, true).ort, FINALE);
+});
+
+test('Gäste: Jede Figur hat einen Schlüssel ohne Umlaute, und derselbe Schlüssel meint überall dieselbe Person', () => {
+  const wer = new Map();
+  for (const o of LEITER) {
+    for (const g of o.gaeste) {
+      assert.match(g.figur, /^[a-z]+$/, `${o.id}: ${g.figur}`); assert.match(g.zeichen, /^[A-Z]$/, `${o.id}: ${g.name}`); assert.ok(g.name.length > 2);
+      if (o.id !== FINALE) assert.ok(g.sieht?.length > 15, `${o.id}: ${g.figur} braucht eine Beschreibung für den, der die Figur baut`);
+      if (wer.has(g.figur)) assert.equal(wer.get(g.figur), g.name, `${g.figur} heisst an zwei Orten verschieden`); wer.set(g.figur, g.name);
+    }
+    assert.equal(new Set(o.gaeste.map((g) => g.figur)).size, o.gaeste.length, `${o.id}: eine Figur steht zweimal in der Liste`);
+    if (o.id !== FINALE) assert.ok(o.gaeste.filter((g) => g.muss).length >= 3, `${o.id}: drei Figuren aus der Vorlage`);
+  }
+  for (const o of LEITER) for (const f of o.dazu || []) { assert.ok(wer.has(f), `${o.id}: «${f}» kommt von keinem Ort`); assert.ok(!o.gaeste.some((g) => g.figur === f), `${o.id}: ${f} doppelt`); }
+  assert.equal(gaesteVon('hochzeit').length, ORTE.hochzeit.gaeste.length + ORTE.hochzeit.dazu.length);
+  assert.deepEqual(gaesteVon(FINALE), GAESTE, 'im Finale kommen dieselben Gäste wie bisher, in derselben Reihenfolge');
+});
+
+test('Für jeden Ort vor dem Finale liegt die Datei bereit, in die der zweite Agent die Figuren baut', () => {
+  for (const o of LEITER) if (o.id !== FINALE) assert.ok(gibt(`src/spiel/orte/${o.id}/figuren.js`), `src/spiel/orte/${o.id}/figuren.js fehlt`);
+});
+
+test('Im Spiel: Ohne Angabe steht die Küche im Finale; an einem anderen Ort kommen dessen Gäste', () => {
+  const abend = (wo) => { const k = new Kueche({ r: zufall(11), senden() {} }); k.beitreten('a', 'Koch', 0); k.beitreten('b', 'Köchin', 1); if (wo) k.z.ort = wo; k.z.abend = 2; k.los([]); k.plan.kontrolle = k.plan.hummer = 1e9; const da = new Set(); for (let i = 0; i < 30 * 200 && k.z.phase === 'abend'; i++) { k.schritt(1 / 30); for (const g of Object.values(k.z.gaeste)) da.add(g.figur); } return { k, da }; };
+  const finale = abend(null); assert.equal(finale.k.z.ort, FINALE); assert.ok(finale.da.size >= 3); for (const f of finale.da) assert.ok(GAESTE.some((g) => g.figur === f), `${f} ist kein Gast des Finales`);
+  for (const wo of ['mensa', 'huette', 'zug']) { const { da } = abend(wo), darf = gaesteVon(wo).map((g) => g.figur); assert.ok(da.size >= 3, `${wo}: es kommen Gäste`); for (const f of da) assert.ok(darf.includes(f), `${wo}: ${f} gehört nicht hierher`); }
+});
