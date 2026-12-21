@@ -8,6 +8,7 @@ import { aktionen, steht } from '../src/gemeinsam/aktionen.js';
 import { FINALE, stufe, naechsteStufe, regeln, datenVon, gerichteVon, gaesteVon } from '../src/gemeinsam/orte/index.js';
 import { SCHALE, TABLETT, fachMitte, fachVon, durcheinander } from '../src/gemeinsam/tablett.js';
 import { nenne } from '../src/gemeinsam/sicht.js';
+import { neuesStueck } from '../src/gemeinsam/form.js';
 import { spiele, hinUndHer } from './hilfe/abende.mjs';
 import { Roboter, Anfaenger } from './hilfe/roboter.mjs';
 
@@ -153,6 +154,16 @@ test('Mensa: Wer vom Schöpftisch zurücktritt, ohne das Tablett hinüberzuschie
   hin(k, pass); k.befehl('p0', { t: 'mini', z: pass, an: true }); kelle(k, 'schale3', 2); assert.equal(t.teile.length, 3);
   k.befehl('p0', { t: 'mini', an: false }); assert.equal(s.mini, null); assert.equal(z.gef[pass].teller, t, 'das Tablett bleibt auf der Bahn liegen'); assert.equal(t.teile.length, 3); assert.equal(gast.zustand, 'wartet', 'der Gast wartet weiter'); assert.equal(z.sterne, sterne);
   hin(k, pass); assert.ok(aktionen(z, s, pass).some((a) => a.a === 'mini'), 'man kann wieder hin'); k.befehl('p0', { t: 'mini', z: pass, an: true }); assert.equal(s.mini, pass); kelle(k, 'schale1', 0); assert.equal(t.teile.length, 4, 'und es liegt noch alles da');
+});
+
+test('Mensa: Durch die Durchreiche fliegt, was man wirft. Wer in der Schlange getroffen wird und geht, macht Platz, und sein Tablett kommt zurück auf den Stapel', () => {
+  const { k, z, e, aus, gast, pass } = mitGast(), s = z.sp.p0, wirf = (raum, x, zz, w) => { Object.assign(s, { raum, x, z: zz, hand: { art: 'stuecke', teile: [{ ...neuesStueck(nr++, 'erbse', 0), p: [0, 0.03, 0] }] } }); aus.length = 0; k.befehl('p0', { t: 'wurf', w }); laufe(k, 0.6, () => e('gasttreffer').length > 0); };
+  const schlange = () => Object.values(z.gaeste).filter((g) => g.zustand === 'ansteht'); for (let i = 0; i < 4; i++) k.gastAnSchiene(null, true); laufe(k, 40, () => schlange().length >= 2 && !Object.values(z.gaeste).some((g) => g.zustand === 'kommt')); assert.ok(schlange().length >= 2, 'hinter ihm stehen andere an (geworfen wird von rechts auf den Hintersten: Vor dem steht keiner)');
+  gast.gemuet = 'froh'; wirf('k', 2.9, gast.z, Math.PI / 2); assert.equal(e('durchreiche').length, 1, 'die Erbse fliegt über den Schöpftisch hinweg in den Gästebereich'); assert.equal(e('gasttreffer')[0]?.g, gast.id); assert.equal(gast.zustand, 'wartet'); assert.equal(e('saalschreck')[0].lacht, true);
+  const zweiter = schlange().at(-1); zweiter.gemuet = 'streng'; const sterne = z.sterne; wirf('s', zweiter.x + 1.1, zweiter.z, -Math.PI / 2); assert.equal(e('gasttreffer')[0]?.g, zweiter.id, 'auch wer ansteht, kann getroffen werden'); assert.equal(zweiter.zustand, 'geht'); assert.equal(z.sterne, sterne - 1); assert.match(e('stern').at(-1).warum, /von einer Erbse getroffen/);
+  const stapel = z.stapel, liegt = z.gef[pass].teller; assert.ok(liegt?.tablett && !liegt.teile.length); gast.gemuet = 'streng'; wirf('k', 2.9, gast.z, Math.PI / 2); assert.equal(gast.zustand, 'geht'); assert.equal(z.gef[pass].teller, null, 'sein leeres Tablett kommt zurück auf den Stapel');
+  laufe(k, 3, () => !!z.gef[pass].gast); const naechster = z.gaeste[z.gef[pass].gast]; assert.ok(naechster && naechster.zustand === 'kommt' && naechster.platz === pass, 'der Vorderste der Schlange rückt nach'); assert.equal(z.stapel, stapel, 'und nimmt sich eines: Auf dem Stapel liegen so viele wie vorher');
+  for (const g of schlange()) delete z.gaeste[g.id]; naechster.gemuet = 'streng'; wirf('s', naechster.x + 1.1, naechster.z, -Math.PI / 2); assert.equal(e('gasttreffer')[0]?.g, naechster.id); assert.equal(naechster.zustand, 'geht'); assert.equal(z.gef[pass].gast, null, 'der Platz ist wieder frei'); assert.equal(z.gef[pass].teller, null); assert.equal(z.stapel, stapel + 1, 'er geht, bevor er an der Rollenbahn war: Auch sein Tablett kommt zurück');
 });
 
 test('Mensa: Der Gast sieht, was im falschen Fach liegt, was fehlt und was nicht gar ist. Wünsche gelten auch hier', () => {

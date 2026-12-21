@@ -60,7 +60,7 @@ const PLAN = {
   SCHIENE: {
     platz: { pass1: [STEH, PZ[0]], pass2: [STEH, PZ[1]], pass3: [STEH, PZ[2]] }, blick: -Math.PI / 2,
     x: GX, y: 0.745,                                          // fürs Bild: Dort liegt das Tablett auf der Schiene (seine Fläche ist dann so hoch wie der Teller auf dem Pass)
-    durch: { dx: KX - GX, gast: -2.45, koch: 1.9 },           // fürs Bild: Durch die Durchreiche sieht man, wer drüben davorsteht (Gäste links von «gast», Köche rechts von «koch»), um dx verschoben
+    durch: { dx: KX - GX, gast: -2.45, koch: 1.9, z: [-1.45, 1.15], y: [0.75, 1.95] },      // fürs Bild: Durch die Durchreiche sieht man, wer drüben davorsteht (Gäste links von «gast», Köche rechts von «koch»), um dx verschoben. z, y: ihre Öffnung, von bis. Was dort hineinfliegt, fliegt drüben weiter
     tabletts: [STEH, -1.95], kasse: [STEH, 1.3], kasseOrt: [GX, 1.3], zurueck: -2.6,
     schlange: (i) => [-2.1 + i * 0.72, GANG - 0.2],
     herein: [EIN[1], EIN[2], [-2.3, GANG]],

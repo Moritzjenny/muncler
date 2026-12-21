@@ -14,7 +14,7 @@ import { schrift } from './schrift.js';
 const PL = AUSFAHRT.plan, S = PL.STATIONEN, K = PL.RAUM.k, G = PL.RAUM.s, DX = S.pass1.x - S.luke1.x, P2 = Math.PI / 2;
 const H = 2.82, RAND = 0.3;                  // zwölf Kachelreihen hoch, darüber das Holz
 const VK = K.z1 + 1.1;                       // so weit nach vorne reicht die Küche fürs Auge
-const O = [-1.45, 1.15], OY = [0.75, 1.95];  // die Öffnung der Durchreiche: von z bis z, von y bis y
+const O = PL.SCHIENE.durch.z, OY = PL.SCHIENE.durch.y;      // die Öffnung der Durchreiche: von z bis z, von y bis y (aus dem Plan: Dort fliegt auch hindurch, was man wirft)
 const T0 = K.tuerZ - K.tuerBreite / 2, T1 = K.tuerZ + K.tuerBreite / 2, TH = 2.05, ENDE = PL.THEKE_ENDE;      // die Schwingtür in derselben Wand: von z bis z, so hoch; davor endet die Theke
 const A = {
   kachel: stoff(0xf1e2c4, { art: 'glanz', muster: M.kacheln }), streifen: stoff(0xe2702a, { art: 'glanz', muster: M.kacheln }), boden: stoff(0x8b7b6c, { art: 'glanz', muster: M.kacheln }),

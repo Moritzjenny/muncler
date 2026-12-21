@@ -278,6 +278,22 @@ der Rest normal (der Kritiker ist streng).
 - Der Kritiker bleibt sitzen und schreibt mit: Treffer oder Spritzer kosten −½ Stern.
 - Die offene Flasche verliert im Flug Wein (nur im Bild). Vor dem Abend und in der Küche kümmert das alles keinen.
 - Titel für die Zeitung: «Schrecken des Speisesaals». Zahlen und Sprüche: `SAALWURF` in `daten.js`.
+- **Wen es trifft, an dem prallt es ab:** Das Geworfene fliegt mit weniger Schwung und einem Hüpfer zurück und landet erst
+  dann (oder wieder in freien Händen). Ein zweites Mal trifft derselbe Wurf keinen Gast.
+
+### Durch die Durchreiche (Raststätte, Mensa)
+
+Wo die Gäste selbst an die Durchreiche kommen, ist sie offen: Was man aus der Küche auf ihrer Höhe gegen die Wand wirft, **fliegt
+im Gästebereich weiter**, und umgekehrt (Raststätte: 2.6 m breit, von 0.75 bis 1.95 m hoch; Mensa: 2.4 m, von 0.8 bis 1.86 m).
+Daneben und darüber ist Wand. Wer zu weit weg steht, trifft nur noch die Theke. Auch ein geworfener Kollege passt hindurch.
+
+- An diesen Orten kann es **jeden Gast im Gästebereich** treffen: wer an der Durchreiche wartet, wer ansteht, wer herumläuft,
+  wer sitzt. Es gilt die Tabelle oben (der Frohe lacht, der Strenge geht, die andern manchmal; «Kevin ist gegangen: von einer
+  Kartoffel getroffen»).
+- Wer sein Tablett schon in den Händen hat (zur Kasse, zum Tisch, zur Rückgabe), läuft nicht davon: Er schimpft, und wer noch
+  nicht gezahlt hat, zahlt 9 Fr. weniger. Wer ohnehin schon geht, schimpft nur noch.
+- Mensa: Geht einer, bevor er an der Rollenbahn war, kommt sein Tablett zurück auf den Stapel.
+- Im Bild sieht man durch die Durchreiche, was drüben fliegt. Öffnung: `SCHIENE.durch` im Plan des Orts (`z`, `y`).
 
 ## Streiche
 

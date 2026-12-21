@@ -56,7 +56,7 @@ const PLAN = {
   SCHIENE: {
     platz: { pass1: [STEH, PZ[0]], pass2: [STEH, PZ[1]] }, blick: -Math.PI / 2,
     x: GX, y: 0.8,
-    durch: { dx: 4.0 + 4.4, gast: -2.6, koch: 2.2 },
+    durch: { dx: 4.0 + 4.4, gast: -2.6, koch: 2.2, z: [-1.2, 1.2], y: [0.8, 1.86] },      // z, y: die Öffnung über dem Schöpftisch, von bis
     tabletts: [STEH, -1.25], stapel: [GX, -1.25], kasse: [STEH, 1.35], kasseOrt: [GX, 1.3], rueckgabe: [STEH, 2.25], rueckgabeOrt: [GX, 2.3],
     schlange: (i) => [-2.65 + i * 0.68, -2.45],
     herein: [EIN[1], EIN[2], [3.2, -2.45]],

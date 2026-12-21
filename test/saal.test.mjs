@@ -58,8 +58,11 @@ const flug = (k, ding, x, zz, h = 1) => { k.fluege.push({ id: k.id(), ding, raum
 const landet = (k, ding, x, zz) => { flug(k, ding, x, zz, 0.03); };
 test('Treffer: Essen an den Kopf gibt einen Fleck; der Strenge geht, der Frohe lacht und legt etwas drauf', () => {
   let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'streng'; flug(x.k, essen(), g.x, g.z); assert.equal(g.fleck.art, 'kartoffel'); assert.equal(x.e('gasttreffer').length, 1); assert.equal(g.zustand, 'geht'); assert.equal(x.z.sterne, 2); assert.match(x.e('stern').at(-1).warum, /einer Kartoffel getroffen/); assert.ok(SAALWURF.gehtSagt.includes(x.sagt().at(-1)));
-  assert.equal(Object.values(x.z.boden).filter((b) => b.raum === 's' && b.ding.art === 'stuecke').length, 1, 'die Kartoffel liegt jetzt neben ihm am Boden'); assert.equal(x.k.werke.a.gasttreffer, 1); assert.ok(TITEL.gasttreffer);
+  assert.equal(x.k.fluege.length, 1, 'die Kartoffel prallt an ihm ab und fliegt weiter'); assert.equal(x.k.fluege[0].traf, g.id); assert.ok(x.k.fluege[0].vy > 1, 'mit einem Hüpfer'); lauf(x.k, 1.5); assert.equal(x.k.fluege.length, 0); assert.equal(x.e('gasttreffer').length, 1);
+  assert.equal(Object.values(x.z.boden).filter((b) => b.raum === 's' && b.ding.art === 'stuecke').length, 1, 'die Kartoffel liegt jetzt am Boden'); assert.equal(x.k.werke.a.gasttreffer, 1); assert.ok(TITEL.gasttreffer);
   x = kueche(); g = gast(x.k, x.a); g.gemuet = 'froh'; flug(x.k, essen(), g.x, g.z); assert.equal(g.zustand, 'wartet'); assert.equal(g.bonus, SAALWURF.bonus); assert.equal(x.z.sterne, 3); assert.ok(SAALWURF.lacht.includes(x.sagt().at(-1))); assert.equal(x.e('saalschreck')[0].lacht, true);
+  { const y = kueche(), h = gast(y.k, y.a); h.gemuet = 'streng'; flug(y.k, essen(), h.x, h.z, 1.62); assert.equal(y.e('gasttreffer').length, 0, 'was höher als der Kopf eines Sitzenden fliegt, fliegt über ihn hinweg (stehende Gäste gibt es nur an der Durchreiche)'); }
+  x.k.fluege[0].vx = x.k.fluege[0].vz = 0; lauf(x.k, 1.5); assert.equal(x.k.fluege.length, 0); assert.equal(x.e('gasttreffer').length, 1, 'er bleibt sitzen, und die Kartoffel fällt an ihm herunter: Ein zweites Mal trifft sie ihn nicht'); assert.equal(g.bonus, SAALWURF.bonus);
 });
 test('Treffer: Die andern bleiben manchmal sitzen (mit viel weniger Geduld) und gehen manchmal', () => {
   let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'normal'; const vor = g.geduld; x.k.r = () => 0.99; flug(x.k, essen(), g.x, g.z); assert.equal(g.zustand, 'wartet'); assert.ok(g.geduld < vor - g.geduldMax * SAALWURF.treffGeduld * 0.9); assert.equal(x.z.sterne, 3);

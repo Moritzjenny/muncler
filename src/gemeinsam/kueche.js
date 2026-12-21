@@ -427,6 +427,7 @@ export class Kueche {
       const person = f.ding.art === 'koch' || f.ding.art === 'gast', r = person ? 0.28 : 0.1, w = RAUM[f.raum]; let prall = false;
       const vorne = f.raum === 's' ? w.z1 - r : w.z1;
       if (!f.durch && hinterTuer(f.raum, f) < r && Math.abs(nebenTuer(f.raum, f)) < w.tuerBreite / 2 && f.y < 2.1) this.durchTuer(f);      // durch die Schwingtür fliegt es in den anderen Raum
+      else if (this.durchLuke(f, r, person)) prall = false;      // und durch die offene Durchreiche auch
       else { if (f.x < w.x0 + r || f.x > w.x1 - r) { f.vx *= -0.4; f.x = Math.max(w.x0 + r, Math.min(w.x1 - r, f.x)); prall = true; } if (f.z < w.z0 + r || f.z > vorne) { f.vz *= -0.4; f.z = Math.max(w.z0 + r, Math.min(vorne, f.z)); prall = true; } }
       if (prall && person) this.ereignis('prall', { raum: f.raum, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
       if (person) { this.personFliegt(f, r); continue; }
@@ -434,19 +435,30 @@ export class Kueche {
       if (fang) { fang.hand = f.ding; if (f.ding.art === 'hummer') { this.z.hummer.getragen = true; this.neu('hummer'); } this.neu('sp/' + fang.id); this.ereignis('gefangen', { wer: fang.id, f: f.id, wurf: true }); f.weg = true; continue; }
       const opfer = this.z.phase === 'abend' && f.y > 0.45 && f.y < 1.75 && this.koeche.find((o) => o.raum === f.raum && (o.hand || o.mini) && !o.liegt && !o.traeger && !o.fliegt && (o.id !== f.von || f.t > 0.5) && Math.hypot(o.x - f.x, o.z - f.z) < 0.4);
       if (opfer) { this.treffen(f, opfer); f.weg = true; continue; }      // wer keine Hand frei hat, fängt nichts: Den trifft es
-      const sitzer = f.raum === 's' && this.z.phase === 'abend' && f.t > 0.12 && f.y > 0.45 && f.y < 1.45 && this.sitzende().find((g) => Math.hypot(g.x - f.x, g.z - f.z) < D.SAALWURF.treff);
-      if (sitzer) { f.weg = true; this.gastGetroffen(f, sitzer); if (this.z.phase !== 'abend') break; continue; }      // und im Saal sitzen Gäste im Weg
+      const sitzer = f.raum === 's' && !f.traf && this.z.phase === 'abend' && f.t > 0.12 && f.y > 0.45 && this.treffbar().find((g) => f.y < (PLAN.SCHIENE && !g.sitzt ? 1.75 : 1.45) && Math.hypot(g.x - f.x, g.z - f.z) < D.SAALWURF.treff);
+      if (sitzer) { this.gastGetroffen(f, sitzer); if (this.z.phase !== 'abend') break; continue; }      // und im Saal sind Gäste im Weg: An ihnen prallt es ab und fliegt weiter
       if (f.vy < 0 && f.y < 1.0 && f.ding.art === 'stuecke' && f.raum === 'k') {       // trifft es eine Pfanne, einen Topf, ein Brett, den Müll?
         const ziel = Object.keys(STATIONEN).find((id) => { const q = STATIONEN[id]; if (q.raum !== 'k' || Math.hypot(q.x - f.x, q.z - f.z) > 0.42) return false; const g = this.z.gef[id]; return q.art === 'muell' || (['pfanne', 'topf', 'brett'].includes(q.art) && !g.wer && !g.feuer && g.teile.length + f.ding.teile.length <= MAX_TEILE); });
         if (ziel) { if (ziel !== 'muell') { this.hinein(ziel, f.ding.teile, f.von); } this.ereignis('treffer', { z: ziel, f: f.id, wer: f.von }); f.weg = true; continue; }
       }
-      if (f.y <= (this.hochAuf(f) ? THEKE : 0.02)) { f.weg = true; const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.2); this.fallen({ raum: f.raum, id: f.von }, f.ding, p.x, p.z); this.ereignis('aufschlag', { f: f.id, raum: f.raum, x: R3(p.x), z: R3(p.z), wein: f.ding.art === 'wein' && f.ding.rest > 0 }); if (f.raum === 's') { this.saalSieht(p.x, p.z, f.ding); if (this.z.phase !== 'abend') break; } }
+      if (f.y <= (this.hochAuf(f) ? THEKE : 0.02)) { f.weg = true; const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.2); this.fallen({ raum: f.raum, id: f.von }, f.ding, p.x, p.z); this.ereignis('aufschlag', { f: f.id, raum: f.raum, x: R3(p.x), z: R3(p.z), wein: f.ding.art === 'wein' && f.ding.rest > 0 }); if (f.raum === 's') { this.saalSieht(p.x, p.z, f.ding, f.traf ? this.z.gaeste[f.traf] || {} : undefined); if (this.z.phase !== 'abend') break; } }
     }
     this.fluege = this.fluege.filter((f) => !f.weg);
   }
   durchTuer(f) {
     const raum = f.raum === 'k' ? 's' : 'k', w = RAUM[raum], da = vorTuer(raum, 0.35, nebenTuer(f.raum, f)); Object.assign(f, { raum, x: da.x, z: da.z, durch: true }); if (w.quer) f.vx = w.hinein * Math.abs(f.vx); else f.vz = w.hinein * Math.abs(f.vz); this.ereignis('tuer', { raum, wucht: 2 });
     if (f.ding.art === 'koch' || f.ding.art === 'gast') { const o = f.ding.art === 'koch' ? this.z.sp[f.ding.id] : this.z.gaeste[f.ding.id]; if (o) { o.raum = raum; this.neu((f.ding.art === 'koch' ? 'sp/' : 'gaeste/') + f.ding.id); } if (raum === 's') this.staunen(); }
+  }
+  /**
+   * Die Durchreiche ist offen (SCHIENE.durch im Plan, mit ihrer Öffnung z und y): Was dort gegen die gemeinsame Wand fliegt, fliegt drüben weiter, in beide Richtungen.
+   * Die Küche hat sie rechts, der Gästebereich links; er liegt um dx weiter rechts. Auch ein geworfener Kollege passt hindurch, wenn er nicht am Rahmen hängen bleibt
+   */
+  durchLuke(f, r, person) {
+    const L = PLAN.SCHIENE?.durch; if (!L?.z) return false; const k = f.raum === 'k', K = RAUM.k, S = RAUM.s, wand = Math.max(S.x0, K.x1 - L.dx);      // wand: wo die Wand der Küche im Gästebereich läge
+    if (k ? !(f.vx > 0 && f.x > K.x1 - r) : !(f.vx < 0 && f.x < wand + r)) return false; if (f.z < L.z[0] + r || f.z > L.z[1] - r || f.y < L.y[0] + (person ? 0.2 : 0) || f.y > L.y[1] - 0.1) return false;      // ein Mensch fliegt flach: Er braucht in der Breite Platz, in der Höhe kaum mehr als eine Kartoffel
+    const raum = k ? 's' : 'k'; f.raum = raum; f.x = k ? Math.max(S.x0 + r + 0.01, f.x - L.dx) : Math.min(K.x1 - r - 0.01, f.x + L.dx); f.luke = (f.luke || 0) + 1; this.ereignis('durchreiche', { raum, x: R3(f.x), y: R3(f.y), z: R3(f.z), person: !!person, wer: f.von });
+    if (person) { const o = f.ding.art === 'koch' ? this.z.sp[f.ding.id] : this.z.gaeste[f.ding.id]; if (o) { o.raum = raum; this.neu((f.ding.art === 'koch' ? 'sp/' : 'gaeste/') + f.ding.id); } if (k) this.staunen(); }
+    return true;
   }
   staunen() { const l = Object.values(this.z.gaeste).filter((g) => ['bestellen', 'wartet', 'isst', 'schaut'].includes(g.zustand)); if (l.length) this.sagt(this.wahl(l), this.wahl(D.STAUNEN), 3.5); this.ereignis('kreisch', {}); }
   personFliegt(f, r) {
@@ -459,20 +471,25 @@ export class Kueche {
       const b = STATIONEN.becken; if (b && f.vy < 0 && f.y < 1.2 && Math.hypot(b.x - f.x, b.z - f.z) < 0.5 && !f.nass) { f.nass = true; this.ereignis('platsch', { z: 'becken', gross: true }); this.pfuetze('k', b.x + 0.3, b.z + 0.8, 'wasser'); if (!z.hummer.los && !z.hummer.getragen) { this.plan.hummer = 0; this.plan.hummerMal = Math.max(1, this.plan.hummerMal); } }      // einen Kollegen ins Becken geworfen: da hält ihn nichts mehr
     }
     const hoch = this.hochAuf(f);
-    if (hoch && f.y < THEKE + 0.1 && f.vy < 0) { const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.35), dx = p.x - f.x, dz = p.z - f.z, l = Math.hypot(dx, dz) || 1; f.y = THEKE + 0.1; f.vy = 1.7; f.vx = (dx / l) * Math.max(2, l * 2.2); f.vz = (dz / l) * Math.max(2, l * 2.2); this.ereignis('prall', { raum: f.raum, x: R3(f.x), y: R3(f.y), z: R3(f.z), theke: true }); return; }
+    if (hoch && f.y < THEKE + 0.1 && f.vy < 0) { const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.35), dx = p.x - f.x, dz = p.z - f.z, l = Math.hypot(dx, dz) || 1; f.hops = (f.hops || 0) + 1;
+      if (f.hops > 1) { f.weg = true; Object.assign(o, { x: R3(p.x), z: R3(p.z) }); this.absetzen(f.ding, f.raum, p.x, p.z, 0, 0); this.ereignis('aufschlag', { f: f.id, raum: f.raum, x: R3(p.x), z: R3(p.z), person: true }); if (f.raum === 's') this.saalSieht(p.x, p.z, f.ding, o); return; }      // vom zweiten Möbel rutscht er einfach herunter: Zwischen zwei Tischen, die näher stehen, als ein Hüpfer weit ist, hüpfte er sonst ewig hin und her
+      f.y = THEKE + 0.1; f.vy = 1.7; f.vx = (dx / l) * Math.max(2, l * 2.2); f.vz = (dz / l) * Math.max(2, l * 2.2); this.ereignis('prall', { raum: f.raum, x: R3(f.x), y: R3(f.y), z: R3(f.z), theke: true }); return; }
     o.x = R3(f.x); o.z = R3(f.z);
     if (f.y <= 0.05 && !hoch) { f.weg = true; this.absetzen(f.ding, f.raum, f.x, f.z, f.vx * 0.65, f.vz * 0.65); this.ereignis('aufschlag', { f: f.id, raum: f.raum, x: R3(f.x), z: R3(f.z), person: true }); if (f.raum === 's') this.saalSieht(f.x, f.z, f.ding, o); }
   }
   // ---------- Im Saal fliegt etwas ----------
   sitzende() { return Object.values(this.z.gaeste).filter((g) => g.raum === 's' && ['bestellen', 'wartet', 'schaut', 'isst'].includes(g.zustand)); }
+  /** Wen Geworfenes treffen kann. Am Tisch: wer sitzt. Wo die Gäste selbst an die Durchreiche kommen: jeden, der dasteht, ansteht oder herumläuft */
+  treffbar() { return PLAN.SCHIENE ? Object.values(this.z.gaeste).filter((g) => g.raum === 's' && !g.liegt && !g.traeger && !g.fliegt) : this.sitzende(); }
   /** Jeder Gast hat ein Gemüt, und das zeigt sich erst, wenn etwas fliegt: froh, streng oder normal */
   gemuet(g) { const A = D.SAALWURF.anteil, x = this.r(); return (g.gemuet ||= g.kritiker ? 'streng' : x < A.froh ? 'froh' : x < A.froh + A.streng ? 'streng' : 'normal'); }
-  /** Geworfenes trifft einen Gast am Tisch: Essen und Wein geben einen Fleck. Was er davon hält, entscheidet sein Gemüt */
+  /** Geworfenes trifft einen Gast: Es prallt an ihm ab und fliegt weiter (ein zweites Mal trifft es keinen). Essen und Wein geben einen Fleck. Was er davon hält, entscheidet sein Gemüt */
   gastGetroffen(f, g) {
-    const z = this.z, d = f.ding, art = d.art === 'hummer' ? 'hummer' : d.art === 'stuecke' ? 'stuecke' : d.art === 'wein' && d.rest > 0 ? 'wein' : 'hart', p = freihalten('s', { x: g.x + Math.sign(f.vx) * 0.4, z: g.z + Math.sign(f.vz) * 0.4 }, 0.2);
+    const z = this.z, d = f.ding, art = d.art === 'hummer' ? 'hummer' : d.art === 'stuecke' ? 'stuecke' : d.art === 'wein' && d.rest > 0 ? 'wein' : 'hart';
     if (art === 'stuecke' || art === 'wein') g.fleck = { art: art === 'wein' ? 'wein' : d.teile[0]?.z || 'sauce', bis: R3(z.t + D.STREICH.fleck) }; this.neu('gaeste/' + g.id);
-    this.fallen({ raum: 's', id: f.von }, d, p.x, p.z); this.zaehle(f.von, 'gasttreffer'); this.ereignis('gasttreffer', { g: g.id, wer: f.von, ding: d.art, wein: art === 'wein', zutat: d.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
-    this.saalUrteil(g, 'treffer', art, d); if (z.phase === 'abend') this.saalSieht(f.x, f.z, d, g);
+    this.zaehle(f.von, 'gasttreffer'); this.ereignis('gasttreffer', { g: g.id, wer: f.von, ding: d.art, wein: art === 'wein', zutat: d.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
+    { let nx = f.x - g.x, nz = f.z - g.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const hin = f.vx * nx + f.vz * nz; if (hin < 0) { f.vx -= 2 * hin * nx; f.vz -= 2 * hin * nz; } f.vx = f.vx * 0.38 + (this.r() - 0.5) * 0.8; f.vz = f.vz * 0.38 + (this.r() - 0.5) * 0.8; f.vy = 1.5 + this.r() * 0.6; f.traf = g.id; }      // zurück, woher es kam, mit weniger Schwung und einem Hüpfer
+    this.saalUrteil(g, 'treffer', art, d, false, ['zurKasse', 'zumPlatz', 'zurueckgeben'].includes(g.zustand)); if (z.phase === 'abend') this.saalSieht(f.x, f.z, d, g);
   }
   /** Im Saal ist etwas gelandet oder zerplatzt: Wer in der Nähe sitzt, hat es gesehen (nur der Nächste sagt etwas dazu). Eine volle Flasche spritzt, wen sie erreicht */
   saalSieht(x, zz, d, ausser) {
@@ -484,12 +501,14 @@ export class Kueche {
    * Ein Gast am Tisch erlebt, dass etwas fliegt. wie: 'treffer' (es hat ihn erwischt), 'spritzer' (Wein aus der zerplatzten Flasche), 'nah' (es ist neben ihm gelandet).
    * Der Frohe lacht und gibt mehr Trinkgeld, der Strenge geht beim ersten Treffer, die andern murren, verlieren die Geduld und gehen, wenn es ihnen reicht. Der Kritiker bleibt sitzen und schreibt mit.
    */
-  saalUrteil(g, wie, art, d, stumm) {
+  saalUrteil(g, wie, art, d, stumm, traegt) {
     const S = D.SAALWURF, m = this.gemuet(g), nah = wie === 'nah', was = d?.teile?.[0] ? D.ZUTATEN[d.teile[0].z].ein : 'etwas', sag = (l, zeit = 3) => this.sagt(g, this.wahl(l).replace('{was}', was), zeit);
     if (nah && g.sahWurf > this.uhr - 1.5) return; g.sahWurf = this.uhr; g.schreck = (g.schreck || 0) + (wie === 'treffer' ? 2 : 1);
+    if (g.zustand === 'geht') { if (!nah) { sag(S.getroffen[art], 2.5); this.ereignis('saalschreck', { g: g.id, wie }); } return; }      // wer schon geht, schimpft nur noch
     if (m === 'froh' && (nah || art !== 'hart')) { if (!stumm) sag(nah ? S.sagtFroh : S.lacht); if (!nah) g.bonus = (g.bonus || 0) + S.bonus; this.ereignis('saalschreck', { g: g.id, wie, lacht: true }); return; }
     this.ereignis('saalschreck', { g: g.id, wie });
     if (g.kritiker) { if (!nah) { sag(S.kritiker, 4); this.stern(-1, `Der Kritiker wurde ${wie === 'treffer' ? 'getroffen' : 'vollgespritzt'}`); } else if (!stumm) sag(S.sagtStreng); return; }
+    if (traegt) { g.abzug = (g.abzug || 0) + S.abzug * 3; sag(S.getroffen[art], 3.5); return; }      // mit dem vollen Tablett in den Händen läuft keiner davon: Er schimpft, und wer noch nicht gezahlt hat, zahlt weniger
     const weg = wie === 'treffer' ? m === 'streng' || this.r() < S.geht[art === 'hart' ? 'hart' : 'weich'] : wie === 'spritzer' ? m === 'streng' : g.schreck >= S.genug[m === 'froh' ? 'normal' : m];
     if (weg) return this.saalGeht(g, this.wahl(nah ? S.genugSagt : S.gehtSagt), nah ? 'hier fliegt zu viel durch die Luft' : wie === 'treffer' ? `von ${art === 'hart' ? 'etwas Hartem' : art === 'hummer' ? 'einem Hummer' : art === 'wein' ? 'einer Weinflasche' : was.replace(/^eine /, 'einer ').replace(/^ein /, 'einem ')} getroffen` : 'mit Wein vollgespritzt');
     const kostet = nah ? S.geduld[m === 'streng' ? 'streng' : 'normal'] : S.treffGeduld; if (g.zustand === 'isst' || g.zustand === 'schaut') g.abzug = (g.abzug || 0) + S.abzug * (nah ? 1 : 3); else g.geduld = Math.max(1, g.geduld - g.geduldMax * kostet);
@@ -497,8 +516,8 @@ export class Kueche {
   }
   saalGeht(g, satz, grund) {
     for (const k in this.fragen) if (this.fragen[k].gast === g.id) delete this.fragen[k];
-    this.sagt(g, satz, 4); this.zahlen.gegangen++; this.notiz('gegangen', { gericht: g.gericht, bestellt: g.zustand !== 'bestellen', wurf: true }); this.tellerBleibt(g);
-    this.gehen(g); this.ereignis('sauer', { g: g.id }); this.stern(-1, `${amTisch(g)} ist gegangen: ${grund}`);
+    this.sagt(g, satz, 4); this.zahlen.gegangen++; this.notiz('gegangen', { gericht: g.gericht, bestellt: !['bestellen', 'kommt', 'ansteht'].includes(g.zustand), wurf: true }); this.tellerBleibt(g);
+    this.gehen(g); g.warten = Math.min(g.warten || 0, 0.8); this.ereignis('sauer', { g: g.id }); this.stern(-1, `${amTisch(g)} ist gegangen: ${grund}`);      // warten: Wer beim Essen getroffen wird, ass sonst erst noch fertig, bevor er ging
   }
   hochAuf(f) { return HINDERNISSE[f.raum].eckig.some(([a, b, c, d]) => f.x > a && f.x < c && f.z > b && f.z < d); }
   koerperschritt(dt) {                  // liegen, rutschen, getragen werden
@@ -628,6 +647,7 @@ export class Kueche {
     Object.assign(g, { zustand: 'kommt', weg: [...g.weg, ...(g.tablett ? [] : [[...S.tabletts, 0.5, 'tablett']]), [...S.platz[p]]] }); this.neu('gaeste/' + g.id); }
   platzFrei(g) {
     const z = this.z, p = z.gef[g.platz]; if (p?.gast !== g.id) return; p.gast = null; this.neu('gef/' + g.platz);
+    if (D.MITTAG && !p.teller && g.zustand === 'geht' && !g.teller) { z.stapel++; this.neu('stapel'); }      // Mensa: Er geht, bevor er an der Rollenbahn war. Sein Tablett kommt zurück auf den Stapel
     if (!D.MITTAG || !p.teller) return; const koch = z.sp[p.wer]; if (koch) this.miniZu(koch);      // Mensa: Sein Tablett liegt noch da. Leer kommt es zurück auf den Stapel, sonst in die Spüle
     if (p.teller.teile.length || p.teller.sauce.length || p.teller.gruen.length) { z.gef.spuele.schmutzig++; this.neu('gef/spuele'); } else { z.stapel++; this.neu('stapel'); } p.teller = null;
   }

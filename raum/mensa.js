@@ -14,7 +14,7 @@ const PL = MENSA.plan, S = PL.STATIONEN, K = PL.RAUM.k, G = PL.RAUM.s, DX = K.x1
 const H = 2.82, RAND = 0.3;                  // zwölf Kachelreihen hoch, darüber das Birkenholz
 const VK = K.z1 + 1.1, VG = G.z1 + 0.16;     // so weit nach vorne reichen die Räume fürs Auge
 const T0 = K.tuerZ - K.tuerBreite / 2, T1 = K.tuerZ + K.tuerBreite / 2, TH = 2.05;      // die Schwingtür: von z bis z, so hoch
-const O = [-1.2, 1.2], OY = [S.pass1.h, 1.86];      // die Durchreiche über dem Schöpftisch: von z bis z, von y bis y
+const O = PL.SCHIENE.durch.z, OY = PL.SCHIENE.durch.y;      // die Durchreiche über dem Schöpftisch: von z bis z, von y bis y (aus dem Plan: Dort fliegt auch hindurch, was man wirft)
 const RG = [1.96, 2.74], RY = [S.pass1.h, 1.34];    // die Rückgabe über der Spüle
 const FK = [-2.95, 2.35, 1.98, 2.7], FS = [-2.5, 2.9, 0.96, 2.5];      // Fenster in Küche und Gästebereich (x0, x1, y0, y1)
 const A = {

@@ -193,7 +193,7 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
   **Sieht man durch eine Durchreiche in den anderen Raum, gehört die Tür in dieselbe Wand:** Sonst führt sie woandershin, als man sieht.
   Was die Küche eines Orts hat, liest alles aus dem Plan (`PLAN.PFANNEN`, `FRITTEUSEN`, `PASS`, `SCHIENE` …), nichts ist fest verdrahtet.
 - **Nur fürs Bild** stehen im Plan auch: `STELLPLATZ` (wo gekaufte Geräte stehen), `KAMERA` (wie nah der Blick von oben ist),
-  `TUER`, `EIMER`, `LICHT` (Farben), `TUNKE` (was beim Anrichten aus der Flasche kommt), `SCHIENE.durch` (Blick durch die Durchreiche).
+  `TUER`, `EIMER`, `LICHT` (Farben), `TUNKE` (was beim Anrichten aus der Flasche kommt), `SCHIENE.durch` (Blick durch die Durchreiche, und mit `z` und `y` ihre Öffnung: Dort fliegt hindurch, was man wirft).
 - **Bild:** `welt.js` baut Küche und Gästebereich aus dem Plan und wechselt mit `ortWechseln(ort)`. Was nur ein Ort hat, steht in
   seinem Bühnenbild (`buehne.js`: `einrichten`, `uebernehmen`, `schritt`, `ereignis`).
 - **Was man von oben nicht sehen soll** (Pausenhof, Nachbarraum hinter der Wand): Der Raum bekommt aussen eine dunkle Kappe auf

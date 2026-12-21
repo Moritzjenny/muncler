@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.2.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.3.
 
 | Teil | Stand |
 |---|---|
@@ -17,6 +17,38 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.2
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16.3: Werfen durch die Durchreiche (21.12.2026, Server und Webseite)
+
+Wunsch von Moritz zur Raststätte: «Ich will die Sachen von der Küche in den Essbereich rüberwerfen können, und klar, wenn ich dann
+jemanden treffe, dann prallts bei dem ab und der ist wütend.»
+
+- **Die Durchreiche ist offen** (Raststätte und Mensa): Was auf ihrer Höhe gegen die gemeinsame Wand fliegt, fliegt drüben weiter,
+  in beide Richtungen, auch ein geworfener Kollege (`durchLuke` in `kueche.js`, Öffnung in `SCHIENE.durch` des Plans; die Räume
+  lesen ihre Öffnung jetzt von dort). Vorher war dort eine unsichtbare Wand.
+- **Jeden Gast im Gästebereich kann es treffen** (`treffbar`), nicht nur die an der Durchreiche und am Tisch: auch wer ansteht
+  oder herumläuft. Das Geworfene **prallt ab** und fliegt zurück, oft durch die Durchreiche wieder in die Küche (wer freie Hände
+  hat, fängt es gleich wieder). Das gilt auch im Finale: Dort fiel es bisher einfach neben dem Gast zu Boden.
+- **Wütend:** Es gelten die Regeln aus Version 15 (der Frohe lacht, der Strenge geht, die andern manchmal), mit den Sprüchen des
+  Orts. Wer das volle Tablett trägt, läuft nicht davon, schimpft aber und zahlt weniger. Der Getroffene schaut noch sieben Sekunden böse.
+- **Im Bild:** Durch die Durchreiche sieht man, was drüben fliegt; ein Wölkchen und ein «Hui», wenn etwas hindurchgeht. Wer an der
+  Durchreiche erschrickt oder lacht, den hört man auch in der Küche.
+- **Dabei behoben:** In der Mensa ging ein Tablett verloren, wenn ein Gast ging, nachdem er es vom Stapel genommen, aber noch
+  nicht auf die Rollenbahn gelegt hatte (das konnte bisher nicht vorkommen). Die Prüfung «Wenden heisst wenden» würfelte frei und fiel
+  etwa jedes zwölfte Mal knapp durch (dann lädt nichts hoch, und GitHub ist rot): Sie würfelt jetzt mit festem Samen.
+- **Geprüft:** `npm test` (233), darunter vier neue: durch die Öffnung, daneben, darunter, darüber, zurück in die Küche, im Finale
+  ist die Wand zu; Treffer beim Strengen, beim Frohen, mit Tablett, beim Gehenden; der Kollege fliegt hindurch; Mensa mit Schlange und
+  Tablettstapel. Im Browser ohne Fenster und Ton: Wurf aus der Küche von oben und in der Ich-Sicht, Blick aus dem Gästebereich.
+- **Vom Gegenleser (Bild) gefunden und behoben:** Ein Kommentar mitten in einer Zeile von `haupt.js` hatte die Fälle `sauer` und
+  `deckt` verschluckt (kein Ton, wenn ein Gast verärgert geht; keine Meldung «Gut gedeckt!»). Im Finale sah man Würfe aus dem
+  anderen Raum durch den eigenen fliegen. An der Raststätte erschien Geworfenes von drüben auch vor der geschlossenen Wand, und
+  das Wölkchen sass neben der Öffnung. Die Prüfung liess die untere und obere Kante der Öffnung aus. Der Wächter gegen
+  verschluckenden Kommentar kennt jetzt auch `break;`, `case` und `else` und liest die Prüfungen und Bühnenbilder mit.
+- **Vom Gegenleser (Regeln) gefunden und behoben:** Ein Kollege, den man von ganz vorne durch die Durchreiche der Raststätte warf,
+  landete auf einem Tisch und hüpfte danach ohne Ende zwischen den beiden Tischen hin und her (er blieb für den Rest der Schicht
+  in der Luft). Jetzt rutscht er vom zweiten Möbel einfach herunter. Im Finale galt für Sitzende versehentlich die Stehhöhe (fiel
+  nur bei Vollmond auf). Wer beim Essen getroffen wurde und «ging», ass erst noch bis zu 13 Sekunden fertig (war schon vorher so).
+- **Noch offen:** Kinder sind so gross wie alle andern, was das Treffen angeht. Von Menschen gespielt hat es noch niemand.
 
 ## Neu in Version 16.2: die Mensa (21.12.2026, Server und Webseite)
 
@@ -226,7 +258,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 228 Prüfungen (7 davon für die Gliederung der Orte, 31 für Raststätte und Laufbahn, 31 für die Mensa), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 233 Prüfungen (7 davon für die Gliederung der Orte, 34 für Raststätte und Laufbahn, 33 für die Mensa), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -274,9 +306,9 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
   Fünfsternhaus von heute hoch, jeder Ort mit eigener Küche, eigenem Ablauf und einem Kniff. **Der ganze Plan steht in `docs/ORTE.md`**
   (Leiter, Geschichte, jeder Ort einzeln, Reihenfolge des Bauens, wer was baut).
   - **Gebaut:** das Gerüst, die Raststätte und die Mensa (siehe oben).
-  - **Als Nächstes, in dieser Reihenfolge** (Moritz, 21.12.2026): an der Raststätte Sachen **durch die Durchreiche in den
-    Gästebereich werfen** (wen es trifft, an dem prallt es ab, und er ist wütend); dann der **Imbisswagen an der Chilbi** («der
-    Foodtruck»); dann Hochzeit, Goldener Ochsen, Berghütte und Speisewagen. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
+  - **Als Nächstes, in dieser Reihenfolge** (Moritz, 21.12.2026): der **Imbisswagen an der Chilbi** («der Foodtruck»); dann
+    Hochzeit, Goldener Ochsen, Berghütte und Speisewagen. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt. (Das Werfen
+    durch die Durchreiche ist seit 16.3 da.)
   - **Figuren:** Der zweite Agent hat alle 56 geliefert (`docs/GASTFIGUREN.md`). Lokal zeigt `?ort=chilbi` die Gäste eines Orts,
     der noch nicht gebaut ist, im Saal des Finales; `?ort=mensa&abend=2` führt direkt in die Mensa.
   - **Lagerhalle als Lobby** (Idee von Moritz): Dort wartet man vor jeder Schicht, kauft Geräte, lagert sie ein und wählt zwei

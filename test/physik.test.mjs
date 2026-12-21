@@ -7,6 +7,8 @@ import { bratStand } from '../src/gemeinsam/hinweis.js';
 import { GAR } from '../src/gemeinsam/daten.js';
 
 const { Physik, setzen } = await ladeRapier(), unten = (t) => dreheZurueck(t.q, [0, -1, 0]);
+/** Die Physik würfelt (Schwung beim Wenden, Beben). Hier würfelt sie mit festem Samen: Sonst fiele eine Prüfung, die «fast immer» verlangt, etwa jedes zwölfte Mal knapp durch, ohne dass sich etwas geändert hat. Andere Würfe ansehen: SAMEN=7 node --test test/physik.test.mjs */
+const wuerfle = (samen) => { let s = samen; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; };
 /** Schwerpunkt eines Stücks im Gefäss. t.p ist nur der Ursprung der ganzen Zutat: Bei einer Scheibe vom Rand liegt er weit daneben */
 const mitte = (t) => { const c = drehe(t.q, koerper(t).mitte); return [t.p[0] + c[0], t.p[1] + c[1], t.p[2] + c[2]]; };
 /** Schneidet eine Zutat und lässt die Stücke in die Pfanne fallen */
@@ -15,10 +17,10 @@ function pfanne(z, schnitte, v) {
   for (const a of setzen('pfanne', l)) Object.assign(l.find((t) => t.i === a.i), { p: a.p, q: a.q }); const w = new Physik('pfanne'); for (const t of l) w.dazu(t, { reibung: 0.4, sprung: 0.05 }); for (let i = 0; i < 20; i++) w.schritt(1 / 60); return { w, l };
 }
 for (const [name, z, schnitte, mind] of [['Kartoffelviertel', 'kartoffel', [[0, 0], [Math.PI / 2, 0]], 0.93], ['Kartoffelscheiben', 'kartoffel', [[0, 0], [0, 0.04], [0, -0.04]], 0.8], ['Steak', 'steak', [], 1]]) test(`Wenden heisst wenden: ${name}`, () => {
-  let gut = 0, alle = 0, draussen = 0;
+  wuerfle(+process.env.SAMEN || 2026); let gut = 0, alle = 0, draussen = 0;
   for (let v = 0; v < 16; v++) { const { w, l } = pfanne(z, schnitte, v); for (const t of l) braeunen(t.b, unten(t), 0.8);
     for (const t of l) { if (!['wenden', 'eilt'].includes(bratStand(t))) continue; w.wenden(w.koerper.get(t.i)); for (let i = 0; i < 66; i++) w.schritt(1 / 60); alle++; if (braunVon(t.b, unten(t)) < GAR.wenden) gut++; const m = mitte(t); if (Math.hypot(m[0], m[2]) > 0.4 || m[1] < -0.004) draussen++; } w.frei(); }
-  assert.ok(alle >= 14, `gewendet: ${alle}`); assert.ok(gut / alle >= mind, `${gut} von ${alle} Stücken liegen auf einer helleren Seite`); assert.ok(draussen <= 1, `aus der Pfanne gefallen: ${draussen}`);
+  if (process.env.SAMEN) console.log(`SAMEN ${process.env.SAMEN} ${name}: ${gut}/${alle} = ${(gut / alle).toFixed(3)} (mind. ${mind}), draussen ${draussen}`); assert.ok(alle >= 14, `gewendet: ${alle}`); assert.ok(gut / alle >= mind, `${gut} von ${alle} Stücken liegen auf einer helleren Seite`); assert.ok(draussen <= 1, `aus der Pfanne gefallen: ${draussen}`);
 });
 
 // Das Steak fiel manchmal durch die Pfanne: Ihr Rand war in der Physik ein dünnes Blech weiter innen als der sichtbare, und breite Stücke drückten sich hindurch.

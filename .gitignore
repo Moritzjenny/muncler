@@ -10,6 +10,7 @@ node_modules/
 
 # Reste vom früheren Godot-Projekt auf Moritz' Mac (Editor-Plugin ist eine gekaufte Lizenz, nie einchecken)
 /.godot/
+*.import
 /addons/
 /.mcp.json
 /.godot_mcp/
