@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 16;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
+export const VERSION = 16.1;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -25,6 +25,12 @@ export const ZUTATEN = {
   wurst: { fleisch: true, name: 'Bratwurst', mehr: 'Bratwürste', ein: 'eine Bratwurst', braun: 0.75, kern: 1.8, haut: 0xecd8c6, schnitt: 0xf0e2d4, gar: 0xd9b48c, farbe: '#d9b48c' },
   zitrone: { name: 'Zitronenschnitz', mehr: 'Zitronenschnitze', ein: 'einen Zitronenschnitz', braun: 1, kern: 1, haut: 0xf4d23a, schnitt: 0xf8eba0, gar: 0xd8c060, farbe: '#f4d23a', fertig: true },
   kartoffelsalat: { name: 'Kartoffelsalat', mehr: 'Kellen Kartoffelsalat', ein: 'eine Kelle Kartoffelsalat', braun: 1, kern: 1, haut: 0xf0e0a2, schnitt: 0xf4e8b8, gar: 0xe0cc88, farbe: '#eedc9a', fertig: true },
+  // Mensa (Version 16): Das kommt sackweise in den Kessel und mit der Kelle aufs Tablett. kelle: so viele Stücke sind eine Kelle voll,
+  // sack: so heisst, was man aus dem Vorrat holt
+  erbse: { name: 'Erbsen', mehr: 'Erbsen', ein: 'eine Erbse', braun: 1, kern: 1, haut: 0x6fae3c, schnitt: 0x9ccf5a, gar: 0x86b440, farbe: '#6fae3c', kelle: 7, sack: 'Sack Erbsen' },
+  stock: { name: 'Kartoffelstock', mehr: 'Kellen Kartoffelstock', ein: 'eine Kelle Kartoffelstock', braun: 1, kern: 1, haut: 0xf6ecc0, schnitt: 0xf6ecc0, gar: 0xf3df94, farbe: '#f0dc92', kelle: 1, sack: 'Sack Kartoffelflocken' },
+  hackball: { fleisch: true, name: 'Hackbällchen', mehr: 'Hackbällchen', ein: 'ein Hackbällchen', braun: 1, kern: 1, haut: 0xd49a8c, schnitt: 0xd9a79a, gar: 0x8a4f2c, farbe: '#8a4f2c', kelle: 3, sack: 'Kiste Hackbällchen' },
+  penne: { name: 'Penne', mehr: 'Penne', ein: 'eine Penne', braun: 1, kern: 1, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260', kelle: 6, sack: 'Sack Penne' },
 };
 
 // ---------- Gerichte ----------
@@ -49,6 +55,10 @@ export const GERICHTE = {
   portion: { ort: 'ausfahrt', name: 'Portion Pommes', zusatz: 'mit Ketchup', preis: 9, ab: 1, sauce: true, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 8, hoechst: 0.25 }] },
   wurstsalat: { ort: 'ausfahrt', name: 'Bratwurst mit Kartoffelsalat', zusatz: 'eine Kelle aus der Schale', preis: 15, ab: 2, sauce: false, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffelsalat', art: 'roh', stuecke: 1 }] },
   wurstpommes: { ort: 'ausfahrt', name: 'Bratwurst mit Pommes', zusatz: 'und Ketchup', preis: 15, ab: 2, sauce: true, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 6, hoechst: 0.3 }] },
+  // Mensa: aus dem Kessel in die Schale, mit der Kelle aufs Tablett. mind: so viele Stücke müssen es mindestens sein (hier wird nichts geschnitten).
+  // kaese: so viel Reibkäse gehört mindestens darüber
+  menu1: { ort: 'mensa', name: 'Menü 1', zusatz: 'Hackbällchen, Kartoffelstock und Erbsen', preis: 9, ab: 1, sauce: false, teile: [{ z: 'hackball', art: 'gekocht', stuecke: 3, mind: 2 }, { z: 'stock', art: 'gekocht', stuecke: 1, mind: 1 }, { z: 'erbse', art: 'gekocht', stuecke: 7, mind: 4 }] },
+  menu2: { ort: 'mensa', name: 'Menü 2', zusatz: 'Penne mit Tomatensauce und Reibkäse', preis: 8, ab: 2, sauce: true, kaese: 3, teile: [{ z: 'penne', art: 'gekocht', stuecke: 6, mind: 4 }] },
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
@@ -184,6 +194,8 @@ export const MAKEL = {
   sauce: { was: 'ertränkt', frage: ['Schwimmt da etwas unter der Sauce?', 'Habe ich Suppe bestellt?'], namen: ['Sauce en abondance', 'Im eigenen See serviert', 'Bain de sauce'] },
   trockenteller: { was: 'ohne Sauce', frage: ['Wo ist denn die Sauce?'], namen: ['Sauce auf Anfrage', 'Sauce, unsichtbar', 'Jus imaginaire'] },
   gruen: { was: 'Petersilien-Wald', frage: ['Ist das ein Gericht oder ein Gebüsch?'], namen: ['Jardin sauvage', 'Waldspaziergang', 'Forêt du persil'] },
+  gemischt: { was: 'im falschen Fach', frage: ['Warum liegt das alles durcheinander?', 'Wozu hat das Tablett Fächer?'], namen: ['Fusion-Küche', 'Eintopf, flach serviert', 'Alles kommt am selben Ort an'] },      // Mensa: Das Tablett hat Fächer
+  kaese: { was: 'ohne Käse', frage: ['Und der Käse?'], namen: ['Käse separat', 'Vegan interpretiert', 'Käse auf Wunsch unsichtbar'] },
   wunsch: { was: 'Sonderwunsch vergessen', frage: ['Und mein Sonderwunsch?'], namen: ['Überraschung ohne Überraschung', 'Wunsch, schwebend'] },      // der genaue Text kommt aus WUENSCHE
 };
 

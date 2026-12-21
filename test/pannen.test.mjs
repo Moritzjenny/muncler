@@ -27,7 +27,7 @@ test('Durch die Schwingtür geworfen landet man im anderen Raum, in beide Richtu
   for (const [von, nach, w] of [['k', 's', Math.PI], ['s', 'k', 0]]) {
     const { k, z } = neu(2), p = vorTuer(von, 1.3), q = vorTuer(von, 0.9); hin(k, 'p0', von, p, w); hin(k, 'p1', von, q, w);
     k.befehl('p0', { t: 'packen', wen: 'p1' }); assert.equal(z.sp.p1.traeger, 'p0'); k.befehl('p0', { t: 'wurf', w }); lauf(k, 4);
-    const o = z.sp.p1, r = RAUM[nach]; assert.equal(o.raum, nach); assert.ok(o.x > r.x0 && o.x < r.x1 && o.z > r.z0 && o.z < r.z1 && hinterTuer(nach, o.z) > 0.4, `${nach} ${o.x} ${o.z}`); assert.ok(!o.fliegt && !o.traeger);
+    const o = z.sp.p1, r = RAUM[nach]; assert.equal(o.raum, nach); assert.ok(o.x > r.x0 && o.x < r.x1 && o.z > r.z0 && o.z < r.z1 && hinterTuer(nach, o) > 0.4, `${nach} ${o.x} ${o.z}`); assert.ok(!o.fliegt && !o.traeger);
   }
 });
 test('Gäste kommen hinten herein und gehen hinten wieder hinaus', () => {

@@ -5,11 +5,11 @@
 // 1. planen() teilt Teller und Portionen den Bestellungen zu, und zwar für alle Köche gleich, egal wer gerade was trägt.
 // 2. «Nimm das» heisst es nur, wenn klar ist, wohin damit (wohin() beantwortet beides).
 import { STATIONEN, PFANNEN, RAUM, PLAN, amOrt } from './grundriss.js';
-import { ZUTATEN, GAR, HERD, WUENSCHE, WEIN, GERAET, KAFFEE } from './daten.js';
+import { ZUTATEN, GERICHTE, GAR, HERD, WUENSCHE, WEIN, GERAET, KAFFEE } from './daten.js';
 import { koerper, braunVon, dreheZurueck, zuGross } from './form.js';
 import { rezept } from './wuensche.js';
-import { aktionen, ortVon, istGanz, passt, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll } from './aktionen.js';
-import { regeln } from './orte/index.js';
+import { aktionen, ortVon, istGanz, passt, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin } from './aktionen.js';
+import { regeln, datenVon } from './orte/index.js';
 
 // Was zum Kochen bereitsteht, hängt vom Ort und vom Abend ab (PLAN in grundriss.js). Gekaufte Geräte zählen mit: Die Fritteuse ist ein
 // weiterer Herd (brät von selbst), aus der Schneidemaschine nimmt man Geschnittenes wie vom Brett
@@ -56,6 +56,7 @@ export function planen(z) {
 export function aufgaben(z, sp, plan = planen(z)) {
   const l = [], h = sp.hand, dazu = (ziel, a, text, was) => l.push({ ziel, a, text, was }), frei = (id) => !z.gef[id].wer || z.gef[id].wer === sp.id;
   if (z.phase !== 'abend') return l; if (h?.art === 'koch' || h?.art === 'gast') return l;
+  if (regeln(z.ort).ausgabe === 'schoepftisch') { mensa(z, sp, dazu, frei); return l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a)); }
   const brand = hitze(z).find((id) => z.gef[id].feuer > 0);
   if (brand) { if (h?.art === 'loescher') dazu(brand, 'loeschen', 'Löschen! Knopf gedrückt halten', 'feuer'); else if (!h && z.geraete.loescher) dazu('loescher', 'nehmen', 'Feuerlöscher holen!', 'feuer'); }
   if (h?.art === 'loescher' && !brand) dazu('loescher', 'zurueck', 'Löscher zurückhängen', 'weg');
@@ -89,6 +90,52 @@ export function aufgaben(z, sp, plan = planen(z)) {
   if (h?.art === 'stuecke' && wartet) { if (istGanz(h)) dazu(PLAN.VORRAT[h.teile[0].z], 'zurueck', 'Das braucht gerade niemand: zurücklegen', 'weg'); else dazu('muell', 'weg', 'Das braucht niemand mehr: in den Müll', 'weg'); }
   if (h?.art === 'mopp' && !Object.keys(z.pfuetzen).length) dazu('mopp', 'zurueck', 'Mopp zurückhängen', 'weg'); if (h?.art === 'wein' && !(genug(h) && gleich)) dazu('wein', 'zurueck', genug(h) ? 'Wein zurückstellen' : h.rest > 0 ? 'Flasche fast leer: zurück zum Weinwagen' : 'Leere Flasche zurück zum Weinwagen', 'weg');      // schaut der durstige Gast gerade auf seinen Teller, wartet man kurz daneben
   return l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a));
+}
+// ---------- Mensa: Kessel, Schalen, Schöpftisch ----------
+/** Was heute in die Kessel muss: alles, was auf der Karte steht */
+export const mensaZutaten = (z) => [...new Set(z.karte.flatMap((g) => GERICHTE[g].teile.map((t) => t.z)))];
+function mensa(z, sp, dazu, frei) {
+  const h = sp.hand, K = datenVon(z.ort).KESSEL, kessel = PLAN.KESSEL_ORTE.map((id) => ({ id, g: z.gef[id], nr: STATIONEN[id].nr })), plaetze = PLAN.SCHALEN.filter((id) => steht(z, id)).map((id) => ({ id, b: z.gef[id].schale }));
+  const gar = (g) => g.n > 0 && g.k >= GAR.roh + 0.12, koeche = Object.values(z.sp).filter((s) => s.da), getragen = koeche.map((s) => (s.hand?.art === 'schale' ? s.hand : null));
+  // so viele Kellen einer Zutat stehen im Schöpftisch bereit, so viele sind überhaupt abgefüllt, und so viele kochen noch
+  const amTisch = (x) => plaetze.filter((p) => p.b?.zutat === x && kelleDrin(p.b)).reduce((a, p) => a + p.b.n, 0), inSchalen = (x) => [...plaetze.map((p) => p.b), ...kessel.map((k) => k.g.schale), ...getragen].filter((b) => b && b.zutat === x).reduce((a, b) => a + b.n, 0), imKessel = (x) => kessel.filter((k) => k.g.zutat === x).reduce((a, k) => a + k.g.n, 0);
+  if (h?.art === 'teller' && h.dreckig) { dazu('spuele', 'abstellen', 'Schmutzige Tabletts in die Spüle', 'abwasch'); return; }
+  if (h?.art === 'stuecke') { dazu('muell', 'weg', 'Das will keiner mehr: in den Müll', 'weg'); return; }
+  if (h?.art === 'sack') { const k = kessel.find((x) => !(x.g.n > 0) && !x.g.kippt); if (k) dazu(k.id, 'einfuellen', `${N(h.zutat)} in Kessel ${k.nr}`, 'kochen'); else dazu(PLAN.VORRAT[h.zutat], 'zurueck', 'Kein Kessel frei: zurückstellen', 'weg'); return; }
+  if (h?.art === 'schale') {
+    if (kelleDrin(h)) {      // voll: in den Schöpftisch. Am liebsten gegen die leere Schale derselben Sorte, sonst auf einen freien Platz, sonst gegen irgendeine leere.
+      // Steht diese Sorte dort schon bereit, wartet die Schale unter einem Kessel, bis sie gebraucht wird (sonst fehlt der Platz für die anderen)
+      const p = plaetze.find((x) => x.b?.zutat === h.zutat && !kelleDrin(x.b)) || (amTisch(h.zutat) < 1 && (plaetze.find((x) => !x.b) || plaetze.find((x) => x.b && !kelleDrin(x.b)))), k = kessel.find((x) => !x.g.schale && !x.g.kippt && x.g.zutat === h.zutat) || kessel.find((x) => !x.g.schale && !(x.g.n > 0));
+      if (p) dazu(p.id, p.b ? 'tauschen' : 'abstellen', p.b ? `Volle Schale ${N(h.zutat)} gegen die leere tauschen` : `Schale ${N(h.zutat)} in den Schöpftisch`, 'schale'); else if (k) dazu(k.id, 'unterstellen', `Schale ${N(h.zutat)} bei Kessel ${k.nr} bereitstellen`, 'schale'); return;
+    }
+    const k = kessel.filter((x) => gar(x.g) && !x.g.schale && !x.g.kippt).sort((a, b) => amTisch(a.g.zutat) - amTisch(b.g.zutat))[0];
+    if (k) dazu(k.id, 'unterstellen', `Leere Schale unter Kessel ${k.nr} stellen`, 'schale'); else if (h.n > 0) dazu('muell', 'weg', 'Den Rest ausleeren', 'weg'); else dazu('schalen', 'zurueck', 'Leere Schale zurück aufs Regal', 'weg');
+    return;
+  }
+  if (h?.art === 'mopp') { putzen(z, sp, dazu, true); if (!Object.keys(z.pfuetzen).length) dazu('mopp', 'zurueck', 'Mopp zurückhängen', 'weg'); return; }
+  if (h) return;
+  // Zuerst, was gleich schiefgeht: Wer kippt, bleibt dabei, bis die Schale voll ist, und was ansetzt, brennt an
+  const genug = (b) => b.n >= K.schale - K.fluss * 0.5;      // jetzt loslassen: Der Kessel läuft noch einen Moment nach
+  for (const k of kessel) if (k.g.kippt && k.g.schale && !genug(k.g.schale)) dazu(k.id, 'kippen', `Kessel ${k.nr} weiter kippen (Taste halten), bis die Schale voll ist`, 'retten');
+  for (const k of kessel) if (k.g.n > 0 && !k.g.gar && !k.g.kippt && k.g.ruhe > K.ansetzen[k.g.zutat] * 0.55) dazu(k.id, 'ruehren', `Kessel ${k.nr} umrühren, sonst setzt es an`, 'retten');
+  // Schöpfen: wer am längsten vor seinem Tablett steht. Fehlt etwas im Schöpftisch, wartet man damit, solange es noch kommt und der Gast Geduld hat
+  const gaeste = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet' && g.platz && z.gef[g.platz].teller && frei(g.platz)).sort((a, b) => (a.seit || 0) - (b.seit || 0));
+  const fehlt = (g) => rezept(g).teile.filter((t) => !z.gef[g.platz].teller.teile.some((x) => x.z === t.z) && amTisch(t.z) < 1), eilt = (g) => g.geduld < g.geduldMax * 0.45 || fehlt(g).every((t) => !imKessel(t.z) && inSchalen(t.z) < 1);
+  const schoepfen = (alles) => { for (const g of gaeste) if (alles ? !fehlt(g).length : eilt(g)) dazu(g.platz, 'mini', `Schöpfen für ${g.name}`, 'schoepfen'); };
+  schoepfen(true);
+  if (z.stapel < 2 && z.gef.spuele.schmutzig > 0 && frei('spuele')) dazu('spuele', 'mini', 'Tabletts waschen: Der Stapel ist gleich leer', 'abwasch');
+  // Eine Schale ist gefüllt oder der Kessel dahinter leer: in den Schöpftisch damit, wenn dort Platz ist oder diese Sorte zur Neige geht
+  for (const k of kessel) {
+    const b = k.g.schale; if (!b || k.g.kippt) continue; const voll = genug(b), will = amTisch(b.zutat) < 1;      // die Sorte ist am Schöpftisch ausgegangen (oder war noch nie dort)
+    if (kelleDrin(b) && (voll || !(k.g.n > 0)) && will) dazu(k.id, 'nehmen', `Schale ${N(b.zutat)} zum Schöpftisch bringen`, 'schale'); else if (gar(k.g) && !voll && (!kelleDrin(b) || b.zutat === k.g.zutat)) dazu(k.id, 'kippen', `Kessel ${k.nr} kippen (Taste halten): ${N(k.g.zutat)} in die Schale`, 'schale'); else if (!kelleDrin(b) && !(k.g.n > 0) && kessel.some((x) => gar(x.g) && !x.g.schale)) dazu(k.id, 'nehmen', 'Die leere Schale braucht ein anderer Kessel', 'schale');
+  }
+  // Kochen: jede Zutat der Karte, von der nichts mehr kocht und zu wenig abgefüllt ist
+  const leer = kessel.find((k) => !(k.g.n > 0) && !k.g.kippt), unterwegs = (x) => koeche.some((s) => s.hand?.art === 'sack' && s.hand.zutat === x);
+  if (leer) for (const x of mensaZutaten(z).sort((a, b) => inSchalen(a) + imKessel(a) - inSchalen(b) - imKessel(b))) if (!imKessel(x) && !unterwegs(x) && inSchalen(x) < K.schale * 0.75 && steht(z, PLAN.VORRAT[x])) dazu(PLAN.VORRAT[x], 'nehmen', `${ZUTATEN[x].sack} holen: ab in Kessel ${leer.nr}`, 'kochen');
+  // Abfüllen: Ein Kessel ist gar und hat keine Schale davor. Die leere aus dem Schöpftisch holen, sonst eine vom Regal
+  for (const k of kessel) if (gar(k.g) && !k.g.schale && !getragen.some((b) => b && !kelleDrin(b)) && inSchalen(k.g.zutat) < K.schale * 1.5) { const p = plaetze.find((x) => x.b && !kelleDrin(x.b) && frei(x.id)); if (p) dazu(p.id, 'nehmen', `Leere Schale für Kessel ${k.nr} holen`, 'schale'); else dazu('schalen', 'nehmen', `Schale für Kessel ${k.nr} holen`, 'schale'); }
+  schoepfen(false);
+  abwasch(z, dazu, frei); putzen(z, sp, dazu);
 }
 function abwasch(z, dazu, frei) { for (const id in z.tische) if (z.tische[id].dreckig && !z.tische[id].gast) dazu(id, 'abraeumen', `Tisch ${STATIONEN[id].nr} abräumen`, 'abwasch'); if (z.gef.spuele.sauber > 0 && frei('spuele')) dazu('spuele', 'ausraeumen', 'Geschirrspüler ausräumen', 'abwasch'); if (z.gef.spuele.schmutzig > 0 && frei('spuele')) dazu('spuele', 'mini', 'Teller abwaschen', 'abwasch'); }
 function putzen(z, sp, dazu, nass) {

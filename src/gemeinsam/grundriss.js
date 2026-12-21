@@ -10,14 +10,20 @@ export const THEKE = 0.74;          // Höhe der Arbeitsflächen
 export const TISCH = 0.6;           // Höhe der Tische im Saal
 
 const C_RAUM = {
-  // tuer, tuerZ: Mitte der Schwingtür; hinein: in welche Richtung (z) es von dort in den Raum geht
+  // tuer, tuerZ: Mitte der Schwingtür (x, z); hinein: in welche Richtung (z) es von dort in den Raum geht. quer: Die Tür sitzt in einer Seitenwand,
+  // hinein gilt dann entlang x (so an der Raststätte: Tür und Durchreiche liegen in derselben Wand, der Raum nebenan ist wirklich nebenan)
   k: { x0: -4.8, x1: 4.8, z0: -3.4, z1: 3.3, tuer: 2.95, tuerZ: -3.4, hinein: 1, tuerBreite: 1.6 },
   s: { x0: -5.6, x1: 5.6, z0: -3.6, z1: 3.5, tuer: 0, tuerZ: 3.5, hinein: -1, tuerBreite: 1.7 },
 };
-/** Der Punkt vor der Schwingtür, so viele Meter im Raum drin */
-export const vorTuer = (raum, weit = 0) => { const w = RAUM[raum]; return { x: w.tuer, z: Math.round((w.tuerZ + w.hinein * weit) * 1000) / 1000 }; };
-/** So viele Meter ist z von der Wand mit der Schwingtür weg */
-export const hinterTuer = (raum, z) => (z - RAUM[raum].tuerZ) * RAUM[raum].hinein;
+const R3 = (v) => Math.round(v * 1000) / 1000;
+/** Der Punkt vor der Schwingtür, so viele Meter im Raum drin (weit) und so viele neben ihrer Mitte (seit) */
+export const vorTuer = (raum, weit = 0, seit = 0) => { const w = RAUM[raum]; return w.quer ? { x: R3(w.tuer + w.hinein * weit), z: R3(w.tuerZ + seit) } : { x: seit ? R3(w.tuer + seit) : w.tuer, z: R3(w.tuerZ + w.hinein * weit) }; };
+/** So viele Meter ist der Punkt p von der Wand mit der Schwingtür weg */
+export const hinterTuer = (raum, p) => { const w = RAUM[raum]; return (w.quer ? p.x - w.tuer : p.z - w.tuerZ) * w.hinein; };
+/** So weit liegt p neben der Mitte der Schwingtür (entlang der Wand) */
+export const nebenTuer = (raum, p) => { const w = RAUM[raum]; return w.quer ? p.z - w.tuerZ : p.x - w.tuer; };
+/** Wohin man schaut, wenn man durch die Schwingtür in den Raum kommt */
+export const tuerBlick = (raum) => { const w = RAUM[raum]; return w.quer ? (w.hinein > 0 ? Math.PI / 2 : -Math.PI / 2) : w.hinein > 0 ? 0 : Math.PI; };
 // Der Eingang für die Gäste in der Rückwand des Saals: verdeckt im Windfang, in seiner Mitte, im Saal drin
 const C_EINGANG = [[1.8, -4.45], [0, -4.45], [0, -3.05]];
 // Der Flügel: Ort, Drehung und wo der Pianist sitzt
@@ -84,12 +90,12 @@ const PLAENE = {};
 export let RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL, PLAN = null;
 /**
  * Trägt den Plan eines Orts ein: { RAUM, STATIONEN, HINDERNISSE, EINGANG, FLUEGEL?, hinaus? }. Was sich aus den Stationen ergibt, steht danach
- * auch im Plan: PFANNEN, TOEPFE, FRITTEUSEN, HEISS (alle drei zusammen), BRETTER, PASS, TISCHE und VORRAT (Zutat → Station).
+ * auch im Plan: PFANNEN, TOEPFE, FRITTEUSEN, HEISS (alle drei zusammen), BRETTER, PASS, TISCHE, KESSEL_ORTE, SCHALEN und VORRAT (Zutat → Station).
  * hinaus(x, z): der Weg eines Gastes von dort zum Ausgang. START(i): wo der i-te Koch zu Beginn steht.
  */
 export function eintragen(id, plan) {
   const S = plan.STATIONEN, von = (art) => Object.keys(S).filter((k) => S[k].art === art); for (const s in S) S[s].id = s; plan.id = id;
-  Object.assign(plan, { PFANNEN: von('pfanne'), TOEPFE: von('topf'), FRITTEUSEN: von('fritteuse'), BRETTER: von('brett'), PASS: von('pass'), TISCHE: von('tisch'), VORRAT: Object.fromEntries(von('vorrat').map((k) => [S[k].zutat, k])) });
+  Object.assign(plan, { PFANNEN: von('pfanne'), TOEPFE: von('topf'), FRITTEUSEN: von('fritteuse'), BRETTER: von('brett'), PASS: von('pass'), TISCHE: von('tisch'), KESSEL_ORTE: von('kessel'), SCHALEN: von('schale'), VORRAT: Object.fromEntries(von('vorrat').map((k) => [S[k].zutat, k])) });
   plan.HEISS = [...plan.PFANNEN, ...plan.TOEPFE, ...plan.FRITTEUSEN]; plan.FLUEGEL ||= null; plan.START ||= (i) => [2.2 - i * 0.8, 2.4]; plan.hinaus ||= (x, z) => [[plan.EINGANG.at(-1)[0], z], ...plan.EINGANG.slice().reverse()];
   PLAENE[id] = plan; return plan;
 }

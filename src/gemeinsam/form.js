@@ -134,7 +134,7 @@ function laengs(seiten, breiten, r) {    // Richtungen für längliche Dinge ent
   return aus;
 }
 
-export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2, schnitzel: 3, wurst: 2, zitrone: 2, kartoffelsalat: 2 };
+export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2, schnitzel: 3, wurst: 2, zitrone: 2, kartoffelsalat: 2, erbse: 3, hackball: 3, stock: 2, penne: 2 };
 export const STEAK_DICKE = [0.042, 0.052, 0.062, 0.078];     // «wenn's fett ist» dauert es länger
 
 function ebenen(z, v) {
@@ -166,7 +166,11 @@ function ebenen(z, v) {
   else if (z === 'zitrone') {      // ein Schnitz: die Schale oben, zwei Schnittflächen unten
     mit(rundum(34, r), huelle([[0, 0, 0, 0.047, 0.036, 0.036]]), 0.02);
     const w = 0.62 + v * 0.1; aus.push([[0, -Math.cos(w), Math.sin(w)], 0.002], [[0, -Math.cos(w), -Math.sin(w)], 0.002]);
-  } else if (z === 'kartoffelsalat') { mit(rundum(38, r), huelle([[-0.012, 0, 0, 0.05, 0.034, 0.046], [0.022, 0.004 + v * 0.006, 0.006, 0.04, 0.034, 0.04]]), 0.09); aus.push([[0, -1, 0], 0.012]); }      // eine Kelle voll: ein Klacks, unten flach
+  } else if (z === 'erbse') mit(rundum(18, r), huelle([[0, 0, 0, 0.0165 + v * 0.001]]), 0.02);      // Mensa: Was aus der Kelle kommt, ist klein und rollt
+  else if (z === 'hackball') mit(rundum(36, r), huelle([[0, 0, 0, 0.038 + v * 0.0015, 0.035, 0.037]]), 0.05);
+  else if (z === 'stock') { mit(rundum(44, r), huelle([[0, 0.006, 0, 0.088, 0.03, 0.078], [v ? 0.012 : -0.012, 0.034, 0.006, 0.05, 0.026, 0.046], [0, 0.058, 0, 0.022]]), 0.025); aus.push([[0, -1, 0], 0.012]); }      // eine Kelle Kartoffelstock: ein Berg mit Spitze, unten flach
+  else if (z === 'penne') { mit(laengs(7, [-68, 0, 68], r), huelle([[-0.034, 0, 0, 0.0145], [0.034, 0, 0, 0.0145]]), 0.008); const w = v ? 0.82 : -0.82; aus.push([einheit([1, w, 0]), 0.031], [einheit([-1, -w, 0]), 0.031]); }      // schräg abgeschnitten
+  else if (z === 'kartoffelsalat') { mit(rundum(38, r), huelle([[-0.012, 0, 0, 0.05, 0.034, 0.046], [0.022, 0.004 + v * 0.006, 0.006, 0.04, 0.034, 0.04]]), 0.09); aus.push([[0, -1, 0], 0.012]); }      // eine Kelle voll: ein Klacks, unten flach
   return aus;
 }
 

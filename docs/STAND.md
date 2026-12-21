@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.1.
 
 | Teil | Stand |
 |---|---|
@@ -16,6 +16,28 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16.1: Raststätte nachgebessert (21.12.2026, Server und Webseite)
+
+Moritz hat die Raststätte gespielt und fünf Fehler gemeldet. Alle fünf sind behoben:
+
+- **Die Tür liegt jetzt in derselben Wand wie die Durchreiche** (Küche rechts, Gästebereich links, gleiche Höhe). Vorher ging man in
+  der Küche nach hinten hinaus und kam im Gästebereich von vorne herein, während man durch die Durchreiche nach rechts hinübersah: Der
+  Nebenraum war «anders orientiert, als wenn ich zur Tür rauslaufe». Jetzt führt beides in dieselbe Richtung. Dafür kann eine Tür
+  auch in einer Seitenwand sitzen (`RAUM[r].quer`, siehe `docs/ORTE.md`).
+- **Das Spülbecken ist offen.** Der Unterbau der Theke lief als geschlossener Kasten durch das Becken, der Teller lag darunter. Die
+  Spüle steht neu am hinteren Ende der Theke (dort, wo vorher nichts war), mit Regal darüber.
+- **Bei der Tür guckt nichts mehr durch:** Die Fensterbank des Gästebereichs ragte in die Küche. Jeder Raum zeichnet vom andern nur
+  noch, was hinter der eigenen Wand liegt.
+- **Nur noch ein gelber Rahmen** um die Durchreiche, auch von den Gästen aus; Regal und Wasserhahn der Küche schweben nicht mehr im
+  Gästebereich.
+- **Was nur die Kamera eines Minispiels sieht, wird mitgebacken** (`seiten()` in `raum/licht.mjs`): Neben dem Becken fehlte sonst ein
+  Stück Arbeitsplatte.
+- **Geprüft:** `npm test` (195), darunter neu «Die Tür liegt in derselben Wand wie die Durchreiche» (durchgehen und durchgeworfen
+  werden, beide Richtungen). Im Browser ohne Fenster und Ton: Tür von beiden Seiten und von oben, Gang hindurch mit echten Tasten,
+  Durchreiche von beiden Seiten, Abwaschen, gekaufter Saucenspender und Wecker an ihrem Platz. Probe grün.
+- **Dabei, aber noch ausgeschaltet:** die Regeln der Mensa (`gebaut: false`): Kessel, Schalen, Schöpftisch, Tablett mit Fächern,
+  12-Uhr-Welle. Räume, Schöpfspiel und Prüfungen fehlen noch.
 
 ## Neu in Version 16: die Laufbahn beginnt an der Raststätte (21.12.2026, Server und Webseite)
 
@@ -157,7 +179,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 194 Prüfungen (7 davon für die Gliederung der Orte, 30 für Raststätte und Laufbahn), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 195 Prüfungen (7 davon für die Gliederung der Orte, 31 für Raststätte und Laufbahn), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.

@@ -74,7 +74,7 @@ export class Welt {
   /** Ich-Sicht an oder aus: Decke und Vorderwand gibt es nur von innen, und die Saaltür ist dann mannshoch */
   set sicht(ich) { this.ichSicht = !!ich; this.ichNah = 0; this.sichtAn(); }
   /** Im Titelbild schaut man von vorne in den Saal wie im Blick von oben: also ohne Vorderwand und mit der halbhohen Tür */
-  sichtAn() { const an = this.ichSicht && !this.istTitel; for (const r in this.nurIch) this.nurIch[r].visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.tuer; const t = this.tuer.s; for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; }
+  sichtAn() { const an = this.ichSicht && !this.istTitel; for (const r in this.nurIch) this.nurIch[r].visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.quer ? 999 : RAUM.s.tuer; const t = this.tuer.s; for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; }
   /** Titelbild: Dort steht das grosse Logo davor, also verschwindet derselbe Schriftzug an der Wand */
   set titel(an) { this.istTitel = an; this.wandschrift?.(!an); this.sichtAn(); }
   get titel() { return this.istTitel; }
@@ -102,7 +102,8 @@ export class Welt {
     if (!this.hummer) { this.hummer = new Hummer(); this.szene.add(this.hummer); this.hummer.visible = false; }
     // Schwingtüren: in beiden Räumen dieselben zwei Flügel, schwingen mit Feder. Im Gästeraum stehen sie vorne im Bild und sind darum halbhoch
     { const T = PLAN.TUER || {}; this.glas = { k: new MeshBasicMaterial({ color: T.glas?.[0] ?? 0x7a2018 }), s: new MeshBasicMaterial({ color: T.glas?.[1] ?? 0xc99a58 }) }; this.tuer = {};
-      for (const r of ['k', 's']) { const w = RAUM[r], b = w.tuerBreite / 2 - 0.006, z = r === 's' ? w.tuerZ + 0.08 : w.tuerZ, blatt = () => (r === 's' ? G.halberFluegel(b, 0.74, T) : G.tuerfluegel(b, 2.04, this.glas.k, T)), a = gr(this.raeume[r], w.tuer - w.tuerBreite / 2, 0, z), c = gr(this.raeume[r], w.tuer + w.tuerBreite / 2, 0, z), e = blatt(), f = blatt(); a.add(e); f.rotation.y = Math.PI; c.add(f); this.tuer[r] = { a, c, w: 0, v: 0, hin: w.hinein, halb: [e, f], ganz: [] }; if (r === 's') { const g = G.tuerfluegel(b, 2.04, this.glas.s, T), h = G.tuerfluegel(b, 2.04, this.glas.s, T); h.rotation.y = Math.PI; g.visible = h.visible = false; a.add(g); c.add(h); this.tuer.s.ganz = [g, h]; } } }
+      for (const r of ['k', 's']) {      // halb: Die Tür steht vorne im Bild (Saal, von oben gesehen). Sitzt sie in einer Seitenwand (quer), ist sie immer ganz, und ihr Rahmen ist um eine Vierteldrehung gedreht
+        const w = RAUM[r], b = w.tuerBreite / 2 - 0.006, halb = r === 's' && !w.quer, rahmen = gr(this.raeume[r], w.tuer, 0, w.tuerZ), blatt = () => (halb ? G.halberFluegel(b, 0.74, T) : G.tuerfluegel(b, 2.04, this.glas[r], T)), a = gr(rahmen, -w.tuerBreite / 2, 0, halb ? 0.08 : 0), c = gr(rahmen, w.tuerBreite / 2, 0, halb ? 0.08 : 0), e = blatt(), f = blatt(); if (w.quer) rahmen.rotation.y = Math.PI / 2; a.add(e); f.rotation.y = Math.PI; c.add(f); this.tuer[r] = { a, c, w: 0, v: 0, hin: w.hinein, halb: halb ? [e, f] : [], ganz: [] }; if (halb) { const g = G.tuerfluegel(b, 2.04, this.glas.s, T), h = G.tuerfluegel(b, 2.04, this.glas.s, T); h.rotation.y = Math.PI; g.visible = h.visible = false; a.add(g); c.add(h); this.tuer.s.ganz = [g, h]; } } }
     // Tische: der Teller vor dem Gast. An der Schiene steht er auf dem Tablett, und das bleibt mit dem leeren Teller stehen
     { const vor = fein ? 0.22 : 0.06; for (const id of PLAN.TISCHE) { const q = STATIONEN[id], t = new TellerBild(); t.position.set(q.x, TISCH + 0.004, q.z - vor); t.visible = false; s.add(t); this.tische[id] = t; if (!fein) { const b = G.schieneTablett(); b.rotation.y = Math.PI / 2; b.position.set(q.x, TISCH + 0.001, q.z - vor); t.position.y = TISCH + 0.001 + b.userData.hoch; b.visible = false; s.add(b); t.userData.tablett = b; } } }
     // Wo es Wein gibt, steht auf jedem Tisch ein Glas (GLASORT, vom Tisch aus). Wie voll es ist und was daneben ging, kommt aus dem Zustand
@@ -120,7 +121,7 @@ export class Welt {
   zeigeRaum(raum, hart) {
     if (raum === this.raum && !hart) return; this.raum = raum; this.raeume.k.visible = raum === 'k'; this.raeume.s.visible = raum === 's'; this.licht(); if (this.ichSicht && !this.titel) this.ichNah = 1;
     // Der Blick beginnt nah bei der Tür und geht dann auf
-    if (raum === 's') { this.kamIst.von.set(RAUM.s.tuer, 3.7, RAUM.s.z1 + 4.7); this.kamIst.nach.set(RAUM.s.tuer, 0.8, RAUM.s.z1 - 2.6); } else { const w = RAUM.k; this.kamIst.von.set(w.tuer * 0.75, 3.4, w.z0 + 7.6); this.kamIst.nach.set(w.tuer * 0.8, 0.8, w.z0 + 1.2); }
+    if (raum === 's') { const x = RAUM.s.quer ? RAUM.s.tuer * 0.6 : RAUM.s.tuer; this.kamIst.von.set(x, 3.7, RAUM.s.z1 + 4.7); this.kamIst.nach.set(x, 0.8, RAUM.s.z1 - 2.6); } else { const w = RAUM.k; this.kamIst.von.set(w.tuer * 0.75, 3.4, w.z0 + 7.6); this.kamIst.nach.set(w.tuer * 0.8, 0.8, w.z0 + 1.2); }
     this.teilchen.matt.l = []; this.teilchen.hell.l = [];
   }
 
@@ -168,7 +169,7 @@ export class Welt {
     this.buehne?.uebernehmen?.(this, z); neu.clear();
   }
   /** Schiene: Durch die Durchreiche sieht man, wer im anderen Raum davorsteht. Liefert, um wie viel die Figur im Bild verschoben wird, sonst null */
-  durch(raum, x) { const d = PLAN.SCHIENE?.durch; if (!d || raum === this.raum) return null; return raum === 's' ? (x < d.gast ? d.dx : null) : x > d.koch ? -d.dx : null; }
+  durch(raum, x) { const d = PLAN.SCHIENE?.durch; if (!d || raum === this.raum) return null; return raum === 's' ? (x < d.gast && x + d.dx > RAUM.k.x1 + 0.1 ? d.dx : null) : x > d.koch && x - d.dx < RAUM.s.x0 - 0.1 ? -d.dx : null; }      // nur wer hinter der eigenen Wand steht: Wer drüben gerade durch die Schwingtür kommt, stünde sonst hier im Raum
   /** Schiene: Wer ein Tablett hat, schiebt es vor sich her und trägt es an den Tisch. Dort steht es dann vor ihm (das zeichnet der Tisch selbst) */
   tablettVon(id, g, p, f, dx) {
     let b = this.tabletts.get(id); if (!g.tablett || g.mit || g.zustand === 'geht' || g.sitzt) { if (b) b.g.visible = false; return; }

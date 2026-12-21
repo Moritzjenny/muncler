@@ -5,6 +5,7 @@ import { ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
 import { zerteilen, koerper, drehMal, drehungUm, zuGross } from '../../src/gemeinsam/form.js';
 import { ABEND, ZUTATEN } from '../../src/gemeinsam/daten.js';
 import { rezept, vorlage } from '../../src/gemeinsam/wuensche.js';
+import { fachMitte } from '../../src/gemeinsam/tablett.js';
 
 let nr = 5000000;
 /** Wegsuche auf einem Raster; um Pfützen macht der Blechkoch einen Bogen */
@@ -25,7 +26,7 @@ export class Roboter {
     const s = this.s, z = this.k.z; if (!s || z.phase !== 'abend') return; if (this.k.bebt && !s.mini) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; } if (this.antwort && (this.antwort.zeit -= dt) < 0) { this.tu({ t: 'name', i: this.antwort.i }); this.antwort = null; } if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return;
     if (s.mini) { this.mini(s, z, dt); return; } const h = hinweis(z, s, this.ziel); this.ziel = h; if (!h) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }
     const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const t = vorTuer(s.raum), p = vorTuer(s.raum, 0.5); if (Math.hypot(s.x - t.x, s.z - t.z) < 0.7) { this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(p.x, p.z, dt); return; }
-    if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
+    if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' || h.a === 'kippen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
   }
   geh(x, z, dt) {
     const s = this.s, pf = s.hand?.art === 'mopp' ? [] : Object.values(this.k.z.pfuetzen).filter((p) => p.raum === s.raum), sig = `${s.raum}${x.toFixed(1)}${z.toFixed(1)}${pf.length}`; if (sig !== this.sig || (this.wegUhr -= dt) < 0) { this.sig = sig; this.wegUhr = 1; this.pfad = weg(s.raum, s, { x, z }, pf) || []; }
@@ -38,9 +39,18 @@ export class Roboter {
     if (art === 'brett') { if (this.miniZeit < 1) return; this.miniZeit = 0; const soll = Object.values(z.gaeste).filter((q) => q.zustand === 'wartet').flatMap((q) => rezept(q).teile).filter((t) => t.stuecke > 1), offen = soll.flatMap((t) => { const l = g.teile.filter((x) => x.z === t.z); return l.length && (l.length < t.stuecke || zuGross(l, t)) ? l : []; }), st = offen.sort((a, b) => koerper(b).anteil - koerper(a).anteil)[0]; if (!st || g.teile.length >= MAX_TEILE) return zu(); const k = koerper(st), w = this.k.r() * 3.14, n = [Math.cos(w), 0, Math.sin(w)], m = k.mitte, schief = (this.k.r() - 0.5) * 0.02, t = zerteilen(st, n, n[0] * (st.p[0] + m[0]) + n[2] * (st.p[2] + m[2]) + schief); if (!t) return; t[1].i = nr++; this.tu({ t: 'stand', z: id, schnitt: true, teile: [...g.teile.filter((x) => x !== st), ...t].map((x) => ({ i: x.i, von: t.includes(x) ? st.i : x.i, s: x.s, p: x.p, q: x.q })) }); return; }
     if (art === 'pfanne') { if (!g.teile.length) return zu(); const max = Math.max(...g.teile.map((t) => Math.max(...t.b))), gar = g.teile.every((t) => t.k > 0.72); if (gar || this.miniZeit > 60) return zu(); if (this.miniZeit > (this.wende || 0) + (this.schlampig ? 14 : 4.5)) { this.wende = this.miniZeit; this.tu({ t: 'stand', z: id, teile: g.teile.map((t) => ({ i: t.i, p: t.p, q: drehMal(drehungUm([this.k.r() - 0.5, 0, this.k.r() - 0.5], Math.PI * (ZUTATEN[t.z].fleisch ? 1 : 0.6)), t.q) })) }); if (max > 1.1) this.tu({ t: 'hitze', z: id, s: 1 }); } return; }
     this.wende = 0; if (art === 'topf') { if (g.teile.every((t) => t.k > 0.75)) { this.tu({ t: 'stand', z: id, teile: [], salz: 12 }); return zu(); } if (this.miniZeit % 3 < dt) this.tu({ t: 'stand', z: id, teile: [], ruehrt: true }); return; }
+    if (art === 'pass' && g.teller?.tablett) return this.schoepfen(z, g, zu);
     if (art === 'pass' && this.miniZeit >= 3) { const g0 = planen(z).teller.find((p) => p.wo === id)?.b?.g, w = g0?.wunsch && richteAn(g.teller, g0); if (w) { this.tu({ t: 'stand', z: id, salz: g.teller.salz, ...w }); this.tu({ t: 'mini', an: false, fertig: true, fuer: g0.id }); this.pause = 0.2; return; } }
     if (art === 'pass') { if (this.miniZeit < 3) return; const sauce = []; const schlimm = g.teller.teile.filter((t) => Math.max(...t.b) > 1.5 || t.d > 0.1); for (const t of schlimm.length ? schlimm : g.teller.teile.slice(0, 1)) for (let i = 0; i < 12; i++) sauce.push([t.p[0] * 1000 + Math.cos(i * 2.4) * Math.sqrt(i) * 16, t.p[1] * 1000 + 26, t.p[2] * 1000 + Math.sin(i * 2.4) * Math.sqrt(i) * 16, 26]); this.tu({ t: 'stand', z: id, teile: [], sauce, gruen: [[-110, 4, -70, 10]], salz: g.teller.salz }); return zu(true); }
     if (art === 'spuele') { if (this.miniZeit > 2.5) { this.miniZeit = 0; this.tu(g.teile.length ? { t: 'sauber', teile: true } : { t: 'sauber' }); if (g.teile.length || g.schmutzig < 1) zu(); } }
+  }
+  /** Mensa: Kelle um Kelle ins richtige Fach (die Schlampigen treffen manchmal das falsche), bei Penne Sauce und Käse darüber, dann hinüberschieben */
+  schoepfen(z, g, zu) {
+    if (this.miniZeit < (this.schlampig ? 0.5 : 0.9)) return; this.miniZeit = 0; const gast = z.gaeste[g.gast], r = gast && rezept(gast), t = g.teller; if (!r) return zu(true);
+    const quelle = (x) => PLAN.SCHALEN.find((id) => z.gef[id].schale?.zutat === x && z.gef[id].schale.n >= 0.6), offen = r.teile.find((x) => t.teile.filter((y) => y.z === x.z).length < x.stuecke && quelle(x.z));
+    if (offen) { const n = ZUTATEN[offen.z].kelle, fach = this.schlampig && this.k.r() < 0.3 ? Math.floor(this.k.r() * 3) : { stock: 0, penne: 0, erbse: 1, hackball: 2 }[offen.z], [fx, fz] = fachMitte(fach), schon = t.teile.filter((y) => y.z === offen.z).length; this.tu({ t: 'schoepfen', z: quelle(offen.z), teile: Array.from({ length: n }, (_, i) => ({ i: nr++, v: i % 2, p: [fx + Math.cos((i + schon) * 2.4) * 0.07 * Math.sqrt((i + schon) / (n + schon)), 0.03, fz + Math.sin((i + schon) * 2.4) * 0.06 * Math.sqrt((i + schon) / (n + schon))], q: [0, 0, 0, 1] })) }); return; }
+    if (r.sauce && !t.sauce.length && t.teile.length) { const [fx, fz] = fachMitte(0); this.tu({ t: 'stand', z: this.s.mini, teile: [], sauce: Array.from({ length: 10 }, (_, i) => [Math.round((fx + Math.cos(i * 2.4) * 0.05) * 1000), 40, Math.round((fz + Math.sin(i * 2.4) * 0.05) * 1000), 24]), gruen: gast.wunsch === 'ohnekaese' ? [] : Array.from({ length: r.kaese || 0 }, (_, i) => [Math.round((fx + i * 0.03 - 0.03) * 1000), 50, Math.round(fz * 1000), i * 100]), salz: 0 }); return; }
+    zu(true);
   }
 }
 

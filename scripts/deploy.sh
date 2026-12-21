@@ -18,7 +18,7 @@ SRC="$ROOT/build/web/"
 # Nichts geht hoch, was die Prüfungen oder die Probe im Browser nicht besteht
 "$ROOT/scripts/pruefen.sh"
 # Läuft der Spielserver schon mit derselben Version? Sonst könnte niemand mehr zusammen spielen.
-SOLL="$(sed -nE 's/^export const VERSION = ([0-9]+);.*/\1/p' "$ROOT/src/gemeinsam/daten.js")"; IST="$(curl -s --max-time 8 https://play.muncler.ch/kueche/gesund | tr -dc '0-9' || true)"
+SOLL="$(sed -nE 's/^export const VERSION = ([0-9.]+);.*/\1/p' "$ROOT/src/gemeinsam/daten.js")"; IST="$(curl -s --max-time 8 https://play.muncler.ch/kueche/gesund | tr -dc '0-9.' || true)"
 [ "$SOLL" = "$IST" ] || { echo "Der Spielserver läuft mit Version ${IST:-?}, hier ist es $SOLL. Zuerst ./scripts/deploy-server.sh ausführen." >&2; exit 1; }
 [ -f "$ROOT/.deploy.known_hosts" ] && DEPLOY_SSH_OPTS="-o UserKnownHostsFile=$ROOT/.deploy.known_hosts ${DEPLOY_SSH_OPTS:-}"
 SSH="ssh -o IdentitiesOnly=yes ${DEPLOY_KEY:+-i ${DEPLOY_KEY/#\~/$HOME}} ${DEPLOY_SSH_OPTS:-}"

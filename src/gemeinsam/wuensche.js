@@ -53,6 +53,9 @@ export function pruefe(teller, g, saucenAnteil = 0) {
     case 'gruen': return { ok: teller.gruen.length >= W.gruen, text: `${teller.gruen.length} von ${W.gruen} Zweigen` };
     case 'see': return { ok: saucenAnteil >= W.see, text: `${Math.min(100, Math.round((saucenAnteil / W.see) * 100))} %` };
     case 'ohnesauce': return { ok: !teller.sauce.length, text: teller.sauce.length ? 'da ist Sauce!' : 'trocken' };
+    case 'ohneerbsen': { const n = teile.filter((x) => x.z === 'erbse').length; return { ok: !n, text: n ? `${n} ${n === 1 ? 'Erbse liegt' : 'Erbsen liegen'} drauf!` : 'keine Erbse' }; }      // Mensa
+    case 'doppelt': { const n = teile.filter((x) => x.z === 'stock').length; return { ok: n >= 2, text: `${Math.min(n, 2)} von 2 Kellen` }; }
+    case 'ohnekaese': return { ok: !teller.gruen.length, text: teller.gruen.length ? 'da ist Käse!' : 'kein Käse' };
     case 'fein': { const n = rezept(g).teile.reduce((a, t) => a + (t.stuecke > 1 ? teile.filter((x) => x.z === t.z && zuGross([x], t)).length : 0), 0); return { ok: !n, text: n ? `${n} ${n === 1 ? 'Stück ist' : 'Stücke sind'} zu gross` : 'alles winzig' }; }
   }
   const v0 = vorlage(g.wunsch, g.zeichen); if (!v0) return { ok: true, text: '' };

@@ -54,7 +54,8 @@ Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma 
   dort aufs Tablett, der Gast schaut ihn an, zahlt an der Kasse und setzt sich. Kein Servieren; hinaus muss nur, wer Tabletts
   zurückholt oder wischt.
 - **Küche:** Vorrat links (Kühlschrank, Tiefkühltruhe), hinten zwei Fritteusen und zwei Pfannen, in der Mitte die Insel mit zwei
-  Brettern, rechts die lange gelbe Durchreiche (man sieht hindurch, wer drüben steht), Kaffeemaschine neben der Tür.
+  Brettern, rechts die lange gelbe Durchreiche (man sieht hindurch, wer drüben steht) und gleich daneben in derselben Wand die Tür:
+  Der Gästebereich liegt wirklich rechts neben der Küche. An der Theke von hinten nach vorne: Spüle, drei Pässe, Tellerstapel.
 - **Gerichte:** Schnitzel mit Pommes und Zitrone, Portion Pommes mit Ketchup; ab der zweiten Schicht Bratwurst mit Kartoffelsalat,
   Bratwurst mit Pommes und Kaffee. In der ersten Schicht ist die Kaffeemaschine defekt und die Wurst nicht geliefert (Zettel).
 - **Kniff: der Reisecar.** Er hupt, man sieht ihn durchs Fenster vorfahren, und 25 Sekunden später wollen drei bis fünf Leute
@@ -178,6 +179,9 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
   und Zahlen und schickt allen den ganzen Zustand neu. Orte mit `gebaut: false` lässt die Laufbahn aus (`naechsteStufe`).
 - **Grundriss:** `grundriss.js` hält je Ort einen Plan (`eintragen(id, plan)`, `amOrt(id)`); `RAUM`, `STATIONEN`, `HINDERNISSE`, `TISCHE`,
   `PLAN` zeigen immer auf den Ort, der gerade gilt. Es bleibt überall bei zwei Räumen: `k` ist die Küche, `s` der Gästebereich.
+  Die Tür zwischen beiden sitzt in der hinteren oder vorderen Wand (Finale) oder in einer Seitenwand (`RAUM[r].quer`, Raststätte).
+  Wer mit der Tür rechnet, nimmt `vorTuer`, `hinterTuer`, `nebenTuer` und `tuerBlick`, nie `tuerZ` von Hand.
+  **Sieht man durch eine Durchreiche in den anderen Raum, gehört die Tür in dieselbe Wand:** Sonst führt sie woandershin, als man sieht.
   Was die Küche eines Orts hat, liest alles aus dem Plan (`PLAN.PFANNEN`, `FRITTEUSEN`, `PASS`, `SCHIENE` …), nichts ist fest verdrahtet.
 - **Nur fürs Bild** stehen im Plan auch: `STELLPLATZ` (wo gekaufte Geräte stehen), `KAMERA` (wie nah der Blick von oben ist),
   `TUER`, `EIMER`, `LICHT` (Farben), `TUNKE` (was beim Anrichten aus der Flasche kommt), `SCHIENE.durch` (Blick durch die Durchreiche).

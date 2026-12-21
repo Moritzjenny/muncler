@@ -4,6 +4,7 @@
 import { strahl, koerper, braunVon, HAUT } from './form.js';
 import { GAR, ZUTATEN, MAKEL, WUENSCHE } from './daten.js';
 import { rezept, pruefe } from './wuensche.js';
+import { durcheinander } from './tablett.js';
 
 export const TELLER_R = 0.27;
 const N = 30, BLICK = [0, -0.83, 0.558];       // der Gast sitzt hinten (−z) und schaut schräg hinunter
@@ -62,8 +63,8 @@ export function makel(teller, gast, dunkel = false) {
   for (const t of g.teile) {
     const st = teile.filter((x) => x.z === t.z), menge = st.reduce((a, x) => a + koerper(x).anteil, 0);
     if (menge < 0.12) nichts++;
-    if (menge < 0.35) { dazu('fehlt', t.z, true); if (!st.length) continue; }
-    const grob = t.stuecke > 1 && st.some((x) => koerper(x).anteil > Math.max(0.5, 1.9 / t.stuecke));
+    if (menge < 0.35 || st.length < (t.mind || 0)) { dazu('fehlt', t.z, true); if (!st.length) continue; }      // mind: Mensa, dort zählt man Stücke
+    const grob = !t.mind && t.stuecke > 1 && st.some((x) => koerper(x).anteil > Math.max(0.5, 1.9 / t.stuecke));
     if (grob) dazu('klotz', t.z, true);
     if (t.art !== 'roh') {
       const kalt = st.filter((x) => x.k < GAR.roh), m = (l) => l.reduce((a, x) => a + koerper(x).anteil, 0);
@@ -81,6 +82,8 @@ export function makel(teller, gast, dunkel = false) {
   if (s.sauce > s.strahlen * 0.5 && w !== 'see') dazu('sauce', null, true);
   if (g.sauce && !teller.sauce.length && w !== 'ohnesauce') dazu('trockenteller', null, true);
   if (teller.gruen.length > 7 && w !== 'gruen') dazu('gruen', null, true);
+  if (g.kaese && teller.gruen.length < g.kaese && w !== 'ohnekaese') dazu('kaese', null, true);
+  if (teller.tablett) { const d = durcheinander(teile).filter((x) => x.z !== 'erbse' || x.n > 1).sort((a, b) => b.n - a.n)[0]; if (d) dazu('gemischt', d.z, true); }      // eine verirrte Erbse sieht keiner
   if (w) { liste.wunsch = pruefe(teller, wer, s.sauce / s.strahlen); if (!liste.wunsch.ok) liste.push({ art: 'wunsch', z: null, sichtbar: true, wunsch: w }); }
   liste.zumutung = nichts * 2 > g.teile.length;      // von mehr als der Hälfte dessen, was bestellt war, liegt so gut wie nichts da: Das ist kein Makel mehr, das ist eine Frechheit
   return liste;

@@ -17,9 +17,17 @@ const ich = (raum, schritt = 0.9) => {
   return aus;
 };
 
+// Minispiele in der Ich-Sicht: Die Kamera schaut von der Seite, an der man steht, steil auf die Station. Was nur sie sieht (der Boden eines Beckens
+// gleich hinter dem Rand), muss auch gebacken sein. Zwei Augen je Seite, an der man stehen kann: nah und steil, weiter weg und höher (schmale Bildschirme)
+const seiten = (raum) => {
+  const w = RAUM[raum], h = HINDERNISSE[raum], frei = (x, z) => x > w.x0 + 0.2 && x < w.x1 - 0.2 && z > w.z0 + 0.2 && z < w.z1 - 0.2 && !h.eckig.some(([a, c, e, g]) => x > a && x < e && z > c && z < g);
+  return Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([x, z]) => frei(s.x + x * 0.85, s.z + z * 0.85)).flatMap(([x, z]) => [[s.x + x * 0.55, s.h + 0.78, s.z + z * 0.55], [s.x + x * 0.75, s.h + 1.1, s.z + z * 0.75]]));
+};
+const augen = (raum) => [...ich(raum), ...seiten(raum)];
+
 const LICHT = {
   kueche: () => ({
-    auge: [0, 5.2, 8.6], kameras: [...weit(5.6, 8.8), ...nah('k')], ich: ich('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
+    auge: [0, 5.2, 8.6], kameras: [...weit(5.6, 8.8), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
     grund: [0.3, 0.235, 0.18],                                  // indirektes Licht, das schon im Raum hängt
     himmel: (x, y, z, aus) => {                                 // offene Decke und Vorderseite: grosses weiches Studiolicht
       const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.42 + 0.5 * oben + 0.35 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.75 : 0);
@@ -33,7 +41,7 @@ const LICHT = {
     ],
   }),
   saal: () => ({
-    auge: [0, 5.4, 9.3], kameras: [...weit(5.8, 9.9), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 4.2], [0, 2.4, 6.2]], ich: ich('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    auge: [0, 5.4, 9.3], kameras: [...weit(5.8, 9.9), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 4.2], [0, 2.4, 6.2]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
     grund: [0.2, 0.125, 0.08],
     himmel: (x, y, z, aus) => { const k = 0.2 + 0.4 * Math.max(0, y) + 0.34 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0); aus[0] = k; aus[1] = k * 0.76; aus[2] = k * 0.56; },
     lampen: [
@@ -46,7 +54,7 @@ const LICHT = {
   }),
   // Raststätte: Leuchtstoffröhren, dazu graues Regenlicht vom Parkplatz. Hinter der Durchreiche steht je ein Stück des anderen Raums (7,05 m daneben), mit dessen Lampen
   'ausfahrt-kueche': () => ({
-    auge: [0, 4.7, 7.4], kameras: [...weit(5.6, 8.8), ...weit(4.8, 7.2), ...nah('k')], ich: ich('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
+    auge: [0, 4.7, 7.4], kameras: [...weit(5.6, 8.8), ...weit(4.8, 7.2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
     grund: [0.3, 0.26, 0.21],
     himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.42 + 0.5 * oben + 0.35 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.7 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.71; },
     lampen: [
@@ -57,7 +65,7 @@ const LICHT = {
     ],
   }),
   'ausfahrt-saal': () => ({
-    auge: [0, 4.9, 8.0], kameras: [...weit(5.8, 9.9), ...weit(5.0, 8.0), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 3.6], [0, 2.4, 5.6]], ich: ich('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    auge: [0, 4.9, 8.0], kameras: [...weit(5.8, 9.9), ...weit(5.0, 8.0), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 3.6], [0, 2.4, 5.6]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
     grund: [0.25, 0.225, 0.2],
     himmel: (x, y, z, aus) => { const k = 0.3 + 0.45 * Math.max(0, y) + 0.36 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.55 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.72; },
     lampen: [

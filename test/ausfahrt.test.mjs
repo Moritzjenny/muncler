@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { GERICHTE, ZUTATEN, KAFFEE } from '../src/gemeinsam/daten.js';
-import { amOrt, STATIONEN, RAUM, PLAN, freihalten, vorTuer, hatPlan } from '../src/gemeinsam/grundriss.js';
+import { amOrt, STATIONEN, RAUM, PLAN, HINDERNISSE, freihalten, vorTuer, hinterTuer, tuerBlick, hatPlan } from '../src/gemeinsam/grundriss.js';
 import { aktionen, hatGeraet, steht } from '../src/gemeinsam/aktionen.js';
 import { LEITER, ORTE, FINALE, stufe, naechsteStufe, regeln, datenVon, gerichteVon } from '../src/gemeinsam/orte/index.js';
 import { spiele, hinUndHer } from './hilfe/abende.mjs';
@@ -35,6 +35,23 @@ test('Jeder gebaute Ort hat einen Grundriss, in dem man an alles herankommt', ()
   amOrt(FINALE);
 });
 
+test('Raststätte: Die Tür liegt in derselben Wand wie die Durchreiche. Wer durchgeht oder durchgeworfen wird, kommt drüben auf gleicher Höhe heraus und schaut weiter geradeaus', () => {
+  amOrt('ausfahrt'); const K = RAUM.k, G = RAUM.s;
+  assert.ok(K.quer && G.quer && K.tuer === K.x1 && G.tuer === G.x0 && K.tuerZ === G.tuerZ && K.tuerBreite === G.tuerBreite, 'Küche rechts, Gästebereich links, gleiche Höhe');
+  assert.ok(K.x1 - STATIONEN.pass1.x < 0.8 && STATIONEN.pass1.x - 7.05 < G.x0 + 0.8, 'die Durchreiche liegt in derselben Wand');
+  for (const raum of ['k', 's']) for (const [a, c, e, g] of HINDERNISSE[raum].eckig) assert.ok(!(Math.abs(a - RAUM[raum].tuer) < 1 || Math.abs(e - RAUM[raum].tuer) < 1) || g <= K.tuerZ - K.tuerBreite / 2 || c >= K.tuerZ + K.tuerBreite / 2, `${raum}: Vor der Tür steht ein Möbel (${[a, c, e, g]})`);
+  const { k } = rast(2), z = k.z, s = z.sp.p0, hin = (id, raum, p, w) => Object.assign(z.sp[id], { raum, x: p.x, z: p.z, w });
+  hin('p0', 'k', vorTuer('k', 0.4, 0.2), Math.PI / 2); k.befehl('p0', { t: 'tuer' });
+  assert.equal(s.raum, 's'); assert.ok(s.x > G.x0 + 0.3 && s.x < G.x0 + 1 && Math.abs(s.z - K.tuerZ - 0.2) < 0.01, `steht drüben vor der Tür, gleich weit neben der Mitte: ${s.x} ${s.z}`); assert.ok(Math.abs(s.w - Math.PI / 2) < 0.01 && Math.abs(tuerBlick('s') - s.w) < 0.01, 'schaut weiter nach rechts');
+  hin('p0', 's', vorTuer('s', 0.4, -0.2), -Math.PI / 2); k.befehl('p0', { t: 'tuer' });
+  assert.equal(s.raum, 'k'); assert.ok(s.x < K.x1 - 0.3 && s.x > K.x1 - 1 && Math.abs(s.z - K.tuerZ + 0.2) < 0.01, `steht wieder in der Küche: ${s.x} ${s.z}`); assert.ok(Math.abs(s.w + Math.PI / 2) < 0.01, 'schaut weiter nach links');
+  hin('p0', 'k', { x: 0, z: K.z0 + 0.3 }, Math.PI); k.befehl('p0', { t: 'tuer' }); assert.equal(s.raum, 'k', 'an der hinteren Wand ist keine Tür mehr');
+  for (const [von, nach, w] of [['k', 's', Math.PI / 2], ['s', 'k', -Math.PI / 2]]) {
+    const { k } = rast(2), z = k.z; for (const [id, weit] of [['p0', 1.3], ['p1', 0.9]]) { const p = vorTuer(von, weit); Object.assign(z.sp[id], { raum: von, x: p.x, z: p.z, w }); }
+    k.befehl('p0', { t: 'packen', wen: 'p1' }); assert.equal(z.sp.p1.traeger, 'p0'); k.befehl('p0', { t: 'wurf', w }); laufe(k, 4);
+    const o = z.sp.p1, r = RAUM[nach]; assert.equal(o.raum, nach, `${von} → ${nach}`); assert.ok(o.x > r.x0 && o.x < r.x1 && o.z > r.z0 && o.z < r.z1 && hinterTuer(nach, o) > 0.4, `geworfen ${nach}: ${o.x} ${o.z}`); assert.ok(!o.fliegt && !o.traeger);
+  }
+});
 test('Raststätte: Die Schiene hat für jeden Pass einen Stehplatz, eine Kasse und eine Schlange, und nirgends steht ein Gast in den Möbeln', () => {
   amOrt('ausfahrt'); const S = PLAN.SCHIENE, R = regeln('ausfahrt');
   assert.equal(R.ausgabe, 'schiene'); assert.deepEqual(Object.keys(S.platz), PLAN.PASS);

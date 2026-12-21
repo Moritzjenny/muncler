@@ -42,7 +42,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /sicht.js` | was der Gast auf dem Teller sieht, und daraus die Makel |
 | `… /wuensche.js` | Sonderwünsche der Gäste (Turm, Herz, Monogramm …): ob der Teller sie erfüllt, und das Rezept einer Bestellung (`rezept(g)`) |
 | `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
-| `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (in der Küche ist die Tür oben im Bild, im Saal unten). Je Ort ein Plan: `amOrt(id)` schaltet um, `PLAN`, `RAUM`, `STATIONEN` … zeigen auf den Ort, der gerade gilt |
+| `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (im Finale ist die Tür in der Küche oben im Bild, im Saal unten; an der Raststätte sitzt sie in der Seitenwand neben der Durchreiche: `quer`). Je Ort ein Plan: `amOrt(id)` schaltet um, `PLAN`, `RAUM`, `STATIONEN` … zeigen auf den Ort, der gerade gilt |
 | `… /bau.js` | Modellbaukasten (kantige Formen) |
 | `… /orte/` | die acht Orte der Laufbahn: `index.js` (`LEITER`, `stufe`, `regeln`, `datenVon`), je Ort eine Datei mit Geschichte und Gästen; bei gebauten Orten dazu `plan` (Grundriss, auch was nur das Bild braucht), `regeln` (was dort anders gilt) und `daten` (Zahlen und Sprüche über `daten.js`) |
 | `src/spiel/orte/buehnen.js`, `… /<id>/buehne.js` | das Bühnenbild eines Orts: was sich nur dort bewegt (Reisecar, Regen, Kaffeemaschine, Zettel). Die Küche selbst baut `welt.js` aus dem Plan |

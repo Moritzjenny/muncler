@@ -4,13 +4,15 @@
 import { TISCH } from '../grundriss.js';
 
 // ---------- Grundriss ----------
-// Küche: hinten zwei Fritteusen, der Herd und die Kaffeemaschine, links der Vorrat, in der Mitte die Insel, rechts die Durchreiche.
-// Gästebereich: links dieselbe Durchreiche mit der Schiene (hinten die Tabletts, vorne die Kasse), in der Mitte zwei Tische, hinten das Fenster zum Parkplatz.
-const PZ = [-1.0, -0.15, 0.7], KX = 3.2, GX = -3.85, STEH = -3.05, GANG = -2.05, EIN = [[5.2, -3.7], [3.3, -3.7], [3.3, -2.4]];
+// Küche: hinten zwei Fritteusen, der Herd und die Kaffeemaschine, links der Vorrat, in der Mitte die Insel, rechts die Theke mit Spüle, Durchreiche und
+// Tellern, daneben die Schwingtür. Gästebereich: links dieselbe Durchreiche mit der Schiene (hinten die Tabletts, vorne die Kasse) und dieselbe Tür,
+// in der Mitte zwei Tische, hinten das Fenster zum Parkplatz. Der Gästebereich liegt wirklich rechts neben der Küche (um KX − GX verschoben):
+// Was man durch die Durchreiche sieht, ist dort, wo man durch die Tür hinkommt. TZ, TB: Mitte und Breite der Tür in der gemeinsamen Wand
+const PZ = [-1.0, -0.15, 0.7], KX = 3.2, GX = -3.85, STEH = -3.05, GANG = -2.05, EIN = [[5.2, -3.7], [3.3, -3.7], [3.3, -2.4]], TZ = 2.25, TB = 1.0, ENDE = TZ - TB / 2 - 0.05;
 const PLAN = {
   RAUM: {
-    k: { x0: -3.6, x1: 3.6, z0: -2.8, z1: 2.8, tuer: 2.7, tuerZ: -2.8, hinein: 1, tuerBreite: 1.4 },
-    s: { x0: -4.2, x1: 4.2, z0: -3.0, z1: 2.9, tuer: -2.3, tuerZ: 2.9, hinein: -1, tuerBreite: 1.4 },
+    k: { x0: -3.6, x1: 3.6, z0: -2.8, z1: 2.8, tuer: 3.6, tuerZ: TZ, quer: true, hinein: -1, tuerBreite: TB },
+    s: { x0: -4.2, x1: 4.2, z0: -3.0, z1: 2.9, tuer: -4.2, tuerZ: TZ, quer: true, hinein: 1, tuerBreite: TB },
   },
   EINGANG: EIN,
   STATIONEN: {
@@ -29,9 +31,9 @@ const PLAN = {
     pass1: { raum: 'k', art: 'pass', x: KX, z: PZ[0], h: 0.75 },
     pass2: { raum: 'k', art: 'pass', x: KX, z: PZ[1], h: 0.75 },
     pass3: { raum: 'k', art: 'pass', x: KX, z: PZ[2], h: 0.75 },
-    teller: { raum: 'k', art: 'teller', x: KX, z: 1.5, h: 0.76 },
-    spuele: { raum: 'k', art: 'spuele', x: KX, z: 2.3, h: 0.7 },
-    muell: { raum: 'k', art: 'muell', x: 2.35, z: 2.4, h: 0.55 },
+    teller: { raum: 'k', art: 'teller', x: KX, z: 1.4, h: 0.76 },
+    spuele: { raum: 'k', art: 'spuele', x: KX + 0.06, z: -2.1, h: 0.7 },      // etwas weiter hinten: So liegt der Teller beim Abwaschen frei im Becken
+    muell: { raum: 'k', art: 'muell', x: 2.3, z: -2.52, h: 0.55 },
     loescher: { raum: 'k', art: 'loescher', x: 1.9, z: -2.62, h: 0.55 },
     mopp: { raum: 'k', art: 'mopp', x: -3.2, z: -2.6, h: 0.6 },
     // Gästebereich: dieselben Teller wie auf pass1 bis pass3, von der anderen Seite
@@ -46,11 +48,11 @@ const PLAN = {
   INSEL: 4,
   HINDERNISSE: {
     k: {
-      eckig: [[-2.45, -2.8, 1.75, -2.02], [-3.6, 1.05, -2.72, 2.05], [-3.6, -0.05, -2.72, 0.95], [2.85, -1.45, 3.6, 2.8], [-1.45, 0.25, 1.45, 1.15], [-3.6, -1.1, -2.8, -0.2], [-3.6, -1.95, -3.05, -1.3]],      // Herdzeile, Kühlschrank, Truhe, Durchreiche, Insel, Kartoffeln, Schachteln
-      rund: [[2.35, 2.4, 0.22], [1.9, -2.66, 0.14], [-3.2, -2.62, 0.16]],
+      eckig: [[-2.45, -2.8, 1.75, -2.02], [-3.6, 1.05, -2.72, 2.05], [-3.6, -0.05, -2.72, 0.95], [2.85, -2.8, 3.6, ENDE], [-1.45, 0.25, 1.45, 1.15], [-3.6, -1.1, -2.8, -0.2], [-3.6, -1.95, -3.05, -1.3]],      // Herdzeile, Kühlschrank, Truhe, Theke mit Durchreiche, Insel, Kartoffeln, Schachteln
+      rund: [[2.3, -2.52, 0.22], [1.9, -2.66, 0.14], [-3.2, -2.62, 0.16]],
     },
     s: {
-      eckig: [[-4.2, -2.3, -3.5, 1.95], [-1.45, -0.02, 0.35, 0.72], [1.45, -0.02, 3.25, 0.72], [3.45, 0.6, 4.2, 1.7], [-4.2, -3.0, 2.3, -2.72]],      // Schiene, zwei Tische, Automat, Fensterbank
+      eckig: [[-4.2, -2.3, -3.5, ENDE], [-1.45, -0.02, 0.35, 0.72], [1.45, -0.02, 3.25, 0.72], [3.45, 0.6, 4.2, 1.7], [-4.2, -3.0, 2.3, -2.72]],      // Schiene, zwei Tische, Automat, Fensterbank
       rund: [[-1.0, -0.45, 0.22], [-0.1, -0.45, 0.22], [1.9, -0.45, 0.22], [2.8, -0.45, 0.22], [3.85, 2.35, 0.24]],
     },
   },
@@ -59,7 +61,7 @@ const PLAN = {
     platz: { pass1: [STEH, PZ[0]], pass2: [STEH, PZ[1]], pass3: [STEH, PZ[2]] }, blick: -Math.PI / 2,
     x: GX, y: 0.745,                                          // fürs Bild: Dort liegt das Tablett auf der Schiene (seine Fläche ist dann so hoch wie der Teller auf dem Pass)
     durch: { dx: KX - GX, gast: -2.45, koch: 1.9 },           // fürs Bild: Durch die Durchreiche sieht man, wer drüben davorsteht (Gäste links von «gast», Köche rechts von «koch»), um dx verschoben
-    tabletts: [STEH, -1.95], kasse: [STEH, 1.55], kasseOrt: [GX, 1.55], zurueck: -2.6,
+    tabletts: [STEH, -1.95], kasse: [STEH, 1.3], kasseOrt: [GX, 1.3], zurueck: -2.6,
     schlange: (i) => [-2.1 + i * 0.72, GANG - 0.2],
     herein: [EIN[1], EIN[2], [-2.3, GANG]],
     zumSitz: (x, z) => [[-2.3, 1.2], [-2.05, -1.15], [x, -1.15], [x, z]],
@@ -67,7 +69,7 @@ const PLAN = {
   },
   START: (i) => [1.6 - i * 0.8, 1.95],
   // Nur fürs Bild: wo gekaufte Geräte stehen ([x, z], beim Spender dazu Drehung und Farbe: hier ist es Ketchup), wie nah die Kamera von oben ist, Farben von Tür und Eimer
-  STELLPLATZ: { wecker: [1.06, -2.62], spender: [KX + 0.16, 1.24, 0.5, 0xb3261e] }, KAMERA: { k: 0.86, s: 0.86 }, TUER: { blatt: 0xb53622, zier: 0xeba329, glas: [0xc9a877, 0xd9c9a6] }, EIMER: 0x3f6b6c, TUNKE: { art: 'ketchup', name: 'Ketchup', farbe: 0xb3261e }, LICHT: { himmel: 0xf6f1e4, boden: 0x8f8577, sonne: 0xfff4de, grund: 0x1b1a1a },      // TUNKE: was hier statt der Sauce über den Teller kommt
+  STELLPLATZ: { wecker: [1.06, -2.62], spender: [KX + 0.22, 1.06, 0.5, 0xb3261e] }, THEKE_ENDE: ENDE, KAMERA: { k: 0.86, s: 0.86 }, TUER: { blatt: 0xb53622, zier: 0xeba329, glas: [0xc9a877, 0xd9c9a6] }, EIMER: 0x3f6b6c, TUNKE: { art: 'ketchup', name: 'Ketchup', farbe: 0xb3261e }, LICHT: { himmel: 0xf6f1e4, boden: 0x8f8577, sonne: 0xfff4de, grund: 0x1b1a1a },      // TUNKE: was hier statt der Sauce über den Teller kommt
   hinaus: (x, z) => (x < -2.4 ? [[-2.5, z], [-2.3, GANG + 0.15], [EIN[2][0], GANG + 0.15], EIN[2], EIN[1], EIN[0]] : [[x, -1.15], [EIN[2][0], -1.7], EIN[2], EIN[1], EIN[0]]),
 };
 

@@ -2,7 +2,7 @@
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
 import { STATIONEN, amOrt } from './grundriss.js';
 import { ZUTATEN, STREICHE, GERAET, GAR, KAFFEE } from './daten.js';
-import { regeln } from './orte/index.js';
+import { regeln, datenVon } from './orte/index.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
@@ -14,6 +14,10 @@ export const hatGeraet = (z, g) => !!z.besitz?.includes(g) && regeln(z.ort).lade
 export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.ab || 1) <= z.abend; };
 /** So voll ist die Tasse unter der Kaffeemaschine gerade (1 = voll, mehr läuft über) */
 export const kaffeeVoll = (g, t) => (g?.tasse ? Math.max(0, Math.min(KAFFEE.ueber, (t - g.seit) / KAFFEE.dauer)) : 0);
+/** Mensa: Wie steht es um das, was im Kessel ist? roh, gar, verkocht; dazu «setzt an» und «angebrannt» */
+export const kesselStand = (g, K) => { if (!(g?.n > 0)) return ''; const a = g.b > GAR.verbrannt ? 'angebrannt' : !g.gar && g.ruhe > K.ansetzen[g.zutat] * 0.7 ? 'setzt an' : ''; return (g.k < GAR.roh + 0.12 ? 'noch roh' : g.k > GAR.matsch ? 'verkocht' : 'gar') + (a ? ', ' + a : ''); };
+/** Ist in dieser Schale noch eine Kelle drin? */
+export const kelleDrin = (b) => !!b && b.n >= 0.6;
 export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length === 1 && heil(ding.teile[0]) && ding.teile[0].k < 0.05 && ding.teile[0].d < 0.05 && Math.max(...ding.teile[0].b) < 0.05;
 export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
 const A = (a, text) => ({ a, text });
@@ -32,8 +36,28 @@ export function aktionen(z, sp, id) {
   const stuecke = h?.art === 'stuecke', teller = h?.art === 'teller' && !h.dreckig;
   switch (hier.art) {
     case 'vorrat':
+      if (ZUTATEN[hier.zutat].sack) return !h ? [A('nehmen', `${ZUTATEN[hier.zutat].sack} nehmen`)] : h.art === 'sack' && h.zutat === hier.zutat ? [A('zurueck', 'Zurückstellen')] : [];
       if (!h) return [A('nehmen', `${ZUTATEN[hier.zutat].name} nehmen`)];
       return istGanz(h) && h.teile[0].z === hier.zutat ? [A('zurueck', 'Zurücklegen')] : [];
+    case 'kessel': {      // Mensa: kocht von selbst. Umrühren, damit nichts ansetzt; zum Abfüllen eine Schale davorstellen und kippen (und wieder zurückdrehen!)
+      const K = datenVon(z.ort).KESSEL, b = g.schale, N = g.zutat && ZUTATEN[g.zutat].name, stand = kesselStand(g, K), ruehren = g.n > 0 ? [A('ruehren', `${N} umrühren (${stand})`)] : [];
+      if (h?.art === 'sack') return g.n > 0 ? [] : [A('einfuellen', `${ZUTATEN[h.zutat].name} in den Kessel`)];
+      if (h?.art === 'schale') return !b && !g.kippt && (!kelleDrin(h) || !(g.n > 0) || h.zutat === g.zutat) ? [A('unterstellen', 'Schale unter den Kessel stellen')] : [];
+      if (h) return [];
+      if (b) {      // gekippt wird, solange man die Taste hält. Wer zu lange hält, hat den Rest am Boden
+        const voll = b.n >= K.schale - 0.05, nehmen = A('nehmen', kelleDrin(b) ? `Schale nehmen (${Math.floor(b.n + 0.05)} von ${K.schale} ${ZUTATEN[b.zutat].name})` : 'Leere Schale nehmen'), kippen = g.n > 0 && (!kelleDrin(b) || b.zutat === g.zutat) ? [A('kippen', voll ? 'Weiter kippen (die Schale ist voll!)' : `Kippen, gedrückt halten: ${Math.floor(b.n + 0.05)} von ${K.schale} (${stand})`)] : [];
+        return voll && !g.kippt ? [nehmen, ...kippen, ...ruehren] : [...kippen, nehmen, ...ruehren];
+      }
+      return g.n > 0 ? [...ruehren, A('leeren', 'Kessel ausleeren (alles weg)')] : [];
+    }
+    case 'schale': {      // ein Platz im Schöpftisch
+      const b = g.schale; if (besetzt) return [];
+      if (h?.art === 'schale') return b ? (kelleDrin(b) && !kelleDrin(h) ? [] : [A('tauschen', kelleDrin(b) ? 'Schalen tauschen' : 'Gegen die leere Schale tauschen')]) : [A('abstellen', 'Schale in den Schöpftisch')];
+      return !h && b && !kelleDrin(b) ? [A('nehmen', 'Leere Schale herausnehmen')] : [];
+    }
+    case 'schalen':
+      if (!h) return [A('nehmen', 'Leere Schale nehmen')];
+      return h.art === 'schale' && !kelleDrin(h) ? [A('zurueck', 'Schale zurückstellen')] : [];
     case 'brett':
       if (besetzt) return [];
       if (!h) return !g.teile.length ? [] : g.teile.some(heil) ? [A('mini', 'Schneiden'), A('nehmen', 'Nehmen'), ...einzeln('nehmen', g.teile)] : [A('nehmen', sorten(g.teile).length > 1 ? 'Alles nehmen' : 'Nehmen'), A('mini', 'Schneiden'), ...einzeln('nehmen', g.teile)];
@@ -59,6 +83,11 @@ export function aktionen(z, sp, id) {
       if (stuecke && !g.teile.length && h.teile.length <= GERAET.schneider.platz) return [A('ablegen', 'In die Schneidemaschine')];
       return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
     case 'pass': case 'luke': {
+      if (regeln(z.ort).ausgabe === 'schoepftisch') {      // Mensa: Das Tablett gehört dem, der davorsteht. Man füllt es, und beim Fertigmelden geht es hinüber
+        if (hier.art !== 'pass' || besetzt || !g.teller) return [];
+        if (stuecke) return passt(g.teller.teile, h.teile) ? [A('auflegen', 'Aufs Tablett')] : [];
+        return h ? [] : [A('mini', 'Schöpfen')];
+      }
       // Tablettschiene: Auf der anderen Seite der Durchreiche steht der Gast (g.gast). Ihm reicht man den Teller hinüber, und den Kaffee
       const da = hier.art === 'pass' && g.gast ? z.gaeste[g.gast] : null, kunde = da?.zustand === 'wartet' ? da : null, reichen = kunde && A('reichen', `Teller für ${kunde.name} hinüberreichen`);
       if (h?.art === 'kaffee') return da?.durst && !da.glas && ['wartet', 'schaut'].includes(da.zustand) ? [A('kaffee', `Kaffee für ${da.name} hinstellen`)] : [];
@@ -87,6 +116,8 @@ export function aktionen(z, sp, id) {
     case 'muell':
       if (stuecke || h?.art === 'scherben') return [A('weg', 'Wegwerfen')];
       if (h?.art === 'kaffee') return [A('weg', 'Kaffee wegschütten')];
+      if (h?.art === 'schale') return kelleDrin(h) || h.n > 0 ? [A('weg', 'Schale ausleeren')] : [];
+      if (h?.art === 'sack') return [A('weg', 'Wegwerfen')];
       return h?.art === 'teller' && (h.teile.length || h.sauce?.length) ? [A('weg', 'Teller leeren')] : [];
     case 'becken': return h?.art === 'hummer' ? [A('zurueck', 'Zurück ins Becken')] : [];
     case 'loescher': case 'mopp':
@@ -138,7 +169,7 @@ export function ortVon(z, id) {
 /** Abstand vom Spieler zum Rand des Ziels */
 export function abstand(z, sp, id) {
   const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return 99;
-  const breit = { tisch: 0.62, brett: 0.4, vorrat: 0.36, spuele: 0.4, becken: 0.35 }[o.art] ?? 0.3;
+  const breit = { tisch: 0.62, brett: 0.4, vorrat: 0.36, spuele: 0.4, becken: 0.35, kessel: 0.55 }[o.art] ?? 0.3;
   return Math.max(0, Math.hypot(o.x - sp.x, o.z - sp.z) - breit);
 }
 /** Das beste Ziel vor der Nase: { id, aktionen }. blick: In der Ich-Sicht zählt nur, wohin man schaut */
