@@ -50,11 +50,12 @@ async function seite(browser, name, adresse) {
 }
 const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst, null, { timeout: 45000 }), 'Der Abend beginnt nicht');
 const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id }));
-/** Stellt die eigene Figur vor den Tellerstapel und nimmt mit der echten Taste einen Teller */
+/** Stellt die eigene Figur vor den Tellerstapel und nimmt mit der echten Taste einen Teller. Vor jedem Versuch neu hinstellen und ausrichten:
+ *  Wo der Browser die Maus einfängt (Linux), kann eine Mausbewegung den Blick inzwischen verdreht haben. Gibt true zurück, sonst, woran es lag */
 async function tellerNehmen(p) {
-  await p.evaluate(() => { const k = document.getElementById('klickhin'); if (k) k.style.display = 'none'; const o = M.ortVon(M.stand.z, 'teller'); let best = null; for (let d = 0.35; d < 1.2; d += 0.1) for (let a = 0; a < 6.28; a += 0.26) { const x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d, q = { x, z }; M.freihalten(o.raum, q); const w = Math.hypot(q.x - x, q.z - z) * 5 + d; if (!best || w < best.w) best = { ...q, w }; } M.ich.x = best.x; M.ich.z = best.z; M.ich.vx = M.ich.vz = 0; M.ich.w = M.ich.blick = Math.atan2(o.x - best.x, o.z - best.z); M.ich.neig = -0.3; });
-  for (let i = 0; i < 6; i++) { await warte(400); await p.keyboard.press('KeyE', { delay: 70 }); if (await p.waitForFunction(() => M.stand.selbst?.hand?.art === 'teller', null, { timeout: 1500 }).then(() => true, () => false)) return true; }
-  return false;
+  const hin = () => p.evaluate(() => { const k = document.getElementById('klickhin'); if (k) k.style.display = 'none'; const o = M.ortVon(M.stand.z, 'teller'); let best = null; for (let d = 0.35; d < 1.2; d += 0.1) for (let a = 0; a < 6.28; a += 0.26) { const x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d, q = { x, z }; M.freihalten(o.raum, q); const w = Math.hypot(q.x - x, q.z - z) * 5 + d; if (!best || w < best.w) best = { ...q, w }; } M.ich.x = best.x; M.ich.z = best.z; M.ich.vx = M.ich.vz = 0; M.ich.w = M.ich.blick = Math.atan2(o.x - best.x, o.z - best.z); M.ich.neig = -0.3; });
+  for (let i = 0; i < 6; i++) { await hin(); await warte(400); await hin(); await p.keyboard.press('KeyE', { delay: 70 }); if (await p.waitForFunction(() => M.stand.selbst?.hand?.art === 'teller', null, { timeout: 1500 }).then(() => true, () => false)) return true; }
+  return p.evaluate(() => { const r = (x) => Math.round(x * 100) / 100, f = document.getElementById('fenster'); return JSON.stringify({ ziel: M.ziel?.id ?? null, aktionen: M.ziel?.aktionen.map((a) => a.a), fenster: f && !f.hidden ? f.textContent.replace(/\s+/g, ' ').slice(0, 60) : null, mausGefangen: !!document.pointerLockElement, fokus: document.hasFocus(), ichSicht: M.welt.ichSicht, raum: M.ich.raum, x: r(M.ich.x), z: r(M.ich.z), w: r(M.ich.w), blick: r(M.ich.blick), hand: M.stand.selbst?.hand?.art ?? null, mini: !!M.mini, phase: M.stand.z.phase, pause: !!M.netz?.pause, t: r(M.stand.z.t) }); });
 }
 
 try {
@@ -67,7 +68,7 @@ try {
   // Allein: Die Seite lädt, der Abend beginnt, die Zeit läuft, es wird gezeichnet, und eine Taste bewirkt etwas
   const a = await seite(browser, 'Chef', adresse); gut('Die Seite lädt');
   await a.click('#k-allein'); await imAbend(a); const vor = await lage(a); gut('Allein: Der Abend beginnt');
-  pruefe(await tellerNehmen(a), 'Allein: Mit der Taste E einen Teller vom Stapel genommen');
+  let nahm = await tellerNehmen(a); pruefe(nahm === true, 'Allein: Mit der Taste E einen Teller vom Stapel genommen' + (nahm === true ? '' : ' ' + nahm));
   await warte(1500); const nach = await lage(a); pruefe(nach.t > vor.t + 0.3 && nach.bilder > vor.bilder + 3, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
   pruefe(!fehler.length, 'Allein: keine Fehler auf der Seite'); await a.context().close();
 
@@ -78,7 +79,7 @@ try {
   await b.waitForFunction(() => Object.values(M.stand.z.sp).filter((s) => s.da).length === 2, null, { timeout: 30000 }); gut('Zu zweit: Die zweite Person ist über den Link dazugekommen');
   pruefe(await b.evaluate(() => document.pointerLockElement === null), 'Zu zweit: In der Lobby bleibt die Maus frei (sonst kommt niemand auf «Türen auf!»)');
   await b.click('#lobby button.gruen'); await Promise.all([imAbend(b), imAbend(c)]); gut('Zu zweit: Der Abend beginnt bei beiden');
-  const ada = (await lage(c)).ich; pruefe(await tellerNehmen(c), 'Zu zweit: Ada nimmt einen Teller');
+  const ada = (await lage(c)).ich; nahm = await tellerNehmen(c); pruefe(nahm === true, 'Zu zweit: Ada nimmt einen Teller' + (nahm === true ? '' : ' ' + nahm));
   await b.waitForFunction((id) => M.stand.z.sp[id]?.hand?.art === 'teller', ada, { timeout: 15000 }); gut('Zu zweit: Bruno sieht den Teller in Adas Hand');
   pruefe(!fehler.length, 'Keine Fehler auf der Seite');
   console.log('Probe bestanden.');
