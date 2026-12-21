@@ -1,27 +1,138 @@
 // Ich-Sicht: die eigenen Hände. Zwei schwebende Hände mit Ärmelansatz, ohne Arme. Sie halten, was man trägt, greifen zu,
 // stossen die Schwingtür auf, werfen und schlenkern beim Gehen. Bewegt wird nur mit Rechnung: Jede Hand hat ein Ziel
 // (Ort, Drehung, wie weit die Finger gekrümmt sind) und gleitet dorthin.
-import { Group } from 'three';
+import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Euler, Group, Mesh, MeshLambertMaterial, Quaternion, Vector3 } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
 
 const WEISS = stoff(0xfaf3e8), P2 = Math.PI / 2;
-const ei = (b, f, x, y, z, rx, ry, rz) => b.bei(x, y, z, () => b.mit(f).mass(rx, ry, rz).kugel(1, 2, 0));
-const glied = (haut, l, r, spitz) => bauen((b) => { b.mit(haut).rohr([[0, 0, 0.006], [0, 0, -l * 0.55], [0, 0, -l * 0.92], [0, 0, -l]], [r, r * 0.97, r * (spitz ? 0.82 : 0.95), r * (spitz ? 0.45 : 0.8)], 8); }, false, true);
-// Finger von oben (Zeigefinger) nach unten: Höhe am Handteller, Länge, Dicke
-const FINGER = [[0.0335, 0.037, 0.0122], [0.0115, 0.041, 0.0126], [-0.011, 0.037, 0.012], [-0.0325, 0.03, 0.0108]];
+// Masse in mm. Je Finger: Höhe, Abstand zum zweiten Gelenk, Radius, leichtes Spreizen beim Öffnen.
+const FINGER = [[33.5, 35, 11.1, 0.075], [11.5, 39, 11.3, 0.02], [-11, 35, 11, -0.025], [-32.5, 28, 10.2, -0.11]];
+const KREIS = Array.from({ length: 8 }, (_, i) => [Math.cos(i * P2 / 2), Math.sin(i * P2 / 2)]);
+const VORNE = new Vector3(0, 0, -1), HOCH = new Vector3(0, 1, 0);
+
+// Ein einziges Netz vom Ärmel bis zu den Fingerspitzen. Benachbarte Finger teilen
+// sich an der Wurzel eine Kante. Beim Beugen bleiben alle Verbindungen bestehen.
+function handform(g, haut) {
+  const punkte = [], index = [];
+  const punkt = (x = 0, y = 0, z = 0) => punkte.push(x, y, z) / 3 - 1;
+  function verbinde(a, b, daumenloch = false) {
+    for (let i = 0; i < a.length; i++) {
+      if (daumenloch && (i === 8 || i === 9)) continue;
+      const j = (i + 1) % a.length;
+      index.push(a[i], b[i], b[j], a[i], b[j], a[j]);
+    }
+  }
+  function teller(z, dicke, hoehe, art) {
+    const a = [], b = [], mitte = [];
+    for (let j = 0; j <= 8; j++) {
+      const u = (j - 4) / 4, y = hoehe * u, x = dicke * (1 - 0.38 * u ** 4);
+      a.push(punkt(x, y, z)); b.push(punkt(-x, y, z));
+      // Der obere Mittelpunkt entfällt in der Öffnung für den Daumen.
+      if (j === 0 || (j === 8 && art !== 'daumen') || (art === 'wurzel' && j % 2 === 0)) {
+        mitte[j] = punkt(0, y * 1.035, art === 'wurzel' ? z - 4 : z);
+      }
+    }
+    return { a, b, mitte, rand: [...a, mitte[8], ...b.slice().reverse(), mitte[0]] };
+  }
+  const hinten = teller(-7, 20, 33), oben = teller(-25, 23, 38, 'daumen'), vorne = teller(-44, 23, 42);
+  const wurzel = teller(-78, 15, 44, 'wurzel');
+  const reihen = [teller(13, 19, 28), teller(1, 19, 31), hinten, oben, vorne, teller(-64, 21, 44), wurzel];
+  for (let i = 1; i < reihen.length; i++) verbinde(reihen[i - 1].rand, reihen[i].rand, i === 3 || i === 4);
+  const deckel = punkt(0, 0, 13), rand = reihen[0].rand;
+  rand.forEach((p, i) => index.push(deckel, p, rand[(i + 1) % rand.length]));
+
+  function finger(basis) {
+    const start = punkte.length / 3;
+    let letzter = basis;
+    for (let i = 0; i < 8; i++) {
+      const ring = KREIS.map(() => punkt());
+      verbinde(letzter, ring); letzter = ring;
+    }
+    const spitze = punkt();
+    letzter.forEach((p, i) => index.push(p, spitze, letzter[(i + 1) % letzter.length]));
+    return start;
+  }
+  const { a, b, mitte } = wurzel;
+  const fingerStart = [7, 5, 3, 1].map(j => finger([a[j], a[j + 1], mitte[j + 1], b[j + 1], b[j], b[j - 1], mitte[j - 1], a[j - 1]]));
+  const daumenStart = finger([oben.a[8], hinten.a[8], hinten.mitte[8], hinten.b[8], oben.b[8], vorne.b[8], vorne.mitte[8], vorne.a[8]]);
+
+  // Ein weicher Übergang auch an den Fingerwurzeln: die Nachbarn pro Punkt
+  // einmal bestimmen. Jede Kante liegt in beiden Richtungen genau einmal vor.
+  const nachbarn = Array.from({ length: punkte.length / 3 }, () => []);
+  for (let i = 0; i < index.length; i += 3) {
+    const a = index[i], b = index[i + 1], c = index[i + 2];
+    nachbarn[a].push(b); nachbarn[b].push(c); nachbarn[c].push(a);
+  }
+  const roh = new Float32Array(punkte), schnitte = new BufferAttribute(roh, 3);
+  const form = new BufferGeometry(), ort = new BufferAttribute(new Float32Array(roh.length), 3).setUsage(DynamicDrawUsage);
+  form.setIndex(index); form.setAttribute('position', ort);
+  const netz = new Mesh(form, new MeshLambertMaterial({ color: haut }));
+  netz.scale.setScalar(0.001); netz.frustumCulled = false; g.add(netz);
+
+  // Die Querschnitte folgen der Richtung des Fingers. Über den Knöcheln
+  // geht die Richtung weich ins nächste Glied über, am Ende rundet sich die Kuppe.
+  const ansatz = new Vector3(), eins = new Vector3(), zwei = new Vector3(), richtung = new Vector3();
+  const drehung = new Quaternion(), winkel = new Euler(), x = new Vector3(), y = new Vector3(), p = new Vector3();
+  function biege(start, achse, laenge, spitze, r) {
+    function ring(vor, nach, radius, normal) {
+      p.copy(ansatz).addScaledVector(eins, vor).addScaledVector(zwei, nach);
+      drehung.setFromUnitVectors(achse, normal);
+      x.set(1, 0, 0).applyQuaternion(drehung).multiplyScalar(radius);
+      if (achse === HOCH) y.set(0, 0, 1); else y.set(0, 1, 0);
+      y.applyQuaternion(drehung).multiplyScalar(radius);
+      for (const [u, v] of KREIS) schnitte.setXYZ(start++, p.x + x.x * u + y.x * v, p.y + x.y * u + y.y * v, p.z + x.z * u + y.z * v);
+    }
+    const daumen = achse === HOCH;
+    ring(daumen ? 13 : 3, 0, r * 1.06, richtung.addVectors(achse, eins).normalize());
+    ring(daumen ? 18 : 10, 0, r, eins);
+    ring(laenge - 13, 0, r * 0.98, eins);
+    ring(laenge - 4, 4, r * 0.97, richtung.addVectors(eins, zwei).normalize());
+    ring(laenge, 13, r * 0.94, zwei);
+    ring(laenge, spitze - r * 0.86, r * 0.9, zwei);
+    ring(laenge, spitze - r * 0.38, r * 0.77, zwei);
+    ring(laenge, spitze - r * 0.1, r * 0.44, zwei);
+    p.copy(ansatz).addScaledVector(eins, laenge).addScaledVector(zwei, spitze);
+    schnitte.setXYZ(start, p.x, p.y, p.z);
+  }
+
+  let zuletzt = -1, daumen = -1, knick = -1;
+  function biegen(fi, da, ende) {
+    if (Math.abs(fi - zuletzt) + Math.abs(da - daumen) + Math.abs(ende - knick) < 0.0001) return;
+    zuletzt = fi; daumen = da; knick = ende;
+    for (let n = 0; n < FINGER.length; n++) {
+      const [hoehe, l, r, offen] = FINGER[n], beugung = fi * (1.25 + n * 0.08);
+      ansatz.set(-2, hoehe, -90);
+      eins.set(0, offen * (1 - fi), -1).normalize().applyAxisAngle(HOCH, beugung);
+      zwei.copy(eins).applyAxisAngle(HOCH, fi * 1.45);
+      biege(fingerStart[n], VORNE, l, l * 0.91, r);
+    }
+    ansatz.set(-6, 37, -30);
+    winkel.set(0.75 - da * 0.25, 0.1 + da * 0.95, 0, 'YXZ');
+    eins.copy(VORNE).applyEuler(winkel);
+    zwei.copy(VORNE).applyAxisAngle(HOCH, 0.15 + da * 0.7 + ende).applyEuler(winkel);
+    biege(daumenStart, HOCH, 32, 30, 14.4);
+    for (let i = 0; i < nachbarn.length; i++) {
+      const liste = nachbarn[i];
+      let x = 0, y = 0, z = 0;
+      for (const j of liste) { x += roh[3 * j]; y += roh[3 * j + 1]; z += roh[3 * j + 2]; }
+      const w = i < fingerStart[0] || i >= daumenStart ? 0.64 : 0.42;
+      ort.setXYZ(i, roh[3 * i] * (1 - w) + w * x / liste.length, roh[3 * i + 1] * (1 - w) + w * y / liste.length, roh[3 * i + 2] * (1 - w) + w * z / liste.length);
+    }
+    ort.needsUpdate = true; form.computeVertexNormals();
+  }
+  biegen(0, 0, 0);
+  return biegen;
+}
 
 /** Rechte Hand: Handgelenk im Ursprung, Finger nach vorne (−z), Daumen oben, Handfläche nach links. Die linke ist dieselbe, gespiegelt. */
 function hand(haut, schuerze) {
-  const g = new Group(), h = stoff(haut), f = [];
+  const g = new Group();
   g.add(bauen((b) => {
-    ei(b, h, 0, 0, -0.047, 0.0235, 0.047, 0.052); ei(b, h, -0.004, 0.026, -0.022, 0.02, 0.024, 0.03);
     // Ärmel der Kochjacke mit einem Streifen in der eigenen Farbe: Er läuft nach hinten aus dem Bild (lang genug, dass man auch bei gehobener Hand sein Ende nie sieht)
     b.in(() => { b.drehX(P2); b.mass(0.86, 1, 1); b.mit(WEISS).dreh([[0.03, 0.006], [0.044, 0.012], [0.047, 0.02], [0.048, 0.05], [0.045, 0.058], [0.05, 0.064], [0.084, 0.56]], 14, { boden: true }); b.mit(stoff(schuerze)).dreh([[0.0482, 0.026], [0.0494, 0.028], [0.0494, 0.042], [0.0482, 0.044]], 14); });
   }, false, true));
-  for (const [y, l, r] of FINGER) { const a = new Group(), c = new Group(); a.position.set(-0.002, y, -0.09); a.add(glied(h, l, r)); c.position.z = -l * 0.94; c.add(glied(h, l * 0.86, r * 0.93, true)); a.add(c); g.add(a); f.push([a, c]); }
-  const d = new Group(), e = new Group(); d.position.set(-0.006, 0.037, -0.03); d.add(glied(h, 0.034, 0.0148)); e.position.z = -0.032; e.add(glied(h, 0.03, 0.0135, true)); d.add(e); g.add(d);
-  return { g, f, d, e };
+  return { g, biegen: handform(g, haut) };
 }
 
 // Haltungen der rechten Hand: [x, y, z, rx, ry, rz, Finger 0–1, Daumen 0–1, Daumenspitze]. Die linke spiegelt x, ry und rz.
@@ -72,7 +183,7 @@ export class Haende extends Group {
       }
       const ist = this.ist[i], u = o.straff && H ? 1 : Math.min(1, dt * (a > 0 ? 26 : 13)); ist[0] += (z[0] * k - ist[0]) * u; for (let n = 1; n < 8; n++) ist[n] += (z[n] - ist[n]) * u; ist[8] = (ist[8] || 0) + ((z[8] || 0) - (ist[8] || 0)) * u;
       const h = this.h[i]; h.g.position.set(ist[0], ist[1], ist[2]); h.g.rotation.set(ist[3], ist[4] * k, ist[5] * k, 'YXZ');
-      const fi = ist[6], da = ist[7]; h.f.forEach(([p, q], n) => { p.rotation.y = fi * (1.25 + n * 0.08); q.rotation.y = fi * 1.45; }); h.d.rotation.set(0.75 - da * 0.25, 0.1 + da * 0.95, 0, 'YXZ'); h.e.rotation.y = 0.15 + da * 0.7 + ist[8];
+      h.biegen(ist[6], ist[7], ist[8]);
     }
   }
 }
