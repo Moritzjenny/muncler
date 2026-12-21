@@ -57,10 +57,11 @@ export const nenne = (m) => (m.wunsch ? WUENSCHE[m.wunsch].was : `${m.z ? ZUTATE
  * dunkel: Bei Kerzenlicht fällt ihm nur auf, was gross genug ist. Was beim Wunsch fehlt, steht in liste.wunsch (siehe wuensche.js).
  */
 export function makel(teller, gast, dunkel = false) {
-  const wer = typeof gast === 'string' ? { gericht: gast } : gast, w = wer.wunsch, g = rezept(wer), s = sicht(teller), liste = [], teile = teller.teile, ab = dunkel ? [9, 22, 14] : [5, 5, 2];
+  const wer = typeof gast === 'string' ? { gericht: gast } : gast, w = wer.wunsch, g = rezept(wer), s = sicht(teller), liste = [], teile = teller.teile, ab = dunkel ? [9, 22, 14] : [5, 5, 2]; let nichts = 0;
   const dazu = (art, z, sichtbar) => { const da = liste.find((m) => m.art === art); if (!da) liste.push({ art, z, sichtbar }); else if (sichtbar && !da.sichtbar) { da.sichtbar = true; da.z = z; } };
   for (const t of g.teile) {
     const st = teile.filter((x) => x.z === t.z), menge = st.reduce((a, x) => a + koerper(x).anteil, 0);
+    if (menge < 0.12) nichts++;
     if (menge < 0.35) { dazu('fehlt', t.z, true); if (!st.length) continue; }
     const grob = t.stuecke > 1 && st.some((x) => koerper(x).anteil > Math.max(0.5, 1.9 / t.stuecke));
     if (grob) dazu('klotz', t.z, true);
@@ -81,5 +82,6 @@ export function makel(teller, gast, dunkel = false) {
   if (g.sauce && !teller.sauce.length && w !== 'ohnesauce') dazu('trockenteller', null, true);
   if (teller.gruen.length > 7 && w !== 'gruen') dazu('gruen', null, true);
   if (w) { liste.wunsch = pruefe(teller, wer, s.sauce / s.strahlen); if (!liste.wunsch.ok) liste.push({ art: 'wunsch', z: null, sichtbar: true, wunsch: w }); }
+  liste.zumutung = nichts * 2 > g.teile.length;      // von mehr als der Hälfte dessen, was bestellt war, liegt so gut wie nichts da: Das ist kein Makel mehr, das ist eine Frechheit
   return liste;
 }

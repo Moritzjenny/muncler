@@ -31,15 +31,45 @@ Minispiel. Bei 35 % Restgeduld kommt für alle eine Meldung mit Ton: «Tisch 2 w
 
 | Gericht | Preis | ab Abend | Was drauf muss |
 |---|---|---|---|
-| Steak Muncler | 48 | 1 | Steak gebraten, Kartoffel in 4 Stücken gebraten, Sauce |
-| Salade Élégante | 26 | 1 | Tomate in 4, Gurke in 5 Stücken, roh, Dressing |
+| Steak Muncler | 48 | 1, einfach | Steak gebraten, Kartoffel in 4 Stücken gebraten, Sauce |
+| Steak Nature | 34 | 1, einfach | nur das Steak, gebraten, Sauce |
+| Pommes Dorées | 24 | 1, einfach | Kartoffel in 5 Stücken gebraten, Sauce |
+| Tomates Simples | 20 | 1, einfach | Tomate in 5 Scheiben, roh, Dressing |
+| Crudités du Jardin | 26 | 1, einfach | Karotte in 4, Gurke in 4 Stücken, roh, Dressing |
+| Salade Élégante | 26 | 1, einfach | Tomate in 4, Gurke in 5 Stücken, roh, Dressing |
 | Steak Royal | 46 | 2 | Steak gebraten, Karotte in 5 Stücken gekocht, Sauce |
 | Pot-au-feu 1897 | 34 | 2 | Karotte 4, Kartoffel 4, Zwiebel 3, alles im Topf, salzen |
 | Poêlée Grand-mère | 36 | 3 | Kartoffel 4, Karotte 4, Zwiebel 3, alles gebraten |
 | Tartare 1897 | 52 | 4 | Steak roh in 8, Zwiebel roh in 4 Stücken |
-| Steak Frites | 58 | 5 | Steak gebraten, Kartoffel in 10 Stücken gebraten, Sauce |
 | Potage Rouge | 38 | 6 | Tomate 4, Karotte 3, Zwiebel 2, alles im Topf, salzen |
-| Carpaccio Vert | 34 | 7 | Gurke in 10 feinen Scheiben, Tomate in 4, roh, Dressing |
+| Steak Frites | 58 | 2, braucht die Fritteuse | Steak gebraten, Kartoffel in 10 Stücken gebraten, Sauce |
+| Carpaccio Vert | 44 | 2, braucht die Schneidemaschine | Gurke in 10 feinen Scheiben, Tomate in 4, roh, Dressing |
+
+**Die Karte des Abends** (`karteZiehen` in `kueche.js`, `KARTE` in `daten.js`): Nicht alles steht jeden Abend zur Wahl. Am ersten Abend sind
+es drei der sechs einfachen Gerichte, zufällig gezogen; am zweiten vier Gerichte, ab dem dritten fünf, davon höchstens zwei einfache.
+Was neu ist (ein Gericht, das an diesem Abend dazukommt, oder eines, das ein eben gekauftes Gerät bringt), steht sicher darauf und wird
+vom zweiten Gast an der Reihe nach bestellt. Sonst bestellt jeder Gast zufällig von der Karte, aber nie dreimal hintereinander dasselbe.
+Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
+
+## Kasse und Geräte
+
+- Was ein Abend einbringt, kommt am Schluss in die **Kasse** (`z.kasse`), auch wenn der Abend mit 0 Sternen endet. Sie bleibt im Browser
+  gespeichert.
+- In der Zeitung steht der **Laden**. Gekauft wird zwischen den Abenden, jedes Gerät einmal. Es steht ab dem nächsten Abend in der Küche.
+- **Die Küche gehört dem, der sie aufmacht:** Wer allein spielt oder die Küche für Freunde öffnet, bringt Kasse und Geräte mit. Wer
+  dazukommt, bringt seine Geräte mit (nicht mitten im Abend), aber nicht sein Geld. Was in einer fremden Küche steht, nimmt jeder
+  als eigenes Gerät mit nach Hause; die Kasse behält der Gastgeber.
+
+| Gerät | Preis | Was es tut | Macke |
+|---|---|---|---|
+| Küchenwecker | 120 | klingelt, wenn in einer Pfanne etwas gewendet werden muss, fertig ist oder gleich schwarz wird (nur wenn niemand daran arbeitet) | er klingelt jedes Mal, und man hört ihn bis in den Saal |
+| Saucenspender | 220 | fünftes Werkzeug beim Anrichten: ein Druck, eine saubere Portion Sauce | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
+| Schneidemaschine | 380 | hineinlegen, 2.2 s später liegen acht Scheiben da. Schon Geschnittenes (bis drei Stücke) wird halbiert. Bringt Carpaccio Vert | sie schneidet alles, auch das Steak |
+| Fritteuse | 450 | bräunt alles rundum gleichmässig, ohne Wenden: golden nach rund 9 s, sie klingelt von selbst. Fasst 14 Stücke. Bringt Steak Frites | schwarz nach rund 25 s, nach rund 39 s brennt das Fett (löschen wie eine Pfanne; das Feuer springt nicht über) |
+| Geschirrspüler | 600 | bis sechs schmutzige Teller hinein, nach 20 s sauber, «ausräumen» legt sie auf den Stapel. Kein Abwasch-Minispiel | solange saubere Teller drin sind, steht die Klappe offen: Wer daran vorbeirennt, liegt |
+
+Fritteuse und Schneidemaschine stehen links neben dem Herd. In der Sicht von oben schwebt über ihnen ein Meldelicht (orange: läuft,
+grün: fertig, rot blinkend: gleich schwarz), und der Knopf der Fritteuse sagt, wie weit es ist. Zahlen: `GERAETE`, `GERAET` in `daten.js`.
 
 ## Was heute anders ist
 
@@ -84,8 +114,8 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 ## Zeitung und Titel
 
 Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
-mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier»). Es gibt 22, und jeder Browser sammelt
-die eigenen. Dazu steht da, was morgen neu ist.
+mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier»). Es gibt 23, und jeder Browser sammelt
+die eigenen. Dazu steht da, was morgen neu ist, und darunter der Laden mit der Kasse (siehe «Kasse und Geräte»).
 
 ## Wege und Knöpfe
 
@@ -103,13 +133,15 @@ Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasc
 ## Minispiele
 
 - **Schneiden:** Das Messer folgt der Maus oder dem Finger. Ein Zug ist ein Schnitt, genau dort, wo man zieht. Stücke kullern
-  weg und können vom Brett fallen.
+  weg und können vom Brett fallen. Die Klinge steht steil nach unten dicht über dem, was darunter liegt: Wo sie schwebt, wird
+  geschnitten (seit Version 15 ohne gestrichelte Linie). Der Griff zeigt immer zu einem hin, von welcher Seite man auch ans Brett tritt.
 - **Braten:** Klicken oder tippen wendet ein Stück, Ziehen schiebt es, Schwenken wirft alles hoch (auch daneben). Hitze klein, mittel, gross.
   Die Unterseite sieht man nicht, darum zeigt ein Rand, was zu tun ist: **golden = wenden, rot = gleich schwarz, grün = gar.** Ist alles
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».
   Wenden klappt fast immer (95 bis 100 %): Der Wurf wird vorausgerechnet, bis eine hellere Seite unten liegt. Schwenken bleibt Glückssache.
 - **Kochen:** umrühren und salzen, am Schluss ebenfalls «Herausnehmen». 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
 - **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht.
+  Mit dem Saucenspender (gekauft) gibt es ein fünftes Werkzeug: ein Druck, eine Portion.
   Oben steht, was ihm noch auffallen würde. **Das kostet hier noch nichts**, es zählt erst am Tisch.
 - **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen.
 - **Einschenken** (am Tisch, siehe «Wein»): Die Flasche folgt der Maus oder dem Finger, Halten kippt sie. Ein dünner Strahl fällt fast
@@ -174,6 +206,12 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
   Wunsch, bis 6 für Tempo. Alles mal den Zuschlag des Abends.
 - **Sterne:** ab 8.5 +½, ab 6 nichts, ab 3 −½, darunter −1. Sie ändern sich genau dann, wenn der Gast den Teller angeschaut hat (rund
   2½ s nach dem Servieren oder gleich nach der Antwort), und die Meldung sagt, wer und warum: «Tisch 1 hat es gemerkt: Kartoffel verbrannt».
+- **Entsetzen:** Liegt von mehr als der Hälfte der bestellten Zutaten so gut wie nichts auf dem Teller (weniger als 12 % der Zutat: die rohe
+  Tomate statt des Steaks, der leere Teller), ist das kein Makel mehr. Der Gast sagt, was er sieht («Ich bestelle Steak Nature und
+  bekomme … eine Tomate?!»), und der richtige feine Name rettet es nur noch **mit Glück: 1 zu 4, beim leeren Teller 1 zu 10, beim
+  Kritiker nie.** Mit Glück gelten «fehlt» und «nicht bestellt» als verziehen, und er isst. Sonst (auch beim falschen Namen oder ohne
+  Antwort) steht er auf und geht, ohne zu zahlen: −½ Stern, beim Kritiker −1, der Teller bleibt stehen. Fehlt nur ein Teil (Steak
+  ohne Kartoffel), fragt er wie bisher. Zahlen und Sprüche: `ENTSETZT` in `daten.js`.
 - Wer ungeduldig geht, kostet −1. Hat niemand seine Bestellung aufgenommen, nur −½.
 - **Aurelius Feinzahn, Kritiker**, kommt ab Abend 3 einmal pro Abend (nach 150 s). Er hat 15 % weniger Geduld, zieht je Makel 0.5 mehr ab
   und will danach sicher in die Küche.
@@ -220,6 +258,23 @@ aufräumen, ihm im Saal die Flasche Wein überlassen (9 s), sich davorstellen (K
   trifft es aber nie jemanden, der gerade arbeitet oder eben erst aufgestanden ist (2.5 s).
 - Auch Essen kann man werfen. Wer freie Hände hat, fängt es. Es landet auch in Pfanne, Topf, auf dem Brett oder im Müll.
 - Neugierige Gäste lassen sich packen und umrennen. Das kostet je −½ Stern.
+
+### Im Saal fliegt etwas
+
+Die Gäste am Tisch sehen es. Jeder hat ein **Gemüt**, das sich erst zeigt, wenn etwas fliegt: ein Viertel ist froh, ein Viertel streng,
+der Rest normal (der Kritiker ist streng).
+
+| Was passiert | der Frohe | der Normale | der Strenge |
+|---|---|---|---|
+| Es landet näher als 1.7 m (der Nächste sagt etwas) | lacht («Bravo! Zugabe!») | «Hä?», 7 % weniger Geduld; beim dritten Schreck geht er | «Unerhört!», 14 % weniger Geduld; beim zweiten geht er |
+| Eine volle Flasche zerplatzt näher als 0.95 m: Weinfleck | lacht, 4 Fr. mehr Trinkgeld | bleibt, 30 % weniger Geduld | geht |
+| Es trifft ihn (näher als 0.36 m auf Kopfhöhe): Fleck in der Farbe der Zutat | lacht, 4 Fr. mehr (ausser bei Hartem) | geht in 40 % der Fälle, bei Hartem (Teller, Löscher, Mopp, leere Flasche) in 65 %; sonst 30 % weniger Geduld | geht |
+
+- Ein Treffer zählt als zwei Schrecken. Wer geht, zahlt nicht und kostet −½ Stern («Tisch 2 ist gegangen: von einer Kartoffel getroffen»).
+- Wer schon isst, verliert keine Geduld mehr, sondern zieht es vom Trinkgeld ab (3 Fr. je Schreck, 9 bei einem Treffer).
+- Der Kritiker bleibt sitzen und schreibt mit: Treffer oder Spritzer kosten −½ Stern.
+- Die offene Flasche verliert im Flug Wein (nur im Bild). Vor dem Abend und in der Küche kümmert das alles keinen.
+- Titel für die Zeitung: «Schrecken des Speisesaals». Zahlen und Sprüche: `SAALWURF` in `daten.js`.
 
 ## Streiche
 

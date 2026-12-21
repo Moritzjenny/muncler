@@ -47,11 +47,11 @@ export function starte({ port, host = '127.0.0.1', statistik = null, lokal = fal
       if (p) { if (p.ws !== ws) return; if (m.t === 'offen') { raum.offen = !!m.an; return; } try { raum.kueche.befehl(p.id, m); } catch (e) { log('Fehler in Küche', raum.code, e); } return; }
       if (m.t !== 'hallo') return; if (m.v !== VERSION) { nein('version'); return; } const code = typeof m.raum === 'string' && /^[A-Z]{4}$/.test(m.raum) ? m.raum : null, schluessel = typeof m.schluessel === 'string' ? m.schluessel.slice(0, 40) : '';
       raum = code ? raeume.get(code) : null; if (code && !raum && !schluessel) { nein('unbekannt'); return; }
-      if (!raum) { if (raeume.size > 200) { nein('voll'); return; } let c = code; while (!c || raeume.has(c)) c = codeWuerfeln(); raum = new Raum(c, zahl(m.abend, 1, 999, 1)); }
+      if (!raum) { if (raeume.size > 200) { nein('voll'); return; } let c = code; while (!c || raeume.has(c)) c = codeWuerfeln(); raum = new Raum(c, zahl(m.abend, 1, 999, 1)); raum.kueche.ausstatten(m.kueche); raum.chef = true; }
       const alt = schluessel && [...raum.leute.values()].find((x) => x.schluessel === schluessel), name = text(m.name, 14, 'Koch');
       if (alt) { p = alt; const w = p.ws; p.ws = ws; p.weg = 0; w?.terminate(); } else { const id = 'p' + raum.nr++; p = { id, schluessel: randomBytes(12).toString('hex'), ws, name, geraet: kennung(m.geraet), seit: jetzt, sid: randomBytes(6).toString('hex'), weg: 0 }; raum.leute.set(id, p); }
       ws.send(JSON.stringify({ t: 'raum', code: raum.code, schluessel: p.schluessel })); if (!raum.kueche.beitreten(p.id, name, zahl(m.farbe, 0, 3, 0))) { raum.leute.delete(p.id); p = null; nein('voll'); return; }
-      clearTimeout(frist); raum.leer = 0; if (!alt) raum.kueche.erinnere(m.gehabt); if (!alt) notiere('join', { sid: p.sid, pid: p.geraet, name, platform: text(m.plattform, 12), lang: text(m.sprache, 8), screen: text(m.bild, 12), touch: !!m.touch, version: VERSION, raum: raum.code });
+      clearTimeout(frist); raum.leer = 0; if (!alt) raum.kueche.erinnere(m.gehabt); if (!alt && !raum.chef) raum.kueche.ausstatten({ besitz: m.kueche?.besitz }, true); raum.chef = false; if (!alt) notiere('join', { sid: p.sid, pid: p.geraet, name, platform: text(m.plattform, 12), lang: text(m.sprache, 8), screen: text(m.bild, 12), touch: !!m.touch, version: VERSION, raum: raum.code });      // wer aufmacht, bringt Kasse und Geräte mit; wer dazukommt, nur seine Geräte
     });
     ws.on('close', () => { verbunden--; clearTimeout(frist); if (p && p.ws === ws) { p.ws = null; p.weg = Date.now(); raum.kueche.abwesend(p.id); } }); ws.on('error', () => ws.terminate());
   }

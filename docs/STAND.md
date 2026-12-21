@@ -1,11 +1,13 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 14.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 15.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Neun Gerichte, sechs Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen, einschenken) | fertig |
+| Dreizehn Gerichte (sechs einfache für den ersten Abend), sechs Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen, einschenken) | fertig |
+| Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
+| Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
 | Packen, werfen, rempeln, losstrampeln | fertig |
 | Wein einschenken, sechs Streiche unter Kollegen (Version 14) | fertig, von Moritz noch nicht gespielt |
@@ -13,6 +15,36 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 14.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 15: Geräte, Karte des Abends, empfindliche Gäste (21.12.2026, Server und Webseite)
+
+Der fünfte Wunsch nach Version 13 (Geräte kaufen), dazu mehr Abwechslung am ersten Abend und vier Dinge, die Moritz beim Spielen aufgefallen
+sind. Regeln mit Zahlen in `SPIELREGELN.md` («Kasse und Geräte», «Gerichte», «Der Gast», «Im Saal fliegt etwas»), Gründe in `ENTSCHEIDUNGEN.md`.
+
+- **Kasse und Laden:** Was ein Abend einbringt, bleibt in der Kasse. In der Zeitung steht der Laden: Küchenwecker (120), Saucenspender
+  (220), Schneidemaschine (380), Fritteuse (450), Geschirrspüler (600). Gekauftes steht ab dem nächsten Abend in der Küche und bleibt.
+  Jedes Gerät nimmt einen Handgriff ab und hat eine Macke (die Fritteuse brennt, die Schneidemaschine schneidet auch das Steak,
+  über die offene Klappe des Geschirrspülers stolpert, wer rennt, der Spender macht beim zweiten Druck eine Pfütze).
+- **Karte des Abends:** Nicht mehr alle Gerichte jeden Abend, sondern drei bis fünf («Heute auf der Karte: …»). Am ersten Abend drei von
+  sechs einfachen Gerichten, zufällig. Vier neue einfache: Steak Nature, Pommes Dorées, Tomates Simples, Crudités du Jardin.
+  Steak Frites und Carpaccio Vert gibt es erst mit Fritteuse und Schneidemaschine, dafür schon ab Abend 2.
+- **Zettel grösser** auf grossen Bildschirmen (ab 1500 Pixel Breite in drei Stufen bis 1.75-fach).
+- **Entsetzte Gäste:** Liegt vom Bestellten so gut wie nichts auf dem Teller (die rohe Tomate statt des Steaks), sagt der Gast, was er
+  davon hält, und der feine Name rettet das nur noch mit Glück (1 zu 4, beim leeren Teller 1 zu 10). Sonst geht er, ohne zu zahlen.
+- **Im Saal fliegt etwas:** Geworfenes trifft Gäste am Tisch (Fleck, Spruch), eine volle Flasche zerplatzt und spritzt, und wer es
+  nur sieht, sagt auch etwas dazu. Jeder Gast hat ein Gemüt: Der Frohe lacht und gibt mehr Trinkgeld, der Strenge geht, die andern
+  murren, bis es ihnen reicht. Die offene Flasche verliert im Flug Wein.
+- **Messer:** Der Griff zeigt jetzt von jeder Seite des Bretts zu einem hin (von Norden war es um 180 Grad verdreht). Die Klinge steht
+  steil nach unten dicht über dem Schnittgut, die gestrichelte Schnittlinie ist weg (Rückmeldung an Moritz: «zu schräg gehalten»).
+  Zum Ausprobieren, lässt sich leicht zurückdrehen.
+- **Sicht von oben:** Fritteuse und Schneidemaschine stehen an der Rückwand, wo die eigene Figur sie verdeckt. Darum schwebt über
+  ihnen ein Meldelicht (orange: läuft, grün: fertig, rot blinkend: gleich schwarz), und der Knopf der Fritteuse sagt, wie weit es ist
+  («Korb leeren: goldbraun!»).
+
+Geprüft: 157 Prüfungen (17 neue in `test/geraete.test.mjs`, 14 in `test/saal.test.mjs`; die Blechköche benutzen die Geräte), Probe im
+Browser, dazu von Hand im unsichtbaren Browser: Laden am Bildschirm und am Handy, alle Geräte von oben und in der Ich-Sicht,
+Saucenspender, Messer von Süden, Norden und oben, entsetzter Gast, Treffer und Flasche im Saal. **Nicht geprüft:** zu zweit im Browser
+mit mitgebrachten Geräten (nur an den Regeln und am Server), echte Telefone, und ob es Spass macht.
 
 ## Neu in Version 14: Wein und Streiche (21.12.2026, Server und Webseite)
 
@@ -102,7 +134,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 126 Prüfungen, darunter 48 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 157 Prüfungen, darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -130,6 +162,23 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - Wie es auf einem alten Handy läuft.
 - Version 14: Machen die Streiche zu zweit Spass, oder nerven sie (vor allem Mopp und Schaum)? Ist der Wein allein zu viel? (Der Pfeil schickt jetzt jeden hin, der ohnehin im Saal steht.) Sind die Schonfristen richtig (`schonung` in `STREICHE`)?
   Trifft man das Glas mit Maus und Finger gut genug? Zum Schrauben: `WEIN` und `STREICH` in `daten.js`.
+- Version 15: Stimmen die Preise? (Blechköche verdienen allein 360 bis 510 je Abend, zu zweit 570 bis 970: das erste Gerät nach einem
+  Abend, alle fünf nach drei bis fünf.) Schneidet man mit dem steilen Messer ohne Linie genauer oder schlechter? Ist 1 zu 4 beim
+  entsetzten Gast lustig oder zu streng? Gehen im Saal zu viele Gäste, wenn Kollegen sich bewerfen? Zum Schrauben: `GERAETE`, `GERAET`,
+  `KARTE`, `ENTSETZT`, `SAALWURF` in `daten.js`.
+
+## Als Nächstes
+
+- **Geräte, zweiter Teil:** solche, die neue Gerichte bringen (Mixer, Backofen, Rührwerk, Dessertstation), dazu Servierwagen, Sprinkler,
+  Wischroboter. Moritz (21.12.2026): Die Geräte müssen dort stehen, wo man sie **auch von oben** sieht. Die Rückwand ist voll und von der
+  eigenen Figur verdeckt; für mehr Geräte braucht die Küche Platz an der Ostseite oder frei im Raum.
+- **Version 16, Ortswechsel als Aufstieg** (Moritz, 21.12.2026): Man fängt in einer ranzigen Autobahnraststätte an und arbeitet sich von Ort
+  zu Ort hoch, am Schluss steht das edle Restaurant von heute. Jeder Ort hat eigene Gäste, eigene Gerichte und einen eigenen Kniff.
+  Vorschlag: Raststätte «Letzte Ausfahrt» (Tablettschiene), Imbisswagen an der Chilbi (alles auf 2 m², durch die Klappe), Mensa (schöpfen im
+  Takt), Dorfbeiz (Stammtisch), Berghütte (Holzofen, die Gondel kommt), Hochzeit im Festzelt (Tabletts durch Tanzende, Torte),
+  Speisewagen (alles rutscht), Muncler Cuisine. Zuerst Raststätte, Mensa, Hochzeit. Ein anderer Agent macht die Bilder dazu.
+  **Die Sprüche der Gäste hängen am Ort:** Was jetzt in `daten.js` steht (Entsetzen, Würfe, Lob, Tadel), passt zum Sternelokal; jeder Ort
+  braucht dieselben Reaktionen in seinem eigenen Ton (der Lastwagenfahrer sagt etwas anderes als Lady Safran).
 
 ## Ideen für danach (erst nach Rückmeldung)
 

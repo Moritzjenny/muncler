@@ -1,11 +1,11 @@
 // Die Bühne: zwei Räume, alles Bewegliche darin, Kamera und Licht.
-import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D, Quaternion, Euler } from 'three';
+import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D, Quaternion, Euler, SphereGeometry } from 'three';
 import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL, FLUEGEL } from '../gemeinsam/grundriss.js';
 import { raumAusDatei, raumStoff, schaltbar } from './raum.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
 import { Haufen, TellerBild, tellerNetz, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
-import { HERD, WEIN, STREICH, ZUTATEN } from '../gemeinsam/daten.js';
+import { HERD, WEIN, STREICH, ZUTATEN, GAR } from '../gemeinsam/daten.js';
 import * as G from './geraete.js';
 import { Haende, HALTEN } from './haende.js';
 import { FARBEN } from '../gemeinsam/daten.js';
@@ -76,6 +76,11 @@ export class Welt {
     for (const id of ['pass1', 'pass2', 'pass3']) { const q = STATIONEN[id], l = STATIONEN[id.replace('pass', 'luke')], a = new TellerBild(), b = new TellerBild(); a.position.set(q.x, THEKE + 0.002, q.z); b.position.set(l.x, 0.747, l.z); a.visible = b.visible = false; k.add(a); s.add(b); this.gef[id] = { teller: a, spiegel: b, ort: q }; }
     { const q = STATIONEN.spuele, g = gr(k, q.x, 0.545, q.z), h = new Haufen(), t = gr(g); g.add(h); this.gef.spuele = { g, h, t, n: -1 }; }
     this.stapel = gr(k, STATIONEN.teller.x, THEKE, STATIONEN.teller.z); this.stapelN = -1;
+    // Gekaufte Geräte (z.besitz): Sie stehen von Anfang an bereit und werden nur sichtbar geschaltet
+    { const q = STATIONEN.fritteuse, g = gr(k, q.x, THEKE, q.z), m = G.fritteuse(), h = new Haufen(); h.position.y = G.FRITT.korb * G.FRITT.mass; g.add(m, h); this.gef.fritteuse = { g, h, m, geraet: 'fritteuse' }; }
+    { const q = STATIONEN.schneider, g = gr(k, q.x, THEKE, q.z), m = G.schneidemaschine(), h = new Haufen(); h.position.set(G.SCHNEID.mitte, G.SCHNEID.hoch, 0); g.add(m, h); this.gef.schneider = { g, h, m, geraet: 'schneider' }; }
+    { const q = STATIONEN.spuele, w = STATIONEN.pfanne3, t = STATIONEN.teller, m = G.geschirrspueler(tellerNetz), wecker = G.kuechenwecker(), sp = G.saucenspender(); m.position.set(RAUM.k.x1 - 0.76, 0.1, q.z); wecker.position.set(w.x + 0.44, THEKE, w.z - 0.14); sp.position.set(t.x + 0.14, THEKE, t.z + 0.31); sp.rotation.y = 0.5; k.add(m, wecker, sp); this.geraete = { spueler: m, wecker, spender: sp, fritteuse: this.gef.fritteuse.g, schneider: this.gef.schneider.g }; this.klappe = 0; this.klingelt = 0; for (const o of Object.values(this.geraete)) { o.visible = false; o.traverse((x) => { x.castShadow = true; }); }
+      this.melder = {}; for (const id of ['fritteuse', 'schneider']) { const s = STATIONEN[id], m = new Mesh(new SphereGeometry(0.1, 16, 12), new MeshBasicMaterial({ color: 0xffa02a })), rand = new Mesh(new SphereGeometry(0.125, 16, 12), new MeshBasicMaterial({ color: 0x2a1512, side: 1 })); m.add(rand); m.position.set(s.x, 1.5, s.z); m.visible = false; k.add(m); this.melder[id] = m; } }      // Meldelicht: In der Sicht von oben steht man vor dem Gerät und verdeckt es, das Licht schwebt über dem Kopf
     const ort = (o, id, y) => { const q = STATIONEN[id]; o.position.set(q.x, y, q.z); k.add(o); return o; };
     this.loescher = ort(G.loescher(), 'loescher', 0.42); this.mopp = ort(G.mopp(), 'mopp', 0.05); this.mopp.rotation.x = -0.06; this.eimer = ort(G.muelleimer(), 'muell', 0); this.becken = ort(G.becken(), 'becken', THEKE); this.beckenHummer = new Hummer(); this.beckenHummer.children[0].visible = false; this.becken.add(this.beckenHummer);
     this.hummer = new Hummer(); this.szene.add(this.hummer); this.hummer.visible = false;
@@ -124,6 +129,8 @@ export class Welt {
       if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) b.h.zeige(g.teile);
       if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const t = tellerNetz(i === Math.min(6, g.schmutzig) - 1); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, 0.01 + i * 0.035, 0); t.rotation.set(0.06 * (i % 3 - 1), i * 2, 0.05 * (i % 2)); b.t.add(t); } }
     }
+    if (hat('besitz')) for (const id in this.geraete) this.geraete[id].visible = !!z.besitz?.includes(id);
+    if (hat('gef/spuele')) { const g = z.gef.spuele, n = g.sauber || 0; if (this.spuelerN !== n) { this.spuelerN = n; if (n) this.geraete.spueler.userData.teller(n); } }
     if (hat('stapel') && this.stapelN !== z.stapel) { this.stapelN = z.stapel; this.stapel.clear(); for (let i = 0; i < z.stapel; i++) { const t = tellerNetz(); t.position.set((i * 37 % 7 - 3) * 0.002, i * 0.03, (i * 23 % 5 - 2) * 0.002); this.stapel.add(t); } }
     this.loescher.visible = z.geraete.loescher; this.mopp.visible = z.geraete.mopp; this.beckenHummer.visible = !z.hummer.los && !z.hummer.getragen;
     for (const [id, o] of this.boeden) if (!z.boden[id]) { this.raeume[o.raum].remove(o.g); this.boeden.delete(id); }
@@ -159,10 +166,10 @@ export class Welt {
       }
       for (const [id, f] of this.gaeste) {
         const g = z.gaeste[id], o = stand.orte.ga.get(id); if (!g) continue; let p = o ? stand.ort(o) : g, l = o?.l || 0, raum = o?.raum || g.raum; if (g.traeger) { const tr = this.figuren.get(g.traeger); if (tr) { p = this.getragen(tr, g.traeger, ich); l = 2; raum = z.sp[g.traeger]?.raum || raum; } } this.umhaengen(f, p.hand || 0);
-        f.visible = raum === this.raum; if (!f.visible) continue; const sitzt = ['bestellen', 'wartet', 'schaut', 'isst'].includes(g.zustand); this.zier(f, g.blind > z.t, null, false, dt);
-        f.schritt(dt, { ...p, geht: (o?.g || 0) > 0, sitzt, isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: (o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst', liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt });
+        f.visible = raum === this.raum; if (!f.visible) continue; const sitzt = ['bestellen', 'wartet', 'schaut', 'isst'].includes(g.zustand); this.zier(f, g.blind > z.t, g.fleck?.bis > z.t ? g.fleck.art : null, false, dt);
+        f.schritt(dt, { ...p, geht: (o?.g || 0) > 0, sitzt, isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt });
       }
-      for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); this.flugbilder.delete(id); } continue; } const p = stand.ort(o); b.g.visible = o.raum === this.raum; b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; }
+      for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); this.flugbilder.delete(id); } continue; } const p = stand.ort(o); b.g.visible = o.raum === this.raum; b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; if (b.wein && b.g.visible && Math.random() < dt * 34) this.teilchen.spritzer(p.x, p.y, p.z, 0x8a1a34, 1, 0.4); }      // die offene Flasche verliert im Flug Wein
       const h = stand.orte.h; this.hummer.visible = !!h && h.raum === this.raum; if (this.hummer.visible) this.hummer.schritt(dt, { ...stand.ort(h), g: h.g });
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
       this.ichHand(this.ichSicht && ich && !this.mini && !this.titel ? z.sp[ich.id] : null, dt, ich);
@@ -175,6 +182,14 @@ export class Welt {
   herd(z, dt, t) {
     { let n = 0; for (const id of [...PFANNEN, 'topf']) { const g = z.gef[id], q = STATIONEN[id], st = g.hitze, r = id === 'topf' ? 0.2 : 0.235; if (g.feuer > 0 || !st || (!g.teile.length && this.mini?.z !== id)) continue; for (let i = 0; i < 16; i++) { const w = (i / 16) * Math.PI * 2; hilf.position.set(q.x + Math.cos(w) * r, PFANNE_H - 0.035, q.z + Math.sin(w) * r); hilf.rotation.set(0, -w, -0.75, 'YXZ'); const h = (0.5 + st * 0.3) * (0.82 + 0.2 * Math.sin(t * 23 + i * 5.1)); hilf.scale.set(1, h, 1); hilf.updateMatrix(); this.gas.setMatrixAt(n++, hilf.matrix); } } this.gas.count = n; this.gas.instanceMatrix.needsUpdate = true; }
     for (const id of PFANNEN) { const g = z.gef[id], b = this.gef[id], q = STATIONEN[id]; if (g.feuer > 0) { this.teilchen.flammen(id, q.x, PFANNE_H + 0.03, q.z, g.feuer, dt); continue; } if (!g.teile.length) continue; const heiss = Math.max(0, ...g.teile.flatMap((s) => s.b)); const qualm = g.hitze && heiss > HERD.feuerAb; if (g.hitze && this.mini?.z !== id) this.teilchen.blasen(id, q.x, PFANNE_H + 0.01, q.z, 0.2, 0.5, dt); this.teilchen.rauch(id, q.x, PFANNE_H + 0.06, q.z, !g.hitze ? 0.5 : qualm ? 3 : heiss > 1.6 ? 1.4 : 0.35, dt, heiss > 1.6); b.p.position.y = heiss > 1.4 && this.mini?.z !== id ? Math.random() * 0.004 : b.p.position.y; }
+    if (z.besitz?.includes('fritteuse')) {      // Lampe: aus, orange (es brät), grün (fertig), rot blinkend (gleich schwarz)
+      const g = z.gef.fritteuse, b = this.gef.fritteuse, q = STATIONEN.fritteuse, braun = Math.max(0, ...g.teile.flatMap((s) => s.b));
+      if (g.feuer > 0) this.teilchen.flammen('fritteuse', q.x, THEKE + 0.2, q.z, g.feuer, dt, 0.16); else if (g.teile.length) { this.teilchen.blasen('fritteuse', q.x, THEKE + G.FRITT.oel * G.FRITT.mass + 0.004, q.z, 0.13, 0.9, dt); this.teilchen.rauch('fritteuse', q.x, THEKE + 0.24, q.z, braun > GAR.verbrannt ? 3 : braun > GAR.eilt ? 1.4 : 0.4, dt, braun > GAR.eilt); }
+      const farbe = g.feuer > 0 || !g.teile.length ? null : braun > GAR.eilt ? (Math.sin(t * 14) > 0 ? 0xff3a22 : 0x4a1410) : braun > GAR.wenden ? 0x58e06a : 0xffa02a; b.m.userData.lampe(farbe ?? 0x2a1512); this.melde('fritteuse', farbe, t);
+    } else this.melde('fritteuse', null);
+    if (z.besitz?.includes('schneider')) { const g = z.gef.schneider, b = this.gef.schneider, an = g.laeuft > z.t; if (an) { b.m.userData.blatt.rotation.y -= dt * 38; if (this.teilchen.rate('sch', 9, dt)) this.teilchen.puff(STATIONEN.schneider.x - 0.12, THEKE + 0.1, STATIONEN.schneider.z + 0.02, 1, FARBE.HELL, 0.35); } b.h.position.x = G.SCHNEID.mitte + (an ? Math.sin(t * 70) * 0.003 : 0); this.melde('schneider', an ? (Math.sin(t * 12) > 0 ? 0xffa02a : 0x5a3a10) : g.teile.length ? 0x58e06a : null, t); } else this.melde('schneider', null);
+    if (z.besitz?.includes('spueler')) { const g = z.gef.spuele, m = this.geraete.spueler, ziel = g.sauber > 0 ? 1 : 0; this.klappe += (ziel - this.klappe) * Math.min(1, dt * 7); m.userData.auf(this.klappe); m.userData.lampe(g.drin > 0 ? (Math.sin(t * 5) > 0 ? 0x4aa8ff : 0x16304a) : g.sauber > 0 ? 0x58e06a : 0x1a1a1a); m.position.y = 0.1 + (g.drin > 0 ? Math.sin(t * 46) * 0.0015 : 0); }
+    { const w = this.geraete.wecker, an = this.klingelt > t; w.rotation.z = an ? Math.sin(t * 62) * 0.16 : 0; w.position.y = THEKE + (an ? Math.abs(Math.sin(t * 31)) * 0.012 : 0); }
     const g = z.gef.topf, b = this.gef.topf, q = STATIONEN.topf; if (g.feuer > 0) this.teilchen.flammen('topf', q.x, PFANNE_H + 0.25, q.z, g.feuer, dt); else { const l = g.teile.length ? Math.min(1, (g.ruhe || 0) / 30) : 0; b.w.position.y = G.TOPF_WASSER + l * 0.09; if (g.teile.length) { this.teilchen.blasen('topf', q.x, PFANNE_H + b.w.position.y, q.z, 0.17, 0.7 + l, dt, FARBE.WEISS); this.teilchen.rauch('topf', q.x, PFANNE_H + 0.3, q.z, 0.8 + l, dt); } }
   }
 
@@ -210,6 +225,7 @@ export class Welt {
   /** Ich-Sicht: Mit dem, was man trägt, stösst man kurz nach vorne (ein Streich). Die Weinflasche dreht man dabei nach innen, wie beim Einschenken */
   stossen() { this.stoss = 1; }
   /** Was einer Figur von den Streichen anhängt: Schaum auf dem Kopf, ein Fleck auf der Jacke (Art: Wein oder Zutat), der Hummer am Hintern */
+  melde(id, farbe, t = 0) { const m = this.melder[id]; m.visible = farbe !== null && !this.ichSicht; if (!m.visible) return; m.material.color.setHex(farbe); m.position.y = 1.5 + Math.sin(t * 3 + m.position.x) * 0.025; }
   zier(f, schaum, fleck, hummer, dt) {
     if (!!f.schaum !== !!schaum) { if (schaum) { f.schaum = G.schaumhaube(); f.kopf.add(f.schaum); } else { f.kopf.remove(f.schaum); f.schaum = null; } }
     if ((f.fleckArt || null) !== fleck) { if (f.fleck) f.rumpf.remove(f.fleck); f.fleckArt = fleck; f.fleck = fleck ? G.jackenfleck(fleck === 'wein' ? 0x8a1a34 : ZUTATEN[fleck]?.schnitt ?? 0x7a3512) : null; if (f.fleck) f.rumpf.add(f.fleck); }
@@ -241,8 +257,10 @@ export class Welt {
     const t = this.zeit, T = this.teilchen, f = this.figur(m), q = STATIONEN[m.z], hier = q && q.raum === this.raum, y = q ? q.h + 0.05 : 0, p = f?.visible && !f.imHand ? f.position : null;
     switch (m.e) {
       case 'tuer': for (const r of ['k', 's']) this.tuer[r].v += (m.raum === r ? 7.5 : -7.5) * (m.wucht || 1); break;
-      case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = dingBild(m.f.ding); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t }); } break;
+      case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = dingBild(m.f.ding); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t, wein: m.f.ding.art === 'wein' && m.f.ding.rest > 0 }); } break;
       case 'qualm': if (hier) T.puff(q.x, y + 0.1, q.z, 10, FARBE.GRAU, 1.2); break;
+      case 'wecker': if (m.z !== 'fritteuse') this.klingelt = t + 1.5; break;
+      case 'klappe': this.wackel = Math.max(this.wackel, 0.4); break;
       case 'zisch': if (hier) T.puff(q.x, y, q.z, 7, FARBE.HELL, 0.7); break;
       case 'platsch': if (hier) T.spritzer(q.x, y + 0.15, q.z, FARBE.WASSER, m.gross ? 40 : 14, m.gross ? 2 : 1); break;
       case 'kochtUeber': if (this.raum === 'k') T.spritzer(STATIONEN.topf.x, 1.1, STATIONEN.topf.z, FARBE.WEISS, 24, 1.1); break;
@@ -252,7 +270,7 @@ export class Welt {
       case 'bonk': case 'umgehauen': case 'rutsch': case 'plumps': case 'eimer': if (p) { T.sterne(p.x, 0.9, p.z, 9); T.puff(p.x, 0.1, p.z, 7, FARBE.HELL, 0.9); this.wackel = Math.max(this.wackel, 0.55); } break;
       case 'prall': if (m.raum === this.raum) { T.puff(m.x, m.y, m.z, 8, FARBE.HELL, 1); T.sterne(m.x, m.y + 0.3, m.z, 5); this.wackel = Math.max(this.wackel, 0.6); } break;
       case 'scherben': break;
-      case 'aufschlag': if (m.raum === this.raum) T.puff(m.x, 0.08, m.z, 8, FARBE.HELL, 0.8); break;
+      case 'aufschlag': if (m.raum === this.raum) { T.puff(m.x, 0.08, m.z, 8, FARBE.HELL, 0.8); if (m.wein) { T.spritzer(m.x, 0.12, m.z, 0x8a1a34, 30, 1.5); this.wackel = Math.max(this.wackel, 0.3); } } break;
       case 'kommt': break;
       case 'serviert': if (p) T.sterne(p.x, 1.3, p.z, 8); break;
       case 'erfuellt': { const g = this.gaeste.get(m.g); if (g?.visible) { T.sterne(g.position.x, 1.6, g.position.z, 16, FARBE.ROT); g.freutBis = t + 2.4; } break; }
@@ -265,6 +283,9 @@ export class Welt {
       case 'sagt': { const g = this.gaeste.get(m.g); if (g) g.redetBis = t + Math.min(2.2, m.zeit || 2); break; }
       case 'ruf': if (f) f.redetBis = t + 1.2; break;
       case 'kreisch': for (const g of this.gaeste.values()) g.staunBis = t + 1.8; break;
+      case 'entsetzt': { const g = this.gaeste.get(m.g); if (g?.visible) { g.staunBis = t + 2.8; T.sterne(g.position.x, 1.55, g.position.z, 8, FARBE.ROT); } break; }
+      case 'gasttreffer': { const g = this.gaeste.get(m.g); if (g) g.staunBis = t + 1.6; if (this.raum === 's') { T.spritzer(m.x, m.y, m.z, m.wein ? 0x8a1a34 : ZUTATEN[m.zutat]?.schnitt ?? 0xfff3cf, m.wein ? 30 : 18, m.wein ? 1.4 : 1); T.sterne(m.x, m.y + 0.2, m.z, 7); this.wackel = Math.max(this.wackel, 0.35); } break; }
+      case 'saalschreck': { const g = this.gaeste.get(m.g); if (g) { if (m.lacht) g.freutBis = t + 1.8; else g.staunBis = t + (m.wie === 'nah' ? 1.2 : 1.8); } break; }
       case 'gefangen': if (p) T.sterne(p.x, 1.1, p.z, 6); break;
       case 'streich': {      // wer: wer es war, wen (Koch) oder g (Gast): wen es trifft
         const o = m.wen ? this.figuren.get(m.wen) : m.g ? this.gaeste.get(m.g) : null, q2 = o?.visible && !o.imHand ? o.position : null, tat = m.wer ? this.figuren.get(m.wer) : null, pt = tat?.imRaum && !tat.imHand ? tat.position : null; if (m.raum !== this.raum) break;      // auch die eigene Figur, die man in der Ich-Sicht nicht sieht: Der Schaum kommt von dort, wo man steht

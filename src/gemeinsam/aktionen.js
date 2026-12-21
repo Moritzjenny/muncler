@@ -1,12 +1,14 @@
 // Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
 import { STATIONEN } from './grundriss.js';
-import { ZUTATEN, STREICHE } from './daten.js';
+import { ZUTATEN, STREICHE, GERAET, GAR } from './daten.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
 
 const heil = (t) => t.s.length === 0;
+/** Steht dieses Gerät in der Küche? (GERAETE in daten.js) */
+export const hatGeraet = (z, g) => !!z.besitz?.includes(g);
 export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length === 1 && heil(ding.teile[0]) && ding.teile[0].k < 0.05 && ding.teile[0].d < 0.05 && Math.max(...ding.teile[0].b) < 0.05;
 export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
 const A = (a, text) => ({ a, text });
@@ -19,6 +21,7 @@ export function aktionen(z, sp, id) {
   const h = sp.hand, hier = STATIONEN[id];
   if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return [];      // mit dem Hummer am Hintern hat man andere Sorgen
   if (!hier) return lose(z, sp, id);
+  if (hier.geraet && !hatGeraet(z, hier.geraet)) return [];      // noch nicht gekauft
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;
   const stuecke = h?.art === 'stuecke', teller = h?.art === 'teller' && !h.dreckig;
   switch (hier.art) {
@@ -38,6 +41,17 @@ export function aktionen(z, sp, id) {
       if (stuecke && passt(g.teile, h.teile)) return [A('ablegen', pf ? 'In die Pfanne' : 'In den Topf')];
       return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
     }
+    case 'fritteuse':      // brät von selbst, rundum gleichmässig. Wer sie vergisst, hat einen Fettbrand
+      if (g.feuer > 0) return h?.art === 'loescher' ? [A('loeschen', 'Löschen (gedrückt halten)')] : [];
+      if (!h) { if (!g.teile.length) return []; const braun = Math.max(...g.teile.flatMap((t) => t.b));      // wer davorsteht, verdeckt den Korb: Darum sagt der Knopf, wie weit es ist
+        return [A('nehmen', `Korb leeren${braun > GAR.verbrannt ? ' (verkohlt)' : braun > GAR.eilt ? ': schnell!' : braun > GAR.wenden ? ': goldbraun!' : ' (noch blass)'}`), ...einzeln('nehmen', g.teile)]; }
+      if (stuecke && g.teile.length + h.teile.length <= GERAET.fritteuse.platz) return [A('ablegen', 'In die Fritteuse')];
+      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
+    case 'schneider':      // schneidet alles, was man hineinlegt, in gleiche Scheiben
+      if (g.laeuft > z.t) return [];
+      if (!h) return g.teile.length ? [A('nehmen', 'Nehmen'), ...einzeln('nehmen', g.teile)] : [];
+      if (stuecke && !g.teile.length && h.teile.length <= GERAET.schneider.platz) return [A('ablegen', 'In die Schneidemaschine')];
+      return teller && g.teile.length && passt(g.teile, h.teile) ? [A('auflegen', 'Auf den Teller'), ...einzeln('auflegen', g.teile)] : [];
     case 'pass': case 'luke':
       if (besetzt) return [];
       if (!g.teller) return h?.art === 'teller' && !h.dreckig ? [A('abstellen', hier.art === 'pass' ? 'Zum Anrichten abstellen' : 'Abstellen')] : [];
@@ -49,11 +63,11 @@ export function aktionen(z, sp, id) {
       return teller && !h.teile.length && !h.sauce.length ? [A('zurueck', 'Zurückstellen')] : [];
     case 'spuele':
       if (besetzt) return [];
-      if (h?.art === 'teller' && h.dreckig) return [A('abstellen', 'In die Spüle')];
+      if (h?.art === 'teller' && h.dreckig) return [A('abstellen', spuelerFrei(z, h.anzahl || 1) ? 'In den Geschirrspüler' : 'In die Spüle')];
       if (stuecke && h.teile.some((t) => t.d > 0.05) && !g.teile.length) return [A('ablegen', 'Abwaschen')];
       if (h) return [];
       if (g.teile.length) return g.teile.some((t) => t.d > 0.05) ? [A('mini', 'Abwaschen'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen')];
-      return g.schmutzig > 0 ? [A('mini', `Teller waschen (${g.schmutzig})`)] : [];
+      return [...(g.sauber > 0 ? [A('ausraeumen', `Geschirrspüler ausräumen (${g.sauber})`)] : []), ...(g.schmutzig > 0 ? [A('mini', `Teller waschen (${g.schmutzig})`)] : [])];
     case 'muell':
       if (stuecke || h?.art === 'scherben') return [A('weg', 'Wegwerfen')];
       return h?.art === 'teller' && (h.teile.length || h.sauce?.length) ? [A('weg', 'Teller leeren')] : [];
@@ -78,6 +92,9 @@ export function aktionen(z, sp, id) {
   }
   return [];
 }
+
+/** Passen n schmutzige Teller gerade in den Geschirrspüler? (Er muss gekauft und ausgeräumt sein.) */
+export const spuelerFrei = (z, n = 1) => hatGeraet(z, 'spueler') && !z.gef.spuele.sauber && z.gef.spuele.drin + n <= GERAET.spueler.platz;
 
 function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden, p: Pfütze, g: Gast unterwegs, h: Hummer
   const h = sp.hand, art = id[0], nr = id.slice(2);

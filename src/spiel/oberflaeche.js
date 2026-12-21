@@ -1,5 +1,5 @@
 // Alles, was nicht 3D ist: Zettel, Uhr, Knöpfe, Sprechblasen, Fragen, Zeitung. Texte von Spielern nur über textContent.
-import { GERICHTE, ZUTATEN, FARBEN, RUFE, ABEND, MAX_SPIELER, MOTTOS, KARTEN, WUENSCHE, WUNSCH, TITEL } from '../gemeinsam/daten.js';
+import { GERICHTE, ZUTATEN, FARBEN, RUFE, ABEND, MAX_SPIELER, MOTTOS, KARTEN, WUENSCHE, WUNSCH, TITEL, GERAETE } from '../gemeinsam/daten.js';
 import { rezept } from '../gemeinsam/wuensche.js';
 import { nenne } from '../gemeinsam/sicht.js';
 import { STATIONEN, RAUM } from '../gemeinsam/grundriss.js';
@@ -26,7 +26,7 @@ export const wunschText = (g) => `${WUENSCHE[g.wunsch]?.kurz || 'etwas Besondere
 const mottoBild = (k) => 'm-' + k[0];
 /** Was am nächsten Abend neu ist: Damit macht die Zeitung Lust auf morgen */
 function vorschau(abend) {
-  const l = Object.values(GERICHTE).filter((g) => g.ab === abend).map((g) => `«${g.name}» kommt auf die Karte.`), n = Object.values(MOTTOS).filter((m) => m.ab === abend).length;
+  const l = Object.values(GERICHTE).filter((g) => g.ab === abend && !g.braucht).map((g) => `«${g.name}» kommt auf die Karte.`), n = Object.values(MOTTOS).filter((m) => m.ab === abend).length;
   if (WUNSCH.chance[abend] && !WUNSCH.chance[abend - 1]) l.push('Die ersten Gäste haben Sonderwünsche.'); if (abend === KARTEN.ab) l.push('Und ihr wählt selbst, was anders ist.'); else if (n) l.push(`Dazu ${n > 1 ? `${n} neue Überraschungen` : 'eine neue Überraschung'} zur Wahl.`); if (abend === KARTEN.doppelt) l.push('Und alle Überraschungen gibt es im Doppelpack.'); return l.join(' ');
 }
 const ART = { gebraten: 'braten', gekocht: 'kochen', roh: '' };
@@ -60,7 +60,7 @@ export class Oberflaeche {
   neuerZettel(g, z) {
     const r = rezept(g), e = E('div', 'zettel'), h = E('h3', '', `Tisch ${STATIONEN[g.tisch].nr}`), b = E('div', 'bilder'), ge = E('div', 'geduld'), i = E('i'), ol = E('ol'), teile = [], li = []; h.append(E('small', '', r.name));
     for (const t of r.teile) { const s = E('div', 'zutat'), im = E('img'); im.src = this.bild(t.z); im.alt = ZUTATEN[t.z].name; s.append(im); if (t.stuecke > 1) s.append(E('b', '', t.stuecke + '×')); const u = E('u'); u.innerHTML = BILD[t.art]; s.append(u); b.append(s); teile.push(s); const p = E('li', '', `${ZUTATEN[t.z].name}${t.stuecke > 1 ? ` in ${t.stuecke} ${t.hoechst ? 'kleine ' : ''}Stücke schneiden` : ''}${ART[t.art] ? (t.stuecke > 1 ? ', dann ' : ' ') + ART[t.art] : ''}`); ol.append(p); li.push(p); }
-    const salat = r.teile.some((t) => t.z === 'gurke'); if (r.sauce || r.salz) { const s = E('div', 'zutat'), im = E('img'); im.src = this.bild(r.salz ? 'salz' : salat ? 'dressing' : 'sauce'); s.append(im); b.append(s); }
+    const salat = !r.teile.some((t) => t.z === 'steak') && r.teile.some((t) => t.z === 'gurke' || t.z === 'tomate'); if (r.sauce || r.salz) { const s = E('div', 'zutat'), im = E('img'); im.src = this.bild(r.salz ? 'salz' : salat ? 'dressing' : 'sauce'); s.append(im); b.append(s); }
     ol.append(E('li', '', g.wunsch ? `${r.salz ? 'Salzen, dann anrichten' : 'Anrichten'}: ${WUENSCHE[g.wunsch].tu}` : r.salz ? 'Salzen, anrichten, Pannen verstecken' : r.sauce ? `Anrichten: ${salat ? 'Dressing' : 'Sauce'} drüber, Pannen verstecken` : 'Anrichten, Pannen verstecken'), E('li', '', 'Servieren und lächeln')); ge.append(i); e.append(h, b); if (g.wunsch) { const w = E('div', 'will-auch'); w.innerHTML = BILD.wunsch; w.append(E('span', '', wunschText(g))); e.append(w); } let wein = null; if (g.durst) { wein = E('div', 'will-auch wein'); wein.innerHTML = BILD.weinglas; wein.append(E('span', '', 'Wein dazu')); e.append(wein); ol.append(E('li', '', 'Wein: Flasche vom Weinwagen holen, am Tisch bis zwischen die goldenen Ringe einschenken')); } e.append(ge, ol); e.onclick = () => e.classList.toggle('offen'); return { e, balken: i, teile, li, wein };
   }
   kopf(z) {
@@ -117,7 +117,7 @@ export class Oberflaeche {
 
   frage(m, gast, antwort) {
     const k = E('div', 'karte papier frage'), b = E('div', 'balken'), i = E('i'), a = E('div', 'antworten'), nimm = (n) => { if (this.frageBis === null) return; this.fensterZu(); this.frageTaste = null; antwort(n); }; b.append(i);
-    k.append(E('h2', '', `${gast}: «${m.text || 'Was ist denn DAS?'}»`), E('p', 'klein', `${m.zutat ? m.zutat + ': ' : ''}${m.was}. Welcher feine Name rettet das?`), a, b); m.namen.forEach((n, j) => { const q = E('button', 'creme'); q.append(E('kbd', '', String(j + 1)), E('span', '', n)); q.onclick = () => nimm(j); a.append(q); });
+    k.append(E('h2', '', `${gast}: «${m.text || 'Was ist denn DAS?'}»`), E('p', 'klein', m.entsetzt ? `${m.was}. ${gast} ist entsetzt: Der richtige Name rettet das nur noch mit viel Glück.` : `${m.zutat ? m.zutat + ': ' : ''}${m.was}. Welcher feine Name rettet das?`), a, b); m.namen.forEach((n, j) => { const q = E('button', 'creme'); q.append(E('kbd', '', String(j + 1)), E('span', '', n)); q.onclick = () => nimm(j); a.append(q); });
     this.fenster(k, true); this.frageBis = performance.now() + m.zeit * 1000; this.frageTaste = nimm; i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: m.zeit * 1000, fill: 'forwards' });
   }
   schritt() { if (this.frageBis && performance.now() > this.frageBis) { this.fensterZu(); this.frageTaste = null; } }
@@ -146,6 +146,16 @@ export class Oberflaeche {
     }
   }
   /** Ende des Abends. o: { weiter, menue, rekord: gerade gebrochen, bester: bisheriger Rekord, sammlung: { mein: mein Titel, neu, da: alle, die ich schon hatte } } */
+  /** Der Küchenladen in der Zeitung: was es gibt, was es kostet und was schon in der Küche steht. Gekauft wird aus der gemeinsamen Kasse */
+  ladenBauen() {
+    const o = this.ladenO, z = o.z, kopf = E('div', 'ladenkopf'), l = E('div', 'geraete'); kopf.append(E('b', '', 'Küchenladen'), E('span', '', `In der Kasse: ${geld(z.kasse)}`));
+    for (const [id, G] of Object.entries(GERAETE)) {
+      const hat = z.besitz.includes(id), reicht = z.kasse >= G.preis, d = E('div', 'geraet' + (hat ? ' da' : '')), im = E('img'), t = E('div'); im.src = this.bild(id); im.alt = ''; t.append(E('b', '', G.name), E('span', '', G.text), E('i', '', G.macke)); if (G.bringt) t.append(E('em', '', `Bringt «${GERICHTE[G.bringt].name}» auf die Karte.`));
+      const k = hat ? E('i', 'stempel', 'Steht in der Küche') : this.knopfE(reicht ? 'gruen' : 'creme', reicht ? `Kaufen · ${geld(G.preis)}` : `${geld(G.preis)} · es fehlen noch ${geld(G.preis - z.kasse)}`, () => o.kaufen(id)); if (!hat && !reicht) k.disabled = true; d.append(im, t, k); l.append(d);
+    }
+    this.ladenE.replaceChildren(kopf, l);
+  }
+  ladenNeu(z) { if (this.ladenE?.isConnected && this.ladenO) { this.ladenO.z = z; this.ladenBauen(); } }
   zeitung(e, o) {
     const k = E('div', 'zeitung'), h = E('header'), kl = E('small'); kl.append(E('span', '', 'Seit 1897'), E('span', '', `Ausgabe Nr. ${e.abend}`), E('span', '', 'Fr. 2.50')); h.append(E('b', '', 'Le Muncler Matin'), kl); const s = E('div'); s.style.cssText = 'display:flex;justify-content:center;gap:4px;transform:scale(1.35);margin:4px 0'; s.innerHTML = [0, 1, 2, 3, 4].map((i) => stern(Math.max(0, Math.min(2, e.sterne - i * 2)))).join('');
     const zahlen = E('div', 'zahlen'); for (const [n, t] of [[geld(e.geld), 'Einnahmen'], [e.bedient, 'Gäste satt'], [e.gegangen, 'davongelaufen'], [e.erfuellt, 'Wünsche erfüllt'], [e.vertuscht, 'Pannen vertuscht'], [e.entdeckt, 'Pannen entdeckt'], [e.braende, 'Brände']]) { const d = E('div'); d.append(E('b', '', String(n)), t); zahlen.append(d); }
@@ -154,7 +164,8 @@ export class Oberflaeche {
     const sam = S ? E('p', 'sammlung', fehlt.length ? `Deine Titelsammlung: ${S.da.length} von ${alle.length}. Dir fehlt zum Beispiel noch ${fehlt.join(' und ')}.` : `Deine Titelsammlung ist komplett: alle ${alle.length}! Die goldene Ente verneigt sich.`) : null;
     const al = E('div', 'album'); for (const a of e.album.slice().sort((x, y) => x.note - (x.wunsch ? 4 : 0) - y.note + (y.wunsch ? 4 : 0)).slice(0, 10)) { const f = E('figure'), im = E('img'); im.src = tellerFoto(this.welt, a.teller); f.append(im, E('figcaption', '', GERICHTE[a.gericht].name)); if (a.wunsch) f.append(E('em', a.erfuellt ? 'wunsch' : 'wunsch nicht', `Wunsch: ${WUENSCHE[a.wunsch].kurz}`)); const offen = a.makel.filter((m) => m.sichtbar && !m.wunsch), zu = a.makel.filter((m) => !m.sichtbar); if (offen.length) f.append(E('em', '', offen.map(nenne).join(', '))); if (zu.length) f.append(E('em', 'vert', 'unter der Sauce: ' + zu.map(nenne).join(', '))); al.append(f); }
     const r = E('div', 'reihe'); r.append(this.knopfE('gruen', e.zu ? 'Nochmals versuchen' : `Abend ${e.abend + 1} beginnen`, o.weiter), this.knopfE('creme', 'Zum Menü', o.menue)); if (o.rekord) zahlen.firstChild.append(E('i', 'stempel', 'Neuer Rekord!')); else if (o.bester) zahlen.firstChild.append(E('i', 'bester', `Rekord: ${geld(o.bester)}`));
-    if (morgen) { const m = E('p', 'morgen'); m.append(E('b', '', 'Morgen: '), morgen); r.prepend(m); } k.append(h, E('h2', '', e.zeile), s, zahlen, ...(rek.children.length ? [rek] : []), ...(sam ? [sam] : []), al, r); this.fenster(k);
+    if (morgen) { const m = E('p', 'morgen'); m.append(E('b', '', 'Morgen: '), morgen); r.prepend(m); } const laden = o.laden ? E('div', 'laden') : null; if (laden) { this.ladenE = laden; this.ladenO = o.laden; this.ladenBauen(); }
+    k.append(h, E('h2', '', e.zeile), s, zahlen, ...(laden ? [laden] : []), ...(rek.children.length ? [rek] : []), ...(sam ? [sam] : []), al, r); this.fenster(k);
   }
   menue(o) {
     const k = E('div', 'karte papier'), g = E('div', 'regler'), regler = (t, w, fn) => { const i = E('input'); i.type = 'range'; i.min = 0; i.max = 100; i.value = w * 100; i.oninput = () => fn(i.value / 100); g.append(E('span', '', t), i); }, haken = (t, w, fn) => { const i = E('input'); i.type = 'checkbox'; i.checked = w; i.onchange = () => fn(i.checked); g.append(E('span', '', t), i); };

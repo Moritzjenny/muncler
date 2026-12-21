@@ -13,8 +13,8 @@ function kueche(n = 1) {
   const aus = [], k = new Kueche({ r: zufall(7), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.befehl('a', { t: 'start' }); k.plan.kontrolle = k.plan.hummer = 1e9; aus.length = 0;
   return { k, z: k.z, s: k.z.sp.a, aus, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
 }
-/** Ein Gast sitzt am Tisch und will bestellen */
-function gast(k) { k.plan.gast = 0; k.schritt(1 / 30); k.plan.gast = 1e9; const g = Object.values(k.z.gaeste)[0]; for (let i = 0; i < 900 && g.zustand !== 'bestellen'; i++) k.schritt(1 / 30); return g; }
+/** Ein Gast sitzt am Tisch und will bestellen: hier immer das Steak Muncler, sonst zieht der Abend seine Karte selbst */
+function gast(k) { k.z.karte = ['steak_kartoffel']; k.plan.gast = 0; k.schritt(1 / 30); k.plan.gast = 1e9; const g = Object.values(k.z.gaeste)[0]; for (let i = 0; i < 900 && g.zustand !== 'bestellen'; i++) k.schritt(1 / 30); return g; }
 function viertel(z = 'kartoffel', v = 0) { let l = [neuesStueck(1, z, v)]; for (const w of [0, Math.PI / 2]) l = l.flatMap((s) => zerteilen(s, [Math.cos(w), 0, Math.sin(w)], 0.002) || [s]); return l.map((s, i) => ({ ...s, i: 100 + i, p: [(i % 2 ? 1 : -1) * 0.06, 0.03, (i > 1 ? 1 : -1) * 0.06] })); }
 
 test('Beim Anrichten geht nie ein Stern verloren, erst wenn der Gast den Teller sieht, und dann steht da, warum', () => {

@@ -200,6 +200,14 @@ export class Ton {
       case 'karte': W(0, 0.35, 2600, 0.07, 0.7); this.ton_(t + 0.03, 210, 130, 0.06, 0.3 * k, 'sine', z); break;
       case 'trommel': for (let i = 0; i < 16; i++) W(i * 0.075, 0.1 + i * 0.016, 900, 0.06, 1.2); this.glocke(t + 1.25, 1046, 0.9, 0.2 * k, z); break;
       case 'schritt': W(0, 0.06, Z(350, 520), 0.05, 1); break;
+      case 'wecker': for (let i = 0; i < 22; i++) this.glocke(t + i * 0.06, i % 2 ? 2350 : 2120, 0.09, 0.2 * k, z, [1, 2.4, 3.1]); break;
+      case 'pieps': for (let i = 0; i < 3; i++) this.ton_(t + i * 0.22, 1760, 1760, 0.12, 0.2 * k, 'square', z); break;
+      case 'saege': this.ton_(t, 130, 210, 2.1, 0.22 * k, 'sawtooth', z); W(0, 0.25, 4200, 2.1, 0.4); for (let i = 0; i < 8; i++) W(0.25 + i * 0.22, 0.5, 6200, 0.07, 1.6); break;
+      case 'spuelt': W(0, 0.5, 900, 1.3, 0.5); W(0.1, 0.3, 2600, 1.1, 0.6); this.ton_(t, 70, 62, 1.3, 0.3 * k, 'sine', z); break;
+      case 'kasse': this.glocke(t, 2637, 0.5, 0.22 * k, z, [1, 2]); W(0.05, 0.5, 1800, 0.09, 1); this.ton_(t + 0.1, 180, 90, 0.12, 0.4 * k, 'sine', z); this.glocke(t + 0.16, 3136, 0.9, 0.24 * k, z, [1, 2]); break;
+      case 'pumpe': this.ton_(t, 190, 90, 0.11, 0.5 * k, 'triangle', z); W(0.08, 0.5, 1500, 0.2, 0.8); break;
+      case 'huch': this.ton_(t, 420, 760, 0.16, 0.3 * k, 'triangle', z); this.ton_(t + 0.02, 630, 1140, 0.14, 0.14 * k, 'sine', z); break;
+      case 'lacher': for (let i = 0; i < 4; i++) this.ton_(t + i * 0.13, 620 - i * 55, 470 - i * 45, 0.1, 0.26 * k, 'triangle', z); break;
       case 'kreisch': this.ton_(t, 900, 1500, 0.5, 0.2 * k, 'sawtooth', z); this.ton_(t + 0.04, 1120, 1750, 0.45, 0.15 * k, 'sawtooth', z); break;
     }
 

@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 14;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
+export const VERSION = 15;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -13,27 +13,31 @@ export const FARBEN = [                  // die vier Köche aus den Konzeptbilde
 // ---------- Zutaten ----------
 // In der Pfanne: braun = so schnell bräunt es (1 = wie HERD.braun), kern = so viel länger braucht es innen
 export const ZUTATEN = {
-  steak: { name: 'Steak', mehr: 'Steaks', braun: 0.9, kern: 1, haut: 0xb5322c, schnitt: 0xc43a34, gar: 0x8d5238, farbe: '#b5322c' },
-  kartoffel: { name: 'Kartoffel', mehr: 'Kartoffeln', braun: 0.6, kern: 1.35, haut: 0xc98c42, schnitt: 0xf6dc6a, gar: 0xf7cf45, farbe: '#c98c42' },
-  karotte: { name: 'Karotte', mehr: 'Karotten', braun: 0.6, kern: 1.35, haut: 0xf07f22, schnitt: 0xffa040, gar: 0xf57a14, farbe: '#f07f22' },
-  tomate: { name: 'Tomate', mehr: 'Tomaten', braun: 1, kern: 1, haut: 0xd92f20, schnitt: 0xf0604a, gar: 0xc04028, farbe: '#d92f20' },
-  gurke: { name: 'Gurke', mehr: 'Gurken', braun: 1, kern: 1, haut: 0x3f7d33, schnitt: 0xd3e7a2, gar: 0xb4c070, farbe: '#4f9a3b' },
-  zwiebel: { name: 'Zwiebel', mehr: 'Zwiebeln', braun: 0.6, kern: 1.2, haut: 0xd39a4a, schnitt: 0xf6ecdd, gar: 0xe8cf95, farbe: '#d39a4a' },
+  steak: { name: 'Steak', mehr: 'Steaks', ein: 'ein Steak', braun: 0.9, kern: 1, haut: 0xb5322c, schnitt: 0xc43a34, gar: 0x8d5238, farbe: '#b5322c' },
+  kartoffel: { name: 'Kartoffel', mehr: 'Kartoffeln', ein: 'eine Kartoffel', braun: 0.6, kern: 1.35, haut: 0xc98c42, schnitt: 0xf6dc6a, gar: 0xf7cf45, farbe: '#c98c42' },
+  karotte: { name: 'Karotte', mehr: 'Karotten', ein: 'eine Karotte', braun: 0.6, kern: 1.35, haut: 0xf07f22, schnitt: 0xffa040, gar: 0xf57a14, farbe: '#f07f22' },
+  tomate: { name: 'Tomate', mehr: 'Tomaten', ein: 'eine Tomate', braun: 1, kern: 1, haut: 0xd92f20, schnitt: 0xf0604a, gar: 0xc04028, farbe: '#d92f20' },
+  gurke: { name: 'Gurke', mehr: 'Gurken', ein: 'eine Gurke', braun: 1, kern: 1, haut: 0x3f7d33, schnitt: 0xd3e7a2, gar: 0xb4c070, farbe: '#4f9a3b' },
+  zwiebel: { name: 'Zwiebel', mehr: 'Zwiebeln', ein: 'eine Zwiebel', braun: 0.6, kern: 1.2, haut: 0xd39a4a, schnitt: 0xf6ecdd, gar: 0xe8cf95, farbe: '#d39a4a' },
 };
 
 // ---------- Gerichte ----------
 // teile: Zutat, Zubereitung (roh, gebraten, gekocht), Anzahl Stücke, in die sie geschnitten wird, hoechst: so gross darf ein Stück
 // sein (Anteil am Ganzen, sonst die Hälfte). zeit: so viel länger als üblich warten die Gäste darauf
 export const GERICHTE = {
-  steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 48, ab: 1, sauce: true, turm: 0.18, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
-  salat: { name: 'Salade Élégante', zusatz: 'mit Tomate, Gurke und Dressing', preis: 26, ab: 1, sauce: true, turm: 0.19, teile: [{ z: 'tomate', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 5 }] },
+  steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 48, ab: 1, einfach: true, sauce: true, turm: 0.18, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
+  steak_nature: { name: 'Steak Nature', zusatz: 'nur das Steak, mit Sauce', preis: 34, ab: 1, einfach: true, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }] },
+  pommes: { name: 'Pommes Dorées', zusatz: 'goldene Bratkartoffeln mit Sauce', preis: 24, ab: 1, einfach: true, sauce: true, turm: 0.15, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 5 }] },
+  tomaten: { name: 'Tomates Simples', zusatz: 'Tomate in Scheiben, mit Dressing', preis: 20, ab: 1, einfach: true, sauce: true, teile: [{ z: 'tomate', art: 'roh', stuecke: 5 }] },
+  crudites: { name: 'Crudités du Jardin', zusatz: 'Karotte und Gurke, roh, mit Dressing', preis: 26, ab: 1, einfach: true, sauce: true, turm: 0.17, teile: [{ z: 'karotte', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 4 }] },
+  salat: { name: 'Salade Élégante', zusatz: 'mit Tomate, Gurke und Dressing', preis: 26, ab: 1, einfach: true, sauce: true, turm: 0.19, teile: [{ z: 'tomate', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 5 }] },
   steak_karotte: { name: 'Steak Royal', zusatz: 'an gekochten Karotten', preis: 46, ab: 2, sauce: true, turm: 0.14, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'karotte', art: 'gekocht', stuecke: 5 }] },
   eintopf: { name: 'Pot-au-feu 1897', zusatz: 'Karotte, Kartoffel und Zwiebel aus einem Topf', preis: 34, ab: 2, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'karotte', art: 'gekocht', stuecke: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 4 }, { z: 'zwiebel', art: 'gekocht', stuecke: 3 }] },
   pfanne: { name: 'Poêlée Grand-mère', zusatz: 'Kartoffel, Karotte und Zwiebel gebraten', preis: 36, ab: 3, sauce: false, zeit: 1.2, turm: 0.19, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 4 }, { z: 'karotte', art: 'gebraten', stuecke: 4 }, { z: 'zwiebel', art: 'gebraten', stuecke: 3 }] },
   tatar: { name: 'Tartare 1897', zusatz: 'rohes Steak, klein gehackt, mit Zwiebel', preis: 52, ab: 4, sauce: false, turm: 0.145, teile: [{ z: 'steak', art: 'roh', stuecke: 8, hoechst: 0.25 }, { z: 'zwiebel', art: 'roh', stuecke: 4 }] },
-  frites: { name: 'Steak Frites', zusatz: 'mit einem Berg Pommes', preis: 58, ab: 5, sauce: true, zeit: 1.15, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 10, hoechst: 0.2 }] },
+  frites: { name: 'Steak Frites', zusatz: 'mit einem Berg Pommes', preis: 58, ab: 2, braucht: 'fritteuse', sauce: true, zeit: 1.15, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 10, hoechst: 0.2 }] },
   suppe: { name: 'Potage Rouge', zusatz: 'Tomate, Karotte und Zwiebel aus dem Topf', preis: 38, ab: 6, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'karotte', art: 'gekocht', stuecke: 3 }, { z: 'zwiebel', art: 'gekocht', stuecke: 2 }] },
-  carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 34, ab: 7, sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
+  carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
 // ---------- Kochen ----------
@@ -83,6 +87,24 @@ export const WEINSAGT = {
   knapp: ['Ein Fingerhut?', 'Ist die Flasche schon leer?'], voll: ['Randvoll! Mutig.', 'Oh, Sie meinen es gut mit mir!'], fleck: ['Auf meine HOSE!', 'Das Tischtuch trinkt mit!', 'Der Wein gehört ins GLAS!'],
   durstig: ['Und mein Wein? Ach, lassen Sie.', 'Den Wein haben Sie wohl selbst getrunken?'],
 };
+
+// ---------- Tageskarte und Küchengeräte (Version 15) ----------
+// Jeden Abend steht etwas anderes auf der Karte. gross: so viele Gerichte je Abend (der letzte Wert gilt für alle späteren), einfach: so viele der
+// einfachen Gerichte des ersten Abends dürfen ab Abend 2 noch dabei sein. Was neu ist (neuer Abend oder neues Gerät), steht sicher drauf.
+export const KARTE = { gross: [0, 3, 4, 5], einfach: 2 };
+// Geräte kauft man nach dem Abend mit dem verdienten Geld (z.kasse, z.besitz). Jedes nimmt einen Handgriff ab und hat eine Macke.
+// Ein Gericht mit «braucht» kommt erst auf die Karte, wenn das Gerät in der Küche steht.
+export const GERAETE = {
+  wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
+  spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
+  schneider: { name: 'Schneidemaschine', preis: 380, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
+  fritteuse: { name: 'Fritteuse', preis: 450, text: 'Kartoffeln in den Korb, kein Wenden mehr. Sie klingelt, wenn sie fertig ist.', macke: 'Vergisst man sie, brennt das Fett.', bringt: 'frites' },
+  spueler: { name: 'Geschirrspüler', preis: 600, text: 'Schmutzige Teller hinein, nach 20 Sekunden sind sie sauber.', macke: 'Über die offene Klappe stolpert, wer rennt.' },
+};
+// fritteuse: braun = Sekunden je Bräunungsstufe (golden ab 0.6, schwarz ab 1.65), kern = so viel schneller gart es als in der Pfanne, brand = ab dieser Bräune brennt das Fett,
+// platz = so viele Stücke fasst der Korb. schneider: so viele Scheiben je ganzem Stück, so lange rattert sie, so viele Stücke aufs Mal.
+// spueler: so lange läuft er, so viele Teller passen hinein, so nah an der offenen Klappe stolpert man
+export const GERAET = { fritteuse: { braun: 15, kern: 1.3, brand: 2.6, feuer: 0.8, platz: 14 }, schneider: { scheiben: 8, dauer: 2.2, platz: 3 }, spueler: { dauer: 20, platz: 6, klappe: 0.5 } };
 
 // ---------- Streiche unter Kollegen ----------
 // Mit dem, was man trägt, lässt sich am Kollegen nebenan etwas anstellen (dieselbe Taste wie Packen und Werfen). art: was dann passiert,
@@ -157,6 +179,30 @@ export const LOB = ['Magnifique!', 'Ein Gedicht!', 'Ich weine gleich!', 'Das sch
 export const TADEL = ['Unerhört!', 'Das wird ein Nachspiel haben!', 'Ich schreibe eine Rezension!', 'Für DAS bezahle ich?', 'Skandal!'];
 export const ABSCHIED = { gut: ['Behalten Sie den Rest!', 'Ich komme wieder!', 'Das erzähle ich allen!'], mittel: ['Nun ja. Es war … warm.', 'Die Rechnung. Bitte.'], schlecht: ['Nie wieder!', 'Das steht morgen in der Zeitung!'] };   // beim Zahlen
 export const UEBERZEUGT = ['Ach SO! Wie raffiniert!', 'Natürlich! Das kenne ich aus Paris.', 'Oh! Das ist ja Kunst!', 'Ich wollte es gerade sagen.'];
+// Entsetzen: Liegt von dem, was bestellt war, so gut wie nichts auf dem Teller, hilft der feine Name nur noch mit Glück (chance; leer: bei einem leeren Teller).
+// Sonst steht der Gast auf und geht, ohne zu zahlen. {gericht}: was er bestellt hat, {da}: was stattdessen daliegt
+export const ENTSETZT = {
+  chance: 0.25, leer: 0.1,
+  sagt: ['Ich bestelle {gericht} und bekomme … {da}?!', '{da}. Einfach nur {da}.', '{da}?! Wo ist die versteckte Kamera?', 'Seit wann nennt man {da} «{gericht}»?', 'Ich zähle bis drei. Dann liegt hier {gericht}.'],
+  leerSagt: ['Der Teller ist LEER.', 'Sie servieren mir … Luft?', 'Ich sehe nichts. Bin ich blind geworden?', 'Ist das die Diät-Karte?'],
+  glaubt: ['Ach, DAS ist {gericht}? Wie … mutig.', 'Dekonstruiert, sagen Sie? Ich bin zu alt für diese Welt.', 'Das isst man jetzt so in Paris? Natürlich wusste ich das.', 'Nun gut. Aber ich schaue Ihnen auf die Finger.'],
+  nein: ['Für wie dumm halten Sie mich?!', 'Ich bin vielleicht reich, aber nicht blöd!', 'Davon hört mein Anwalt!', 'Eine Frechheit mit Petersilie!', 'Schämen Sie sich. Draussen. Dort gehe ich jetzt nämlich hin.'],
+  stumm: ['Dazu fällt Ihnen nichts ein? Mir auch nicht. Adieu!', 'Ihr Schweigen sagt alles.'],
+};
+// Im Saal fliegt etwas. Jeder Gast hat ein Gemüt (anteil): Der Frohe lacht, der Strenge geht schnell, die andern murren und gehen, wenn es ihnen reicht (genug: so oft erschrocken; ein Treffer zählt doppelt).
+// nah: so weit sieht einer, was landet. treff: so nah fliegt es ihm an den Kopf. spritz: so weit spritzt eine volle Flasche. geduld: so viel seiner Geduld kostet ein Schreck. geht: so oft geht ein Getroffener
+export const SAALWURF = {
+  nah: 1.7, treff: 0.36, spritz: 0.95, anteil: { froh: 0.25, streng: 0.25 }, geduld: { normal: 0.07, streng: 0.14 }, genug: { normal: 3, streng: 2 }, geht: { weich: 0.4, hart: 0.65 }, treffGeduld: 0.3, bonus: 4, abzug: 3,
+  sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Bei uns zu Hause wirft man nicht mit Essen.', 'Ist das hier Selbstbedienung?'], wein: ['Der gute Wein!', 'Jahrgang … Fussboden.', 'War das der Bordeaux?'], teller: ['Polterabend?', 'Scherben bringen Glück. Sagt man.'], hummer: ['Es LEBT!', 'Das Tier schaut mich an.'], person: ['Flog da eben ein Koch?', 'Gehört das zum Programm?', 'War das der Küchenchef?'], sonst: ['Hä?', 'Was zum …?', 'Wie bitte?!'] },
+  sagtStreng: ['Unerhört!', 'In was für ein Lokal bin ich hier geraten?', 'Das melde ich dem Gastroführer!'],
+  sagtFroh: ['Bravo! Zugabe!', 'Ha! Wie im Zirkus!', 'Noch einmal, noch einmal!', 'Ein Erlebnis-Restaurant! Herrlich!'],
+  getroffen: { stuecke: ['IIIH!', 'Mein Hemd!', 'Das war {was}. In meinem Gesicht.'], wein: ['Mein Kleid!', 'Das geht nie wieder raus!', 'Ich bin ganz nass!'], hart: ['AUA!', 'Mein Kopf!', 'Ich sehe Sterne. Fünf Stück.'], hummer: ['Es hat mich BERÜHRT!', 'Nehmen Sie es weg! WEG!'] },
+  lacht: ['Volltreffer! Das erzähle ich im Club!', 'Ha! Wie früher im Internat!', 'Hahaha! Noch eins!'],
+  genugSagt: ['Hier fliegt mir zu viel durch die Luft!', 'Ich esse lieber dort, wo das Essen liegen bleibt.', 'Genug gesehen. Und abbekommen.'],
+  gehtSagt: ['Das ist ja wohl die Höhe! Ich gehe!', 'So lasse ich nicht mit mir umgehen!', 'Die Reinigung schicke ich Ihnen in Rechnung!'],
+  bleibt: ['Ich bleibe nur, weil ich Hunger habe.', 'Das gibt Abzug beim Trinkgeld.', 'Ein Tuch, bitte. Sofort.'],
+  kritiker: ['Das kommt in die Zeitung. Wort für Wort.', 'Ich notiere: «Geschosse zum Hauptgang.»'],
+};
 export const BESTELLT = ['Für mich bitte …', 'Ich nehme …', 'Man hat mir empfohlen: …', 'Bringen Sie mir …'];
 export const WILLKOCHDANKEN = ['Ich muss dem Küchenchef persönlich danken!', 'Ich möchte einen Blick in die Küche werfen!', 'So etwas! Wo ist der Koch? Ich gehe ihn umarmen!'];
 export const WILLBESCHWEREN = ['Das will ich in der Küche SEHEN!', 'Jetzt rede ich mit dem Küchenchef!'];
@@ -193,6 +239,7 @@ export const TITEL = {
   sturz: { titel: 'Bodenprüfer', text: (n) => `${n}× den Boden aus der Nähe geprüft`, mal: 3 },
   geflogen: { titel: 'Flugkoch', text: (n) => `${n}× durch die Küche geflogen`, mal: 1.8 },
   wirft: { titel: 'Meister im Kollegenweitwurf', text: (n) => `${n}× jemanden geworfen`, mal: 1.8 },
+  gasttreffer: { titel: 'Schrecken des Speisesaals', text: (n) => (n > 1 ? `${n} Gäste abgeschossen` : 'Einen Gast abgeschossen'), mal: 0.7 },
   rempelt: { titel: 'Die Abrissbirne', text: (n) => `${n}× jemanden umgerannt`, mal: 2 },
   schnitte: { titel: 'Die Axt im Haus', text: (n) => `${n} Schnitte, davon ein paar gerade`, mal: 26 },
   sauce: { titel: 'Saucenbaron', text: (n) => `${Math.max(1, Math.round(n / 40))} Liter Sauce vergossen`, mal: 110 },

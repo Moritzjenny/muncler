@@ -1,5 +1,5 @@
 // Küchengeräte und lose Dinge als kantige Modelle.
-import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape, LatheGeometry, ConeGeometry, DoubleSide } from 'three';
+import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape, LatheGeometry, ConeGeometry, DoubleSide, SphereGeometry } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
@@ -92,6 +92,50 @@ export function pfuetzeBild(art) {
   const lache = (x, z, r, m, n, w = 1) => { const p = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, q = r * (1 + 0.16 * w * Math.sin(2 * a + n) + 0.11 * w * Math.sin(3 * a + n * 2.1) + 0.05 * w * Math.sin(5 * a + n)); p.push(new Vector2(Math.cos(a) * q, Math.sin(a) * q * 0.78)); } const k = new Mesh(new ShapeGeometry(new Shape(p)), m); k.rotation.x = -Math.PI / 2; k.position.set(x, 0.006 + n * 0.0004, z); k.renderOrder = 1 + n * 0.1; g.add(k); };
   const grund = stoff_(f, art === 'wasser' ? 0.6 : 0.94, 0), glanz = stoff_(hell, 0.5, 2); lache(0, 0, 0.38, grund, 0); for (const [x, z, r] of [[0.5, -0.12, 0.05], [-0.46, 0.2, 0.06], [0.28, 0.36, 0.04]]) lache(x, z, r, grund, 1, 0.4); lache(-0.12, -0.1, 0.09, glanz, 3, 0.5); lache(0.08, -0.17, 0.035, glanz, 4, 0.3); return g;
 }
+// ---------- Gekaufte Küchengeräte (GERAETE in daten.js). Alle stehen mit y = 0 auf der Theke ----------
+const BLECH = stoff(0xc2c4c6, { art: 'metall' }), BLECH2 = stoff(0x8f9398, { art: 'metall' }), SCHWARZ = stoff(0x1c1a19, { art: 'glanz' }), lampe = (x, y, z) => { const l = new Mesh(new SphereGeometry(0.014, 10, 8), new MeshBasicMaterial({ color: 0x2a1512 })); l.position.set(x, y, z); return l; };
+export const FRITT = { korb: 0.07, oel: 0.155, mass: 1.15 };      // so hoch liegt der Korbboden, so hoch steht das Öl (im Modell), und so stark ist das Modell vergrössert: Die Zutaten sind ja auch riesig
+/** Fritteuse: offene Wanne mit Öl, Korb mit Griff nach vorne (+z). userData.lampe(farbe) */
+export function fritteuse() {
+  const g = new Group(); g.add(bauen((b) => {
+    b.mit(BLECH).kasten(-0.22, 0.012, -0.17, 0.22, 0.045, 0.17, 0.008); for (const [x0, z0, x1, z1] of [[-0.22, -0.17, -0.19, 0.17], [0.19, -0.17, 0.22, 0.17], [-0.19, -0.17, 0.19, -0.14], [-0.19, 0.14, 0.19, 0.17]]) b.kasten(x0, 0.045, z0, x1, 0.2, z1, 0.006);
+    b.mit(SCHWARZ).kasten(-0.19, 0.045, -0.14, 0.19, FRITT.korb - 0.004, 0.14, 0); for (const x of [-0.17, 0.17]) for (const z of [-0.13, 0.13]) b.bei(x, 0, z, () => b.zylinder(0.022, 0.018, 0.014, 8));
+    b.mit(BLECH2).kasten(-0.2, 0.03, 0.17, 0.2, 0.125, 0.186, 0.004); b.mit(SCHWARZ).bei(-0.11, 0.078, 0.186, () => { b.drehX(P2); b.zylinder(0.026, 0.021, 0.02, 10); }); b.mit(F.creme).kasten(-0.114, 0.085, 0.2, -0.106, 0.103, 0.208, 0.002);
+    b.mit(F.gold).rohr([[-0.175, 0.207, -0.125], [0.175, 0.207, -0.125], [0.175, 0.207, 0.125], [-0.175, 0.207, 0.125], [-0.175, 0.207, -0.125]], 0.006, 5, false); for (const x of [-0.1, 0, 0.1]) b.rohr([[x, FRITT.korb, -0.125], [x, FRITT.korb, 0.125]], 0.003, 4); for (const z of [-0.07, 0, 0.07]) b.rohr([[-0.175, FRITT.korb, z], [0.175, FRITT.korb, z]], 0.003, 4);
+    b.rohr([[0, 0.207, 0.125], [0, 0.24, 0.2], [0, 0.24, 0.27]], 0.008, 5); b.mit(GRIFF).rohr([[0, 0.24, 0.25], [0, 0.24, 0.36]], 0.017, 7);
+  }));
+  const oel_ = new Mesh(new BoxGeometry(0.376, 0.004, 0.276), new MeshPhongMaterial({ color: 0xe0a82e, transparent: true, opacity: 0.5, shininess: 160, specular: 0xfff0c8, depthWrite: false })); oel_.position.y = FRITT.oel; oel_.renderOrder = 2; const l = lampe(0.12, 0.078, 0.19); g.add(oel_, l);
+  g.userData.lampe = (f) => l.material.color.setHex(f); g.scale.setScalar(FRITT.mass); return g;
+}
+export const SCHNEID = { von: -0.125, mitte: 0.085, hoch: 0.056 };      // das Blech beginnt bei x = von, die Scheiben liegen um x = mitte auf der Höhe hoch
+/** Schneidemaschine: roter Sockel, runde Klinge. Die Scheiben landen rechts auf dem langen Blech (eine Gurke ist 38 cm lang). userData.blatt dreht sich, solange sie läuft */
+export function schneidemaschine() {
+  const g = new Group(), halter = new Group(); g.add(bauen((b) => {
+    b.mit(ROT).kasten(-0.3, 0, -0.15, 0.3, 0.045, 0.15, 0.012); b.kasten(-0.29, 0.04, -0.14, -0.17, 0.23, 0, 0.025); b.mit(BLECH).kasten(SCHNEID.von, 0.045, -0.135, 0.292, 0.054, 0.135, 0.003); b.mit(BLECH2).kasten(-0.158, 0.045, -0.145, -0.146, 0.3, 0.085, 0.003);
+    b.mit(SCHWARZ).bei(-0.23, 0.23, -0.07, () => b.zylinder(0.022, 0.017, 0.02, 8)); b.mit(F.gold).kasten(-0.28, 0.11, 0, -0.18, 0.14, 0.004, 0.001); for (const x of [-0.26, 0.26]) for (const z of [-0.11, 0.11]) b.mit(SCHWARZ).bei(x, -0.008, z, () => b.zylinder(0.02, 0.02, 0.01, 8));
+  }));
+  const blatt = bauen((b) => { b.mit(KLINGE).zylinder(0.14, 0.14, 0.005, 26); b.mit(SCHNEIDE).dreh([[0.14, 0.0025], [0.15, 0.0025]], 26); b.mit(BLECH2).bei(0, 0.005, 0, () => b.zylinder(0.03, 0.026, 0.008, 10)); b.mit(SCHWARZ); for (let i = 0; i < 3; i++) b.bei(Math.cos(i * 2.094) * 0.075, 0.005, Math.sin(i * 2.094) * 0.075, () => b.zylinder(0.012, 0.012, 0.002, 8)); });
+  halter.rotation.z = -P2; halter.position.set(-0.143, 0.195, -0.03); halter.add(blatt); g.add(halter); g.userData.blatt = blatt; return g;
+}
+/** Geschirrspüler: sitzt unten an der Thekenfront (Ursprung am Scharnier), die Klappe fällt nach −x auf. userData.auf(0…1), userData.teller(n), userData.lampe(farbe) */
+export function geschirrspueler(tellerNetz) {
+  const g = new Group(), klappe = new Group(), korb = new Group(), B = 0.31, H = 0.56; g.add(bauen((b) => { b.mit(SCHWARZ).kasten(-0.004, 0, -B, 0.004, H, B, 0); b.mit(BLECH2).kasten(-0.012, H, -B, 0.004, H + 0.05, B, 0.004); }));
+  klappe.add(bauen((b) => { b.mit(BLECH).kasten(-0.034, 0, -B, -0.006, H, B, 0.008); b.mit(BLECH2).rohr([[-0.034, H - 0.07, -B + 0.07], [-0.066, H - 0.07, -B + 0.09], [-0.066, H - 0.07, B - 0.09], [-0.034, H - 0.07, B - 0.07]], 0.011, 6); b.mit(F.gold); for (const y of [0.1, 0.24, 0.38]) b.rohr([[-0.004, y, -B + 0.05], [0.02, y, -B + 0.05], [0.02, y, B - 0.05], [-0.004, y, B - 0.05]], 0.004, 4); }));
+  klappe.add(korb); g.add(klappe); const l = lampe(-0.014, H + 0.025, B - 0.07); g.add(l);
+  g.userData.auf = (a) => { klappe.rotation.z = a * 1.5; korb.visible = a > 0.08; }; g.userData.lampe = (f) => l.material.color.setHex(f);
+  g.userData.teller = (n) => { korb.clear(); for (let i = 0; i < n; i++) { const t = tellerNetz(); t.scale.setScalar(0.52); t.position.set(0.155, 0.06 + (i % 3) * 0.14 + 0.03, (i < 3 ? -1 : 1) * 0.14); t.rotation.set(0, 0, 0.12); korb.add(t); } }; g.userData.auf(0); return g;
+}
+/** Küchenwecker: roter Wecker mit zwei Glocken, Zifferblatt nach vorne (+z) */
+export const kuechenwecker = () => bauen((b) => {
+  b.mit(ROT).bei(0, 0.082, -0.022, () => { b.drehX(P2); b.dose(0.066, 0.046, 16, 0.01); }); b.mit(F.creme).bei(0, 0.082, 0.024, () => { b.drehX(P2); b.zylinder(0.054, 0.054, 0.003, 16); });
+  b.mit(SCHWARZ).kasten(-0.004, 0.08, 0.027, 0.004, 0.122, 0.03, 0.001); b.in(() => { b.schieb(0, 0.082, 0.027); b.drehZ(-1.1); b.kasten(-0.004, 0, 0, 0.004, 0.03, 0.003, 0.001); }); b.bei(0, 0.082, 0.027, () => { b.drehX(P2); b.zylinder(0.008, 0.008, 0.005, 8); });
+  b.mit(F.gold); for (const s of [-1, 1]) { b.bei(s * 0.042, 0.148, 0, () => { b.drehZ(-s * 0.5); b.dreh([[0.034, 0], [0.03, 0.016], [0.014, 0.028], [0, 0.03]], 10, { boden: true }); }); b.rohr([[s * 0.04, 0.03, 0], [s * 0.058, 0, 0.01]], 0.007, 5); } b.rohr([[0, 0.148, 0], [0, 0.185, 0]], 0.004, 4); b.bei(0, 0.185, 0, () => b.kugel(0.011, 1, 0));
+});
+/** Saucenspender: Flasche mit Pumpe, der Hahn zeigt nach −x (wie die Sauciere) */
+export const saucenspender = (farbe = 0x6e2d0c) => bauen((b) => {
+  b.mit(stoff(farbe, { art: 'glanz' })).dreh([[0.05, 0], [0.057, 0.012], [0.057, 0.15], [0.032, 0.185]], 12, { boden: true }); b.mit(F.creme).dreh([[0.0578, 0.05], [0.0578, 0.115]], 12); b.mit(F.gold).dreh([[0.0584, 0.108], [0.0584, 0.115]], 12);
+  b.dreh([[0.034, 0.185], [0.034, 0.205], [0.012, 0.21], [0.012, 0.265]], 10); b.rohr([[0, 0.262, 0], [-0.085, 0.262, 0], [-0.1, 0.235, 0]], 0.009, 6); b.mit(SCHWARZ).bei(0, 0.265, 0, () => b.dose(0.03, 0.016, 10, 0.004));
+});
 /** Hummerbecken: Glas auf der Theke */
 export function becken() {
   const g = new Group(); g.add(bauen((b) => { b.mit(F.gold); const x = 0.36, z = 0.22, h = 0.36; for (const y of [0, h]) { b.kasten(-x, y, -z, x, y + 0.025, -z + 0.025, 0.004); b.kasten(-x, y, z - 0.025, x, y + 0.025, z, 0.004); b.kasten(-x, y, -z, -x + 0.025, y + 0.025, z, 0.004); b.kasten(x - 0.025, y, -z, x, y + 0.025, z, 0.004); } for (const a of [-x, x - 0.025]) for (const c of [-z, z - 0.025]) b.kasten(a, 0, c, a + 0.025, h, c + 0.025, 0.004); b.mit(stoff(0xe2c48a)).kasten(-x + 0.02, 0.01, -z + 0.02, x - 0.02, 0.04, z - 0.02, 0.01); b.mit(F.blatt); for (const [a, c] of [[-0.25, -0.1], [0.22, 0.05]]) for (let i = 0; i < 4; i++) b.bei(a + i * 0.018, 0.04 + i * 0.045, c, () => { b.mass(0.5, 1.2, 0.3); b.kugel(0.04, 0, 0.1, i); }); }));

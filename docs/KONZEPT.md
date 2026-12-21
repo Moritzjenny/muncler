@@ -23,6 +23,11 @@ schiefging) → servieren → der Gast schaut genau hin, vielleicht fragt er →
 7. **Sich gegenseitig plagen.** Mit dem, was gerade in der Hand ist: Löscherschaum ins Gesicht, Mopp zwischen die Füsse, ein Schluck
    aus der Gästeflasche, der Hummer am Hintern. Kurz, harmlos, und der Gast darf nichts merken.
 
+8. **Geräte mit Macken.** Mit dem verdienten Geld kauft man, was die Arbeit abnimmt. Jedes Gerät tauscht eine Mühe gegen eine Gefahr:
+   Die Fritteuse wendet nie mehr, brennt aber, wenn man sie vergisst.
+9. **Gäste mit Nerven.** Wer statt des Steaks eine Tomate serviert, erlebt echtes Entsetzen. Wer im Saal mit Essen wirft, trifft den
+   Strengen (geht), den Normalen (murrt) oder den Frohen (will eine Zugabe). Man sieht es ihnen vorher nicht an.
+
 ## Ton
 
 Vornehm im Saal, trocken in den Meldungen, nie gemein. Niemand wird ausgelacht ausser der Küche. Kein Blut, kein Ekel.

@@ -51,9 +51,18 @@ Moritz braucht von den alten Projekten nichts mehr. Sie stehen nur noch in der G
   **Kopf mitbewegen**, Minispiele aus der **Himmelsrichtung, in der man an der Arbeitsfläche steht** («neu zentrieren ok, aber nicht 180 Grad
   drehen»), Kollegen hochheben auch auf dem **Handy**. Dazu: halbe Messerklingen, die Tür im Ladebild, die Unterseite des Abzugs. Ob er mit
   «die auchen noch besser machen» die Augen oder die Hände meinte, ist offen: Beides ist gemacht. Stand: erledigt, er probiert es aus.
-- Stand der fünf Wünsche (21.12.2026): Wein (1) und Plagen (3) sind Version 14, die Ich-Sicht (4) ist gebaut und Vorgabe. Offen: zuerst
-  Geräte kaufen (5), dann die Ortswechsel (2). Während des Bauens zur Weinflasche: Sie «wirkt etwas klein», und sie soll so gehalten werden,
+- Stand der fünf Wünsche (21.12.2026): Wein (1) und Plagen (3) sind Version 14, die Ich-Sicht (4) ist gebaut und Vorgabe, Geräte kaufen (5)
+  ist Version 15 (erster Teil). Offen: die Ortswechsel (2) als Version 16. Während des Bauens zur Weinflasche: Sie «wirkt etwas klein», und sie soll so gehalten werden,
   «dass der Daumen vor der Flasche ist und die Hand hinter der Flasche». Beides ist gemacht, er hat es noch nicht gesehen.
+- Vor und während Version 15 (21.12.2026): Am ersten Abend **mehr Zufall und mehr einfache Gerichte** («iwie ist das immer ein bisschen das
+  gleiche»), **Zettel grösser** auf grossen Bildschirmen. Zu den Geräten: «Du musst glaub kreativ sein», die frühen Schritte sollen leichter
+  werden, mehr Gerichte möglich, aber «uns soll natürlich nicht die Arbeit ausgehen». Beim Spielen aufgefallen: Das **Messer** ist von Norden
+  um 180 Grad verdreht und wird «zu schräg/quer gehalten» (lieber Klinge nach unten, dann braucht es die Schnittlinie vielleicht nicht).
+  Eine **rohe Tomate** ging mit etwas Glück als Gericht durch: Die Gäste sollen «äusserst entsetzt» sein, man kommt nur mit geringer Chance
+  davon. **Wein werfen ist lustig:** mehr Effekte und mehr Reaktionen der Gäste auf alles, was fliegt («manche gehen dann, andere bleiben,
+  halt wie echt»). Die vielen neuen Sprüche gefallen ihm; an anderen Orten sollen die Leute ebenso reagieren, aber passend zum Ort.
+  Geräte müssen auch **von oben sichtbar** sein. Version 16: Ortswechsel als **Aufstieg** von der Raststätte zum edlen Restaurant; die Bilder
+  dazu macht ein anderer Agent.
 
 ## Grundsätze
 
@@ -98,6 +107,36 @@ Was dabei gemessen wurde:
   riss es nie, dann kam der Kollege gar nicht zu den hinteren Tischen.
 - **Hinweise:** Wollen zwei Gäste dieselbe Zutat verschieden klein, zählt nur die Bestellung, der das Stück gehört. Sonst schickte der Pfeil
   einen endlos zwischen «nehmen» und «aufs Brett» hin und her.
+
+## Geräte, Karte und empfindliche Gäste (Version 15)
+
+Der Wunsch von Moritz: Mit dem verdienten Geld Geräte kaufen, «die die Schritte der einfachen Gerichte aus den ersten Nächten einfacher machen
+und mehr automatisieren», sie «sollten aber auch dann mehr Gerichte erlauben», und «uns soll natürlich nicht die Arbeit ausgehen». Dazu:
+Am ersten Abend kam immer dieselbe Frau mit demselben Steak, danach der Salat.
+
+| Entscheid | Grund |
+|---|---|
+| **Jedes Gerät nimmt genau einen Handgriff ab und hat eine Macke**, die neues Chaos macht (Fettbrand, Steak in Scheiben, offene Klappe, Saucenpfütze, Dauerklingeln) | Automatisieren allein macht das Spiel leerer. So tauscht man eine Mühe gegen eine Gefahr, und es bleibt Muncler |
+| Die ersten fünf erleichtern, was am ersten Abend Mühe macht: wenden (Wecker, Fritteuse), schneiden (Schneidemaschine), Sauce (Spender), abwaschen (Geschirrspüler) | genau das war der Wunsch. Was neue Gerichte bringt (Mixer, Backofen, Rührwerk, Dessertstation), folgt als zweiter Teil |
+| Zwei Geräte bringen ein Gericht mit: Fritteuse → Steak Frites, Schneidemaschine → Carpaccio Vert. Beide gab es vorher erst an Abend 5 und 7; jetzt ab Abend 2, aber nur mit Gerät | zehn Pommes von Hand wenden und zehn feine Scheiben schneiden war das Mühsamste im Spiel. Mit dem Gerät wird es machbar: «mit den Geräten solls machbar sein, wenn die Gerichte komplexer werden» |
+| Preise 120 bis 600, zusammen 1770. Blechköche verdienen allein 360 bis 510 je Abend, zu zweit 570 bis 970 | nach dem ersten Abend kann man sich etwas leisten, nach drei bis fünf Abenden alles. Nicht zu langsam, aber man muss wählen |
+| **Die Kasse sammelt sich an**, auch nach einem Abend mit 0 Sternen. Gekauft wird in der Zeitung zwischen den Abenden | das Geld hatte bisher keinen Zweck. Mitten im Abend kaufen würde die Küche umbauen, während man darin steht |
+| **Die Küche gehört dem, der sie aufmacht.** Er bringt Kasse und Geräte mit. Wer dazukommt, bringt nur seine Geräte, und jeder nimmt, was dort steht, als eigenes Gerät nach Hause. Der Server speichert nichts davon, jeder Browser merkt es sich selbst | es gibt keine Konten und soll keine geben. So verliert niemand etwas, zusammen hat man mehr, und mit einer fremden Kasse kann man nicht einkaufen gehen |
+| **Karte des Abends** statt aller Gerichte: drei am ersten Abend, vier am zweiten, dann fünf, davon höchstens zwei einfache. Neues steht sicher darauf und wird früh bestellt | so ist nicht jeder Abend gleich, und was man eben freigespielt oder gekauft hat, kommt auch wirklich dran |
+| Am ersten Abend drei von **sechs** einfachen Gerichten (vier neue: nur Steak, nur Pommes, nur Tomaten, Rohkost), der erste Gast bestellt irgendeines davon, nie dreimal dasselbe hintereinander | Moritz: «iwie ist das immer ein bisschen das gleiche». Die neuen brauchen keine neuen Zutaten und keine neuen Handgriffe |
+| Die Fritteuse bräunt alle Seiten gleich und klingelt selbst, auch ohne Küchenwecker | sonst wäre sie ohne Wecker eine Falle. Der Wecker ist für die Pfannen |
+| Die Schneidemaschine macht immer acht Scheiben und fasst nur drei Stücke | genug für alle Gerichte, die Scheiben wollen. Vier Stücke für Steak Muncler schneidet man weiter von Hand: Das Messer bleibt nötig |
+| Der Geschirrspüler ist ein Teil der Spüle, kein eigener Ort | an der Wand ist kein Platz, und so bleibt der Weg derselbe |
+| Geräte stehen als echte Modelle in der Küche und sind unsichtbar, bis man sie hat. Über Fritteuse und Schneidemaschine schwebt in der Sicht von oben ein Meldelicht | sie stehen an der Rückwand, wo die eigene Figur sie verdeckt. Moritz: Geräte müssen dort stehen, wo man sie auch von oben sieht. Für den zweiten Teil reicht die Rückwand nicht mehr |
+| **Entsetzen statt Quiz:** Liegt vom Bestellten so gut wie nichts da, rettet der richtige Name nur noch mit Glück (1 zu 4), sonst geht der Gast, ohne zu zahlen | Moritz hatte eine rohe Tomate serviert und kam mit dem richtigen Namen durch: «äusserst entsetzt … und man kommt vll mit geringer Chance doch noch davon». Dass es manchmal klappt, bleibt der Witz |
+| Die Grenze ist «mehr als die Hälfte der Zutaten fehlt fast ganz», nicht «etwas fehlt» | Steak ohne Kartoffel ist ein Makel, über den man reden kann. Eine Tomate ist kein Steak |
+| **Gäste reagieren auf alles, was im Saal fliegt**, und nicht alle gleich: Jeder hat ein Gemüt (froh, normal, streng), das man ihm nicht ansieht | Moritz: «manche gehen dann, andere bleiben, halt wie echt». Werfen im Saal ist jetzt ein Risiko, aber eines mit Pointe |
+| Wer geht, kostet nur −½ Stern und sagt, warum. Der Frohe gibt sogar mehr Trinkgeld | Unfug soll etwas kosten, aber nicht den Abend. Es zählt weiterhin nur, was der Gast sieht: Jetzt sieht er eben auch die Kartoffel |
+| Das Messer steht steil, die gestrichelte Linie ist weg; der Griff zeigt immer zum Spieler | Rückmeldung an Moritz: «zu schräg/quer gehalten». Steht die Klinge senkrecht dicht über dem Schnittgut, zeigt sie selbst, wo geschnitten wird. Ein Versuch («könnens ja mal ausprobieren») |
+
+**Für Version 16 vorgemerkt** (Moritz, 21.12.2026): Die Orte sind ein Aufstieg, von der ranzigen Autobahnraststätte bis zum edlen Restaurant,
+mit anderen Gästen an jedem Ort. Die Sprüche in `daten.js` gehören zum Sternelokal; jeder Ort bekommt dieselben Reaktionen in seinem Ton.
+Liste der Orte in `STAND.md`.
 
 ## Wein und Streiche (Version 14)
 
