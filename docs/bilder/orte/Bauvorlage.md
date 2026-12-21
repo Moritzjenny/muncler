@@ -2,12 +2,12 @@
 
 Vorlagen des zweiten Agenten nach der Liste der Orte in `docs/STAND.md`. Die Bilder sind verlustfrei aus den PNG umgewandelt (WebP, volle Grösse, pixelgleich).
 
-Die 24 Bilder sind Konzeptbilder und Modellvorlagen. Die gerenderten Materialien und Hintergründe sind aufwendiger als im Browser. Für den Bau zählen vor allem Silhouetten, Stationen, Farbflächen und Laufwege. Die Bilder zeigen mögliche Spielmomente. Zusätzliche Rezepte, Pannen und neue Animationen sind Vorschläge.
+Die 24 Bilder der acht Restaurants sind Konzeptbilder und Modellvorlagen. Die gerenderten Materialien und Hintergründe sind aufwendiger als im Browser. Für den Bau zählen vor allem Silhouetten, Stationen, Farbflächen und Laufwege. Die Bilder zeigen mögliche Spielmomente. Zusätzliche Rezepte, Pannen und neue Animationen sind Vorschläge.
 
 ## Einstieg
 
 - `Start.html` lokal öffnen. Die Bilder lassen sich einzeln gross öffnen.
-- `Orte.json` enthält die acht Datensätze mit Bildpfaden relativ zum jeweiligen Ordner. Die Farben sind vorgeschlagene sRGB-Basiswerte vor der Beleuchtung.
+- `Orte.json` enthält die acht Datensätze und die [Lagerhalle](#00--lagerhalle--die-lobby-der-muncler-ag) mit Bildpfaden relativ zum jeweiligen Ordner. Die Farben sind vorgeschlagene sRGB-Basiswerte vor der Beleuchtung.
 - Das dritte Bild pro Ort zeigt von links nach rechts drei Gästetypen und zwei Gerichte. Die Gerichte sind zur besseren Lesbarkeit vergrössert.
 - Als erste Prototypen eignen sich 01, 03 und 06. So lassen sich Tablettschiene, Portionierung und freier Tischservice getrennt erproben.
 
@@ -140,3 +140,61 @@ Vor der Schwingtür prüft der Kritiker die Sauce. Dahinter hat sich der Hummer 
 
 [Küche](08-Muncler-Cuisine/01-Kueche.webp) · [Gästebereich](08-Muncler-Cuisine/02-Gaeste.webp) · [Modellvorlage](08-Muncler-Cuisine/03-Figuren-und-Gerichte.webp)
 
+## 00 · Lagerhalle — die Lobby der Muncler AG
+
+Vier Köche, ein leerer Wagen und eine Kartoffel. Wer wirft hier eigentlich wen?
+
+Die Halle ersetzt als Entwurf den Wartebildschirm und den Laden zwischen den Schichten. Sie gehört vor den Einsatz und zählt nicht als neunter Ort. Die acht bisherigen Einträge in `Orte.json` behalten ihre Reihenfolge. Die Halle steht separat am Ende mit `nr: 0`. Die Perspektivbilder zeigen Spielmomente. Piktogramme, Fachreihenfolge und einzelne Geräteformen sind darin beispielhaft. Verbindlich für den Nachbau sind der [Grundriss](00-Lagerhalle/03-Grundriss.webp), die [Fachbelegung](00-Lagerhalle/04d-Stellplaetze.webp), die Originalmodelle und die Koordinaten in `Orte.json`.
+
+[Spielkamera](00-Lagerhalle/01-Halle.webp) · [Vier Köche](00-Lagerhalle/01a-Vier-Koeche.webp) · [Fast leer](00-Lagerhalle/01b-Anfang.webp) · [Volles Lager](00-Lagerhalle/01c-Volles-Lager.webp)
+
+[Ich kaufe](00-Lagerhalle/02a-Einkauf.webp) · [Ich lade ein](00-Lagerhalle/02b-Beladen.webp) · [Ich warte](00-Lagerhalle/02c-Warten.webp) · [Bauteile](00-Lagerhalle/04-Bauteile.webp) · [Gerätewahl](00-Lagerhalle/05-Geraetewahl.webp) · [Einsatztafel](00-Lagerhalle/06-Einsatztafel.webp)
+
+### Wege und Kameras
+
+- **Innenmass** — 9,60 × 6,40 m, Wände 2,80 m hoch. Ursprung in der Bodenmitte, +x nach rechts, +z zur Kamera. Alle Positionspaare sind Mittelpunkte (x, z) in Metern.
+- **Warten** — Vorne bleiben 4,40 × 2,80 m frei, Mitte (0 / 1,45). Die vier Köche starten bei z = 1,80 mit einem Meter Abstand. Eine Kartoffel am Boden reicht für den ersten Streich. Die beiden seitlichen Gänge zu Tafel und Einkauf bleiben offen.
+- **Lager** — Je Wand hinten ein 2,40 m langes und 0,90 m tiefes Regal. Drei Spalten à 0,80 m, je zwei Ebenen bei 0,26 m und 1,04 m. Der obere Abschluss liegt bei 1,85 m. Davor drei freie Bodenfelder von je 1,00 × 0,90 m. Vitrinen und Wagen stehen auf ihren Rädern, Kisten auf Paletten. Die höchste Vitrine steht neben dem Regal, ganz vorne bleibt es niedrig.
+- **Einkauf** — Rote Theke hinten rechts (2,55 / −2,85), Sackkarre daneben. Das gelbe Schild am Fach und der Katalog an der Theke öffnen dasselbe Angebot. Nach dem Kauf steht das Gerät am festen Platz. Das Team entscheidet separat, ob es mitkommt.
+- **Laden** — Der Wagen (0 / −1,05) steht quer vor dem Tor. Deckhöhe 0,32 m. Links und rechts bleiben je rund 2,63 m zum Regal. Die Rampe endet 0,89 m hinter dem Wagen. Das ist eine Übergabezone. Die üblichen Laufwege führen seitlich vorbei.
+- **Einsatz** — Hinten links (−2,75 / −3,12) zeigt die Tafel Ziel und Schicht. Vier farbige Leuchten mit Haken oder Punkten zeigen die Bereitschaft. In der Nähe öffnet sich die grosse Ansicht mit acht Postkarten, «Ich bin bereit» und «Schicht starten». Beim Aufbruch gehen alle zum mittigen Tor. Fahrzeug und Umgebung hinter der Schwelle sind austauschbare Kulissen für spätere Fahrten.
+- **Spielkamera** — Von +z mittig zur Rückwand, ca. 40° abwärts. Im Bild mindestens 10,40 m Breite und 6,95 m projizierte Höhe um (0 / 1,40 / 0) halten. Den Ausschnitt ans Seitenverhältnis anpassen, auch auf schmalen Bildschirmen ohne Kamerafahrt. Vorderwand, Decke und störende Lampen ausblenden. Die Übersicht 01 hat Vorrang vor den näheren Stimmungsbildern 01a–c.
+- **Ich-Sicht** — Entwurf auf 1,40 m Augenhöhe, nahe der bestehenden Spielkamera mit 1,36 m. Am Fach aus etwa einem Meter Entfernung lesen. Am mittleren Holm zwei getrennte Schilder mit Pfeilen nach oben und unten auf 0,85–1,15 m Höhe anbringen. In der Ich-Sicht bestimmt die Blickrichtung das Fach, in der Übersicht zeigen zwei Schaltflächen am selben Standpunkt beide Geräte. Bodenplätze bekommen einen kurzen Schildpfosten. Die Hände bleiben im unteren Bilddrittel. Vorderwand, Schürze, Tür, Balken und Lampen sind hier sichtbar. An der Vorderwand gibt es keine Pflichtaktion.
+
+### 16 Geräteplätze und zwei Reserven
+
+[01–05 im Spiel](00-Lagerhalle/04a-Originalmodelle.webp) · [06–09 in Planung](00-Lagerhalle/04b-Geplante-Geraete.webp) · [10–12 in Planung](00-Lagerhalle/04c-Mobile-Geraete.webp) · [Beide Wände mit allen Nummern](00-Lagerhalle/04d-Stellplaetze.webp)
+
+Die Spalten laufen von der Rückwand zur Kamera. Die Nummer am Fach bleibt immer gleich. Die Nummer auf der gelben Ladefläche gilt nur für den Einsatz.
+
+| Seite und Ebene | Hinten | Mitte | Vorne |
+|---|---|---|---|
+| Links oben | 06 Mixer | 02 Saucenspender | 01 Küchenwecker |
+| Links unten | 08 Rührwerk | 04 Fritteuse | 03 Schneidemaschine |
+| Links Boden | 05 Geschirrspüler | 07 Backofen | 11 Sprinkler im Rohrkasten |
+| Rechts oben | 13 Wärmelampe | 14 Mikrowelle | 16 Bon-Drucker |
+| Rechts unten | 12 Wischroboter mit Ladestation | 15 Dampfgarer | R1 Reserve |
+| Rechts Boden | 09 Dessertstation | 10 Servierwagen | R2 Reserve |
+
+- **01–05** — Blatt 04a zeigt die echten Modelle aus `src/spiel/geraete.js`, einzeln vergrössert. Preise in Franken gemäss `GERAETE` in `src/gemeinsam/daten.js`. In der Küche bleiben `STELLPLATZ` und `STATIONEN` in `src/gemeinsam/grundriss.js` massgeblich. Der Spüler steht in der Halle als Modul mit geschlossener Klappe, im Einsatz unter der Spüle.
+- **06–12** — Geplant. Jedes Bild zeigt einen Handgriff und die Panne, die er auslösen kann. Die Rohre des Sprinklers liegen im Lager in einer Kiste und kommen erst im Einsatz an die Decke. Der Wischroboter parkt im unteren Fach mit seiner Ladestation. Die Geräteblätter zeigen ihre Macken im Betrieb. Die Halle bleibt trocken.
+- **13–16, R1 und R2** — Vier unverbindliche Kandidaten ohne Preis und Kaufaktion. Die Wärmelampe liegt zerlegt im Fach. R1 und R2 bleiben frei. Das volle Lager illustriert einen späteren Ausbau mit möglichen Kandidaten.
+- **Zielküche** — An der Raststätte passen derzeit Wecker und Saucenspender. Die fest eingebauten Fritteusen belegen keinen Wagenplatz. Für andere Geräte zeigt die Ladeliste «Heute kein Platz in dieser Küche».
+
+### Vom Kauf bis zur Abfahrt
+
+1. **Angebot** — Am Anfang ist jedes Fach leer. Ein Schild zeigt Nummer, Name und Umriss. Nur kaufbare Geräte haben ein gelbes Preisschild, etwa Fach 03 mit der Schneidemaschine für 380 Fr. Die Kiste mit Preisschild dient als Muster an der Theke.
+2. **Eingelagert** — Das echte Gerät steht im Fach mit grünem Haken. Der Anhänger entfällt. Kleine Geräte stehen vorne am Regalrand. Grosse Geräte stehen auf dem Boden.
+3. **Heute dabei** — Am jetzt leeren Fach bleibt die Silhouette mit der goldenen Wagennummer. Auf dem Wagen steht das Gerät oder eine nummerierte Transportkiste. Diese vertritt auch die breite Dessertstation, damit sie in einen einzelnen Platz passt.
+
+**A · Tragen.** Gerät oder Kiste aufnehmen, zum Wagen bringen und auf das leuchtende Feld setzen. Die Kiste vertritt schwere Geräte und bleibt unterhalb der Blicklinie. Die Platznummer am Fach und auf dem Wagen stimmt überein. Zurücklegen geht am Wagen. Ein fallengelassenes Gerät soll sich am Fach wiederfinden lassen.
+
+**B · Ladeliste.** Am Katalog «Mitnehmen» oder «Zurücklegen» wählen. Alle sehen gleichzeitig, welche zwei oder drei Plätze belegt sind. Bei zwei Plätzen ist das dritte Feld abgedeckt. Sind alle belegt, vor einem Tausch das betroffene Gerät anzeigen.
+
+**Empfehlung.** Das Tragen macht die Wartezeit zu einer gemeinsamen Szene. Die Ladeliste bleibt als Abkürzung fürs Handy und für Soloschichten. Beide Varianten verwenden dieselbe Belegung. Wer gerade ein Gerät trägt, belegt es sichtbar für die anderen. Die Zuständigkeit für die Freigabe der Abfahrt bleibt offen. Im Beispiel wartet die Mannschaft auf Gelb. Zum Testen zuerst zwei Plätze ausprobieren und prüfen, ob eine dritte Wahl noch eine echte Entscheidung lässt.
+
+### Bau und Licht
+
+- **Bauteile** — Steckregal aus vier Winkelprofilen und Bohlen, Palette aus Latten, Kiste mit Anhänger, Sackkarre aus Rohren und zwei Rädern, gelber Wagen mit drei Rahmen, Anschlagbrett mit Karten und vier Leuchten, Tor mit Pollern, Rampe und zweifarbiger Lieferwagen mit kleiner Ente. Formen aus Kästen, Zylindern und Drehkörpern bauen. Schrift, Nummern und Symbole getrennt auflegen.
+- **Licht** — Hohe Fenster links werfen lange honigfarbene Flächen nach rechts. Grüne Emaillelampen wärmen Tafel und Theke. Ein heller Verlauf am Tor genügt für Dunst. Boden, Wände, Regale und leere Paletten fest beleuchten. Geräte, Kisten, Wagen, Tor und Mannschaft separat mit einfachen Kontaktschatten zeichnen. So bleiben nach dem Ausladen keine eingebrannten Geräteschatten zurück.
+- **Palette vor Licht, sRGB** — Flaschengrün `#174537` · Ladegelb `#F5AC27` · Kistenrot `#B43A29` · Rahmen `#214F4C` · Holz `#D79045` · Creme `#F5DFB7` · Boden `#AE8B70` · Stahl `#938E83`

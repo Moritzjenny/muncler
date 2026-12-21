@@ -318,5 +318,550 @@
       "02-Gaeste.webp",
       "03-Figuren-und-Gerichte.webp"
     ]
+  },
+  {
+    "nr": 0,
+    "name": "Lagerhalle",
+    "typ": "Lobby der Muncler AG",
+    "licht": "Abendsonne durch hohe Fenster links, grüne Hängelampen, goldener Dunst am Tor",
+    "szene": "Vier Köche, ein leerer Wagen und eine Kartoffel. Wer wirft hier eigentlich wen?",
+    "ordner": "00-Lagerhalle",
+    "palette": {
+      "Flaschengruen": "#174537",
+      "Ladegelb": "#F5AC27",
+      "Kistenrot": "#B43A29",
+      "Rahmen": "#214F4C",
+      "Holz": "#D79045",
+      "Creme": "#F5DFB7",
+      "Boden": "#AE8B70",
+      "Stahl": "#938E83"
+    },
+    "gaeste": [],
+    "gerichte": [],
+    "kueche": "Keine Küche. Die Geräte stehen an den Seiten. Der Einkauf ist hinten rechts.",
+    "gaestebereich": "Keine Gäste. Ein bis vier Köche warten auf der freien Fläche vor dem Ladewagen.",
+    "detail": "Die erste Anschaffung steht auf ihrem festen Platz. Vorher bleiben nur Name, Nummer und Umriss am Fach. Der Preis erscheint bei kaufbaren Geräten.",
+    "bauteile": [
+      "Steckregal",
+      "Flachpalette",
+      "Angebotskiste mit Preisschild",
+      "Sackkarre",
+      "Lieferwagen mit Rampe",
+      "Einsatztafel",
+      "Ladewagen",
+      "Katalogtheke",
+      "Rolltor mit Pollern",
+      "Hochfenster",
+      "Emaillelampe"
+    ],
+    "bilder": [
+      "01-Halle.webp",
+      "01a-Vier-Koeche.webp",
+      "01b-Anfang.webp",
+      "01c-Volles-Lager.webp",
+      "02a-Einkauf.webp",
+      "02b-Beladen.webp",
+      "02c-Warten.webp",
+      "03-Grundriss.webp",
+      "04-Bauteile.webp",
+      "04a-Originalmodelle.webp",
+      "04b-Geplante-Geraete.webp",
+      "04c-Mobile-Geraete.webp",
+      "04d-Stellplaetze.webp",
+      "05-Geraetewahl.webp",
+      "06-Einsatztafel.webp"
+    ],
+    "entwurf": true,
+    "laufbahnstufe": false,
+    "einheit": "m",
+    "achsen": "Ursprung in der Bodenmitte. x nach rechts, z zur Spielkamera, y nach oben. xz bezeichnet die Mitte einer Standfläche.",
+    "raum": {
+      "breite": 9.6,
+      "tiefe": 6.4,
+      "wandhoehe": 2.8,
+      "wartegruppeXZ": [
+        [
+          -1.5,
+          1.8
+        ],
+        [
+          -0.5,
+          1.8
+        ],
+        [
+          0.5,
+          1.8
+        ],
+        [
+          1.5,
+          1.8
+        ]
+      ]
+    },
+    "zonen": {
+      "warten": {
+        "xz": [
+          0,
+          1.45
+        ],
+        "breite": 4.4,
+        "tiefe": 2.8
+      },
+      "einsatz": {
+        "xz": [
+          -2.75,
+          -3.12
+        ],
+        "breite": 2.35,
+        "tiefe": 0.16,
+        "hoehe": 1.4,
+        "unterkante": 0.64,
+        "ziele": [
+          "Letzte Ausfahrt",
+          "Chilbi",
+          "Mensa",
+          "Goldener Ochsen",
+          "Berghütte",
+          "Hochzeit am See",
+          "Speisewagen",
+          "Muncler Cuisine"
+        ],
+        "teamleuchten": 4
+      },
+      "einkauf": {
+        "xz": [
+          2.55,
+          -2.85
+        ],
+        "breite": 1.8,
+        "tiefe": 0.7,
+        "hoehe": 0.86
+      },
+      "sackkarre": {
+        "xz": [
+          3.76,
+          -2.89
+        ],
+        "breite": 0.43,
+        "tiefe": 0.55,
+        "hoehe": 1.05
+      },
+      "tor": {
+        "xz": [
+          0,
+          -3.2
+        ],
+        "breite": 2.8,
+        "hoehe": 2.35
+      },
+      "rampe": {
+        "xz": [
+          0,
+          -2.775
+        ],
+        "breite": 1.24,
+        "tiefe": 0.85
+      },
+      "ladewagen": {
+        "xz": [
+          0,
+          -1.05
+        ],
+        "breite": 2.55,
+        "tiefe": 0.82,
+        "deck": 0.32,
+        "griffhoehe": 0.91,
+        "plaetzeX": [
+          -0.82,
+          0,
+          0.82
+        ],
+        "kapazitaeten": [
+          2,
+          3
+        ]
+      }
+    },
+    "lager": {
+      "regal": {
+        "breite": 2.4,
+        "tiefe": 0.9,
+        "hoehe": 1.85,
+        "spalten": 3,
+        "fachbreite": 0.8,
+        "ebenenY": [
+          0.26,
+          1.04
+        ]
+      },
+      "bodenfeld": {
+        "breite": 1,
+        "tiefe": 0.9
+      },
+      "palette": {
+        "breite": 0.8,
+        "tiefe": 0.8,
+        "hoehe": 0.14
+      },
+      "kiste": {
+        "breite": 0.6,
+        "tiefe": 0.48,
+        "hoehe": 0.32
+      },
+      "plaetze": [
+        {
+          "id": "01",
+          "name": "Küchenwecker",
+          "status": "Gebaut",
+          "seite": "links",
+          "lage": "Regal oben",
+          "xz": [
+            -4.35,
+            -0.4
+          ],
+          "ablagehoehe": 1.04,
+          "klasse": "klein",
+          "masse": "15 × 20 cm",
+          "nutzen": "Meldet den Wendepunkt in der Pfanne.",
+          "macke": "Klingelt jedes Mal bis in den Saal.",
+          "geraet": "wecker",
+          "preisCHF": 120
+        },
+        {
+          "id": "02",
+          "name": "Saucenspender",
+          "status": "Gebaut",
+          "seite": "links",
+          "lage": "Regal oben",
+          "xz": [
+            -4.35,
+            -1.2
+          ],
+          "ablagehoehe": 1.04,
+          "klasse": "klein",
+          "masse": "17 × 28 cm",
+          "nutzen": "Ein Druck dosiert die Sauce.",
+          "macke": "Beim zweiten Druck trifft sie den Boden.",
+          "geraet": "spender",
+          "preisCHF": 220
+        },
+        {
+          "id": "03",
+          "name": "Schneidemaschine",
+          "status": "Gebaut",
+          "seite": "links",
+          "lage": "Regal unten",
+          "xz": [
+            -4.35,
+            -0.4
+          ],
+          "ablagehoehe": 0.26,
+          "klasse": "mittel",
+          "masse": "60 × 35 × 33 cm",
+          "nutzen": "Schneidet acht gleichmässige Scheiben.",
+          "macke": "Auch aus dem teuren Steak.",
+          "geraet": "schneider",
+          "preisCHF": 380
+        },
+        {
+          "id": "04",
+          "name": "Fritteuse",
+          "status": "Gebaut",
+          "seite": "links",
+          "lage": "Regal unten",
+          "xz": [
+            -4.35,
+            -1.2
+          ],
+          "ablagehoehe": 0.26,
+          "klasse": "mittel",
+          "masse": "51 × 30 × 61 cm",
+          "nutzen": "Gart die Pommes ohne Wenden.",
+          "macke": "Bleibt der Korb drin, brennt das Fett.",
+          "geraet": "fritteuse",
+          "preisCHF": 450
+        },
+        {
+          "id": "05",
+          "name": "Geschirrspüler",
+          "status": "Gebaut",
+          "seite": "links",
+          "lage": "Boden",
+          "xz": [
+            -4.35,
+            0.5
+          ],
+          "ablagehoehe": 0,
+          "klasse": "gross",
+          "masse": "Front ca. 60 × 60 cm",
+          "nutzen": "Spült einen Korb in 20 Sekunden.",
+          "macke": "Die offene Klappe wird zur Stolperfalle.",
+          "geraet": "spueler",
+          "preisCHF": 600
+        },
+        {
+          "id": "06",
+          "name": "Mixer",
+          "status": "Geplant",
+          "seite": "links",
+          "lage": "Regal oben",
+          "xz": [
+            -4.35,
+            -2
+          ],
+          "ablagehoehe": 1.04,
+          "klasse": "klein",
+          "masse": "20 × 45 cm",
+          "nutzen": "Püriert Suppe oder Sauce auf Knopfdruck.",
+          "macke": "Ohne Deckel landet die Suppe an der Wand."
+        },
+        {
+          "id": "07",
+          "name": "Backofen",
+          "status": "Geplant",
+          "seite": "links",
+          "lage": "Boden",
+          "xz": [
+            -4.35,
+            1.5
+          ],
+          "ablagehoehe": 0,
+          "klasse": "gross",
+          "masse": "60 × 60 × 60 cm",
+          "nutzen": "Gart Gratin, Braten oder Dessert.",
+          "macke": "Wer die Zeit vergisst, sieht Rauch."
+        },
+        {
+          "id": "08",
+          "name": "Rührwerk",
+          "status": "Geplant",
+          "seite": "links",
+          "lage": "Regal unten",
+          "xz": [
+            -4.35,
+            -2
+          ],
+          "ablagehoehe": 0.26,
+          "klasse": "mittel",
+          "masse": "35 × 40 cm",
+          "nutzen": "Knetet Teig oder schlägt Rahm.",
+          "macke": "Auf höchster Stufe wandert es zur Tischkante."
+        },
+        {
+          "id": "09",
+          "name": "Dessertstation",
+          "status": "Geplant",
+          "seite": "rechts",
+          "lage": "Boden",
+          "xz": [
+            4.35,
+            0.5
+          ],
+          "ablagehoehe": 0,
+          "klasse": "gross",
+          "masse": "90 × 110 × 60 cm",
+          "nutzen": "Hält Glace und Kuchen servierfertig.",
+          "macke": "Tür offen? Die Glace läuft davon."
+        },
+        {
+          "id": "10",
+          "name": "Servierwagen",
+          "status": "Geplant",
+          "seite": "rechts",
+          "lage": "Boden",
+          "xz": [
+            4.35,
+            1.5
+          ],
+          "ablagehoehe": 0,
+          "klasse": "gross",
+          "masse": "80 × 90 × 50 cm",
+          "nutzen": "Bringt mehrere Teller auf einmal in den Saal.",
+          "macke": "Nach dem Loslassen rollt er allein weiter."
+        },
+        {
+          "id": "11",
+          "name": "Sprinkler",
+          "status": "Geplant",
+          "seite": "links",
+          "lage": "Boden",
+          "xz": [
+            -4.35,
+            2.5
+          ],
+          "ablagehoehe": 0,
+          "klasse": "gross",
+          "masse": "Rohrkiste im Lager",
+          "nutzen": "Löscht Feuer automatisch von der Decke.",
+          "macke": "Er duscht die angerichteten Teller gleich mit."
+        },
+        {
+          "id": "12",
+          "name": "Wischroboter",
+          "status": "Geplant",
+          "seite": "rechts",
+          "lage": "Regal unten",
+          "xz": [
+            4.35,
+            -2
+          ],
+          "ablagehoehe": 0.26,
+          "klasse": "mittel",
+          "masse": "Ø 35 cm mit Ladestation",
+          "nutzen": "Wischt Pfützen selbständig auf.",
+          "macke": "Fährt den Köchen zwischen die Füsse."
+        },
+        {
+          "id": "13",
+          "name": "Wärmelampe",
+          "status": "Kandidat",
+          "seite": "rechts",
+          "lage": "Regal oben",
+          "xz": [
+            4.35,
+            -2
+          ],
+          "ablagehoehe": 1.04,
+          "klasse": "klein"
+        },
+        {
+          "id": "14",
+          "name": "Mikrowelle",
+          "status": "Kandidat",
+          "seite": "rechts",
+          "lage": "Regal oben",
+          "xz": [
+            4.35,
+            -1.2
+          ],
+          "ablagehoehe": 1.04,
+          "klasse": "klein"
+        },
+        {
+          "id": "15",
+          "name": "Dampfgarer",
+          "status": "Kandidat",
+          "seite": "rechts",
+          "lage": "Regal unten",
+          "xz": [
+            4.35,
+            -1.2
+          ],
+          "ablagehoehe": 0.26,
+          "klasse": "mittel"
+        },
+        {
+          "id": "16",
+          "name": "Bon-Drucker",
+          "status": "Kandidat",
+          "seite": "rechts",
+          "lage": "Regal oben",
+          "xz": [
+            4.35,
+            -0.4
+          ],
+          "ablagehoehe": 1.04,
+          "klasse": "klein"
+        },
+        {
+          "id": "R1",
+          "name": "Reserve Regal",
+          "status": "Reserve",
+          "seite": "rechts",
+          "lage": "Regal unten",
+          "xz": [
+            4.35,
+            -0.4
+          ],
+          "ablagehoehe": 0.26,
+          "klasse": "mittel"
+        },
+        {
+          "id": "R2",
+          "name": "Reserve Boden",
+          "status": "Reserve",
+          "seite": "rechts",
+          "lage": "Boden",
+          "xz": [
+            4.35,
+            2.5
+          ],
+          "ablagehoehe": 0,
+          "klasse": "gross"
+        }
+      ]
+    },
+    "kamera": {
+      "oben": {
+        "art": "orthografischer Rahmen als Richtwert",
+        "zentrumXYZ": [
+          0,
+          1.4,
+          0
+        ],
+        "neigungGrad": 40,
+        "mindestbreite": 10.4,
+        "mindesthoehe": 6.95,
+        "ausblenden": [
+          "Vorderwand",
+          "Decke",
+          "vordere Hängelampen"
+        ]
+      },
+      "ich": {
+        "augenhoehe": 1.4,
+        "positionenXZ": {
+          "kauf": [
+            -2.85,
+            -0.4
+          ],
+          "laden": [
+            0,
+            0.48
+          ],
+          "warten": [
+            0,
+            -0.12
+          ]
+        },
+        "blick": [
+          "links zum Regal",
+          "zum Tor",
+          "zur Vorderwand"
+        ]
+      }
+    },
+    "beleuchtung": {
+      "sonne": "#FFD398",
+      "lampe": "#FFE5AC",
+      "schatten": "#785948",
+      "dunst": "#FFE1AF",
+      "fest": [
+        "Wände",
+        "Boden",
+        "Regale",
+        "leere Paletten",
+        "Lichtflächen"
+      ],
+      "beweglich": [
+        "Köche",
+        "Geräte",
+        "Kisten",
+        "Schilder",
+        "Ladewagen",
+        "Bereitschaftsleuchten",
+        "Torblatt"
+      ]
+    },
+    "zustand": [
+      "Leeres Fach mit Nummer, Name, Silhouette und gelbem Preisanhänger bei kaufbaren Geräten",
+      "Eingelagert mit grünem Haken",
+      "Für heute ausgewählt mit goldener Wagennummer am leeren Fach und Gerät oder Kiste auf dem Wagen"
+    ],
+    "auswahl": [
+      "A · Vom Fach zum Wagen tragen",
+      "B · In der gemeinsamen Ladeliste zuordnen"
+    ],
+    "empfehlung": "A als Standard, B als Abkürzung. Beide zeigen dieselben Plätze."
   }
 ]
