@@ -1,11 +1,12 @@
 // Licht der Räume. Werte sind nach Augenmass auf die Konzeptbilder abgestimmt.
 import { STATIONEN as S, RAUM, HINDERNISSE, amOrt } from '../src/gemeinsam/grundriss.js';
 import '../src/gemeinsam/orte/index.js';      // trägt die Grundrisse aller Orte ein
-const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7], REGEN = [0.68, 0.82, 0.98], MITTAG = [1.0, 0.95, 0.8], WEISS = [1.0, 0.96, 0.86];
+const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7], REGEN = [0.68, 0.82, 0.98], MITTAG = [1.0, 0.95, 0.8], WEISS = [1.0, 0.96, 0.86], ABEND = [1.0, 0.87, 0.62];
 /** Jeder Raum, der gebacken wird: an welchem Ort er steht, in welcher Datei er gebaut wird und wie die Funktion dort heisst */
 export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche' }, saal: { ort: 'cuisine', datei: 'saal', baut: 'saal' }, 'ausfahrt-kueche': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'kueche' }, 'ausfahrt-saal': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'saal' },
   'mensa-kueche': { ort: 'mensa', datei: 'mensa', baut: 'kueche' }, 'mensa-saal': { ort: 'mensa', datei: 'mensa', baut: 'saal' },
-  'chilbi-kueche': { ort: 'chilbi', datei: 'chilbi', baut: 'kueche', genau: true }, 'chilbi-saal': { ort: 'chilbi', datei: 'chilbi', baut: 'saal', genau: true } };
+  'chilbi-kueche': { ort: 'chilbi', datei: 'chilbi', baut: 'kueche', genau: true }, 'chilbi-saal': { ort: 'chilbi', datei: 'chilbi', baut: 'saal', genau: true },
+  'ochsen-kueche': { ort: 'ochsen', datei: 'ochsen', baut: 'kueche' }, 'ochsen-saal': { ort: 'ochsen', datei: 'ochsen', baut: 'saal' } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
 const weit = (y, z) => [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) => [[x, y, z], [x, y - 1.6, z - 1.2]]);
@@ -122,6 +123,33 @@ const LICHT = {
     lampen: [
       ...chilbiPlatz(0),
       ...[-1.3, 1.1].map((x) => ({ ort: [x, 2.5, 3.24], radius: 0.3, farbe: WARM, staerke: 3.0, frei: 0.25 })),                             // im Wagen
+    ],
+  }),
+  // Goldener Ochsen: später Nachmittag. Grüne Hängelampen über Insel und Tischen, goldenes Licht durch die Fenster und die offene Tür, das Feuer im Kachelofen, Kerzen.
+  // Die Lampen hängen mitten im Raum und leuchten knapp unter ihrem Schirm: Keine streift eine Wand
+  'ochsen-kueche': () => ({
+    auge: [0, 4.7, 7.4], kameras: [...weit(5.6, 8.8), ...weit(4.8, 7.2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
+    grund: [0.3, 0.245, 0.185],
+    himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.42 + 0.5 * oben + 0.35 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.7 : 0); aus[0] = k; aus[1] = k * 0.84; aus[2] = k * 0.66; },
+    lampen: [
+      ...[[-1.9, -0.9], [0, 0.75], [1.9, -0.9]].map(([x, z]) => ({ ort: [x, 1.86, z], radius: 0.16, farbe: WARM, staerke: 2.6, frei: 0.25 })),
+      { ort: [-1.98, 1.58, -2.5], radius: 0.3, farbe: WARM, staerke: 0.7, frei: 0.12 },                    // Licht unter der Kupferhaube
+      { ort: [4.9, 1.45, 0.9], radius: 0.3, farbe: KERZE, staerke: 0.9, frei: 0.2 },                       // warmer Schein aus der Stube, durch die Durchreiche
+      { ort: [2.55, 1.5, -3.9], radius: 0.3, farbe: KERZE, staerke: 0.8, frei: 0.2 },                      // und durch die Schwingtür
+    ],
+  }),
+  'ochsen-saal': () => ({
+    auge: [0, 4.9, 8.0], kameras: [...weit(5.8, 9.9), ...weit(5.0, 8.0), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 3.6], [0, 2.4, 5.6]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    grund: [0.25, 0.18, 0.12],
+    himmel: (x, y, z, aus) => { const k = 0.26 + 0.42 * Math.max(0, y) + 0.35 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0); aus[0] = k; aus[1] = k * 0.8; aus[2] = k * 0.6; },
+    lampen: [
+      ...[[-2.15, -1.75], [-1.5, 1.0], [1.3, -1.0], [2.6, 1.2]].map(([x, z]) => ({ ort: [x, 1.9, z], radius: 0.18, farbe: WARM, staerke: 2.7, frei: 0.3 })),
+      ...['tisch1', 'tisch2', 'tisch3', 'tisch4'].map((t) => ({ ort: [S[t].x - 0.34, S[t].h + 0.25, S[t].z + 0.24], radius: 0.04, farbe: KERZE, staerke: 0.12, frei: 0.12, weich: 0.02 })),
+      { ort: [3.5, 0.65, 1.35], radius: 0.2, farbe: KERZE, staerke: 0.75, frei: 0.25, weich: 0.1 },         // das Feuer im Kachelofen
+      ...[-2.9, -0.9].map((x) => ({ ort: [x, 1.6, -4.3], radius: 0.8, farbe: ABEND, staerke: 2.6, frei: 0.4 })),      // die Abendsonne durch die zwei Fenster hinten
+      { ort: [3.0, 1.4, -4.2], radius: 0.6, farbe: ABEND, staerke: 2.0, frei: 0.4 },                       // durch die offene Tür
+      { ort: [5.4, 1.6, -1.45], radius: 0.7, farbe: ABEND, staerke: 2.2, frei: 0.4 },                      // durchs Fenster rechts
+      { ort: [0.4, 1.7, 4.6], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.0, frei: 0.5 },              // heller Schein aus der Küche
     ],
   }),
 };

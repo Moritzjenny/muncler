@@ -25,7 +25,7 @@ export const GLASORT = [0.36, -0.16];
 // Ich-Sicht: Wen man trägt, liegt quer vor einem auf den Armen. Ort im Bild der Hände: nach rechts, nach oben, nach vorne (−z)
 const TRAGEN = [-0.12, -0.46, -0.8];
 // Ich-Sicht: wo das Getragene im Bild ist (rechts, unten, nach vorne)
-const HAND = { kaffee: [0.17, -0.21, -0.56], stuecke: [0.15, -0.2, -0.56], teller: [0.13, -0.225, -0.56], loescher: [0.24, -0.16, -0.6], mopp: [0.27, -0.02, -0.7], wein: [0.21, -0.17, -0.62], hummer: [0.2, -0.2, -0.56], scherben: [0.15, -0.21, -0.56], sack: [0, -0.33, -0.62], schale: [0, -0.222, -0.67], tablett: [0, -0.235, -0.68] };
+const HAND = { kaffee: [0.17, -0.21, -0.56], bier: [0.18, -0.25, -0.56], stuecke: [0.15, -0.2, -0.56], teller: [0.13, -0.225, -0.56], loescher: [0.24, -0.16, -0.6], mopp: [0.27, -0.02, -0.7], wein: [0.21, -0.17, -0.62], hummer: [0.2, -0.2, -0.56], scherben: [0.15, -0.21, -0.56], sack: [0, -0.33, -0.62], schale: [0, -0.222, -0.67], tablett: [0, -0.235, -0.68] };
 
 const QA = new Quaternion(), QB = new Quaternion(), EU = new Euler();
 /** Ich-Sicht: Die Flasche steht fest in der Faust (HALTEN.wein in haende.js). Dreht sich die Hand nach innen (kipp), dreht sie sich starr mit */
@@ -39,6 +39,7 @@ export function dingBild(ding) {
   } else if (ding.art === 'loescher') { const o = G.loescher(); o.position.y = -0.2; o.rotation.y = -Math.PI / 2; g.add(o); } else if (ding.art === 'mopp') { const o = G.mopp(); o.position.set(0.12, -0.42, 0.1); o.rotation.x = 0.35; g.add(o); } else if (ding.art === 'wein') { const o = G.weinflasche(); o.position.y = -0.17; g.add(o); } else if (ding.art === 'scherben') g.add(G.scherben()); else if (ding.art === 'kaffee') { const o = G.kaffeetasse(ding.voll); o.position.y = -0.06; g.add(o); }
   else if (ding.art === 'hummer') { const h = new Hummer(); h.children[0].visible = false; g.userData.hummer = h; g.add(h); }
   else if (ding.art === 'sack') { const o = G.sackBild(ding.zutat); o.position.y = -0.1; g.add(o); } else if (ding.art === 'schale') { const o = G.gnSchale(); o.userData.setze(ding); o.position.y = 0.05; g.add(o); }      // Mensa
+  else if (ding.art === 'bier') { const o = G.stange(ding.voll, ding.schaum); o.scale.setScalar(1.3); o.position.y = -0.09; g.add(o); }      // Goldener Ochsen
   return g;
 }
 function mitte(h) { let x = 0, z = 0, n = 0, y = 9; for (const m of h.netze.values()) { x += m.position.x; z += m.position.z; n++; } if (!n) return; for (const m of h.netze.values()) { m.geometry.computeBoundingSphere(); y = Math.min(y, m.position.y - m.geometry.boundingSphere.radius * 0.6); } h.position.set(-x / n, 0, -z / n); }
@@ -228,7 +229,7 @@ export class Welt {
       for (const [id, f] of this.gaeste) {
         const g = z.gaeste[id], o = stand.orte.ga.get(id); if (!g) continue; let p = o ? stand.ort(o) : g, l = o?.l || 0, raum = o?.raum || g.raum; if (g.traeger) { const tr = this.figuren.get(g.traeger); if (tr) { p = this.getragen(tr, g.traeger, ich); l = 2; raum = z.sp[g.traeger]?.raum || raum; } } this.umhaengen(f, p.hand || 0);
         const dx = this.durch(raum, p); p = this.versetzt(p, dx); f.visible = raum === this.raum || dx !== null; if (PLAN.SCHIENE) this.tablettVon(id, g, p, f, dx);
-        if (!f.visible) continue; const sitzt = g.schiene ? !!g.sitzt : ['bestellen', 'wartet', 'schaut', 'isst'].includes(g.zustand); this.zier(f, g.blind > z.t, g.fleck?.bis > z.t ? g.fleck.art : null, false, dt);
+        if (!f.visible) continue; const sitzt = g.schiene ? !!g.sitzt : ['bestellen', 'wartet', 'schaut', 'isst', 'stamm'].includes(g.zustand); this.zier(f, g.blind > z.t, g.fleck?.bis > z.t ? g.fleck.art : null, false, dt);
         f.schritt(dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt });
       }
       for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); this.flugbilder.delete(id); } continue; } const dx = this.durchFlug(o.raum, stand.ort(o)), p = this.versetzt(stand.ort(o), dx || null); b.g.visible = dx !== null; b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; if (b.wein && b.g.visible && Math.random() < dt * 34) this.teilchen.spritzer(p.x, p.y, p.z, 0x8a1a34, 1, 0.4); }      // was drüben vor der Durchreiche fliegt, sieht man durch sie hindurch (um dx verschoben); die offene Flasche verliert im Flug Wein
@@ -303,7 +304,7 @@ export class Welt {
     const H = this.handHalter, ding = selbst?.hand;
     const art = ding?.art === 'teller' && aufTabletts() ? 'tablett' : ding?.art;
     const breit = art === 'schale' || art === 'tablett';
-    const s = ding && !['koch', 'gast'].includes(ding.art) ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(a === 'wein' ? 0.8 : a === 'kaffee' ? 0.9 : 0.62); if (a === 'wein') flaschenlage(g); if (a === 'kaffee') g.rotation.y = Math.PI * 0.86; if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
+    const s = ding && !['koch', 'gast'].includes(ding.art) ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(a === 'wein' ? 0.8 : a === 'kaffee' || a === 'bier' ? 0.9 : 0.62); if (a === 'wein') flaschenlage(g); if (a === 'kaffee') g.rotation.y = Math.PI * 0.86; if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
     if (!selbst) { this.stoss = 0; return; } const g = H.children[0], hu = g?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 2.6, g: 1 }); if (g) { g.position.x = Math.min(g.userData.ort[0], 0.4877 * -g.userData.ort[2] * this.seite * 0.56); const a = this.stoss > 0 ? Math.sin((1 - this.stoss) * Math.PI) : 0, wein = g.userData.art === 'wein'; g.position.y = g.userData.ort[1] + a * (wein ? 0.1 : 0.06) - (wein ? (1 - Math.min(1, this.seite * 1.25)) * 0.12 : 0); g.position.z = g.userData.ort[2] - a * (wein ? 0.12 : 0.22); this.handKipp = wein ? a * 1.45 : 0; if (wein) flaschenlage(g, this.handKipp); if (this.stoss > 0) this.stoss -= dt / (wein ? 0.6 : 0.42); } else this.handKipp = this.stoss = 0;      // im Hochformat rückt es zur Mitte, sonst wäre es nicht im Bild
     // Die eigenen Hände, in der Hautfarbe des eigenen Kochs. Im Hochformat rücken sie zusammen
     if (this.haende?.farbe !== FARBEN[selbst.farbe]) { if (this.haende) this.handSzene.remove(this.haende); this.haende = new Haende(FARBEN[selbst.farbe] || FARBEN[0]); this.handSzene.add(this.haende); }
@@ -326,7 +327,7 @@ export class Welt {
   figur(m) { return m.wer ? this.figuren.get(m.wer) : m.g ? this.gaeste.get(m.g) : null; }
   ereignis(m, stand) {
     const t = this.zeit, T = this.teilchen, f = this.figur(m), q = STATIONEN[m.z], hier = q && q.raum === this.raum, y = q ? q.h + 0.05 : 0, p = f?.visible && !f.imHand ? f.position : null;
-    this.buehne?.ereignis?.(this, m);
+    this.buehne?.ereignis?.(this, m, stand);
     switch (m.e) {
       case 'tuer': for (const r of ['k', 's']) this.tuer[r].v += (m.raum === r ? 7.5 : -7.5) * (m.wucht || 1); break;
       case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = dingBild(m.f.ding); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t, wein: m.f.ding.art === 'wein' && m.f.ding.rest > 0 }); } break;

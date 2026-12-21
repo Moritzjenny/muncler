@@ -134,8 +134,9 @@ function laengs(seiten, breiten, r) {    // Richtungen für längliche Dinge ent
   return aus;
 }
 
-export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2, schnitzel: 3, wurst: 2, zitrone: 2, kartoffelsalat: 2, buerli: 3, erbse: 3, hackball: 3, stock: 2, penne: 2 };
+export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2, schnitzel: 3, wurst: 2, zitrone: 2, kartoffelsalat: 2, buerli: 3, erbse: 3, hackball: 3, stock: 2, penne: 2, roesti: 2, hoernli: 2, apfelmus: 2 };
 export const STEAK_DICKE = [0.042, 0.052, 0.062, 0.078];     // «wenn's fett ist» dauert es länger
+export const ROESTI_DICKE = 0.026;
 
 function ebenen(z, v) {
   const r = zufall(v * 97 + z.length * 13 + z.charCodeAt(1));
@@ -172,6 +173,12 @@ function ebenen(z, v) {
   else if (z === 'penne') { mit(laengs(7, [-68, 0, 68], r), huelle([[-0.034, 0, 0, 0.0145], [0.034, 0, 0, 0.0145]]), 0.008); const w = v ? 0.82 : -0.82; aus.push([einheit([1, w, 0]), 0.031], [einheit([-1, -w, 0]), 0.031]); }      // schräg abgeschnitten
   else if (z === 'buerli') { mit(rundum(46, r), huelle([[-0.01, 0.004, 0, 0.054, 0.04, 0.047 + v * 0.003], [0.016, 0.008, 0.003, 0.046, 0.042, 0.044]]), 0.05); aus.push([[0, -1, 0], 0.02]); }      // Chilbi: ein Brötchen mit knuspriger Kruste, unten flach
   else if (z === 'kartoffelsalat') { mit(rundum(38, r), huelle([[-0.012, 0, 0, 0.05, 0.034, 0.046], [0.022, 0.004 + v * 0.006, 0.006, 0.04, 0.034, 0.04]]), 0.09); aus.push([[0, -1, 0], 0.012]); }      // eine Kelle voll: ein Klacks, unten flach
+  else if (z === 'roesti') {      // Goldener Ochsen: ein flacher, runder Kuchen mit unruhigem Rand. Er entsteht in der Pfanne aus klein geschnittener Kartoffel (ROESTI in orte/ochsen.js)
+    const t = ROESTI_DICKE / 2, f = 0.006, w2 = Math.SQRT1_2, k = 23, R = 0.112 + v * 0.004;
+    aus.push([[0, 1, 0], t], [[0, -1, 0], t]);
+    for (let i = 0; i < k; i++) { const a = ((i + (r() - 0.5) * 0.3) / k) * 2 * Math.PI, n = [Math.cos(a), 0, Math.sin(a)], d = R * (1 - r() * 0.05); aus.push([n, d], [[n[0] * w2, w2, n[2] * w2], (d + t - f) * w2], [[n[0] * w2, -w2, n[2] * w2], (d + t - f) * w2]); }
+  } else if (z === 'hoernli') mit(laengs(7, [-70, 0, 70], r), huelle([[-0.017, 0, 0, 0.0135], [0.017, 0.003 + v * 0.002, 0, 0.0135]]), 0.008);      // Magronen: kurz und dick, sie rollen
+  else if (z === 'apfelmus') { mit(rundum(38, r), huelle([[-0.012, 0, 0, 0.05, 0.027, 0.046], [0.02, 0.003 + v * 0.005, 0.006, 0.04, 0.027, 0.04]]), 0.05); aus.push([[0, -1, 0], 0.01]); }      // eine Kelle voll: ein Klacks, unten flach
   return aus;
 }
 

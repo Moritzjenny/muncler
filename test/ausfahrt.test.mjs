@@ -33,7 +33,7 @@ test('Jeder gebaute Ort hat einen Grundriss, in dem man an alles herankommt', ()
     }
     for (let i = 0; i < 4; i++) { const [x, z] = PLAN.START(i); assert.ok(frei('k', x, z, 0.27), `${o.id}: Koch ${i} steht zu Beginn in etwas drin`); }
     for (const raum of ['k', 's']) { const t = vorTuer(raum, 0.6); assert.ok(frei(raum, t.x, t.z, 0.27), `${o.id}: Vor der Tür (${raum}) steht etwas`); }
-    for (const z of gerichteVon(o.id).flatMap((g) => GERICHTE[g].teile)) { assert.ok(PLAN.VORRAT[z.z], `${o.id}: kein Vorrat für ${z.z}`); if (z.art === 'gekocht') assert.ok(PLAN.TOEPFE.length || PLAN.KESSEL_ORTE.length, `${o.id}: ${z.z} braucht einen Topf oder Kessel`); if (z.art === 'gebraten') assert.ok(PLAN.PFANNEN.length, `${o.id}: ${z.z} braucht eine Pfanne`); }
+    for (const z of gerichteVon(o.id).flatMap((g) => GERICHTE[g].teile)) { assert.ok(PLAN.VORRAT[ZUTATEN[z.z].aus?.z || z.z], `${o.id}: kein Vorrat für ${z.z}`); if (z.art === 'gekocht') assert.ok(PLAN.TOEPFE.length || PLAN.KESSEL_ORTE.length, `${o.id}: ${z.z} braucht einen Topf oder Kessel`); if (z.art === 'gebraten') assert.ok(PLAN.PFANNEN.length, `${o.id}: ${z.z} braucht eine Pfanne`); }      // aus: Die Rösti entsteht in der Pfanne aus Kartoffel
   }
   amOrt(FINALE);
 });

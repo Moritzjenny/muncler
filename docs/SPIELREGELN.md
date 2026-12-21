@@ -423,3 +423,55 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Tabletts:** Es gibt 8 (zu zweit 9, zu dritt 10, zu viert 11). Nach dem Essen bringt der Gast seins zur Rückgabe: Es rutscht
   schmutzig in die Spüle. Die Rückgabe fasst 6; ist sie voll, bleibt das Tablett auf dem Tisch stehen und muss abgeräumt werden. Ohne
   sauberes Tablett auf dem Stapel steht die Schlange: abwaschen.
+
+### Goldener Ochsen (Dorfbeiz, Stufen 7 bis 9)
+
+- **Ein Abend** dauert 300 Sekunden und läuft wie im Finale: Der Gast setzt sich an einen der vier kleinen Tische, man nimmt die
+  Bestellung auf, kocht, richtet an, trägt den Teller durch die Schwingtür, serviert und redet sich heraus. Gleichzeitig besetzt
+  sind allein 2 Tische, zu zweit und zu dritt 3, zu viert 4; am dritten Abend (Jassturnier) einer mehr. Keine Karten, kein Wein,
+  kein Hummer, keine Küchenbesichtigung, kein Kritiker. Im Laden gibt es hier nur den Wecker.
+- **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce (22 Franken), Rösti nature mit Zwiebelsauce (14); ab dem zweiten Abend
+  Älplermagronen (19): Magronen (mindestens 4 auf dem Teller) und drei Stück Kartoffel aus dem Topf, dazu eine Kelle Apfelmus.
+  Die Magronen kommen als Handvoll (6 Stück) aus der Blechdose, das Apfelmus fertig aus dem Steinguttopf.
+  Was mit Magronen und Kartoffel zusammen aus dem Topf kommt, bringt wie im Finale Flüssigkeit auf den Teller: hier ist es heller Rahm
+  (`PLAN.BRUEHE`), keine Brühe. Er zählt nicht als Makel.
+- **Rösti:** Kartoffel auf dem Brett klein schneiden (kein Stück grösser als 30 % einer Kartoffel, zusammen mindestens 60 %: sechs
+  Stücke aus einer Kartoffel reichen), alles in die Pfanne, dann «Zusammendrücken» (Taste R). Sind Stücke zu gross oder ist es zu
+  wenig, sagt das Spiel es, und nichts geht verloren. Die Rösti brät wie ein Stück Fleisch, aber der Wender ist zu klein: Man
+  schwenkt die Pfanne (Leertaste halten und loslassen). Mit etwa halber Kraft dreht sie sich einmal; mit zu wenig fällt sie
+  zurück, mit voller überdreht sie und rutscht zur Seite. Welche Seite oben liegt, zählt für die Wünsche «hell» und «dunkel».
+- **Zapfen:** Am Buffet in der Stube, mit leeren Händen. Halten zapft, links und rechts neigt das Glas. Ins aufrechte Glas
+  schäumt es stark, ins schräge kaum; der Schaum fällt langsam zusammen. Was über den Rand läuft, geht daneben: Ab 0,3 Glas
+  liegt eine Pfütze vor dem Buffet. «Fertig» nimmt die Stange in die Hand (man kann sie auch ins Tropfblech leeren).
+  **Eine schöne Stange** hat mindestens 64 % Bier und darüber 10 bis 27 % Schaum (zwei Finger). Sind Bier und Schaum zusammen
+  weniger als 55 %, ist sie knapp (halber Preis); über 36 % Schaum ist «mehr Schaum als Bier», unter 5 % ist sie schal. Alles
+  dazwischen geht als Stange durch.
+- **Die Stange am kleinen Tisch:** Allein will jeder dritte Gast eine (zu zweit 40 %, zu dritt 50 %, zu viert 55 %): Das Bierglas
+  steht über seinem Kopf und auf dem Zettel. 5 Franken, für eine schöne 3 Franken Trinkgeld dazu; wer sie hat, wartet 25
+  Sekunden länger aufs Essen (bei einer schlechten die Hälfte).
+- **Die Glocke** am Ende des Passes hört man in beiden Räumen. Steht ein fertig angerichteter Teller auf dem Pass, wartet jeder
+  Gast, der auf sein Essen wartet, 10 Sekunden länger (einmal je Teller). Wer viermal läutet, ohne dass etwas Neues dasteht,
+  bekommt vom Stammtisch einen Spruch und kostet 2 Punkte Laune.
+- **Der Stammtisch:** Drei sitzen von Anfang an da (ihre Gläser sind verschieden voll), die Pöstlerin kommt nach etwa 70
+  Sekunden. Sie gehen den ganzen Abend nicht. Ein volles Glas reicht allein etwa 330 Sekunden (zu zweit 230, zu dritt 175, zu
+  viert 140; jeder trinkt etwas anders schnell). Ist es leer, hebt er es: Das Bierglas steht über seinem Kopf, und das Spiel
+  sagt es an. Bekommt er 85 Sekunden lang nichts (zu zweit 70, zu dritt 60, zu viert 52), murrt er, die Laune sinkt um 8, und
+  die Frist beginnt neu. Jede Stange kommt mit 5 Franken auf den Deckel, eine schöne mit 2 Franken mehr.
+- **Die Laune** des Tischs geht von 0 bis 100 und beginnt bei 55. Unter der Uhr steht sie in einem Wort (bestens ab 80, zufrieden
+  ab 55, mürrisch ab 30, sonst sauer). Eine schöne Stange +5, eine rechte +2, eine knappe −2, zu viel Schaum −4, schal −3.
+  Ein Teller mit Note 8,5 oder besser +10, ab 6 +4, ab 3 −6, darunter −12; ein erfüllter Wunsch +5. Wer vergeblich aufs
+  Bestellen oder aufs Essen wartet, isst heute nichts mehr: −10. Ein Treffer mit Geworfenem: −8 und ein halber Stern.
+- **Der Stammtisch isst** ab dem zweiten Abend: allein zwei von ihnen, zu zweit drei, sonst alle vier, der erste nach etwa 45
+  Sekunden, die andern im Abstand von 75 (zu zweit 55, zu dritt 45, zu viert 38). Jeder bestellt, was er immer nimmt, und so,
+  wie er es immer will: Rösti nature HELL (die helle Seite oben, Bräune 0,3 bis 0,85), Rösti mit Bratwurst DUNKEL (1 bis 1,65),
+  Magronen mit dem Apfelmus OBENDRAUF oder DANEBEN. Das Essen kommt auf den Deckel, der Teller bleibt stehen und will abgeräumt
+  werden, und es wird weitergejasst.
+- **Die Runde** (nur am dritten Abend, nach etwa 105 und 215 Sekunden): 12 Sekunden vorher sagt das Spiel sie an. Dann sind alle
+  Gläser leer. Stehen alle Stangen innert der anderthalbfachen Frist, gibt das +8 Laune obendrauf.
+- **Zahltag:** Nach Feierabend, sobald die Stube sonst leer ist, zahlt der Stammtisch die Zeche: bei Laune ab 80 130 % und ein halber Stern dazu, ab
+  55 alles, ab 30 60 %, darunter ein Viertel und ein halber Stern weg.
+- **Meinungen:** Geht eine Rösti an einen anderen Tisch, sagt in 70 % der Fälle einer vom Stammtisch, ob sie nach seinem Geschmack
+  ist. Trifft sie ihn, gibt das einen Punkt Laune; sonst kostet es nichts.
+- **Wünsche** an den kleinen Tischen (am zweiten Abend 40 %, am dritten 50 %): Rösti hell, Rösti dunkel, ohne Zwiebelsauce,
+  Apfelmus obendrauf, Apfelmus daneben.
+- **Titel in der Zeitung:** Zapfmeister (schöne Stangen), Röstikönig (zusammengedrückte Rösti), Glöckner vom Ochsen.
