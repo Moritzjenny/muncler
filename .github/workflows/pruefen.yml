@@ -14,7 +14,8 @@ concurrency:
 jobs:
   pruefen:
     name: Prüfungen, Bau und Probe im Browser
-    runs-on: ubuntu-latest
+    # Fest 24.04 statt «latest»: Der Browser der Probe (Playwright 1.57) kennt neuere Ubuntu noch nicht. Erst mit einem neueren playwright-core anheben
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -25,15 +26,22 @@ jobs:
       - run: npm ci
       - name: Prüfungen (Regeln, Physik, Server)
         run: npm test
+      # Das Licht zu backen dauert hier rund sechs Minuten. Es wird darum nur neu gerechnet, wenn sich an den Räumen etwas geändert hat
       - name: Gebackenes Licht vom letzten Mal
         id: licht
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: web/raum-*.bin
           key: raum-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'package-lock.json') }}
       - name: Licht backen
         if: steps.licht.outputs.cache-hit != 'true'
         run: npm run raum
+      - name: Gebackenes Licht aufheben
+        if: steps.licht.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: web/raum-*.bin
+          key: ${{ steps.licht.outputs.cache-primary-key }}
       - name: Bauen
         run: npm run bau
       - name: Browser für die Probe
