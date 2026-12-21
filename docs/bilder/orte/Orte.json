@@ -1,0 +1,322 @@
+[
+  {
+    "nr": 1,
+    "name": "Letzte Ausfahrt",
+    "typ": "Autobahnraststätte",
+    "licht": "Regen am Morgen",
+    "szene": "Ein Reisecar hält. Unter der flackernden Röhre warten die ersten roten Tabletts.",
+    "ordner": "01-Letzte-Ausfahrt",
+    "palette": {
+      "Senfgelb": "#EBA329",
+      "Ketchup": "#B53622",
+      "Creme": "#EED7AB",
+      "Petrol": "#365456",
+      "Stahl": "#948779",
+      "Boden": "#64554B"
+    },
+    "gaeste": [
+      "Chauffeur mit rotweisser Kappe",
+      "Reisecar-Gast im Trainingsanzug",
+      "Mutter im gelben Mantel"
+    ],
+    "gerichte": [
+      "Schnitzel mit Pommes und Zitrone",
+      "Bratwurst mit Kartoffelsalat"
+    ],
+    "kueche": "Links lagern, hinten frittieren, an der Insel anrichten. Kaffee und Tabletts gehören direkt an die gelbe Durchreiche rechts.",
+    "gaestebereich": "Die Schiene links führt bis zur Kasse. Zwischen beiden gelben Tischen bleibt der Weg zum Fenster frei. Den Bus hinter der Scheibe als grosse Farbfläche zeigen.",
+    "detail": "Das Warnschild steht neben der Pfütze. Eine Portion Pommes liegt genau dort, wo schon jemand gewischt hat.",
+    "bauteile": [
+      "Rote Tabletts",
+      "Kaffeemaschine",
+      "Frittierkorb",
+      "Automat",
+      "Warnschild"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  },
+  {
+    "nr": 2,
+    "name": "Chilbi",
+    "typ": "Imbisswagen",
+    "licht": "Blaue Stunde",
+    "szene": "Die Blasmusik steht schon an der Klappe. Drinnen wollen zwei Köche gleichzeitig am Senf vorbei.",
+    "ordner": "02-Chilbi",
+    "palette": {
+      "Lack": "#11766F",
+      "Markise": "#DA4038",
+      "Vanille": "#FFEDC3",
+      "Lichter": "#FFC64F",
+      "Abend": "#23345C",
+      "Metall": "#B3AAA0"
+    },
+    "gaeste": [
+      "Stammkundin mit Schürze",
+      "Kind mit Zuckerwatte",
+      "Tubist in roter Uniform"
+    ],
+    "gerichte": [
+      "Bratwurst im Brot mit Senf",
+      "Erdbeercrêpe in Papier"
+    ],
+    "kueche": "Die U-Form hält die Mitte frei. Grill und Fritteuse links, Brötchen und Saucen unter der Klappe, Crêpeplatte rechts.",
+    "gaestebereich": "Der Weg der Gäste führt diagonal zur offenen Klappe. Die Stehtische rechts liegen ausserhalb der Schlange. Das Riesenrad bleibt Kulisse.",
+    "detail": "Eine Bratwurst rollt unter dem Wagen hervor. Durch die Klappe sieht der Koch nur den oberen Rand der Tuba.",
+    "bauteile": [
+      "Wagenhülle",
+      "Streifenmarkise",
+      "Glühbirnen",
+      "Papierboote",
+      "Tuba"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  },
+  {
+    "nr": 3,
+    "name": "Mensa",
+    "typ": "Berufsschule",
+    "licht": "Kurz vor zwölf",
+    "szene": "Drei Kessel, drei Fächer. Die erste Erbse rollt schon unter den Schöpftisch.",
+    "ordner": "03-Mensa",
+    "palette": {
+      "Mint": "#8AAE93",
+      "Sonnengelb": "#F4BB2E",
+      "Tablett": "#517EB0",
+      "Birke": "#E8BB73",
+      "Edelstahl": "#B6AFA4",
+      "Fenster": "#36545B"
+    },
+    "gaeste": [
+      "Lernender mit Kopfhörern",
+      "Studentin mit Rucksack",
+      "Bauarbeiter mit Helm"
+    ],
+    "gerichte": [
+      "Hackbällchen mit Stock und Erbsen",
+      "Penne mit Tomatensauce und Käse"
+    ],
+    "kueche": "Kessel und Einsatzschalen stehen in derselben Reihenfolge. Die drei Farben der Beilagen helfen beim Portionieren. Hinten rechts bleibt der Weg zur Schwingtür frei.",
+    "gaestebereich": "Tabletts laufen links über die Rollen. Rechts stehen zwei Tischreihen und das Rückgaberegal. Zwischen Anstehen und Rückgabe genug Platz zum Kreuzen lassen.",
+    "detail": "Die Uhr über der gelben Tür kündigt den Ansturm an. Der Schöpflöffel liegt am Boden.",
+    "bauteile": [
+      "Kippkessel",
+      "Einsatzschalen",
+      "Dreifachtablett",
+      "Rollenbahn",
+      "Schulhausuhr"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  },
+  {
+    "nr": 4,
+    "name": "Goldener Ochsen",
+    "typ": "Dorfbeiz",
+    "licht": "Herbstnachmittag",
+    "szene": "Der erste Tischservice führt direkt an die Jassrunde. Alle vier wissen, wie die Rösti richtig geht.",
+    "ordner": "04-Goldener-Ochsen",
+    "palette": {
+      "Tanne": "#23452D",
+      "Kupfer": "#C1733D",
+      "Karo": "#B8342D",
+      "Salbei": "#929456",
+      "Täfer": "#75412A",
+      "Putz": "#F6DFBE"
+    },
+    "gaeste": [
+      "Bauer mit Federhut",
+      "Jasserin mit runder Brille",
+      "Pöstlerin mit Ledertasche"
+    ],
+    "gerichte": [
+      "Rösti mit Bratwurst und Zwiebelsauce",
+      "Älplermagronen mit Apfelmus"
+    ],
+    "kueche": "Gusseisenherd links, Rösti auf der Insel, Glocke am Pass. Der goldene Ochsenkopf markiert die Verbindung in die Stube.",
+    "gaestebereich": "Vom Durchgang zwischen Kachelofen und Theke gelangt man zum runden Stammtisch. Ein freier Stuhl zeigt, wo die Pöstlerin gleich Platz nehmen könnte.",
+    "detail": "Eine Spur Zwiebelsauce führt vom Herd zur Glocke. Am Stammtisch hebt schon jemand den leeren Krug.",
+    "bauteile": [
+      "Ochsentür",
+      "Kachelofen",
+      "Zapfhahn",
+      "Jasskarten",
+      "Karostoff"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  },
+  {
+    "nr": 5,
+    "name": "Berghütte",
+    "typ": "Sonnenterrasse",
+    "licht": "Wintermittag",
+    "szene": "Wenn die rote Gondel über dem Geländer auftaucht, bleibt nur noch wenig Zeit zum Nachlegen.",
+    "ordner": "05-Berghuette",
+    "palette": {
+      "Arve": "#D99B5F",
+      "Emaille": "#315C79",
+      "Signalrot": "#D5332C",
+      "Schnee": "#F4F8FB",
+      "Eis": "#99C9EF",
+      "Ofen": "#383536"
+    },
+    "gaeste": [
+      "Skifahrer im blauen Anzug",
+      "Wanderer mit Bommelmütze",
+      "Skilehrerin in Rot"
+    ],
+    "gerichte": [
+      "Rösti mit Spiegelei",
+      "Käsefondue mit Brotwürfeln"
+    ],
+    "kueche": "Der schwarze Holzofen sitzt links neben dem Holzvorrat. Auf der Insel bleiben Käserad, Brot und Caquelon als drei klar lesbare Formen.",
+    "gaestebereich": "Die Ausgabe öffnet sich links zur Terrasse. Die Bänke stehen versetzt, damit der Weg für Skischuhe breit bleibt. Schnee nur entlang der Ränder.",
+    "detail": "Die Gondel liefert die nächste Gruppe. Der erste Gast zieht einen viel zu langen Käsefaden aus dem Topf.",
+    "bauteile": [
+      "Holzofen mit Glut",
+      "Scheite",
+      "Caquelon",
+      "Skiständer",
+      "Gondel"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  },
+  {
+    "nr": 6,
+    "name": "Hochzeit am See",
+    "typ": "Festzelt",
+    "licht": "Sommerdämmerung",
+    "szene": "Zwei Hände am Tortenständer. Im Saal ist das erste Stück schon verschwunden.",
+    "ordner": "06-Hochzeit",
+    "palette": {
+      "Zelt": "#FFEBD1",
+      "Rose": "#DB8B8B",
+      "Blätter": "#617343",
+      "Messing": "#CD963E",
+      "Parkett": "#B37246",
+      "See": "#67658C"
+    },
+    "gaeste": [
+      "Braut mit Rosenkranz",
+      "Bräutigam mit Fliege",
+      "Brautmutter mit rosa Hut"
+    ],
+    "gerichte": [
+      "Dreistöckige Rosentorte",
+      "Apérohäppchen auf Goldtablett"
+    ],
+    "kueche": "Links stehen Kühlkisten und Blechwagen. In der Mitte braucht die Torte rundum Platz. Der Weg vom Rolltisch zur Ausgabe bleibt frei von Zeltstangen.",
+    "gaestebereich": "Tische an den Rand, Tanzfläche in die Mitte. Seitlich am Paar vorbei führt ein längerer Weg zum Tortenwagen. Der Rosenbogen öffnet den Blick zum See.",
+    "detail": "Die Torte neigt sich beim Tragen. Das fehlende Stück und ein paar Krümel verraten den kleinen Gast.",
+    "bauteile": [
+      "Tortenetagen",
+      "Rolltisch",
+      "Lampions",
+      "Rosenbogen",
+      "Stuhlschleifen"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  },
+  {
+    "nr": 7,
+    "name": "Speisewagen",
+    "typ": "Panoramazug",
+    "licht": "Sonnenuntergang",
+    "szene": "Der Gang ist gerade. Die Strecke macht eine Kurve. Das erste Brötli ist schon unterwegs.",
+    "ordner": "07-Speisewagen",
+    "palette": {
+      "Petrol": "#174D5B",
+      "Nussbaum": "#754026",
+      "Messing": "#D79C42",
+      "Leinen": "#FFE9C6",
+      "Abendrot": "#F09561",
+      "Uniform": "#23334B"
+    },
+    "gaeste": [
+      "Reisende mit Blütenhut",
+      "Kondukteur mit Schirmmütze",
+      "Fotograf mit Kamera"
+    ],
+    "gerichte": [
+      "Tomatensuppe mit Brötli",
+      "Schokoladentorte mit Kaffee"
+    ],
+    "kueche": "Zwei parallele Arbeitszeilen flankieren den Gang. Links werden Teller gespült und Kaffee gekocht, rechts wird geschnitten und gebraten. Messingrelinge fangen Rutschendes auf.",
+    "gaestebereich": "Die Stirntür bleibt in der Bildmitte. Tischnischen und Gepäckablagen als wiederholbare Module bauen. Nur die Landschaft hinter den Fenstern bewegt sich.",
+    "detail": "Ein loses Brötli rollt vor dem Kondukteur her. Derselbe Richtungswechsel ist am rutschenden Teller in der Küche zu sehen.",
+    "bauteile": [
+      "Stirntür",
+      "Messingreling",
+      "Polsterbank",
+      "Gepäcknetz",
+      "Tischlampe"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  },
+  {
+    "nr": 8,
+    "name": "Muncler Cuisine",
+    "typ": "Fünf-Sterne-Finale",
+    "licht": "Abendservice",
+    "szene": "Vor der Schwingtür prüft der Kritiker die Sauce. Dahinter hat sich der Hummer selbständig gemacht.",
+    "ordner": "08-Muncler-Cuisine",
+    "palette": {
+      "Smaragd": "#104F35",
+      "Gold": "#E3AC3C",
+      "Burgunder": "#941F2B",
+      "Porzellan": "#FFF0CD",
+      "Nussbaum": "#60331F",
+      "Nacht": "#263054"
+    },
+    "gaeste": [
+      "Kritiker mit Monokel",
+      "Dame mit Perlenkette",
+      "Signora im goldenen Kleid"
+    ],
+    "gerichte": [
+      "Steak mit Kartoffeln und Jus",
+      "Fischfilet mit Karotten und Zitrone"
+    ],
+    "kueche": "Das bestehende Layout beibehalten. Gemüse links, Herd unter der grünen Haube, zwei Bretter auf der Mittelinsel, Spüle und Pass rechts. Die Ente markiert die Schwingtür.",
+    "gaestebereich": "Vier weisse Rundtische rahmen den roten Läufer ein. Flügel links, Porträts rechts. Für die Türpositionen und die tatsächliche Tischanordnung gilt der bestehende Spielraum.",
+    "detail": "Der Kritiker sitzt mit freiem Blick auf die Tür. Der rote Hummer hebt sich deutlich vom grünen Schachbrett ab.",
+    "bauteile": [
+      "Doppeltür",
+      "Ente",
+      "Flügel",
+      "Tischlampen",
+      "Hummer"
+    ],
+    "bilder": [
+      "01-Kueche.webp",
+      "02-Gaeste.webp",
+      "03-Figuren-und-Gerichte.webp"
+    ]
+  }
+]

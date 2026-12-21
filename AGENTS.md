@@ -10,6 +10,7 @@ Einstieg für alle, die am Spiel arbeiten (Menschen und KI-Agenten). Bei grösse
 | `docs/STAND.md` | was fertig ist, was geprüft ist, was als Nächstes kommt |
 | `docs/DEPLOYMENT.md` | Server, Webseite, Admin-Seite |
 | `docs/bilder/` | Konzeptbilder von Moritz: sie geben Stil, Kamera, Farben und Minispiele vor |
+| `docs/bilder/orte/` | Vorlagen für die acht Orte der Version 16: je Ort Küche, Gästebereich, Figuren und Gerichte; `Bauvorlage.md` erklärt sie, `Orte.json` hat Farben und Listen |
 
 ## In einem Satz
 

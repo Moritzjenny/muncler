@@ -176,7 +176,10 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
   zu Ort hoch, am Schluss steht das edle Restaurant von heute. Jeder Ort hat eigene Gäste, eigene Gerichte und einen eigenen Kniff.
   Vorschlag: Raststätte «Letzte Ausfahrt» (Tablettschiene), Imbisswagen an der Chilbi (alles auf 2 m², durch die Klappe), Mensa (schöpfen im
   Takt), Dorfbeiz (Stammtisch), Berghütte (Holzofen, die Gondel kommt), Hochzeit im Festzelt (Tabletts durch Tanzende, Torte),
-  Speisewagen (alles rutscht), Muncler Cuisine. Zuerst Raststätte, Mensa, Hochzeit. Ein anderer Agent macht die Bilder dazu.
+  Speisewagen (alles rutscht), Muncler Cuisine. Zuerst Raststätte, Mensa, Hochzeit.
+  **Die Vorlagen des zweiten Agenten liegen in `docs/bilder/orte/`** (je Ort Küche, Gästebereich, drei Gäste und zwei Gerichte; `Bauvorlage.md`
+  beschreibt Stationen, Laufwege und Farben). Die Küchen folgen dem heutigen Plan: Vorrat links, Hitze hinten, Insel in der Mitte,
+  Durchreiche rechts. Die Figuren der Gäste baut der zweite Agent. Gebaut wird erst nach Absprache mit Moritz.
   **Die Sprüche der Gäste hängen am Ort:** Was jetzt in `daten.js` steht (Entsetzen, Würfe, Lob, Tadel), passt zum Sternelokal; jeder Ort
   braucht dieselben Reaktionen in seinem eigenen Ton (der Lastwagenfahrer sagt etwas anderes als Lady Safran).
 
