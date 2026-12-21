@@ -157,7 +157,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 193 Prüfungen (7 davon für die Gliederung der Orte, 29 für Raststätte und Laufbahn), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 194 Prüfungen (7 davon für die Gliederung der Orte, 30 für Raststätte und Laufbahn), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.

@@ -150,6 +150,14 @@ test('Laufbahn: Orte, die es noch nicht gibt, werden übersprungen; im freien Sp
   frisch.einstellen({ stufe: 99999 }); assert.equal(frisch.z.ort, FINALE); assert.ok(frisch.z.stufe <= 999);
 });
 
+test('Wer dazukommt, steht nie auf einem Kollegen, egal welche Farben gewählt sind', () => {
+  for (const ort of [FINALE, 'ausfahrt']) for (const farben of [[1, 2], [3, 3, 0], [2, 0, 1, 3]]) {
+    const k = new Kueche({ r: zufall(3), senden() {} }); k.einstellen({ ort }); farben.forEach((f, i) => k.beitreten('p' + i, 'Koch ' + i, f)); amOrt(ort); const sp = Object.values(k.z.sp);
+    for (const a of sp) { assert.ok(frei('k', a.x, a.z, 0.27), `${ort}: niemand steht in den Möbeln`); for (const b of sp) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.6, `${ort} mit Farben ${farben}: ${a.name} und ${b.name} stehen am selben Fleck`); }
+  }
+  amOrt(FINALE);
+});
+
 test('Zwei Küchen an verschiedenen Orten stören sich nicht', () => {
   const a = new Kueche({ r: zufall(5), senden() {} }), b = new Kueche({ r: zufall(5), senden() {} }); a.beitreten('x', 'X', 0); b.beitreten('y', 'Y', 0); a.einstellen({ stufe: 1 }); a.los([]); b.z.abend = 2; b.los([]); b.plan.kontrolle = b.plan.hummer = 1e9;
   for (let i = 0; i < 30 * 120; i++) { a.schritt(1 / 30); b.schritt(1 / 30); }

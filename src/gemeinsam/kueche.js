@@ -80,7 +80,7 @@ export class Kueche {
     if (!s) {
       if (Object.keys(z.sp).length >= D.MAX_SPIELER) return null;
       const frei = D.FARBEN.map((_, i) => i).filter((i) => !Object.values(z.sp).some((x) => x.farbe === i));
-      const [x, zz] = PLAN.START(frei[0]); s = z.sp[id] = { id, name, farbe: frei.includes(wunsch) ? wunsch : frei[0], raum: 'k', x, z: zz, w: Math.PI, g: 0, hand: null, mini: null, liegt: 0, da: true };
+      const farbe = frei.includes(wunsch) ? wunsch : frei[0], [x, zz] = PLAN.START(farbe); s = z.sp[id] = { id, name, farbe, raum: 'k', x, z: zz, w: Math.PI, g: 0, hand: null, mini: null, liegt: 0, da: true };      // der Platz gehört zur Farbe: So stehen nie zwei am selben Fleck, auch wenn die erste Farbe frei bleibt
       if (z.phase === 'abend' && this.koeche.length > 1) { z.stapel++; this.neu('stapel'); }
     }
     s.da = true; s.name = name; this.neu('sp/' + id);
