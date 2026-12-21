@@ -14,6 +14,10 @@ export const hatGeraet = (z, g) => !!z.besitz?.includes(g) && regeln(z.ort).lade
 export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.ab || 1) <= z.abend; };
 /** So voll ist die Tasse unter der Kaffeemaschine gerade (1 = voll, mehr läuft über) */
 export const kaffeeVoll = (g, t) => (g?.tasse ? Math.max(0, Math.min(KAFFEE.ueber, (t - g.seit) / KAFFEE.dauer)) : 0);
+/** Wie eine Stange ankommt (h: { voll, schaum }, B: BIER am Ort): gut (zwei Finger Schaum), recht, knapp (halb leer), schaum (mehr Hut als Bier), schal (keine Krone) */
+export const bierArt = (h, B) => { const v = h.voll || 0, k = h.schaum || 0; return v + k < B.knapp ? 'knapp' : k > B.schaumig ? 'schaum' : k < B.schal ? 'schal' : k >= B.gut[0] && k <= B.gut[1] && v >= B.bier ? 'gut' : 'recht'; };
+/** Will an diesem Tisch gerade jemand eine Stange? Am kleinen Tisch, wer eine bestellt hat. Am Stammtisch jeder, dessen Glas (fast) leer ist */
+export const bierWill = (z, id) => { const t = z.tische[id], g = t?.gast && z.gaeste[t.gast]; if (!g) return false; return g.fest ? ['stamm', 'bestellen', 'wartet', 'isst'].includes(g.zustand) && t.glas < datenVon(z.ort).STAMM.fast : !!g.durst && !g.glas && ['wartet', 'isst'].includes(g.zustand); };
 /** Mensa: Wie steht es um das, was im Kessel ist? roh, gar, verkocht; dazu «setzt an» und «angebrannt» */
 export const kesselStand = (g, K) => { if (!(g?.n > 0)) return ''; const a = g.b > GAR.verbrannt ? 'angebrannt' : !g.gar && g.ruhe > K.ansetzen[g.zutat] * 0.7 ? 'setzt an' : ''; return (g.k < GAR.roh + 0.12 ? 'noch roh' : g.k > GAR.matsch ? 'verkocht' : 'gar') + (a ? ', ' + a : ''); };
 /** Ist in dieser Schale noch eine Kelle drin? */
@@ -103,6 +107,10 @@ export function aktionen(z, sp, id) {
       if (teller && kunde) return [reichen];      // hier steht schon ein anderer Teller: den eigenen gleich aus der Hand hinüber
       return stuecke && passt(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
     }
+    case 'zapf':      // der Zapfhahn in der Stube: Gezapft wird in einem Minispiel, heraus kommt eine Stange in der Hand
+      if (h?.art === 'bier') return [A('weg', 'Ins Tropfblech leeren')];
+      return h || besetzt ? [] : [A('mini', 'Eine Stange zapfen')];
+    case 'glocke': return [A('laeuten', 'Läuten')];      // die Glocke am Pass: Man hört sie in beiden Räumen
     case 'kaffee':      // füllt eine Tasse von selbst. Wer sie stehen lässt, hat eine Pfütze
       if (h?.art === 'kaffee') return [A('trinken', 'Selber trinken (macht wach und zittrig)')];
       if (h) return [];
@@ -122,6 +130,7 @@ export function aktionen(z, sp, id) {
     case 'muell':
       if (stuecke || h?.art === 'scherben') return [A('weg', 'Wegwerfen')];
       if (h?.art === 'kaffee') return [A('weg', 'Kaffee wegschütten')];
+      if (h?.art === 'bier') return [A('weg', 'Bier wegschütten')];
       if (h?.art === 'schale') return kelleDrin(h) || h.n > 0 ? [A('weg', 'Schale ausleeren')] : [];
       if (h?.art === 'sack') return [A('weg', 'Wegwerfen')];
       if (h?.art === 'teller' && regeln(z.ort).karton) return h.dreckig || h.teile.length || h.sauce?.length ? [A('weg', h.dreckig ? 'Kartonteller wegwerfen' : 'Alles in den Kübel')] : [];
@@ -135,13 +144,14 @@ export function aktionen(z, sp, id) {
       return h.art === 'wein' ? [A('zurueck', h.rest > 0 ? 'Zurückstellen' : 'Leere Flasche abstellen')] : [];
     case 'tisch': {
       const t = z.tische[id], gast = t.gast && z.gaeste[t.gast], wein = h?.art === 'wein' && h.rest > 0 && gast && !gast.glas && !t.wer;      // jeder Gast bekommt ein Glas
+      if (h?.art === 'bier') return bierWill(z, id) ? [A('bier', gast.fest ? `Stange für ${gast.name}` : 'Stange hinstellen')] : [];
       if (gast?.zustand === 'bestellen') return [A('bestellung', 'Bestellung aufnehmen')];
       if (gast?.zustand === 'wartet') {
         if (h?.art === 'teller' && !h.dreckig) return [A('servieren', 'Servieren')];
         return wein ? [A('wein', 'Wein einschenken')] : [];
       }
       if (gast?.zustand === 'isst' && gast.durst && wein) return [A('wein', 'Wein einschenken')];      // der bestellte Wein darf auch noch zum Essen kommen
-      if (t.dreckig && !gast) return !h || (h.art === 'teller' && h.dreckig && h.anzahl < 4) ? [A('abraeumen', 'Abräumen')] : [];
+      if (t.dreckig && (!gast || gast.zustand === 'stamm')) return !h || (h.art === 'teller' && h.dreckig && h.anzahl < 4) ? [A('abraeumen', 'Abräumen')] : [];      // am Stammtisch bleibt man sitzen: Dort räumt man neben dem Gast ab
       return [];
     }
   }

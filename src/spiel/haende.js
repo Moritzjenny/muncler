@@ -149,6 +149,7 @@ export const HALTEN = {
   scherben: { r: [0.085, -0.055, 0.03, 0.45, 0.1, OBEN + 0.5, 0.45, 0.25], l: 'spiegel' },
   wein: { r: [0.066, -0.03, 0.082, 0.3, -0.2, 0, 0.5, 1.58, -1.2], l: null, fest: true, lehnt: 0.15 },      // die Flasche steht in der Faust: Finger hinten herum, der Daumen quer über die Vorderseite
   kaffee: { r: [0.086, 0.012, 0.09, 0.3, -0.2, 0, 0.34, 1.45, -1.1], l: null, fest: true },      // die Tasse steht in der Faust wie die Flasche, der Henkel schaut nach links
+  bier: { r: [0.082, 0.045, 0.085, 0.3, -0.2, 0, 0.34, 1.45, -1.1], l: null, fest: true },      // Goldener Ochsen: Die Stange steht in der Faust wie die Tasse
   loescher: { r: [0.098, -0.085, 0.04, 0.55, 0.15, -0.15, 0.6, 0.35], l: [-0.085, -0.125, -0.03, 0.6, 0.1, -0.3, 0.55, 0.3] },
   mopp: { r: [0.055, -0.24, 0.13, 0.5, 0.3, 0.25, 1, 0.85], l: [-0.13, -0.3, 0.2, 0.45, 0.3, 0.3, 1, 0.85] },
   hummer: { r: [0.035, -0.085, 0.05, 0.4, 0.2, OBEN + 0.2, 0.5, 0.3], l: 'angst' },

@@ -1,6 +1,6 @@
 // Sonderwünsche der Gäste: Was steht im Rezept, und hat der Teller, was gewünscht war?
 // Der Browser zeigt damit beim Anrichten den Stand an, der Server urteilt damit beim Servieren. Beide rechnen genau gleich.
-import { koerper, drehe, strahl, zuGross } from './form.js';
+import { koerper, drehe, strahl, zuGross, braunVon, dreheZurueck, tiefe } from './form.js';
 import { GERICHTE, WUNSCH } from './daten.js';
 
 /** Das Rezept für diesen Gast: sein Gericht samt Änderungen durch Wunsch oder Motto (dann stehen die Teile bei ihm) */
@@ -58,6 +58,9 @@ export function pruefe(teller, g, saucenAnteil = 0) {
     case 'ohneerbsen': { const n = teile.filter((x) => x.z === 'erbse').length; return { ok: !n, text: n ? `${n} ${n === 1 ? 'Erbse liegt' : 'Erbsen liegen'} drauf!` : 'keine Erbse' }; }      // Mensa
     case 'doppelt': { const n = teile.filter((x) => x.z === 'stock').length; return { ok: n >= 2, text: `${Math.min(n, 2)} von 2 Kellen` }; }
     case 'ohnekaese': return { ok: !teller.gruen.length, text: teller.gruen.length ? 'da ist Käse!' : 'kein Käse' };
+    // Goldener Ochsen: Die Rösti hat zwei Seiten, und es zählt die, die oben liegt. Das Apfelmus liegt auf den Magronen oder daneben auf dem Teller
+    case 'hell': case 'dunkel': { const r = teile.find((x) => x.z === 'roesti'), hell = g.wunsch === 'hell'; if (!r) return { ok: false, text: 'keine Rösti da' }; const b = braunVon(r.b, dreheZurueck(r.q, [0, 1, 0])), [a, e] = W[g.wunsch]; return { ok: b >= a && b <= e, text: b < a ? (hell ? 'oben noch bleich' : 'oben zu hell: umdrehen?') : b > e ? (hell ? 'oben zu dunkel: umdrehen?' : 'oben verkohlt') : hell ? 'oben schön hell' : 'oben schön dunkel' }; }
+    case 'drauf': case 'daneben': { const m = teile.filter((x) => x.z === 'apfelmus'), oben = m.filter((x) => x.p[1] - tiefe(x) > W.drauf).length, drauf = g.wunsch === 'drauf'; if (!m.length) return { ok: false, text: 'kein Apfelmus da' }; return drauf ? { ok: oben > 0, text: oben ? 'obendrauf' : 'das Mus liegt unten' } : { ok: !oben, text: oben ? 'das Mus liegt obendrauf' : 'schön daneben' }; }
     case 'fein': { const n = rezept(g).teile.reduce((a, t) => a + (t.stuecke > 1 ? teile.filter((x) => x.z === t.z && zuGross([x], t)).length : 0), 0); return { ok: !n, text: n ? `${n} ${n === 1 ? 'Stück ist' : 'Stücke sind'} zu gross` : 'alles winzig' }; }
   }
   const v0 = vorlage(g.wunsch, g.zeichen); if (!v0) return { ok: true, text: '' };

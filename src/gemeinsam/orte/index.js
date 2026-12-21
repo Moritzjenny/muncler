@@ -37,7 +37,7 @@ export function naechsteStufe(n) { let m = Math.max(0, Math.floor(n)) + 1; while
 // ---------- Was an einem Ort gilt ----------
 for (const o of LEITER) if (o.plan) eintragen(o.id, o.plan);
 // Die Vorgabe ist das Finale: Tische, Überraschungskarten, Wein, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche, alle Geräte
-const VORGABE = { ausgabe: 'tisch', karten: true, wein: true, getraenk: null, hummer: true, kontrolle: true, kritiker: true, wuensche: true, laden: Object.keys(BASIS.GERAETE), tagesmenue: null };
+const VORGABE = { ausgabe: 'tisch', karten: true, wein: true, getraenk: null, hummer: true, kontrolle: true, kritiker: true, wuensche: true, roesti: false, laden: Object.keys(BASIS.GERAETE), tagesmenue: null };
 const REGELN = Object.fromEntries(LEITER.map((o) => [o.id, { ...VORGABE, ...o.regeln }]));
 export const regeln = (id) => REGELN[id] || REGELN[FINALE];
 // Zahlen und Texte: daten.js, und darüber das, was der Ort anders will. Tabellen mit Einträgen je Makel oder Lage werden Eintrag um Eintrag gemischt

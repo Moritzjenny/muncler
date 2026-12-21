@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 16.5;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
+export const VERSION = 16.6;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -32,6 +32,13 @@ export const ZUTATEN = {
   stock: { name: 'Kartoffelstock', mehr: 'Kellen Kartoffelstock', ein: 'eine Kelle Kartoffelstock', braun: 1, kern: 1, haut: 0xf6ecc0, schnitt: 0xf6ecc0, gar: 0xf3df94, farbe: '#f0dc92', kelle: 1, sack: 'Sack Kartoffelflocken' },
   hackball: { fleisch: true, name: 'Hackbällchen', mehr: 'Hackbällchen', ein: 'ein Hackbällchen', braun: 1, kern: 1, haut: 0xd49a8c, schnitt: 0xd9a79a, gar: 0x8a4f2c, farbe: '#8a4f2c', kelle: 3, sack: 'Kiste Hackbällchen' },
   penne: { name: 'Penne', mehr: 'Penne', ein: 'eine Penne', braun: 1, kern: 1, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260', kelle: 6, sack: 'Sack Penne' },
+  // Goldener Ochsen (Version 16.6). Die Rösti gibt es in keinem Vorrat: Sie entsteht in der Pfanne. aus: Dort drückt man diese Zutat zu einem Kuchen zusammen
+  // (z). stuecke: In so viele Stücke schneidet man sie dafür (das sagt der Hinweis). hoechst: Grösser darf keines sein (in ganzen Kartoffeln; ein Viertel
+  // geht durch, eine halbe hält nicht zusammen). menge: So viel braucht es zusammen mindestens.
+  // hand: so viele Stücke greift man auf einmal aus dem Vorrat. topf: so viel länger braucht es im Topf (so Kleines wäre sonst sofort verkocht)
+  roesti: { name: 'Rösti', mehr: 'Rösti', ein: 'eine Rösti', braun: 0.6, kern: 3, haut: 0xf3dc8c, schnitt: 0xf6e6a8, gar: 0xeab84c, farbe: '#e0a83c', aus: { z: 'kartoffel', stuecke: 6, hoechst: 0.3, menge: 0.6 } },
+  hoernli: { name: 'Magronen', mehr: 'Magronen', ein: 'eine Magrone', braun: 1, kern: 1, topf: 8, hand: 6, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260' },
+  apfelmus: { name: 'Apfelmus', mehr: 'Kellen Apfelmus', ein: 'eine Kelle Apfelmus', braun: 1, kern: 1, haut: 0xe6c460, schnitt: 0xecd27c, gar: 0xd9b050, farbe: '#e3c05a', fertig: true },
 };
 
 // ---------- Gerichte ----------
@@ -64,6 +71,11 @@ export const GERICHTE = {
   // kaese: so viel Reibkäse gehört mindestens darüber
   menu1: { ort: 'mensa', name: 'Menü 1', zusatz: 'Hackbällchen, Kartoffelstock und Erbsen', preis: 9, ab: 1, sauce: false, teile: [{ z: 'hackball', art: 'gekocht', stuecke: 3, mind: 2 }, { z: 'stock', art: 'gekocht', stuecke: 1, mind: 1 }, { z: 'erbse', art: 'gekocht', stuecke: 7, mind: 4 }] },
   menu2: { ort: 'mensa', name: 'Menü 2', zusatz: 'Penne mit Tomatensauce und Reibkäse', preis: 8, ab: 2, sauce: true, kaese: 3, teile: [{ z: 'penne', art: 'gekocht', stuecke: 6, mind: 4 }] },
+  // Goldener Ochsen: Die Rösti entsteht in der Pfanne aus klein geschnittener Kartoffel (ZUTATEN.roesti.aus). Die Magronen kommen als Handvoll aus der Dose:
+  // Da wird gezählt (mind), nicht geschnitten
+  roestiwurst: { ort: 'ochsen', name: 'Rösti mit Bratwurst', zusatz: 'und Zwiebelsauce', preis: 22, ab: 1, sauce: true, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'wurst', art: 'gebraten', stuecke: 1 }] },
+  roestinature: { ort: 'ochsen', name: 'Rösti nature', zusatz: 'golden, mit Zwiebelsauce', preis: 14, ab: 1, sauce: true, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }] },
+  magronen: { ort: 'ochsen', name: 'Älplermagronen', zusatz: 'Magronen und Kartoffel aus einem Topf, mit Apfelmus', preis: 19, ab: 2, sauce: false, zeit: 1.15, teile: [{ z: 'hoernli', art: 'gekocht', stuecke: 1, mind: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 3 }, { z: 'apfelmus', art: 'roh', stuecke: 1 }] },
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
@@ -181,7 +193,7 @@ export const WUENSCHE = {
   ohnesauce: { kurz: 'OHNE Sauce', tu: 'Keine Sauce nehmen!', leicht: true, sagt: ['Aber OHNE Sauce, ich bin misstrauisch!', 'Und keine Sauce! Ich will sehen, was ich esse!'], danke: ['Endlich sieht man, was man isst!', 'Ehrliche Küche!'], was: 'doch mit Sauce', frage: ['Ich sagte OHNE Sauce!', 'Was ist das Braune?'], namen: ['Luft, stark eingekocht', 'Schatten vom Steak', 'Tau der Provence'] },
   fein: { kurz: 'Alles ganz klein', tu: 'Nur ganz kleine Stücke!', sagt: ['Und bitte ganz klein geschnitten!', 'Aber fein, ich habe einen kleinen Mund!'], danke: ['So fein! Haben Sie eine Lupe benutzt?', 'Wie für ein Vögelchen!'], was: 'zu grob', frage: ['Das soll klein sein?', 'Wie gross ist denn Ihr Mund?'], namen: ['Fein, in der Grossfassung', 'Mikro-Küche, vergrössert', 'Miniatur «Elefant»'] },
 };
-export const WUNSCH = { chance: [0, 0, 0.45, 0.55, 0.6], turmRiesen: 1.35, gruen: 9, see: 0.42, deckt: 0.75, luft: 0.003, trinkgeld: 14, beides: 3 };      // chance je Abend; turmRiesen: So viel höher muss der Turm aus Riesengemüse sein, see: Anteil Sauce, deckt: so viel der Vorlage muss gemalt sein
+export const WUNSCH = { chance: [0, 0, 0.45, 0.55, 0.6], turmRiesen: 1.35, gruen: 9, see: 0.42, deckt: 0.75, luft: 0.003, trinkgeld: 14, beides: 3, hell: [0.3, 0.85], dunkel: [1, 1.65], drauf: 0.012 };      // chance je Abend; turmRiesen: So viel höher muss der Turm aus Riesengemüse sein, see: Anteil Sauce, deckt: so viel der Vorlage muss gemalt sein
 
 // ---------- Makel und ihre feinen Namen ----------
 // Wer den Namen zum richtigen Makel sagt, hat die Panne in eine Spezialität verwandelt.

@@ -1,13 +1,13 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.5.
+Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.6.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Finale | Raststätte von Moritz gespielt, Chilbi und Mensa noch nicht. Vier Orte fehlen noch und werden übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
-| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte, Chilbi und Mensa haben je acht eigene Gäste |
-| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa; sieben Minispiele mit Physik (schneiden, braten, kochen, anrichten, schöpfen, abwaschen, einschenken) | fertig |
+| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Goldener Ochsen, Finale | Raststätte von Moritz gespielt, Chilbi, Mensa und Ochsen noch nicht. Drei Orte fehlen noch und werden übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
+| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte, Chilbi, Mensa und Ochsen haben je acht eigene Gäste |
+| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen; acht Minispiele mit Physik (schneiden, braten, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen) | fertig |
 | Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -17,6 +17,35 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.5
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16.6: der Goldene Ochsen (22.12.2026, Server und Webseite)
+
+Der vierte Ort der Laufbahn (Stufen 7 bis 9). Plan und Bild: `docs/ORTE.md`, Zahlen: `docs/SPIELREGELN.md` unter «Goldener Ochsen».
+
+- **Die Beiz:** eine Küche mit Gusseisenherd, Kupferhaube, Insel, Pass und Glocke; eine Stube mit Eckbank, Buffet, Kachelofen und
+  vier kleinen Tischen. Vor den Fenstern das Dorf am späten Nachmittag. Bestellt, serviert und herausgeredet wird wie im Finale.
+- **Der Stammtisch** sitzt den ganzen Abend da und jasst: drei von Anfang an, die Pöstlerin kommt nach. Wer das leere Glas hebt,
+  will eine Stange; ab dem zweiten Abend bestellen sie zu essen, jeder mit seinem ewigen Wunsch; am dritten gibt es Runden. Der
+  Tisch hat eine Laune (sie steht unter der Uhr) und zahlt am Schluss die ganze Zeche danach.
+- **Rösti:** Kartoffel klein schneiden, in der Pfanne zusammendrücken, und dann als Ganzes wenden: Pfanne schwenken, halbe
+  Kraft. Der Wender verweigert.
+- **Zapfen:** ein neues Minispiel am Buffet. Halten zapft, links und rechts neigt das Glas; schräg gibt es wenig Schaum,
+  aufrecht viel, und er fällt zusammen. Gesucht sind zwei Finger. Die Stange trägt man in der Hand an den Tisch.
+- **Die Glocke** am Pass hört man in beiden Räumen: Steht ein fertiger Teller da, warten die Gäste geduldiger.
+- **Drei Gerichte:** Rösti mit Bratwurst und Zwiebelsauce, Rösti nature, ab dem zweiten Abend Älplermagronen mit Apfelmus (aus
+  dem Topf kommt hier Rahm statt Brühe auf den Teller). Fünf Wünsche: hell, dunkel, ohne Sauce, Mus obendrauf, Mus daneben.
+- **Die Zeitung** heisst hier «Dorf-Anzeiger»; neue Titel: Zapfmeister, Röstikönig, Glöckner vom Ochsen.
+- **Von Anfang an nach Moritz' Liste gebaut:** Lampen und Decke nur in der Ich-Sicht, Täfer und Putz bis unter das Holzband, Gläser
+  mit Innenwand und Boden, Stabellen mit der Lehne am Sitz, Bilder und Tafeln vor der Wand, Himmel und Landschaft vor Fenstern und
+  Tür (`LICHT.ferne`), die Kulisse des Nachbarraums endet an der eigenen Wand. 26 Nahaufnahmen aus der Ich-Sicht in allen Ecken
+  beider Räume; behoben: Flimmern an den Pfosten der Schwingtür (Wand und Pfosten lagen in einer Ebene), Täferleiste vor der
+  Herdrückwand, eine schwebende Leiste über dem Löscher, das Ochsenbild hinter den Vorhängen.
+- **Geprüft:** `npm test` (316), darunter `test/ochsen.test.mjs` mit 54 Prüfungen (Plan und Wege, Rösti drücken und wenden,
+  Zapfen und die fünf Arten Stange, Glocke, Durst, Laune, Essen und Runden am Stammtisch, Zahltag, Wünsche, Hinweise, Blechköche und
+  Anfänger über alle drei Abende, die Laufbahn davor und danach). Die Probe im Browser spielt den Ochsen mit. Im Browser von Hand: Rösti gedrückt und
+  gewendet, gezapft, an den Stammtisch gebracht, geläutet, Magronen angerichtet, Runde, Zahltag, Zeitung.
+- **Noch offen:** Moritz hat den Ochsen noch nicht gespielt. Das Licht ist mit 60 Strahlen gebacken (zum Hochladen wie die
+  andern Orte neu backen). Die Rösti ist eine glatte Scheibe ohne eigenes Muster.
 
 ## Neu in Version 16.5: Moritz' Korrekturen nach 16.4 (21.12.2026, Server und Webseite)
 

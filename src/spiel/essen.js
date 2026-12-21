@@ -137,7 +137,7 @@ export function tellerNetz(dreckig = false) {
     if (dreckig) for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 0.04 + (i % 5) * 0.03; b.bei(Math.cos(w) * r, TELLERHOEHE, Math.sin(w) * r, () => { b.mit(baustoff(i % 3 ? 0x6e2d0c : 0x8a6a2a, { art: 'glanz' })); b.mass(1, 0.12, 0.8); b.kugel(0.018 + (i % 4) * 0.006, 1, 0.1, i); }); }
   });
 }
-export function bruehe() { return bauen((b) => { b.mit(baustoff(0xd98f2e, { art: 'glanz' })).dreh([[0.205, 0.0265], [0, 0.0268]], 28); for (let i = 0; i < 12; i++) b.bei(Math.cos(i * 2.4) * (0.03 + i * 0.013), 0.027, Math.sin(i * 2.4) * (0.03 + i * 0.013), () => { b.mit(baustoff(0xf2bd52, { art: 'glanz' })); b.dreh([[0.008 + (i % 3) * 0.003, 0], [0, 0.0012]], 8); }); }, false); }
+export function bruehe() { const [grund, augen] = PLAN.BRUEHE || [0xd98f2e, 0xf2bd52]; return bauen((b) => { b.mit(baustoff(grund, { art: 'glanz' })).dreh([[0.205, 0.0265], [0, 0.0268]], 28); for (let i = 0; i < 12; i++) b.bei(Math.cos(i * 2.4) * (0.03 + i * 0.013), 0.027, Math.sin(i * 2.4) * (0.03 + i * 0.013), () => { b.mit(baustoff(augen, { art: 'glanz' })); b.dreh([[0.008 + (i % 3) * 0.003, 0], [0, 0.0012]], 8); }); }, false); }      // PLAN.BRUEHE: Im Ochsen ist es der Rahm der Älplermagronen, hell statt goldbraun
 
 /** Das Tablett der Mensa mit seinen drei Fächern (Masse: tablett.js). Der Boden der Fächer liegt bei y = TABLETT.dick */
 export function tablettNetz(dreckig = false) {

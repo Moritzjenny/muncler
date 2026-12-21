@@ -1,6 +1,6 @@
 # Die Laufbahn: acht Orte (Version 16)
 
-Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, die Raststätte («Letzte Ausfahrt»), die Chilbi, die Mensa und das Finale**; die vier
+Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, die Raststätte («Letzte Ausfahrt»), die Chilbi, die Mensa, der Goldene Ochsen und das Finale**; die drei
 Orte dazwischen sind Plan und werden vorerst übersprungen (siehe «Im Code» und «Reihenfolge des Bauens»). Bilder zu jedem Ort:
 `docs/bilder/orte/`, dort erklärt `Bauvorlage.md` Stationen, Laufwege und Farben.
 
@@ -121,15 +121,35 @@ unter «Chilbi».
 
 ### 4 · Goldener Ochsen (Dorfbeiz) — zum ersten Mal an den Tisch
 
-- **Ablauf:** wie das Spiel von heute im Kleinen: bestellen, kochen, anrichten, durch die Ochsentür tragen, servieren, herausreden.
-- **Küche:** Gusseisenherd links, Insel für die Rösti, Pass mit Glocke rechts (wer sie läutet, wird in beiden Räumen gehört).
-- **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce, eine Stange vom Zapfhahn; ab dem zweiten Abend Älplermagronen mit Apfelmus.
-- **Kniff: der Stammtisch.** Vier Leute sitzen den ganzen Abend da und jassen. Sie wollen volle Gläser, und jeder weiss, wie die
-  Rösti richtig geht (der eine dunkel, die andere hell; Apfelmus darauf oder daneben). Bezahlt wird am Schluss, je nach Laune des
-  Tischs. Die Pöstlerin setzt sich auf den freien Stuhl: Was sie erlebt, weiss morgen das Dorf.
-- **Neu:** Rösti (klein schneiden, in der Pfanne zu einem Kuchen drücken, **als Ganzes wenden**), Bier zapfen (zwei Finger Schaum),
-  ein Tisch, der bleibt und eine Laune hat.
-- **Abende:** 1 Rösti und Bier · 2 Magronen, der Stammtisch isst mit · 3 Jassturnier, die Stube ist voll.
+**Gebaut (Version 16.6).** Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md` unter «Goldener Ochsen».
+
+- **Ablauf:** wie das Finale im Kleinen: am Tisch die Bestellung aufnehmen, kochen, anrichten, durch die Ochsentür tragen,
+  servieren, herausreden. Dazu kommt, was es nur hier gibt: die Rösti, der Zapfhahn, die Glocke und ein Tisch, der nie geht.
+- **Küche:** hinten der Gusseisenherd unter der Kupferhaube (zwei Pfannen, ein Topf), daneben der Schrank mit dem Apfelmus im
+  Steinguttopf und der Blechdose Magronen; links Kartoffeln und Würste; in der Mitte die Insel mit zwei Brettern; rechts Spüle,
+  Tellerstapel, Pass und die Glocke. Hinten rechts die grüne Schwingtür mit dem goldenen Ochsenkopf.
+- **Stube:** hinten links die Eckbank mit dem Stammtisch (vier Plätze, alle schauen in den Raum), an der linken Wand das Buffet
+  mit dem Zapfhahn, rechts der Kachelofen, dazwischen vier kleine Tische mit karierten Tüchern und Stabellen. Vor den Fenstern
+  und dem Eingang liegt das Dorf am späten Nachmittag: Wiese, Kirchturm, Berge.
+- **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce, Rösti nature; ab dem zweiten Abend Älplermagronen mit Apfelmus. Dazu eine
+  Stange vom Zapfhahn.
+- **Kniff: der Stammtisch.** Trumpf-Rösli, Bauer Chrigel und Schieber-Sepp sitzen schon da und jassen; die Pöstlerin Vreni kommt
+  nach Feierabend auf den freien Platz. Sie gehen nie. Wer das leere Glas hebt, will eine Stange. Ab dem zweiten Abend bestellen
+  sie auch zu essen, jeder so, wie er es seit dreissig Jahren will (Rösti hell, Rösti dunkel, Apfelmus obendrauf, Apfelmus
+  daneben). Am dritten Abend zahlt zweimal der Verlierer eine Runde. Der Tisch hat eine Laune, und sie steht unter der Uhr.
+  Bezahlt wird am Schluss, die ganze Zeche auf einmal: Wie viel davon, entscheidet die Laune. Und zu jeder Rösti, die an einen
+  anderen Tisch geht, hat einer von ihnen eine Meinung.
+- **Neu:** die **Rösti** (Kartoffel klein schneiden, in der Pfanne zusammendrücken und dann **als Ganzes wenden**: Der Wender
+  ist zu klein, man schwenkt die Pfanne, und mit halber Kraft dreht sie sich genau einmal), das Minispiel **Zapfen** (Glas schräg
+  halten, zum Schluss aufrichten: zwei Finger Schaum), die **Glocke** am Pass (man hört sie in beiden Räumen: Wer auf sein Essen
+  wartet, wartet danach geduldiger).
+- **Abende:** 1 Rösti und Bier · 2 Magronen, der Stammtisch isst mit · 3 Jassturnier: ein Tisch mehr ist besetzt, und es gibt Runden.
+- **Anders als die Vorlage:** Schwingtür und Durchreiche liegen wie im Finale (in der Stube vorne, in der Küche hinten und
+  rechts): So bleiben Kamera, Wege und Werfen, wie man sie kennt. Der Stammtisch ist ein langer Tisch an der Eckbank statt eines
+  runden: So sitzen alle vier mit dem Gesicht zum Raum.
+- **Im Code:** `src/gemeinsam/orte/ochsen.js` (Plan, Regeln, Zahlen, Sprüche), `raum/ochsen.js`, `src/spiel/orte/ochsen/buehne.js`
+  (Glocke, Stangen auf den Tischen, Jasskarten, Feuer im Kachelofen), `Zapfen` und die Rösti in `Braten` (`minispiele.js`), in
+  `kueche.js` der Abschnitt «Goldener Ochsen» (`bRoesti`, `bZapfen`, `bierHin`, `laeuten`, alles mit `stamm…`), `test/ochsen.test.mjs`.
 
 ### 5 · Berghütte (Sonnenterrasse) — Holz und Gondel
 
@@ -260,7 +280,8 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
 2. **Letzte Ausfahrt** (gebaut)**:** prüft die Tablettschiene. Damit ist die Laufbahn spielbar: Raststätte, dann Finale.
 3. **Mensa** (gebaut, Version 16.2)**:** prüft das Schöpfen.
 4. **Chilbi** (gebaut, Version 16.4)**:** prüft die Klappe: anstehen, zuschauen, Kartonteller, zwei Flaschen.
-5. **Goldener Ochsen, Berghütte, Hochzeit, Speisewagen** in dieser Reihenfolge (Moritz, 21.12.2026).
+5. **Goldener Ochsen** (gebaut, Version 16.6)**:** prüft den Tischservice im Kleinen, einen Tisch, der bleibt, und zwei neue Handgriffe (Rösti, Zapfen).
+6. **Berghütte, Hochzeit, Speisewagen** in dieser Reihenfolge (Moritz, 21.12.2026).
 
 Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 
@@ -273,6 +294,6 @@ Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
   Anfang an zur Wahl, niemand muss die Laufbahn erst durchspielen (`ALLES_OFFEN` in `src/spiel/haupt.js`). Der wirklich erreichte
   Stand bleibt gespeichert. **Vor der Veröffentlichung wieder ausschalten.**
 - **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, Chilbi,
-  Mensa, dann Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
+  Mensa, Goldener Ochsen, dann Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
 - **Anzahl Abende:** 2, 2, 2, 3, 2, 1, 2. Das Fest ist ein einziger langer Abend.
 - **Chilbi zu viert:** siehe dort.
