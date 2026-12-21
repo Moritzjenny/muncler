@@ -1,7 +1,7 @@
 // Alle Spielregeln eines Abends in der Muncler Cuisine.
 // Läuft auf dem Server (eine Küche je Runde) und beim Alleinspielen direkt im Browser.
 // z ist der ganze Zustand als einfache Daten; was sich ändert, wird mit neu('pfad') vorgemerkt und verschickt.
-import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, freihalten, vorTuer, hinterTuer, wegweiser, HINDERNISSE } from './grundriss.js';
+import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, freihalten, vorTuer, hinterTuer, wegweiser, HINDERNISSE, amOrt } from './grundriss.js';
 import { koerper, neuesStueck, dreheZurueck, braeunen, SORTEN, MAX_SCHNITTE, tiefe, RIESE, drehungUm, zerteilen, ecken } from './form.js';
 import * as D from './daten.js';
 import { makel, nenne } from './sicht.js';
@@ -30,7 +30,7 @@ export class Kueche {
     this.nr = 1; this.offen = new Set(); this.uhr = 0; this.garUhr = 0; this.ortUhr = 0; this.fluege = [];
     this.gehabt = {}; this.wuensche = []; this.werke = {};      // welche Karten und Wünsche schon da waren, was jeder Koch heute angestellt hat
     this.neuGekauft = []; this.neuDa = []; this.letzte = [];
-    this.z = { phase: 'warten', ort: FINALE, abend: 1, kasse: 0, besitz: [], karte: [], motto: [], karten: null, stimmen: {}, gewaehlt: null, t: 0, sterne: D.STERNE, geld: 0, sp: {}, gef: {}, boden: {}, pfuetzen: {}, gaeste: {}, tische: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: 0, z: 0, w: 0 }, stapel: 4 };
+    amOrt(FINALE); this.z = { phase: 'warten', ort: FINALE, abend: 1, kasse: 0, besitz: [], karte: [], motto: [], karten: null, stimmen: {}, gewaehlt: null, t: 0, sterne: D.STERNE, geld: 0, sp: {}, gef: {}, boden: {}, pfuetzen: {}, gaeste: {}, tische: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: 0, z: 0, w: 0 }, stapel: 4 };
     this.aufraeumen();
   }
   neu(pfad) { this.offen.add(pfad); }
@@ -823,3 +823,7 @@ function schlagzeile(k) {
   if (z.braende > 1) return `${z.braende} Brände an einem Abend: «Endlich wieder eine Küche mit Feuer!»`;
   return `${gut.gast} unter Tränen: «${D.GERICHTE[gut.gericht].name} hat mein Leben verändert.»`;
 }
+
+// Auf dem Server laufen mehrere Küchen nebeneinander, vielleicht an verschiedenen Orten. Der Grundriss ist aber einer für alle
+// (grundriss.js). Darum wählt jede Methode zuerst den Plan ihres Orts; ist er schon gewählt, kostet das einen Vergleich.
+for (const n of Object.getOwnPropertyNames(Kueche.prototype)) { const f = Object.getOwnPropertyDescriptor(Kueche.prototype, n).value; if (n !== 'constructor' && typeof f === 'function') Kueche.prototype[n] = function (...a) { amOrt(this.z.ort); return f.apply(this, a); }; }

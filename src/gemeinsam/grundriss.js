@@ -1,4 +1,7 @@
-// Grundriss: wo alles steht. Räume: 'k' Küche, 's' Saal. Beide werden immer von vorne gezeigt:
+// Grundriss: wo alles steht. Jeder Ort der Laufbahn hat seinen eigenen Plan (eintragen), und es gilt immer der, der zuletzt mit
+// amOrt(id) gewählt wurde: Was dieses Modul ausführt (RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL), zeigt dann dorthin.
+// Hier unten steht der Plan der Muncler Cuisine; die andern stehen bei ihrem Ort in orte/<id>.js.
+// Räume: 'k' Küche, 's' Saal (an jedem Ort: der Gästebereich). Beide werden immer von vorne gezeigt:
 // x nach rechts, z nach vorne (zur Kamera), y nach oben. Masse in Metern.
 // Der Saal liegt hinter der Küche. Die Schwingtür ist in der Küche oben im Bild und im Saal unten:
 // Wer nach oben hinausläuft, läuft im Saal einfach weiter nach oben. Die Tasten ändern ihre Richtung nie.
@@ -6,7 +9,7 @@
 export const THEKE = 0.74;          // Höhe der Arbeitsflächen
 export const TISCH = 0.6;           // Höhe der Tische im Saal
 
-export const RAUM = {
+const C_RAUM = {
   // tuer, tuerZ: Mitte der Schwingtür; hinein: in welche Richtung (z) es von dort in den Raum geht
   k: { x0: -4.8, x1: 4.8, z0: -3.4, z1: 3.3, tuer: 2.95, tuerZ: -3.4, hinein: 1, tuerBreite: 1.6 },
   s: { x0: -5.6, x1: 5.6, z0: -3.6, z1: 3.5, tuer: 0, tuerZ: 3.5, hinein: -1, tuerBreite: 1.7 },
@@ -16,12 +19,12 @@ export const vorTuer = (raum, weit = 0) => { const w = RAUM[raum]; return { x: w
 /** So viele Meter ist z von der Wand mit der Schwingtür weg */
 export const hinterTuer = (raum, z) => (z - RAUM[raum].tuerZ) * RAUM[raum].hinein;
 // Der Eingang für die Gäste in der Rückwand des Saals: verdeckt im Windfang, in seiner Mitte, im Saal drin
-export const EINGANG = [[1.8, -4.45], [0, -4.45], [0, -3.05]];
+const C_EINGANG = [[1.8, -4.45], [0, -4.45], [0, -3.05]];
 // Der Flügel: Ort, Drehung und wo der Pianist sitzt
-export const FLUEGEL = { x: -3.95, z: -2.65, dreh: -1.85, hocker: 1.15 };
+const C_FLUEGEL = { x: -3.95, z: -2.65, dreh: -1.85, hocker: 1.15 };
 
 // Stationen: ort = Mitte des Gefässes oder der Sache, h = Höhe, dreh = Blickrichtung der Vorderseite
-export const STATIONEN = {
+const C_STATIONEN = {
   // Herd
   pfanne1: { raum: 'k', art: 'pfanne', x: -1.65, z: -2.98, h: 0.79 },
   pfanne2: { raum: 'k', art: 'pfanne', x: -0.8, z: -2.98, h: 0.79 },
@@ -60,23 +63,32 @@ export const STATIONEN = {
   luke3: { raum: 's', art: 'luke', pass: 'pass3', x: 2.9, z: 3.3, h: 0.75 },
   wein: { raum: 's', art: 'wein', x: 5.1, z: -0.55, h: 0.75 },
 };
-for (const id in STATIONEN) STATIONEN[id].id = id;
 
 export const STUHL = 0.8;           // der Gast sitzt so weit hinter dem Tisch
-export const TISCHE = ['tisch1', 'tisch2', 'tisch3', 'tisch4'];
-export const PFANNEN = ['pfanne1', 'pfanne2', 'pfanne3'];
+const C_TISCHE = ['tisch1', 'tisch2', 'tisch3', 'tisch4'];
+const C_PFANNEN = ['pfanne1', 'pfanne2', 'pfanne3'];
 
 // Hindernisse: Rechtecke [x0,z0,x1,z1] und Kreise [x,z,r]
-export const HINDERNISSE = {
+const C_HINDERNISSE = {
   k: {
     eckig: [[-4.8, -3.4, 1.3, -2.6], [-4.8, -2.7, -4.05, 1.22], [-4.8, 1.3, -3.85, 2.42], [4.05, -2.45, 4.8, 3.3], [-1.75, 0.3, 0.95, 1.25]],
     rund: [[1.42, 0.75, 0.22], [1.72, -3.25, 0.16], [4.2, -3.2, 0.16]],
   },
   s: {
     eckig: [[1.12, 3.06, 3.38, 3.5], [4.75, -1.0, 5.6, -0.1], [-5.6, -3.6, -3.05, -1.75], [2.3, -3.6, 3.9, -3.17]],       // Durchreiche, Weinwagen, Flügel, Anrichte
-    rund: [[-1.45, -3.35, 0.22], [1.45, -3.35, 0.22], ...['tisch1', 'tisch2', 'tisch3', 'tisch4'].flatMap((t) => [[STATIONEN[t].x, STATIONEN[t].z, 0.6], [STATIONEN[t].x, STATIONEN[t].z - STUHL, 0.24]])],
+    rund: [[-1.45, -3.35, 0.22], [1.45, -3.35, 0.22], ...C_TISCHE.flatMap((t) => [[C_STATIONEN[t].x, C_STATIONEN[t].z, 0.6], [C_STATIONEN[t].x, C_STATIONEN[t].z - STUHL, 0.24]])],
   },
 };
+
+// ---------- Welcher Plan gilt ----------
+const PLAENE = {};
+export let RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL, PLAN = null;
+/** Trägt den Plan eines Orts ein: { RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL? } */
+export function eintragen(id, plan) { for (const s in plan.STATIONEN) plan.STATIONEN[s].id = s; plan.id = id; PLAENE[id] = plan; return plan; }
+/** Ab jetzt gilt der Plan dieses Orts. Ein Ort ohne eigenen Plan (noch nicht gebaut) steht in der Muncler Cuisine */
+export function amOrt(id) { const p = PLAENE[id] || PLAENE.cuisine; if (p !== PLAN) { PLAN = p; ({ RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL } = p); } return p; }
+export const hatPlan = (id) => !!PLAENE[id];
+eintragen('cuisine', { RAUM: C_RAUM, STATIONEN: C_STATIONEN, HINDERNISSE: C_HINDERNISSE, TISCHE: C_TISCHE, PFANNEN: C_PFANNEN, EINGANG: C_EINGANG, FLUEGEL: C_FLUEGEL }); amOrt('cuisine');
 
 /** Schiebt einen Kreis (Figur) aus Wänden und Möbeln heraus. Verändert p = {x, z}. */
 export function freihalten(raum, p, r = 0.27) {
@@ -104,7 +116,7 @@ export function freihalten(raum, p, r = 0.27) {
 // Wegweiser für alles, was selbständig irgendwohin will (der Hummer): um die Möbel herum statt dagegen.
 const RASTER = 0.2, FELDER = {};
 function feld(raum, ziel, r) {              // für jede Zelle die Weglänge bis zum Ziel, einmal je Raum und Ziel gerechnet
-  const name = `${raum}${ziel.x.toFixed(1)},${ziel.z.toFixed(1)}`; if (FELDER[name]) return FELDER[name];
+  const name = `${PLAN.id}${raum}${ziel.x.toFixed(1)},${ziel.z.toFixed(1)}`; if (FELDER[name]) return FELDER[name];
   const w = RAUM[raum], nx = Math.ceil((w.x1 - w.x0) / RASTER) + 1, nz = Math.ceil((w.z1 - w.z0) / RASTER) + 1, lang = new Float32Array(nx * nz).fill(Infinity), frei = new Uint8Array(nx * nz), reihe = [];
   for (let c = 0; c < nx * nz; c++) {
     const x = w.x0 + (c % nx) * RASTER, z = w.z0 + Math.floor(c / nx) * RASTER, p = freihalten(raum, { x, z }, r); frei[c] = Math.hypot(p.x - x, p.z - z) < 0.02 ? 1 : 0;

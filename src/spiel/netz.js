@@ -2,6 +2,7 @@
 // Beide liefern dieselben Nachrichten. Hier liegt auch die eigene Kopie des Zustands z.
 import { Kueche } from '../gemeinsam/kueche.js';
 import { ORTE } from '../gemeinsam/orte/index.js';
+import { amOrt } from '../gemeinsam/grundriss.js';
 import { VERSION } from '../gemeinsam/daten.js';
 
 export class Stand {
@@ -10,8 +11,8 @@ export class Stand {
   melde(art, m) { for (const fn of this.hoerer[art] || []) fn(m); }
   empfange(m) {
     switch (m.t) {
-      case 'alles': if (m.id) this.ich = m.id; this.z = m.z; this.geaendert.add('*'); this.orte.ga.clear(); this.orte.f.clear(); this.melde('alles', m); break;
-      case 'd': if (!this.z) return; for (const [pfad, wert] of Object.entries(m.d)) { const p = pfad.split('/'); let o = this.z; for (let i = 0; i < p.length - 1; i++) o = o[p[i]] ||= {}; const k = p[p.length - 1]; if (wert === null && p.length > 1) delete o[k]; else o[k] = wert; this.geaendert.add(pfad); } this.melde('d', m.d); break;
+      case 'alles': if (m.id) this.ich = m.id; this.z = m.z; amOrt(m.z.ort); this.geaendert.add('*'); this.orte.ga.clear(); this.orte.f.clear(); this.melde('alles', m); break;
+      case 'd': if (!this.z) return; for (const [pfad, wert] of Object.entries(m.d)) { const p = pfad.split('/'); let o = this.z; for (let i = 0; i < p.length - 1; i++) o = o[p[i]] ||= {}; const k = p[p.length - 1]; if (wert === null && p.length > 1) delete o[k]; else o[k] = wert; this.geaendert.add(pfad); } if ('ort' in m.d) amOrt(this.z.ort); this.melde('d', m.d); break;
       case 'l': this.lagen(m); break;
       case 'gar': { const g = this.z?.gef[m.z]; if (!g) return; g.feuer = m.f; g.ruhe = m.r; for (const [i, k, ...b] of m.l) { const t = g.teile.find((x) => x.i === i); if (t) { t.k = k / 100; t.b = b.map((x) => x / 100); } } this.geaendert.add('gar/' + m.z); break; }
       default: this.melde(m.t, m); if (m.t === 'e') this.melde('e:' + m.e, m);

@@ -4,15 +4,15 @@
 // Zwei Grundsätze, damit sich Hinweise nie gegenseitig aufheben:
 // 1. planen() teilt Teller und Portionen den Bestellungen zu, und zwar für alle Köche gleich, egal wer gerade was trägt.
 // 2. «Nimm das» heisst es nur, wenn klar ist, wohin damit (wohin() beantwortet beides).
-import { STATIONEN, PFANNEN, RAUM } from './grundriss.js';
+import { STATIONEN, PFANNEN, RAUM, amOrt } from './grundriss.js';
 import { ZUTATEN, GAR, HERD, WUENSCHE, WEIN, GERAET } from './daten.js';
 import { koerper, braunVon, dreheZurueck, zuGross } from './form.js';
 import { rezept } from './wuensche.js';
 import { aktionen, ortVon, istGanz, passt, MAX_TEILE, hatGeraet, spuelerFrei } from './aktionen.js';
 
-const PASS = ['pass1', 'pass2', 'pass3'], BRETT = ['brett1', 'brett2'], HERDE = [...PFANNEN, 'topf'];
+const PASS = ['pass1', 'pass2', 'pass3'], BRETT = ['brett1', 'brett2'];
 // Gekaufte Geräte zählen mit: Die Fritteuse ist ein weiterer Herd (brät von selbst), aus der Schneidemaschine nimmt man Geschnittenes wie vom Brett
-const hitze = (z) => (hatGeraet(z, 'fritteuse') ? [...HERDE, 'fritteuse'] : HERDE), bretter = (z) => (hatGeraet(z, 'schneider') ? [...BRETT, 'schneider'] : BRETT), brater = (z) => (hatGeraet(z, 'fritteuse') ? [...PFANNEN, 'fritteuse'] : PFANNEN);
+const hitze = (z) => (hatGeraet(z, 'fritteuse') ? [...PFANNEN, 'topf', 'fritteuse'] : [...PFANNEN, 'topf']), bretter = (z) => (hatGeraet(z, 'schneider') ? [...BRETT, 'schneider'] : BRETT), brater = (z) => (hatGeraet(z, 'fritteuse') ? [...PFANNEN, 'fritteuse'] : PFANNEN);
 const menge = (l) => l.reduce((a, t) => a + koerper(t).anteil, 0), von = (l, z) => l.filter((t) => t.z === z), sorten = (l) => [...new Set(l.map((t) => t.z))], N = (z) => ZUTATEN[z].name;
 export const istGar = (t, art) => (art === 'gekocht' ? t.k >= GAR.roh + 0.12 : t.k >= GAR.roh + 0.08);
 /** Beim Braten, für jedes Stück: warten, wenden (Unterseite golden), eilt (gleich schwarz), gut (gar und braun, raus damit), schwarz */
@@ -30,6 +30,7 @@ const herde = (teil, z) => (teil.art === 'gekocht' ? ['topf'] : teil.art !== 'ge
 
 // ---------- Der Plan: was gehört zu welcher Bestellung? ----------
 export function planen(z) {
+  amOrt(z.ort);
   const koeche = Object.values(z.sp).filter((s) => s.da), best = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').sort((a, b) => (a.seit || 0) - (b.seit || 0)).map((g) => ({ g, r: rezept(g), teller: null, offen: [] }));
   // Teller: die vollsten zuerst, bei gleich vollen zählt, wer länger wartet
   const hat = (t, teil) => menge(von(t.teile, teil.z)) >= 0.35, wert = (t, r) => { if (t.teile.some((x) => !r.teile.some((y) => y.z === x.z))) return -1; const da = r.teile.filter((x) => hat(t, x)), n = da.length; return (n === r.teile.length ? 9 : n) + (0.4 * da.filter((x) => bereit(von(t.teile, x.z), x)).length) / r.teile.length; };      // steht dieselbe Zutat in zwei Bestellungen (Steak Nature und Tatar), gehört der Teller zu der, für die sie richtig zubereitet ist
@@ -149,6 +150,7 @@ function kochen(z, plan, dazu, frei) {
 const weit = (z, s, ziel) => { const o = ortVon(z, ziel); return o ? Math.hypot(o.x - s.x, o.z - s.z) + (o.raum !== s.raum ? 6 : 0) : 2; };
 /** Die passende Aufgabe für diesen Spieler. Bei mehreren Köchen bekommt jede Aufgabe, wer am nächsten steht. bisher: sein letzter Hinweis (dann springt der Pfeil nicht hin und her). */
 export function hinweis(z, sp, bisher = null) {
+  amOrt(z.ort);
   const plan = planen(z), da = Object.values(z.sp).filter((s) => s.da && !s.traeger).map((s) => (s.id === sp.id ? sp : s)), weg = new Set(), frei = [];
   for (const s of da) { if (s.mini) { weg.add(s.mini); continue; } if (!s.hand) { frei.push({ s, l: aufgaben(z, s, plan) }); continue; } const x = aufgaben(z, s, plan)[0]; if (s.id === sp.id) return x || null; if (x && !x.ziel.startsWith('pass')) weg.add(x.ziel); }
   const treu = (s, x) => (s.id === sp.id && bisher && x.ziel === bisher.ziel && x.a === bisher.a ? 1.2 : 0);

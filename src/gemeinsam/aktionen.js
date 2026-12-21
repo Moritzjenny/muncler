@@ -1,6 +1,6 @@
 // Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
-import { STATIONEN } from './grundriss.js';
+import { STATIONEN, amOrt } from './grundriss.js';
 import { ZUTATEN, STREICHE, GERAET, GAR } from './daten.js';
 
 export const MAX_TEILE = 26;
@@ -18,6 +18,7 @@ const einzeln = (a, l) => { const s = sorten(l); return s.length > 1 ? s.map((z)
 
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel */
 export function aktionen(z, sp, id) {
+  amOrt(z.ort);
   const h = sp.hand, hier = STATIONEN[id];
   if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return [];      // mit dem Hummer am Hintern hat man andere Sorgen
   if (!hier) return lose(z, sp, id);
@@ -113,6 +114,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
 
 /** Ort eines Ziels: {raum, x, z} oder null */
 export function ortVon(z, id) {
+  amOrt(z.ort);
   const s = STATIONEN[id]; if (s) return s;
   const nr = id.slice(2), o = { b: z.boden, p: z.pfuetzen, g: z.gaeste }[id[0]];
   return id[0] === 'h' ? z.hummer : o?.[nr] || null;
@@ -125,6 +127,7 @@ export function abstand(z, sp, id) {
 }
 /** Das beste Ziel vor der Nase: { id, aktionen }. blick: In der Ich-Sicht zählt nur, wohin man schaut */
 export function bestesZiel(z, sp, blick = false) {
+  amOrt(z.ort);
   let best = null, wert = 1e9;
   const pruefe = (id, bonus) => {
     const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return;
