@@ -55,7 +55,7 @@ export class Haende extends Group {
     for (let i = 0; i < 2; i++) {
       const k = i ? 1 : -1, H = HALTEN[o.ding]; let z;
       if (o.fremd) z = [0.27, -0.06 + Math.sin(t * 13 + i * 2) * 0.07, -0.46, 1.0 + Math.sin(t * 11 + i) * 0.3, 0.2, -0.5 + Math.sin(t * 17 + i * 2.4) * 0.5, 0.05, 0];      // hilflos rudern
-      else if (o.ding === 'koch' || o.ding === 'gast') z = [0.31, -0.15 + Math.sin(t * 16 + i * 3) * 0.008, -0.5, 0.35, 0.1, OBEN + 0.25, 0.3, 0.2];      // jemanden auf den Armen
+      else if (o.ding === 'koch' || o.ding === 'gast') z = [0.3, -0.62, -0.62, 0.3, 0.05, OBEN, 0.2, 0.3];      // jemanden tragen: Die Person liegt auf den Armen und verdeckt sie (welt.js: getragen). Zu sehen sind die Hände nur beim Packen und Werfen
       else if (H) { const p = i ? H.r : H.l; if (p === 'spiegel') z = [-H.r[0] * k, ...H.r.slice(1)]; else if (p === 'angst') z = [0.27, -0.13 + Math.sin(t * 21) * 0.012, -0.44, 1.0, 0.3, -0.6, 0.0, 0]; else if (!p) z = WEG.slice(); else z = [p[0] * k, ...p.slice(1)]; if (p && p !== 'angst') { z[0] = o.ort[0] * k + z[0]; z[1] += o.ort[1]; z[2] += o.ort[2]; } }
       else { z = (o.bereit && i ? BEREIT : LEER).slice(); const s = Math.sin(o.schritt + (i ? 0 : Math.PI)) * this.schwung; z[1] += Math.max(0, s) * 0.06 + (o.geht === 2 ? 0.04 : 0); z[2] -= s * 0.035; z[3] += s * 0.12; if (o.geht === 2) z[6] = 0.95; }      // beim Gehen schwingen sie abwechselnd ins Bild, beim Spurt als Fäuste
       if (a > 0 && !o.fremd) {      // Zugreifen geht über alles: nach vorne, zupacken, zurück

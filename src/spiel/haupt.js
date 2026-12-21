@@ -62,10 +62,10 @@ const melde = (was, d = {}) => { if (!LOKAL) try { navigator.sendBeacon(SERVER_H
 
 function betreten(neu) {
   maus = true; titel = false; welt.titel = false; szene = null; stand = neu; ich.id = null; ich.raum = null; ziel = packt = tipp = zu = null; document.body.classList.remove('titel'); $('uhr').hidden = false; $('menueknopf').hidden = false; ui.tasten(true);
-  for (const [, f] of welt.figuren) welt.szene.remove(f); welt.figuren.clear(); for (const [, f] of welt.gaeste) welt.szene.remove(f); welt.gaeste.clear(); verdrahten();
+  for (const [, f] of welt.figuren) f.removeFromParent(); welt.figuren.clear(); for (const [, f] of welt.gaeste) f.removeFromParent(); welt.gaeste.clear(); verdrahten();
 }
 function verlassen() {
-  miniZu(false); netz?.ende(); netz = null; ui.karten(null); ui.fensterZu(); abend.setze([]); ui.lobby(null); ui.alarm(null); ui.hinweis(''); ui.verbindung(null); ui.knoepfe(null, []); ui.schilder_([]); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); ui.tasten(false); ton.pause(false); ton.hektik = 0; ton.herd(0, 0); welt.pfeil.visible = welt.ring.visible = false; for (const [, f] of welt.figuren) welt.szene.remove(f); welt.figuren.clear(); for (const [, f] of welt.gaeste) welt.szene.remove(f); welt.gaeste.clear(); welt.panik = 0;
+  miniZu(false); netz?.ende(); netz = null; ui.karten(null); ui.fensterZu(); abend.setze([]); ui.lobby(null); ui.alarm(null); ui.hinweis(''); ui.verbindung(null); ui.knoepfe(null, []); ui.schilder_([]); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); ui.tasten(false); ton.pause(false); ton.hektik = 0; ton.herd(0, 0); welt.pfeil.visible = welt.ring.visible = false; for (const [, f] of welt.figuren) f.removeFromParent(); welt.figuren.clear(); for (const [, f] of welt.gaeste) f.removeFromParent(); welt.gaeste.clear(); welt.panik = 0;
   titel = true; code = null; if (location.hash) history.replaceState(null, '', location.pathname); $('uhr').hidden = true; $('menueknopf').hidden = true; szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); ton.raum('s'); document.body.classList.add('titel', 'buehne'); menueText(); offene();
 }
 const menue = () => { if (titel || (ui.offen && !ui.kartenE)) return; if (netz.allein) { netz.pause = true; ton.pause(true); } const zurueck = () => { ui.fensterZu(); netz.pause = false; ton.pause(false); }; ui.menue({ code, werte, weiter: zurueck, menue: () => { zurueck(); verlassen(); }, setze: (k, x) => { if (k === 'sicht') { sichtSetzen(x); ton.klang('klick'); return; } werte[k] = x; merken('werte', werte); if (k === 'musik' || k === 'effekte') { if (netz.allein) ton.pause(false); ton.setze(k, x); ton.klang('klick'); } } }); }; $('menueknopf').onclick = menue;
@@ -157,7 +157,8 @@ function verdrahten() {
 
 // ---------- Anzeigen je Bild ----------
 let langsam = 0, qualmt = [], brennt = [];
-const kopfOrt = (f, h = 1.62) => (f?.visible ? welt.schirm(f.position.x, f.position.y + h, f.position.z) : null);
+// Wen man in der Ich-Sicht selbst trägt, liegt unten im Bild (welt.js: getragen): Was er sagt, steht darüber
+const kopfOrt = (f, h = 1.62) => (!f?.visible ? null : f.imHand ? { x: welt.b * 0.6, y: welt.h * 0.56 } : welt.schirm(f.position.x, f.position.y + h, f.position.z));
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
@@ -176,7 +177,7 @@ function anzeigen(dt) {
   const l = [];
   // Qualm und Feuer: in der Küche über der Pfanne, im Saal über der Schwingtür (allein merkt man es sonst zu spät)
   if (ich.raum === 'k') for (const p of qualmt) { const q = STATIONEN[p]; l.push({ id: 'q' + p, p: welt.schirm(q.x, q.h + 0.5, q.z), klasse: 'zeichen eilig', zeichen: 'qualm' }); } else if (qualmt.length || brennt.length) { const t = vorTuer('s', -0.08); l.push({ id: 'qs', p: welt.schirm(t.x - 0.91, 1.14, t.z), klasse: 'zeichen eilig', zeichen: brennt.length ? 'feuer' : 'qualm' }); }
-  for (const [id, f] of welt.figuren) if (id !== ich.id && f.visible && z.sp[id] && id !== packt?.wen) l.push({ id: 'n' + id, p: kopfOrt(f, 1.72), klasse: 'namen', text: z.sp[id].name, f: '#' + FARBEN[z.sp[id].farbe].schuerze.toString(16).padStart(6, '0') });
+  for (const [id, f] of welt.figuren) if (id !== ich.id && f.visible && z.sp[id] && id !== packt?.wen && !(welt.ichSicht && s.hand?.art === 'koch' && s.hand.id === id)) l.push({ id: 'n' + id, p: kopfOrt(f, 1.72), klasse: 'namen', text: z.sp[id].name, f: '#' + FARBEN[z.sp[id].farbe].schuerze.toString(16).padStart(6, '0') });
   for (const [id, f] of welt.gaeste) { const g = z.gaeste[id]; if (!g || !f.visible || ui.blasen.some((b) => b.wer === 'g:' + id)) continue; const eilig = (stand.orte.ga.get(id)?.ged ?? 100) < 35 ? ' eilig' : ''; if (g.zustand === 'bestellen') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen' + eilig, text: '!', nr: STATIONEN[g.tisch].nr }); else if (g.zustand === 'wartet') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen ruhig' + eilig, nr: STATIONEN[g.tisch].nr, bild: g.gericht === 'salat' ? 'tomate' : /steak|frites|tatar/.test(g.gericht) ? 'steak' : g.gericht === 'carpaccio' ? 'gurke' : g.gericht === 'suppe' ? 'tomate' : 'karotte' }); }
   ui.schilder_(mini ? mini.schilder() : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });
 }

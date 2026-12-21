@@ -190,7 +190,8 @@ export class Figur extends Group {
   /**
    * o: { x, y, z, w, geht, rennt, traegt, sitzt, isst, schaut, liegt, getragen, fliegt, arbeitet, panik, freut, sauer, klavier, redet,
    *      mond: hüpft weit und langsam, zittert: zu viel Espresso, neig: Der Kopf schaut hoch (+) oder hinunter (−), wie die Person in der Ich-Sicht,
-   *      ziel: [x, y, z] in der Welt, wohin die Augen schauen (jemand in der Nähe), kopfMit: Der Kopf dreht sich mit dorthin }
+   *      ziel: [x, y, z] in der Welt, wohin die Augen schauen (jemand in der Nähe), kopfMit: Der Kopf dreht sich mit dorthin,
+   *      blick, nick: Der Kopf ist so weit zur Seite gedreht und gesenkt (Gäste sehen sich in der Küche um; wen man trägt, der schaut einen an) }
    */
   schritt(dt, o) {
     dt = Math.min(dt, 0.05); if (!dt) return; this.t += dt; const t = this.t, y = o.y || 0;
@@ -232,7 +233,7 @@ export class Figur extends Group {
     this.hand.rotation.z = -this.rumpf.rotation.z * 0.85;
     const liegen = o.liegt ? -PI / 2 + 0.12 : 0; f.kipp.hin(los ? 0 : liegen, dt); this.alles.rotation.x = o.fliegt ? o.dreh || 0 : o.getragen ? -PI / 2 : f.kipp.x; this.alles.rotation.z = 0; if (!los) { const k = Math.abs(Math.sin(f.kipp.x)); this.alles.position.y = y + k * 0.3; this.alles.position.z = k * 0.55; } else this.alles.position.z = o.getragen ? 0.6 : 0;
     // Kopf und Hut federn nach
-    this.kopf.rotation.x = f.kx.hin((o.schaut ? 0.32 : 0) + (o.isst ? 0.12 + Math.sin(t * 7) * 0.05 : 0) + (o.freut ? -0.15 + Math.sin(t * 9) * 0.1 : 0) + (o.liegt ? 0.25 : 0) - this.rumpf.rotation.x * 0.5 - (o.neig || 0) * 0.62, dt, -vor * 0.05 - hoch * 0.02);
+    this.kopf.rotation.x = f.kx.hin((o.schaut ? 0.32 : 0) + (o.isst ? 0.12 + Math.sin(t * 7) * 0.05 : 0) + (o.freut ? -0.15 + Math.sin(t * 9) * 0.1 : 0) + (o.liegt ? 0.25 : 0) + (o.nick || 0) - this.rumpf.rotation.x * 0.5 - (o.neig || 0) * 0.62, dt, -vor * 0.05 - hoch * 0.02);
     this.kopf.rotation.z = f.kz.hin(Math.sin(t * 0.9) * 0.035 + (o.panik ? Math.sin(t * 17) * 0.12 : 0) + (o.sauer ? Math.sin(t * 22) * 0.04 : 0), dt, seit * 0.05);
     // Augen: Sie schauen zu dem, der in der Nähe ist, und sonst wandern sie ab und zu. Der Kopf dreht bei Gästen mit, die Augen sind ihm voraus.
     let ax = 0, ay = 0, ky = 0;

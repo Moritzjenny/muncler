@@ -50,6 +50,11 @@ Nach Moritz' erster Runde in der Ich-Sicht:
 - Zwei eigene Fehler der ersten Runde behoben: Liegend sah man nicht vom Boden, und die Hand wippte nicht beim Gehen. Beide Male hatte ein
   Kommentar mitten in der Zeile den Rest verschluckt. Eine Prüfung sucht jetzt danach.
 
+## Nachbesserung: Tragen in der Ich-Sicht (21.12.2026, nur Webseite)
+
+Moritz: Beim Hochheben schwebten die Hände über der getragenen Person. Jetzt liegt sie quer vor einem **auf** den Armen, schaut einen an
+und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und hinunterschauen, werfen, Handy quer und hoch.
+
 ## Nachbesserung: Pfanne (20.12.2026, nur Webseite)
 
 - **Nichts fällt mehr durch die Pfanne.** Sie ist in der Physik so gross wie im Bild und massiv, bewegt sich gleichmässig, und der Wender
