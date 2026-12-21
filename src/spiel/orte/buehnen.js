@@ -1,0 +1,5 @@
+// Was ein Ort ausser seinem Grundriss an eigenen beweglichen Dingen hat (Kaffeemaschine, Reisecar …).
+// welt.js ruft die Bühne des Orts auf: einrichten(welt, kueche, saal), uebernehmen(welt, z), schritt(welt, dt, z, t), ereignis(welt, m).
+import { AUSFAHRT } from './ausfahrt/buehne.js';
+
+export const BUEHNEN = { ausfahrt: AUSFAHRT };

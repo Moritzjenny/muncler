@@ -170,6 +170,10 @@ export class Ton {
       case 'salz': for (let i = 0; i < 3; i++) W(i * 0.03, 0.2, 8200, 0.03, 1); break;
       case 'blubb': { const f = Z(160, 420); this.ton_(t, f, f * Z(1.6, 2.4), 0.07, 0.5 * k, 'sine', z); break; }
       case 'ding': this.glocke(t, 1870, 1.3, 0.32 * k, z); break;
+      // Raststätte: Der Reisecar hupt zweistimmig (zweimal kurz, einmal lang), die Kaffeemaschine gurgelt, und wer den Kaffee selber trinkt, schlürft
+      case 'hupe': for (const [dt, d] of [[0, 0.22], [0.3, 0.22], [0.6, 0.62]]) for (const f of [311, 392]) { this.ton_(t + dt, f, f * 0.985, d, 0.16 * k, 'sawtooth', z); this.ton_(t + dt, f * 2, f * 1.97, d, 0.05 * k, 'square', z); } break;
+      case 'kaffee': for (let i = 0; i < 7; i++) { const f = Z(140, 260); this.ton_(t + i * 0.09 + Z(0, 0.03), f, f * Z(1.5, 2.1), 0.07, 0.3 * k, 'sine', z); } W(0, 0.25, 4200, 0.7, 0.6); break;
+      case 'schluerf': W(0, 0.5, 1500, 0.34, 2.2); W(0.1, 0.4, 2600, 0.3, 2.6); this.ton_(t + 0.42, 220, 120, 0.12, 0.3 * k, 'sine', z); break;
       case 'tuer': W(0, 0.9, 260, 0.13, 0.7); this.ton_(t, 120, 55, 0.16, 0.9 * k, 'sine', z); for (const [d, l] of [[0.26, 0.5], [0.5, 0.3], [0.72, 0.16]]) { W(d, l, 320, 0.09, 0.8); this.ton_(t + d, 105, 60, 0.09, l * 0.6 * k, 'sine', z); } break;
       case 'bonk': this.ton_(t, 640, 190, 0.2, 0.7 * k, 'triangle', z); this.ton_(t, 180, 70, 0.18, 0.8 * k, 'sine', z); this.glocke(t + 0.03, 900, 0.5, 0.12 * k, z); break;
       case 'plumps': this.ton_(t, 130, 45, 0.22, 1 * k, 'sine', z); W(0, 0.6, 300, 0.12, 0.8); break;

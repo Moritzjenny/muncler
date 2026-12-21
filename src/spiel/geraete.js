@@ -3,7 +3,7 @@ import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasi
 import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
-import { pfeffermuehle, ente } from '../../raum/teile.js';
+import { pfeffermuehle, ente, schienentablett, TABLETT } from '../../raum/teile.js';
 import { zufall } from '../gemeinsam/form.js';
 
 const P2 = Math.PI / 2, EISEN = stoff(0x3a3432, { art: 'metall' }), EISEN2 = stoff(0x4c4542, { art: 'glanz' }), INNEN = stoff(0x2c2724, { art: 'glanz' }), GRIFF = stoff(0x5a2f1e, { art: 'glanz' }), KLINGE = stoff(0xd8d6d2, { art: 'metall' }), SCHNEIDE = stoff(0xf4f2ee, { art: 'metall' }), ROT = stoff(0xc9242c, { art: 'glanz' });
@@ -41,6 +41,8 @@ export const wender = () => bauen((b) => {
 });
 export const kelle = () => bauen((b) => { b.mit(stoff(0xb9773e)); b.bei(0, 0, 0, () => { b.mass(1, 0.5, 1.25); b.kugel(0.05, 1, 0.02); }); b.rohr([[0, 0.01, 0.04], [0, 0.17, 0.1], [0, 0.42, 0.19]], [0.013, 0.013, 0.017], 6); });
 /** Sauciere: Ausguss zeigt nach −x, der Strahl kommt aus (−0.17, 0.105, 0) */
+/** Ketchupflasche zum Drücken, liegt schräg in der Hand: Die Spitze sitzt dort, wo bei der Sauciere der Schnabel ist */
+export const ketchupflasche = (farbe = 0xb3261e) => bauen((b) => { b.bei(-0.165, 0.125, 0, () => { b.drehZ(-1.15); b.mit(stoff(0xf4efe6, { art: 'glanz' })).dreh([[0.004, 0], [0.011, 0.034], [0.016, 0.04], [0.016, 0.052]], 10); b.mit(stoff(farbe, { art: 'glanz' })).dreh([[0.016, 0.052], [0.034, 0.078], [0.037, 0.12], [0.034, 0.15], [0.037, 0.19], [0.032, 0.205], [0, 0.207]], 14); b.mit(stoff(0xf6e7c0)).dreh([[0.0376, 0.105], [0.0376, 0.165]], 14); }); });
 export const sauciere = (farbe = 0x6e2d0c) => bauen((b) => {
   const ring = (y, l, br, schnabel) => Array.from({ length: 14 }, (_, i) => { const w = (i / 14) * Math.PI * 2; let x = Math.cos(w) * l, z = Math.sin(w) * br; if (x < 0 && schnabel) { const t = Math.max(0, -Math.cos(w)) ** 3; x -= t * schnabel; z *= 1 - t * 0.35; } return [x, y + (schnabel ? Math.max(0, -Math.cos(w)) ** 2 * 0.03 : 0), z]; });
   const rr = [ring(0, 0.06, 0.045, 0), ring(0.018, 0.045, 0.035, 0), ring(0.03, 0.062, 0.05, 0), ring(0.07, 0.1, 0.07, 0.03), ring(0.112, 0.105, 0.068, 0.065)]; b.mit(F.porzellan);
@@ -52,7 +54,8 @@ export const salzstreuer = () => bauen((b) => { b.mit(F.porzellan).dreh([[0.035,
 export const schwamm = () => bauen((b) => { b.mit(stoff(0xf2c53a)).kasten(-0.075, 0, -0.05, 0.075, 0.035, 0.05, 0.012); b.mit(stoff(0x3f8a4c)).kasten(-0.075, 0.034, -0.05, 0.075, 0.048, 0.05, 0.005); });
 export const loescher = () => bauen((b) => { b.mit(ROT).dreh([[0.085, 0], [0.095, 0.015], [0.095, 0.3], [0.06, 0.37], [0.035, 0.39]], 12, { boden: true, deckel: true }); b.mit(F.creme).dreh([[0.0965, 0.12], [0.0965, 0.22]], 12); b.mit(stoff(0x2a2422, { art: 'glanz' })).kasten(-0.03, 0.38, -0.02, 0.03, 0.43, 0.02, 0.005); b.kasten(-0.02, 0.43, -0.015, 0.1, 0.45, 0.015, 0.004); b.rohr([[-0.03, 0.4, 0], [-0.12, 0.38, 0.01], [-0.14, 0.25, 0.03], [-0.13, 0.12, 0.05]], 0.012, 5); b.mit(F.gold).kasten(0.03, 0.39, -0.012, 0.06, 0.42, 0.012, 0.003); });
 export const mopp = () => bauen((b) => { b.mit(F.holzHell).rohr([[0, 0.12, 0], [0, 1.18, 0]], 0.016, 6); b.mit(F.gold).zylinder(0.05, 0.03, 0.12, 8); b.mit(F.tuch); for (let i = 0; i < 12; i++) { const w = (i / 12) * Math.PI * 2; b.rohr([[Math.cos(w) * 0.03, 0.07, Math.sin(w) * 0.03], [Math.cos(w) * 0.1, 0.04, Math.sin(w) * 0.1], [Math.cos(w) * 0.16, 0.008, Math.sin(w) * 0.16]], 0.014, 4); } });
-export const muelleimer = () => bauen((b) => { b.mit(F.gruen).dreh([[0.16, 0], [0.175, 0.02], [0.2, 0.46]], 14, { boden: true }); b.mit(stoff(0x140e0c)).dreh([[0.19, 0.46], [0.18, 0.34], [0, 0.34]], 14); b.mit(F.gold).dreh([[0.205, 0.45], [0.212, 0.455], [0.212, 0.48], [0.19, 0.48]], 14); b.dreh([[0.178, 0.03], [0.185, 0.05]], 14); b.bei(0, 0.25, 0.185, () => { b.mass(0.2); ente(b, F.gold, false); }); });
+/** farbe: An anderen Orten ist es ein schlichter Kübel in dieser Farbe, ohne Gold und Ente */
+export const muelleimer = (farbe = null) => bauen((b) => { if (farbe) { b.mit(stoff(farbe, { art: 'glanz' })).dreh([[0.16, 0], [0.175, 0.02], [0.2, 0.46]], 14, { boden: true }); b.mit(stoff(0x140e0c)).dreh([[0.19, 0.46], [0.18, 0.34], [0, 0.34]], 14); b.mit(stoff(0x8f8880, { art: 'metall' })).dreh([[0.205, 0.45], [0.212, 0.455], [0.212, 0.48], [0.19, 0.48]], 14); return; } b.mit(F.gruen).dreh([[0.16, 0], [0.175, 0.02], [0.2, 0.46]], 14, { boden: true }); b.mit(stoff(0x140e0c)).dreh([[0.19, 0.46], [0.18, 0.34], [0, 0.34]], 14); b.mit(F.gold).dreh([[0.205, 0.45], [0.212, 0.455], [0.212, 0.48], [0.19, 0.48]], 14); b.dreh([[0.178, 0.03], [0.185, 0.05]], 14); b.bei(0, 0.25, 0.185, () => { b.mass(0.2); ente(b, F.gold, false); }); });
 export const weinglas = () => bauen((b) => { b.mit(F.weiss).dreh([[0.045, 0], [0.045, 0.006], [0.007, 0.014], [0.007, 0.1]], 10, { boden: true }); b.mit(stoff(0xb31f3a, { art: 'glanz' })).dreh([[0.007, 0.1], [0.05, 0.14], [0.052, 0.18]], 10, { deckel: true }); b.mit(F.weiss).dreh([[0.053, 0.18], [0.045, 0.225]], 10); });
 // ---------- Wein ----------
 export const FLASCHE = 0.39, BAUCH = 0.0494;      // so lang und so dick (Halbmesser) ist die Flasche: Boden bei y = 0, Mündung bei y = FLASCHE. Bewusst etwas grösser als in echt: Neben den Figuren wirkt sie sonst verloren
@@ -80,6 +83,14 @@ const JACKE = [[0.06, 0.296], [0.148, 0.308], [0.245, 0.293], [0.325, 0.264], [0
 const jacke = (y) => { let i = 1; while (i < JACKE.length - 1 && y > JACKE[i][0]) i++; const [y0, r0] = JACKE[i - 1], [y1, r1] = JACKE[i]; return [r0 + ((r1 - r0) * (y - y0)) / (y1 - y0), Math.atan2(r0 - r1, y1 - y0)]; };
 /** Fleck auf der Jacke (im Rumpf der Figur): Da hat einen etwas getroffen. Die Kleckse liegen flach auf dem Stoff: [x, Höhe, Grösse, wie weit er hinunterläuft] */
 export const jackenfleck = (farbe) => bauen((b) => { b.mit(stoff(farbe)); [[0.02, 0.272, 0.09, 1], [-0.105, 0.225, 0.052, 1], [0.13, 0.235, 0.044, 1], [-0.07, 0.345, 0.04, 1], [0.135, 0.32, 0.028, 1], [0.045, 0.205, 0.026, 1.9], [-0.15, 0.3, 0.02, 1.6]].forEach(([x, y, r, lang], i) => { const [R, schraeg] = jacke(y), z = Math.sqrt(R * R - x * x); b.bei(x, y, z + 0.003, () => { b.drehY(Math.atan2(x, z)); b.drehX(-schraeg); b.mass(1, lang, 0.2); b.kugel(r, 1, 0.16, i + 5); }); }); }, false);
+/** Das rote Tablett der Selbstbedienung (lang in z). Der Teller steht in der Mitte, die Tasse in der Ecke (userData.tasse, mit setze(voll)) */
+export function schieneTablett() { const g = new Group(), k = kaffeetasse(1); g.add(bauen((b) => schienentablett(b)), k); k.position.set(TABLETT[0] - 0.09, TABLETT[2], TABLETT[1] - 0.09); k.scale.setScalar(0.8); k.rotation.y = 0.7; k.visible = false; g.userData.tasse = k; g.userData.hoch = TABLETT[2]; return g; }
+/** Kaffeetasse. userData.setze(voll): wie voll (1 = bis zum Rand, mehr läuft über) */
+export function kaffeetasse(voll = 0) {
+  const g = new Group(); g.add(bauen((b) => { b.mit(F.porzellan).dreh([[0.04, 0], [0.052, 0.012], [0.058, 0.105], [0.05, 0.105], [0.045, 0.018], [0, 0.018]], 14, { boden: true }); b.rohr([[0.054, 0.085, 0], [0.09, 0.08, 0], [0.094, 0.045, 0], [0.056, 0.03, 0]], 0.009, 5); }));
+  const k = new Mesh(new CylinderGeometry(0.049, 0.045, 0.004, 16), new MeshPhongMaterial({ color: 0x3a1f10, shininess: 120, specular: 0xb08a60 })); g.add(k);
+  g.userData.setze = (v) => { k.visible = v > 0.03; k.position.y = 0.02 + Math.min(1, v) * 0.082; k.scale.set(v > 1.02 ? 1.22 : 0.9 + Math.min(1, v) * 0.1, 1, v > 1.02 ? 1.22 : 0.9 + Math.min(1, v) * 0.1); }; g.userData.setze(voll); return g;
+}
 export const tablett = () => bauen((b) => { b.mit(F.gold).dreh([[0.17, 0], [0.2, 0.012], [0.2, 0.018], [0.165, 0.008], [0, 0.008]], 18, { boden: true }); });
 export const glocke = () => bauen((b) => { b.mit(F.holzDunkel).dose(0.085, 0.025, 14, 0.006); b.mit(F.gold).dreh([[0.07, 0.025], [0.07, 0.042], [0.055, 0.078], [0.022, 0.096], [0, 0.1]], 14); b.bei(0, 0.11, 0, () => b.kugel(0.016, 1, 0)); });
 export const butter = () => bauen((b) => { b.mit(F.porzellan).kasten(-0.12, 0, -0.075, 0.12, 0.022, 0.075, 0.008); b.mit(stoff(0xffdf72)).kasten(-0.075, 0.022, -0.045, 0.075, 0.09, 0.045, 0.012); });
@@ -88,7 +99,7 @@ export const serviette = () => bauen((b) => { b.mit(F.tuch).kasten(-0.09, 0, -0.
 export const scherben = () => bauen((b) => { const r = zufall(8); for (let i = 0; i < 9; i++) b.bei((r() - 0.5) * 0.42, 0.006, (r() - 0.5) * 0.36, () => { b.drehY(r() * 6); b.drehX((r() - 0.5) * 0.5); b.mit(i % 3 ? F.porzellan : F.gold); const g = 0.04 + r() * 0.05; b.weg([[0, 0.006, -g], [g * 0.9, 0.012, g * 0.5], [-g * 0.7, 0.004, g * 0.7]], [0, -1, 0]); b.weg([[0, 0, -g], [g * 0.9, 0.006, g * 0.5], [-g * 0.7, 0, g * 0.7]], [0, 1, 0]); }); });
 /** Pfütze: eine flache, unregelmässige Lache mit Glanzlichtern und ein paar Spritzern */
 export function pfuetzeBild(art) {
-  const [f, hell] = { wasser: [0xaadbe6, 0xffffff], sauce: [0x8f3d12, 0xe9a05c], wein: [0x8a1a34, 0xe0708a], oel: [0xe0ad3c, 0xfff0b0] }[art] || [0xaadbe6, 0xffffff], g = new Group(), stoff_ = (c, o, n) => new MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 - n, polygonOffsetUnits: -3 - n });
+  const [f, hell] = { wasser: [0xaadbe6, 0xffffff], sauce: [0x8f3d12, 0xe9a05c], wein: [0x8a1a34, 0xe0708a], oel: [0xe0ad3c, 0xfff0b0], kaffee: [0x4a2814, 0xb98a5c] }[art] || [0xaadbe6, 0xffffff], g = new Group(), stoff_ = (c, o, n) => new MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 - n, polygonOffsetUnits: -3 - n });
   const lache = (x, z, r, m, n, w = 1) => { const p = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, q = r * (1 + 0.16 * w * Math.sin(2 * a + n) + 0.11 * w * Math.sin(3 * a + n * 2.1) + 0.05 * w * Math.sin(5 * a + n)); p.push(new Vector2(Math.cos(a) * q, Math.sin(a) * q * 0.78)); } const k = new Mesh(new ShapeGeometry(new Shape(p)), m); k.rotation.x = -Math.PI / 2; k.position.set(x, 0.006 + n * 0.0004, z); k.renderOrder = 1 + n * 0.1; g.add(k); };
   const grund = stoff_(f, art === 'wasser' ? 0.6 : 0.94, 0), glanz = stoff_(hell, 0.5, 2); lache(0, 0, 0.38, grund, 0); for (const [x, z, r] of [[0.5, -0.12, 0.05], [-0.46, 0.2, 0.06], [0.28, 0.36, 0.04]]) lache(x, z, r, grund, 1, 0.4); lache(-0.12, -0.1, 0.09, glanz, 3, 0.5); lache(0.08, -0.17, 0.035, glanz, 4, 0.3); return g;
 }
@@ -142,18 +153,18 @@ export function becken() {
   const w = new Mesh(new BoxGeometry(0.69, 0.27, 0.41), new MeshPhongMaterial({ color: 0x8fd3dd, transparent: true, opacity: 0.36, shininess: 120, specular: 0xffffff, depthWrite: false })); w.position.y = 0.17; w.renderOrder = 2; g.add(w); return g;
 }
 /** Derselbe Flügel von der Saalseite aus: abgeschnitten wie die Wand daneben, damit man darüber hinweg in den Saal sieht */
-export const halberFluegel = (breite, hoehe) => bauen((b) => {
-  const v = 0.025; b.mit(F.gruen).kasten(0, 0.015, -v, breite, hoehe, v, 0.004); b.mit(F.gold).kasten(0, hoehe, -v - 0.012, breite, hoehe + 0.028, v + 0.012, 0.007);
+export const halberFluegel = (breite, hoehe, T = {}) => bauen((b) => {
+  const v = 0.025, zier = T.zier ? stoff(T.zier, { art: 'glanz' }) : F.gold; b.mit(T.blatt ? stoff(T.blatt, { art: 'glanz' }) : F.gruen).kasten(0, 0.015, -v, breite, hoehe, v, 0.004); b.mit(zier).kasten(0, hoehe, -v - 0.012, breite, hoehe + 0.028, v + 0.012, 0.007);
   for (const s of [1, -1]) { const z0 = s > 0 ? v : -v - 0.012, z1 = s > 0 ? v + 0.012 : -v; b.kasten(0.03, 0.03, z0, breite - 0.03, 0.27, z1, 0.004); b.in(() => { if (s < 0) { b.schieb(breite, 0, 0); b.drehY(Math.PI); } b.rahmen(0.06, 0.33, breite - 0.06, hoehe - 0.06, v, 0.018, 0.01, 0.003); }); }
 }, false);
 /** Ein Flügel der Schwingtür. Scharnier bei x=0, Blatt nach +x (breite), Vorderseite +z */
-export const tuerfluegel = (breite, hoehe, glas) => {
+export const tuerfluegel = (breite, hoehe, glas, T = {}) => {
   const g = new Group(); g.add(bauen((b) => {
-    const m = breite / 2, y = hoehe * 0.72, r = breite * 0.27, n = 16, vorn = 0.025; b.mit(F.gruen); // Blatt mit rundem Loch
+    const m = breite / 2, y = hoehe * 0.72, r = breite * 0.27, n = 16, vorn = 0.025, zier = T.zier ? stoff(T.zier, { art: 'glanz' }) : F.gold; b.mit(T.blatt ? stoff(T.blatt, { art: 'glanz' }) : F.gruen); // Blatt mit rundem Loch. T: { blatt, zier } färbt die Tür eines anderen Orts
     const ecke = (w) => { const c = Math.cos(w), s = Math.sin(w), k = Math.min(m / Math.max(1e-6, Math.abs(c)), (s > 0 ? hoehe - y : y) / Math.max(1e-6, Math.abs(s))); return [m + c * k, y + s * k]; };
     const eck = [Math.atan2(hoehe - y, m), Math.PI - Math.atan2(hoehe - y, m), Math.PI + Math.atan2(y, m), 2 * Math.PI - Math.atan2(y, m)], winkel = [...Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2), ...eck].sort((a, c) => a - c);
     for (const s of [1, -1]) for (let i = 0; i < winkel.length; i++) { const a = winkel[i], c = winkel[(i + 1) % winkel.length] + (i === winkel.length - 1 ? Math.PI * 2 : 0), A = ecke(a), C = ecke(c); b.weg([[m + Math.cos(a) * r, y + Math.sin(a) * r, s * vorn], [...A, s * vorn], [...C, s * vorn], [m + Math.cos(c) * r, y + Math.sin(c) * r, s * vorn]], [m, y, -s]); }
     b.kasten(0, 0, -vorn, 0.004, hoehe, vorn, 0); b.kasten(breite - 0.004, 0, -vorn, breite, hoehe, vorn, 0);
-    b.mit(F.gold); for (const s of [1, -1]) { const ring = []; for (let i = 0; i <= 18; i++) ring.push([m + Math.cos((i / 18) * Math.PI * 2) * (r + 0.015), y + Math.sin((i / 18) * Math.PI * 2) * (r + 0.015), s * vorn]); b.rohr(ring, 0.026, 6, false); b.kasten(0.03, 0.03, s > 0 ? vorn : -vorn - 0.012, breite - 0.03, 0.32, s > 0 ? vorn + 0.012 : -vorn, 0.004); b.kasten(breite - 0.14, 0.78, s > 0 ? vorn : -vorn - 0.05, breite - 0.09, 1.18, s > 0 ? vorn + 0.05 : -vorn, 0.012); for (const q of [0.3, hoehe - 0.3]) b.kasten(-0.01, q - 0.07, s > 0 ? vorn : -vorn - 0.02, 0.12, q + 0.07, s > 0 ? vorn + 0.02 : -vorn, 0.006); }
+    b.mit(zier); for (const s of [1, -1]) { const ring = []; for (let i = 0; i <= 18; i++) ring.push([m + Math.cos((i / 18) * Math.PI * 2) * (r + 0.015), y + Math.sin((i / 18) * Math.PI * 2) * (r + 0.015), s * vorn]); b.rohr(ring, 0.026, 6, false); b.kasten(0.03, 0.03, s > 0 ? vorn : -vorn - 0.012, breite - 0.03, 0.32, s > 0 ? vorn + 0.012 : -vorn, 0.004); b.kasten(breite - 0.14, 0.78, s > 0 ? vorn : -vorn - 0.05, breite - 0.09, 1.18, s > 0 ? vorn + 0.05 : -vorn, 0.012); for (const q of [0.3, hoehe - 0.3]) b.kasten(-0.01, q - 0.07, s > 0 ? vorn : -vorn - 0.02, 0.12, q + 0.07, s > 0 ? vorn + 0.02 : -vorn, 0.006); }
   }, false)); const s = new Mesh(new CylinderGeometry(breite * 0.27, breite * 0.27, 0.01, 20), glas); s.rotation.x = P2; s.position.set(breite / 2, hoehe * 0.72, 0); g.add(s); return g;
 };

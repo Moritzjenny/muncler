@@ -7,8 +7,9 @@ import { bauen } from './stoffe.js';
 import { F } from '../../raum/farben.js';
 import { gruenzeug, stern, ente } from '../../raum/teile.js';
 import { stoff as baustoff } from '../gemeinsam/bau.js';
+import { PLAN } from '../gemeinsam/grundriss.js';
 
-const TYP = { steak: 1, kartoffel: 2, karotte: 3, tomate: 4, gurke: 5, zwiebel: 6 };
+const TYP = { steak: 1, kartoffel: 2, karotte: 3, tomate: 4, gurke: 5, zwiebel: 6 };      // was hier fehlt (Schnitzel, Wurst …), hat kein eigenes Muster: nur Farbe und Bräune
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const rgb = (h) => [lin((h >> 16) / 255), lin(((h >> 8) & 255) / 255), lin((h & 255) / 255)];
 const C = Object.fromEntries(Object.entries(ZUTATEN).map(([k, z]) => [k, { haut: rgb(z.haut), schnitt: rgb(z.schnitt), gar: rgb(z.gar) }]));
@@ -72,7 +73,7 @@ function anhang(name, fn) { if (!anhaenge.has(name)) anhaenge.set(name, bauen(fn
 
 export function faerben(m, st) {
   const neu = st.k.toFixed(2) + st.b.map((x) => x.toFixed(2)).join() + st.d.toFixed(2); if (m.userData.stand === neu) return; m.userData.stand = neu;
-  const c = m.geometry.attributes.color, o = m.geometry.attributes.info, t = TYP[st.z] + (st.v >= RIESE ? 10 : 0); let i = 0;
+  const c = m.geometry.attributes.color, o = m.geometry.attributes.info, t = (TYP[st.z] || 0) + (st.v >= RIESE ? 10 : 0); let i = 0;
   for (const f of m.userData.k.flaechen) {
     const b = braunVon(st.b, f.n), q = facette(st, f, b), n = (f.p.length - 2) * 3;
     for (let j = 0; j < n; j++, i++) { c.array.set(q, i * 3); o.array[i * 4] = t; o.array[i * 4 + 1] = b; o.array[i * 4 + 2] = st.d; o.array[i * 4 + 3] = f.art; }
@@ -81,7 +82,9 @@ export function faerben(m, st) {
 }
 
 // ---------- Sauce, Petersilie, Salz ----------
-const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }) };
+const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }), ketchup: new MeshPhongMaterial({ color: 0xb3261e, shininess: 110, specular: 0xf0b0a0 }) };
+/** Was über den Teller kommt: die Tunke des Orts (an der Raststätte Ketchup), sonst Dressing auf Salat und Sauce auf allem anderen */
+export const saucenArt = (dressing) => PLAN.TUNKE?.art || (dressing ? 'dressing' : 'fleisch');
 const TROPFEN = new IcosahedronGeometry(1, 3), hilf = new Object3D();
 export class SauceNetz extends InstancedMesh {
   constructor(art = 'fleisch', n = 130) { super(TROPFEN, SAUCE_STOFF[art], n); this.count = 0; this.castShadow = false; this.receiveShadow = true; this.frustumCulled = false; }
@@ -143,7 +146,7 @@ export class TellerBild extends Group {
     const d = !!t.dreckig; if (!this.teller || this.dreckig !== d) { if (this.teller) this.remove(this.teller); this.teller = tellerNetz(d); this.dreckig = d; this.add(this.teller); }
     this.haufen.zeige(t.teile || []);
     if (!!t.bruehe !== !!this.suppe) { if (this.suppe) this.remove(this.suppe); this.suppe = t.bruehe ? bruehe() : null; if (this.suppe) this.add(this.suppe); }
-    const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = dressing ? 'dressing' : 'fleisch'; if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = TELLERHOEHE; this.add(this.sauce); } this.sauce?.zeige(t.sauce || []); }
+    const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = saucenArt(dressing); if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = TELLERHOEHE; this.add(this.sauce); } this.sauce?.zeige(t.sauce || []); }
     const g = JSON.stringify(t.gruen || []); if (g !== this.gruenStand) { this.gruenStand = g; this.gruen.clear(); for (const [x, y, z, w] of t.gruen || []) { const p = petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gruen.add(p); } }
   }
 }

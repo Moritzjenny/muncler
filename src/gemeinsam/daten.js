@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 15;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
+export const VERSION = 16;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -279,7 +279,7 @@ export const TITEL = {
 // Die Maschine füllt eine Tasse in dauer Sekunden (voll = 1). nehmen: ab so voll kann man sie wegnehmen, gut: so voll ist sie richtig,
 // ueber: so voll läuft sie über (Pfütze). chance: so viele Gäste wollen einen (je Anzahl Köche). wach: so lange wirkt einer, den man selbst trinkt
 export const KAFFEE = {
-  dauer: 6, nehmen: 0.3, gut: [0.75, 1.15], ueber: 1.6, chance: [0, 0.3, 0.4, 0.45, 0.5], preis: 4, trinkgeld: 3, geduld: 25, durstig: 3, wach: 20,
+  dauer: 6, nehmen: 0.3, gut: [0.75, 1.15], ueber: 1.6, chance: [0, 0.3, 0.4, 0.45, 0.5], preis: 4, trinkgeld: 3, geduld: 25, durstig: 3, wach: 20, tempo: 1.3, zittern: 0.55,      // tempo, zittern: so viel schneller geht, wer selbst einen trinkt, und so stark zittert die Hand (1 = wie bei «Fünf Espresso»)
   sagt: { bestellt: ['Und einen Kaffee!', 'Dazu einen Kaffee, schwarz.', 'Und Kaffee. Viel Kaffee.'], gut: ['Der weckt Tote!', 'So muss Kaffee!', 'Merci, den brauch ich.'], knapp: ['Ist das ein Espresso?', 'Halb leer. Oder halb voll?'], voll: ['Randvoll! Den trag ich wie ein rohes Ei.', 'Hoppla, der schwappt.'], durstig: ['Und mein Kaffee?', 'Ohne Kaffee fahr ich in den Graben.'] },
 };
 

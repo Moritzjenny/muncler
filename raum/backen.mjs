@@ -2,14 +2,15 @@
 // Zwei Sorten Dreiecke: was der Blick von oben sieht, und was nur die Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel).
 // Die zweite Sorte steht in der Datei «-ich». Das Spiel lädt sie nach dem Menü und zeichnet sie nur in der Ich-Sicht.
 // Fürs Licht gibt es die Bauteile der Ich-Sicht nicht: So bleibt der Blick von oben, wie er war, und die Wände sind in beiden Sichten gleich hell.
-//   node raum/backen.mjs            beide Räume, gute Qualität (etwa eine Minute)
-//   node raum/backen.mjs kueche 40  nur die Küche, schnelle Vorschau mit 40 Strahlen
+//   node raum/backen.mjs              alle Räume aller Orte, gute Qualität (etwa eine Minute je Raum)
+//   node raum/backen.mjs kueche 40    nur die Küche der Muncler Cuisine, schnelle Vorschau mit 40 Strahlen
+//   node raum/backen.mjs ausfahrt     beide Räume eines Orts (Namen: RAEUME in licht.mjs)
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { cpus } from 'node:os';
 import { baum, macheSucher } from './strahlen.mjs';
-import { LICHT } from './licht.mjs';
+import { licht, RAEUME } from './licht.mjs';
 import { Bau } from '../src/gemeinsam/bau.js';
 import { kreuz, einheit, zufall } from '../src/gemeinsam/form.js';
 
@@ -19,13 +20,14 @@ const srgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055
 if (!isMainThread) arbeiter(); else await haupt();
 
 async function haupt() {
-  const welche = process.argv[2] && isNaN(process.argv[2]) ? [process.argv[2]] : ['kueche', 'saal'];
+  const wunsch = process.argv[2] && isNaN(process.argv[2]) ? process.argv[2] : null, welche = !wunsch ? Object.keys(RAEUME) : RAEUME[wunsch] ? [wunsch] : Object.keys(RAEUME).filter((n) => RAEUME[n].ort === wunsch);
+  if (!welche.length) throw new Error(`Diesen Raum gibt es nicht: ${wunsch}. Bekannt: ${Object.keys(RAEUME).join(', ')}`);
   const strahlen = Number(process.argv.find((x, i) => i > 1 && !isNaN(x)) || 220);
   for (const name of welche) {
-    const t0 = Date.now(), b = new Bau(), mod = await import(`./${name}.js`);
-    mod[name](b);
+    const t0 = Date.now(), b = new Bau(), L = licht(name), mod = await import(`./${RAEUME[name].datei}.js`);      // licht() stellt den Grundriss des Orts ein, bevor die Datei des Raums ihn liest
+    mod[RAEUME[name].baut](b);
     // Reihenfolge: erst das Gewöhnliche, dann die festen Bauteile der Ich-Sicht (nurIch 1), zuletzt die Decken (nurIch 2, lassen das Licht durch)
-    const L = LICHT[name], alle = b.dreiecke.slice().sort((x, y) => (x[3].nurIch || 0) - (y[3].nurIch || 0)), stoffe = [...new Set(alle.map((d) => d[3]))], nr = new Map(stoffe.map((s, i) => [s, i])), S = stoffe.length;
+    const alle = b.dreiecke.slice().sort((x, y) => (x[3].nurIch || 0) - (y[3].nurIch || 0)), stoffe = [...new Set(alle.map((d) => d[3]))], nr = new Map(stoffe.map((s, i) => [s, i])), S = stoffe.length;
     const n1 = alle.filter((d) => !d[3].nurIch).length, n2 = alle.filter((d) => (d[3].nurIch || 0) < 2).length, ichK = L.ich || [];
     // Stoffe stehen doppelt in der Liste: Nummer + S heisst «derselbe Stoff, aber nur in der Ich-Sicht zu sehen»
     const st = new Float32Array(new SharedArrayBuffer(S * 64));
@@ -137,7 +139,7 @@ function schreibe(name, netz, pos, farbe, sto, stoffe, { min, max }) {
 
 // ---------- Rechnen (in mehreren Arbeitern gleichzeitig) ----------
 function arbeiter() {
-  const { B, BG, st, von, nn, name, strahlen } = workerData, L = LICHT[name], sucheB = macheSucher(B), sucheG = BG === B ? sucheB : macheSucher(BG), aus = [0, 0], r = zufall(1 + Math.floor(Math.random() * 1e6)); let suche = sucheB;
+  const { B, BG, st, von, nn, name, strahlen } = workerData, L = licht(name), sucheB = macheSucher(B), sucheG = BG === B ? sucheB : macheSucher(BG), aus = [0, 0], r = zufall(1 + Math.floor(Math.random() * 1e6)); let suche = sucheB;
   const env = L.himmel, lampen = L.lampen.map((l) => ({ ...l }));
   // Licht, das direkt von den Lampen auf einen Punkt fällt
   const direkt = (px, py, pz, nx, ny, nz, proben, ziel) => {

@@ -1,10 +1,11 @@
 # Stand
 
-Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 15.
+Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
+| Laufbahn über acht Orte (Version 16): Gerüst, erster Ort «Letzte Ausfahrt» (Raststätte), Finale | fertig, von Moritz noch nicht gespielt. Sechs Orte fehlen noch und werden übersprungen; die Gäste der Raststätte sehen noch aus wie der Baron (Figuren: zweiter Agent) |
 | Dreizehn Gerichte (sechs einfache für den ersten Abend), sechs Minispiele mit Physik (schneiden, braten, kochen, anrichten, abwaschen, einschenken) | fertig |
 | Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
@@ -15,6 +16,28 @@ Stand: 21.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 15.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16: die Laufbahn beginnt an der Raststätte (21.12.2026, Server und Webseite)
+
+Der Plan für alle acht Orte steht in `docs/ORTE.md`, die Regeln der Raststätte in `docs/SPIELREGELN.md` («Die Laufbahn und ihre Orte»).
+
+- **Laufbahn:** Wer neu ist, beginnt an der «Letzten Ausfahrt» und kommt nach zwei Schichten ins Fünfsternhaus (die sechs Orte
+  dazwischen werden übersprungen, bis sie gebaut sind). Die Startseite fragt «Wo geht es weiter?»: Jede erreichte Stufe lässt sich
+  wählen. Wer schon vor Version 16 gespielt hat, behält seine Abende im Finale. Die Zeitung heisst je Ort anders («Rastplatz-Bote»)
+  und erzählt am letzten Abend, warum es weitergeht; beim Ankommen steht die Geschichte des neuen Orts im Bild.
+- **Letzte Ausfahrt:** eigene Küche (zwei Fritteusen, zwei Pfannen, Insel, Kaffeemaschine) und eigener Gästebereich (Tablettschiene,
+  Kasse, vier Plätze, Fenster auf den Parkplatz im Regen). Der Gast kommt selbst an die Durchreiche, bestellt dort, zahlt an der
+  Kasse und setzt sich. Neu: Schnitzel, Bratwurst, Kartoffelsalat, Zitronenschnitz, Ketchup aus der Flasche, Kaffee (läuft über,
+  wenn man ihn vergisst; selber trinken macht schnell und zittrig). Der Kniff ist der Reisecar: Er hupt, fährt vor dem Fenster vor,
+  und 25 Sekunden später wollen drei bis fünf Leute dasselbe Tagesmenü.
+- **Durch die Durchreiche** sieht man in den anderen Raum und wer dort steht.
+- **Gerüst für die nächsten Orte:** Grundriss, Regeln, Zahlen und Sprüche je Ort; `welt.js` baut jede Küche aus dem Plan; Räume werden
+  je Ort gebacken und erst geladen, wenn man dorthin geht (Ladezeit der Startseite unverändert).
+- **Geprüft:** 29 Prüfungen in `test/ausfahrt.test.mjs` (Schiene, Kasse, Mitnehmen, Reisecar, Kaffee, Geräte mit Platz, Laufbahn, ein
+  Anfänger-Blechkoch schafft beide Schichten allein). Im Browser ohne Fenster und Ton: beide Räume von oben und in der Ich-Sicht, beide
+  Schichten, ein Blechkoch als zweiter Koch über drei Minuten, Zeitung, Umzug ins Finale und zurück zum Titelbild. Die Probe spielt
+  jetzt allein an der Raststätte und zu zweit im Finale (die zweite Person muss dafür erst dorthin umziehen).
+- **Noch nicht geprüft:** Handy an der Raststätte, zu viert, echte Maus. **Gespielt hat es noch kein Mensch.**
 
 ## Neu in Version 15: Geräte, Karte des Abends, empfindliche Gäste (21.12.2026, Server und Webseite)
 
@@ -134,7 +157,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 164 Prüfungen (7 davon für die Gliederung der Orte), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 193 Prüfungen (7 davon für die Gliederung der Orte, 29 für Raststätte und Laufbahn), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.
@@ -162,6 +185,9 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - Wie es auf einem alten Handy läuft.
 - Version 14: Machen die Streiche zu zweit Spass, oder nerven sie (vor allem Mopp und Schaum)? Ist der Wein allein zu viel? (Der Pfeil schickt jetzt jeden hin, der ohnehin im Saal steht.) Sind die Schonfristen richtig (`schonung` in `STREICHE`)?
   Trifft man das Glas mit Maus und Finger gut genug? Zum Schrauben: `WEIN` und `STREICH` in `daten.js`.
+- Version 16: Ist die Raststätte als Einstieg leicht genug und trotzdem lustig? Kommt der Reisecar zu früh, zu oft, mit zu vielen
+  Leuten? Reichen drei Plätze an der Durchreiche? Merkt man, dass man durch die Durchreiche reicht statt zu servieren? Ist der Kaffee
+  ein Spass oder eine Last? Zum Schrauben: `DATEN` und `REGELN` in `src/gemeinsam/orte/ausfahrt.js`, `KAFFEE` in `daten.js`.
 - Version 15: Stimmen die Preise? (Blechköche verdienen allein 360 bis 510 je Abend, zu zweit 570 bis 970: das erste Gerät nach einem
   Abend, alle fünf nach drei bis fünf.) Schneidet man mit dem steilen Messer ohne Linie genauer oder schlechter? Ist 1 zu 4 beim
   entsetzten Gast lustig oder zu streng? Gehen im Saal zu viele Gäste, wenn Kollegen sich bewerfen? Zum Schrauben: `GERAETE`, `GERAET`,
@@ -175,12 +201,13 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 - **Version 16, die Laufbahn** (Moritz, 21.12.2026): Die Muncler AG fängt an einer Raststätte an und arbeitet sich über acht Orte bis ins
   Fünfsternhaus von heute hoch, jeder Ort mit eigener Küche, eigenem Ablauf und einem Kniff. **Der ganze Plan steht in `docs/ORTE.md`**
   (Leiter, Geschichte, jeder Ort einzeln, Reihenfolge des Bauens, wer was baut).
-  - **Gepusht ist die Gliederung:** `src/gemeinsam/orte/` (je Ort eine Datei mit Namen, Abenden, Geschichte, Gästen und geplanten
-    Gerichten, dazu `LEITER` und `stufe(n)`), `src/spiel/orte/<id>/figuren.js` (dorthin baut der zweite Agent die Gäste) und
-    `test/orte.test.mjs`. Im Spiel wirkt davon erst eines: Die Küche kennt ihren Ort (`z.ort`, Vorgabe `cuisine`), und die Gäste
-    kommen von dort. Lokal zeigt `?ort=mensa` die Gäste eines Orts im heutigen Saal.
-  - **Als Nächstes das Gerüst** (Grundriss, Gerichte und Sprüche je Ort; Stufe der Laufbahn im Browser; Räume je Ort backen und
-    nachladen), dann die Raststätte, die Mensa und die Hochzeit, danach die übrigen vier.
+  - **Gebaut:** das Gerüst und der erste Ort, die Raststätte (siehe oben «Neu in Version 16»).
+  - **Als Nächstes:** die Mensa (Schöpfen), dann die Hochzeit (Tablett, Torte), danach Chilbi, Goldener Ochsen, Berghütte und
+    Speisewagen. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
+  - **Figuren:** Der zweite Agent baut die Gäste in `src/spiel/orte/<id>/figuren.js`; bis dahin steht der Baron da. Lokal zeigt
+    `?ort=mensa` die Gäste eines Orts, der noch nicht gebaut ist, im Saal des Finales; `?ort=ausfahrt&abend=2` führt direkt an die
+    Raststätte.
+  - **Offen an der Raststätte:** Tüte für Gäste, die es mitnehmen; Tablett in der Hand der neuen Figuren (`figur.hand`).
   - **Vorlagen:** `docs/bilder/orte/` (je Ort Küche, Gästebereich, drei Gäste und zwei Gerichte; `Bauvorlage.md`).
   - **Version 17:** die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) als eigenes Spiel.
 

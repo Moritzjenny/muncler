@@ -1,6 +1,7 @@
 # Die Laufbahn: acht Orte (Version 16)
 
-Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut ist davon erst die Gliederung** (siehe «Im Code»). Bilder zu jedem Ort:
+Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, der erste Ort («Letzte Ausfahrt») und das Finale**; die sechs
+Orte dazwischen sind Plan und werden vorerst übersprungen (siehe «Im Code» und «Reihenfolge des Bauens»). Bilder zu jedem Ort:
 `docs/bilder/orte/`, dort erklärt `Bauvorlage.md` Stationen, Laufwege und Farben.
 
 ## In einem Satz
@@ -47,13 +48,17 @@ Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma 
 
 ### 1 · Letzte Ausfahrt (Raststätte) — kochen lernen, ohne zu laufen
 
+**Gebaut (Version 16).** Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md` unter «Letzte Ausfahrt».
+
 - **Ablauf:** Der Gast schiebt sein Tablett der Schiene entlang und sagt an der Durchreiche, was er will. Der Koch stellt den Teller
   dort aufs Tablett, der Gast schaut ihn an, zahlt an der Kasse und setzt sich. Kein Servieren; hinaus muss nur, wer Tabletts
   zurückholt oder wischt.
-- **Küche:** Vorrat links (Kühlschrank, Tiefkühltruhe), hinten zwei Fritteusen und eine Pfanne, in der Mitte die Insel mit dem Brett,
-  rechts die lange gelbe Durchreiche mit dem Tablettstapel, Kaffeemaschine neben der Tür.
-- **Gerichte:** Schnitzel mit Pommes und Zitrone, Portion Pommes; ab der zweiten Schicht Bratwurst mit Kartoffelsalat und Kaffee.
-- **Kniff: der Reisecar.** Er hupt, man sieht ihn durchs Fenster, und 25 Sekunden später wollen fünf Leute das Tagesmenü.
+- **Küche:** Vorrat links (Kühlschrank, Tiefkühltruhe), hinten zwei Fritteusen und zwei Pfannen, in der Mitte die Insel mit zwei
+  Brettern, rechts die lange gelbe Durchreiche (man sieht hindurch, wer drüben steht), Kaffeemaschine neben der Tür.
+- **Gerichte:** Schnitzel mit Pommes und Zitrone, Portion Pommes mit Ketchup; ab der zweiten Schicht Bratwurst mit Kartoffelsalat,
+  Bratwurst mit Pommes und Kaffee. In der ersten Schicht ist die Kaffeemaschine defekt und die Wurst nicht geliefert (Zettel).
+- **Kniff: der Reisecar.** Er hupt, man sieht ihn durchs Fenster vorfahren, und 25 Sekunden später wollen drei bis fünf Leute
+  (je nach Anzahl Köche) das Tagesmenü. Sie essen im Car, ihr Teller kommt durch die Rückgabe in die Spüle.
 - **Neu:** Tablett und Schiene, Schnitzel (gross und flach: wenden), Wurst (rollt), eine Kelle Kartoffelsalat, Kaffeemaschine (läuft
   über, wenn man sie vergisst; wer selbst einen trinkt, ist 20 Sekunden schneller und zittrig).
 - **Bleibt:** Schneiden, Braten, Fritteuse, Anrichten, Pfützen, Feuer.
@@ -138,8 +143,9 @@ alle Geräte. Ab hier endlos.
 
 ## Was über alle Orte läuft
 
-- **Fortschritt:** Der Browser merkt sich die Stufe der Laufbahn. Auf der Startseite steht, wo es weitergeht («Chilbi, 2. Abend»),
-  und jede erreichte Stufe lässt sich wieder wählen. Wer einer Küche beitritt, spielt deren Stufe.
+- **Fortschritt:** Der Browser merkt sich die Stufe der Laufbahn (`mc.stufe`). Auf der Startseite steht unter «Wo geht es weiter?»
+  die nächste Stufe («Letzte Ausfahrt · Schicht 2»), und jede erreichte Stufe lässt sich wieder wählen. Wer einer Küche beitritt,
+  spielt deren Stufe. Ein Abend mit null Sternen wird wiederholt.
 - **Die Zeitung** heisst an jedem Ort anders und erzählt am letzten Abend, warum es weitergeht (`ankunft`, `abschied` in den Daten).
 - **Kasse und Laden:** Das Geld läuft durch. Die Geräte gehören der Muncler AG und reisen mit; jeder Ort hat Plätze für die, die dort
   Sinn ergeben (kein Geschirrspüler im Wurstwagen). Preise der Gerichte sind am Anfang klein und wachsen mit der Leiter.
@@ -150,12 +156,14 @@ alle Geräte. Ab hier endlos.
 
 ## Im Code
 
-Gepusht ist die Gliederung, damit zwei Agenten nebeneinander arbeiten können:
+Zwei Agenten arbeiten nebeneinander, getrennt nach Dateien:
 
 | Pfad | Was | Wem es gehört |
 |---|---|---|
-| `src/gemeinsam/orte/index.js` | `LEITER`, `ORTE`, `stufe(n)`, `gaesteVon(id)` | erster Agent |
-| `src/gemeinsam/orte/<id>.js` | je Ort: Name, Abende, Kniff, Geschichte, Farben, **Gäste**, Gerichte (Plan) | erster Agent |
+| `src/gemeinsam/orte/index.js` | `LEITER`, `ORTE`, `stufe(n)`, `naechsteStufe(n)`, `regeln(id)`, `datenVon(id)`, `gerichteVon(id)`, `gaesteVon(id)` | erster Agent |
+| `src/gemeinsam/orte/<id>.js` | je Ort: Name, Abende, Kniff, Geschichte, Farben, **Gäste**; bei gebauten Orten dazu `plan` (Grundriss), `regeln` (was hier anders gilt) und `daten` (Zahlen und Sprüche über `daten.js`) | erster Agent |
+| `raum/<id>.js`, `raum/licht.mjs` (`RAEUME`) | die beiden Räume des Orts als Code und ihr Licht; `node raum/backen.mjs <id>` backt sie | erster Agent |
+| `src/spiel/orte/buehnen.js`, `src/spiel/orte/<id>/buehne.js` | das Bühnenbild eines Orts: was sich dort bewegt und nicht im Grundriss steht (Reisecar, Regen, Kaffeemaschine, Zettel) | erster Agent |
 | `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste dieses Orts | **zweiter Agent** |
 | `src/spiel/figuren.js`, Block `STIMME` in `src/spiel/ton.js` | Baukasten der Figuren, Stimmen | **zweiter Agent** |
 | `raum/`, `src/gemeinsam/` sonst, `src/spiel/` sonst, `test/`, `docs/` | Räume, Regeln, Bild, Minispiele | erster Agent |
@@ -163,15 +171,23 @@ Gepusht ist die Gliederung, damit zwei Agenten nebeneinander arbeiten können:
 
 Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hochzeit`, `zug`, `cuisine`.
 
-**Schon verdrahtet:** `z.ort` (Vorgabe `cuisine`), und die Gäste eines Abends kommen aus `gaesteVon(z.ort)`. Im Finale ändert sich
-dadurch nichts. Alles andere in den Ortsdateien ist Plan (`gebaut: false`): Solange ein Ort nicht gebaut ist, lässt ihn die Laufbahn
-aus (`stufe(n, true)`), so bleibt das Spiel spielbar, während Ort um Ort dazukommt. `test/orte.test.mjs` prüft, dass die Gliederung
-in sich stimmt.
+**So hängt es zusammen (das Gerüst steht):**
 
-**Noch zu bauen, bevor der erste Ort spielbar ist (das Gerüst):** Der Grundriss ist heute eine feste Tabelle (`grundriss.js`:
-`RAUM`, `STATIONEN`, `HINDERNISSE`, `TISCHE`). Er wird zu einer Tabelle je Ort. Es bleibt bei zwei Räumen: `k` ist überall die
-Küche, `s` überall der Gästebereich, dazwischen Tür, Klappe oder Durchreiche. Gerichte, Zutaten, Sprüche und Zahlen bekommen eine
-Schicht je Ort über `daten.js`. Die Räume werden je Ort gebacken und erst geladen, wenn man dort ist (Ladezeit).
+- **Regeln:** `z.stufe` zählt die Abende über alle Orte (0 = freies Spiel), `z.ort` sagt, wo die Küche steht. `Kueche.einstellen({ stufe })`
+  stellt sie vor dem ersten Abend ein, `weiter()` geht nach der Zeitung eine Stufe weiter, `umziehen(ort)` wechselt Grundriss, Regeln
+  und Zahlen und schickt allen den ganzen Zustand neu. Orte mit `gebaut: false` lässt die Laufbahn aus (`naechsteStufe`).
+- **Grundriss:** `grundriss.js` hält je Ort einen Plan (`eintragen(id, plan)`, `amOrt(id)`); `RAUM`, `STATIONEN`, `HINDERNISSE`, `TISCHE`,
+  `PLAN` zeigen immer auf den Ort, der gerade gilt. Es bleibt überall bei zwei Räumen: `k` ist die Küche, `s` der Gästebereich.
+  Was die Küche eines Orts hat, liest alles aus dem Plan (`PLAN.PFANNEN`, `FRITTEUSEN`, `PASS`, `SCHIENE` …), nichts ist fest verdrahtet.
+- **Nur fürs Bild** stehen im Plan auch: `STELLPLATZ` (wo gekaufte Geräte stehen), `KAMERA` (wie nah der Blick von oben ist),
+  `TUER`, `EIMER`, `LICHT` (Farben), `TUNKE` (was beim Anrichten aus der Flasche kommt), `SCHIENE.durch` (Blick durch die Durchreiche).
+- **Bild:** `welt.js` baut Küche und Gästebereich aus dem Plan und wechselt mit `ortWechseln(ort)`. Was nur ein Ort hat, steht in
+  seinem Bühnenbild (`buehne.js`: `einrichten`, `uebernehmen`, `schritt`, `ereignis`).
+- **Laden:** Die gebackenen Räume eines Orts (`web/raum-<ort>-kueche.bin` …, Tabelle `RAEUME` in `haupt.js`) werden erst geholt, wenn
+  man dorthin geht. Das Titelbild spielt immer im Finale.
+- **Ein neuer Ort braucht also:** `plan`, `regeln`, `daten` in `src/gemeinsam/orte/<id>.js`, die Räume in `raum/<id>.js` samt Eintrag
+  in `raum/licht.mjs`, den Eintrag in `RAEUME` (`haupt.js`), wenn nötig ein Bühnenbild, Prüfungen wie `test/ausfahrt.test.mjs`,
+  und zum Schluss `gebaut: true`.
 
 ## Wer baut was: die Figuren
 
@@ -183,7 +199,8 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
 - **Wohin:** in `src/spiel/orte/<id>/figuren.js`. Wie `figuren.js` die Tabellen einliest, entscheidet der zweite Agent. Neue
   Körper (Trainingsanzug, Überkleid, Skianzug, Brautkleid) gehören in seinen Baukasten.
 - **Anschauen, bevor der Ort gebaut ist:** `npm run dev`, dann `http://localhost:8120/?ort=mensa` und «Allein». Dann kommen im
-  heutigen Saal die Gäste der Mensa. Der Schalter wirkt nur lokal.
+  Saal des Finales die Gäste der Mensa. Bei einem gebauten Ort (`?ort=ausfahrt&abend=2`) steht man gleich dort, hier in der zweiten
+  Schicht. Der Schalter wirkt nur lokal.
 - **Jede Figur muss können, was Gäste heute können:** gehen, sitzen, essen, reden, sich freuen, sauer sein, erschrecken, getragen
   und geworfen werden, am Boden liegen. Was jemand trägt (Tablett, Tasse, Zuckerwatte, Tortenstück), hängt das Spiel an `figur.hand`:
   Dieser Punkt muss frei bleiben. Zusatzteile (Tuba, Rucksack, Schleier, Kamera, Skihelm) dürfen beim Sitzen nicht durch Tisch und
@@ -198,9 +215,9 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
 
 ## Reihenfolge des Bauens
 
-1. **Gerüst:** Ort in den Regeln (Grundriss, Gerichte, Sprüche je Ort), Laufbahn im Browser (Stufe, Startseite, Zeitung mit
+1. **Gerüst** (gebaut)**:** Ort in den Regeln (Grundriss, Gerichte, Sprüche je Ort), Laufbahn im Browser (Stufe, Startseite, Zeitung mit
    Geschichte), Räume je Ort backen und nachladen, Blechköche und Probe je Ort. Das Finale muss dabei grün bleiben.
-2. **Letzte Ausfahrt:** prüft die Tablettschiene. Danach ist die Laufbahn spielbar: Raststätte, dann Finale.
+2. **Letzte Ausfahrt** (gebaut)**:** prüft die Tablettschiene. Damit ist die Laufbahn spielbar: Raststätte, dann Finale.
 3. **Mensa:** prüft das Schöpfen.
 4. **Hochzeit:** prüft Tablett, Torte und den freien Service.
 5. **Chilbi, Goldener Ochsen, Berghütte, Speisewagen** in dieser Reihenfolge.
@@ -209,8 +226,10 @@ Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 
 ## Offen (Vorschlag steht jeweils da; ohne Einwand wird so gebaut)
 
-- **Wer schon gespielt hat:** Die Laufbahn beginnt für alle an der Raststätte. Wer die Muncler Cuisine schon kennt, kann sie
-  daneben weiter direkt wählen («Freies Spiel»), mit seinem erreichten Abend.
-- **Halbfertige Leiter:** Orte, die noch nicht gebaut sind, werden übersprungen. Nach Schritt 2 heisst das: Raststätte, dann Finale.
+- **Wer schon gespielt hat** (so gebaut)**:** Wer neu ist, beginnt an der Raststätte. Wer vor Version 16 schon Abende in der Muncler
+  Cuisine hatte, behält sie: Bei ihm steht unter «Wo geht es weiter?» sein Abend im Finale, und mit dem Pfeil nach links kommt er
+  an jede Stufe davor, auch an die Raststätte.
+- **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, dann
+  Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
 - **Anzahl Abende:** 2, 2, 2, 3, 2, 1, 2. Das Fest ist ein einziger langer Abend.
 - **Chilbi zu viert:** siehe dort.

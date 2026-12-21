@@ -14,7 +14,7 @@ void main() {
 const RAUM_FS = `
 precision highp float;
 varying vec3 vF; varying vec3 vP; varying float vM;
-uniform vec3 toenung; uniform float panik; uniform float vorne; uniform float dunkel; uniform vec4 lampen[10]; uniform vec3 grund;
+uniform vec3 toenung; uniform float panik; uniform float vorne; uniform float mitte; uniform float dunkel; uniform vec4 lampen[10]; uniform vec3 grund;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float rausch(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float linie(float x, float b) { float d = abs(fract(x - 0.5) - 0.5), w = fwidth(x); return 1.0 - smoothstep(b, b + w * 1.5 + 0.0001, d) ; }
@@ -34,13 +34,13 @@ void main() {
   // Stromausfall: Hell ist es nur noch rund um die Lampen (xyz: wo, w: wie hell)
   if (dunkel > 0.0) { float l = 0.0; for (int i = 0; i < 10; i++) { vec3 d = vP - lampen[i].xyz; l += lampen[i].w / (0.5 + dot(d, d)); } c *= mix(vec3(1.0), vec3(0.115, 0.11, 0.155) + vec3(1.12, 0.78, 0.46) * min(l, 1.2), dunkel); }
   // Boden vor der Saaltür: Dort beginnt die Küche. Hell ist nur der Fleck gleich hinter der Tür, der Rest versinkt im Dunkeln
-  if (vP.z > vorne && vP.y < 0.01) c = mix(c, grund, smoothstep(0.1, 1.45, length(vec2(max(0.0, abs(vP.x) - 0.75) * 0.9, vP.z - vorne))));
+  if (vP.z > vorne && vP.y < 0.01) c = mix(c, grund, smoothstep(0.1, 1.45, length(vec2(max(0.0, abs(vP.x - mitte) - 0.75) * 0.9, vP.z - vorne))));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-/** vorne: ab dieser Tiefe (z) läuft der Boden in die Farbe des Hintergrunds aus (grund) */
+/** vorne: ab dieser Tiefe (z) läuft der Boden in die Farbe des Hintergrunds aus (grund). mitte: Dort (x) ist die Tür, hinter der er noch hell ist */
 export function raumStoff(vorne = 99) {
-  return new ShaderMaterial({ vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: { toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 }, vorne: { value: vorne }, dunkel: { value: 0 }, grund: { value: new Vector3(0.141, 0.078, 0.055) }, lampen: { value: Array.from({ length: 10 }, () => new Vector4()) } } });
+  return new ShaderMaterial({ vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: { toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 }, vorne: { value: vorne }, mitte: { value: 0 }, dunkel: { value: 0 }, grund: { value: new Vector3(0.141, 0.078, 0.055) }, lampen: { value: Array.from({ length: 10 }, () => new Vector4()) } } });
 }
 
 export function raumAusDatei(puffer, stoff) {

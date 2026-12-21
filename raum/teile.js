@@ -3,7 +3,7 @@ import { stoff } from '../src/gemeinsam/bau.js';
 import { grundform, zufall } from '../src/gemeinsam/form.js';
 import { F } from './farben.js';
 
-export const ZUTATFARBE = { kartoffel: 0xc98c42, karotte: 0xf07f22, tomate: 0xd92f20, gurke: 0x3f7d33, zwiebel: 0xd39a4a, steak: 0xb5322c };
+export const ZUTATFARBE = { kartoffel: 0xc98c42, karotte: 0xf07f22, tomate: 0xd92f20, gurke: 0x3f7d33, zwiebel: 0xd39a4a, steak: 0xb5322c, schnitzel: 0xd9a05a, wurst: 0xc98a6a, zitrone: 0xf2d23c, kartoffelsalat: 0xe8cf7a };
 const P2 = Math.PI * 2;
 
 /** Ente mit Kochmütze und Lorbeer, das Wappen des Hauses. Blickt nach links, Breite etwa 1. */
@@ -143,6 +143,10 @@ export function vorhang(b, x0, x1, y0, y1, raff, zu, tiefe = 0.1) {
   const xk = zu < 0 ? x0 + breite * 0.2 : x1 - breite * 0.2;
   b.mit(F.gold).bei(xk, raff, 0.1, () => { b.mass(breite * 0.24, 0.045, 0.1); b.kugel(1, 1, 0.05); });
 }
+
+/** Rotes Tablett der Selbstbedienung, liegt auf y = 0, lang in z. Es ist so gross, dass ein Teller (Durchmesser 54 cm) in die Mitte passt und eine Tasse in die Ecke: TABLETT = halbe Breite, halbe Länge, Höhe der Fläche */
+export const TABLETT = [0.3, 0.37, 0.008];
+export function schienentablett(b, s = stoff(0xb53622, { art: 'glanz' })) { const [x, z, d] = TABLETT, r = 0.016, h = 0.022; b.mit(s).kasten(-x, 0, -z, x, d, z, 0.004); b.kasten(-x, d, -z, -x + r, h, z, 0.004); b.kasten(x - r, d, -z, x, h, z, 0.004); b.kasten(-x, d, -z, x, h, -z + r, 0.004); b.kasten(-x, d, z - r, x, h, z, 0.004); }
 
 const GEIST = new Map();
 /** Alles, was fn baut, sieht man nur in der Ich-Sicht (Decke, Vorderwand): Von oben schaut man dort hindurch.

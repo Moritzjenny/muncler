@@ -26,16 +26,17 @@ jobs:
       - run: npm ci
       - name: Prüfungen (Regeln, Physik, Server)
         run: npm test
-      # Das Licht zu backen dauert hier rund sechs Minuten. Es wird darum nur neu gerechnet, wenn sich an den Räumen etwas geändert hat
+      # Das Licht aller Räume in voller Güte zu backen dauert hier mehrere Minuten je Ort. Die Probe braucht nur, dass es die Räume gibt:
+      # Darum wird hier mit wenigen Strahlen gebacken (hochgeladen wird von hier nichts), und nur neu, wenn sich an den Räumen etwas geändert hat
       - name: Gebackenes Licht vom letzten Mal
         id: licht
         uses: actions/cache/restore@v6
         with:
           path: web/raum-*.bin
-          key: raum-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'package-lock.json') }}
+          key: raum40-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'src/gemeinsam/orte/**', 'package-lock.json') }}
       - name: Licht backen
         if: steps.licht.outputs.cache-hit != 'true'
-        run: npm run raum
+        run: node raum/backen.mjs 40
       - name: Gebackenes Licht aufheben
         if: steps.licht.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

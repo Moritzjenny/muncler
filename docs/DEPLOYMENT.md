@@ -23,6 +23,7 @@ Repo und gehört nie hinein. Im Repo, in Meldungen und in Commits stehen auch ke
 - Die Probe braucht einmalig einen Browser: `npx playwright-core install chromium`.
 - **Auf GitHub** läuft dasselbe bei jedem Push (`.github/workflows/pruefen.yml`, Reiter «Actions»), auf Linux mit Node 22 wie auf dem Spielserver.
   Dort wird nur geprüft, nie hochgeladen: Bei GitHub liegen keine Zugangsdaten. Ist der letzte Lauf rot, zuerst das beheben.
+  Das Licht der Räume wird dort nur grob gebacken (40 Strahlen): Für die Probe genügt das, und es spart viele Minuten.
 
 - **Haben sich Regeln oder Nachrichten so geändert, dass alt und neu nicht zusammenpassen:** `VERSION` in `src/gemeinsam/daten.js` erhöhen
   und beides hochladen, zuerst den Server. Wer noch die alte Seite offen hat, wird gebeten, neu zu laden.
@@ -30,7 +31,8 @@ Repo und gehört nie hinein. Im Repo, in Meldungen und in Commits stehen auch ke
 - Danach kurz prüfen: `curl https://play.muncler.ch/kueche/gesund` muss `ok` und die Version sagen, und einmal zu zweit mit Code spielen.
 - Vorher nachsehen, ob gerade jemand spielt (Admin-Seite): Der Neustart des Servers beendet laufende Abende.
 - Beide Skripte bauen selbst frisch. `deploy.sh` bricht ab, wenn der Spielserver noch mit einer anderen `VERSION` läuft.
-- Beim ersten Mal und nach Änderungen in `raum/`: `npm run raum` (rechnet das Licht, rund eine halbe Minute).
+- Beim ersten Mal und nach Änderungen in `raum/` oder an einem Grundriss (`src/gemeinsam/orte/`): `npm run raum` (rechnet das Licht aller Orte,
+  je Ort rund eine halbe Minute; nur einer: `node raum/backen.mjs ausfahrt`). Hochgeladen wird, was lokal in `web/raum-*.bin` liegt.
 
 ## Wie die Webseite schnell bleibt
 

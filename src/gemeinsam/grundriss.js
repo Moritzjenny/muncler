@@ -96,7 +96,9 @@ export function eintragen(id, plan) {
 /** Ab jetzt gilt der Plan dieses Orts. Ein Ort ohne eigenen Plan (noch nicht gebaut) steht in der Muncler Cuisine */
 export function amOrt(id) { const p = PLAENE[id] || PLAENE.cuisine; if (p !== PLAN) { PLAN = p; ({ RAUM, STATIONEN, HINDERNISSE, TISCHE, PFANNEN, EINGANG, FLUEGEL } = p); } return p; }
 export const hatPlan = (id) => !!PLAENE[id];
-eintragen('cuisine', { RAUM: C_RAUM, STATIONEN: C_STATIONEN, HINDERNISSE: C_HINDERNISSE, EINGANG: C_EINGANG, FLUEGEL: C_FLUEGEL, INSEL: 4 }); amOrt('cuisine');      // INSEL: dieses Hindernis der Küche verdeckt einem Gast den Blick auf den Boden dahinter
+// STELLPLATZ (nur fürs Bild): wo gekaufte Geräte ohne eigene Station stehen: [x, z] und beim Spender dazu die Drehung
+const C_STELLPLATZ = { spueler: [C_RAUM.k.x1 - 0.76, C_STATIONEN.spuele.z], wecker: [C_STATIONEN.pfanne3.x + 0.44, C_STATIONEN.pfanne3.z - 0.14], spender: [C_STATIONEN.teller.x + 0.14, C_STATIONEN.teller.z + 0.31, 0.5] };
+eintragen('cuisine', { RAUM: C_RAUM, STATIONEN: C_STATIONEN, HINDERNISSE: C_HINDERNISSE, EINGANG: C_EINGANG, FLUEGEL: C_FLUEGEL, INSEL: 4, STELLPLATZ: C_STELLPLATZ }); amOrt('cuisine');      // INSEL: dieses Hindernis der Küche verdeckt einem Gast den Blick auf den Boden dahinter
 
 /** Schiebt einen Kreis (Figur) aus Wänden und Möbeln heraus. Verändert p = {x, z}. */
 export function freihalten(raum, p, r = 0.27) {

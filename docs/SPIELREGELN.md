@@ -3,6 +3,9 @@
 Alle Zahlen stehen in `src/gemeinsam/daten.js`, der Ablauf in `src/gemeinsam/kueche.js`. Ändert sich dort etwas
 Wichtiges, hier nachführen.
 
+Ab Version 16 gibt es mehrere Orte. Was hier steht, gilt im Finale (Muncler Cuisine) und überall, wo ein Ort nichts anderes sagt.
+Was an einem Ort anders ist, steht ganz unten unter «Die Laufbahn und ihre Orte» und im Code in `src/gemeinsam/orte/<id>.js`.
+
 ## Ein Abend
 
 - 19:00 bis 23:00 Uhr dauert **5½ Minuten** (330 s), danach werden die letzten Gäste noch fertig bedient. Dann kommt die Zeitung.
@@ -306,3 +309,43 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   zurück ins Becken. Danach gibt er 90 bis 150 s Ruhe. Nur wer einen Kollegen ins Becken wirft, weckt ihn sofort. Er findet um alle Möbel
   herum (`wegweiser` in `grundriss.js`); wer in ein Minispiel vertieft ist, macht ihm keine Angst.
 - Keine sauberen Teller mehr: abräumen und abwaschen.
+
+## Die Laufbahn und ihre Orte
+
+- **Stufe:** `z.stufe` zählt die Abende über alle Orte (Leiter und Geschichte: `docs/ORTE.md`). Wer neu ist, beginnt auf Stufe 1 an der
+  Raststätte. Nach dem letzten Abend eines Orts sagt die Zeitung, warum es weitergeht, und der Knopf heisst «Weiter: <nächster Ort>».
+  Orte, die noch nicht gebaut sind, werden übersprungen. Stufe 0 ist das freie Spiel (ohne Laufbahn, immer am selben Ort).
+- **Null Sterne:** Das Lokal wird geschlossen, und derselbe Abend kommt noch einmal.
+- **Auf der Startseite** («Wo geht es weiter?») lässt sich jede schon erreichte Stufe wählen. Wer eine Küche öffnet, bestimmt ihre Stufe;
+  wer dazukommt, spielt dort mit.
+- **Kasse und Geräte** reisen mit. Ein gekauftes Gerät wirkt aber nur an Orten, an denen es einen Platz hat (`regeln.laden`), und nur
+  diese Geräte bietet der Laden dort an.
+- **Je Ort umschaltbar** (`regeln` in der Datei des Orts): wie das Essen zum Gast kommt (`ausgabe`), Überraschungskarten, Wein oder ein
+  anderes Getränk, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche. Zahlen und Sprüche legt `daten` über die aus `daten.js`.
+
+### Letzte Ausfahrt (Raststätte, Stufen 1 und 2)
+
+- **Eine Schicht** dauert 5 Minuten (6:00 bis 10:00 Uhr). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung,
+  keinen Kritiker und keine Sonderwünsche. Im Laden: Küchenwecker und Saucenspender (hier mit Ketchup).
+- **Tablettschiene:** Der Gast kommt herein, nimmt ein Tablett und stellt sich an einen der drei Plätze der Durchreiche. Dort sagt er
+  selbst, was er will (niemand nimmt eine Bestellung auf). Der Koch stellt den Teller von der Küche aus vor ihn in die Durchreiche;
+  er darf auch schon dort stehen, bevor der Gast kommt. Der Gast schaut ihn an wie am Tisch (Makel, Ausreden), geht zur Kasse, zahlt
+  und setzt sich an einen der vier Plätze. Nach dem Essen bleibt das Tablett stehen: abräumen wie sonst.
+- **Kein Platz frei oder aus dem Reisecar:** Der Gast nimmt es mit. Sein Teller kommt durch die Rückgabe schmutzig in die Spüle.
+- **Sind alle drei Plätze besetzt,** stehen die Nächsten an. Wer ansteht, verliert langsam die Geduld.
+- **Einen leeren Teller** nimmt niemand an: Er bleibt in der Durchreiche stehen, der Gast geht.
+- **Gerichte:** Schnitzel mit Pommes und Zitronenschnitz (17), Portion Pommes mit Ketchup (9); ab der zweiten Schicht Bratwurst mit
+  Kartoffelsalat (15) und Bratwurst mit Pommes und Ketchup (15). Schnitzel und Wurst kommen aus der Tiefkühltruhe und in die Pfanne,
+  Pommes in eine der beiden Fritteusen (sie sind alt und verzeihen mehr), der Kartoffelsalat mit der Kelle aus der Schale, der
+  Zitronenschnitz aus der Schale daneben. Statt Sauce gibt es Ketchup aus der Flasche.
+- **Erste Schicht:** Die Kaffeemaschine ist defekt, Wurst und Kartoffelsalat sind nicht geliefert (an allen dreien hängt ein Zettel).
+- **Der Reisecar** hupt in der ersten Schicht einmal (nach etwa 2½ Minuten), in der zweiten zweimal. 25 Sekunden später steigen 3 Leute
+  aus (zu zweit 4, ab drei Köchen 5) und wollen alle dasselbe Tagesmenü: in der ersten Schicht die Portion Pommes, in der zweiten erst
+  Bratwurst mit Kartoffelsalat, dann Schnitzel mit Pommes. Sie warten geduldiger als andere und essen im Car. Sind alle satt, legt der
+  Chauffeur 12 Franken drauf, und es gibt einen Stern.
+- **Kaffee** (ab der zweiten Schicht): Manche bestellen einen dazu (allein 30 %, zu viert 50 %). An der Maschine eine Tasse starten:
+  Sie ist nach 6 Sekunden voll. Zwischen 75 % und 115 % ist sie gut (4 Franken und 3 Trinkgeld), darunter gibt es die Hälfte, darüber
+  kein Trinkgeld. Wer sie vergisst: Bei 160 % läuft sie über, und vor der Maschine liegt eine Pfütze. Die Tasse reicht man dem Gast an
+  der Durchreiche. Wer seinen Kaffee nicht bekommt, zahlt 3 Franken weniger.
+- **Selber trinken:** 20 Sekunden lang geht man 1.3-mal so schnell, und die Hand zittert in den Minispielen (halb so stark wie bei
+  «Fünf Espresso»).

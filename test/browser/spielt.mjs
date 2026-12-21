@@ -1,5 +1,6 @@
-// Probe im Browser: Lädt die frisch gebaute Seite (build/web) wirklich, und kann man damit spielen? Einmal allein, einmal zu
-// zweit mit Code über den gepackten Spielserver (build/server), so wie er hochgeladen wird. Läuft unsichtbar und stumm.
+// Probe im Browser: Lädt die frisch gebaute Seite (build/web) wirklich, und kann man damit spielen? Einmal allein (wer neu ist,
+// beginnt am ersten Ort der Laufbahn), einmal zu zweit mit Code über den gepackten Spielserver (build/server), so wie er hochgeladen
+// wird: Dort lädt die Gastgeberin ins Finale ein, und wer dazukommt, muss erst dorthin umziehen. Läuft unsichtbar und stumm.
 //   npm run bau && npm run probe
 // Braucht einen Browser von Playwright (einmalig: npx playwright-core install chromium).
 // Läuft vor jedem Hochladen (scripts/pruefen.sh) und bei jedem Push auf GitHub (.github/workflows/pruefen.yml).
@@ -12,10 +13,11 @@ import { join, extname, resolve, dirname, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { VERSION } from '../../src/gemeinsam/daten.js';
+import { LEITER, FINALE } from '../../src/gemeinsam/orte/index.js';
 
 const W = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), WEB = join(W, 'build/web'), PAKET = join(W, 'build/server/muncler-server.mjs');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' };
-const warte = (ms) => new Promise((f) => setTimeout(f, ms)), fehler = [], aufraeumen = [];
+const warte = (ms) => new Promise((f) => setTimeout(f, ms)), fehler = [], aufraeumen = [], ERSTER = LEITER.find((o) => o.gebaut), FINALE_AB = LEITER.slice(0, -1).reduce((s, o) => s + o.abende, 0) + 1;
 const gut = (text) => console.log('  ✓ ' + text), pruefe = (ok, text) => { if (!ok) throw new Error(text); gut(text); };
 /** Wartet auf etwas im Browser, gibt aber sofort auf, wenn die Seite inzwischen einen Fehler gemeldet hat */
 const bis = (v, was) => { let i; return Promise.race([v, new Promise((_, nein) => { i = setInterval(() => { if (fehler.length) nein(new Error('Fehler auf der Seite')); }, 200); })]).catch((e) => { throw new Error(`${was}: ${e.message.split('\n')[0]}`); }).finally(() => clearInterval(i)); };
@@ -43,13 +45,13 @@ async function bedienen() {
   throw new Error('Keine zwei freien Ports nebeneinander gefunden.');
 }
 
-async function seite(browser, name, adresse) {
-  const k = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await k.addInitScript((n) => { for (const [a, x] of Object.entries({ 'mc.gelesen': true, 'mc.name': n, 'mc.farbe': n === 'Ada' ? 2 : 1 })) if (localStorage.getItem(a) === null) localStorage.setItem(a, JSON.stringify(x)); }, name);
+async function seite(browser, name, adresse, mehr = {}) {
+  const k = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await k.addInitScript(([n, mehr]) => { for (const [a, x] of Object.entries({ 'mc.gelesen': true, 'mc.name': n, 'mc.farbe': n === 'Ada' ? 2 : 1, ...mehr })) if (localStorage.getItem(a) === null) localStorage.setItem(a, JSON.stringify(x)); }, [name, mehr]);
   const p = await k.newPage(); p.on('pageerror', (e) => fehler.push(`${name}: ${e.message} ${(e.stack || '').split('\n').slice(1, 3).join(' | ')}`)); p.on('console', (m) => { if (m.type() === 'error') fehler.push(`${name} (Konsole): ${m.text().slice(0, 300)}`); });
   await p.goto(adresse); await bis(p.waitForFunction(() => !document.body.classList.contains('laedt'), null, { timeout: 90000 }), `${name}: Die Seite lädt nicht`); return p;
 }
 const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst, null, { timeout: 45000 }), 'Der Abend beginnt nicht');
-const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id }));
+const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id, ort: M.stand.z.ort, bild: M.welt.ort }));
 /** Stellt die eigene Figur vor den Tellerstapel und nimmt mit der echten Taste einen Teller. Vor jedem Versuch neu hinstellen und ausrichten:
  *  Wo der Browser die Maus einfängt (Linux), kann eine Mausbewegung den Blick inzwischen verdreht haben. Gibt true zurück, sonst, woran es lag */
 async function tellerNehmen(p) {
@@ -67,18 +69,21 @@ try {
 
   // Allein: Die Seite lädt, der Abend beginnt, die Zeit läuft, es wird gezeichnet, und eine Taste bewirkt etwas
   const a = await seite(browser, 'Chef', adresse); gut('Die Seite lädt');
-  await a.click('#k-allein'); await imAbend(a); const vor = await lage(a); gut('Allein: Der Abend beginnt');
+  await a.click('#k-allein'); await imAbend(a); const vor = await lage(a); pruefe(vor.ort === ERSTER.id && vor.bild === ERSTER.id, `Allein: Der Abend beginnt am ersten Ort der Laufbahn («${ERSTER.name}»)` + (vor.ort === ERSTER.id && vor.bild === ERSTER.id ? '' : ` Regeln: ${vor.ort}, Bild: ${vor.bild}`));
   let nahm = await tellerNehmen(a); pruefe(nahm === true, 'Allein: Mit der Taste E einen Teller vom Stapel genommen' + (nahm === true ? '' : ' ' + nahm));
-  await warte(1500); const nach = await lage(a); pruefe(nach.t > vor.t + 0.3 && nach.bilder > vor.bilder + 3, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
+  // Nicht eine feste Frist abwarten: Wo das Bild ohne Grafikkarte gerechnet wird (GitHub), dauern die ersten Bilder lange, und die Spielzeit läuft nur mit den Bildern
+  const laeuft = await a.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [vor.t, vor.bilder], { timeout: 30000 }).then(() => true, () => false), nach = await lage(a); pruefe(laeuft, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
+  // Zurück ins Menü: Das Titelbild spielt im Finale, dorthin muss das Bild vom ersten Ort zurückwechseln
+  await a.click('#menueknopf'); await a.click('#fenster button:has-text("Küche verlassen")'); const zurueck = await a.waitForFunction((f) => document.body.classList.contains('titel') && M.welt.ort === f && M.welt.titel, FINALE, { timeout: 30000 }).then(() => true, () => false); pruefe(zurueck, 'Allein: Über das Menü zurück zum Titelbild');
   pruefe(!fehler.length, 'Allein: keine Fehler auf der Seite'); await a.context().close();
 
   // Zu zweit: Küche aufmachen, mit dem Einladungslink dazukommen, Türen auf, und was die eine tut, sieht der andere
-  const b = await seite(browser, 'Bruno', adresse); await b.click('#k-zusammen'); await b.waitForSelector('#lobby .codefeld', { timeout: 30000 }); const code = (await b.textContent('#lobby .codefeld')).trim();
+  const b = await seite(browser, 'Bruno', adresse, { 'mc.stufe': FINALE_AB, 'mc.stufeWahl': FINALE_AB }); await b.click('#k-zusammen'); await b.waitForSelector('#lobby .codefeld', { timeout: 30000 }); const code = (await b.textContent('#lobby .codefeld')).trim();
   pruefe(/^[A-Z]{4}$/.test(code), `Zu zweit: Küche mit Code ${code} geöffnet`);
   const c = await seite(browser, 'Ada', adresse + '#' + code); await c.click('#k-zusammen');
   await b.waitForFunction(() => Object.values(M.stand.z.sp).filter((s) => s.da).length === 2, null, { timeout: 30000 }); gut('Zu zweit: Die zweite Person ist über den Link dazugekommen');
   pruefe(await b.evaluate(() => document.pointerLockElement === null), 'Zu zweit: In der Lobby bleibt die Maus frei (sonst kommt niemand auf «Türen auf!»)');
-  await b.click('#lobby button.gruen'); await Promise.all([imAbend(b), imAbend(c)]); gut('Zu zweit: Der Abend beginnt bei beiden');
+  await b.click('#lobby button.gruen'); await Promise.all([imAbend(b), imAbend(c)]); const wo = [await lage(b), await lage(c)], imFinale = wo.every((x) => x.ort === FINALE && x.bild === FINALE); pruefe(imFinale, 'Zu zweit: Der Abend beginnt bei beiden im Finale, auch bei Ada, die an einem anderen Ort angefangen hätte' + (imFinale ? '' : ' ' + JSON.stringify(wo.map((x) => [x.ort, x.bild]))));
   const ada = (await lage(c)).ich; nahm = await tellerNehmen(c); pruefe(nahm === true, 'Zu zweit: Ada nimmt einen Teller' + (nahm === true ? '' : ' ' + nahm));
   await b.waitForFunction((id) => M.stand.z.sp[id]?.hand?.art === 'teller', ada, { timeout: 15000 }); gut('Zu zweit: Bruno sieht den Teller in Adas Hand');
   pruefe(!fehler.length, 'Keine Fehler auf der Seite');

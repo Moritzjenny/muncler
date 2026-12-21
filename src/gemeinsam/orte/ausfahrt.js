@@ -57,6 +57,8 @@ const PLAN = {
   // Die Schiene: wo ein Gast vor seinem Platz an der Durchreiche steht, wo er das Tablett nimmt, wo er zahlt, und wo die Schlange wartet
   SCHIENE: {
     platz: { pass1: [STEH, PZ[0]], pass2: [STEH, PZ[1]], pass3: [STEH, PZ[2]] }, blick: -Math.PI / 2,
+    x: GX, y: 0.745,                                          // fürs Bild: Dort liegt das Tablett auf der Schiene (seine Fläche ist dann so hoch wie der Teller auf dem Pass)
+    durch: { dx: KX - GX, gast: -2.45, koch: 1.9 },           // fürs Bild: Durch die Durchreiche sieht man, wer drüben davorsteht (Gäste links von «gast», Köche rechts von «koch»), um dx verschoben
     tabletts: [STEH, -1.95], kasse: [STEH, 1.55], kasseOrt: [GX, 1.55], zurueck: -2.6,
     schlange: (i) => [-2.1 + i * 0.72, GANG - 0.2],
     herein: [EIN[1], EIN[2], [-2.3, GANG]],
@@ -64,6 +66,8 @@ const PLAN = {
     mitnehmen: [[-2.3, 1.2], [-2.3, GANG + 0.15], [EIN[2][0], GANG + 0.15], EIN[2], EIN[1], EIN[0]],
   },
   START: (i) => [1.6 - i * 0.8, 1.95],
+  // Nur fürs Bild: wo gekaufte Geräte stehen ([x, z], beim Spender dazu Drehung und Farbe: hier ist es Ketchup), wie nah die Kamera von oben ist, Farben von Tür und Eimer
+  STELLPLATZ: { wecker: [1.06, -2.62], spender: [KX + 0.16, 1.24, 0.5, 0xb3261e] }, KAMERA: { k: 0.86, s: 0.86 }, TUER: { blatt: 0xb53622, zier: 0xeba329, glas: [0xc9a877, 0xd9c9a6] }, EIMER: 0x3f6b6c, TUNKE: { art: 'ketchup', name: 'Ketchup', farbe: 0xb3261e }, LICHT: { himmel: 0xf6f1e4, boden: 0x8f8577, sonne: 0xfff4de, grund: 0x1b1a1a },      // TUNKE: was hier statt der Sauce über den Teller kommt
   hinaus: (x, z) => (x < -2.4 ? [[-2.5, z], [-2.3, GANG + 0.15], [EIN[2][0], GANG + 0.15], EIN[2], EIN[1], EIN[0]] : [[x, -1.15], [EIN[2][0], -1.7], EIN[2], EIN[1], EIN[0]]),
 };
 
@@ -135,7 +139,8 @@ export const AUSFAHRT = {
   id: 'ausfahrt', nr: 1, name: 'Letzte Ausfahrt', art: 'Autobahnraststätte', vorlage: '01-Letzte-Ausfahrt', licht: 'Regen am Morgen',
   gebaut: true,
   plan: PLAN, regeln: REGELN, daten: DATEN,
-  abende: 2, abendHeisst: 'Schicht',
+  abende: 2, abendHeisst: 'Schicht', uhr: 6,      // uhr: Die Frühschicht beginnt um sechs
+  morgen: { 2: 'Der Techniker war da: Die Kaffeemaschine läuft wieder. Die Wurstlieferung ist auch gekommen. Und der Reisecar kommt zweimal.' },
   ausgabe: 'schiene',
   kniff: 'Der Reisecar: Er hupt, und 25 Sekunden später stehen fünf Leute an der Schiene und wollen alle das Tagesmenü.',
   ankunft: 'Die Muncler AG hat an einer Versteigerung im falschen Moment die Hand gehoben. Jetzt gehört ihr eine Raststätte. Gekocht hat von uns noch niemand.',

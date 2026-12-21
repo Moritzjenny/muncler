@@ -1,7 +1,7 @@
 // Was heute anders ist (MOTTOS in daten.js), soweit es die eigene Figur, das Bild und den Ton betrifft:
 // Schweben, Rutschen, Zittern, Gummiband, Nachtzug und Kerzenlicht. Die Regeln dazu stehen in kueche.js.
 import { InstancedMesh, CylinderGeometry, MeshLambertMaterial, Object3D, Vector3 } from 'three';
-import { MOND, ESPRESSO, BAND, TEMPO } from '../gemeinsam/daten.js';
+import { MOND, ESPRESSO, BAND, TEMPO, KAFFEE } from '../gemeinsam/daten.js';
 import { vorTuer, RAUM } from '../gemeinsam/grundriss.js';
 import { abendPhysik, WELT } from './physik.js';
 import { FARBE } from './teilchen.js';
@@ -15,6 +15,9 @@ export class Abend {
     this.baender = new InstancedMesh(new CylinderGeometry(1, 1, 1, 6), new MeshLambertMaterial({ color: 0xe0455a, emissive: 0x4a1018 }), GLIEDER * 3); this.baender.count = 0; this.baender.frustumCulled = false; welt.szene.add(this.baender);
   }
   hat(m) { return this.mottos.includes(m); }
+  /** Wer an der Raststätte selbst einen Kaffee getrunken hat (haupt.js setzt «wach»), geht schneller und zittert. Mit «Fünf Espresso» ist man es ohnehin */
+  get wachTempo() { return this.wach && !this.hat('espresso') ? KAFFEE.tempo : 1; }
+  get zittrig() { return this.hat('espresso') ? 1 : this.wach ? KAFFEE.zittern : 0; }
   /** Stellt alles auf diese Mottos ein. Darf in jedem Bild gerufen werden. */
   setze(mottos = []) {
     const sig = mottos.join('+'); if (this.sig === sig) return; this.sig = sig; this.mottos = mottos; const mond = this.hat('mond'), seife = this.hat('seife'), espresso = this.hat('espresso');
@@ -34,8 +37,8 @@ export class Abend {
   }
   /** Mit fünf Espresso zittert die Hand. Beim Drücken hält sie still, bis man zieht: Sonst wäre jeder Klick ein Strich. */
   zittern(art, x, y) {
-    if (!this.hat('espresso')) return [x, y]; const t = this.t, z = (this.zeiger ||= {}); if (art === 'runter') Object.assign(z, { da: true, x0: x, y0: y, fest: z.d || [0, 0] }); z.x = x; z.y = y; if (z.fest && Math.hypot(x - z.x0, y - z.y0) > 7) z.fest = null;
-    z.d = z.fest || [Math.sin(t * 43) * 4.5 + Math.sin(t * 27.3) * 3.5, Math.cos(t * 47) * 4.5 + Math.sin(t * 31.7) * 3.5]; const aus = [x + z.d[0], y + z.d[1]]; if (art === 'hoch') z.fest = null; return aus;
+    const stark = this.zittrig; if (!stark) return [x, y]; const t = this.t, z = (this.zeiger ||= {}); if (art === 'runter') Object.assign(z, { da: true, x0: x, y0: y, fest: z.d || [0, 0] }); z.x = x; z.y = y; if (z.fest && Math.hypot(x - z.x0, y - z.y0) > 7) z.fest = null;
+    z.d = z.fest || [(Math.sin(t * 43) * 4.5 + Math.sin(t * 27.3) * 3.5) * stark, (Math.cos(t * 47) * 4.5 + Math.sin(t * 31.7) * 3.5) * stark]; const aus = [x + z.d[0], y + z.d[1]]; if (art === 'hoch') z.fest = null; return aus;
   }
 
   /** Stromausfall im Minispiel: Hell ist es nur um die eigene Hand, und die Kerze zieht etwas nach */

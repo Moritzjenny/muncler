@@ -261,7 +261,7 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Browser-Proben laufen unsichtbar und stumm (auch Safari: der Weg zum Lautsprecher wird in der Probe gekappt) | Moritz sitzt am selben Computer und hörte die Spielmusik der Proben |
 | Der Code steht in langen Zeilen. **Ein `//`-Kommentar steht darum nur am Zeilenende**; `regeln.test.mjs` sucht nach Kommentaren, hinter denen noch Code folgt | zweimal hat ein Kommentar mitten in der Zeile den Rest verschluckt, ohne dass etwas abstürzte (Blick vom Boden, wippende Hand). Das merkt man erst im Spiel |
 
-## Die Laufbahn über acht Orte (Version 16, Plan)
+## Die Laufbahn über acht Orte (Version 16)
 
 Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 
@@ -276,4 +276,11 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Es bleibt überall bei zwei Räumen `k` (Küche) und `s` (Gäste); der Grundriss wird eine Tabelle je Ort | `'k'` und `'s'` stehen an rund 170 Stellen; Tür, Klappe und Durchreiche sind dasselbe in anderer Form |
 | Zwei Agenten, getrennt nach Dateien: Der zweite baut die Figuren (`src/spiel/orte/<id>/figuren.js`, `figuren.js`, Stimmen), der erste alles andere. Abmachung ist der Schlüssel `figur` in `src/gemeinsam/orte/<id>.js` | Moritz: Der andere Agent soll «parallel schon die Charaktere» bauen, ohne Konflikte. Fehlt eine Figur noch, steht der Baron da |
 | Orte, die noch nicht gebaut sind, überspringt die Laufbahn (`gebaut: false`) | so kann nach jedem fertigen Ort hochgeladen und gespielt werden |
+| Wer neu ist, beginnt an der Raststätte. Wer vor Version 16 schon Abende im Finale hatte, behält sie und kann jede Stufe davor wählen («Wo geht es weiter?») | niemand verliert, was er erreicht hat, und Moritz kann beides sofort ausprobieren |
+| `welt.js` baut jede Küche aus dem Plan des Orts und kennt keine Ortsnamen. Im Plan steht auch, was nur das Bild braucht (`STELLPLATZ`, `KAMERA`, `TUER`, `LICHT`, `TUNKE`); was sich nur an einem Ort bewegt (Reisecar, Regen, Kaffeemaschine), steht in dessen Bühnenbild `src/spiel/orte/<id>/buehne.js` | sechs weitere Orte folgen: Jeder soll eine Datei mit Daten und ein kleines Bühnenbild sein, kein Umbau von `welt.js` |
+| Die gebackenen Räume eines Orts werden erst geladen, wenn man dorthin geht. Das Titelbild spielt immer im Finale | Moritz fand lange Ladezeiten schlimm; mit acht Orten wäre alles auf einmal ein Vielfaches |
+| An der Raststätte sieht man durch die Durchreiche in den anderen Raum: Jeder Raum backt ein Stück des andern mit, und wer drüben davorsteht, wird um `SCHIENE.durch.dx` verschoben mitgezeichnet | es bleibt bei zwei getrennten Räumen `k` und `s` (Regeln, Kamera, Ton), sieht aber aus wie ein Haus. Ohne das stünde der Koch vor einem schwarzen Loch |
+| Das Tablett der Raststätte ist grösser als ein echtes (60 × 74 cm) | der Teller misst im Spiel 54 cm, damit man beim Anrichten etwas sieht; er muss samt Kaffeetasse daraufpassen |
+| Auf GitHub wird das Licht mit 40 statt 220 Strahlen gebacken | die Probe braucht nur, dass es die Räume gibt, hochgeladen wird von dort nie. In voller Güte dauerten acht Orte länger als der ganze Lauf dauern darf |
+| Die Probe im Browser wartet, bis die Spielzeit läuft, statt eine feste Frist abzuwarten | ohne Grafikkarte (GitHub) dauern die ersten Bilder manchmal Sekunden, und die Spielzeit läuft nur mit den Bildern: Der Lauf zu `2c8f016` war deshalb rot, obwohl nichts kaputt war |
 

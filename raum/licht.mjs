@@ -1,6 +1,9 @@
-// Licht der beiden Räume. Werte sind nach Augenmass auf die Konzeptbilder abgestimmt.
-import { STATIONEN as S, RAUM, HINDERNISSE } from '../src/gemeinsam/grundriss.js';
-const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3];
+// Licht der Räume. Werte sind nach Augenmass auf die Konzeptbilder abgestimmt.
+import { STATIONEN as S, RAUM, HINDERNISSE, amOrt } from '../src/gemeinsam/grundriss.js';
+import '../src/gemeinsam/orte/index.js';      // trägt die Grundrisse aller Orte ein
+const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7], REGEN = [0.68, 0.82, 0.98];
+/** Jeder Raum, der gebacken wird: an welchem Ort er steht, in welcher Datei er gebaut wird und wie die Funktion dort heisst */
+export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche' }, saal: { ort: 'cuisine', datei: 'saal', baut: 'saal' }, 'ausfahrt-kueche': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'kueche' }, 'ausfahrt-saal': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'saal' } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
 const weit = (y, z) => [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) => [[x, y, z], [x, y - 1.6, z - 1.2]]);
@@ -14,8 +17,8 @@ const ich = (raum, schritt = 0.9) => {
   return aus;
 };
 
-export const LICHT = {
-  kueche: {
+const LICHT = {
+  kueche: () => ({
     auge: [0, 5.2, 8.6], kameras: [...weit(5.6, 8.8), ...nah('k')], ich: ich('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
     grund: [0.3, 0.235, 0.18],                                  // indirektes Licht, das schon im Raum hängt
     himmel: (x, y, z, aus) => {                                 // offene Decke und Vorderseite: grosses weiches Studiolicht
@@ -28,8 +31,8 @@ export const LICHT = {
       { ort: [-0.4, 1.8, -2.75], radius: 0.3, farbe: WARM, staerke: 0.75, frei: 0.1 },       // Licht unter der Haube
       { ort: [5.6, 1.7, 1.1], radius: 0.3, farbe: KERZE, staerke: 0.9, frei: 0.2 },           // warmer Schein aus dem Saal
     ],
-  },
-  saal: {
+  }),
+  saal: () => ({
     auge: [0, 5.4, 9.3], kameras: [...weit(5.8, 9.9), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 4.2], [0, 2.4, 6.2]], ich: ich('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
     grund: [0.2, 0.125, 0.08],
     himmel: (x, y, z, aus) => { const k = 0.2 + 0.4 * Math.max(0, y) + 0.34 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0); aus[0] = k; aus[1] = k * 0.76; aus[2] = k * 0.56; },
@@ -40,5 +43,30 @@ export const LICHT = {
       { ort: [0, 1.9, -4.5], radius: 0.25, farbe: WARM, staerke: 1.1, frei: 0.3 },                  // Lampe im Windfang
       { ort: [0.4, 1.7, 4.7], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.4, frei: 0.5 },       // heller Schein aus der Küche
     ],
-  },
+  }),
+  // Raststätte: Leuchtstoffröhren, dazu graues Regenlicht vom Parkplatz. Hinter der Durchreiche steht je ein Stück des anderen Raums (7,05 m daneben), mit dessen Lampen
+  'ausfahrt-kueche': () => ({
+    auge: [0, 4.7, 7.4], kameras: [...weit(5.6, 8.8), ...weit(4.8, 7.2), ...nah('k')], ich: ich('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
+    grund: [0.3, 0.26, 0.21],
+    himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.42 + 0.5 * oben + 0.35 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.7 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.71; },
+    lampen: [
+      ...[[-2.0, -2.3, 2.7], [1.2, -2.3, 2.7], [-0.2, 1.4, 2.3]].map(([x, z, st]) => ({ ort: [x, 2.6, z], radius: 0.3, farbe: NEON, staerke: st, frei: 0.25 })),
+      { ort: [-0.1, 1.82, -2.62], radius: 0.25, farbe: WARM, staerke: 0.7, frei: 0.12 },                 // Licht unter dem Abzug
+      ...[5.05, 8.85].map((x) => ({ ort: [x, 2.6, -0.6], radius: 0.4, farbe: NEON, staerke: 3.2, frei: 0.3 })),      // Gästebereich
+      { ort: [6.2, 1.7, -4.6], radius: 0.9, farbe: REGEN, staerke: 2.2, frei: 0.4 },
+    ],
+  }),
+  'ausfahrt-saal': () => ({
+    auge: [0, 4.9, 8.0], kameras: [...weit(5.8, 9.9), ...weit(5.0, 8.0), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 3.6], [0, 2.4, 5.6]], ich: ich('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    grund: [0.25, 0.225, 0.2],
+    himmel: (x, y, z, aus) => { const k = 0.3 + 0.45 * Math.max(0, y) + 0.36 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.55 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.72; },
+    lampen: [
+      ...[-2.0, 1.8].map((x) => ({ ort: [x, 2.6, -0.6], radius: 0.4, farbe: NEON, staerke: 3.3, frei: 0.3 })),
+      { ort: [-0.8, 1.7, -4.7], radius: 1.0, farbe: REGEN, staerke: 3.2, frei: 0.4 },                    // graues Morgenlicht durchs Fenster
+      { ort: [3.3, 1.6, -4.4], radius: 0.6, farbe: REGEN, staerke: 1.6, frei: 0.4 },                     // und durch die Tür
+      ...[[-9.05, -2.3], [-5.85, -2.3], [-7.25, 1.4]].map(([x, z]) => ({ ort: [x, 2.6, z], radius: 0.3, farbe: NEON, staerke: 2.5, frei: 0.25 })),      // Küche
+    ],
+  }),
 };
+/** Das Licht eines Raums. Stellt dabei den Grundriss seines Orts ein: Kameras und Lampen richten sich nach dessen Stationen */
+export function licht(name) { amOrt(RAEUME[name].ort); return LICHT[name](); }
