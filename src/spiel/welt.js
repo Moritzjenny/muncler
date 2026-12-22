@@ -12,6 +12,7 @@ import { dunst } from './dunst.js';
 import { laub } from './laub.js';
 import { spiegeln } from './stoffe.js';
 import { spiegelnEdel } from './edel/schneider.js';
+import { dingeAnziehen, spiegelnDinge } from './edel/dinge.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
 import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
 import { zugDing } from './orte/zug/dinge.js';
@@ -73,7 +74,7 @@ export class Welt {
   constructor(leinwand) {
     this.pixel = { value: 400 };      // halbe Bildhöhe in Bildpunkten: So gross zeichnet dunst.js den Staub
     const r = (this.r = new WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' }));
-    r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; { const g = r.getContext(), i = g.getExtension('WEBGL_debug_renderer_info'), karte = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); this.guete = new Guete(window.devicePixelRatio, /swiftshader|llvmpipe|software|basic render/i.test(karte)); } r.setPixelRatio(this.guete.wert);
+    r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; { const g = r.getContext(), i = g.getExtension('WEBGL_debug_renderer_info'), karte = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); this.guete = new Guete(window.devicePixelRatio, /swiftshader|llvmpipe|software|basic render/i.test(karte)); } r.setPixelRatio(this.guete.wert); dingeAnziehen(r);
     this.szene = new Scene(); this.szene.background = new Color(HINTERGRUND); this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
     this.himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.1); this.sonne = new DirectionalLight(0xfff0d4, 2.3); this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.radius = 3.5; this.sonne.shadow.bias = -0.0008; this.sonne.shadow.normalBias = 0.004; Object.assign(this.sonne.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.3, far: 5 }); this.sonne.shadow.intensity = 0; this.szene.add(this.himmel, this.sonne, this.sonne.target);
     this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.raum = 'k'; this.ort = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
@@ -161,7 +162,7 @@ export class Welt {
   stimmung(mottos) { this.mottos = mottos; this.mond = mottos.includes('mond'); this.dunkel = mottos.includes('dunkel'); this.zuglicht = 0; this.licht(); for (const [, f] of this.figuren) this.kerzeAuf(f); }
   licht() {
     this.schein = this.bauten[this.ort]?.[this.raum]?.userData.schein; const proben = scheinAn(this.schein) && !this.guete.schlicht; if (this.guete.schlicht) LICHT.fensterZahl.value = 0;
-    spiegeln(this.dunkel ? 0.7 : 1); spiegelnEdel(this.dunkel ? 0.7 : 1);
+    { const hell = this.dunkel ? 0.7 : 1; spiegeln(hell); spiegelnEdel(hell); spiegelnDinge(hell); }
     const k = this.raum === 'k', d = this.dunkel, m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = k ? 2.1 : 1.75; this.sonne.intensity = k ? 2.3 : 1.9; this.himmel.color.set(m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
     // Köche, Gäste und lose Dinge nehmen das gebackene Licht ihres Standorts an (licht.js). Beim Stromausfall ist es, wie im Raum selbst, nur bei den Kerzen hell (duester)
     { const f = (a) => 0.3 * a.r + 0.55 * a.g + 0.15 * a.b; LICHT.dunkel.value = LICHT.duester.value = d ? 1 : 0; this.probenKraft = !proben ? 0 : m ? 0.45 : 0.85; LICHT.sondenKraft.value = this.probenKraft * (this.mini ? 0.3 : 1); LICHT.sondenHell.value = this.himmel.intensity * (f(this.himmel.color) + f(this.himmel.groundColor)) * 0.5 * 1.12; this.sonneAn(); }

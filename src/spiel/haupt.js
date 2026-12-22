@@ -17,6 +17,7 @@ import { FARBEN, RUFE, MAKEL, HERD, MOTTOS, KARTEN, STREICH, GERAETE, GERICHTE, 
 import { bestesZiel, packbar, plagbar, ortVon } from '../gemeinsam/aktionen.js';
 import { Streiche, STREICHTEXT, ERWISCHT, STREICHKLANG } from './streiche.js';
 import { HALTEN } from './haende.js';
+import { ladeSammlung, sammlungDa } from './edel/dinge.js';
 import { hinweis, aufgaben } from '../gemeinsam/hinweis.js';
 
 const LOKAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname), SERVER = LOKAL ? `ws://${location.hostname}:${+location.port + 1}/kueche` : 'wss://play.muncler.ch/kueche', SERVER_HTTP = SERVER.replace(/^ws/, 'http');
@@ -50,13 +51,15 @@ const RAEUME = { cuisine: ['/raum-kueche.bin', '/raum-saal.bin', '/raum-kueche-i
   hochzeit: ['/raum-hochzeit-kueche.bin', '/raum-hochzeit-saal.bin', '/raum-hochzeit-kueche-ich.bin', '/raum-hochzeit-saal-ich.bin'],
   zug: ['/raum-zug-kueche.bin', '/raum-zug-saal.bin', '/raum-zug-kueche-ich.bin', '/raum-zug-saal-ich.bin'] }, dateien = {};
 const raumLaden = (ort, i, was = 'x') => (dateien[RAEUME[ort][i]] ||= hole(RAEUME[ort][i], was).then((p) => (i < 2 ? welt.raumDazu(i ? 's' : 'k', p, ort) : welt.raumIch(i === 2 ? 'k' : 's', p, ort))).catch((e) => { delete dateien[RAEUME[ort][i]]; throw e; }));
-/** Alle Räume eines Orts, jede Datei nur einmal. Ein Ort, den es noch nicht gibt, spielt im Fünfsternhaus */
-const ortLaden = (ort) => { const id = RAEUME[ort] ? ort : FINALE; return Promise.all([0, 1, 2, 3].map((i) => raumLaden(id, i))); };
+// Die losen Dinge (edel/dinge.js): eine Sammlung für alle Orte, dazu die eigene eines Orts. Telefone und Tablets bekommen die Bilder in halber Grösse
+const TASTSCHIRM = matchMedia('(pointer: coarse)').matches, sammlungen = {}, sammlungLaden = (name) => (sammlungDa(name) ? null : (sammlungen[name] ||= ladeSammlung(name, (a) => hole(a, 'x'), TASTSCHIRM).catch((e) => { delete sammlungen[name]; throw e; })));
+/** Alle Räume und Dinge eines Orts, jede Datei nur einmal. Ein Ort, den es noch nicht gibt, spielt im Fünfsternhaus */
+const ortLaden = (ort) => { const id = RAEUME[ort] ? ort : FINALE; return Promise.all([sammlungLaden('dinge'), sammlungLaden(id), ...[0, 1, 2, 3].map((i) => raumLaden(id, i))]); };
 const startOrt = () => { const o = stufeVon(ich_.weiter).ort; return RAEUME[o] ? o : FINALE; };
-// Zuerst nur, was das Titelbild braucht (der Gästebereich der Raststätte) und die Küche, in der es gleich losgeht. Der Rest dieser beiden Orte kommt hinterher, während man im Menü ist. Jeder andere Ort wird erst geholt, wenn die Küche dorthin zieht
+// Zuerst nur, was das Titelbild braucht (der Gästebereich der Raststätte), die losen Dinge und die Küche, in der es gleich losgeht. Der Rest dieser beiden Orte kommt hinterher, während man im Menü ist. Jeder andere Ort wird erst geholt, wenn die Küche dorthin zieht
 const bereit = (async () => {
   const saal = raumLaden(TITELORT, 1, 's').then(() => { if (titel) { welt.ortWechseln(TITELORT); szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); document.body.classList.add('buehne'); } });
-  await Promise.all([saal, raumLaden(startOrt(), 0, 'k')]); await ladePhysik('/physik.js'); fortschritt.p = 1; zeigeLaden(); document.body.classList.remove('laedt');
+  await Promise.all([saal, raumLaden(startOrt(), 0, 'k'), sammlungLaden('dinge'), sammlungLaden(startOrt())]); await ladePhysik('/physik.js'); fortschritt.p = 1; zeigeLaden(); document.body.classList.remove('laedt');
 })(); bereit.catch(() => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'));
 bereit.then(() => ortLaden(startOrt())).then(() => ortLaden(TITELORT)).catch(() => {});
 
@@ -163,8 +166,8 @@ function kuecheMerken(z) { if (!z || !Array.isArray(z.besitz)) return; const alt
 const KLANG = { schneidet: ['saege'], spuelt: ['spuelt'], spuelerFertig: ['ding', 0.7], klappe: ['bonk'], fertig: ['ding'], nimmt: ['nimmt', 0.7], legt: ['legt', 0.7], klirr: ['klirr', 0.8], zisch: ['zisch', 0.8], platsch: ['platsch', 0.8], muell: ['muell'], loescht: ['schaum'], wischt: ['schrubb'], gefangen: ['gepackt'], scherben: ['scherben'], bonk: ['bonk'], rutsch: ['rutsch'], plumps: ['plumps'], umgehauen: ['bonk'], eimer: ['topfdeckel'], prall: ['bonk'], aufschlag: ['plumps'], treffer: ['bonk'], geworfen: ['hui'], gepackt: ['gepackt'], zappelt: ['wusch', 0.4], frei: ['hui', 0.6], poloesch: ['zisch'], feuer: ['feuer'], kochtUeber: ['zisch'], knabbert: ['knabber', 0.6], sauber: ['ding', 0.5], zahlt: ['geld'], serviert: ['ding', 0.6], wurf: ['wusch', 0.7], kreisch: ['kreisch', 0.6], hummer: ['topfdeckel'], alarm: ['alarm', 0.7], entkorkt: ['korken'], zwickAus: ['plumps', 0.5], kippt: ['wusch', 0.5], kesselGar: ['ding', 0.8], kesselUeber: ['platsch'], schoepft: ['legt', 0.5], ohneTablett: ['schlecht', 0.7] };
 /** Der Zustand kommt ganz neu, vielleicht von einem anderen Ort: Dann wird die Bühne umgebaut, und fehlen die Räume noch, werden sie geholt */
 function umziehen(st) {
-  const ort = amOrt(st.z.ort).id; if (welt.ortWechseln(ort)) { miniZu(false); ich.raum = null; ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); } if (welt.hatBauten(ort)) return;
-  ui.verbindung(`${ORTE[ort].name}: Es wird eingerichtet …`); ortLaden(ort).then(() => { if (st === stand) ui.verbindung(null); }, () => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'));
+  const ort = amOrt(st.z.ort).id; if (welt.ortWechseln(ort)) { miniZu(false); ich.raum = null; ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); } if (welt.hatBauten(ort) && sammlungDa(ort)) return;
+  ui.verbindung(`${ORTE[ort].name}: Es wird eingerichtet …`); ortLaden(ort).then(() => { if (st !== stand) return; ui.verbindung(null); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); }, () => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'));
 }
 function verdrahten() {
   const st = stand, ort = (m) => m.raum || STATIONEN[m.z]?.raum || st.z.sp[m.wer]?.raum || st.z.gaeste[m.g]?.raum || null; let sagtZuletzt = {};

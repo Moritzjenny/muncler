@@ -2,30 +2,22 @@
 // Die drei Kippkessel mit dem, was darin kocht, die Schalen davor und im Schöpftisch (samt der Reserve im Fach darunter),
 // die Zeiger der Uhren und die gelbe Tür zum Pausenhof, die um zwölf aufgeht.
 import { Group, Mesh, MeshBasicMaterial, SphereGeometry, BoxGeometry, Color } from 'three';
-import { stoff } from '../../../gemeinsam/bau.js';
 import { STATIONEN, RAUM, PLAN } from '../../../gemeinsam/grundriss.js';
 import { steht } from '../../../gemeinsam/aktionen.js';
 import { stunde, datenVon } from '../../../gemeinsam/orte/index.js';
-import { bauen } from '../../stoffe.js';
+import { ding } from '../../edel/dinge.js';
 import * as G from '../../geraete.js';
 import { zettel } from '../ausfahrt/buehne.js';
 
-const P2 = Math.PI / 2, STAHL = stoff(0xb6afa4, { art: 'metall', rau: 0.45 }), STAHL2 = stoff(0x8d8780, { art: 'metall', rau: 0.6 }), SCHWARZ = stoff(0x1f1c1c, { art: 'glanz' }), KIPP = 1.3;      // so weit kippt ein Kessel
+const P2 = Math.PI / 2, KIPP = 1.3;      // so weit kippt ein Kessel
 
 /** Der Topf eines Kippkessels. Der Ursprung liegt auf der Achse, um die er kippt (PLAN.KESSEL.achse); vorne (+z) hat er eine Schnauze. userData.inhalt: was darin liegt */
 function kesseltopf() {
   const K = PLAN.KESSEL, r = K.r, yb = K.boden - K.achse[0], yr = K.rand - K.achse[0], z0 = K.z - K.achse[1], g = new Group(), i = G.inhalt(r - 0.022); i.position.set(0, yb + 0.032, z0);
-  g.add(bauen((b) => {
-    b.bei(0, 0, z0, () => {
-      b.mit(STAHL).dreh([[0, yb], [r * 0.6, yb], [r * 0.93, yb + 0.07], [r, yb + 0.2], [r, yr], [r + 0.028, yr + 0.014], [r + 0.028, yr + 0.034], [r - 0.014, yr + 0.034], [r - 0.014, yb + 0.2], [r * 0.9, yb + 0.085], [r * 0.56, yb + 0.03], [0, yb + 0.03]], 40);
-      b.mit(STAHL2).dreh([[r + 0.004, yr - 0.14], [r + 0.012, yr - 0.13], [r + 0.012, yr - 0.1], [r + 0.004, yr - 0.09]], 40);      // Zierring
-      b.in(() => { b.drehX(P2); b.mit(STAHL).prisma([[-0.09, r - 0.02], [0.09, r - 0.02], [0.045, r + 0.075], [-0.045, r + 0.075]], -(yr + 0.03), -(yr + 0.004), 0.004); });      // die Schnauze
-    });
-    for (const s of [-1, 1]) b.bei(s * (r + 0.02), 0, 0, () => { b.drehZ(s * -P2); b.mit(STAHL2).bei(0, -0.03, 0, () => b.dose(0.05, 0.07, 10, 0.008)); });      // die Zapfen in den Ständern
-  }, true, true), i); g.userData.inhalt = i; return g;
+  g.add(ding('mensa/kesseltopf'), i); g.userData.inhalt = i; return g;
 }
 /** Deckel aus Blech für das vierte Becken im Schöpftisch, solange es Menü 2 noch nicht gibt */
-const deckel = () => bauen((b) => { b.mit(STAHL).kasten(-0.2, 0, -0.25, 0.2, 0.012, 0.25, 0.006); b.mit(SCHWARZ).rohr([[-0.06, 0.012, 0], [-0.06, 0.05, 0], [0.06, 0.05, 0], [0.06, 0.012, 0]], 0.008, 6); });
+const deckel = () => ding('mensa/deckel');
 /** Die beiden Zeiger einer Uhr: Sie schaut nach +z, der Ursprung liegt in ihrer Mitte */
 function zeiger() { const g = new Group(), m = new MeshBasicMaterial({ color: 0x1f1c1c }), st = new Mesh(new BoxGeometry(0.02, 0.13, 0.004).translate(0, 0.05, 0), m), mi = new Mesh(new BoxGeometry(0.013, 0.2, 0.004).translate(0, 0.08, 0.005), m), k = new Mesh(new SphereGeometry(0.016, 10, 8), new MeshBasicMaterial({ color: 0xf2b21f })); g.add(st, mi, k); g.userData.stelle = (h) => { st.rotation.z = -((h % 12) / 12) * Math.PI * 2; mi.rotation.z = -(h % 1) * Math.PI * 2; }; return g; }
 /** Meldelicht eines Kessels: orange blinkend = umrühren, grün = gar */

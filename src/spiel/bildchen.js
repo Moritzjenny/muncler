@@ -6,6 +6,7 @@ import { bauen } from './stoffe.js';
 import { stueckNetz, petersilie, TellerBild, hatDressing, tellerNetz } from './essen.js';
 import { Figur, Hummer, kerze } from './figuren.js';
 import * as G from './geraete.js';
+import { sammlungDa } from './edel/dinge.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
 import { scheite, caquelon } from './orte/huette/dinge.js';      // Berghütte
 
@@ -61,7 +62,7 @@ const fertig = new Map();
 export function bildchen(welt, name) {
   if (name === 'kaese' && PLAN.HOLZOFEN) name = 'kaesekeil';      // Berghütte: Käse ist dort ein Keil vom Rad (in der Mensa: die Reibe)
   if (fertig.has(name)) return fertig.get(name); let b; if (name.startsWith('m-')) { const n = name.slice(2), [von, weit] = KARTENBLICK[n]; b = foto(welt, KARTENBILD[n](), { gross: 300, von, weit }); } else if (name.startsWith('koch')) { const f = new Figur(name); for (let i = 0; i < 20; i++) f.schritt(0.03, { x: 0, y: 0, z: 0, w: 0.25 }); f.children[0].visible = false; b = foto(welt, f, { gross: 160, kasten: new Box3(new Vector3(-0.42, 0.62, -0.3), new Vector3(0.42, 1.62, 0.3)), von: [0, 0.12, 1], weit: 0.86 }); } else { const [f, o] = REZEPTE[name] || REZEPTE.teller; b = foto(welt, f(), o); }
-  fertig.set(name, b); return b;
+  if (sammlungDa('dinge') && sammlungDa(PLAN.id)) fertig.set(name, b); return b;      // Fehlen noch Dinge des Orts, wird später noch einmal fotografiert
 }
 /** Ein servierter Teller für das Album der Zeitung, von schräg oben (so wie ihn der Gast sah) */
 export function tellerFoto(welt, teller) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); const b = foto(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)) }); return b; }

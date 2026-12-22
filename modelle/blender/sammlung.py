@@ -1,0 +1,13 @@
+# Eine Sammlung von Modellen, die sich einen Atlas teilen: «dinge» (was es überall gibt) und eine je Ort (orte/).
+class Sammlung:
+    def __init__(self, name):
+        self.name, self.modelle = name, {}
+
+    def modell(self, kachel=256, **wie):
+        """Meldet eine Bauanleitung an: eine Funktion, die einen Bau (formen.py) füllt. kachel: Kantenlänge ihres Platzes im Atlas (Bildpunkte);
+        was im Bild gross ist, bekommt mehr. aus: so weit vor dem Spielmodell beginnt der Strahl beim Backen. ao: Reichweite der Schatten in Fugen.
+        offen: so viel Blick auf Rückseiten ist erlaubt (0…1), etwa bei Kettengliedern, die an den Enden offen sind."""
+        def anmelden(fn):
+            self.modelle[fn.__name__] = (fn, dict(kachel=kachel, **wie))
+            return fn
+        return anmelden

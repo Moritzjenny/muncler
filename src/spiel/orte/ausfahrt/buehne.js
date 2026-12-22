@@ -6,6 +6,7 @@ import { STATIONEN, THEKE, RAUM } from '../../../gemeinsam/grundriss.js';
 import { kaffeeVoll, steht } from '../../../gemeinsam/aktionen.js';
 import { KAFFEE } from '../../../gemeinsam/daten.js';
 import { bauen } from '../../stoffe.js';
+import { ding } from '../../edel/dinge.js';
 import { kaffeetasse } from '../../geraete.js';
 import { FARBE } from '../../teilchen.js';
 
@@ -14,12 +15,7 @@ const KAFFEEBRAUN = 0x3a1f10;
 
 /** Kaffeemaschine: Die Tasse steht unter dem Auslauf. userData: tasse (setze(voll)), lampe(farbe) */
 function kaffeemaschine() {
-  const g = new Group(); g.add(bauen((b) => {
-    b.mit(STAHL).kasten(-0.21, 0, -0.17, 0.21, 0.045, 0.21, 0.01); b.mit(DUNKEL).kasten(-0.16, 0.045, 0.0, 0.16, 0.052, 0.19, 0); for (let i = 0; i < 6; i++) b.mit(STAHL).kasten(-0.15 + i * 0.055, 0.052, 0.01, -0.13 + i * 0.055, 0.056, 0.18, 0);
-    b.mit(STAHL).kasten(-0.21, 0.045, -0.17, 0.21, 0.52, -0.02, 0.014); b.kasten(-0.21, 0.36, -0.17, 0.21, 0.52, 0.17, 0.016); b.mit(DUNKEL).kasten(-0.17, 0.4, 0.17, 0.17, 0.48, 0.176, 0.004);
-    b.mit(STAHL).bei(0, 0.3, 0.09, () => b.zylinder(0.016, 0.022, 0.06, 8)); b.mit(ROT).bei(-0.11, 0.44, 0.176, () => { b.drehX(P2); b.dose(0.022, 0.018, 10, 0.005); });
-    b.mit(WEISS).bei(0.14, 0.52, -0.06, () => { b.dose(0.05, 0.07, 10, 0.008); b.bei(0, 0.07, 0, () => b.dose(0.05, 0.07, 10, 0.008)); });      // Becher obendrauf, falls die Tasse fehlt (sie fehlt nie)
-  }));
+  const g = new Group(); g.add(ding('ausfahrt/kaffeemaschine'));
   const tasse = kaffeetasse(0), strahl = new Mesh(new BoxGeometry(0.012, 0.19, 0.012), new MeshBasicMaterial({ color: KAFFEEBRAUN })), l = new Mesh(new BoxGeometry(0.03, 0.03, 0.008), new MeshBasicMaterial({ color: 0x2a1512 }));
   tasse.position.set(0, 0.056, 0.09); tasse.rotation.y = -0.6; strahl.position.set(0, 0.2, 0.09); l.position.set(0.1, 0.44, 0.18); g.add(tasse, strahl, l); g.scale.setScalar(1.12);
   // Überlaufen: Ist die Tasse voll und läuft die Maschine weiter, rinnt Kaffee aussen an der Tasse hinunter, die Lache auf dem Tropfblech wird grösser und läuft vorne über auf die Theke

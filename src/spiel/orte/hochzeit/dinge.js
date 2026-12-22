@@ -3,12 +3,12 @@
 import { Group } from 'three';
 import { stoff } from '../../../gemeinsam/bau.js';
 import { bauen } from '../../stoffe.js';
+import { ding } from '../../edel/dinge.js';
 
 const P2 = Math.PI / 2, TAU = Math.PI * 2;
-const GOLD = stoff(0xd9a441, { art: 'metall', rau: 0.3 }), GOLD2 = stoff(0xf0c868, { art: 'metall', rau: 0.3 }), STAHL = stoff(0xc9c6c0, { art: 'metall', rau: 0.4 }), HOLZ = stoff(0xa8683c, { art: 'glanz' }), HOLZ2 = stoff(0x7c4a2a), GUMMI = stoff(0x2a2626);
 const BODEN = stoff(0xe2bd84), BODEN_D = stoff(0x9a8262), LACHS = stoff(0xf2866a, { art: 'glanz' }), LACHS2 = stoff(0xf7a58c, { art: 'glanz' }), DILL = stoff(0x5c8a3c), KAESE = stoff(0xf5c64a, { art: 'glanz' }), TOMATE = stoff(0xd8352a, { art: 'glanz' }), SPIESS = stoff(0xe8d9b0);
 const SCHNITT = stoff(0x7a4a2e), BISS = stoff(0xb07a3c), BISS2 = stoff(0x6e4526), EIS = stoff(0xdcecf2, { art: 'glanz' });
-const CREME = stoff(0xfff1dc, { art: 'glanz' }), CREME2 = stoff(0xffe2c2, { art: 'glanz' }), BEERE = stoff(0xc3243a, { art: 'glanz' }), BISKUIT = stoff(0xe9c078), FUELLUNG = stoff(0xe58fa0), ROSA = stoff(0xdb8b8b, { art: 'glanz' }), ROSE2 = stoff(0xc9607a, { art: 'glanz' }), BLATT = stoff(0x617343), DRECK = stoff(0x4a3a2c), PORZELLAN = stoff(0xfbf6ee, { art: 'glanz' });
+const CREME = stoff(0xfff1dc, { art: 'glanz' }), CREME2 = stoff(0xffe2c2, { art: 'glanz' }), BEERE = stoff(0xc3243a, { art: 'glanz' }), BISKUIT = stoff(0xe9c078), FUELLUNG = stoff(0xe58fa0), ROSA = stoff(0xdb8b8b, { art: 'glanz' }), DRECK = stoff(0x4a3a2c), PORZELLAN = stoff(0xfbf6ee, { art: 'glanz' });
 
 /** Masse der drei Stöcke (von unten nach oben): Radius und Höhe; und wo sie auf dem Ständer stehen */
 export const STOCK_R = [0.3, 0.215, 0.14], STOCK_H = 0.15;
@@ -48,35 +48,21 @@ export function tortenstueck(a = 1) {
 /** Das Goldtablett. userData.setze(teile): was darauf liegt (Häppchen oder Tortenstücke, je mit Platz i) */
 export function goldtablett(teile = []) {
   const g = new Group(), drauf = new Group();
-  g.add(schatten(bauen((b) => {
-    b.mit(GOLD).kasten(-0.26, 0, -0.175, 0.26, 0.01, 0.175, 0.008); b.mit(GOLD2).kasten(-0.238, 0.01, -0.153, 0.238, TABLETT_H, 0.153, 0.003); b.in(() => { b.drehX(-P2); b.mit(GOLD).rahmen(-0.26, -0.175, 0.26, 0.175, 0, 0.016, 0.022); });      // der Rand: Bau.rahmen zeichnet stehend, darum flach gelegt
-    for (const s of [-1, 1]) b.mit(GOLD).rohr([[s * 0.255, 0.012, -0.06], [s * 0.292, 0.03, -0.05], [s * 0.292, 0.03, 0.05], [s * 0.255, 0.012, 0.06]], 0.007, 6);
-  }, true, true)), drauf);
+  g.add(ding('hochzeit/goldtablett'), drauf);
   g.userData.setze = (l) => { drauf.clear(); for (const p of l) { const o = p.t ? tortenstueck(p.a) : happen(p), [x, z] = platz(p.i ?? 0); o.position.set(x, TABLETT_H, z); if (p.t) { o.scale.setScalar(0.78); o.rotation.y = P2 + (p.i % 2 ? 0.4 : -0.4); } drauf.add(o); } };
   g.userData.drauf = drauf; g.userData.setze(teile); return g;
 }
 
 /** Ein Tortenstock (gr 0 gross, 1 mittel, 2 klein). hin: Er lag am Boden und ist zerdrückt */
 export function stock(gr, hin = false, delle = false) {
-  const R = STOCK_R[gr], H = STOCK_H;
-  const o = schatten(bauen((b) => {
-    b.mit(CREME).dreh([[0, 0], [R, 0], [R, H - 0.012], [R - 0.012, H], [0, H]], 28);
-    b.mit(ROSA).dreh([[R + 0.002, 0.012], [R + 0.004, 0.02], [R + 0.004, 0.034], [R + 0.002, 0.042]], 28);
-    b.mit(CREME2).dreh([[R + 0.001, H - 0.03], [R + 0.01, H - 0.02], [R + 0.004, H - 0.006], [R - 0.016, H + 0.004]], 28, { welle: 0.035 });
-    if (delle || hin) b.mit(BISKUIT).bei(R * 0.82, H * 0.5, R * 0.3, () => { b.mass(0.5, 1, 1); b.kugel(0.05, 1, 0.2, 7); });
-  }, true, true));
+  const R = STOCK_R[gr], H = STOCK_H, o = ding('hochzeit/stock' + gr); if (delle || hin) o.add(schatten(bauen((b) => { b.mit(BISKUIT).bei(R * 0.82, H * 0.5, R * 0.3, () => { b.mass(0.5, 1, 1); b.kugel(0.05, 1, 0.2, 7); }); }, true, true)));
   if (hin) { o.scale.set(1.12, 0.5, 1.05); o.rotation.z = 0.12; }
   return o;
 }
 /** Das Eis in einer Kühlkiste, auf dem der Stock liegt (so sieht man ihn von oben) */
 export function eisbett() { return bauen((b) => { b.mit(EIS).kasten(-0.36, 0, -0.3, 0.36, 0.15, 0.3, 0.012); for (let k = 0; k < 10; k++) b.bei(-0.3 + (k % 5) * 0.15, 0.15, k < 5 ? -0.24 : 0.24, () => b.kasten(-0.035, -0.01, -0.035, 0.035, 0.03, 0.035, 0.006)); }, false); }
 /** Eine Zuckerrose mit zwei Blättern */
-export function rose(gross = 1) {
-  return schatten(bauen((b) => {
-    b.mass(gross); b.mit(ROSA).bei(0, 0.014, 0, () => { b.mass(1, 0.62, 1); b.kugel(0.03, 1, 0.14, 4); }); b.mit(ROSE2).bei(0, 0.026, 0, () => { b.mass(1, 0.8, 1); b.kugel(0.018, 1, 0.16, 8); });
-    for (const s of [-1, 1]) b.mit(BLATT).bei(s * 0.03, 0.006, 0.012, () => { b.drehY(s * 0.5); b.mass(1.5, 0.22, 0.8); b.kugel(0.017, 0, 0.1, 2); });
-  }, true, true));
-}
+export function rose(gross = 1) { const m = ding('hochzeit/zuckerrose'); m.scale.setScalar(gross); return m; }
 /** Wo eine Rose auf der Torte sitzt: am Rand des Stocks st (oben auf dem kleinsten weiter innen), im Winkel w. → [x, y, z] über dem Tortenboden */
 export const rosenOrt = (st, w, n = 3) => { const r = st >= n - 1 ? STOCK_R[st] * 0.62 : (STOCK_R[st] + STOCK_R[st + 1]) / 2 + 0.008; return [Math.sin(w) * r, (st + 1) * STOCK_H, Math.cos(w) * r]; };
 
@@ -105,20 +91,9 @@ export function torte(T) {
 }
 /** Der Rolltisch: Holzwagen mit Messingrädern, unten ein Tablar mit Tellern, oben der goldene Tortenständer. Die Tortenfläche liegt auf Höhe ROLLTISCH_H; der Griff zeigt nach −z */
 export const ROLLTISCH_H = 0.82;
-export function rolltisch() {
-  return schatten(bauen((b) => {
-    b.mit(HOLZ).kasten(-0.46, 0.74, -0.33, 0.46, 0.78, 0.33, 0.012); b.mit(HOLZ2).kasten(-0.42, 0.24, -0.29, 0.42, 0.265, 0.29, 0.008);
-    for (const x of [-0.41, 0.41]) for (const z of [-0.28, 0.28]) { b.mit(HOLZ2).kasten(x - 0.022, 0.085, z - 0.022, x + 0.022, 0.74, z + 0.022, 0.006); b.mit(GUMMI).bei(x, 0.045, z, () => { b.drehZ(P2); b.bei(0, -0.016, 0, () => b.dose(0.045, 0.032, 10, 0.008)); }); b.mit(GOLD).bei(x, 0.045, z, () => { b.drehZ(P2); b.bei(0, -0.02, 0, () => b.dose(0.02, 0.04, 8, 0.004)); }); }
-    b.mit(GOLD).rohr([[-0.36, 0.76, -0.33], [-0.36, 0.86, -0.42], [0.36, 0.86, -0.42], [0.36, 0.76, -0.33]], 0.014, 7);
-    b.mit(GOLD).bei(0, 0.78, 0, () => b.dreh([[0, 0], [0.16, 0], [0.13, 0.012], [0.05, 0.02], [0.05, 0.026], [0.33, 0.03], [0.335, 0.04], [0, 0.04]], 24));
-    for (let i = 0; i < 5; i++) b.mit(PORZELLAN).bei(0.18, 0.265 + i * 0.012, 0.02, () => b.dreh([[0, 0], [0.07, 0], [0.105, 0.01], [0.103, 0.014], [0.07, 0.006], [0, 0.006]], 14));
-    b.mit(STAHL).kasten(-0.3, 0.265, -0.12, -0.08, 0.275, 0.12, 0.003);
-  }, true, true));
-}
+export const rolltisch = () => ding('hochzeit/rolltisch');
 /** Das Tortenmesser: breite Klinge, Griff aus Messing. Liegt entlang x, der Griff bei −x */
-export function tortenmesser() {
-  return schatten(bauen((b) => { b.in(() => { b.drehX(-P2); b.mit(STAHL).prisma([[0, -0.018], [0.2, -0.012], [0.25, 0], [0.2, 0.012], [0, 0.018]], -0.002, 0.002); }); b.mit(GOLD).bei(-0.11, 0, 0, () => { b.drehZ(-P2); b.dreh([[0.011, 0], [0.014, 0.02], [0.012, 0.09], [0.015, 0.11]], 8, { boden: true, deckel: true }); }); }, true, true));
-}
+export const tortenmesser = () => ding('hochzeit/tortenmesser');
 /** Für welt.js (dingBild): hängt das Modell dessen, was man an der Hochzeit trägt oder was dort am Boden liegt, in die Gruppe g. Der Rolltisch fehlt hier: Den zeichnet die Bühne in der Welt, vor dem, der ihn schiebt */
 export function festDing(ding, g) {
   if (ding.art === 'gold') { const o = goldtablett(ding.teile); o.position.y = -0.02; g.add(o); }

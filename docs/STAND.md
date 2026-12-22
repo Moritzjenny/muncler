@@ -20,6 +20,20 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: alle losen Dinge aus Blender (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Dritter Schritt der Grafikrunde. Moritz: «Tu möglichst alle Objekte neu bauen, eben genau mit Blender, so wie du das auch schon so
+genial mit der Schneidemaschine gemacht hast, ohne dass es viel mehr Polygone sind.»
+
+- [x] **64 Dinge neu gebaut:** Teller, Pfannen, Messer, Flaschen, Tassen, Fritteuse, Spüler, Wecker, Spender, Löscher, Mopp, Caquelon,
+      Kuhglocke, Gondel, Torte, Rolltisch, Kaffeekanne, Kippkessel, Säcke, Kaffeemaschine … mit Relief, echtem Metall, Gravur und
+      dem Schild des Hauses
+- [x] **Zusammen nicht schwerer als vorher** (zum Beispiel Teller 2744 → 576 Dreiecke, Kübel 1782 → 408, Becken 744 → 212)
+- [x] Umrisse gegen die alten Modelle verglichen: überall auf wenige Millimeter gleich, Hände und Minispiele passen weiterhin
+- [x] Die Kuhglocke hat keine verdrehten Flächen mehr (Moritz' Hinweis)
+- [x] Fehlt eine Datei, bricht der Bau ab; `test/dinge.test.mjs` prüft Namen, Grösse, Gewicht und Richtungen
+- [ ] Als Nächstes: Tische, Stühle, Lampen, Deko und Wände, danach die Lobby
+
 ## Neu: Licht und Natur (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Zweiter Schritt der Grafikrunde. Moritz: «Mach Alphatexturen in den Naturszenen und arbeite an der Beleuchtung, sofern sie nicht
@@ -38,7 +52,6 @@ massiv mehr Performance braucht.»
 - [x] Langsame Geräte und Rechner ohne Grafikkarte bekommen von selbst ein leichteres Bild (`guete.js`, 7 Prüfungen)
 - [x] Bildzeit gemessen (M4, 2160 × 1215): 6 bis 8 ms je Bild an allen Orten, mit allem Licht
 - [ ] Auf einem echten Handy noch nicht gemessen
-- [ ] Als Nächstes: alle losen Dinge aus Blender, danach Tische, Stühle, Deko und Wände, dann die Lobby
 
 ## Neu: schönere Oberflächen in allen Räumen (22.12.2026, nur Webseite, Version bleibt 16.9)
 

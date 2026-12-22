@@ -18,11 +18,14 @@ export async function baueWeb({ schnell = false } = {}) {
   // Die gebackenen Räume aller Orte: Welche es braucht, steht ausgeschrieben in src/spiel/haupt.js (RAEUME)
   const raeume = [...readFileSync(join(W, 'src/spiel/haupt.js'), 'utf8').matchAll(/'\/(raum-[a-z-]+\.bin)'/g)].map((m) => m[1]); if (raeume.length < 4) throw new Error('In haupt.js stehen keine Raumdateien mehr.');
   for (const r of raeume) if (!existsSync(join(W, 'web', r))) throw new Error(`web/${r} fehlt: zuerst «npm run raum» ausführen (Licht backen).`);
+  // Die in Blender gebauten Dinge: Formen und Bilder je Sammlung, aufgezählt in src/spiel/edel/dinge.js. Sie liegen fertig im Repo (modelle/blender rechnet sie)
+  const dinge = [...readFileSync(join(W, 'src/spiel/edel/dinge.js'), 'utf8').matchAll(/'\/([a-z-]+\.(?:bin|webp))'/g)].map((m) => m[1]); if (dinge.length < 4) throw new Error('In edel/dinge.js stehen keine Dateien mehr.');
+  for (const d of dinge) if (!existsSync(join(W, 'web', d))) throw new Error(`web/${d} fehlt: siehe modelle/blender/backen.py.`);
   const e = await build({ entryPoints: { spiel: join(W, 'src/spiel/haupt.js'), physik: join(W, 'src/spiel/rapier-laden.js') }, outdir: AUS, bundle: true, format: 'esm', target: 'es2021', minify: !schnell, sourcemap: schnell ? 'inline' : false, loader: { '.wasm': 'file' }, assetNames: '[name]-[hash]', plugins: [rapier], metafile: true, logLevel: 'warning', legalComments: 'none' });
   // Dateien bekommen ihren Fingerabdruck in den Namen, dann darf der Browser sie für immer behalten
   const namen = {}, merken = (alt) => { const d = readFileSync(join(AUS, alt)), h = createHash('sha256').update(d).digest('hex').slice(0, 10), neu = alt.replace(/(\.[a-z0-9]+)$/, `-${h}$1`); writeFileSync(join(AUS, neu), d); rmSync(join(AUS, alt)); namen[alt] = neu; };
   for (const f of readdirSync(join(W, 'web'))) if (f !== 'index.html') cpSync(join(W, 'web', f), join(AUS, f), { recursive: true });
-  for (const f of [...raeume, 'physik.js', 'spiel.css', 'titel.webp', 'laub.webp'].filter((f) => existsSync(join(AUS, f)))) merken(f);
+  for (const f of [...raeume, ...dinge, 'physik.js', 'spiel.css', 'titel.webp', 'laub.webp'].filter((f) => existsSync(join(AUS, f)))) merken(f);
   let js = readFileSync(join(AUS, 'spiel.js'), 'utf8'); for (const [a, n] of Object.entries(namen)) js = js.replaceAll(`/${a}`, `/${n}`); writeFileSync(join(AUS, 'spiel.js'), js); merken('spiel.js');
   let html = readFileSync(join(W, 'web/index.html'), 'utf8'); for (const [a, n] of Object.entries(namen)) html = html.replaceAll(a, n); writeFileSync(join(AUS, 'index.html'), html);
   return e;

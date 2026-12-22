@@ -1,0 +1,69 @@
+// Die in Blender gebauten Dinge (web/*.bin und die Bilder dazu): Es gibt alles, was das Spiel verlangt, in der richtigen Grösse und leicht genug
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ding, ladeSammlung, sammlungDa } from '../src/spiel/edel/dinge.js';
+
+const W = resolve(dirname(fileURLToPath(import.meta.url)), '..'), lies = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? lies(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
+const QUELLE = lies(join(W, 'src/spiel')).map((f) => readFileSync(f, 'utf8')).join('\n'), DATEIEN = [...readFileSync(join(W, 'src/spiel/edel/dinge.js'), 'utf8').matchAll(/'\/([a-z]+)(\.bin|-farbe\.webp|-relief\.webp|-stoff\.webp)'/g)], SAMMLUNGEN = [...new Set(DATEIEN.map((m) => m[1]))];
+const puffer = (a) => { const b = readFileSync(join(W, 'web', a)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, kopf = (name) => { const b = readFileSync(join(W, 'web', name + '.bin')); return JSON.parse(b.toString('utf8', 8, 8 + b.readUInt32LE(4))); };
+await Promise.all(SAMMLUNGEN.map((n) => ladeSammlung(n, async (a) => { if (a.endsWith('.webp')) throw new Error('hier ohne Bilder'); return puffer(a); })));
+const LISTE = new Map(SAMMLUNGEN.flatMap((s) => kopf(s).netze.map((q) => [(s === 'dinge' ? '' : s + '/') + q.n, q]))), mass = (name) => { const k = ding(name).geometry.boundingBox; return [k.min.x, k.min.y, k.min.z, k.max.x, k.max.y, k.max.z]; };
+
+test('Dinge: Jede Sammlung hat ihre Formen und drei gleich grosse Bilder', () => {
+  assert.ok(SAMMLUNGEN.includes('dinge')); assert.equal(DATEIEN.length, SAMMLUNGEN.length * 4);
+  for (const s of SAMMLUNGEN) {
+    assert.ok(sammlungDa(s), s); const [b, h] = kopf(s).atlas;
+    for (const was of ['farbe', 'relief', 'stoff']) { const d = readFileSync(join(W, 'web', `${s}-${was}.webp`)); assert.equal(d.toString('latin1', 0, 4) + d.toString('latin1', 8, 12), 'RIFFWEBP'); assert.ok(d.length < 400000, `${s}-${was}: ${d.length} Bytes`); assert.deepEqual(groesse(d), [b, h], `${s}-${was}`); }
+  }
+});
+/** Breite und Höhe eines WebP-Bilds (alle drei Bauarten) */
+function groesse(d) { const art = d.toString('latin1', 12, 16); if (art === 'VP8 ') return [d.readUInt16LE(26) & 0x3fff, d.readUInt16LE(28) & 0x3fff]; if (art === 'VP8L') { const x = d.readUInt32LE(21); return [(x & 0x3fff) + 1, ((x >> 14) & 0x3fff) + 1]; } return [1 + d.readUIntLE(24, 3), 1 + d.readUIntLE(27, 3)]; }
+
+test('Dinge: Alles, was das Spiel verlangt, gibt es auch', () => {
+  const namen = new Set([...QUELLE.matchAll(/\bding\('([a-zäöü0-9/.]+)'/g)].map((m) => m[1])); assert.ok(namen.size > 40, `nur ${namen.size} Namen gefunden`);
+  for (const n of namen) assert.ok(LISTE.has(n) || LISTE.has(n + '0'), `«${n}» fehlt in web/`);      // «hochzeit/stock» + Grösse
+  for (const n of [...QUELLE.matchAll(/'(mensa\/[a-z]+)'/g)].map((m) => m[1])) assert.ok(LISTE.has(n), `«${n}» fehlt in web/`);
+  for (const s of [0, 1, 2]) assert.ok(LISTE.has('hochzeit/stock' + s));
+});
+
+test('Dinge: Sie bleiben leicht', () => {
+  let alle = 0; for (const [n, q] of LISTE) { const d = q.i / 3; alle += d; assert.ok(d <= 1800, `${n}: ${d} Dreiecke`); assert.ok(q.e <= d * 2.2 + 40, `${n}: ${q.e} Ecken für ${d} Dreiecke`); }
+  assert.ok(alle < 32000, `zusammen ${alle} Dreiecke`);
+});
+
+/** Rand jedes Dings in Millimetern (kleinstes x, y, z, grösstes x, y, z): Danach greifen die Hände, darauf liegt das Essen, damit rechnen die Minispiele */
+const MASSE = {
+  teller: [-276, 0, -276, 277, 39, 277],
+  pfanne: [-347, -16, -347, 648, 202, 474],
+  kochtopf: [-313, -15, -243, 313, 284, 243],
+  messer: [-210, 0, -17, 296, 89, 17],
+  weinflasche: [-49, 0, -49, 49, 390, 49],
+  loescher: [-151, 0, -95, 105, 458, 96],
+  glocke: [-86, 0, -85, 87, 124, 85],
+  'spueler.klappe': [-79, 0, -310, -6, 560, 310],
+  faechertablett: [-300, 0, -220, 300, 36, 220],
+  'mensa/gnschale': [-196, -150, -246, 196, 0, 246],
+  'huette/caquelon': [-266, 0, -132, 132, 87, 132],
+  'huette/kuhglocke.glocke': [-92, -301, -92, 93, 0, 93],
+  'hochzeit/goldtablett': [-303, 0, -175, 303, 40, 175],
+  'hochzeit/stock0': [-308, 0, -308, 309, 157, 309],
+  'hochzeit/stock1': [-223, 0, -223, 224, 157, 224],
+  'hochzeit/stock2': [-148, 0, -148, 149, 157, 149],
+  'zug/kanne': [-145, 0, -85, 150, 240, 86],
+};
+test('Dinge: Grösse und Lage stimmen mit dem überein, womit Hände, Minispiele und Regeln rechnen', () => {
+  const soll = MASSE; for (const [n, m] of Object.entries(soll)) { const ist = mass(n).map((v) => Math.round(v * 1000)); m.forEach((v, i) => assert.ok(Math.abs(v - ist[i]) <= 8, `${n}: Rand ${'xyzxyz'[i]} liegt bei ${ist[i]} statt ${v} mm (${ist})`)); }
+});
+
+test('Dinge: Farbe, Normalen und Tangenten sind brauchbar', () => {
+  for (const n of LISTE.keys()) {
+    const g = ding(n).geometry, N = g.getAttribute('normal'), T = g.getAttribute('tangent'), U = g.getAttribute('uv'), I = g.index; assert.ok(N && T && U && I, n); let schief = 0;
+    for (let i = 0; i < N.count; i++) { const l = Math.hypot(N.getX(i), N.getY(i), N.getZ(i)), t = Math.hypot(T.getX(i), T.getY(i), T.getZ(i)); if (Math.abs(l - 1) > 0.03 || Math.abs(t - 1) > 0.03 || Math.abs(Math.abs(T.getW(i)) - 1) > 0.02) schief++; assert.ok(U.getX(i) >= 0 && U.getX(i) <= 1 && U.getY(i) >= 0 && U.getY(i) <= 1, n); }
+    assert.equal(schief, 0, `${n}: ${schief} Ecken mit krummer Richtung`); for (let i = 0; i < I.count; i++) assert.ok(I.getX(i) < N.count, n);
+  }
+  const rot = ding('kuebel', 0xff0000).geometry.getAttribute('color'), ohne = ding('kuebel').geometry.getAttribute('color'); let gefaerbt = 0; for (let i = 0; i < rot.count; i++) { assert.equal(ohne.getY(i), 1); if (rot.getY(i) < 0.1) gefaerbt++; }
+  assert.ok(gefaerbt > 50 && gefaerbt < rot.count, 'Der Kübel nimmt die Farbe an, sein Rand nicht'); assert.equal(ding('kuebel').geometry, ding('kuebel').geometry, 'gleiche Angaben, gleiche Form');
+});

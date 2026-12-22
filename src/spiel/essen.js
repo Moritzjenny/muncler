@@ -5,8 +5,9 @@ import { koerper, braunVon, SCHNITT, massstab, RIESE } from '../gemeinsam/form.j
 import { ZUTATEN, RIESIG } from '../gemeinsam/daten.js';
 import { DRECK_GITTER } from '../gemeinsam/sicht.js';
 import { bauen } from './stoffe.js';
+import { ding } from './edel/dinge.js';
 import { F } from '../../raum/farben.js';
-import { gruenzeug, stern, ente, faechertablett } from '../../raum/teile.js';
+import { gruenzeug, stern } from '../../raum/teile.js';
 import { TABLETT } from '../gemeinsam/tablett.js';
 import { stoff as baustoff } from '../gemeinsam/bau.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
@@ -130,31 +131,23 @@ export class SalzNetz extends InstancedMesh {
 export const TELLERHOEHE = 0.016;
 /** Wo es Kartonteller gibt (Chilbi), ist jeder Teller einer */
 export const karton = () => !!regeln(PLAN.id).karton;
-const KARTON = baustoff(0xe7d3a8), KARTON2 = baustoff(0xd6bd8c), FETT = baustoff(0xb98f4a, { art: 'glanz' });
+const FETT = baustoff(0xb98f4a, { art: 'glanz' });
 /** Kartonteller: gleich gross und gleich tief wie der Porzellanteller (dieselbe Physik), mit gewelltem Rand. Der schmutzige ist fleckig, und die Serviette liegt zerknüllt darauf */
 export function kartonNetz(dreckig = false) {
-  return bauen((b) => {
-    b.mit(KARTON2).dreh([[0, 0], [0.15, 0], [0.2, 0.01], [0.275, 0.033]], 36, { welle: 0.02 }); b.mit(KARTON).dreh([[0.275, 0.033], [0.268, 0.037], [0.2, 0.021], [0.172, TELLERHOEHE], [0, TELLERHOEHE]], 36, { welle: 0.02 });
-    if (dreckig) { for (let i = 0; i < 7; i++) { const w = i * 2.4, r = 0.03 + (i % 5) * 0.028; b.bei(Math.cos(w) * r, TELLERHOEHE, Math.sin(w) * r, () => { b.mit(i % 3 ? FETT : baustoff(i % 2 ? 0xb3261e : 0xd9a320, { art: 'glanz' })); b.mass(1, 0.1, 0.8); b.kugel(0.02 + (i % 4) * 0.007, 1, 0.1, i); }); } b.mit(baustoff(0xf6efdc)).bei(0.06, TELLERHOEHE + 0.03, -0.05, () => { b.mass(1, 0.62, 0.9); b.kugel(0.055, 1, 0.3, 5); }); }
-  });
+  const t = ding('kartonteller'); if (dreckig) t.add(bauen((b) => {
+    for (let i = 0; i < 7; i++) { const w = i * 2.4, r = 0.03 + (i % 5) * 0.028; b.bei(Math.cos(w) * r, TELLERHOEHE, Math.sin(w) * r, () => { b.mit(i % 3 ? FETT : baustoff(i % 2 ? 0xb3261e : 0xd9a320, { art: 'glanz' })); b.mass(1, 0.1, 0.8); b.kugel(0.02 + (i % 4) * 0.007, 1, 0.1, i); }); }
+    b.mit(baustoff(0xf6efdc)).bei(0.06, TELLERHOEHE + 0.03, -0.05, () => { b.mass(1, 0.62, 0.9); b.kugel(0.055, 1, 0.3, 5); });
+  })); return t;
 }
 export function tellerNetz(dreckig = false) {
   if (karton()) return kartonNetz(dreckig);
-  return bauen((b) => {
-    b.mit(F.porzellan).dreh([[0, 0], [0.15, 0], [0.2, 0.012], [0.272, 0.03], [0.276, 0.036], [0.27, 0.038], [0.2, 0.022], [0.172, TELLERHOEHE], [0, TELLERHOEHE]], 32);
-    b.mit(F.gold).dreh([[0.277, 0.034], [0.277, 0.0385], [0.268, 0.0395], [0.268, 0.037]], 32); b.dreh([[0.258, 0.0362], [0.2545, 0.0355]], 32);
-    b.bei(0, 0.031, -0.232, () => { b.drehX(-Math.PI / 2 + 0.2); b.mass(0.062, 0.062, 0.03); ente(b); });
-    if (dreckig) for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 0.04 + (i % 5) * 0.03; b.bei(Math.cos(w) * r, TELLERHOEHE, Math.sin(w) * r, () => { b.mit(baustoff(i % 3 ? 0x6e2d0c : 0x8a6a2a, { art: 'glanz' })); b.mass(1, 0.12, 0.8); b.kugel(0.018 + (i % 4) * 0.006, 1, 0.1, i); }); }
-  });
+  const t = ding('teller'); if (dreckig) t.add(bauen((b) => { for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 0.04 + (i % 5) * 0.03; b.bei(Math.cos(w) * r, TELLERHOEHE, Math.sin(w) * r, () => { b.mit(baustoff(i % 3 ? 0x6e2d0c : 0x8a6a2a, { art: 'glanz' })); b.mass(1, 0.12, 0.8); b.kugel(0.018 + (i % 4) * 0.006, 1, 0.1, i); }); } })); return t;
 }
 export function bruehe() { const [grund, augen] = PLAN.BRUEHE || [0xd98f2e, 0xf2bd52]; return bauen((b) => { b.mit(baustoff(grund, { art: 'glanz' })).dreh([[0.205, 0.0265], [0, 0.0268]], 28); for (let i = 0; i < 12; i++) b.bei(Math.cos(i * 2.4) * (0.03 + i * 0.013), 0.027, Math.sin(i * 2.4) * (0.03 + i * 0.013), () => { b.mit(baustoff(augen, { art: 'glanz' })); b.dreh([[0.008 + (i % 3) * 0.003, 0], [0, 0.0012]], 8); }); }, false); }      // PLAN.BRUEHE: Im Ochsen ist es der Rahm der Älplermagronen, hell statt goldbraun
 
 /** Das Tablett der Mensa mit seinen drei Fächern (Masse: tablett.js). Der Boden der Fächer liegt bei y = TABLETT.dick */
 export function tablettNetz(dreckig = false) {
-  return bauen((b) => {
-    faechertablett(b);
-    if (dreckig) for (let i = 0; i < 10; i++) b.bei((((i * 0.618) % 1) - 0.5) * 0.5, TABLETT.dick, (((i * 0.377) % 1) - 0.5) * 0.34, () => { b.mit(baustoff([0x8a4f2c, 0x86b440, 0xf3df94, 0xc2371c][i % 4], { art: 'glanz' })); b.mass(1, 0.14, 0.8); b.kugel(0.016 + (i % 4) * 0.006, 1, 0.1, i); });
-  });
+  const t = ding('faechertablett'); if (dreckig) t.add(bauen((b) => { for (let i = 0; i < 10; i++) b.bei((((i * 0.618) % 1) - 0.5) * 0.5, TABLETT.dick, (((i * 0.377) % 1) - 0.5) * 0.34, () => { b.mit(baustoff([0x8a4f2c, 0x86b440, 0xf3df94, 0xc2371c][i % 4], { art: 'glanz' })); b.mass(1, 0.14, 0.8); b.kugel(0.016 + (i % 4) * 0.006, 1, 0.1, i); }); })); return t;
 }
 /** Reibkäse: ein Häufchen heller Späne */
 export function reibkaese() { return bauen((b) => { b.mit(baustoff(0xf6e3a1)); for (let i = 0; i < 9; i++) b.bei(Math.cos(i * 2.4) * 0.0065 * Math.sqrt(i), 0.0015 + (i % 3) * 0.0024, Math.sin(i * 2.4) * 0.0065 * Math.sqrt(i), () => { b.drehY(i * 1.9); b.drehZ(((i % 3) - 1) * 0.25); b.kasten(-0.014, 0, -0.0018, 0.014, 0.003, 0.0018, 0); }); }, false); }

@@ -59,20 +59,21 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `src/spiel/haende.js` | die eigenen Hände in der Ich-Sicht: Haltungen für alles, was man trägt, Greifen, Stossen, Werfen |
 | `src/spiel/titelszene.js` | was hinter dem Menü der Startseite spielt (`TITELORT`: die Raststätte; Kamera, Gäste und der brennende Koch je Ort) |
 | `src/spiel/abend.js` | was heute anders ist (Mond, Seife, Gummiband …), soweit es die eigene Figur, Bild und Ton betrifft |
-| `src/spiel/geraete.js` | Modelle der Küchengeräte und Werkzeuge (Messer, Fritteuse, Schneidemaschine, Geschirrspüler, Wecker, Spender) |
+| `src/spiel/geraete.js` | die Küchengeräte und Werkzeuge: Ihre Körper kommen aus Blender (`ding('pfanne')`), was sich bewegt, füllt oder leuchtet, steht im Code (Öl, Sauce, Lampen, Zeiger) |
 | `src/spiel/stoffe.js` | die Werkstoffe aller losen Dinge (matt, Glasur, Metall, Leuchten) und die weichen Rundungen: Was hier besser wird, wird überall besser |
 | `src/spiel/licht.js` | das gebackene Licht für alles, was sich bewegt: Lichtproben (Köche, Gäste, Pfannen nehmen die Helligkeit ihres Standorts an) und die Sonne mit ihren Fenstern. Wirkt von selbst auf jeden beleuchteten Werkstoff |
 | `src/spiel/dunst.js` | Luft, die man sieht: Sonnenstrahlen, Lichtkegel unter Lampen, Lichthöfe, Staub, Schnee, Glühwürmchen |
 | `src/spiel/laub.js` | Blätter, Tannenzweige, Gras, Blüten, Rosen und ganze Bäume als durchsichtige Karten. Sie wachsen beim Laden auf allem, was im Raum das passende `MUSTER` hat (`laub`, `nadel`, `bluete`, `gras`, `rose`, `baum` in `bau.js`) |
 | `src/spiel/guete.js` | wird es ruckelig, macht es das Bild in Stufen leichter (weniger Bildpunkte, dann schlichte Räume) |
-| `src/spiel/edel/` | Geräte mit eigenem, im Browser gerechnetem Bild (Farbe, Relief, Metall) und die Umgebung, die sich darin spiegelt. Quellen der Modelle in `modelle/` |
+| `src/spiel/edel/dinge.js` | **alle losen Dinge aus Blender.** `ding('pfanne')` oder `ding('huette/caquelon')` gibt ein Netz mit einem Zeichenaufruf. Eine Sammlung (`dinge` überall, dazu eine je Ort) ist eine Datei mit Formen und drei Bilder (Farbe, Relief, Stoff: Fugenschatten, Rauheit, Metall), die sich alle Dinge darin teilen |
+| `src/spiel/edel/` | sonst: die Schneidemaschine mit eigenem, im Browser gerechnetem Bild und die Umgebung, die sich im Metall spiegelt. Quellen der Modelle in `modelle/` |
 | `src/spiel/streiche.js` | was einem die Kollegen antun (Schaum vor den Augen, Schwips, Hummer am Hintern), soweit es die eigene Figur betrifft |
 | `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |
 | `raum/` | die Räume als Code (`kueche.js` und `saal.js`: Finale; sonst je Ort eine Datei, Tabelle `RAEUME` in `licht.mjs`); `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht). `node raum/backen.mjs ausfahrt 24`: ein Ort als schnelle Vorschau; ohne Namen alle Räume, drei aufs Mal (rund 14 Minuten). Sonne, Lichtkegel und Staub eines Raums stehen in `licht.mjs` (`SCHEIN`). Ändert sich das Format der Dateien, müssen alle neu gebacken werden. `npm run dev` zeigt die Räume aus `build/web`: nach dem Backen neu bauen |
-| `modelle/blender/` | Bilder und Modelle, die mit Blender entstehen, als Python-Skripte (brauchen das Paket `bpy`, das Spiel selbst nicht). `laub.py` rechnet `web/laub.webp` |
+| `modelle/blender/` | **die Werkstatt:** Bilder und Modelle, die mit Blender entstehen, als Python-Skripte (brauchen das Paket `bpy`, das Spiel selbst nicht). Ein Bauplan (`dinge/`, `orte/<id>.py`) baut jedes Ding zweimal: fein fürs Relief und leicht fürs Spiel. `python modelle/blender/backen.py dinge pfanne teller` backt zwei Dinge neu, `… orte.huette` eine ganze Sammlung; am Ende packt es sie nach `web/` (`<name>.bin`, `-farbe`, `-relief`, `-stoff.webp`). Diese Dateien gehören ins Repo. `WERKSTATT_ZWISCHEN` sagt, wo das Zwischenlager liegt. `laub.py` rechnet `web/laub.webp` |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |
 | `web/`, `admin/` | Startseite, Titelbild, Admin-Seite |
-| `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt; `browser/spielt.mjs` spielt die gebaute Seite in einem echten Browser an; `browser/fotos.mjs` fotografiert alle Orte (mit `TEMPO=1` misst es die Bildzeit), `browser/requisiten.mjs` alle losen Dinge |
+| `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt; `browser/spielt.mjs` spielt die gebaute Seite in einem echten Browser an; `browser/fotos.mjs` fotografiert alle Orte (mit `TEMPO=1` misst es die Bildzeit), `browser/requisiten.mjs` alle losen Dinge, `dinge.test.mjs` prüft ihre Dateien (Namen, Grösse, Gewicht) |
 
 ### Netzwerk
 
