@@ -15,6 +15,7 @@ const DATEIEN = {
   gastro: ['/gastro.bin', '/gastro-farbe.webp', '/gastro-relief.webp', '/gastro-stoff.webp'],
   cuisine: ['/cuisine.bin', '/cuisine-farbe.webp', '/cuisine-relief.webp', '/cuisine-stoff.webp'],
   ausfahrt: ['/ausfahrt.bin', '/ausfahrt-farbe.webp', '/ausfahrt-relief.webp', '/ausfahrt-stoff.webp'],
+  chilbi: ['/chilbi.bin', '/chilbi-farbe.webp', '/chilbi-relief.webp', '/chilbi-stoff.webp'],
   ochsen: ['/ochsen.bin', '/ochsen-farbe.webp', '/ochsen-relief.webp', '/ochsen-stoff.webp'],
   mensa: ['/mensa.bin', '/mensa-farbe.webp', '/mensa-relief.webp', '/mensa-stoff.webp'],
   huette: ['/huette.bin', '/huette-farbe.webp', '/huette-relief.webp', '/huette-stoff.webp'],

@@ -112,23 +112,24 @@ const LICHT = {
   // Chilbi: blaue Stunde. Vom Himmel kommt nur noch kühles Restlicht, warm sind die Kugellampen im Wagen, die Lichterketten, die Laternen und die Bühne.
   // Der Festplatz liegt 3,14 m hinter der Klappe (in z): Seine Lampen stehen in der Küche um so viel weiter hinten, die des Wagens draussen um so viel weiter vorne
   'chilbi-kueche': () => ({
-    auge: [0, 3.4, 4.6], kameras: [...heran(false, 0.6, 2.6), ...nah('k')], ich: augen('k', 0.7), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
-    grund: [0.2, 0.2, 0.24],
+    auge: [0, 3.4, 4.6], kameras: [...heran(false, 0.6, 2.6), ...nah('k')], ich: augen('k', 0.7), deckeOhneLampen: true, belichtung: 1.0, fein: 0.1, leuchtAnteil: 0.4,
+    grund: [0.17, 0.165, 0.2],
     himmel: CHILBI_HIMMEL,
     lampen: [
-      ...[-1.3, 1.1].map((x) => ({ ort: [x, 2.5, 0.1], radius: 0.3, farbe: WARM, staerke: 3.4, frei: 0.25 })),                              // Licht unter dem Dach
-      ...[[-2.2, 1.95, -0.62], [1.32, 1.95, -0.62], [-1.98, 1.72, 0.86], [1.98, 1.77, 0.55]].map((ort) => ({ ort, radius: 0.16, farbe: WARM, staerke: 0.7, frei: 0.5, weich: 0.3 })),      // Kugellampen: Ihr Licht kommt ein Stück vor der Wand her. Streift es die Wand, wirft jeder Rahmen einen langen, fleckigen Schatten
+      ...[-1.3, 1.1].map((x) => ({ ort: [x, 2.42, 0.1], radius: 0.3, farbe: [1.0, 0.8, 0.57], staerke: 2.1, frei: 0.25 })),                // Licht unter dem Dach
+      { ort: [0.2, 2.5, 3.9], radius: 0.5, farbe: WARM, staerke: 3.4, frei: 0.3 },                                                          // eine Laterne auf der Strasse: Sie bescheint die Aussenhaut, die man von oben sieht
+      ...[[-2.2, 1.78, -0.62], [1.32, 1.78, -0.62], [-1.98, 1.48, 0.78], [1.98, 1.52, 0.62]].map((ort) => ({ ort, radius: 0.16, farbe: WARM, staerke: 0.8, frei: 0.5, weich: 0.3 })),      // Kugellampen: Ihr Licht kommt ein Stück vor der Wand her. Streift es die Wand, wirft jeder Rahmen einen langen, fleckigen Schatten
       { ort: [-2.08, 0.95, 0.3], radius: 0.12, farbe: KERZE, staerke: 0.45, frei: 0.1 },                                                    // die Glut unter dem Rost
       ...chilbiPlatz(-3.14),
     ],
   }),
   'chilbi-saal': () => ({
-    auge: [0, 4.8, 8.4], kameras: [...heran(true, 0.9, 5.6, -0.25), ...heran(true, 0.9, 5.6, 0.2), ...nah('s'), [0, 1.6, 3.6]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
-    grund: [0.17, 0.19, 0.27],
+    auge: [0, 4.8, 8.4], kameras: [...heran(true, 0.9, 5.6, -0.25), ...heran(true, 0.9, 5.6, 0.2), ...nah('s'), [0, 1.6, 3.6]], ich: augen('s'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.1, leuchtAnteil: 0.4,
+    grund: [0.135, 0.145, 0.21],
     himmel: CHILBI_HIMMEL,
     lampen: [
       ...chilbiPlatz(0),
-      ...[-1.3, 1.1].map((x) => ({ ort: [x, 2.5, 3.24], radius: 0.3, farbe: WARM, staerke: 3.0, frei: 0.25 })),                             // im Wagen
+      ...[-1.3, 1.1].map((x) => ({ ort: [x, 2.42, 3.24], radius: 0.3, farbe: [1.0, 0.82, 0.58], staerke: 2.7, frei: 0.25 })),                             // im Wagen
     ],
   }),
   // Goldener Ochsen: später Nachmittag. Grüne Hängelampen über Insel und Tischen, goldenes Licht durch die Fenster und die offene Tür, das Feuer im Kachelofen, Kerzen.
@@ -239,16 +240,18 @@ const LICHT = {
   }),
 };
 // Kühles Restlicht von oben, vom Horizont hinter der Bühne noch ein rosa Schein
-function CHILBI_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.2 + 0.42 * oben + 0.2 * Math.max(0, z), rot = Math.max(0, -z) * Math.max(0, 1 - oben * 2.2) * 0.5; aus[0] = k * 0.56 + rot; aus[1] = k * 0.68 + rot * 0.55; aus[2] = k * 1.0 + rot * 0.7; }
+function CHILBI_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.15 + 0.33 * oben + 0.15 * Math.max(0, z), rot = Math.max(0, -z) * Math.max(0, 1 - oben * 2.2) * 0.3; aus[0] = k * 0.56 + rot; aus[1] = k * 0.68 + rot * 0.55; aus[2] = k * 1.0 + rot * 0.7; }
+const LATERNEN = [[-4.6, -2.9], [4.55, -2.75]];      // wo auf dem Festplatz die Laternen stehen
 /** Die Lampen des Festplatzes, um dz verschoben: Laternen, Lichterketten, Bühne, Buden, das Licht aus der Klappe und die Laternen auf den Stehtischen */
 function chilbiPlatz(dz) {
   const an = (x, y, z, radius, farbe, staerke, frei = 0.3) => ({ ort: [x, y, z + dz], radius, farbe, staerke, frei });
   return [
-    an(-4.6, 3.46, -2.9, 0.2, WARM, 5.5), an(4.55, 3.46, -2.75, 0.2, WARM, 5.5),
-    an(-3.2, 2.85, -3.6, 0.5, WARM, 1.6, 0.2), an(3.2, 2.85, -3.5, 0.5, WARM, 1.6, 0.2), an(0, 2.75, -2.8, 0.9, WARM, 2.2, 0.2), an(-5.8, 2.85, -1.3, 0.5, WARM, 1.4, 0.2), an(5.8, 2.85, -1.9, 0.5, WARM, 1.4, 0.2),
-    an(0, 2.5, -4.6, 0.8, WARM, 3.0, 0.2), an(-5.6, 2.1, -5.5, 0.6, WARM, 2.0, 0.2), an(5.9, 2.1, -5.3, 0.6, WARM, 2.0, 0.2),
-    an(-0.4, 1.7, 1.45, 0.5, WARM, 1.5, 0.15), an(-0.4, 1.55, 2.2, 0.4, WARM, 1.2, 0.15),
-    ...Object.values(S).filter((s) => s.art === 'tisch').map((s) => an(s.x + 0.2, s.h + 0.16, s.z - 0.16, 0.03, KERZE, 0.22, 0.08)),
+    ...LATERNEN.map(([x, z]) => an(x, 3.46, z, 0.2, WARM, 6.4)),
+    an(-3.2, 2.85, -3.6, 0.5, WARM, 0.9, 0.2), an(3.2, 2.85, -3.5, 0.5, WARM, 0.9, 0.2), an(-5.8, 2.85, -1.3, 0.5, WARM, 0.9, 0.2), an(5.8, 2.85, -1.9, 0.5, WARM, 0.9, 0.2),      // die Lichterketten: nur ein Hauch, sonst liegt der ganze Platz gleich hell da
+    an(0, 2.3, -4.15, 0.7, WARM, 3.8, 0.2), an(-1.0, 0.75, -4.12, 0.2, WARM, 0.6, 0.2), an(1.0, 0.75, -4.12, 0.2, WARM, 0.6, 0.2),                                       // die Bühne, unten das Rampenlicht
+    an(-5.6, 2.1, -5.5, 0.6, WARM, 2.8, 0.2), an(5.9, 2.1, -5.3, 0.6, WARM, 2.8, 0.2), an(-9.1, 2.0, -3.0, 0.6, WARM, 2.0, 0.2), an(9.3, 2.0, -3.3, 0.6, WARM, 2.0, 0.2),      // die Buden
+    an(-1.3, 1.85, 1.3, 0.4, WARM, 1.7, 0.15), an(0.5, 1.85, 1.3, 0.4, WARM, 1.7, 0.15), an(-0.4, 1.55, 2.2, 0.4, WARM, 1.0, 0.15),                                          // die Klappe
+    ...Object.values(S).filter((s) => s.art === 'tisch').map((s) => an(s.x + 0.22, s.h + 0.09, s.z + 0.16, 0.03, KERZE, 0.62, 0.09)),      // die Laternen auf den Tischen
   ];
 }
 // ---------- Sonne und Dunst ----------
@@ -260,6 +263,8 @@ const rueck = (bei, x, y, felder) => ({ achse: 'z', bei, von: x[0], bis: x[1], y
 const SCHEIN = {
   kueche: () => ({ kegel: [-2.5, 1.75].map((x) => [x, 2.84, -0.9, 0.34, 1.35, 0.7, 1]) }),
   saal: () => ({ sonne: { zur: [-0.8, 0.62, -0.12], farbe: [0.5, 0.66, 1.0], kraft: 0.85, fenster: [-1.68, 1.52].map((z) => seite(RAUM.s.x0, [z - 1.22, z + 1.22], [0.55, 2.75], [4, 4])) } }),      // Mondlicht
+  'chilbi-kueche': () => ({ kegel: LATERNEN.map(([x, z]) => [x, 3.28, z - 3.14, 0.14, 1.5, 0.05, 0.5]) }),
+  'chilbi-saal': () => ({ kegel: LATERNEN.map(([x, z]) => [x, 3.28, z, 0.14, 1.5, 0.05, 0.5]) }),      // unter den zwei Laternen leuchtet die feuchte Nachtluft
   'mensa-kueche': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.2, fenster: [rueck(RAUM.k.z0, [-2.95, 2.35], [1.98, 2.7], [4, 1])] } }),
   'mensa-saal': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.05, fenster: [rueck(RAUM.s.z0, [-2.5, 2.9], [0.96, 2.5], [4, 1])] } }),
   'ochsen-kueche': () => ({ kegel: [[-1.9, -0.9], [0, 0.75], [1.9, -0.9]].map(([x, z]) => [x, 1.95, z, 0.28, 0.95, 0.76, 1]) }),
