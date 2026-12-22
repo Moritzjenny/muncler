@@ -214,12 +214,115 @@ export function saal(b) {
   });
 }
 /** Der Platz: Pflaster, Stehtische, Laternen, der Kübel, hinten die Bühne der Blasmusik und die Buden, ganz hinten der Abendhimmel */
+/** Girlanden hinter dem Wagen, Ballons an den Fässern und Blumenkästen am Platzrand.
+ * Die Gassen durch beide Tore und die Deichsel bleiben frei. */
+function festschmuck(b) {
+  const farben = [A.rot, A.gelb, A.lackHell, A.rosa, A.weissTuch], r = zufall(83);
+  for (const [x, z] of [[-3.3, -5.6], [3.2, -5.4], [-4.6, 4.2], [4.6, 4.2]]) {
+    const hinten = z > 0;
+    b.bei(x, 0, z, () => {
+      if (hinten) b.mit(A.holz).dose(0.045, 3.7, 6);
+      for (let i = 0; i < 5; i++) {
+        const a = 2.4 * i, u = 0.33 * Math.sin(a), v = 0.33 * Math.cos(a), y = 1.68 + i * 0.21 + (hinten ? 0.3 : 0);
+        b.mit(A.vanilleAlt).rohr([[0, hinten ? 0.64 : 0.8, 0], [u, y, v]], 0.007, 3, false);
+        b.mit(farben[(i + (x > 0 ? 2 : 0)) % 5]).bei(u, y, v, () =>
+          b.dreh([[0.035, 0], [0.018, 0.05], [0.14, 0.18], [0.2, 0.33], [0.18, 0.46], [0.11, 0.54], [0, 0.57]], 10));
+      }
+    });
+  }
+  for (const s of [-1, 1]) {
+    const p = [s * 4.6, 3.7, 4.2], q = [s * 7, 2.95, s < 0 ? 1 : -0.2];
+    lichterkette(b, p, q, 10, 0.26, 0.055); wimpel(b, [p[0], 3.5, p[2]], [q[0], 2.76, q[2]], 11);
+    for (const [x, z] of [[4.6, 4.2], [5.9, -2.25], [2.68, -4.38]]) b.bei(x * s, 0, z, () => {
+      if (x === 5.9) b.drehY(P2);
+      b.mit(A.lackDunkel).kasten(-0.71, 0, -0.22, 0.71, 0.42, 0.22, 0.025);
+      for (const h of [0.07, 0.35]) b.mit(A.brett).kasten(-0.73, h, -0.24, 0.73, h + 0.07, 0.24, 0.008);
+      for (let i = -3; i <= 3; i++) {
+        const u = i * 0.2, v = r() * 0.18 - 0.09, y = 0.51 + r() * 0.14;
+        b.mit(i & 1 ? gruen : laub).bei(u, y - 0.12, v, () => b.kugel(0.2, 0, 0.1));
+        for (const d of [-1, 1]) b.mit(farben[Math.floor(r() * 3.9) + (i % 2 ? 0 : 1)]).bei(u + d * 0.06, y, v + d * 0.08, () => b.kugel(0.085, 0, 0.1));
+      }
+    });
+  }
+  lichterkette(b, [-4.6, 3.7, 4.2], [4.6, 3.7, 4.2], 23, 0.32);
+  // Konfetti liegt nur ganz flach auf dem Pflaster, ohne zusätzliche Schattenwerfer.
+  for (let i = 0; i < 95; i++) {
+    const x = r() * 11 - 5.5, z = r() * 5.4 - 3.95;
+    b.mit(farben[i % 5]).bei(x, 0.002, z, () => {
+      b.drehY(r() * Math.PI);
+      b.weg([[-0.024, 0, -0.047], [0.024, 0, -0.047], [0.024, 0, 0.047], [-0.024, 0, 0.047]], [0, -1, 0]);
+    });
+  }
+}
+const gruen = stoff(0x398455), laub = stoff(0x76ae42);
+
+/** Die Buden haben ihre eigenen Waren und Gewinne. Alles kann mit dem Platz gebacken werden. */
+function auslage(b, text) {
+  const bunt = [A.rosa, A.lackHell, A.gelb, A.rot, A.blau];
+  b.mit(A.brett).kasten(-1.33, 1, 0.24, 1.33, 1.09, 0.75, 0.01);
+  if (text === 'ZUCKERWATTE') {
+    for (let i = -3; i <= 3; i++) b.bei(i * 0.35, 1.09, 0.52, () => {
+      b.drehZ(-i * 0.08); b.mit(A.papier).dose(0.022, 0.44, 6);
+      b.mit(i % 2 ? A.rosa : A.eis).dreh([[0, 0.24], [0.13, 0.34], [0.17, 0.53], [0.12, 0.66], [0, 0.71]], 9);
+    });
+  } else if (text === 'SCHIESSEN') {
+    for (const h of [1.1, 1.55]) {
+      b.mit(A.holz).kasten(-1.4, h - 0.06, -0.74, 1.4, h, -0.51, 0);
+      for (let i = -2; i <= 2; i++) b.bei(i * 0.53, h + 0.2, -0.61, () => {
+        b.drehX(P2);
+        for (let k = 0; k < 3; k++) b.mit(k === 1 ? A.weissTuch : A.rot).bei(0, k * 0.016, 0, () => b.dose(0.2 - k * 0.07, 0.016, 12));
+      });
+    }
+  } else if (text === 'LOSE') {
+    for (let i = -2; i <= 2; i++) b.bei(i * 0.53, 1.31, 0.47, () => {
+      b.mit(bunt[i + 2]); b.kugel(0.23, 1, 0); b.bei(0, 0.3, 0, () => b.kugel(0.238, 1, 0));
+      for (const s of [-1, 1]) {
+        b.mit(bunt[i + 2]).bei(s * 0.17, 0.48, 0, () => b.kugel(0.09, 1, 0));
+        b.mit(A.kohle).bei(s * 0.09, 0.33, 0.215, () => b.kugel(0.027, 0, 0));
+      }
+      b.mit(A.weissTuch).bei(0, 0.235, 0.212, () => b.kugel(0.089, 1, 0));
+      b.mit(A.kohle).bei(0, 0.26, 0.292, () => b.kugel(0.032, 0, 0));
+    });
+  } else {
+    for (let i = -3; i <= 3; i++) b.bei(i * 0.34, 1.09, 0.54, () => {
+      b.mit(i % 2 ? A.rotTuch : A.weissTuch).dreh([[0.075, 0], [0.17, 0.27]], 6, { deckel: true });
+      for (let j = -1; j <= 1; j++) b.mit(j ? A.holz : A.kupfer).bei(j * 0.084, j ? 0.27 : 0.35, 0, () => b.kugel(0.086, 0));
+    });
+    for (let i = -2; i <= 2; i++) b.bei(i * 0.5, 1.82, -0.25, () => {
+      b.mit(A.brett).rohr([[0, 0, 0], [0, 0.6, 0]], 0.009, 4);
+      for (const s of [-1, 1]) b.mit(A.holz).bei(s * 0.075, 0, 0, () => b.kugel(0.134, 1, 0));
+      b.mit(A.holz).dreh([[0, -0.23], [0.205, 0]], 8); b.mit(A.papier).bei(0, -0.014, 0.161, () => { b.drehZ(Math.PI / 4); b.kasten(-0.05, -0.05, 0, 0.05, 0.05, 0.02, 0); });
+    });
+  }
+}
+
+/** Dachsilhouetten und ein paar warme Fenster hinter den beiden Toren und dem Wagen. */
+function dorfsaum(b, fern, r) {
+  const dach = fern(0x232043), warm = fern(0xffc47b), dunkel = fern(0x31274b);
+  for (const [x, z, w, n] of [[-14, -2, P2, 7], [14, -2, -P2, 7], [0, 9, Math.PI, 8]]) {
+    b.bei(x, 0, z, () => {
+      b.drehY(w);
+      for (let i = 0; i < n; i++) {
+        const u = (i - (n - 1) / 2) * 3.36, y = 1.85 + r() * 1.55;
+        const front = (s, p) => b.mit(s).weg(p, [0, 1, -10]);
+        front(fern(i % 2 ? 0x4a3b60 : 0x38335b), [[u-1.7,0,0],[u+1.7,0,0],[u+1.7,y,0],[u-1.7,y,0]]);
+        front(dach, [[u-1.75,y,0.02],[u+1.75,y,0.02],[u,y+1.23,0.02]]);
+        for (let j = -1; j <= 1; j++) for (let h = y - 0.82; h > 0; h -= 1.04) {
+          const a = u + j * 0.87;
+          front(r() < 0.52 ? warm : dunkel, [[a-0.18,h,0.03],[a+0.18,h,0.03],[a+0.18,h+0.49,0.03],[a-0.18,h+0.49,0.03]]);
+        }
+        if (i % 2) b.mit(fern(0x12283b)).bei(u - 1.5, 0, 0.65, () => b.dreh([[0.86,0],[0.36,1.35],[0.67,1.35],[0,3.6]], 7));
+      }
+    });
+  }
+}
+
 function platz(b) {
   // Pflaster: unter dem Wagen ausgespart. Weiter weg ein grobes Netz
   const wz0 = ZA - DZ, wz1 = ZV - DZ, wx0 = K.x0 - WD, wx1 = K.x1 + WD, vorn = wz1 + 2.3;
   boden(b, -9.5, -8.5, 9.5, wz0, A.pflaster); boden(b, -9.5, wz0, wx0, vorn, A.pflaster); boden(b, wx1, wz0, 9.5, vorn, A.pflaster); boden(b, wx0, wz1, wx1, vorn, A.pflaster);
   boden(b, -15, -22, 15, -8.2, A.pflasterFern, -0.004); boden(b, -15, -8.2, -9.2, 10, A.pflasterFern, -0.004); boden(b, 9.2, -8.2, 15, 10, A.pflasterFern, -0.004); boden(b, -9.2, vorn - 0.3, 9.2, 10, A.pflasterFern, -0.004);
-  for (const [x, z, r] of [[-3.6, 0.2, 0.5], [2.6, -2.6, 0.7], [-0.6, -0.4, 0.45], [4.3, 0.9, 0.4], [-1.8, -3.0, 0.6]]) b.mit(A.pflasterDunkel).bei(x, 0.002, z, () => b.dreh([[r, 0], [0, 0.0005]], 12));      // dunkle Flecken im Pflaster
+  festschmuck(b);
   for (const id of PL.TISCHE) stehtisch(b, S[id]);
   b.bei(S.kuebel.x, 0, S.kuebel.z, () => { b.mit(A.rot).dreh([[0.2, 0], [0.22, 0.03], [0.22, 0.6], [0.2, 0.62], [0.19, 0.6], [0.19, 0.06], [0, 0.06]], 14, { boden: true }); b.mit(A.chrom).dreh([[0.222, 0.2], [0.226, 0.22], [0.222, 0.24]], 14); b.dreh([[0.222, 0.42], [0.226, 0.44], [0.222, 0.46]], 14); });
   const L = [[-4.6, -2.9], [4.55, -2.75]]; for (const [x, z] of L) laterne(b, x, z);
@@ -250,17 +353,33 @@ function buehnenhaus(b) {
   const B = PL.BUEHNE, x0 = B.x - 1.9, x1 = B.x + 1.9, z0 = B.z - 0.8, z1 = B.z + 0.8, h = B.h;
   b.mit(A.holz).kasten(x0, 0, z0, x1, h, z1, 0.012); b.mit(A.rotDunkel).kasten(x0, 0.02, z1, x1, h - 0.04, z1 + 0.012, 0); b.mit(A.gold); b.bei(B.x, 0.1, z1 + 0.012, () => schrift(b, 'MUSIK EINTRACHT', 0.16, 0.004, 0.06, false));
   for (const x of [x0 + 0.06, x1 - 0.06]) for (const z of [z0 + 0.06, z1 - 0.06]) b.mit(A.vanilleGlatt).kasten(x - 0.05, h, z - 0.05, x + 0.05, 2.75, z + 0.05, 0.012);
-  for (let i = 0, n = 10, w = (x1 - x0) / n; i < n; i++) wand(b, [x0 + i * w, z0 + 0.04], [x0 + (i + 1) * w, z0 + 0.04], h, 2.6, [0, 1, z0 - 9], i % 2 ? A.vanilleAlt : A.lack);
+  // Dunkler Samt statt heller Streifen direkt hinter den Gesichtern.
+  for (let i = 0; i < 24; i++) {
+    const falte = (j) => [x0 + j * 3.8 / 24, z0 + 0.06 + (j % 2) * 0.08];
+    wand(b, falte(i), falte(i + 1), h, 3.12, [0, 1, z0 - 9], stoff(i % 2 ? 0x194654 : 0x20606a));
+  }
+  for (const x of [x0 + 0.075, x1 - 0.075]) {
+    b.bei(x, 0, z1 - 0.07, () => {
+      b.mit(A.rotDunkel).dreh([[0.145,h],[0.08,1.29],[0.125,2.18],[0.17,2.72]], 10);
+      b.mit(A.gelb).dreh([[0.103,1.24],[0.103,1.34]], 10);
+      for (let j = 0; j < 6; j++) b.mit(A.birne).bei(0, 0.57 + j * 0.36, 0.118, () => b.kugel(0.052, 1, 0));
+    });
+  }
+  for (let i = -4; i <= 4; i++) b.bei(i * 0.39, 2.43 - 0.14 * Math.cos(i * 0.81), z0 + 0.17, () => {
+    for (let j = 0; j < 5; j++) b.in(() => {
+      b.drehZ(j * Math.PI * 0.4); b.mit(A.birne).weg([[-0.04,0,0],[0.04,0,0],[0,0.117,0]], [0,0,-1]);
+    });
+  });
   streifendach(b, x0 - 0.15, x1 + 0.15, 3.25, z0 - 0.05, 2.78, z1 + 0.25, 0.38, 0.2); lichterkette(b, [x0, 2.66, z1 + 0.2], [x1, 2.66, z1 + 0.2], 12, 0.06);
-  for (const x of [-1.2, -0.4, 0.4, 1.2]) b.bei(B.x + x, h, z1 - 0.32, () => { b.mit(A.eisen).rohr([[0, 0, 0], [0, 0.78, 0]], 0.012, 5); b.dreh([[0.1, 0], [0.012, 0.03]], 6); b.in(() => { b.schieb(0, 0.8, 0); b.drehX(-0.5); b.mit(A.eisen).kasten(-0.14, 0, -0.008, 0.14, 0.2, 0, 0.003); b.mit(A.papier).kasten(-0.12, 0.02, 0, 0.12, 0.18, 0.004, 0); }); });      // Notenständer
+  for (const x of [-0.8, 0.8]) b.bei(B.x + x, h, z1 - 0.13, () => { b.mit(A.eisen).rohr([[0, 0, 0], [0, 0.45, 0]], 0.012, 5); b.dreh([[0.1, 0], [0.012, 0.03]], 6); b.in(() => { b.schieb(0, 0.46, 0); b.drehX(-0.5); b.mit(A.eisen).kasten(-0.14, 0, -0.008, 0.14, 0.2, 0, 0.003); b.mit(A.papier).kasten(-0.12, 0.02, 0, 0.12, 0.18, 0.004, 0); }); });      // Notenständer
 }
 /** Marktbude mit gestreiftem Dach, um w gedreht */
 function bude(b, x, z, w, text, s) {
   b.bei(x, 0, z, () => {
     b.drehY(w); b.mit(s).kasten(-1.5, 0, -0.9, 1.5, 0.95, 0.9, 0.02); b.mit(A.vanilleGlatt).kasten(-1.56, 0.95, -0.96, 1.56, 1.0, 0.96, 0.01); for (const [a, c] of [[-1.45, -0.85], [1.45, -0.85], [-1.45, 0.85], [1.45, 0.85]]) b.mit(A.vanilleGlatt).kasten(a - 0.04, 1.0, c - 0.04, a + 0.04, 2.3, c + 0.04, 0.008);
-    wand(b, [-1.5, -0.86], [1.5, -0.86], 1.0, 2.3, [0, 1, -9], A.fenster); streifendach(b, -1.7, 1.7, 2.95, -0.2, 2.3, 1.15, 0.34, 0.18); streifendach(b, -1.7, 1.7, 2.95, -0.2, 2.3, -1.05, 0.34, 0);
+    wand(b, [-1.5, -0.86], [1.5, -0.86], 1.0, 2.3, [0, 1, -9], stoff(0xffac67, { leucht: 0.65 })); streifendach(b, -1.7, 1.7, 2.95, -0.2, 2.3, 1.15, 0.34, 0.18); streifendach(b, -1.7, 1.7, 2.95, -0.2, 2.3, -1.05, 0.34, 0);
     b.mit(A.gold); b.bei(0, 0.42, 0.902, () => schrift(b, text, text.length > 9 ? 0.2 : 0.26, 0.004, 0.06, false)); lichterkette(b, [-1.55, 2.2, 1.0], [1.55, 2.2, 1.0], 9, 0.08);
-    const r = zufall(text.length); for (let i = 0; i < 8; i++) b.mit([A.rosa, A.gelb, A.lackHell, A.rot][i % 4]).bei(-1.2 + i * 0.34, 1.08 + r() * 0.03, 0.55, () => b.kugel(0.075 + r() * 0.03, 1, 0.05, i + 2));
+    auslage(b, text);
   });
 }
 /** Tor am Rand des Platzes: zwei gestreifte Pfosten, darüber ein Schild mit Lichtern. Die Gäste kommen hindurch */
@@ -281,6 +400,7 @@ function himmel(b) {
   const mix = (c, d, t) => [0, 8, 16].reduce((x, s) => x | (Math.round(((c >> s) & 255) + (((d >> s) & 255) - ((c >> s) & 255)) * t) << s), 0), fern = (f) => stoff(f, { fest: true, grob: true });
   const STUFEN = [[-1.5, 0xc27c84], [0.6, 0xa86a86], [2.2, 0x6f5a90], [4.2, 0x3d4680], [7, 0x263260], [10.5, 0x1a2242], [14, PL.LICHT.grund]], farbe = (y) => { let i = 0; while (i + 2 < STUFEN.length && y > STUFEN[i + 1][0]) i++; const [a, c] = [STUFEN[i], STUFEN[i + 1]]; return mix(a[1], c[1], Math.max(0, Math.min(1, (y - a[0]) / (c[0] - a[0])))); };
   const X = 15, Z0 = -22, Z1 = 10, ring = [[[-X, Z0], [X, Z0], [0, Z0 - 30]], [[-X, Z1], [-X, Z0], [-X * 3, 0]], [[X, Z0], [X, Z1], [X * 3, 0]], [[X, Z1], [-X, Z1], [0, Z1 + 30]]];
+  dorfsaum(b, fern, zufall(91));
   for (let i = 0, n = 96; i < n; i++) { const y0 = -1.5 + (15.5 * i) / n, y1 = -1.5 + (15.5 * (i + 1)) / n, s = fern(farbe((y0 + y1) / 2)); for (const [p, q, h] of ring) b.mit(s).weg([[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], [h[0], 1, h[1]]); }
   const r = zufall(9), berg = fern(0x1b2140), bergFern = fern(0x3a3768), wald = fern(0x101a2a), stern = fern(0xfff0c4), dorf = fern(0xffc96e);
   for (const [s, z, hoch] of [[bergFern, Z0 + 0.2, 6.5], [berg, Z0 + 0.5, 4]]) { let x = -X - 2; while (x < X) { const breit = 5 + r() * 6, h = hoch * (0.55 + r() * 0.45); b.mit(s).weg([[x - 1, -1.5, z], [x + breit + 1, -1.5, z], [x + breit * (0.35 + r() * 0.3), h, z]], [0, 1, z - 30]); x += breit * 0.6; } }

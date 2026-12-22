@@ -184,7 +184,7 @@ export class Welt {
     for (const id in z.sp) { const s = z.sp[id]; let f = this.figuren.get(id); if (f && f.farbe !== s.farbe) { f.removeFromParent(); f = null; } if (!f) { f = new Figur('koch' + s.farbe); f.farbe = s.farbe; this.figuren.set(id, f); this.szene.add(f); this.kerzeAuf(f); } if (alles || neu.has('sp/' + id)) this.inHand(f, s.hand); }
     for (const [id, f] of this.gaeste) if (!z.gaeste[id]) { f.removeFromParent(); this.gaeste.delete(id); }
     for (const [id, b] of this.tabletts) if (!z.gaeste[id]) { b.g.removeFromParent(); this.tabletts.delete(id); }
-    for (const id in z.gaeste) if (!this.gaeste.has(id)) { const f = new Figur(z.gaeste[id].figur); this.gaeste.set(id, f); this.szene.add(f); }
+    for (const id in z.gaeste) if (!this.gaeste.has(id)) { const f = new Figur(z.gaeste[id].figur); this.buehne?.gast?.(f); this.gaeste.set(id, f); this.szene.add(f); }
     this.buehne?.uebernehmen?.(this, z); neu.clear();
   }
   /** Schiene: Durch die Durchreiche sieht man, wer im anderen Raum davorsteht. Liefert, um wie viel die Figur im Bild verschoben wird, sonst null */
@@ -219,6 +219,11 @@ export class Welt {
     if (!PLAN.SCHIENE.tabletts) {      // Klappe (Chilbi): kein Tablett. Wer bezahlt hat, trägt seinen Kartonteller vor sich her, an den Stehtisch oder gleich davon. Berghütte (zurueckgeben): Er bringt den leeren Teller an die Ausgabe zurück
       const traegt = !!g.teller && f.visible && (g.zustand === 'zumPlatz' || g.zustand === 'zurueckgeben' || (g.zustand === 'geht' && g.mit)); if (!traegt) { if (b) b.g.visible = false; return; }
       if (!b) { const o = new Group(), t = new TellerBild(); o.add(t); b = { g: o, t, sig: null }; this.tabletts.set(id, b); this.szene.add(o); } const sig = JSON.stringify(g.teller); if (b.sig !== sig) { b.sig = sig; b.t.zeige(g.teller, hatDressing(g.teller.teile || [])); }
+      // Im Wagen und auf dem Platz folgt der Kartonteller den Händen samt Grösse und Drehung.
+      if (this.ort === 'chilbi') {
+        if (b.g.parent !== f.hand) f.hand.add(b.g);
+        f.mitTablett = b.g.visible = true; b.g.scale.setScalar(0.88); b.g.position.set(0, 0.047, -0.119); return;
+      }
       const gr = f.d?.gross ?? 1, vor = 0.3 + 0.16 * gr; b.g.visible = true; f.mitTablett = true; b.g.scale.setScalar(0.8); b.g.position.set(p.x + Math.sin(p.w) * vor, 0.84 * (0.35 + 0.65 * gr), p.z + Math.cos(p.w) * vor); b.g.rotation.y = p.w; return;
     }
     if (!g.tablett || g.mit || g.zustand === 'geht' || g.sitzt || (tab && g.zustand === 'wartet')) { if (b) b.g.visible = false; return; }      // Mensa: Solange er auf sein Essen wartet, liegt sein Tablett auf dem Pass, und das zeichnet der Pass

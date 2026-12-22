@@ -1,6 +1,8 @@
 // Musik und Geräusche entstehen im Browser. An der Schwingtür wechseln die
 // Perspektiven, die Band spielt im selben Takt weiter.
 import { spieleTakt, setzeTempo, TAKT } from './musik.js';
+import { PLAN } from '../gemeinsam/grundriss.js';
+import { polka, SCHLAG, platzFrei, fanfare } from './orte/chilbi/eintracht.js';
 import { ORTSFIGUREN } from './orte/figuren.js';
 import { GAESTE } from '../gemeinsam/daten.js';
 
@@ -134,8 +136,15 @@ export class Ton {
     // Nach einer Pause im Hintergrund keine verpassten Takte auf einmal nachholen.
     if (this.takt.t < c.currentTime) this.takt.t = c.currentTime + 0.05;
     while (this.takt.t < bis) {
-      spieleTakt(this, this.takt.n++, this.takt.t);
-      this.takt.t += TAKT;
+      if (PLAN?.id === 'chilbi') {
+        polka(this, this.takt.t, this.takt.chilbi ?? 0);
+        this.takt.chilbi = (this.takt.chilbi ?? 0) + 1;
+        this.takt.t += 4 * SCHLAG;
+      } else {
+        this.takt.chilbi = 0;
+        spieleTakt(this, this.takt.n++, this.takt.t);
+        this.takt.t += TAKT;
+      }
     }
     if (this.geklapper < bis) {
       this.klang(wahl(['klirr', 'topfdeckel', 'klopf', 'hack']), Z(0.1, 0.22) + this.hektik * 0.09, 'k');
@@ -213,7 +222,8 @@ export class Ton {
       case 'wecker': for (let i = 0; i < 22; i++) this.glocke(t + i * 0.06, i % 2 ? 2350 : 2120, 0.09, 0.2 * k, z, [1, 2.4, 3.1]); break;
       case 'schulglocke': for (let i = 0; i < 26; i++) this.glocke(t + i * 0.055, i % 2 ? 1560 : 1640, 0.1, 0.17 * k, z, [1, 2.4, 3.6]); break;
       // Chilbi: Der Trommler zählt vier Schläge vor, dann der Tusch (zwei kurze, ein langer Akkord, Pauke und Becken) und ein paar Takte Humpa hinterher
-      case 'anzaehlen': for (let i = 0; i < 4; i++) { W(i * 0.8, 0.5, 2600, 0.035, 3); this.ton_(t + i * 0.8, 1500, 900, 0.03, 0.3 * k, 'triangle', z); } break;
+      case 'chilbiTusch': fanfare(this, t, k, z); break;
+      case 'anzaehlen': platzFrei(this, t, 3.3); for (let i = 0; i < 4; i++) { W(i * 0.8, 0.5, 2600, 0.035, 3); this.ton_(t + i * 0.8, 1500, 900, 0.03, 0.3 * k, 'triangle', z); } break;
       case 'tusch': { const blech = (dt, n, d, l) => { const f = hz(n); this.ton_(t + dt, f * 0.97, f, d, l * k, 'sawtooth', z); this.ton_(t + dt, f * 2, f * 2, d * 0.8, l * 0.3 * k, 'square', z); this.ton_(t + dt, f * 1.005, f * 1.005, d, l * 0.5 * k, 'sawtooth', z); };
         for (const [dt, d] of [[0, 0.13], [0.2, 0.13], [0.4, 0.95]]) { for (const n of [53, 60, 65, 69, 72]) blech(dt, n, d, n === 72 ? 0.11 : 0.075); this.ton_(t + dt, 120, 48, 0.2, 0.8 * k, 'sine', z); } W(0.4, 0.55, 7600, 1.1, 0.4); W(0.4, 0.3, 4200, 0.7, 0.5);
         for (let i = 0; i < 6; i++) { const u = 1.5 + i * 0.3, leise = 1 - i * 0.13; if (i % 2) for (const n of [65, 69, 72]) blech(u, n, 0.1, 0.04 * leise); else { blech(u, i % 4 ? 48 : 41, 0.2, 0.13 * leise); this.ton_(t + u, 110, 50, 0.14, 0.4 * leise * k, 'sine', z); } } break; }
