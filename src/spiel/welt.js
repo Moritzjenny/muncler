@@ -7,6 +7,7 @@ import { BUEHNEN } from './orte/buehnen.js';
 import { raumAusDatei, raumStoff, schaltbar } from './raum.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
 import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
+import { zugDing } from './orte/zug/dinge.js';
 import { Haufen, TellerBild, tellerNetz, tablettNetz, aufTabletts, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
 import { HERD, WEIN, STREICH, ZUTATEN, GAR } from '../gemeinsam/daten.js';
@@ -42,6 +43,7 @@ export function dingBild(ding) {
   else if (ding.art === 'sack') { const o = G.sackBild(ding.zutat); o.position.y = -0.1; g.add(o); } else if (ding.art === 'schale') { const o = G.gnSchale(); o.userData.setze(ding); o.position.y = 0.05; g.add(o); }      // Mensa
   else if (ding.art === 'bier') { const o = G.stange(ding.voll, ding.schaum); o.scale.setScalar(1.3); o.position.y = -0.09; g.add(o); }      // Goldener Ochsen
   festDing(ding, g);      // Hochzeit am See: Goldtablett, Tortenstock, Tortenmesser (orte/hochzeit/dinge.js)
+  zugDing(ding, g);      // Speisewagen: die Kaffeekanne (orte/zug/dinge.js)
   return g;
 }
 // Was am Boden liegt, liegt flach und mit der Unterseite auf dem Boden: In der Hand hält man es anders (der Mopp steht dort senkrecht und hängt tief), darum steckte es vorher halb im Boden.

@@ -4,6 +4,7 @@ import { STATIONEN, amOrt } from './grundriss.js';
 import { ZUTATEN, STREICHE, GERAET, GAR, KAFFEE } from './daten.js';
 import { regeln, datenVon } from './orte/index.js';
 import { festAktionen } from './fest.js';
+import { fahrtAktionen } from './fahrt.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
@@ -36,6 +37,7 @@ export function aktionen(z, sp, id) {
   const h = sp.hand, hier = STATIONEN[id];
   if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return [];      // mit dem Hummer am Hintern hat man andere Sorgen
   { const f = festAktionen(z, sp, id, hier); if (f) return f; }      // Hochzeit am See: eigene Stationen (fest.js); null heisst: es gilt das Übliche
+  { const f = fahrtAktionen(z, sp, id, hier); if (f) return f; }      // Speisewagen: Torte, Kanne und Tassen (fahrt.js)
   if (!hier) return lose(z, sp, id);
   if (!steht(z, id)) return [];      // noch nicht gekauft, oder das gibt es hier erst später
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;

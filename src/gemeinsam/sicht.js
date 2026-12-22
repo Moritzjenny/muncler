@@ -85,6 +85,7 @@ export function makel(teller, gast, dunkel = false) {
   // Zwei Flaschen (Chilbi): Ein Klecks mit einer 1 am Ende kommt aus der zweiten. Das Gericht sagt, welche dazugehört (tunke: 2 = die zweite); drei Kleckse aus der falschen fallen auf
   if (g.sauce && w !== 'ohnesauce' && w !== 'beides') { const zwei = teller.sauce.filter((k) => k[4]).length; if ((g.tunke === 2 ? teller.sauce.length - zwei : zwei) >= 3) dazu('falschetunke', null, true); }
   if (teller.gruen.length > 7 && w !== 'gruen') dazu('gruen', null, true);
+  if (teller.pegel < hier().FAHRT?.suppe.knapp) dazu('halbleer', null, !dunkel);      // Speisewagen: Die Suppe ist unterwegs übergeschwappt (im Tunnel sieht er das nicht)
   if (g.kaese && teller.gruen.length < g.kaese && w !== 'ohnekaese') dazu('kaese', null, true);
   if (teller.tablett) { const d = durcheinander(teile).filter((x) => x.z !== 'erbse' || x.n > 1).sort((a, b) => b.n - a.n)[0]; if (d) dazu('gemischt', d.z, true); }      // eine verirrte Erbse sieht keiner
   if (w) { liste.wunsch = pruefe(teller, wer, s.sauce / s.strahlen); if (!liste.wunsch.ok) liste.push({ art: 'wunsch', z: null, sichtbar: true, wunsch: w }); }

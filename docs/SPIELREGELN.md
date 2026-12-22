@@ -542,3 +542,70 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Die Schlagzeile** nennt das Auffälligste: die entdeckte Lücke, Gäste ohne Torte, den verlorenen Stock, die vertuschte Lücke,
   vier und mehr Häppchen am Boden, die verspätete Torte, krumme Stücke, sonst das gelungene Fest. Die Zeitung zählt Häppchen,
   Tortenstücke, wer leer ausging und was am Boden landete.
+
+### Speisewagen (Panoramazug, Stufen 13 und 14)
+
+- **Zwei Fahrten** zu je 340 Sekunden nach Fahrplan: 10 Sekunden am Abfahrtsort, dann fünf Strecken zu 58 Sekunden, dazwischen
+  vier Halte zu 10 Sekunden. Fahrt 1: Bahnhof am See, Rüebligen, Nebelbrugg, Chäsiwil, Gletschwil, Schoggikon. Fahrt 2:
+  Schoggikon, Murmeliwil, Föhnlingen, Kuhglockingen, Doppelrahm, Nobligen. An der Endstation steigen alle aus, und der
+  «Fahrplan-Bote» erscheint. Tischservice in sechs Nischen; keine Karten, kein Wein, kein Hummer, kein Kritiker, keine Wünsche,
+  kein Laden. Oben rechts steht immer der nächste Halt, die Zeit bis dorthin und welche Tische dort aussteigen («Tische 1, 2 steigen in Rüebligen aus»).
+- **Gerichte:** Tomatensuppe mit Brötli (16 Franken: Tomate in vier Stücken gekocht und gesalzen, dazu ein Brötli aus dem Korb).
+  Auf der zweiten Fahrt dazu Schokoladentorte (14 Franken: ein Stück auf dem Teller) mit Kaffee (5 Franken).
+- **Halte.** Gäste steigen nur an Halten zu, auch am Abfahrtsort: je Halt höchstens 2 (zu zweit und zu dritt 3, zu viert 4),
+  solange eine Nische frei ist (besetzt sind höchstens 2, zu zweit 3, zu dritt 4, zu viert 5). Erst steigt aus, wer angekommen
+  ist, 2 Sekunden später wird zugestiegen.
+  - **Jeder Gast hat ein Ziel.** Es steht über seinem Kopf («bis Chäsiwil»; rot «nächster Halt Chäsiwil», sobald es der nächste
+    ist). Wer Suppe bestellt, fährt 2 oder 3 Halte weit, wer Torte bestellt, 1 oder 2; wer am Abfahrtsort einsteigt, fährt am
+    weitesten. Seine Geduld ist genau die Zeit bis zu seinem Halt (66 bis 204 Sekunden): Der Balken am Zettel zeigt die Strecke.
+  - **An seinem Halt steigt er aus.** Wartet er noch aufs Bestellen oder aufs Essen, kostet das einen halben Stern (mit Tisch
+    und Grund). Isst er gerade, ist er in 1,5 Sekunden fertig und zahlt.
+  - Reicht die Strecke für ein Gericht nicht mehr (die Suppe braucht noch 2 Halte), bestellt es niemand mehr: Am letzten Halt
+    vor der Endstation gibt es nur noch Torte, und auf der ersten Fahrt steigt dort niemand mehr zu.
+- **Kurven** stehen im Fahrplan: auf der ersten Fahrt eine auf der ersten Strecke (30 Sekunden nach der Abfahrt) und zwei auf
+  jeder weiteren (nach 15 und 38 Sekunden), auf der zweiten Fahrt zwei auf jeder Strecke (nach 15 und 38 oder nach 12 und 44
+  Sekunden), je ± 3 Sekunden. Nach welcher Seite es zieht, ist Zufall. 3,2 Sekunden vorher pfeift es, oben steht «Kurve in
+  3 · gleich zieht es alles nach links», und in der Ich-Sicht neigt sich die Landschaft. Dann zieht es 3 Sekunden lang:
+  - **Vom Brett rollt,** was rund und ganz ist (ganze Tomaten, Brötli), über die Reling auf den Boden, wenn es zum Gang hin
+    zieht (die Bretter stehen auf der rechten Zeile: also wenn es nach links zieht). Was geschnitten ist, hält die Messingreling,
+    und ein Brett, an dem gerade jemand schneidet, ist bewacht.
+  - **Was am Boden liegt,** rutscht mit 1,1 m/s nach aussen, bis etwas im Weg steht.
+  - **Die eigene Figur** zieht es sanft mit (2,6 m/s²). Wer in der Kurve spurtet, den trägt es hinaus: Er fällt hin und verliert,
+    was er trägt. Wer geht oder steht, bleibt stehen.
+  - **In den Minispielen** zieht es Messer und Kanne zur Seite (3,4 m/s²), und die Suppe schwappt stärker.
+- **Suppe tragen.** Aus dem Topf kommt sie voll in den Teller (Pegel 100 %). Die Welle im Teller rechnet der Browser dessen, der
+  trägt: Anfahren, Bremsen, Haken und Kurven stossen sie an, und steht der Spiegel zu schräg, schwappt es über. Unten im Bild
+  zeigt ein Teller den Spiegel und den Pegel. Ruhig gehen und in der Kurve stehen bleiben reicht.
+  - Unter 55 % sieht der Gast einen halb leeren Teller (Makel «Suppe halb verschüttet», Gewicht 1,5, mit eigenen Ausreden).
+  - Je 30 % Verschüttetes liegt eine Pfütze am Boden.
+  - Wer mit mindestens 92 % am Tisch ankommt, sammelt für den Titel «Suppenkapitän».
+  - Je Meldung nimmt die Küche höchstens 25 % an. Die Blechköche der Prüfungen verschütten nichts.
+- **Torte schneiden** (zweite Fahrt, Minispiel). Die Torte steht unter der Glasglocke auf der rechten Zeile, eine ganze hat 360°.
+  Mit einem sauberen Teller in der Hand: Das Messer hinkt dem Zeiger nach und schwingt, jeder Schienenstoss (alle 1,25
+  Sekunden) schlägt es aus, und in der Kurve zieht es zur Seite. Ein Klick schneidet.
+  - **Recht** ist ein Stück von 30° bis 52°: Das zeigt der goldene Bogen am Tortenrand.
+  - **Hauchdünn** (unter 25°): Der Gast findet, es fehle etwas, ausser es kommt ein zweites Stück dazu.
+  - **Für den Kondukteur** (über 58°): Der Gast staunt, es kostet nichts, aber die Torte ist schneller weg. Dünner als 4° und
+    dicker als 72° schneidet das Messer nicht.
+  - Ist weniger als ein rechtes Stück (30°) übrig, kommt sofort eine frische Torte unter die Glocke: 12 Franken aus der Kasse.
+- **Kaffee einschenken** (zweite Fahrt, Minispiel am Tisch). Wer Torte bestellt, will Kaffee dazu. Die Kanne steht auf der
+  Wärmeplatte der linken Zeile und reicht für 4 Tassen; zurück auf der Platte wird sie aufgefüllt. Am Tisch folgt die Kanne dem
+  Zeiger, halten giesst (in 2,4 Sekunden wäre die Tasse voll), und jeder Schienenstoss versetzt die Kanne.
+  - **Gut** ist die Tasse von 60 % bis 92 %: 5 Franken und 4 Franken Trinkgeld. Darunter gibt es nur den Preis, unter 30 % («ein
+    Schluck») die Hälfte, über 92 % («randvoll») den Preis ohne Trinkgeld.
+  - **Daneben:** Ab 18 % einer Tasse auf dem Tischtuch merkt es der Gast: 4 Franken Abzug und kein Trinkgeld. Ab 60 % tropft
+    es auf den Boden (Pfütze).
+  - Wer die Torte hat und noch keinen Kaffee, isst 10 Sekunden länger. Kommt der Kaffee nie, zahlt er 4 Franken weniger.
+  - Fällt die Kanne zu Boden, ist der Kaffee draussen (Pfütze). Steigt der Gast aus, steht für den nächsten eine frische Tasse da.
+- **Tunnel** (zweite Fahrt): auf der zweiten und der vierten Strecke, 26 Sekunden nach der Abfahrt. 3 Sekunden vorher steht es
+  oben, dann ist es 6 Sekunden dunkel: Hell bleibt es nur um die Tischlampen und die Deckenlampen. Wer im Dunkeln serviert,
+  dem schaut der Gast weniger genau auf den Teller (wie bei Kerzenlicht), und einen halb leeren Suppenteller sieht er gar nicht.
+- **Kondukteur Pünktli** macht nach Fahrplan seinen Kontrollgang durch die Küche: auf der ersten Fahrt auf der vierten Strecke,
+  auf der zweiten auf der dritten und der fünften, je 4 Sekunden nach der Abfahrt. Er meldet sich 4,5 Sekunden lang in der
+  Wagentür an, geht durch den Gang in die Küche und schaut sich um. Was er sieht, kostet wie bei der Küchenbesichtigung:
+  Essen am Boden, eine Pfütze, Scherben oder Kohle im Topf je einen halben Stern, Feuer einen ganzen. Mehr als 2 Dinge
+  schreibt er auf einem Gang nicht auf. Ist der Boden frei, gibt es Lob.
+- **Amalie Muncler** steigt auf der zweiten Fahrt am zweiten Halt (Föhnlingen) zu, bestellt Torte und fährt bis zur Endstation.
+  Danach geht die Laufbahn im Finale weiter.
+- **Titel in der Zeitung:** Suppenkapitän (randvolle Teller), Tortenchirurg (Stücke, die weder hauchdünn noch zu dick sind),
+  Kannenkünstler (gute Tassen ohne einen Tropfen daneben).

@@ -135,6 +135,9 @@ function laengs(seiten, breiten, r) {    // Richtungen für längliche Dinge ent
 }
 
 export const SORTEN = { steak: 4, kartoffel: 4, karotte: 3, tomate: 2, gurke: 2, zwiebel: 2, schnitzel: 3, wurst: 2, zitrone: 2, kartoffelsalat: 2, buerli: 3, erbse: 3, hackball: 3, stock: 2, penne: 2, roesti: 2, hoernli: 2, apfelmus: 2 };
+SORTEN.broetli = 3; SORTEN.torte = 1;      // Speisewagen
+/** Speisewagen: Ein Tortenstück ist höchstens so breit (Grad). Schmalere entstehen daraus mit einem Schnitt durch die Spitze (tortenstueck) */
+export const TORTE_GRAD = 72;
 export const STEAK_DICKE = [0.042, 0.052, 0.062, 0.078];     // «wenn's fett ist» dauert es länger
 export const ROESTI_DICKE = 0.026;
 
@@ -179,9 +182,18 @@ function ebenen(z, v) {
     for (let i = 0; i < k; i++) { const a = ((i + (r() - 0.5) * 0.3) / k) * 2 * Math.PI, n = [Math.cos(a), 0, Math.sin(a)], d = R * (1 - r() * 0.05); aus.push([n, d], [[n[0] * w2, w2, n[2] * w2], (d + t - f) * w2], [[n[0] * w2, -w2, n[2] * w2], (d + t - f) * w2]); }
   } else if (z === 'hoernli') mit(laengs(7, [-70, 0, 70], r), huelle([[-0.017, 0, 0, 0.0135], [0.017, 0.003 + v * 0.002, 0, 0.0135]]), 0.008);      // Magronen: kurz und dick, sie rollen
   else if (z === 'apfelmus') { mit(rundum(38, r), huelle([[-0.012, 0, 0, 0.05, 0.027, 0.046], [0.02, 0.003 + v * 0.005, 0.006, 0.04, 0.027, 0.04]]), 0.05); aus.push([[0, -1, 0], 0.01]); }      // eine Kelle voll: ein Klacks, unten flach
+  else if (z === 'broetli') { mit(rundum(44, r), huelle([[0, 0.006, 0, 0.05 + v * 0.002, 0.043, 0.05]]), 0.04); aus.push([[0, -1, 0], 0.018]); }      // Speisewagen: ein rundes Brötli, unten flach
+  else if (z === 'torte') {      // Speisewagen: ein Keil mit der Spitze bei x = -TORTE.spitze, so breit wie das grösste Stück. Oben und unten flach, aussen rund
+    const a = (TORTE_GRAD / 2) * (Math.PI / 180), s = TORTE.spitze; aus.push([[0, 1, 0], TORTE.hoch / 2], [[0, -1, 0], TORTE.hoch / 2], [[-Math.sin(a), 0, Math.cos(a)], s * Math.sin(a)], [[-Math.sin(a), 0, -Math.cos(a)], s * Math.sin(a)]);
+    for (let i = -3; i <= 3; i++) { const w = (i / 3) * a; aus.push([[Math.cos(w), 0, Math.sin(w)], TORTE.radius - s * Math.cos(w)]); }
+  }
   return aus;
 }
 
+/** Masse der Schokoladentorte im Speisewagen: Halbmesser, Höhe, und so weit liegt die Spitze eines Stücks hinter seiner Mitte */
+export const TORTE = { radius: 0.13, hoch: 0.055, spitze: 0.065 };
+/** Ein Tortenstück von grad Grad (höchstens TORTE_GRAD): das grösste Stück, mit einem Schnitt durch die Spitze schmaler gemacht */
+export function tortenstueck(i, grad) { const st = neuesStueck(i, 'torte', 0), w = Math.max(2, Math.min(TORTE_GRAD, grad)); if (w < TORTE_GRAD - 0.5) { const c = (w - TORTE_GRAD / 2) * (Math.PI / 180), n = [-Math.sin(c), 0, Math.cos(c)]; st.s = [Math.round(n[0] * N_TEILER), 0, Math.round(n[2] * N_TEILER), Math.round(-TORTE.spitze * n[0] * D_TEILER)]; } return st; }
 // Sorten ab RIESE sind dieselben Formen in gross (Riesengemüse): v = 11 ist die Sorte 1, nur grösser
 export const RIESE = 10;
 export const massstab = (v) => (v >= RIESE ? RIESIG.mal : 1);

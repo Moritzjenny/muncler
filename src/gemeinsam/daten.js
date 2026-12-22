@@ -39,6 +39,10 @@ export const ZUTATEN = {
   roesti: { name: 'Rösti', mehr: 'Rösti', ein: 'eine Rösti', braun: 0.6, kern: 3, haut: 0xf3dc8c, schnitt: 0xf6e6a8, gar: 0xeab84c, farbe: '#e0a83c', aus: { z: 'kartoffel', stuecke: 6, hoechst: 0.3, menge: 0.6 } },
   hoernli: { name: 'Magronen', mehr: 'Magronen', ein: 'eine Magrone', braun: 1, kern: 1, topf: 8, hand: 6, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260' },
   apfelmus: { name: 'Apfelmus', mehr: 'Kellen Apfelmus', ein: 'eine Kelle Apfelmus', braun: 1, kern: 1, haut: 0xe6c460, schnitt: 0xecd27c, gar: 0xd9b050, farbe: '#e3c05a', fertig: true },
+  // Speisewagen (Version 16). Das Brötli liegt im Korb. Die Torte gibt es in keinem Vorrat: Unter der Glasglocke schneidet man ein Stück ab (fahrt.js),
+  // und wie breit es geraten ist, sieht man ihm an
+  broetli: { name: 'Brötli', mehr: 'Brötli', ein: 'ein Brötli', braun: 1, kern: 1, haut: 0xd9a55a, schnitt: 0xf6e8c8, gar: 0xb07a3a, farbe: '#d9a55a', fertig: true },
+  torte: { name: 'Schokoladentorte', mehr: 'Stück Schokoladentorte', ein: 'ein Stück Schokoladentorte', braun: 1, kern: 1, haut: 0x4a281a, schnitt: 0x7a4426, gar: 0x4a281a, farbe: '#5a3120', fertig: true },
 };
 
 // ---------- Gerichte ----------
@@ -76,6 +80,9 @@ export const GERICHTE = {
   roestiwurst: { ort: 'ochsen', name: 'Rösti mit Bratwurst', zusatz: 'und Zwiebelsauce', preis: 22, ab: 1, sauce: true, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'wurst', art: 'gebraten', stuecke: 1 }] },
   roestinature: { ort: 'ochsen', name: 'Rösti nature', zusatz: 'golden, mit Zwiebelsauce', preis: 14, ab: 1, sauce: true, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }] },
   magronen: { ort: 'ochsen', name: 'Älplermagronen', zusatz: 'Magronen und Kartoffel aus einem Topf, mit Apfelmus', preis: 19, ab: 2, sauce: false, zeit: 1.15, teile: [{ z: 'hoernli', art: 'gekocht', stuecke: 1, mind: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 3 }, { z: 'apfelmus', art: 'roh', stuecke: 1 }] },
+  // Speisewagen: Die Suppe kommt aus dem Topf in den Teller und muss voll am Tisch ankommen (pegel, fahrt.js). Zur Torte gehört ein Kaffee aus der Kanne
+  tomatensuppe: { ort: 'zug', name: 'Tomatensuppe', zusatz: 'mit Brötli', preis: 16, ab: 1, sauce: false, salz: true, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'broetli', art: 'roh', stuecke: 1 }] },
+  schoggitorte: { ort: 'zug', name: 'Schokoladentorte', zusatz: 'ein Stück, mit Kaffee', preis: 14, ab: 2, sauce: false, teile: [{ z: 'torte', art: 'roh', stuecke: 1 }] },
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
