@@ -1,5 +1,5 @@
 // Versuch 1 «Schwamm drüber», der sichtbare Teil: Dinge, die als Essen durchgehen sollen, wie sehr sie danach aussehen, der prüfende Blick des Gasts und was es mit ihm macht.
-import { Group, Mesh, SphereGeometry } from 'three';
+import { Color, Group } from 'three';
 import { KRAM, BLICK, schein, gleichtWem, braucht } from '../../gemeinsam/proben/schwamm.js';
 import { STATIONEN } from '../../gemeinsam/grundriss.js';
 import { stoff } from '../../gemeinsam/bau.js';
@@ -8,7 +8,6 @@ import { bauen } from '../stoffe.js';
 import { ding } from '../edel/dinge.js';
 import { MODELLE } from '../essen.js';
 import { FARBE } from '../teilchen.js';
-import { Color } from 'three';
 
 // ---------- Wie die Dinge aussehen, solange sie ganz sind ----------
 const an = (o, x, y, z, s = 1, w = 0) => { const g = new Group(); o.position.set(x, y, z); o.scale.setScalar(s); o.rotation.y = w; g.add(o); return g; };
@@ -25,19 +24,23 @@ MODELLE.batterie = () => bauen((b) => { b.bei(0, 0, 0, () => { b.drehZ(Math.PI /
 MODELLE.leim = () => bauen((b) => { b.bei(0, 0, 0, () => { b.drehZ(Math.PI / 2); b.mit(stoff(0xf4f4ee, { art: 'glanz' })).bei(0, -0.016, 0, () => b.zylinder(0.021, 0.021, 0.1, 16)); b.mit(stoff(0x2a62b8, { art: 'glanz' })).bei(0, -0.012, 0, () => b.zylinder(0.0214, 0.0214, 0.052, 16)); b.mit(stoff(0xd8262a, { art: 'glanz' })).bei(0, 0.052, 0, () => b.zylinder(0.0225, 0.0225, 0.032, 16)); }); });
 MODELLE.blumen = () => bauen((b) => { b.mit(stoff(0x3f7d33)); for (const [x, z] of [[-0.05, 0], [-0.045, 0.012], [-0.05, -0.012]]) b.rohr([[x - 0.045, -0.01, z * 0.4], [x + 0.03, 0, z], [x + 0.07, 0.012, z * 2]], 0.004, 5); b.mit(stoff(0x4f9a3b)).bei(0.01, 0, 0, () => { b.mass(1, 0.7, 0.9); b.kugel(0.05, 2, 0.2, 3); }); [[0.05, 0.03, 0.02, 0xe0455a], [0.03, 0.036, -0.03, 0xf7c93c], [0.066, 0.01, -0.02, 0xf4f1e8], [0.02, 0.04, 0.012, 0xb65fc0], [0.05, 0.02, 0.046, 0xf7c93c], [0.075, 0.022, 0.01, 0xe0455a]].forEach(([x, y, z, c]) => b.mit(stoff(c)).bei(x, y, z, () => b.kugel(0.017, 1, 0.25, 4))); });
 
+// Jedes Ding wird einmal gebaut, danach nur noch abgezogen: Aufheben und Hinlegen geschieht mitten im Spiel
+for (const k of Object.keys(MODELLE)) { const bau = MODELLE[k]; let muster = null; MODELLE[k] = () => { if (!muster) { muster = bau(); muster.traverse((m) => { if (m.geometry) m.geometry.userData.geteilt = true; }); } return muster.clone(); }; }
+
 // ---------- Anzeige ----------
 const E = (art, klasse = '', text = '') => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; };
 const STIL = `#probe{position:fixed;inset:0;pointer-events:none;z-index:4;font-family:inherit;color:#fff4dc}#probe .hand{position:absolute;left:50%;bottom:calc(118px + var(--unten,0px));transform:translateX(-50%);display:flex;gap:8px;font-size:15px}#probe .hand div{background:#1b2a20d9;border:2px solid #d9b25a;border-radius:9px;padding:4px 11px;text-align:center;line-height:1.15}#probe .hand b{font-size:21px;display:block}#probe .hand small{opacity:.8}
-#probe .blick{position:absolute;left:50%;top:15%;width:min(480px,86vw);transform:translateX(-50%) scale(.7);opacity:0;transition:opacity .18s,transform .25s cubic-bezier(.3,1.7,.5,1);text-align:center;background:#1b2a20ee;border:4px solid #d9b25a;border-radius:16px;padding:10px 18px 14px}#probe .blick.da{opacity:1;transform:translateX(-50%) scale(1)}#probe .blick h4{margin:0 0 7px;font-size:20px}#probe .balken{position:relative;height:26px;border-radius:13px;background:#0008;overflow:visible}#probe .balken i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:13px;background:linear-gradient(90deg,#c0392b,#e8a33a 45%,#58b368 75%)}#probe .balken u{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #000}#probe .balken u::after{content:attr(title);position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;font-weight:700}#probe .teile{margin-top:20px;font-size:14px;opacity:.92}
+#probe .blick{position:absolute;left:50%;bottom:calc(112px + var(--unten,0px));width:min(480px,86vw);transform:translateX(-50%) scale(.7);opacity:0;transition:opacity .18s,transform .25s cubic-bezier(.3,1.7,.5,1);text-align:center;background:#1b2a20ee;border:4px solid #d9b25a;border-radius:16px;padding:10px 18px 14px}#probe .blick.da{opacity:1;transform:translateX(-50%) scale(1)}#probe .blick h4{margin:0 0 7px;font-size:20px}#probe .balken{position:relative;height:26px;border-radius:13px;background:#0008;overflow:visible}#probe .balken i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:13px;background:linear-gradient(90deg,#c0392b,#e8a33a 45%,#58b368 75%)}#probe .balken u{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #000}#probe .balken u::after{content:attr(title);position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;font-weight:700}#probe .teile{margin-top:32px;font-size:14px;opacity:.92}
 #probe .stempel{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-7deg) scale(3);opacity:0;font-size:clamp(34px,7vw,76px);font-weight:900;padding:.08em .35em;border:.1em solid;border-radius:.18em;white-space:nowrap;text-align:center;line-height:1;transition:transform .2s cubic-bezier(.2,1.4,.5,1),opacity .12s}#probe .stempel.da{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}#probe .stempel small{display:block;font-size:.38em;margin-top:.25em}#probe .gut{color:#8fe07a;background:#12301ddd}#probe .schlecht{color:#ff6a55;background:#3a0f0cdd}`;
 let kasten = null, hand, blick, stempel, uhr = 0, wegUhr = 0, stempelUhr = 0, spielzeit = 0, handStand = '', handLage = '';
 function anzeigen() { if (kasten) return; const s = E('style'); s.textContent = STIL; kasten = E('div'); kasten.id = 'probe'; hand = E('div', 'hand'); blick = E('div', 'blick'); stempel = E('div', 'stempel'); kasten.append(s, hand, blick, stempel); document.body.append(kasten); }
 const prozent = (x) => Math.round(x * 100) + ' %';
 /** Der Gast schaut hin: Der Balken läuft an, zögert und springt dann auf das, was er sieht */
 function hinschauen(m) {
-  const h = E('h4', '', `${m.name} schaut hin …`), b = E('div', 'balken'), i = E('i'), u = E('u'), t = E('div', 'teile', m.teile.map(([w, p, da]) => `${w}: ${da ? p + ' %' : 'fehlt'}`).join('  ·  ')); u.style.left = m.braucht * 100 + '%'; u.title = 'glaubt es ab hier'; b.append(i, u); blick.replaceChildren(h, b, t); blick.classList.add('da');
-  const Z = m.zeit * 1000; i.animate([{ width: '0%', offset: 0 }, { width: m.schein * 62 + '%', offset: 0.34, easing: 'ease-out' }, { width: m.schein * 58 + '%', offset: 0.5 }, { width: Math.min(100, m.schein * 108) + '%', offset: 0.68, easing: 'ease-in-out' }, { width: m.schein * 84 + '%', offset: 0.82 }, { width: m.schein * 100 + '%', offset: 1 }], { duration: Z, fill: 'forwards' }); clearTimeout(wegUhr); wegUhr = setTimeout(() => blick.classList.remove('da'), Z + 900);
+  const h = E('h4', '', `${m.name} schaut hin …`), b = E('div', 'balken'), i = E('i'), u = E('u'), t = E('div', 'teile', m.teile.map(([w, p, da]) => `${w}: ${da ? p + ' %' : 'fehlt'}`).join('  ·  ')); u.style.left = m.braucht * 100 + '%'; u.title = 'glaubt es ab hier'; b.append(i, u); blick.replaceChildren(h, b, t); blick.classList.add('da'); hand.style.visibility = 'hidden';      // unten in der Mitte: So sieht man das Gesicht des Gasts
+  const Z = m.zeit * 1000; i.animate([{ width: '0%', offset: 0 }, { width: m.schein * 62 + '%', offset: 0.34, easing: 'ease-out' }, { width: m.schein * 58 + '%', offset: 0.5 }, { width: Math.min(100, m.schein * 108) + '%', offset: 0.68, easing: 'ease-in-out' }, { width: m.schein * 84 + '%', offset: 0.82 }, { width: m.schein * 100 + '%', offset: 1 }], { duration: Z, fill: 'forwards' }); clearTimeout(wegUhr); wegUhr = setTimeout(blickWeg, Z + 900);
 }
+function blickWeg() { blick.classList.remove('da'); hand.style.visibility = ''; }
 function stempeln(gut, gross, klein) { stempel.className = 'stempel ' + (gut ? 'gut' : 'schlecht'); stempel.replaceChildren(gross, E('small', '', klein)); void stempel.offsetWidth; stempel.classList.add('da'); clearTimeout(stempelUhr); stempelUhr = setTimeout(() => stempel.classList.remove('da'), 1900); }
 
 // ---------- Was es mit ihm macht ----------
@@ -81,7 +84,7 @@ export const SCHWAMM = {
     const neu = JSON.stringify(l); if (neu === handStand) return; handStand = neu; hand.replaceChildren(...l.map(([a, b, c]) => { const e = E('div'); e.append(E('small', '', a), E('b', '', b), ...(c ? [E('small', '', c)] : [])); return e; }));
   },
   ereignis(welt, m) {
-    const ton = welt.draht.ton; if (m.e === 'schein') { hinschauen(m); ton.klang('trommel', 0.5); }
+    const ton = welt.draht.ton; if (m.e === 'schein') { hinschauen(m); ton.klang('trommel', 0.5); if (m.stutzt) { clearTimeout(wegUhr); wegUhr = setTimeout(blickWeg, m.zeit * 1000); } }      // stutzt er, geht gleich das Fenster mit den Ausreden auf
     if (m.e === 'geschluckt') { if (m.was.length) stempeln(true, 'Geschluckt!', `${m.name} isst ${m.was.map((x) => KRAM[x].wen).join(' und ')}. Frechheit ×${m.mal}: ${m.geld} Fr.`); else stempeln(true, 'Echt!', `${m.geld} Fr. Aber lustig war das nicht.`); ton.klang('sternplus', 0.9); }
     if (m.e === 'erwischt') { stempeln(false, 'Erwischt!', m.was ? `${m.name}: «Das ist ${KRAM[m.was].ein}!» Jetzt schauen alle genauer hin.` : `${m.name}: «Und wo ist das Essen?»`); ton.klang('buh', 1); }
   },

@@ -17,6 +17,7 @@ import { chromium } from 'playwright-core';
 import { VERSION } from '../../src/gemeinsam/daten.js';
 import { LEITER, FINALE, regeln, datenVon } from '../../src/gemeinsam/orte/index.js';
 import { MUSTER } from '../../src/gemeinsam/bau.js';
+import { PROBEN } from '../../src/gemeinsam/proben/index.js';
 import { inDerHalle, losfahren } from './halle.mjs';
 
 const W = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), WEB = join(W, 'build/web'), PAKET = join(W, 'build/server/muncler-server.mjs');
@@ -55,9 +56,9 @@ async function seite(browser, name, adresse, mehr = {}) {
   const p = await k.newPage(); p.on('pageerror', (e) => fehler.push(`${name}: ${e.message} ${(e.stack || '').split('\n').slice(1, 3).join(' | ')}`)); p.on('console', (m) => { if (m.type() === 'error') fehler.push(`${name} (Konsole): ${m.text().slice(0, 300)}`); });
   await p.goto(adresse); await bis(p.waitForFunction(() => !document.body.classList.contains('laedt'), null, { timeout: 90000 }), `${name}: Die Seite lädt nicht`); return p;
 }
-const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst && M.welt.ort === M.stand.z.ort, null, { timeout: 60000 }), 'Der Abend beginnt nicht');
+const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst && M.welt.planOrt === M.stand.z.ort, null, { timeout: 60000 }), 'Der Abend beginnt nicht');
 const halle = (p) => bis(inDerHalle(p, 60000), 'Die Lagerhalle erscheint nicht');
-const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id, ort: M.stand.z.ort, bild: M.welt.ort }));
+const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id, ort: M.stand.z.ort, bild: M.welt.planOrt }));
 /** Stellt die eigene Figur vor den Tellerstapel und nimmt mit der echten Taste einen Teller. Vor jedem Versuch neu hinstellen und ausrichten:
  *  Wo der Browser die Maus einfängt (Linux), kann eine Mausbewegung den Blick inzwischen verdreht haben. Gibt true zurück, sonst, woran es lag */
 async function tellerNehmen(p) {
@@ -79,6 +80,7 @@ try {
   const a = await seite(browser, 'Chef', adresse); gut('Die Seite lädt');
   await a.click('#k-allein'); await halle(a); gut('Allein: Zuerst steht man in der Lagerhalle'); await losfahren(a); await imAbend(a); const vor = await lage(a); pruefe(vor.ort === ERSTER.id && vor.bild === ERSTER.id, `Allein: Der Abend beginnt am ersten Ort der Laufbahn («${ERSTER.name}»)` + (vor.ort === ERSTER.id && vor.bild === ERSTER.id ? '' : ` Regeln: ${vor.ort}, Bild: ${vor.bild}`));
   let nahm = await tellerNehmen(a); pruefe(nahm === true, 'Allein: Mit der Taste E einen Teller vom Stapel genommen' + (nahm === true ? '' : ' ' + nahm));
+  pruefe(await a.evaluate(() => M.ton.lautsprecher?.gain.value === 0), 'Allein: Von einem Testskript gespielt, bleibt der Lautsprecher stumm');
   // Nicht eine feste Frist abwarten: Wo das Bild ohne Grafikkarte gerechnet wird (GitHub), dauern die ersten Bilder lange, und die Spielzeit läuft nur mit den Bildern
   const laeuft = await a.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [vor.t, vor.bilder], { timeout: 30000 }).then(() => true, () => false), nach = await lage(a); pruefe(laeuft, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
   // Jedes Raumprogramm muss sich in beiden Fassungen übersetzen lassen: mit Relief und schlicht (für langsame Geräte). Sonst fiele ein Fehler in der schlichten erst dem auf, dessen Bild dann schwarz bleibt
@@ -97,8 +99,8 @@ try {
   // und am Schluss muss die Zeitung erscheinen (sie ist das Einzige, was aus dem Ende einer Schicht wieder hinausführt), auch mit einem Sonderwunsch im Album.
   // Ohne Grafikkarte (GitHub) dauert das: Die Zeitung zeichnet Teller und Geräte, und jedes neue Material wird dort langsam übersetzt. Der Lauf zu 54dbac2 riss
   // in der Mensa die Frist von 20 Sekunden. Darum 60, und wenn es doch nicht klappt, steht dabei, wie weit die Seite kam
-  for (const [o, ab] of ALLE) {
-    const p = await seite(browser, 'Bruno', adresse, { 'mc.stufe': ab, 'mc.stufeWahl': ab }); await p.click('#k-allein'); await halle(p); await losfahren(p); await imAbend(p); const v = await lage(p), dort = v.ort === o.id && v.bild === o.id; pruefe(dort, `${o.name}: Der Einsatz beginnt dort, wenn man die Stufe ${ab} wählt` + (dort ? '' : ` Regeln: ${v.ort}, Bild: ${v.bild}`));
+  for (const [o, ab] of [...ALLE, ...PROBEN.map((o) => [o, 1])]) {      // auch jeden Versuch aus der Versuchsküche: Den wählt man an der Einsatztafel
+    const p = await seite(browser, 'Bruno', adresse, { 'mc.stufe': ab, 'mc.stufeWahl': ab }); await p.click('#k-allein'); await halle(p); if (o.probe) { await p.evaluate((id) => M.netz.sende({ t: 'ziel', ort: id, abend: 1 }), o.id); await bis(p.waitForFunction((id) => M.stand.z.ziel === id, o.id, { timeout: 15000 }), `${o.name}: Der Versuch lässt sich nicht wählen`); } await losfahren(p); await imAbend(p); const v = await lage(p), dort = v.ort === o.id && v.bild === o.id; pruefe(dort, `${o.name}: Der Einsatz beginnt dort, wenn man ${o.probe ? 'den Versuch' : 'die Stufe ' + ab} wählt` + (dort ? '' : ` Regeln: ${v.ort}, Bild: ${v.bild}`));
     const geht = await p.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [v.t, v.bilder], { timeout: 30000 }).then(() => true, () => false); pruefe(geht, `${o.name}: Die Zeit läuft und es wird gezeichnet`);
     const wunsch = regeln(o.id).wuensche ? Object.keys(datenVon(o.id).WUENSCHE).at(-1) : null; await p.evaluate((w) => { const K = M.netz.kueche; if (K.z.karte[0]) K.album.push({ teller: { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] }, gericht: K.z.karte[0], gast: 'Probe', note: 4, makel: [], wunsch: w, erfuellt: true }); K.beenden(false); }, wunsch);
     const zeitung = await bis(p.waitForFunction(() => { const f = document.getElementById('fenster'); return f && !f.hidden && !!f.querySelector('.zeitung'); }, null, { timeout: 60000 }), `${o.name}: Die Zeitung erscheint nicht`).then(() => true, async (e) => { throw new Error(e.message + ' ' + (await p.evaluate(() => JSON.stringify({ phase: M.stand.z.phase, ende: !!M.stand.z.ende, fenster: !document.getElementById('fenster').hidden, inhalt: document.getElementById('fenster').textContent.slice(0, 80), bilder: M.welt.r.info.render.frame, t: Math.round(M.stand.z.t) })).catch(() => '(die Seite antwortet nicht)')) + (fehler.length ? ' Fehler auf der Seite: ' + fehler.slice(-3).join(' | ') : ' (keine Fehler auf der Seite)')); }); pruefe(zeitung, `${o.name}: Am Schluss erscheint die Zeitung` + (wunsch ? ` (mit dem Wunsch «${datenVon(o.id).WUENSCHE[wunsch].kurz}» im Album)` : ''));

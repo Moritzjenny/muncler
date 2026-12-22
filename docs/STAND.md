@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 17.
+Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 18.
 
 | Teil | Stand |
 |---|---|
@@ -11,6 +11,7 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 17.
 | Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
 | Speisewagen (Stufen 13 und 14): zwei Fahrten nach Fahrplan mit Halten, Kurven, Tunnel und Kondukteur; zwei Gerichte, zwei neue Minispiele (Torte schneiden, Kaffee am Tisch einschenken), Suppe mit Pegel | fertig (Version 16.9), von Moritz noch nicht gespielt |
 | **Lagerhalle** (Version 17): Lobby zum Herumlaufen, fünf Küchengeräte kaufen, zwei oder drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
+| **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber» | spielbar, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -20,6 +21,18 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 17.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 18: die Versuchsküche (22.12.2026)
+
+Bevor am Spiel weitergebaut wird, finden kleine Versuche heraus, was am meisten Spass macht. Einzelheiten: `docs/VERSUCHE.md`.
+
+- [x] **Rahmen:** Ein Versuch hängt als eigene Karte an der Einsatztafel, spielt in den Räumen eines gebauten Orts, zählt nicht für Kasse und Laufbahn
+      und lenkt nur einzelne Regeln um
+- [x] **Versuch 1 «Schwamm drüber»:** Die Lieferung ist nie angekommen, serviert wird, was herumliegt, und es muss nur aussehen wie Essen. Allein und zu
+      zweit im Browser angespielt, auch über den Spielserver
+- [x] Nebenbei: Was draussen vor der Durchreiche am Boden liegt, sieht man jetzt auch von drinnen (vorher verschwand eine geworfene Wurst)
+- [x] Spielt ein Testskript, bleibt das Spiel in jedem Browser stumm
+- [ ] Weitere Versuche
 
 ## Neu in Version 17: die Lagerhalle (22.12.2026)
 
@@ -34,7 +47,7 @@ sie dorthin zurück. Konzept und Aufbau: `docs/LAGERHALLE.md`, Regeln: `docs/SPI
 - [x] **Nichts stockt, während der nächste Ort lädt:** Räume, grosse Bilder und das Metall der Schneidemaschine packen eigene Threads aus, die
       Bilder gehen in Streifen an die Grafikkarte. Beim Wechsel des Einsatzes blieben vorher je Ort ein bis sechs Bilder hängen (bis 83 ms), jetzt
       in Chromium keines, im Browserkern von Safari höchstens eines knapp über 34 ms
-- [x] **Geprüft von vier unabhängigen Prüfern** (Regeln, Ablauf, Bedienung, Tempo; dazu Gegenprüfer, die jeden Fund zu widerlegen suchten): 27 Funde,
+- [x] **Geprüft von vier unabhängigen Prüfern** (Regeln, Ablauf, Bedienung, Tempo; dazu Gegenprüfer für Regeln und Ablauf): 27 Funde,
       alle behoben. Die wichtigsten: Wer beim Zurückblättern noch ein Minispiel offen hatte oder bei offener Ladeliste den Tab wechselte, hing fest; die
       Maus war in der Halle gefangen, bevor man auf «Link kopieren» klicken konnte; am Regal kaufte E manchmal etwas anderes, als der Pfeil sagte; die
       Schicht lief schon, während der Ort noch lud
