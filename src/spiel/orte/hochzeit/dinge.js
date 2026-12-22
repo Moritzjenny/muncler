@@ -7,7 +7,7 @@ import { ding } from '../../edel/dinge.js';
 
 const P2 = Math.PI / 2, TAU = Math.PI * 2;
 const BODEN = stoff(0xe2bd84), BODEN_D = stoff(0x9a8262), LACHS = stoff(0xf2866a, { art: 'glanz' }), LACHS2 = stoff(0xf7a58c, { art: 'glanz' }), DILL = stoff(0x5c8a3c), KAESE = stoff(0xf5c64a, { art: 'glanz' }), TOMATE = stoff(0xd8352a, { art: 'glanz' }), SPIESS = stoff(0xe8d9b0);
-const SCHNITT = stoff(0x7a4a2e), BISS = stoff(0xb07a3c), BISS2 = stoff(0x6e4526), EIS = stoff(0xdcecf2, { art: 'glanz' });
+const SCHNITT = stoff(0x7a4a2e), BISS = stoff(0xb07a3c), BISS2 = stoff(0x6e4526);
 const CREME = stoff(0xfff1dc, { art: 'glanz' }), CREME2 = stoff(0xffe2c2, { art: 'glanz' }), BEERE = stoff(0xc3243a, { art: 'glanz' }), BISKUIT = stoff(0xe9c078), FUELLUNG = stoff(0xe58fa0), ROSA = stoff(0xdb8b8b, { art: 'glanz' }), DRECK = stoff(0x4a3a2c), PORZELLAN = stoff(0xfbf6ee, { art: 'glanz' });
 
 /** Masse der drei Stöcke (von unten nach oben): Radius und Höhe; und wo sie auf dem Ständer stehen */
@@ -60,7 +60,7 @@ export function stock(gr, hin = false, delle = false) {
   return o;
 }
 /** Das Eis in einer Kühlkiste, auf dem der Stock liegt (so sieht man ihn von oben) */
-export function eisbett() { return bauen((b) => { b.mit(EIS).kasten(-0.36, 0, -0.3, 0.36, 0.15, 0.3, 0.012); for (let k = 0; k < 10; k++) b.bei(-0.3 + (k % 5) * 0.15, 0.15, k < 5 ? -0.24 : 0.24, () => b.kasten(-0.035, -0.01, -0.035, 0.035, 0.03, 0.035, 0.006)); }, false); }
+export const eisbett = () => ding('hochzeit/eisbett');
 /** Eine Zuckerrose mit zwei Blättern */
 export function rose(gross = 1) { const m = ding('hochzeit/zuckerrose'); m.scale.setScalar(gross); return m; }
 /** Wo eine Rose auf der Torte sitzt: am Rand des Stocks st (oben auf dem kleinsten weiter innen), im Winkel w. → [x, y, z] über dem Tortenboden */
