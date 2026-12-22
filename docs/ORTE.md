@@ -11,19 +11,20 @@ Fünfsternhaus. Jeder Ort ist eine andere Küche mit einem anderen Ablauf, nicht
 
 ## Die Leiter
 
-Die Reihenfolge ist fest. Meist geht es hinauf, zweimal wegen Umständen einen Schritt zurück. 14 Abende bis zum Finale, dort geht es
-endlos weiter.
+Meist geht es hinauf, zweimal wegen Umständen einen Schritt zurück. **Weiter geht es mit Geld:** Jeder Ort kostet eine Anzahlung aus der gemeinsamen
+Kasse, und wer sie hat, zieht um (`docs/SPIELREGELN.md`, «Anzahlungen»). Die Abende sind nur noch die Steigerung am Ort: Der letzte wiederholt sich, bis der
+nächste Ort bezahlt ist. Die Reihenfolge ist ein Vorschlag, überspringen darf man auch. Im Finale geht es endlos weiter.
 
-| # | Ort | Abende | Wie das Essen zum Gast kommt | Der Kniff | Warum wir weiterziehen |
-|---|---|---|---|---|---|
-| 1 | **Letzte Ausfahrt**, Raststätte | 2 Schichten | Tablettschiene an der Durchreiche | der Reisecar | Die Ausfahrt wird gesperrt. **Schritt zurück:** Die Blasmusik aus dem Car leiht uns ihren Wurstwagen |
-| 2 | **Chilbi**, Imbisswagen | 2 Abende | durch die Klappe in die Hand | 2 m², und der Gast schaut zu | Der Schulabwart stand jeden Abend an: Seine Mensaköchin hat im Lotto gewonnen |
-| 3 | **Mensa**, Berufsschule | 2 Mittage | schöpfen am Schöpftisch | die Uhr: um zwölf kommen alle | Sommerferien. Die Mutter des Poliers sucht einen Koch für die Beiz |
-| 4 | **Goldener Ochsen**, Dorfbeiz | 3 Abende | erster Tischservice | der Stammtisch | Trumpf-Rösli gewinnt beim Jassen eine Berghütte und hat keine Zeit dafür |
-| 5 | **Berghütte**, Sonnenterrasse | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
-| 6 | **Hochzeit am See**, Festzelt | 1 langes Fest | Tablett durch die Tanzenden, Torte | drei Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
-| 7 | **Speisewagen**, Panoramazug | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
-| 8 | **Muncler Cuisine** | endlos | wie heute | alles auf einmal | — |
+| # | Ort | Anzahlung | Abende | Wie das Essen zum Gast kommt | Der Kniff | Warum wir weiterziehen |
+|---|---|---|---|---|---|---|
+| 1 | **Letzte Ausfahrt**, Raststätte | keine | 2 Schichten | Tablettschiene an der Durchreiche | der Reisecar | Die Ausfahrt wird gesperrt. **Schritt zurück:** Die Blasmusik aus dem Car leiht uns ihren Wurstwagen |
+| 2 | **Chilbi**, Imbisswagen | 300 | 2 Abende | durch die Klappe in die Hand | 2 m², und der Gast schaut zu | Der Schulabwart stand jeden Abend an: Seine Mensaköchin hat im Lotto gewonnen |
+| 3 | **Mensa**, Berufsschule | 700 | 2 Mittage | schöpfen am Schöpftisch | die Uhr: um zwölf kommen alle | Sommerferien. Die Mutter des Poliers sucht einen Koch für die Beiz |
+| 4 | **Goldener Ochsen**, Dorfbeiz | 1'400 | 3 Abende | erster Tischservice | der Stammtisch | Trumpf-Rösli gewinnt beim Jassen eine Berghütte und hat keine Zeit dafür |
+| 5 | **Berghütte**, Sonnenterrasse | 2'500 | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
+| 6 | **Hochzeit am See**, Festzelt | 4'000 | 1 langes Fest | Tablett durch die Tanzenden, Torte | drei Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
+| 7 | **Speisewagen**, Panoramazug | 6'000 | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
+| 8 | **Muncler Cuisine** | 10'000 | endlos | wie heute | alles auf einmal | — |
 
 Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma heisst zufällig auch so. Mehr braucht Amalie nicht.
 
@@ -268,12 +269,14 @@ alle Geräte. Ab hier endlos.
 
 ## Was über alle Orte läuft
 
-- **Fortschritt:** Der Browser merkt sich die Stufe der Laufbahn (`mc.stufe`). Auf der Startseite steht unter «Wo geht es weiter?»
+- **Fortschritt:** Der Browser merkt sich die Stufe der Laufbahn (`mc.stufe`), die bezahlten Orte (`mc.bezahlt`) und, wer länger an einem Ort bleibt, den
+  wievielten Abend dort (`mc.bleibt`). Auf der Startseite steht unter «Wo geht es weiter?»
   die nächste Stufe («Letzte Ausfahrt · Schicht 2»), an der Einsatztafel der Lagerhalle hängt ihre Postkarte, und jede erreichte Stufe
   lässt sich wieder wählen. Wer einer Küche beitritt, spielt deren Stufe. Ein Abend mit null Sternen wird wiederholt.
-- **Die Zeitung** heisst an jedem Ort anders und erzählt am letzten Abend, warum es weitergeht (`ankunft`, `abschied` in den Daten).
-- **Lagerhalle (Version 17):** Vor jeder Schicht wartet die Mannschaft in der eigenen Halle, kauft Geräte und stellt zwei davon auf den Wagen,
-  ins Finale drei (`docs/LAGERHALLE.md`). Sie ist gebaut wie ein Ort (`orte/lager.js`), zählt aber nicht zur Laufbahn.
+- **Die Zeitung** heisst an jedem Ort anders und erzählt, warum es weitergeht, sobald der nächste Ort bezahlt ist oder das Geld dafür reicht (`ankunft`,
+  `abschied` in den Daten).
+- **Lagerhalle (Version 17):** Vor jeder Schicht wartet die Mannschaft in der eigenen Halle, kauft Geräte, stellt bis zu drei davon auf den Wagen
+  und zahlt den nächsten Ort an (`docs/LAGERHALLE.md`). Sie ist gebaut wie ein Ort (`orte/lager.js`), zählt aber nicht zur Laufbahn.
 - **Kasse und Geräte:** Das Geld läuft durch. Die Geräte gehören der Muncler AG; jeder Ort hat Plätze für die, die dort
   Sinn ergeben (`regeln.laden`, kein Geschirrspüler im Wurstwagen). Preise der Gerichte sind am Anfang klein und wachsen mit der Leiter.
 - **Länge eines Abends:** vorerst überall 5½ Minuten wie heute; das Fest rund 7, der Mittag in der Mensa eher kürzer und dichter.
@@ -301,7 +304,7 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
 **So hängt es zusammen (das Gerüst steht):**
 
 - **Regeln:** `z.stufe` zählt die Abende über alle Orte (0 = freies Spiel), `z.ort` sagt, wo die Küche steht. Zwischen den Schichten
-  steht sie in der Lagerhalle: `inDieHalle({ stufe })` öffnet sie dort, nach der Zeitung kommt sie mit der nächsten Stufe zurück
+  steht sie in der Lagerhalle: `inDieHalle({ stufe })` öffnet sie dort, nach der Zeitung kommt sie mit dem Einsatz zurück, den `danach` (`anzahlung.js`) nennt
   (`z.ort` ist dann `lager`, der Einsatz steht in `z.ziel`). `umziehen(ort)` wechselt Grundriss, Regeln und Zahlen und schickt allen den
   ganzen Zustand neu. Orte mit `gebaut: false` lässt die Laufbahn aus (`naechsteStufe`).
 - **Grundriss:** `grundriss.js` hält je Ort einen Plan (`eintragen(id, plan)`, `amOrt(id)`); `RAUM`, `STATIONEN`, `HINDERNISSE`, `TISCHE`,

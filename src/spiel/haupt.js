@@ -22,9 +22,11 @@ import { laubDa } from './laub.js';
 import { ladeFlaeche } from './flaechen.js';
 import { auspackerStarten } from './nebenan.js';
 import { hinweis, aufgaben } from '../gemeinsam/hinweis.js';
-import { HALLE } from '../gemeinsam/lager.js';
+import { HALLE, einsatz } from '../gemeinsam/lager.js';
+import { danach, eigene, ersteStufe, sparziel, vonFrueher } from '../gemeinsam/anzahlung.js';
 import { FACH_VON } from '../gemeinsam/orte/lager.js';
 import { Halle, postkarte, reiseVon, mannschaft } from './halle.js';
+import { SparUhr, kassenzeile, wieWeiter } from './anzahlung.js';
 
 const LOKAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname), SERVER = LOKAL ? `ws://${location.hostname}:${+location.port + 1}/kueche` : 'wss://play.muncler.ch/kueche', SERVER_HTTP = SERVER.replace(/^ws/, 'http');
 const ladenLassen = (k, sonst) => { try { return JSON.parse(localStorage.getItem('mc.' + k)) ?? sonst; } catch { return sonst; } }, merken = (k, w) => { try { localStorage.setItem('mc.' + k, JSON.stringify(w)); } catch { /* privates Fenster */ } };
@@ -33,8 +35,15 @@ const ich_ = { name: ladenLassen('name', ''), farbe: ladenLassen('farbe', Math.f
 const FINALE_AB = LEITER.slice(0, -1).reduce((a, o) => a + o.abende, 0), stufenBis = (n) => { const l = []; for (let i = naechsteStufe(0); i <= n && l.length < 400; i = naechsteStufe(i)) l.push(i); return l.length ? l : [naechsteStufe(0)]; };
 // Aufbauphase (Wunsch von Moritz, Dezember 2026): Alle gebauten Orte sind von Anfang an wählbar, niemand muss die Laufbahn erst durchspielen. Der erreichte Stand (stufe) bleibt dabei, wie er ist. Vor der Veröffentlichung auf false
 const ALLES_OFFEN = true, offen = () => (ALLES_OFFEN ? Math.max(ich_.stufe, FINALE_AB + 1) : ich_.stufe);
-ich_.stufe = stufenBis(Math.floor(+ladenLassen('stufe', 0)) || (ich_.abend >= 2 ? FINALE_AB + ich_.abend : 1)).at(-1); { const l = stufenBis(offen()), w = Math.floor(+ladenLassen('stufeWahl', 0)); ich_.weiter = l.includes(w) ? w : l[0]; }
-const stufeText = (n) => { const s = stufeVon(n); return `${ORTE[s.ort].name} · ${abendName(s.ort, s.abend)}`; };
+ich_.stufe = stufenBis(Math.floor(+ladenLassen('stufe', 0)) || (ich_.abend >= 2 ? FINALE_AB + ich_.abend : 1)).at(-1);
+// Anzahlungen (anzahlung.js): bezahlt = die Orte, die einem gehören, bleibt = { stufe, abend }: der wievielte Abend es wirklich ist, wenn man länger an einem Ort bleibt, weil der nächste noch nicht bezahlt ist
+ich_.bezahlt = vonFrueher(ladenLassen('bezahlt', null), ich_.stufe); merken('bezahlt', ich_.bezahlt); ich_.bleibt = ladenLassen('bleibt', null);
+/** Diese Abende der Laufbahn darf man wählen */
+const waehlbar = () => { const l = stufenBis(offen()).filter((n) => ALLES_OFFEN || ich_.bezahlt.includes(stufeVon(n).ort)); return l.length ? l : [naechsteStufe(0)]; };
+/** Der gewählte Abend, wie ihn die Küche bekommt (einsatz in lager.js) */
+const gewaehlt = () => ({ stufe: ich_.weiter, abend: ich_.bleibt?.stufe === ich_.weiter ? ich_.bleibt.abend : undefined }), waehlen = (n, abend) => { ich_.weiter = n; merken('stufeWahl', n); if (Number.isFinite(abend)) merken('bleibt', (ich_.bleibt = { stufe: n, abend })); };
+{ const l = waehlbar(), w = Math.floor(+ladenLassen('stufeWahl', 0)); ich_.weiter = l.includes(w) ? w : l[0]; }
+const stufeText = () => { const e = einsatz(gewaehlt()); return `${ORTE[e.ort].name} · ${abendName(e.ort, e.abend)}`; };
 const werte = { musik: 0.55, effekte: 0.8, hinweise: true, sicht: 'ich', maus: 0.5, ...ladenLassen('werte', {}) };      // sicht: 'ich' (aus den eigenen Augen) oder 'oben' (die ganze Küche im Bild)
 
 const ton = new Ton(), welt = new Welt($('leinwand')), ui = new Oberflaeche(welt, ton), abend = new Abend(welt, ton, ui), streiche = new Streiche(welt, ton, ui); let stand = new Stand(), netz = null, code = null, mini = null, zu = null, titel = true, szene = null, ziel = null, packt = null, tipp = null, gedrueckt = null, haltUhr = 0;
@@ -87,12 +96,12 @@ bereit.then(() => { setzerStarten('/setzer.js', '/physik.js'); for (const f of p
 const nameFeld = $('name'); nameFeld.value = ich_.name; nameFeld.oninput = () => { ich_.name = nameFeld.value.trim(); merken('name', ich_.name); };
 FARBEN.forEach((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', f.name); b.setAttribute('aria-checked', i === ich_.farbe); b.style.setProperty('--f', '#' + f.schuerze.toString(16).padStart(6, '0')); const im = document.createElement('img'); im.alt = ''; b.append(im, document.createElement('i')); b.onclick = () => { ich_.farbe = i; merken('farbe', i); [...$('koeche').children].forEach((x, n) => x.setAttribute('aria-checked', n === i)); ton.start(); ton.rede('koch' + i, 'bonjour!', 'nah', 0.5); }; $('koeche').append(b); });
 setTimeout(() => [...$('koeche').children].forEach((b, i) => { b.firstElementChild.src = ui.bild('koch' + i); }), 30);
-const einladung = location.hash.slice(1).toUpperCase().match(/^[A-Z]{4}$/)?.[0]; const menueText = () => { const gast = einladung && !code; $('k-zusammen').textContent = gast ? `Küche ${einladung}` : 'Mit Freunden'; const l = stufenBis(offen()), i = l.indexOf(ich_.weiter); $('abendwahl').hidden = gast || l.length < 2; $('a-zahl').textContent = stufeText(ich_.weiter); $('a-minus').classList.toggle('aus', i <= 0); $('a-plus').classList.toggle('aus', i >= l.length - 1); }; menueText();
-for (const [id, d] of [['a-minus', -1], ['a-plus', 1]]) $(id).onclick = () => { const l = stufenBis(offen()); ich_.weiter = l[Math.max(0, Math.min(l.length - 1, l.indexOf(ich_.weiter) + d))]; merken('stufeWahl', ich_.weiter); ton.start(); ton.klang('klick'); menueText(); ortBereit(startOrt()).catch(() => {}); };
+const einladung = location.hash.slice(1).toUpperCase().match(/^[A-Z]{4}$/)?.[0]; const menueText = () => { const gast = einladung && !code; $('k-zusammen').textContent = gast ? `Küche ${einladung}` : 'Mit Freunden'; const l = waehlbar(), i = l.indexOf(ich_.weiter); $('abendwahl').hidden = gast || l.length < 2; $('a-zahl').textContent = stufeText(); $('a-minus').classList.toggle('aus', i <= 0); $('a-plus').classList.toggle('aus', i >= l.length - 1); }; menueText();
+for (const [id, d] of [['a-minus', -1], ['a-plus', 1]]) $(id).onclick = () => { const l = waehlbar(); waehlen(l[Math.max(0, Math.min(l.length - 1, l.indexOf(ich_.weiter) + d))]); ton.start(); ton.klang('klick'); menueText(); ortBereit(startOrt()).catch(() => {}); };
 $('karte').onsubmit = (e) => { e.preventDefault(); if ($('code').value.length === 4) $('k-code').click(); }; $('code').oninput = () => { $('code').value = $('code').value.toUpperCase().replace(/[^A-Z]/g, ''); };
 const losgehen = async (fn, ort) => { ton.start(); ton.klang('ding'); for (const b of $('karte').querySelectorAll('button')) b.disabled = true; $('spruch').textContent = 'Einen Moment, das Silber wird poliert …'; try { await bereit; if (ort) { welt.waermer.eilig = true; await ortBereit(ort); } fn(); } finally { welt.waermer.eilig = false; for (const b of $('karte').querySelectorAll('button')) b.disabled = false; $('spruch').textContent = 'Gestern hat die ganze Küchenmannschaft gekündigt. Heute bist du dran.'; } };
 // Nur beim Entwickeln: ?ort=ausfahrt&abend=2 spielt frei an einem Ort, ohne Laufbahn
-const FREI = LOKAL ? { ort: new URLSearchParams(location.search).get('ort'), abend: +new URLSearchParams(location.search).get('abend') || 1 } : {}, wo = () => (ORTE[FREI.ort] ? { ort: FREI.ort, abend: FREI.abend } : { stufe: ich_.weiter });
+const FREI = LOKAL ? { ort: new URLSearchParams(location.search).get('ort'), abend: +new URLSearchParams(location.search).get('abend') || 1 } : {}, wo = () => (ORTE[FREI.ort] ? { ort: FREI.ort, abend: FREI.abend } : gewaehlt());
 $('k-allein').onclick = () => losgehen(() => { betreten(new Stand()); chef = true; netz = new Allein(stand, { name: ich_.name || 'Chef', farbe: ich_.farbe, ...wo(), gehabt: ladenLassen('gehabt', {}), kueche: meineKueche() }); }, HALLE);
 const zusammen = (raum) => losgehen(() => {
   betreten(new Stand()); chef = !raum; ui.verbindung('Die Küche wird aufgeschlossen …');
@@ -130,13 +139,13 @@ const eingabe = new Eingabe($('leinwand'), {
   taste: (k, an, e) => {
     ton.start(); if (titel) return; if (an && ui.frageTaste && /^Digit[1-7]$/.test(k)) { ui.frageTaste(+k[5] - 1); return; }
     if (an && k === 'Escape') { if (ui.kartenE) return; if (mini) zurueck(); else if (ui.offen && !ui.frageBis && ['abend', 'warten'].includes(stand.z?.phase) && !ui.frageTaste) { ui.fensterZu(); if (netz) netz.pause = false; ton.pause(false); } else menue(); return; }
-    if (an && !ui.offen && starr('taste')) return; if (mini) { if (an && (k === 'KeyE' || k === 'Enter')) { if (e?.target?.tagName !== 'BUTTON') (k === 'Enter' ? fertig : zurueck)(); } else mini.taste(k, an); return; } if (an && k === 'KeyL' && halle.fenster === 'lade') { ui.fensterZu(); return; } if (an && k === 'Enter' && halle.fenster === 'tafel' && e?.target?.tagName !== 'BUTTON') { aufbrechen(); return; } if (ui.offen && !ui.frageTaste) return;
-    if (an && inHalle() && e?.target?.tagName !== 'BUTTON') { if (k === 'Enter') { aufbrechen(); return; } if (k === 'KeyL') { ton.klang('klick'); halle.lade(); return; } }
+    if (an && !ui.offen && starr('taste')) return; if (mini) { if (an && (k === 'KeyE' || k === 'Enter')) { if (e?.target?.tagName !== 'BUTTON') (k === 'Enter' ? fertig : zurueck)(); } else mini.taste(k, an); return; } if (an && k === 'KeyL' && halle.fenster === 'lade') { ui.fensterZu(); return; } if (an && halle.fenster === 'tafel' && e?.target?.tagName !== 'BUTTON') { if (k === 'Enter') { aufbrechen(); return; } if (k === 'KeyB' && halle.reicht()) { halle.anzahlen(); return; } } if (ui.offen && !ui.frageTaste) return;
+    if (an && inHalle() && e?.target?.tagName !== 'BUTTON') { if (k === 'Enter') { aufbrechen(); return; } if (k === 'KeyL') { ton.klang('klick'); halle.lade(); return; } if (k === 'KeyB' && halle.reicht()) { halle.anzahlen(); return; } }
     const s = stand.selbst; if (an && s?.traeger) { sende({ t: 'zappeln' }); ton.klang('wusch', 0.3); return; }
     const n = TASTEN.indexOf(k.slice(3)); if (n >= 0 && k.startsWith('Key')) druecken(an ? ziel?.aktionen[n] : null, an); if (!an) return; if (k === 'KeyQ') packen(); if (k === 'Space' || k === 'ShiftLeft' || k === 'ShiftRight') spurten(); if (k === 'KeyT') rufen(); if (k === 'KeyV') sichtSetzen(welt.ichSicht ? 'oben' : 'ich', true);
   },
 });
-function druecken(a, an) { if (!an) { gedrueckt = null; return; } if (a?.a === 'packen') { packen(); return; } if (a?.a === 'liste') { ton.klang('karte'); halle.lade(); return; } if (a?.a === 'tafel') { ton.klang('karte'); halle.tafel(); return; } if (!a || !ziel) return; gedrueckt = { z: ziel.id, a: a.a }; haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); welt.haende?.greifen('eine'); }
+function druecken(a, an) { if (!an) { gedrueckt = null; return; } if (a?.a === 'packen') { packen(); return; } if (a?.a === 'liste') { ton.klang('karte'); halle.lade(); return; } if (a?.a === 'tafel') { ton.klang('karte'); halle.tafel(); return; } if (a?.a.startsWith('anzahlen:')) { halle.anzahlen(a.a.slice(9)); return; } if (!a || !ziel) return; gedrueckt = { z: ziel.id, a: a.a }; haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); welt.haende?.greifen('eine'); }
 ui.klick = (a, an) => druecken(a, an);
 /** Q, rechte Maustaste oder der Knopf am Telefon: mit dem, was man trägt, jemanden plagen (steht jemand davor und taugt es dazu), sonst werfen. Mit leeren Händen packen */
 function packen() { const s = stand.selbst; if (!s || s.liegt > 0) return; if (s.traeger) { sende({ t: 'zappeln' }); return; } const wem = packt && (packt.wen ? { wen: packt.wen } : { gast: packt.gast }), eben = jetzt() - (ich.plagte || 0) < STREICH.pause + 0.1; if (packt?.art) { if (eben) return; ich.plagte = jetzt(); sende({ t: 'plagen', ...wem }); welt.stossen(); } else if (s.hand) { if (eben) return; sende({ t: 'wurf', w: ich.w }); welt.haende?.greifen('wurf'); } else if (packt) { sende({ t: 'packen', ...wem }); welt.haende?.greifen('beide'); } }
@@ -189,9 +198,11 @@ function setzenPruefen() {
 }
 
 // ---------- Ereignisse ----------
-// Kasse und Küchengeräte merkt sich der Browser: die Geräte jeder, die Kasse nur, wer die Küche aufgemacht hat (chef). Wer dazukommt, behält seine eigene Kasse
-let chef = false; const meineKueche = () => ({ kasse: ladenLassen('kasse', 0), besitz: ladenLassen('besitz', []), wagen: ladenLassen('wagen', []) });
-function kuecheMerken(z) { if (!z || !Array.isArray(z.besitz)) return; const alt = ladenLassen('besitz', []), alle = Object.keys(GERAETE).filter((g) => z.besitz.includes(g) || alt.includes(g)); if (alle.length !== alt.length) merken('besitz', alle); if (chef && Number.isFinite(z.kasse)) merken('kasse', z.kasse); if (Array.isArray(z.vorliebe) && (z.vorliebe.length || (chef && z.dabei))) merken('wagen', z.vorliebe); }      // wagen: Was zuletzt mitkam, steht das nächste Mal wieder auf dem Wagen. Ein leerer Wagen zählt nur beim Gastgeber, sonst leerte er den Gästen ihre eigene Liste
+// Kasse, Orte und Küchengeräte merkt sich der Browser: Geräte und bezahlte Orte jeder, die Kasse nur, wer die Küche aufgemacht hat (chef). Wer dazukommt, behält seine eigene Kasse
+let chef = false; const meineKueche = () => ({ kasse: ladenLassen('kasse', 0), besitz: ladenLassen('besitz', []), wagen: ladenLassen('wagen', []), bezahlt: ich_.bezahlt });
+/** Was in dieser Küche bezahlt ist, gehört auch einem selbst: Dazu kommt es immer, weg nie. Und wo man bezahlt hat, da war man auch schon */
+function orteMerken(z) { const neu = (z.bezahlt || []).filter((o) => !ich_.bezahlt.includes(o)); if (!neu.length) return; ich_.bezahlt = eigene([...ich_.bezahlt, ...neu]); merken('bezahlt', ich_.bezahlt); const n = Math.max(...neu.map(ersteStufe)); if (n > ich_.stufe) { ich_.stufe = n; merken('stufe', n); } }
+function kuecheMerken(z) { if (!z || !Array.isArray(z.besitz)) return; orteMerken(z); const alt = ladenLassen('besitz', []), alle = Object.keys(GERAETE).filter((g) => z.besitz.includes(g) || alt.includes(g)); if (alle.length !== alt.length) merken('besitz', alle); if (chef && Number.isFinite(z.kasse)) merken('kasse', z.kasse); if (Array.isArray(z.vorliebe) && (z.vorliebe.length || (chef && z.dabei))) merken('wagen', z.vorliebe); }      // wagen: Was zuletzt mitkam, steht das nächste Mal wieder auf dem Wagen. Ein leerer Wagen zählt nur beim Gastgeber, sonst leerte er den Gästen ihre eigene Liste
 const KLANG = { steht: ['legt', 0.7], bereit: ['ding', 0.7], ziel: ['karte', 0.8], schneidet: ['saege'], spuelt: ['spuelt'], spuelerFertig: ['ding', 0.7], klappe: ['bonk'], fertig: ['ding'], nimmt: ['nimmt', 0.7], legt: ['legt', 0.7], klirr: ['klirr', 0.8], zisch: ['zisch', 0.8], platsch: ['platsch', 0.8], muell: ['muell'], loescht: ['schaum'], wischt: ['schrubb'], gefangen: ['gepackt'], scherben: ['scherben'], bonk: ['bonk'], rutsch: ['rutsch'], plumps: ['plumps'], umgehauen: ['bonk'], eimer: ['topfdeckel'], prall: ['bonk'], aufschlag: ['plumps'], treffer: ['bonk'], geworfen: ['hui'], gepackt: ['gepackt'], zappelt: ['wusch', 0.4], frei: ['hui', 0.6], poloesch: ['zisch'], feuer: ['feuer'], kochtUeber: ['zisch'], knabbert: ['knabber', 0.6], sauber: ['ding', 0.5], zahlt: ['geld'], serviert: ['ding', 0.6], wurf: ['wusch', 0.7], kreisch: ['kreisch', 0.6], hummer: ['topfdeckel'], alarm: ['alarm', 0.7], entkorkt: ['korken'], zwickAus: ['plumps', 0.5], kippt: ['wusch', 0.5], kesselGar: ['ding', 0.8], kesselUeber: ['platsch'], schoepft: ['legt', 0.5], ohneTablett: ['schlecht', 0.7] };
 // ---------- Lagerhalle ----------
 const inHalle = () => stand.z?.ort === HALLE && stand.z.phase === 'warten', VORHANG = 0.38; let vorhangUhr = 0, vorhangSeit = 0;
@@ -208,7 +219,7 @@ let zielUhr = 0, zielNr = 0, vorbereitet = null, laedtGesagt = false, zielHolen 
 function zielVorbereiten() {
   const z = stand.z; if (!inHalle()) return; const nr = ++zielNr, da = () => nr === zielNr && stand.z === z && inHalle(), sag = (an) => { if (!da() || netz?.allein || (!an && !laedtGesagt && !z.laedt?.[stand.ich])) return; laedtGesagt = an; sende({ t: 'laedt', an }); };
   sag(!bereiteOrte[raumOrt(z.ziel)]?.fertig); clearTimeout(zielUhr); zielHolen = () => { clearTimeout(zielUhr); zielHolen = null; ortBereit(HALLE).then(() => (da() ? ortBereit(z.ziel) : null)).catch(() => {}).then(() => sag(false)); }; zielUhr = setTimeout(zielHolen, vorbereitet === z ? 700 : 0); vorbereitet = z;      // Wer gleich losfährt, wartet diese Frist nicht ab (aufbrechen)
-  if (z.stufe && stufenBis(offen()).includes(z.stufe)) { ich_.weiter = z.stufe; merken('stufeWahl', z.stufe); }
+  if (z.stufe && waehlbar().includes(z.stufe)) waehlen(z.stufe, z.abend);
 }
 /** Der grosse Knopf (Enter): Allein geht es gleich los, mit andern heisst es «ich bin bereit», und nochmals: doch nicht */
 function aufbrechen() {
@@ -219,8 +230,8 @@ function aufbrechen() {
 let losgeschickt = false;
 /** «Schicht starten» ist beim Server angekommen, und der Wagen fährt doch nicht, weil gerade noch jemand dazugekommen ist: Dann geht der Vorhang wieder auf. Lädt nur der Ort noch, bleibt er zu */
 function dochNicht() { if (!losgeschickt || !inHalle() || stand.z.ab || !stand.z.bereit?.[stand.ich] || mannschaft(stand, ich).every((s) => s.weg || s.bereit)) return; losgeschickt = false; vorhangAuf(true); }
-reiseVon(() => ({ stufen: stufenBis(offen()), erreicht: ich_.stufe, sterne: ladenLassen('sterne', {}), offen: ALLES_OFFEN }));
-const halle = new Halle(ui, { sende, los: aufbrechen, link: () => `${location.origin}/#${code}` });
+reiseVon(() => ({ stufen: waehlbar(), sterne: ladenLassen('sterne', {}), offen: ALLES_OFFEN }));
+const halle = new Halle(ui, { sende, los: aufbrechen, link: () => `${location.origin}/#${code}` }), sparUhr = new SparUhr(ui);
 
 /** Der Zustand kommt ganz neu, vielleicht von einem anderen Ort: Dann wird die Bühne umgebaut, und fehlen die Räume noch, werden sie geholt */
 function umziehen(st) {
@@ -231,16 +242,16 @@ function umziehen(st) {
 let zeitungAb = 0;      // Ab dann darf die Zeitung aufgehen (bild). Aufgehen kann sie erst, wenn auch das Ende selbst angekommen ist: Auf einem langsamen Rechner dauert ein einzelnes Bild manchmal länger als die kurze Pause davor
 /** Die Schicht ist vorbei: Fortschritt, Rekord und Titel merken, dann die Zeitung. fremd: Man ist erst jetzt dazugekommen und liest nur mit, für die eigene Laufbahn zählt der Abend nicht */
 function zeitungAuf(st, fremd = false) {
-  const e = st.z.ende; ortBereit(HALLE).then(() => e.weiter && ortBereit(e.weiter)).catch(() => {});
-  if (!e.zu && e.stufe && !fremd) { const n = naechsteStufe(e.stufe), S = ladenLassen('sterne', {}); if (!(S[e.stufe] >= e.sterne)) { S[e.stufe] = e.sterne; merken('sterne', S); } if (n > ich_.stufe && (!ALLES_OFFEN || e.stufe <= ich_.stufe)) { ich_.stufe = n; merken('stufe', n); } const l = stufenBis(offen()); ich_.weiter = l.includes(n) ? n : l.filter((x) => x <= n).at(-1) ?? l[0]; merken('stufeWahl', ich_.weiter); }
+  const e = st.z.ende, Z = sparziel(st.z), bald = e.weiter || (Z?.fehlt === 0 ? Z.ort : null); ortBereit(HALLE).then(() => bald && ortBereit(bald)).catch(() => {});      // bald: Das Geld reicht, also geht es wohl gleich dorthin
+  if (!e.zu && e.stufe && !fremd) { const { stufe: n, abend: a } = danach({ ...e, bezahlt: st.z.bezahlt }), S = ladenLassen('sterne', {}); if (!(S[e.stufe] >= e.sterne)) { S[e.stufe] = e.sterne; merken('sterne', S); } if (n > ich_.stufe && (!ALLES_OFFEN || e.stufe <= ich_.stufe)) { ich_.stufe = n; merken('stufe', n); } const l = waehlbar(); if (l.includes(n)) waehlen(n, a); else waehlen(l.filter((x) => x <= n).at(-1) ?? l[0]); }
   if (netz?.allein) melde('alleinEnde', { ort: e.ort, abend: e.abend, sterne: e.sterne, geld: e.geld, bedient: e.bedient, vertuscht: e.vertuscht, entdeckt: e.entdeckt, erfuellt: e.erfuellt, motto: (e.motto || []).join('+'), gegangen: e.gegangen, braende: e.braende, sekunden: Math.round(st.z.t) });
   const probe = !!ORTE[st.z.ort]?.probe, wo = probe ? 'rekord.' + st.z.ort : 'rekord', alt = ladenLassen(wo, 0), rekord = e.geld > alt && alt > 0 && !fremd; if (e.geld > alt && !fremd) merken(wo, e.geld);      // jeder Versuch hat seinen eigenen Rekord
   const mein = e.titel?.find((t) => t.von === st.ich), da = ladenLassen('titel', []), neu = !!mein && !da.includes(mein.id); if (neu) merken('titel', [...da, mein.id]); kuecheMerken(st.z);
-  ui.zeitung(e, { kueche: { kasse: st.z.kasse, besitz: st.z.besitz }, rekord, bester: alt, sammlung: { mein, neu, da: neu ? [...da, mein.id] : da }, weiter: () => { if (st.z?.phase !== 'ende') { ui.fensterZu(); return; } vorhangZu(HALLE); setTimeout(() => { ui.fensterZu(); if (st === stand && st.z?.phase === 'ende') sende({ t: 'halle' }); }, VORHANG * 1000); }, menue: verlassen, dazu: welt.buehne?.zeitung?.(e), nochmals: probe ? () => { ui.fensterZu(); if (st === stand && st.z?.phase === 'ende') sende({ t: 'start' }); } : null });
+  ui.zeitung(e, { kasse: probe ? null : kassenzeile(st.z, e, postkarte), dann: probe ? null : wieWeiter(st.z, e), rekord, bester: alt, sammlung: { mein, neu, da: neu ? [...da, mein.id] : da }, weiter: () => { if (st.z?.phase !== 'ende') { ui.fensterZu(); return; } vorhangZu(HALLE); setTimeout(() => { ui.fensterZu(); if (st === stand && st.z?.phase === 'ende') sende({ t: 'halle' }); }, VORHANG * 1000); }, menue: verlassen, dazu: welt.buehne?.zeitung?.(e), nochmals: probe ? () => { ui.fensterZu(); if (st === stand && st.z?.phase === 'ende') sende({ t: 'start' }); } : null });
 }
 function verdrahten() {
   const st = stand, ort = (m) => m.raum || STATIONEN[m.z]?.raum || st.z.sp[m.wer]?.raum || st.z.gaeste[m.g]?.raum || null; let sagtZuletzt = {};
-  st.auf('d', (d) => { if (st !== stand) return; if ('kasse' in d || 'besitz' in d || 'vorliebe' in d) kuecheMerken(st.z); if ('ziel' in d) zielVorbereiten(); dochNicht(); });
+  st.auf('d', (d) => { if (st !== stand) return; if ('kasse' in d || 'besitz' in d || 'bezahlt' in d || 'vorliebe' in d) kuecheMerken(st.z); if ('ziel' in d) zielVorbereiten(); dochNicht(); });
   st.auf('alles', () => { if (st !== stand) return; losgeschickt = false; zeitungAb = 0; umziehen(st); kuecheMerken(st.z); ui.alteSterne = null; if (st.z.phase === 'abend') { ui.karten(null); ui.fensterZu(); if (netz?.allein) { netz.pause = false; ton.pause(document.hidden); } } if (st.z.phase === 'ende' && st.z.ende && !ui.offen) zeitungAuf(st, !st.z.ende.titel?.some((t) => t.von === st.ich)); if (inHalle()) { document.body.classList.add('halle'); ui.fensterZu(); ui.alarm(null); zielVorbereiten(); if (!ladenLassen('hallenrundgang', false)) { merken('hallenrundgang', true); ui.ansageText('Die Lagerhalle', 'Hier fängt jede Schicht an. Stellt Geräte auf den gelben Wagen, dann steigt in den Lieferwagen.', 7); } } });
   st.auf('e', (m) => {
     if (st !== stand) return; welt.ereignis(m, st); const r = ort(m), k = KLANG[m.e]; if (k && !(mini && m.wer === ich.id && ['platsch', 'sauber', 'schoepft'].includes(m.e))) ton.klang(k[0], k[1] ?? 1, r && r !== ich.raum ? r : null);
@@ -278,6 +289,7 @@ function verdrahten() {
       case 'zwickAus': if (m.wer === ich.id) ui.ruf('Er lässt los!'); break;
       case 'wecker': { const fr = STATIONEN[m.z]?.art === 'fritteuse', wo = fr ? (PLAN.FRITTEUSEN.length > 1 ? `Fritteuse ${PLAN.FRITTEUSEN.indexOf(m.z) + 1}` : 'Die Fritteuse') : STATIONEN[m.z]?.rost ? 'Der Rost' : `Pfanne ${PFANNEN.indexOf(m.z) + 1}`; ton.klang(fr ? 'pieps' : 'wecker', ich.raum === 'k' ? 1 : 0.6); ui.meldung(m.was === 'gut' ? `${wo} ist fertig: heraus damit!` : m.was === 'wenden' ? `Der Wecker klingelt: ${wo} wenden!` : `${wo}: schnell, gleich ist es schwarz!`, m.was === 'eilt' ? 'warnung' : ''); break; }
       case 'gekauft': ton.klang('kasse'); ui.meldung(`${st.z.sp[m.wer]?.name || 'Jemand'} kauft: ${GERAETE[m.was].name}. Steht jetzt in Fach ${FACH_VON[m.was].nr}.`, 'gut'); break;
+      case 'angezahlt': halle.angezahlt(m.ort, m.wer !== ich.id ? st.z.sp[m.wer]?.name : null); break;
       case 'mitgebracht': ui.meldung(`Neu im Lager: ${m.was.map((g) => GERAETE[g].name).join(', ')} (mitgebracht).`, 'gut'); break;
       // Lagerhalle: aufladen, bereit sein, abfahren
       case 'geladen': ton.klang(m.wurf ? 'gut' : 'legt', 0.9); if (m.wurf && m.wer === ich.id) ui.ruf('Volltreffer!', 'gut'); break; case 'passtNicht': ton.klang('schlecht', 0.6); ui.ruf('Heute kein Platz in dieser Küche'); break; case 'wagenVoll': ton.klang('schlecht', 0.6); ui.ruf('Der Wagen ist voll'); break;
@@ -317,7 +329,7 @@ const kopfOrt = (f, h = 1.62) => (!f?.visible ? null : f.imHand ? { x: welt.b * 
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
-    langsam = 0.2; ui.kopf(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hinweis(z, hier, tipp) : null; ui.hinweis(tipp?.text || ''); ui.karten(z.phase === 'wahl' && ui.fensterArt !== 'menue' ? z : null, s.id, (k) => sende({ t: 'stimme', k })); halle.schritt(stand, ich, netz && !netz.allein ? code : null);
+    langsam = 0.2; ui.kopf(z); sparUhr.schritt(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hinweis(z, hier, tipp) : null; ui.hinweis(tipp?.text || ''); ui.karten(z.phase === 'wahl' && ui.fensterArt !== 'menue' ? z : null, s.id, (k) => sende({ t: 'stimme', k })); halle.schritt(stand, ich, netz && !netz.allein ? code : null);
     const gast = Object.values(z.gaeste).find((g) => ['zurKueche', 'inKueche'].includes(g.zustand)); if (gast) { const l = []; if (PLAN.HEISS.some((p) => z.gef[p]?.feuer > 0)) l.push('Feuer löschen'); if (Object.values(z.boden).some((b) => b.raum === 'k')) l.push('Boden aufräumen'); if (Object.values(z.pfuetzen).some((p) => p.raum === 'k')) l.push('Pfützen wischen'); if (z.hummer.los) l.push('Hummer fangen'); ui.alarm(gast.dienst ? (gast.zustand === 'inKueche' ? 'KONTROLLGANG!' : 'DER KONDUKTEUR KOMMT!') : gast.zustand === 'inKueche' ? 'KÜCHENBESICHTIGUNG!' : 'JEMAND WILL IN DIE KÜCHE!', l.length ? l.join(' · ') : 'Alles sauber. Lächeln!'); } else ui.alarm(null);
     qualmt = PFANNEN.concat(PLAN.FRITTEUSEN).filter((p) => steht(z, p) && z.gef[p].hitze && !z.gef[p].feuer && z.gef[p].teile.some((t) => Math.max(...t.b) > (STATIONEN[p].art === 'fritteuse' ? 1.9 : HERD.feuerAb))); brennt = PLAN.HEISS.filter((p) => z.gef[p]?.feuer > 0); const feuer = brennt.length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer, qualmt.length); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
   }

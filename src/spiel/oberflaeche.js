@@ -1,9 +1,10 @@
 // Alles, was nicht 3D ist: Zettel, Uhr, Knöpfe, Sprechblasen, Fragen, Zeitung. Texte von Spielern nur über textContent.
-import { GERICHTE, ZUTATEN, FARBEN, RUFE, ABEND, MAX_SPIELER, MOTTOS, KARTEN, WUNSCH, TITEL, GERAETE } from '../gemeinsam/daten.js';
+import { GERICHTE, ZUTATEN, FARBEN, RUFE, ABEND, MAX_SPIELER, MOTTOS, KARTEN, WUNSCH, TITEL } from '../gemeinsam/daten.js';
 import { rezept } from '../gemeinsam/wuensche.js';
 import { nenne } from '../gemeinsam/sicht.js';
 import { STATIONEN, RAUM, PLAN } from '../gemeinsam/grundriss.js';
-import { LEITER, ORTE, FINALE, regeln, datenVon, gerichteVon, hier, stunde } from '../gemeinsam/orte/index.js';
+import { ORTE, FINALE, regeln, datenVon, gerichteVon, hier, stunde } from '../gemeinsam/orte/index.js';
+import { franken } from '../gemeinsam/anzahlung.js';
 import { koerper } from '../gemeinsam/form.js';
 import { bildchen, tellerFoto } from './bildchen.js';
 
@@ -23,7 +24,7 @@ const BILD = {
 };
 let sternNr = 0; const stern = (n) => { const id = `st${sternNr++}`; return `<svg class="stern" viewBox="0 0 24 24"><defs><linearGradient id="${id}"><stop offset="${n * 50}%" stop-color="#f7c53c"/><stop offset="${n * 50}%" stop-color="#0a1c11"/></linearGradient></defs><path d="M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z" fill="url(#${id})" stroke="#c98d22" stroke-width="1.200"/></svg>`; };      // Jeder Stern hat seinen eigenen Verlauf: Teilten sie sich einen, blieben alle leer, sobald der erste gerade ausgeblendet ist (die Uhr in der Halle)
 const uhrzeit = (z) => { const m = Math.floor(stunde(z) * 60 + 1e-6); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };      // vier Stunden je Abend, in der Mensa von halb zwölf bis eins
-const geld = (n) => `Fr. ${n}.–`;
+const geld = (n) => `Fr. ${franken(n)}.–`;
 /** Der Sonderwunsch in wenigen Worten, beim Monogramm mit dem Buchstaben */
 /** Wo ein Gast bedient wird: «Tisch 3», an der Schiene «Platz 2» (sein Platz an der Durchreiche). Leer, wenn er weder sitzt noch ansteht */
 /** Goldener Ochsen: die Laune des Stammtischs (0 bis 100) in einem Wort. Die Stufen sind die, nach denen er am Schluss zahlt */
@@ -162,16 +163,13 @@ export class Oberflaeche {
     const V = ORTE[e.ort]?.probe ? regeln(e.ort).haken || {} : null, zahlen = E('div', 'zahlen'); for (const [n, t] of V?.zahlen?.(e, geld) || [[geld(e.geld), 'Einnahmen'], [e.bedient, 'Gäste satt'], [e.gegangen, 'davongelaufen'], regeln(e.ort).wuensche ? [e.erfuellt, 'Wünsche erfüllt'] : e.ort === 'zug' ? (e.abend >= 2 ? [e.wein || 0, 'Tassen Kaffee'] : [e.gaeste || 0, 'Reisende im Wagen']) : [e.car || 0, 'aus dem Car satt'], [e.vertuscht, 'Pannen vertuscht'], [e.entdeckt, 'Pannen entdeckt'], [e.braende, 'Brände']]) { const d = E('div'); d.append(E('b', '', String(n)), t); zahlen.append(d); }
     if (e.fest) [[1, e.fest.happen, 'Häppchen gereicht'], [2, e.fest.torte, 'Tortenstücke verteilt'], [3, e.fest.ohne, 'gehen leer aus'], [6, e.fest.boden, 'am Boden gelandet']].forEach(([i, n, t]) => zahlen.children[i].replaceChildren(E('b', '', String(n)), t));      // Hochzeit am See: Dort zählt anderes als Teller und Brände
     const rek = E('div', 'titelliste'); for (const t of e.titel || []) { const d = E('div'), im = E('img'), x = E('div'); im.src = this.bild('koch' + t.farbe); x.append(E('small', '', t.name), E('b', '', TITEL[t.id].titel), E('span', '', TITEL[t.id].text(t.n))); d.append(im, x); if (o.sammlung?.neu && t === o.sammlung.mein) d.append(E('i', 'stempel', 'Neu!')); rek.append(d); }
-    const S = o.sammlung, alle = Object.keys(TITEL), fehlt = S ? alle.filter((x) => !S.da.includes(x)).sort(() => Math.random() - 0.5).slice(0, 2).map((x) => `«${TITEL[x].titel}»`) : [], zieht = !e.zu && e.weiter ? ORTE[e.weiter] : null, folgt = LEITER[LEITER.indexOf(ORTE[e.ort]) + 1], morgen = e.zu || V ? '' : zieht ? ORTE[e.ort].abschied + (folgt && folgt !== zieht ? ` (Die Stationen dazwischen werden noch gebaut: Vorerst geht es direkt ins ${zieht.name}.)` : '') : vorschau(e.abend + 1, e.ort);
+    const S = o.sammlung, alle = Object.keys(TITEL), fehlt = S ? alle.filter((x) => !S.da.includes(x)).sort(() => Math.random() - 0.5).slice(0, 2).map((x) => `«${TITEL[x].titel}»`) : [], dann = e.zu || V ? null : o.dann, morgen = e.zu || V ? '' : dann?.ort ? dann.text : vorschau(e.abend + 1, e.ort) || dann?.text || '';      // dann: wie es weitergeht (wieWeiter in anzahlung.js)
     const sam = S ? E('p', 'sammlung', fehlt.length ? `Deine Titelsammlung: ${S.da.length} von ${alle.length}. Dir fehlt zum Beispiel noch ${fehlt.join(' und ')}.` : `Deine Titelsammlung ist komplett: alle ${alle.length}! Die goldene Ente verneigt sich.`) : null;
     const al = E('div', 'album'); for (const a of e.album.slice().sort((x, y) => x.note - (x.wunsch ? 4 : 0) - y.note + (y.wunsch ? 4 : 0)).slice(0, 10)) { const f = E('figure'), im = E('img'); im.src = tellerFoto(this.welt, a.teller); f.append(im, E('figcaption', '', GERICHTE[a.gericht].name)); if (a.zeile) f.append(E('em', a.note ? 'vert' : '', a.zeile));      // zeile: was ein Versuch dazu sagt (proben/)
       if (a.wunsch) f.append(E('em', a.erfuellt ? 'wunsch' : 'wunsch nicht', `Wunsch: ${datenVon(e.ort || FINALE).WUENSCHE[a.wunsch]?.kurz || 'etwas Besonderes'}`)); const offen = a.makel.filter((m) => m.sichtbar && !m.wunsch), zu = a.makel.filter((m) => !m.sichtbar); if (offen.length) f.append(E('em', '', offen.map(nenne).join(', '))); if (zu.length) f.append(E('em', 'vert', 'unter der Sauce: ' + zu.map(nenne).join(', '))); al.append(f); }
     const r = E('div', 'reihe'); r.append(...(o.nochmals ? [this.knopfE('gruen', 'Nochmals!', o.nochmals), this.knopfE('creme', 'Zurück in die Halle', o.weiter)] : [this.knopfE('gruen', 'Zurück in die Halle', o.weiter)]), this.knopfE('creme', 'Zum Menü', o.menue)); if (o.rekord) zahlen.firstChild.append(E('i', 'stempel', 'Neuer Rekord!')); else if (o.bester) zahlen.firstChild.append(E('i', 'bester', `Rekord: ${geld(o.bester)}`));
-    if (morgen) { const m = E('p', 'morgen'); m.append(E('b', '', zieht ? 'Und dann: ' : 'Morgen: '), morgen); r.prepend(m); }
-    // Kasse: Gekauft wird in der Lagerhalle. Hier steht nur, was man sich dort leisten könnte
-    const kasse = E('p', 'kassenzeile'), kann = Object.keys(GERAETE).filter((g) => !o.kueche.besitz.includes(g) && GERAETE[g].preis <= o.kueche.kasse), naechstes = Object.keys(GERAETE).filter((g) => !o.kueche.besitz.includes(g)).sort((a, b) => GERAETE[a].preis - GERAETE[b].preis)[0];
-    kasse.append(E('b', '', `In der Kasse: ${geld(o.kueche.kasse)}`), kann.length ? ` Das reicht in der Halle für: ${kann.map((g) => GERAETE[g].name).join(' oder ')}.` : naechstes ? ` Noch ${geld(GERAETE[naechstes].preis - o.kueche.kasse)}, dann reicht es in der Halle für: ${GERAETE[naechstes].name}.` : ' Im Regal steht schon alles, was es zu kaufen gibt.');
-    k.append(h, E('h2', '', e.zeile), ...(regeln(e.ort || FINALE).sterne === false ? [] : [s]), zahlen, ...(o.dazu ? [o.dazu] : []), ...(V ? [al] : [kasse]), ...(rek.children.length ? [rek] : []), ...(sam && !V ? [sam] : []), ...(V ? [] : [al]), r); this.fenster(k);      // V: Ein Versuch zählt nicht für Kasse und Laufbahn, dafür kommen die Bilder zuerst
+    if (morgen) { const m = E('p', 'morgen'); m.append(E('b', '', dann?.ort ? 'Und dann: ' : 'Morgen: '), morgen); r.prepend(m); }
+    k.append(h, E('h2', '', e.zeile), ...(regeln(e.ort || FINALE).sterne === false ? [] : [s]), zahlen, ...(o.dazu ? [o.dazu] : []), ...(V ? [al] : [o.kasse]), ...(rek.children.length ? [rek] : []), ...(sam && !V ? [sam] : []), ...(V ? [] : [al]), r); this.fenster(k);      // V: Ein Versuch zählt nicht für Kasse und Laufbahn, dafür kommen die Bilder zuerst
   }
   menue(o) {
     const k = E('div', 'karte papier'), g = E('div', 'regler'), regler = (t, w, fn) => { const i = E('input'); i.type = 'range'; i.min = 0; i.max = 100; i.value = w * 100; i.oninput = () => fn(i.value / 100); g.append(E('span', '', t), i); }, haken = (t, w, fn) => { const i = E('input'); i.type = 'checkbox'; i.checked = w; i.onchange = () => fn(i.checked); g.append(E('span', '', t), i); };

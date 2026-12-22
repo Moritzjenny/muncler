@@ -2,17 +2,23 @@
 // und alle Schilder zusammen sind EIN Netz. Ändert sich etwas (gekauft, aufgeladen), werden nur die Ecken neu gelegt, nie neu gemalt.
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, Matrix4, Mesh, MeshLambertMaterial, SRGBColorSpace, Vector3 } from 'three';
 import { FAECHER } from '../../../gemeinsam/orte/lager.js';
-import { GERAETE } from '../../../gemeinsam/daten.js';
+import { ANZAHLUNG, GERAETE } from '../../../gemeinsam/daten.js';
+import { franken } from '../../../gemeinsam/anzahlung.js';
 import { UMRISS } from './umrisse.js';
 
 const B = 2048, GRUEN = '#17402f', CREME = '#f8ecd0', v = new Vector3(), EINS = new Matrix4(), WEISS = new Color(1, 1, 1);
 /** Felder auf der Leinwand: { Name: [x, y, Breite, Höhe] }. So hoch wie nötig wird die Leinwand von selbst */
 export const FELD = {};
 let H = 0; { let x = 4, y = 4, hoch = 0; const feld = (name, b, h) => { if (x + b > B) { x = 4; y += hoch + 6; hoch = 0; } FELD[name] = [x, y, b, h]; x += b + 6; hoch = Math.max(hoch, h); };
-  for (const f of FAECHER) feld('t' + f.nr, 400, 240); feld('t?', 400, 240); for (const f of FAECHER) if (f.geraet) feld('p' + f.nr, 330, 126); for (const f of FAECHER) if (f.geraet) feld('n' + f.nr, 210, 110); for (const n of [1, 2, 3]) feld('g' + n, 128, 128); H = Math.ceil((y + hoch + 4) / 8) * 8; }
+  for (const f of FAECHER) feld('t' + f.nr, 400, 240); for (const o in ANZAHLUNG) feld('a' + o, 330, 126); feld('unser', 470, 150); for (const f of FAECHER) if (f.geraet) feld('p' + f.nr, 330, 126); for (const f of FAECHER) if (f.geraet) feld('n' + f.nr, 210, 110); for (const n of [1, 2, 3]) feld('g' + n, 128, 128); H = Math.ceil((y + hoch + 4) / 8) * 8; }
 
 function rund(x, a, b, w, h, r) { x.beginPath(); x.roundRect(a, b, w, h, r); }
 function passend(x, text, breite, gross, art = '700') { for (let g = gross; g > 12; g -= 2) { x.font = `${art} ${g}px Bitter, Georgia, serif`; if (x.measureText(text).width <= breite) break; } }
+/** Ein gelbes Preisschild mit abgeschnittenen Ecken: an den Fächern und an den Postkarten, die noch niemand bezahlt hat */
+function preisschild(x, [a, b, w, h], preis, k = 30) {
+  x.beginPath(); for (const [i, p, q] of [[0, k, 4], [1, w - k, 4], [1, w - 4, k], [1, w - 4, h - k], [1, w - k, h - 4], [1, k, h - 4], [1, 4, h - k], [1, 4, k]]) x[i ? 'lineTo' : 'moveTo'](a + p, b + q); x.closePath(); x.fillStyle = '#f6bb2c'; x.fill(); x.strokeStyle = '#c98a10'; x.lineWidth = 5; x.stroke();
+  x.fillStyle = '#2b2008'; x.textAlign = 'center'; const t = `Fr. ${preis}.–`; passend(x, t, w - 50, 78); x.fillText(t, a + w / 2, b + h / 2 + 5);
+}
 function malen(x) {
   x.clearRect(0, 0, B, H); x.textBaseline = 'middle'; x.lineJoin = x.lineCap = 'round';
   for (const f of FAECHER) {
@@ -22,10 +28,10 @@ function malen(x) {
     x.save(); x.strokeStyle = f.geraet || f.text ? GRUEN : '#8d9a92'; if (UMRISS[f.nr]) { x.translate(w / 2 + 14, f.text || f.geraet ? 92 : 122); x.scale(3.1, 3.1); x.translate(-32, -25); x.lineWidth = 2.5; x.stroke(new Path2D(UMRISS[f.nr])); } else { x.lineWidth = 7; x.setLineDash([18, 15]); rund(x, w / 2 - 62, 60, 124, 124, 14); x.stroke(); } x.restore();
     if (f.geraet || f.text) { x.fillStyle = GRUEN; passend(x, f.name, w - 34, 44); x.fillText(f.name, w / 2, h - 31); } else if (reserve) { x.fillStyle = '#8d9a92'; x.font = '700 28px Bitter, Georgia, serif'; x.fillText('frei', w / 2, 122); } x.restore();
   }
-  { const [a, b, w, h] = FELD['t?']; x.fillStyle = '#2b5a41'; x.fillRect(a - 2, b - 2, w + 4, h + 4); x.strokeStyle = '#7fa38c'; x.lineWidth = 6; x.setLineDash([20, 14]); rund(x, a + 14, b + 14, w - 28, h - 28, 14); x.stroke(); x.setLineDash([]); x.fillStyle = '#f0d9a0'; x.textAlign = 'center'; x.font = '700 170px Bitter, Georgia, serif'; x.fillText('?', a + w / 2, b + h / 2 + 8); }      // Postkarte eines Orts, den man noch nicht kennt
+  for (const o in ANZAHLUNG) preisschild(x, FELD['a' + o], franken(ANZAHLUNG[o]));      // Postkarten: Was noch jemandem gehört, hat ein Preisschild, was euch gehört, den Stempel
+  { const [a, b, w, h] = FELD.unser; x.fillStyle = '#fff7e6'; rund(x, a + 2, b + 2, w - 4, h - 4, 20); x.fill(); x.strokeStyle = x.fillStyle = '#c4262c'; x.lineWidth = 7; rund(x, a + 11, b + 11, w - 22, h - 22, 14); x.stroke(); x.lineWidth = 4; rund(x, a + 23, b + 23, w - 46, h - 46, 8); x.stroke(); x.textAlign = 'center'; passend(x, 'GEHÖRT UNS', w - 76, 72); x.fillText('GEHÖRT UNS', a + w / 2, b + h / 2 + 5); }
   for (const f of FAECHER) if (f.geraet) {
-    { const [a, b, w, h] = FELD['p' + f.nr], k = 30; x.beginPath(); for (const [i, p, q] of [[0, k, 4], [1, w - k, 4], [1, w - 4, k], [1, w - 4, h - k], [1, w - k, h - 4], [1, k, h - 4], [1, 4, h - k], [1, 4, k]]) x[i ? 'lineTo' : 'moveTo'](a + p, b + q); x.closePath(); x.fillStyle = '#f6bb2c'; x.fill(); x.strokeStyle = '#c98a10'; x.lineWidth = 5; x.stroke();
-      x.fillStyle = '#2b2008'; x.textAlign = 'center'; const preis = `Fr. ${GERAETE[f.geraet].preis}.–`; passend(x, preis, w - 50, 78); x.fillText(preis, a + w / 2, b + h / 2 + 5); }
+    preisschild(x, FELD['p' + f.nr], GERAETE[f.geraet].preis);
     { const [a, b, w, h] = FELD['n' + f.nr]; x.fillStyle = CREME; rund(x, a + 2, b + 2, w - 4, h - 4, 16); x.fill(); x.fillStyle = GRUEN; x.textAlign = 'center'; x.font = '700 62px Bitter, Georgia, serif'; x.fillText(f.nr, a + 58, b + h / 2 + 4); x.fillStyle = '#2f8f4e'; x.beginPath(); x.arc(a + 152, b + h / 2, 42, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 12; x.beginPath(); x.moveTo(a + 133, b + 56); x.lineTo(a + 147, b + 71); x.lineTo(a + 173, b + 40); x.stroke(); }
   }
   for (const n of [1, 2, 3]) { const [a, b, w] = FELD['g' + n]; x.fillStyle = '#c98a10'; x.beginPath(); x.arc(a + w / 2, b + w / 2, 62, 0, 7); x.fill(); x.fillStyle = '#f7c53c'; x.beginPath(); x.arc(a + w / 2, b + w / 2, 53, 0, 7); x.fill(); x.fillStyle = '#2b2008'; x.textAlign = 'center'; x.font = '700 84px Bitter, Georgia, serif'; x.fillText(String(n), a + w / 2, b + w / 2 + 5); }

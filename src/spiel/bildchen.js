@@ -9,7 +9,7 @@ import * as G from './geraete.js';
 import { sammlungDa } from './edel/dinge.js';
 import { PLAN, amOrt } from '../gemeinsam/grundriss.js';
 import { datenVon, gerichteVon, regeln } from '../gemeinsam/orte/index.js';
-import { GERAETE } from '../gemeinsam/daten.js';
+import { GERAETE, WIRTE } from '../gemeinsam/daten.js';
 import { scheite, caquelon } from './orte/huette/dinge.js';      // Berghütte
 
 const szene = new Scene(), kamera = new PerspectiveCamera(24, 1, 0.05, 40), licht = new DirectionalLight(0xfff0d4, 2.4);
@@ -60,15 +60,20 @@ const REZEPTE = {
 };
 Object.assign(REZEPTE, { broetli: [() => netz(stueck('broetli')), { von: [0.2, 0.8, 1] }], torte: [() => netz(stueck('torte')), { von: [0.3, 0.9, 1] }] });      // Speisewagen
 const G_teller = () => { const t = new TellerBild(); t.zeige({ teile: [], sauce: [], gruen: [] }); return t; };
+/** Das Gesicht eines Gasts, samt Hut und Schultern, egal wie gross er ist: die Verpächter an der Einsatztafel */
+function gesicht(welt, art) {
+  const f = new Figur(art); for (let i = 0; i < 20; i++) f.schritt(0.03, { x: 0, y: 0, z: 0, w: 0.3 }); f.schatten.visible = false; f.updateMatrixWorld(true); const k = new Box3().setFromObject(f.kopf), m = k.getCenter(new Vector3()), h = Math.max(k.max.y - k.min.y, (k.max.x - k.min.x) * 0.9), r = h * 0.6;
+  return foto(welt, f, { gross: 160, kasten: new Box3(new Vector3(m.x - r, k.max.y + h * 0.05 - r * 2, m.z - 0.1), new Vector3(m.x + r, k.max.y + h * 0.05, m.z + 0.1)), von: [0, 0.1, 1], weit: 0.72 });
+}
 const fertig = new Map();
 export function bildchen(welt, name) {
   if (name === 'kaese' && PLAN.HOLZOFEN) name = 'kaesekeil';      // Berghütte: Käse ist dort ein Keil vom Rad (in der Mensa: die Reibe)
-  if (fertig.has(name)) return fertig.get(name); let b; if (name.startsWith('m-')) { const n = name.slice(2), [von, weit] = KARTENBLICK[n]; b = foto(welt, KARTENBILD[n](), { gross: 300, von, weit }); } else if (name.startsWith('koch')) { const f = new Figur(name); for (let i = 0; i < 20; i++) f.schritt(0.03, { x: 0, y: 0, z: 0, w: 0.25 }); f.children[0].visible = false; b = foto(welt, f, { gross: 160, kasten: new Box3(new Vector3(-0.42, 0.62, -0.3), new Vector3(0.42, 1.62, 0.3)), von: [0, 0.12, 1], weit: 0.86 }); } else { const [f, o] = REZEPTE[name] || REZEPTE.teller; b = foto(welt, f(), o); }
+  if (fertig.has(name)) return fertig.get(name); let b; if (name.startsWith('m-')) { const n = name.slice(2), [von, weit] = KARTENBLICK[n]; b = foto(welt, KARTENBILD[n](), { gross: 300, von, weit }); } else if (name.startsWith('koch')) { const f = new Figur(name); for (let i = 0; i < 20; i++) f.schritt(0.03, { x: 0, y: 0, z: 0, w: 0.25 }); f.children[0].visible = false; b = foto(welt, f, { gross: 160, kasten: new Box3(new Vector3(-0.42, 0.62, -0.3), new Vector3(0.42, 1.62, 0.3)), von: [0, 0.12, 1], weit: 0.86 }); } else if (name.startsWith('wirt-')) b = gesicht(welt, name.slice(5)); else { const [f, o] = REZEPTE[name] || REZEPTE.teller; b = foto(welt, f(), o); }
   if (sammlungDa('dinge') && sammlungDa(PLAN.id)) fertig.set(name, b); return b;      // Fehlen noch Dinge des Orts, wird später noch einmal fotografiert
 }
 /** Alle Bildchen, die an einem Ort auf Zetteln, Werkzeugen, Karten und im Geräteladen vorkommen, als Arbeiten: Jede fotografiert eines. So liegen sie bereit, statt mitten im Spiel (ein neuer Zettel!) aufzuhalten */
 export function bildchenVoraus(welt, ort) {
-  const alt = PLAN.id, P = amOrt(ort), R = regeln(ort), D = datenVon(ort); amOrt(alt); if (P.HALLE) return [...Object.keys(GERAETE), 'koch0', 'koch1', 'koch2', 'koch3'].map((n) => () => bildchen(welt, n));      // Lagerhalle: die Ladeliste und die Mannschaft
+  const alt = PLAN.id, P = amOrt(ort), R = regeln(ort), D = datenVon(ort); amOrt(alt); if (P.HALLE) return [...Object.keys(GERAETE), 'koch0', 'koch1', 'koch2', 'koch3', ...Object.values(WIRTE).map((v) => 'wirt-' + v.figur)].map((n) => () => bildchen(welt, n));      // Lagerhalle: die Ladeliste, die Mannschaft und die Verpächter
   const l = new Set([...gerichteVon(ort).flatMap((g) => D.GERICHTE[g].teile.map((t) => t.z)), 'sauce', 'dressing', 'salz', 'gruen', 'messer', 'teller', P.TUNKE?.art, P.TUNKE2?.art, R.getraenk === 'kaffee' && 'kaffee', R.getraenk === 'zapf' && 'bier', ...R.laden, 'koch0', 'koch1', 'koch2', 'koch3', ...(R.karten ? Object.keys(KARTENBILD).map((n) => 'm-' + n) : [])]);
   return [...l].filter(Boolean).map((n) => () => { const da = PLAN.id; amOrt(ort); try { bildchen(welt, n); } finally { amOrt(da); } });
 }
