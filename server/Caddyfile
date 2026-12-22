@@ -1,6 +1,9 @@
 # Liegt auf dem Server unter /etc/caddy/Caddyfile.
 # wss://play.muncler.ch/kueche    -> Spielserver der Muncler Cuisine (Node, Port 9110)
 # https://play.muncler.ch/admin   -> Admin-Seite (Anmeldeformular, Daten nur mit Login)
+# Weitere Seiten auf demselben Server, z. B. play.skarvar.com. Jede liegt dort als eigene Datei in diesem Ordner, nicht in diesem Repo.
+import /etc/caddy/seiten/*.caddy
+
 play.muncler.ch {
 	redir /admin /admin/
 	# Die Daten gibt es nur mit Benutzer und Passwort (die Seite selbst zeigt nur das Anmeldeformular)
