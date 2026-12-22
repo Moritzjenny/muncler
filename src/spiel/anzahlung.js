@@ -2,7 +2,7 @@
 // Die Regeln stehen in gemeinsam/anzahlung.js, Preise und Verpächter in gemeinsam/daten.js (ANZAHLUNG, WIRTE). Alle Klassen beginnen mit az- (spiel.css)
 import { $, E, abendName, geld } from './oberflaeche.js';
 import { GERAETE, WIRTE } from '../gemeinsam/daten.js';
-import { LEITER, ORTE } from '../gemeinsam/orte/index.js';
+import { LEITER, ORTE, regeln } from '../gemeinsam/orte/index.js';
 import { danach, franken, preis, sparziel } from '../gemeinsam/anzahlung.js';
 
 /** «die Chilbi» am Satzanfang */
@@ -32,11 +32,11 @@ export function stempel(seit = null) {
 }
 
 // ---------- In der Zeitung ----------
-/** Was in der Kasse ist, und wohin es damit geht: Das Ziel steht vorne, Geräte sind Nebensache. karte: die kleine Postkarte des Ziels */
+/** Was in der Kasse ist, und wohin es damit geht: Das Ziel steht vorne, Geräte sind Nebensache (zuerst die, die an diesem Ort Platz haben). karte: die kleine Postkarte des Ziels */
 export function kassenzeile(z, e, karte) {
   const Z = sparziel(z), reicht = !!Z && !Z.fehlt, ort = Z && WIRTE[Z.ort].der, da = `In der Kasse: ${franken(z.kasse)}\u00a0Franken.`, k = E('div', 'kassenzeile az-kasse' + (reicht ? ' az-reicht' : '')), t = E('div'), satz = E('p');
   if (reicht) satz.append(E('b', '', 'Das reicht:'), ` ${gross(ort)} gehört euch, sobald ihr in der Halle zahlt.`); else satz.append(E('b', '', da), Z ? ` Noch ${franken(Z.fehlt)}, dann gehört euch ${ort}.` : ' Es gehört euch schon alles, was man anzahlen kann.');
-  const fehlt = Object.keys(GERAETE).filter((g) => !z.besitz.includes(g)).sort((a, b) => GERAETE[a].preis - GERAETE[b].preis), kann = fehlt.filter((g) => GERAETE[g].preis <= z.kasse), nenne = (g) => `${GERAETE[g].name} (${geld(GERAETE[g].preis)})`;
+  const hier = regeln(e.ort).laden, fehlt = Object.keys(GERAETE).filter((g) => !z.besitz.includes(g)).sort((a, b) => hier.includes(b) - hier.includes(a) || GERAETE[a].preis - GERAETE[b].preis), kann = fehlt.filter((g) => GERAETE[g].preis <= z.kasse), nenne = (g) => `${GERAETE[g].name} (${geld(GERAETE[g].preis)})`;
   t.append(satz, ...(Z ? [balken(Z.hat / Z.preis, { war: (Z.hat - e.geld) / Z.preis, heute: e.geld / Z.preis, text: e.geld > 0 ? `heute +${franken(e.geld)} Franken` : `${franken(Z.hat)} / ${franken(Z.preis)}` })] : []));
   t.append(E('small', '', `${reicht ? da + ' ' : ''}${kann.length ? `Im Regal ginge auch: ${kann.slice(0, 3).map(nenne).join(', ')}${kann.length > 3 ? ' und mehr' : ''}.` : fehlt.length ? `Das nächste Gerät im Regal: ${nenne(fehlt[0])}.` : 'Im Regal steht schon alles, was es zu kaufen gibt.'}`)); if (Z && karte) k.append(karte(Z.ort, 'az-klein')); k.append(t); return k;
 }

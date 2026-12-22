@@ -17,7 +17,7 @@ function passend(x, text, breite, gross, art = '700') { for (let g = gross; g > 
 /** Ein gelbes Preisschild mit abgeschnittenen Ecken: an den Fächern und an den Postkarten, die noch niemand bezahlt hat */
 function preisschild(x, [a, b, w, h], preis, k = 30) {
   x.beginPath(); for (const [i, p, q] of [[0, k, 4], [1, w - k, 4], [1, w - 4, k], [1, w - 4, h - k], [1, w - k, h - 4], [1, k, h - 4], [1, 4, h - k], [1, 4, k]]) x[i ? 'lineTo' : 'moveTo'](a + p, b + q); x.closePath(); x.fillStyle = '#f6bb2c'; x.fill(); x.strokeStyle = '#c98a10'; x.lineWidth = 5; x.stroke();
-  x.fillStyle = '#2b2008'; x.textAlign = 'center'; const t = `Fr. ${preis}.–`; passend(x, t, w - 50, 78); x.fillText(t, a + w / 2, b + h / 2 + 5);
+  x.fillStyle = '#2b2008'; x.textAlign = 'center'; const t = `Fr. ${franken(preis)}.–`; passend(x, t, w - 50, 78); x.fillText(t, a + w / 2, b + h / 2 + 5);
 }
 function malen(x) {
   x.clearRect(0, 0, B, H); x.textBaseline = 'middle'; x.lineJoin = x.lineCap = 'round';
@@ -28,7 +28,7 @@ function malen(x) {
     x.save(); x.strokeStyle = f.geraet || f.text ? GRUEN : '#8d9a92'; if (UMRISS[f.nr]) { x.translate(w / 2 + 14, f.text || f.geraet ? 92 : 122); x.scale(3.1, 3.1); x.translate(-32, -25); x.lineWidth = 2.5; x.stroke(new Path2D(UMRISS[f.nr])); } else { x.lineWidth = 7; x.setLineDash([18, 15]); rund(x, w / 2 - 62, 60, 124, 124, 14); x.stroke(); } x.restore();
     if (f.geraet || f.text) { x.fillStyle = GRUEN; passend(x, f.name, w - 34, 44); x.fillText(f.name, w / 2, h - 31); } else if (reserve) { x.fillStyle = '#8d9a92'; x.font = '700 28px Bitter, Georgia, serif'; x.fillText('frei', w / 2, 122); } x.restore();
   }
-  for (const o in ANZAHLUNG) preisschild(x, FELD['a' + o], franken(ANZAHLUNG[o]));      // Postkarten: Was noch jemandem gehört, hat ein Preisschild, was euch gehört, den Stempel
+  for (const o in ANZAHLUNG) preisschild(x, FELD['a' + o], ANZAHLUNG[o]);      // Postkarten: Was noch jemandem gehört, hat ein Preisschild, was euch gehört, den Stempel
   { const [a, b, w, h] = FELD.unser; x.fillStyle = '#fff7e6'; rund(x, a + 2, b + 2, w - 4, h - 4, 20); x.fill(); x.strokeStyle = x.fillStyle = '#c4262c'; x.lineWidth = 7; rund(x, a + 11, b + 11, w - 22, h - 22, 14); x.stroke(); x.lineWidth = 4; rund(x, a + 23, b + 23, w - 46, h - 46, 8); x.stroke(); x.textAlign = 'center'; passend(x, 'GEHÖRT UNS', w - 76, 72); x.fillText('GEHÖRT UNS', a + w / 2, b + h / 2 + 5); }
   for (const f of FAECHER) if (f.geraet) {
     preisschild(x, FELD['p' + f.nr], GERAETE[f.geraet].preis);
