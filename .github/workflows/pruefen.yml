@@ -16,7 +16,7 @@ jobs:
     name: Prüfungen, Bau und Probe im Browser
     # Fest 24.04 statt «latest»: Der Browser der Probe (Playwright 1.57) kennt neuere Ubuntu noch nicht. Erst mit einem neueren playwright-core anheben
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,10 +33,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: web/raum-*.bin
-          key: raum40-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'src/gemeinsam/tablett.js', 'src/gemeinsam/orte/**', 'package-lock.json') }}
+          key: raum16-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'src/gemeinsam/tablett.js', 'src/gemeinsam/orte/**', 'package-lock.json') }}
       - name: Licht backen
         if: steps.licht.outputs.cache-hit != 'true'
-        run: node raum/backen.mjs 40
+        run: node raum/backen.mjs 16
       - name: Gebackenes Licht aufheben
         if: steps.licht.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

@@ -14,7 +14,7 @@ szene.add(new HemisphereLight(0xffe6c8, 0x9a5c38, 2.3), licht, licht.target); li
 
 /** Fotografiert ein Objekt: liefert eine Bildadresse (PNG mit durchsichtigem Grund) */
 export function foto(welt, o, { gross = 128, von = [0.25, 0.75, 1], weit = 1.08, kasten } = {}) {
-  szene.add(o); o.updateMatrixWorld(true); const k = kasten || new Box3().setFromObject(o), m = k.getCenter(new Vector3()), r = k.getSize(new Vector3()).length() / 2, d = (r * weit) / Math.sin((12 * Math.PI) / 180), v = new Vector3(...von).normalize();
+  o.userData.anziehen?.(welt.r); szene.add(o); o.updateMatrixWorld(true); const k = kasten || new Box3().setFromObject(o), m = k.getCenter(new Vector3()), r = k.getSize(new Vector3()).length() / 2, d = (r * weit) / Math.sin((12 * Math.PI) / 180), v = new Vector3(...von).normalize();
   kamera.position.copy(m).addScaledVector(v, d); kamera.near = Math.max(0.01, d - r * 3); kamera.far = d + r * 4; kamera.updateProjectionMatrix(); kamera.lookAt(m);
   const R = welt.r, pr = R.getPixelRatio(), s = Math.min(gross / pr, R.domElement.width / pr, R.domElement.height / pr), alt = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); R.setScissorTest(true); R.setScissor(0, 0, s, s); R.setViewport(0, 0, s, s); R.clear(); R.render(szene, kamera);
   const c = document.createElement('canvas'); c.width = c.height = gross; const px = Math.round(s * pr); c.getContext('2d').drawImage(R.domElement, 0, R.domElement.height - px, px, px, 0, 0, gross, gross);

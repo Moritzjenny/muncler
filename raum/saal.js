@@ -198,9 +198,9 @@ function rechteWand(b) {
 
 function tisch(b, nr) {
   b.mit(F.holzDunkel).zylinder(0.3, 0.2, 0.06, 10); 
-  const n = 20, p = (i, r, y, w) => { const a = (i / n) * Math.PI * 2, q = r * (1 + (i % 2 ? w : -w)); return [Math.cos(a) * q, y, -Math.sin(a) * q]; };
-  b.mit(F.tuch); const ringe = [[0.66, 0.14, 0.045], [0.625, 0.36, 0.03], [0.6, TISCH - 0.02, 0.006], [0.585, TISCH, 0]];
-  for (let j = 1; j < 4; j++) for (let i = 0; i < n; i++) { const [r0, y0, w0] = ringe[j - 1], [r1, y1, w1] = ringe[j]; b.flaeche([p(i, r0, y0, w0), p(i + 1, r0, y0, w0), p(i + 1, r1, y1, w1)]); b.flaeche([p(i, r0, y0, w0), p(i + 1, r1, y1, w1), p(i, r1, y1, w1)]); }
+  const n = 48, p = (i, r, y, w) => { const a = (i / n) * Math.PI * 2, q = r * (1 + w * Math.cos(a * 12) + w * 0.5 * Math.cos(a * 5 + nr)); return [Math.cos(a) * q, y, -Math.sin(a) * q]; };
+  b.mit(F.tuch); const ringe = [[0.665, 0.14, 0.05], [0.635, 0.36, 0.034], [0.612, 0.58, 0.014], [0.6, TISCH - 0.02, 0.003], [0.585, TISCH, 0]];
+  for (let j = 1; j < 5; j++) for (let i = 0; i < n; i++) { const [r0, y0, w0] = ringe[j - 1], [r1, y1, w1] = ringe[j]; b.flaeche([p(i, r0, y0, w0), p(i + 1, r0, y0, w0), p(i + 1, r1, y1, w1)]); b.flaeche([p(i, r0, y0, w0), p(i + 1, r1, y1, w1), p(i, r1, y1, w1)]); }
   b.flaeche(Array.from({ length: n }, (_, i) => p(i, 0.585, TISCH, 0)));
   b.bei(0, TISCH, 0, () => {
     b.bei(-0.36, 0, 0.2, () => lampe(b)); b.bei(-0.4, 0, -0.02, () => { vase(b, 0.12, 0.055); b.bei(0, 0.165, 0, () => rosen(b, 0.085, 9, nr)); });      // links: Vor dem Weinglas (rechts hinten, GLASORT in welt.js) bleibt frei, dort schaut man beim Einschenken hin

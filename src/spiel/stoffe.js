@@ -4,25 +4,63 @@ import { Bau } from '../gemeinsam/bau.js';
 
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
-/** Spiegelkugel für Metall: ein kleines errechnetes Bild mit warmem Licht von links oben. */
+/** Spiegelkugel für Metall: ein kleines errechnetes Bild. Oben die warme Decke, am Horizont ein dunkles Band wie bei echtem Chrom, unten der Widerschein des Bodens, links das Fenster. */
 function metallBild() {
-  const n = 64, d = new Uint8Array(n * n * 4);
+  const n = 128, d = new Uint8Array(n * n * 4), stufe = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = ((i + 0.5) / n) * 2 - 1, y = ((j + 0.5) / n) * 2 - 1, r = Math.min(1, Math.hypot(x, y)), z = Math.sqrt(Math.max(0, 1 - r * r));
-    const glanz = (a, b, s) => Math.max(0, (a * x + b * y + Math.sqrt(1 - a * a - b * b) * z)) ** s;
-    let v = 0.3 + 0.34 * (y * 0.5 + 0.5) + 0.75 * glanz(-0.45, 0.55, 14) + 0.3 * glanz(0.6, 0.15, 10) + 0.18 * glanz(0.1, -0.75, 6) - 0.2 * Math.max(0, r - 0.75) * 4 * (1 - y);
-    v = Math.max(0.06, Math.min(1, v)); const o = (j * n + i) * 4;
-    d[o] = 255 * Math.min(1, v * 1.03); d[o + 1] = 255 * v * 0.97; d[o + 2] = 255 * v * 0.88; d[o + 3] = 255;
+    const x = ((i + 0.5) / n) * 2 - 1, y = ((j + 0.5) / n) * 2 - 1, r = Math.min(1, Math.hypot(x, y)), z = Math.sqrt(Math.max(0, 1 - r * r)), ry = 2 * z * y, rx = 2 * z * x;      // rx, ry: wohin der Blick hier gespiegelt wird
+    const glanz = (a, b, s) => Math.max(0, a * x + b * y + Math.sqrt(1 - a * a - b * b) * z) ** s, oben = stufe(-0.12, 0.5, ry), fenster = stufe(0.1, 0.24, ry) * stufe(0.95, 0.8, ry) * stufe(-0.95, -0.82, rx) * stufe(-0.18, -0.34, rx);
+    let v = 0.34 + 0.2 * stufe(0.1, -0.9, ry) + 0.3 * oben - 0.13 * stufe(0.3, 0, Math.abs(ry + 0.14)) + 0.3 * fenster + 0.42 * glanz(-0.42, 0.52, 26) + 0.16 * glanz(0.6, 0.15, 10) - 0.16 * Math.max(0, r - 0.8) * 5 * (1 - y) * 0.5;
+    v = Math.max(0.06, Math.min(1, v)); const o = (j * n + i) * 4, warm = 1 - oben;
+    d[o] = 255 * Math.min(1, v * 1.03); d[o + 1] = 255 * v * (0.975 - 0.03 * warm); d[o + 2] = 255 * v * (0.92 - 0.09 * warm); d[o + 3] = 255;
   }
-  const t = new DataTexture(d, n, n); t.colorSpace = SRGBColorSpace; t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true; return t;
+  const t = new DataTexture(d, n, n); t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true; return t;      // ohne sRGB: Die Werte sind Licht, keine Farben
 }
 
+/** Glasur und Lack: Fenster und Decke spiegeln sich, am Rand stärker als in der Mitte (wie bei Porzellan). Kostet keine Textur und kein zusätzliches Licht */
+const spiegelung = { value: 1 };
+const lackiert = (m) => { m.onBeforeCompile = (s) => { s.uniforms.spiegelung = spiegelung; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float spiegelung;').replace('#include <opaque_fragment>', `{
+    vec3 zu = normalize(vViewPosition), sp = reflect(-zu, normal); float rand = 1.0 - clamp(dot(normal, zu), 0.0, 1.0); rand = rand * rand * rand;
+    float fenster = smoothstep(0.16, 0.24, sp.y) * smoothstep(0.86, 0.78, sp.y) * smoothstep(-0.8, -0.72, sp.x) * smoothstep(-0.1, -0.18, sp.x) * step(0.0, sp.z);
+    outgoingLight += vec3(1.0, 0.88, 0.7) * spiegelung * ((0.035 + 0.3 * rand) * smoothstep(-0.35, 0.9, sp.y) + 0.13 * fenster);
+  }
+  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'lackiert'; return m; };
+/** Gedrehtes Metall: ganz feine Rillen rundum, nur aus der Nähe zu sehen */
+const gedreht = (m) => { m.onBeforeCompile = (s) => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHoch;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHoch = position.y;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHoch;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { float h = vHoch * 650.0, i = floor(h), f = fract(h), nahe = 1.0 - smoothstep(0.2, 0.7, fwidth(h)); normal = normalize(normal + vec3(0.0, mix(fract(sin(i * 12.9898) * 43758.5453), fract(sin((i + 1.0) * 12.9898) * 43758.5453), f) - 0.5, 0.0) * 0.11 * nahe); }`);
+  // Wo es blitzt, ist auch Gold fast weiss
+  s.fragmentShader = s.fragmentShader.replace('vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;', 'float blitz = smoothstep(0.62, 1.0, matcapColor.g); vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb * 1.38 + vec3(1.0, 0.94, 0.82) * diffuse.r * blitz * 0.34;');
+}; m.customProgramCacheKey = () => 'gedreht'; return m; };
+
 export const STOFF = {
-  matt: new MeshLambertMaterial({ vertexColors: true, flatShading: true }),
-  glanz: new MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 45, specular: 0x4a4038 }),
-  metall: new MeshMatcapMaterial({ vertexColors: true, flatShading: true, matcap: metallBild() }),
+  matt: new MeshLambertMaterial({ vertexColors: true }),
+  glanz: lackiert(new MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x5a5046 })),
+  metall: gedreht(new MeshMatcapMaterial({ vertexColors: true, matcap: metallBild() })),
   leucht: new MeshBasicMaterial({ vertexColors: true }),
 };
+
+/** Bei Stromausfall spiegelt sich fast nichts mehr. hell: 0…1 */
+export function spiegeln(hell) { spiegelung.value = hell; STOFF.metall.color.setScalar(0.35 + 0.65 * hell); }
+
+/** Weiche Rundungen, saubere Kanten: Flächen, die flacher als 62 Grad aneinanderstossen, teilen sich eine Normale (grosse Flächen zählen mehr), alles andere bleibt scharf.
+ *  So wird aus einem zwölfeckigen Topf ein runder, und eine gebrochene Kante fängt das Licht wie eine gerundete. Kein einziges Dreieck mehr. */
+const KANTE = Math.cos((62 * Math.PI) / 180);
+function weicheForm(l) {
+  const n = l.length, fl = new Float32Array(n * 3), gr = new Float32Array(n), ecke = new Map(), an = [], wo = new Int32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const [a, b, c] = l[i], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, g = Math.hypot(x, y, z);
+    gr[i] = g; if (g > 1e-12) { fl[i * 3] = x / g; fl[i * 3 + 1] = y / g; fl[i * 3 + 2] = z / g; }
+    for (let e = 0; e < 3; e++) { const p = l[i][e], k = `${Math.round(p[0] * 2e4)},${Math.round(p[1] * 2e4)},${Math.round(p[2] * 2e4)}`; let q = ecke.get(k); if (q === undefined) { q = an.length; ecke.set(k, q); an.push([]); } wo[i * 3 + e] = q; if (g > 1e-12) an[q].push(i); }
+  }
+  const p = new Float32Array(n * 9), f = new Float32Array(n * 9), no = new Float32Array(n * 9);
+  for (let i = 0; i < n; i++) { const F = l[i][3].f.map(lin); for (let e = 0; e < 3; e++) {
+    let x = 0, y = 0, z = 0; for (const j of an[wo[i * 3 + e]]) if (fl[j * 3] * fl[i * 3] + fl[j * 3 + 1] * fl[i * 3 + 1] + fl[j * 3 + 2] * fl[i * 3 + 2] > KANTE) { x += fl[j * 3] * gr[j]; y += fl[j * 3 + 1] * gr[j]; z += fl[j * 3 + 2] * gr[j]; }
+    const g = Math.hypot(x, y, z) || 1, o = i * 9 + e * 3; no[o] = x / g; no[o + 1] = y / g; no[o + 2] = z / g; for (let a = 0; a < 3; a++) { p[o + a] = l[i][e][a]; f[o + a] = F[a]; }
+  } }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('normal', new BufferAttribute(no, 3)); g.setAttribute('color', new BufferAttribute(f, 3)); return g;
+}
 
 // Abgerundete Modelle teilen sich Eckpunkte. So interpoliert die GPU die Normalen
 // auf der Haut und dem Stoff. Unterschiedliche Farben bleiben an der Naht getrennt.
@@ -30,7 +68,6 @@ const weich = new Map();
 function rundeForm(liste, material) {
   if (!weich.has(material)) {
     const m = material.clone();
-    m.flatShading = false;
     weich.set(material, m);
   }
   const punkte = new Map(), ort = [], farben = [], index = [];
@@ -66,9 +103,7 @@ export function objekt(b, schatten = true, rund = false) {
       m.castShadow = schatten && k !== 'leucht'; m.receiveShadow = schatten;
       return m;
     }
-    const p = new Float32Array(l.length * 9), c = new Float32Array(l.length * 9);
-    l.forEach((d, i) => { const f = d[3].f.map(lin); for (let e = 0; e < 3; e++) for (let a = 0; a < 3; a++) { p[i * 9 + e * 3 + a] = d[e][a]; c[i * 9 + e * 3 + a] = f[a]; } });
-    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('color', new BufferAttribute(c, 3)); g.computeVertexNormals();
+    const g = weicheForm(l);
     const m = new Mesh(g, STOFF[k]); m.castShadow = schatten && k !== 'leucht'; m.receiveShadow = schatten; return m;
   });
   if (netze.length === 1) return netze[0];

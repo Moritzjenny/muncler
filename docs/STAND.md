@@ -20,6 +20,19 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: schönere Oberflächen in allen Räumen (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Moritz: «ansprechend, atmosphärisch, schön und doch performant». Zuerst der gemeinsame Boden für alles, dann Raum für Raum.
+
+- [x] **Räume:** Fugen, Bretter, Balken, Marmor, Stoffe haben jetzt ein Relief (gerechnet, keine Bilddateien), und die echten
+      Lampen des Raums spiegeln sich in allem, was glänzt. Rundes (Tischtücher, Lampen, Blumen) ist rund statt kantig
+- [x] **Alle losen Dinge:** weiche Rundungen bei gleich vielen Dreiecken, poliertes Metall, Glasur mit Fensterspiegelung
+- [x] **Schneidemaschine** neu modelliert (`src/spiel/edel/`): 600 Dreiecke, Relief und Metall aus einem gerechneten Bild
+- [x] Löcher in schmalen Spalten geschlossen (Ofen der Raststätte: Dort schien der Himmel durch)
+- [x] Langsame Geräte schalten Relief und Glanz von selbst ab (`welt.schlicht`)
+- [ ] Raum für Raum eigene Feinheiten; weitere Geräte wie die Schneidemaschine
+- [ ] Auf einem echten Handy noch nicht gemessen
+
 ## Neu in Version 16.9: der Speisewagen (22.12.2026, Server und Webseite)
 
 Der siebte Ort der Laufbahn (Stufen 13 und 14): zwei Fahrten im Panoramazug. Regeln mit Zahlen in `docs/SPIELREGELN.md`

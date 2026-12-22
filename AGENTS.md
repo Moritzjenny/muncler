@@ -60,12 +60,14 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `src/spiel/titelszene.js` | was hinter dem Menü der Startseite spielt (`TITELORT`: die Raststätte; Kamera, Gäste und der brennende Koch je Ort) |
 | `src/spiel/abend.js` | was heute anders ist (Mond, Seife, Gummiband …), soweit es die eigene Figur, Bild und Ton betrifft |
 | `src/spiel/geraete.js` | Modelle der Küchengeräte und Werkzeuge (Messer, Fritteuse, Schneidemaschine, Geschirrspüler, Wecker, Spender) |
+| `src/spiel/stoffe.js` | die Werkstoffe aller losen Dinge (matt, Glasur, Metall, Leuchten) und die weichen Rundungen: Was hier besser wird, wird überall besser |
+| `src/spiel/edel/` | Geräte mit eigenem, im Browser gerechnetem Bild (Farbe, Relief, Metall) und die Umgebung, die sich darin spiegelt. Quellen der Modelle in `modelle/` |
 | `src/spiel/streiche.js` | was einem die Kollegen antun (Schaum vor den Augen, Schwips, Hummer am Hintern), soweit es die eigene Figur betrifft |
 | `src/spiel/musik.js`, `ton.js` | Stück und Arrangement für Küche und Saal, Klangerzeugung und Effekte |
-| `raum/` | die Räume als Code (`kueche.js` und `saal.js`: Finale; sonst je Ort eine Datei, Tabelle `RAEUME` in `licht.mjs`); `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht). `node raum/backen.mjs ausfahrt 24`: ein Ort als schnelle Vorschau. `npm run dev` zeigt die Räume aus `build/web`: nach dem Backen neu bauen |
+| `raum/` | die Räume als Code (`kueche.js` und `saal.js`: Finale; sonst je Ort eine Datei, Tabelle `RAEUME` in `licht.mjs`); `backen.mjs` rechnet das Licht fest in die Farben (`web/raum-*.bin`; `-ich`: was nur die Ich-Sicht sieht). `node raum/backen.mjs ausfahrt 24`: ein Ort als schnelle Vorschau; ohne Namen alle Räume, drei aufs Mal (rund 8 Minuten). Ändert sich das Format der Dateien, müssen alle neu gebacken werden. `npm run dev` zeigt die Räume aus `build/web`: nach dem Backen neu bauen |
 | `server/` | Spielserver (Node), Statistik (Python), Caddy, systemd |
 | `web/`, `admin/` | Startseite, Titelbild, Admin-Seite |
-| `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt; `browser/spielt.mjs` spielt die gebaute Seite in einem echten Browser an |
+| `test/` | Prüfungen; `hilfe/roboter.mjs` ist der Blechkoch, der ganze Abende durchspielt; `browser/spielt.mjs` spielt die gebaute Seite in einem echten Browser an; `browser/fotos.mjs` fotografiert alle Orte (mit `TEMPO=1` misst es die Bildzeit), `browser/requisiten.mjs` alle losen Dinge |
 
 ### Netzwerk
 

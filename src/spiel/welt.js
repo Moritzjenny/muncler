@@ -5,7 +5,9 @@ import { hatGeraet, steht } from '../gemeinsam/aktionen.js';
 import { regeln, FINALE } from '../gemeinsam/orte/index.js';
 import { BUEHNEN } from './orte/buehnen.js';
 import { scheite } from './orte/huette/dinge.js';      // Berghütte
-import { raumAusDatei, raumStoff, schaltbar } from './raum.js';
+import { raumAusDatei, raumStoff, schaltbar, glanzlichter } from './raum.js';
+import { spiegeln } from './stoffe.js';
+import { spiegelnEdel } from './edel/schneider.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
 import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
 import { zugDing } from './orte/zug/dinge.js';
@@ -81,8 +83,10 @@ export class Welt {
   raumDazu(raum, puffer, ort = FINALE) { const m = raumAusDatei(puffer, this.stoff[raum]); (this.bauten[ort] ||= {})[raum] = m; if (ort === FINALE && raum === 's') this.schriftSchalter = schaltbar(m, GOLDSCHRIFT); if (ort === this.ort) this.bautenAn(); }
   /** Was man nur in der Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel): eigene Datei, kommt nach dem Menü */
   raumIch(raum, puffer, ort = FINALE) { const m = raumAusDatei(puffer, this.stoff[raum]); (this.bauten[ort] ||= {})['ich' + raum] = m; if (ort === this.ort) this.bautenAn(); }
+  /** Für langsame Geräte: Räume ohne Relief und Glanzlichter, dafür flüssig */
+  schlicht() { if (this.istSchlicht) return false; this.istSchlicht = true; for (const r of ['k', 's']) this.stoff[r].uniforms.fein.value = 0; return true; }
   /** Hängt die gebackenen Räume des Orts ein, an dem die Bühne steht */
-  bautenAn() { const B = this.bauten[this.ort] || {}; this.nurIch = {}; for (const r of ['k', 's']) { if (B[r] && B[r].parent !== this.raeume[r]) this.raeume[r].add(B[r]); const i = B['ich' + r]; if (i) { if (i.parent !== this.raeume[r]) this.raeume[r].add(i); this.nurIch[r] = i; } } this.wandschrift = this.ort === FINALE ? this.schriftSchalter : null; this.wandschrift?.(!this.istTitel); this.sichtAn(); }
+  bautenAn() { const B = this.bauten[this.ort] || {}; this.nurIch = {}; for (const r of ['k', 's']) { if (B[r]) glanzlichter(this.stoff[r], B[r].userData.lampen); if (B[r] && B[r].parent !== this.raeume[r]) this.raeume[r].add(B[r]); const i = B['ich' + r]; if (i) { if (i.parent !== this.raeume[r]) this.raeume[r].add(i); this.nurIch[r] = i; } } this.wandschrift = this.ort === FINALE ? this.schriftSchalter : null; this.wandschrift?.(!this.istTitel); this.sichtAn(); }
   /** Sind die Räume dieses Orts schon geladen? */
   hatBauten(ort) { const B = this.bauten[ort]; return !!(B?.k && B?.s); }
   /** Umzug: Die Bühne steht ab jetzt an diesem Ort. Alles Eingerichtete wird nach dessen Grundriss neu gebaut, die gebackenen Räume kommen dazu (sobald sie geladen sind) */
@@ -147,6 +151,7 @@ export class Welt {
   /** Was heute anders ist: Vollmond macht alles bläulich, beim Stromausfall leuchten nur noch Kerzen */
   stimmung(mottos) { this.mottos = mottos; this.mond = mottos.includes('mond'); this.dunkel = mottos.includes('dunkel'); this.zuglicht = 0; this.licht(); for (const [, f] of this.figuren) this.kerzeAuf(f); }
   licht() {
+    spiegeln(this.dunkel ? 0.25 : 1); spiegelnEdel(this.dunkel ? 0.25 : 1);
     const k = this.raum === 'k', d = this.dunkel, m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = (k ? 2.1 : 1.75) * (d ? 0.36 : 1); this.sonne.intensity = (k ? 2.3 : 1.9) * (d ? 0.5 : 1); this.himmel.color.set(d ? 0xffc98a : m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(d ? 0x3a2418 : m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(d ? 0xffb765 : m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
     this.handLicht[0].intensity = d ? 0.9 : 2.2; this.handLicht[1].intensity = d ? 1.1 : 2.1; this.handLicht[0].color.copy(this.himmel.color); this.handLicht[1].color.copy(this.sonne.color);
     const h = d ? DUNKEL : m ? NACHT : L.grund ?? HINTERGRUND; this.szene.background.set(d || m || !this.ichSicht || this.istTitel ? h : L.ferne ?? h); this.blende.material.color.set(h); for (const r of ['k', 's']) { const u = this.stoff[r].uniforms; u.dunkel.value = d ? 1 : 0; u.grund.value.set((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255); }      // ferne: Wer in der Ich-Sicht steil durchs Fenster hinaufschaut, sieht über die Kulisse hinaus: dort Himmel, nicht Schwarz
@@ -169,7 +174,7 @@ export class Welt {
       if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) b.h.zeige(g.teile);
       if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); const tab = aufTabletts(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const oben = i === Math.min(6, g.schmutzig) - 1, t = tab ? tablettNetz(oben) : tellerNetz(oben); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, tab ? i * STAPELHOEHE * t.scale.y - 0.014 : 0.01 + i * 0.035, 0); if (tab) t.rotation.y = (i % 3 - 1) * 0.14; else t.rotation.set(0.06 * (i % 3 - 1), i * 2, 0.05 * (i % 2)); b.t.add(t); } }
     }
-    for (const id in this.geraete) this.geraete[id].visible = hatGeraet(z, id); for (const id of PLAN.FRITTEUSEN) this.gef[id].g.visible = steht(z, id); if (this.gef.schneider) this.gef.schneider.g.visible = steht(z, 'schneider');
+    for (const id in this.geraete) this.geraete[id].visible = hatGeraet(z, id); for (const id of PLAN.FRITTEUSEN) this.gef[id].g.visible = steht(z, id); if (this.gef.schneider) { const q = this.gef.schneider; q.g.visible = steht(z, 'schneider'); if (q.g.visible) q.m.userData.anziehen(this.r); }
     if (hat('gef/spuele') && this.geraete.spueler) { const g = z.gef.spuele, n = g.sauber || 0; if (this.spuelerN !== n) { this.spuelerN = n; if (n) this.geraete.spueler.userData.teller(n); } }
     if (hat('stapel') && this.stapelN !== z.stapel) { this.stapelN = z.stapel; this.stapel.clear(); const tab = aufTabletts(); for (let i = 0; i < z.stapel; i++) { const t = tab ? tablettNetz() : tellerNetz(); t.position.set((i * 37 % 7 - 3) * 0.002, i * (tab ? STAPELHOEHE : 0.03), (i * 23 % 5 - 2) * 0.002); if (tab) t.rotation.y = -Math.PI / 2 + (i * 37 % 5 - 2) * 0.012; this.stapel.add(t); } }
     this.loescher.visible = z.geraete.loescher; this.mopp.visible = z.geraete.mopp; if (this.beckenHummer) this.beckenHummer.visible = !z.hummer.los && !z.hummer.getragen;

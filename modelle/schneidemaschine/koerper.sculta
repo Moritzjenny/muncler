@@ -1,0 +1,8 @@
+# Super leichte Schneidemaschine. x rechts, -y vorne, z oben (im Spiel: y oben, z vorne)
+sockel = box(0.6, 0.3, 0.041, z0=0.004) | bevel(vertical, 0.05, segs=2) | bevel(top_rim, 0.013, segs=1)
+fuss = box(0.112, 0.14, 0.14, at=(-0.223, 0.03, 0.105)) | bevel(vertical, 0.03, segs=1)
+motor = revolve([(0, 0), (0.094, 0), (0.094, 0.066), (0.076, 0.112), (0.036, 0.136), (0, 0.142)], segs=16) | rot(0, -90, 0) | move(-0.157, 0.03, 0.195)
+schutz = revolve([(0, 0), (0.161, 0), (0.164, 0.013), (0.153, 0.013), (0, 0.011)], segs=28) | rot(0, 90, 0) | move(-0.157, 0.03, 0.195)
+tisch = box(0.417, 0.27, 0.012, at=(0.0835, 0, 0.048)) | bevel(vertical, 0.03, segs=2) | bevel(top_rim, 0.0035, segs=1)
+knopf = revolve([(0, 0), (0.026, 0), (0.021, 0.024), (0, 0.026)], segs=12) | rot(90, 0, 0) | move(-0.223, -0.037, 0.105)
+fuesse = box(0.034, 0.034, 0.016, at=[(-0.25, -0.1, -0.001), (0.25, -0.1, -0.001), (-0.25, 0.1, -0.001), (0.25, 0.1, -0.001)])

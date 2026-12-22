@@ -2,6 +2,7 @@
 import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape, LatheGeometry, ConeGeometry, DoubleSide, SphereGeometry, InstancedMesh, Object3D, Color } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
+import { maschine } from './edel/schneider.js';
 import { F } from '../../raum/farben.js';
 import { pfeffermuehle, ente, schienentablett, TABLETT, gnschale } from '../../raum/teile.js';
 import { zufall, neuesStueck } from '../gemeinsam/form.js';
@@ -142,15 +143,8 @@ export function fritteuse() {
   g.userData.lampe = (f) => l.material.color.setHex(f); g.scale.setScalar(FRITT.mass); return g;
 }
 export const SCHNEID = { von: -0.125, mitte: 0.085, hoch: 0.056 };      // das Blech beginnt bei x = von, die Scheiben liegen um x = mitte auf der Höhe hoch
-/** Schneidemaschine: roter Sockel, runde Klinge. Die Scheiben landen rechts auf dem langen Blech (eine Gurke ist 38 cm lang). userData.blatt dreht sich, solange sie läuft */
-export function schneidemaschine() {
-  const g = new Group(), halter = new Group(); g.add(bauen((b) => {
-    b.mit(ROT).kasten(-0.3, 0, -0.15, 0.3, 0.045, 0.15, 0.012); b.kasten(-0.29, 0.04, -0.14, -0.17, 0.23, 0, 0.025); b.mit(BLECH).kasten(SCHNEID.von, 0.045, -0.135, 0.292, 0.054, 0.135, 0.003); b.mit(BLECH2).kasten(-0.158, 0.045, -0.145, -0.146, 0.3, 0.085, 0.003);
-    b.mit(SCHWARZ).bei(-0.23, 0.23, -0.07, () => b.zylinder(0.022, 0.017, 0.02, 8)); b.mit(F.gold).kasten(-0.28, 0.11, 0, -0.18, 0.14, 0.004, 0.001); for (const x of [-0.26, 0.26]) for (const z of [-0.11, 0.11]) b.mit(SCHWARZ).bei(x, -0.008, z, () => b.zylinder(0.02, 0.02, 0.01, 8));
-  }));
-  const blatt = bauen((b) => { b.mit(KLINGE).zylinder(0.14, 0.14, 0.005, 26); b.mit(SCHNEIDE).dreh([[0.14, 0.0025], [0.15, 0.0025]], 26); b.mit(BLECH2).bei(0, 0.005, 0, () => b.zylinder(0.03, 0.026, 0.008, 10)); b.mit(SCHWARZ); for (let i = 0; i < 3; i++) b.bei(Math.cos(i * 2.094) * 0.075, 0.005, Math.sin(i * 2.094) * 0.075, () => b.zylinder(0.012, 0.012, 0.002, 8)); });
-  halter.rotation.z = -P2; halter.position.set(-0.143, 0.195, -0.03); halter.add(blatt); g.add(halter); g.userData.blatt = blatt; return g;
-}
+/** Schneidemaschine: roter Sockel, runde Klinge. Die Scheiben landen rechts auf dem langen Blech (eine Gurke ist 38 cm lang). userData.blatt dreht sich, solange sie läuft; Modell und Werkstoff in edel/schneider.js */
+export const schneidemaschine = () => maschine('glanz');
 /** Geschirrspüler: sitzt unten an der Thekenfront (Ursprung am Scharnier), die Klappe fällt nach −x auf. userData.auf(0…1), userData.teller(n), userData.lampe(farbe) */
 export function geschirrspueler(tellerNetz) {
   const g = new Group(), klappe = new Group(), korb = new Group(), B = 0.31, H = 0.56; g.add(bauen((b) => { b.mit(SCHWARZ).kasten(-0.004, 0, -B, 0.004, H, B, 0); b.mit(BLECH2).kasten(-0.012, H, -B, 0.004, H + 0.05, B, 0.004); }));
