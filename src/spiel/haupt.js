@@ -9,7 +9,7 @@ import { Ton } from './ton.js';
 import { Titelszene, TITELORT } from './titelszene.js';
 import { miniFuer } from './minispiele.js';
 import { aufTabletts } from './essen.js';
-import { ladePhysik, physikDa, setzen } from './physik.js';
+import { ladePhysik, physikDa, physikUeben, setzenNebenan, setzerStarten } from './physik.js';
 import { STATIONEN, RAUM, freihalten, vorTuer, hinterTuer, nebenTuer, PFANNEN, PLAN, amOrt } from '../gemeinsam/grundriss.js';
 import { LEITER, ORTE, FINALE, stufe as stufeVon, naechsteStufe, regeln, hier, datenVon } from '../gemeinsam/orte/index.js';
 import { steht } from '../gemeinsam/aktionen.js';
@@ -74,7 +74,7 @@ const titelDa = Promise.all([raumLaden(TITELORT, 1, 's'), ...dingeLaden(TITELORT
 setTimeout(() => ton.vorbereiten());      // solange die Dateien unterwegs sind
 const bereit = Promise.all([titelDa.catch(() => {}), ladePhysik('/physik.js').then(() => { fortschritt.p = 1; zeigeLaden(); })]).then(() => { document.body.classList.remove('laedt'); });
 bereit.catch(() => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.')); titelDa.catch(() => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'));
-bereit.then(() => ortBereit(startOrt())).then(() => ortBereit(TITELORT)).catch(() => {});
+bereit.then(() => { setzerStarten('/setzer.js', '/physik.js'); for (const f of physikUeben()) welt.waermer.nebenbei(f); return ortBereit(startOrt()); }).catch(() => {});      // Vom Ort des Titelbilds nur, was man im Menü sieht: Den Rest auszupacken, stockte sonst in den ersten Sekunden des Abends
 
 // ---------- Menü ----------
 const nameFeld = $('name'); nameFeld.value = ich_.name; nameFeld.oninput = () => { ich_.name = nameFeld.value.trim(); merken('name', ich_.name); };
@@ -166,9 +166,11 @@ function miniPruefen() {
   const id = stand.selbst?.mini || null; if (!id) zu = null; if (mini && mini.z !== id) miniZu(false); if (!id || mini || zu === id) return; if (!physikDa()) return;
   mini = new (miniFuer(STATIONEN[id].art))({ welt, stand, ui, ton, sende, fertig, von: welt.ichSicht ? seiteVon(id) : null }, id); welt.mini = mini; ui.miniAuf(mini, fertig, zurueck); ui.knoepfe(null, []); ui.hinweis(''); gedrueckt = null;
 }
-/** Was jemand abgelegt hat, fällt mit echter Physik ins Gefäss. Das rechnet der Browser der Person, die es abgelegt hat. */
+/** Was jemand abgelegt hat, fällt mit echter Physik ins Gefäss. Das rechnet der Browser der Person, die es abgelegt hat, in einem eigenen Thread (setzer.js): Bis die Antwort da ist, liegt es so, wie die Küche es hingelegt hat.
+ *  Kommt inzwischen noch etwas dazu, gilt nur die neuste Antwort; hat jemand das Minispiel geöffnet, gilt gar keine mehr (dort fällt es selbst) */
+const gebeten = {};
 function setzenPruefen() {
-  if (!physikDa()) return; for (const id in stand.z.gef) { const g = stand.z.gef[id]; if (g.setzen !== ich.id || g.gesetzt || g.wer) continue; g.gesetzt = true; const teile = (g.teller || g).teile; if (!teile.length) continue; const alt = welt.gef[id]?.lagen || {}, neu = teile.filter((t) => !alt[t.i]); const l = setzen(STATIONEN[id].art === 'pass' ? (g.teller?.tablett ? 'tablett' : 'teller') : STATIONEN[id].art, teile, neu.length ? neu : teile); if (l) sende({ t: 'stand', z: id, teile: l }); }
+  if (!physikDa()) return; for (const id in stand.z.gef) { const g = stand.z.gef[id]; if (g.setzen !== ich.id || g.gesetzt || g.wer) continue; g.gesetzt = true; const teile = (g.teller || g).teile; if (!teile.length) continue; const alt = welt.gef[id]?.lagen || {}, neu = teile.filter((t) => !alt[t.i]); const n = (gebeten[id] = (gebeten[id] || 0) + 1), st = stand; setzenNebenan(STATIONEN[id].art === 'pass' ? (g.teller?.tablett ? 'tablett' : 'teller') : STATIONEN[id].art, teile, neu.length ? neu : teile).then((l) => { const x = st === stand && gebeten[id] === n && st.z?.gef[id]; if (l && x && x.setzen === ich.id && !x.wer) sende({ t: 'stand', z: id, teile: l }); }); }
   for (const id in welt.gef) { const g = stand.z.gef[id]; if (g && !g.setzen) welt.gef[id].lagen = Object.fromEntries((g.teller || g).teile?.map((t) => [t.i, 1]) || []); }
 }
 

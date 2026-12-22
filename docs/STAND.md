@@ -20,6 +20,25 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: keine Aussetzer mehr beim Spielen, auch in der Ich-Sicht (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Moritz an der Raststätte, in der Ich-Sicht: «hatte Spikes, also Ruckler. Ist das wegen den Shadern und Grafikprogrammen?» Diesmal nicht: Beim
+Spielen wird keines mehr übersetzt. Es waren einzelne Rechnungen, die in einem einzigen Bild erledigt sein wollten. In der Ich-Sicht bewegt
+sich das ganze Bild, darum sieht man dort jeden Aussetzer.
+
+- [x] **Ablegen:** Was in Pfanne, Teller oder auf dem Brett landet, fällt mit echter Physik hinein, weit über hundert Rechenschritte am Stück.
+      Das hielt das Bild bis zu 83 ms an. Jetzt rechnet es ein eigener Thread (`setzer.js`)
+- [x] **Was der Gast sieht,** wird achtmal schneller beurteilt (`strahlen` in `form.js`). Beim Anrichten geschieht das zweimal in der Sekunde
+- [x] **Gäste und Minispiele** werden schon im Menü einmal gebaut und geübt, nicht erst, wenn der erste zur Tür hereinkommt
+- [x] **Bestellzettel:** Fiel einer herein, malte der Browser die ganze Anzeige neu. Jetzt hat jeder Teil von Anfang an seine eigene Ebene
+- [x] **In den ersten Sekunden des Abends** packte das Spiel im Hintergrund noch die ganze Raststätte aus, bis zu 160 ms am Stück, obwohl das
+      Menü nur ihren Gästeraum zeigt. Das fällt weg; wer woanders anfängt, lädt auch weniger herunter
+- [x] **Der Takt des Bildschirms zählt** (`guete.js`): An einem Monitor mit 100 Hertz hat ein Bild nur 10 ms Zeit. Reicht das knapp nicht, wird es
+      ein wenig gröber, aber nur, solange das hilft. Und nach einer zähen Minute wird es auch dort wieder scharf, wo der Bildschirm 50 Bilder zeigt
+- [x] Gemessen in Safaris Browserkern (Raststätte, Ich-Sicht, dreimal 45 s, abwechselnd): Am meisten auf einmal gerechnet hat die Seite 18 bis
+      131 ms, jetzt sind es 12 bis 23 ms
+- [ ] Auf einem echten Handy noch nicht gemessen
+
 ## Neu: nichts stockt mehr (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Moritz: «Die Ladezeiten sind enorm geworden, und Hänger, wenn man dann in den Besucherbereich geht. Hat es mit den Blender-Objekten zu

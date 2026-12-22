@@ -2,7 +2,7 @@
 import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D, Quaternion, Euler, SphereGeometry, Box3 } from 'three';
 import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL, FLUEGEL, PLAN, amOrt, planVon } from '../gemeinsam/grundriss.js';
 import { hatGeraet, steht } from '../gemeinsam/aktionen.js';
-import { regeln, FINALE } from '../gemeinsam/orte/index.js';
+import { regeln, datenVon, gaesteVon, FINALE } from '../gemeinsam/orte/index.js';
 import { BUEHNEN } from './orte/buehnen.js';
 import { scheite } from './orte/huette/dinge.js';      // Berghütte
 import { raumAusDatei, raumStoff, schaltbar, glanzlichter, feinheit, andereFeinheit } from './raum.js';
@@ -20,7 +20,7 @@ import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
 import { zugDing } from './orte/zug/dinge.js';
 import { Haufen, TellerBild, tellerNetz, tablettNetz, aufTabletts, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
-import { HERD, WEIN, STREICH, ZUTATEN, GAR } from '../gemeinsam/daten.js';
+import { HERD, WEIN, STREICH, ZUTATEN, GAR, KRITIKER } from '../gemeinsam/daten.js';
 import * as G from './geraete.js';
 import { Haende, HALTEN } from './haende.js';
 import { STAPELHOEHE, TABLETT } from '../gemeinsam/tablett.js';
@@ -103,7 +103,9 @@ export class Welt {
   /** Hängt die gebackenen Räume des Orts ein, an dem die Bühne steht */
   bautenAn() { const B = this.bauten[this.ort] || {}; this.nurIch = {}; for (const r of ['k', 's']) { if (B[r]) glanzlichter(this.stoff[r], B[r].userData.lampen, B[r].userData.schein?.rundum); const dazu = (m) => { if (m.parent !== this.raeume[r]) this.raeume[r].add(m); for (const x of m.userData.dazu) if (x.parent !== this.raeume[r]) this.raeume[r].add(x); this.dazuAn(m, true); }; if (B[r]) dazu(B[r]); const i = B['ich' + r]; if (i) { dazu(i); this.nurIch[r] = i; } } this.wandschrift = this.ort === FINALE ? this.schriftSchalter : null; this.wandschrift?.(!this.istTitel); this.sichtAn(); }
   /** Bereitet alles vor, was an diesem Ort fest dasteht, und die losen Dinge, die es nur dort gibt. Eingelöst, wenn man ihn betreten kann, ohne dass etwas stockt (vorwaermen.js) */
-  waerme(ort) { return Promise.all([this.waermer.waermeVorrat(), this.waermer.waerme(Object.values(this.bauten[ort] || {}).flatMap((m) => [m, ...m.userData.dazu]), musterDing('dinge'), musterDing(ort))]); }
+  waerme(ort) { for (const f of this.leuteVoraus(ort)) this.waermer.nebenbei(f); return Promise.all([this.waermer.waermeVorrat(), this.waermer.waerme(Object.values(this.bauten[ort] || {}).flatMap((m) => [m, ...m.userData.dazu]), musterDing('dinge'), musterDing(ort))]); }
+  /** Wer an diesem Ort auftauchen kann, als Arbeiten: Jede baut die Formen einer Figur (figuren.js hebt sie auf). Sonst entstünden sie erst, wenn der Gast zur Tür hereinkommt, und dann stockt das Bild */
+  leuteVoraus(ort) { const D = datenVon(ort); return [...new Set([...gaesteVon(ort).map((g) => g.figur), D.CAR?.figur, ort === FINALE && KRITIKER.figur, ...(D.FEST?.leute || []).map(([f]) => f)])].filter(Boolean).map((f) => () => { new Figur(f); }); }
   /** Danach in Ruhe, was erst später gebraucht wird: die Bildchen für die Zettel */
   waermeRest(ort) { for (const f of bildchenVoraus(this, ort)) this.waermer.nebenbei(f); return this.waermer.waerme(); }
   /** Umzug: Die Bühne steht ab jetzt an diesem Ort. Alles Eingerichtete wird nach dessen Grundriss neu gebaut, die gebackenen Räume kommen dazu (sobald sie geladen sind) */

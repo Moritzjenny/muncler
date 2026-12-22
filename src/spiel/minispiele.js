@@ -225,7 +225,7 @@ class Braten extends Mini {
   }
   daneben() { const pf = this.pf; for (const st of [...this.teile]) { const r = Math.hypot(st.p[0] - pf.x, st.p[2] - pf.z); if (st.p[1] < -0.12 || r > 0.75 || (r > 0.42 && st.p[1] < 0.03)) this.verloren(st, st.p[0], st.p[2] + 0.9); } }
   /** Pfanne zurück auf die Flamme und warten, bis alles liegt: Sonst hinge für die anderen ein Stück in der Luft */
-  absetzen() { this.hand = null; this.ziel.x = this.ziel.z = this.laden = 0; this.wurf = -1; for (let i = 0; i < 80 && (i < 10 || !this.welten.ruhig(0.05)); i++) this.welten.schritt(1 / 60, (h) => this.ruecken(h)); this.daneben(); }
+  absetzen() { this.hand = null; this.ziel.x = this.ziel.z = this.laden = 0; this.wurf = -1; for (let i = 0; i < 80 && (i < 10 || !this.welten.ruhig(0.05)); i++) { this.welten.grob = i >= 10; this.welten.schritt(1 / 60, (h) => this.ruecken(h)); } this.daneben(); }      // Steht die Pfanne wieder, genügt es grob: Das rechnet alles in einem einzigen Bild, und fein stockte es
   ende() { this.absetzen(); this.melden(); super.ende(); for (const m of Object.values(this.leucht)) m.dispose(); this.ton.braten(0); for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(0, c === this.bild.p.children[1] ? 0.003 : 0, 0); c.rotation.set(0, 0, 0); } }
 }
 

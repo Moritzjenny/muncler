@@ -1,6 +1,6 @@
 // Echte Physik (Rapier) für die Minispiele und fürs Ablegen von Stücken.
 // Rapier ist gross (0,5 MB) und wird darum erst geladen, wenn die Titelseite schon da ist.
-import { koerper, braunVon, dreheZurueck, tiefe, massstab, RIESE } from '../gemeinsam/form.js';
+import { koerper, braunVon, dreheZurueck, neuesStueck, tiefe, massstab, RIESE } from '../gemeinsam/form.js';
 import { TABLETT } from '../gemeinsam/tablett.js';
 
 let R = null, laden = null;
@@ -108,5 +108,22 @@ export function setzen(art, teile, neue = teile) {
   for (let i = 0; i < 110 * WELT.lang; i++) { w.w.step(); if (i > 30 * WELT.lang && i % 10 === 0 && w.ruhig()) break; }
   for (const e of w.koerper.values()) w.lage(e);
   const aus = w.lagen().map((l) => (l.p[1] < -0.06 || Math.hypot(l.p[0], l.p[2]) > 0.5 ? { ...l, p: [l.p[0] * 0.2, 0.06, l.p[2] * 0.2] } : l)); w.frei(); return aus;
+}
+/** Alles einmal üben, je Gefäss eine Arbeit: Beim ersten Mal muss der Browser die Physik noch übersetzen, und das dauert dreimal so lang wie später */
+export const physikUeben = () => ['pfanne', 'teller', 'brett', 'topf', 'schuessel', 'spuele', 'tablett'].map((art) => () => { const w = new Physik(art); w.dazu(neuesStueck(1, 'kartoffel', 0), { p: [0, 0.05, 0] }); for (let i = 0; i < 12; i++) w.schritt(1 / 60); w.frei(); });
+
+// ---------- Dasselbe im eigenen Thread (setzer.js) ----------
+let setzer = null, nummer = 0; const wartet = new Map();
+const setzerWeg = () => { setzer?.terminate(); setzer = null; const l = [...wartet.values()]; wartet.clear(); for (const f of l) f(null); };
+/** Startet den Thread. Gelingt das nicht, rechnet setzenNebenan eben hier: Das stockt, stimmt aber */
+export function setzerStarten(adresse, physik) {
+  if (setzer || typeof Worker === 'undefined') return; try { setzer = new Worker(adresse, { type: 'module' }); } catch { return; }
+  setzer.onerror = setzerWeg; setzer.onmessage = ({ data: m }) => { if (m.fehler) { setzerWeg(); return; } const f = wartet.get(m.nr); wartet.delete(m.nr); f?.(m.lagen); };
+  setzer.postMessage({ physik, probe: neuesStueck(1, 'kartoffel', 0) }); setzer.physik = physik;
+}
+/** Wie setzen(), nur kommt die Antwort ein paar Bilder später, und solange steht nichts still */
+export function setzenNebenan(art, teile, neue = teile) {
+  const hier = () => setzen(art, teile, neue); if (!setzer) return Promise.resolve(hier());
+  return new Promise((fertig) => { const nr = ++nummer; wartet.set(nr, (l) => fertig(l || hier())); setzer.postMessage({ nr, art, teile, neu: neue.map((t) => t.i), welt: { ...WELT }, physik: setzer.physik }); });
 }
 export { R as RAPIER };

@@ -72,6 +72,8 @@ body:not(.laedt) #laden { opacity: 0; }
 /* ---------- Während des Spiels ---------- */
 #schirm, #mini, #rufe { position: fixed; inset: 0; pointer-events: none; }
 body.titel #schirm, body.titel #steuer { display: none; }
+/* Alles auf dem Schirm hat von Anfang an seine eigene Ebene. Sonst muss der Browser, sobald sich etwas bewegt (ein Zettel fällt herein), alles, was darüber liegt, mitten im Spiel umräumen und neu malen: Das Bild stand jedes Mal. Nicht #eck selbst: Der Menüknopf darin hängt in der Lobby am Fenster (fixed) */
+#schirm > :not(#eck), #uhr, #menueknopf { will-change: transform; }
 /* Auf grossen Bildschirmen sind die Zettel grösser (--zg), sonst liest man die Rezepte vom Sofa aus nicht */
 :root { --zg: 1; } @media (min-width: 1500px) and (min-height: 820px) { :root { --zg: 1.22; } } @media (min-width: 1900px) and (min-height: 980px) { :root { --zg: 1.42; } } @media (min-width: 2500px) and (min-height: 1300px) { :root { --zg: 1.75; } }
 #zettel { position: absolute; left: calc(12px + var(--links)); top: calc(14px + var(--oben)); display: flex; gap: 8px; align-items: flex-start; zoom: var(--zg); }

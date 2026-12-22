@@ -6,7 +6,7 @@ import { neuesStueck, zerteilen, dreheZurueck, drehe, braeunen, braunVon, koerpe
 import { bratStand } from '../src/gemeinsam/hinweis.js';
 import { GAR } from '../src/gemeinsam/daten.js';
 
-const { Physik, setzen } = await ladeRapier(), unten = (t) => dreheZurueck(t.q, [0, -1, 0]);
+const { Physik, setzen, setzenNebenan, setzerStarten } = await ladeRapier(), unten = (t) => dreheZurueck(t.q, [0, -1, 0]);
 /** Die Physik würfelt (Schwung beim Wenden, Beben). Hier würfelt sie mit festem Samen: Sonst fiele eine Prüfung, die «fast immer» verlangt, etwa jedes zwölfte Mal knapp durch, ohne dass sich etwas geändert hat. Andere Würfe ansehen: SAMEN=7 node --test test/physik.test.mjs */
 const wuerfle = (samen) => { let s = samen; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; };
 /** Schwerpunkt eines Stücks im Gefäss. t.p ist nur der Ursprung der ganzen Zutat: Bei einer Scheibe vom Rand liegt er weit daneben */
@@ -38,4 +38,19 @@ test('Nichts fällt durch den Pfannenboden, und nichts bleibt darin stecken', ()
     for (const t of l) { const m = mitte(t); if (Math.hypot(m[0], m[2]) > 0.23 || m[1] < -0.004) continue; alle++; if (tiefste(t) < -0.006) steckt++; } w.frei();
   }
   assert.equal(durch, 0, `Schwerpunkt unter dem Pfannenboden: ${durch} Mal`); assert.ok(alle >= 20, `noch in der Pfanne: ${alle}`); assert.equal(steckt, 0, `${steckt} von ${alle} Stücken stecken mit einer Ecke im Boden`);
+});
+
+// Ablegen rechnet im Browser ein eigener Thread (setzer.js): Es soll nichts stocken. Fehlt er oder fällt er aus, muss trotzdem dasselbe herauskommen.
+test('Ablegen im eigenen Thread: gleiches Ergebnis mit Thread, ohne Thread und wenn er mittendrin ausfällt', async () => {
+  const l = [0, 1, 2].map((i) => ({ ...neuesStueck(i + 1, 'kartoffel', i), p: [i * 0.08 - 0.08, 0.05, 0] })), soll = setzen('teller', l), gleich = (ist, wie) => assert.deepEqual(ist, soll, wie), post = []; let thread = null;
+  gleich(await setzenNebenan('teller', l), 'ohne Thread');
+  globalThis.Worker = class { constructor(adresse) { this.adresse = adresse; thread = this; } postMessage(m) { post.push(structuredClone(m)); } terminate() { this.aus = true; } };
+  try {
+    setzerStarten('/setzer.js', '/physik.js'); assert.equal(thread.adresse, '/setzer.js'); assert.ok(post[0].probe && post[0].physik === '/physik.js', 'übt einmal, sobald er da ist');
+    // Zwei Bitten, die zweite wird zuerst beantwortet: Jede bekommt ihre eigene Antwort
+    const a = setzenNebenan('teller', l), b = setzenNebenan('teller', l, l.slice(2)), rechne = (m) => ({ nr: m.nr, lagen: setzen(m.art, m.teile, m.teile.filter((t) => m.neu.includes(t.i))) });
+    assert.deepEqual(post[2].neu, [3]); assert.equal(typeof post[1].welt.g, 'number', 'Mond, Zug und Kurve gelten auch dort'); thread.onmessage({ data: rechne(post[2]) }); thread.onmessage({ data: rechne(post[1]) }); gleich(await a, 'mit Thread'); assert.deepEqual(await b, setzen('teller', l, l.slice(2)));
+    const c = setzenNebenan('teller', l); thread.onerror(new Error('Probe')); gleich(await c, 'fällt mittendrin aus'); assert.ok(thread.aus); const n = post.length; gleich(await setzenNebenan('teller', l), 'danach'); assert.equal(post.length, n, 'der tote Thread wird nicht mehr gefragt');
+    setzerStarten('/setzer.js', '/physik.js'); const d = setzenNebenan('teller', l); thread.onmessage({ data: { nr: post.at(-1).nr, fehler: 'Probe' } }); gleich(await d, 'meldet einen Fehler');
+  } finally { delete globalThis.Worker; }
 });

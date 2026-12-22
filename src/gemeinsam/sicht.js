@@ -1,7 +1,7 @@
 // Was sieht der Gast? Von seinem Platz aus werden Strahlen auf den Teller geschickt. Nur was sie treffen,
 // kann ihm auffallen. Darum hilft es wirklich, die verbrannte Seite nach unten zu drehen, Sauce drüber
 // zu giessen oder Petersilie davor zu legen.
-import { strahl, koerper, braunVon, HAUT } from './form.js';
+import { strahlen, koerper, braunVon, HAUT } from './form.js';
 import { GAR, ZUTATEN } from './daten.js';
 import { hier } from './orte/index.js';
 import { rezept, pruefe } from './wuensche.js';
@@ -20,31 +20,31 @@ export function dreckig(ort, d) {
   return (h % 1000) / 1000 < d * 0.42;
 }
 
+/** Beim Anrichten läuft das zweimal in der Sekunde, mitten im Spiel: Darum entsteht hier je Strahl kein einziges neues Ding (der Browser hielte sonst an, um sie wegzuräumen) */
 export function sicht(teller) {
   const aus = { strahlen: 0, frei: 0, sauce: 0, gruen: 0, stuecke: {}, verbrannt: {}, dreck: {}, blass: {} };      // sauce: beide Flaschen zusammen
+  const T = teller.teile.map((st) => strahlen(st, BLICK)), S = teller.sauce, G = teller.gruen, [bx, by, bz] = BLICK, sy = by * 1.6, sa = bx * bx + sy * sy + bz * bz;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const x = ((i + 0.5) / N - 0.5) * 2 * TELLER_R, z = ((j + 0.5) / N - 0.5) * 2 * TELLER_R;
     if (x * x + z * z > TELLER_R * TELLER_R) continue;
     aus.strahlen++;
-    const o = [x - BLICK[0] * 0.6, -BLICK[1] * 0.6, z - BLICK[2] * 0.6];
-    let best = 0.6, was = null;
-    for (const st of teller.teile) { const t = strahl(st, o, BLICK); if (t && t.t > 0 && t.t < best) { best = t.t; was = { st, ...t }; } }
-    for (const [sx, sy, sz, r] of teller.sauce) { // Sauce liegt als flacher Klecks auf
-      const ax = o[0] - sx / 1000, ay = (o[1] - sy / 1000) * 1.6, az = o[2] - sz / 1000, bx = BLICK[0], by = BLICK[1] * 1.6, bz = BLICK[2], R = r / 1000;
-      const a = bx * bx + by * by + bz * bz, b = ax * bx + ay * by + az * bz, c = ax * ax + ay * ay + az * az - R * R, d = b * b - a * c;
-      if (d > 0) { const t = (-b - Math.sqrt(d)) / a; if (t > 0 && t < best + 0.012) { best = Math.min(best, t); was = 'sauce'; } }
+    const ox = x - bx * 0.6, oy = -by * 0.6, oz = z - bz * 0.6; let best = 0.6, was = 0, stueck = null;      // was: 0 der Teller, 1 ein Stück, 2 Sauce, 3 Petersilie
+    for (let k = 0; k < T.length; k++) { const t = T[k].trifft(ox, oy, oz); if (t > 0 && t < best) { best = t; was = 1; stueck = T[k]; } }
+    for (let k = 0; k < S.length; k++) {      // Sauce liegt als flacher Klecks auf
+      const s = S[k], ax = ox - s[0] / 1000, ay = (oy - s[1] / 1000) * 1.6, az = oz - s[2] / 1000, R = s[3] / 1000, b = ax * bx + ay * sy + az * bz, d = b * b - sa * (ax * ax + ay * ay + az * az - R * R);
+      if (d > 0) { const t = (-b - Math.sqrt(d)) / sa; if (t > 0 && t < best + 0.012) { best = Math.min(best, t); was = 2; } }
     }
-    for (const [gx, gy, gz] of teller.gruen) {   // Petersilie: ein Büschel von etwa 5 cm
-      const ax = o[0] - gx / 1000, ay = o[1] - gy / 1000 - 0.02, az = o[2] - gz / 1000, b = ax * BLICK[0] + ay * BLICK[1] + az * BLICK[2], c = ax * ax + ay * ay + az * az - 0.048 * 0.048, d = b * b - c;
-      if (d > 0 && -b - Math.sqrt(d) < best) { best = -b - Math.sqrt(d); was = 'gruen'; }
+    for (let k = 0; k < G.length; k++) {      // Petersilie: ein Büschel von etwa 5 cm
+      const g = G[k], ax = ox - g[0] / 1000, ay = oy - g[1] / 1000 - 0.02, az = oz - g[2] / 1000, b = ax * bx + ay * by + az * bz, d = b * b - (ax * ax + ay * ay + az * az - 0.048 * 0.048);
+      if (d > 0 && -b - Math.sqrt(d) < best) { best = -b - Math.sqrt(d); was = 3; }
     }
-    if (!was) aus.frei++; else if (was === 'sauce') aus.sauce++; else if (was === 'gruen') aus.gruen++;
+    if (!was) aus.frei++; else if (was === 2) aus.sauce++; else if (was === 3) aus.gruen++;
     else {
-      const z2 = was.st.z, br = braunVon(was.st.b, was.n);
+      const st = stueck.st, z2 = st.z, f = stueck.flaechen[stueck.welche], br = braunVon(st.b, f.n);
       aus.stuecke[z2] = (aus.stuecke[z2] || 0) + 1;
       if (br > GAR.verbrannt) aus.verbrannt[z2] = (aus.verbrannt[z2] || 0) + 1;
-      if (dreckig(was.ort, was.st.d)) aus.dreck[z2] = (aus.dreck[z2] || 0) + 1;
-      if (br < GAR.blass && was.art === HAUT) aus.blass[z2] = (aus.blass[z2] || 0) + 1;
+      if (st.d > 0.02 && dreckig(stueck.ort(ox, oy, oz, best), st.d)) aus.dreck[z2] = (aus.dreck[z2] || 0) + 1;
+      if (br < GAR.blass && f.art === HAUT) aus.blass[z2] = (aus.blass[z2] || 0) + 1;
     }
   }
   return aus;
