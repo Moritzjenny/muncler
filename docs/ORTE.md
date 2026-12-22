@@ -269,13 +269,15 @@ alle Geräte. Ab hier endlos.
 ## Was über alle Orte läuft
 
 - **Fortschritt:** Der Browser merkt sich die Stufe der Laufbahn (`mc.stufe`). Auf der Startseite steht unter «Wo geht es weiter?»
-  die nächste Stufe («Letzte Ausfahrt · Schicht 2»), und jede erreichte Stufe lässt sich wieder wählen. Wer einer Küche beitritt,
-  spielt deren Stufe. Ein Abend mit null Sternen wird wiederholt.
+  die nächste Stufe («Letzte Ausfahrt · Schicht 2»), an der Einsatztafel der Lagerhalle hängt ihre Postkarte, und jede erreichte Stufe
+  lässt sich wieder wählen. Wer einer Küche beitritt, spielt deren Stufe. Ein Abend mit null Sternen wird wiederholt.
 - **Die Zeitung** heisst an jedem Ort anders und erzählt am letzten Abend, warum es weitergeht (`ankunft`, `abschied` in den Daten).
-- **Kasse und Laden:** Das Geld läuft durch. Die Geräte gehören der Muncler AG und reisen mit; jeder Ort hat Plätze für die, die dort
-  Sinn ergeben (kein Geschirrspüler im Wurstwagen). Preise der Gerichte sind am Anfang klein und wachsen mit der Leiter.
+- **Lagerhalle (Version 17):** Vor jeder Schicht wartet die Mannschaft in der eigenen Halle, kauft Geräte und stellt zwei davon auf den Wagen,
+  ins Finale drei (`docs/LAGERHALLE.md`). Sie ist gebaut wie ein Ort (`orte/lager.js`), zählt aber nicht zur Laufbahn.
+- **Kasse und Geräte:** Das Geld läuft durch. Die Geräte gehören der Muncler AG; jeder Ort hat Plätze für die, die dort
+  Sinn ergeben (`regeln.laden`, kein Geschirrspüler im Wurstwagen). Preise der Gerichte sind am Anfang klein und wachsen mit der Leiter.
 - **Länge eines Abends:** vorerst überall 5½ Minuten wie heute; das Fest rund 7, der Mittag in der Mensa eher kürzer und dichter.
-- **Version 17 (nicht jetzt):** die Überfahrt zwischen den Orten als eigenes Spiel. Alle steigen ein, eine Person fährt die Crew
+- **Später, ohne feste Version:** die Überfahrt zwischen den Orten als eigenes Spiel. Alle steigen ein, eine Person fährt die Crew
   in zwei bis drei Minuten heil hin. Womit, steht schon in den Daten (`weiter`): Minivan, Helikopter auf die Hütte, Boot zur
   Hochzeit, der Zug, die Limousine ins Finale.
 
@@ -292,15 +294,16 @@ Zwei Agenten arbeiten nebeneinander, getrennt nach Dateien:
 | `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste dieses Orts | **zweiter Agent** |
 | `src/spiel/figuren.js`, Block `STIMME` in `src/spiel/ton.js` | Baukasten der Figuren, Stimmen | **zweiter Agent** |
 | `raum/`, `src/gemeinsam/` sonst, `src/spiel/` sonst, `test/`, `docs/` | Räume, Regeln, Bild, Minispiele | erster Agent |
-| `docs/bilder/orte/` | Vorlagen der acht Orte; `00-Lagerhalle/`: die Lobby (noch nicht gebaut) | zweiter Agent |
+| `docs/bilder/orte/` | Vorlagen der acht Orte; `00-Lagerhalle/`: die Halle, gebaut in Version 17 | zweiter Agent |
 
 Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hochzeit`, `zug`, `cuisine`.
 
 **So hängt es zusammen (das Gerüst steht):**
 
-- **Regeln:** `z.stufe` zählt die Abende über alle Orte (0 = freies Spiel), `z.ort` sagt, wo die Küche steht. `Kueche.einstellen({ stufe })`
-  stellt sie vor dem ersten Abend ein, `weiter()` geht nach der Zeitung eine Stufe weiter, `umziehen(ort)` wechselt Grundriss, Regeln
-  und Zahlen und schickt allen den ganzen Zustand neu. Orte mit `gebaut: false` lässt die Laufbahn aus (`naechsteStufe`).
+- **Regeln:** `z.stufe` zählt die Abende über alle Orte (0 = freies Spiel), `z.ort` sagt, wo die Küche steht. Zwischen den Schichten
+  steht sie in der Lagerhalle: `inDieHalle({ stufe })` öffnet sie dort, nach der Zeitung kommt sie mit der nächsten Stufe zurück
+  (`z.ort` ist dann `lager`, der Einsatz steht in `z.ziel`). `umziehen(ort)` wechselt Grundriss, Regeln und Zahlen und schickt allen den
+  ganzen Zustand neu. Orte mit `gebaut: false` lässt die Laufbahn aus (`naechsteStufe`).
 - **Grundriss:** `grundriss.js` hält je Ort einen Plan (`eintragen(id, plan)`, `amOrt(id)`); `RAUM`, `STATIONEN`, `HINDERNISSE`, `TISCHE`,
   `PLAN` zeigen immer auf den Ort, der gerade gilt. Es bleibt überall bei zwei Räumen: `k` ist die Küche, `s` der Gästebereich.
   Die Tür zwischen beiden sitzt in der hinteren oder vorderen Wand (Finale) oder in einer Seitenwand (`RAUM[r].quer`, Raststätte).
@@ -316,7 +319,7 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
   `grob` (wird nicht fein geteilt). Sie verdeckt nur den Blick von oben: kein Schatten, und aus der Ich-Sicht sieht man durch sie
   den Himmel. Was höher ist als die Wand (Himmel, Baumkronen), gehört in `nurIch`.
 - **Laden:** Die gebackenen Räume eines Orts (`web/raum-<ort>-kueche.bin` …, Tabelle `RAEUME` in `haupt.js`) werden erst geholt, wenn
-  man dorthin geht. Das Titelbild spielt immer im Finale.
+  man dorthin geht: Der nächste lädt, solange man in der Lagerhalle ist. Das Titelbild spielt immer im Finale.
 - **Ein Ort ganz ohne Teller** (Hochzeit): Seine Regeln stehen in einer eigenen Datei (`src/gemeinsam/fest.js`), und die `Kueche` fragt
   dort nur nach, wenn `datenVon(ort).FEST` gesetzt ist: beim Aufräumen, bei jedem Befehl, bei jedem Knopf, wenn etwas zu Boden fällt
   und in jedem Schritt. `aktionen.js` und `hinweis.js` fragen ebenso. Was das Bühnenbild über die Welt hinaus braucht (senden,

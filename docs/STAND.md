@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9.
+Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 17.
 
 | Teil | Stand |
 |---|---|
@@ -10,7 +10,8 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen, zwei in der Berghütte, zwei im Speisewagen; vierzehn Minispiele mit Physik (schneiden, braten mit Ei, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen, Fondue rühren, an der Hochzeit belegen, Torte bauen, anschneiden, im Zug Torte schneiden und Kaffee einschenken) | fertig |
 | Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
 | Speisewagen (Stufen 13 und 14): zwei Fahrten nach Fahrplan mit Halten, Kurven, Tunnel und Kondukteur; zwei Gerichte, zwei neue Minispiele (Torte schneiden, Kaffee am Tisch einschenken), Suppe mit Pegel | fertig (Version 16.9), von Moritz noch nicht gespielt |
-| Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
+| **Lagerhalle** (Version 17): Lobby zum Herumlaufen, fünf Küchengeräte kaufen, zwei oder drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
+| Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
 | Packen, werfen, rempeln, losstrampeln | fertig |
@@ -20,7 +21,31 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
-## Neu: Chilbi und Hochzeit am See neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
+## Neu in Version 17: die Lagerhalle (22.12.2026)
+
+Der Wartebildschirm ist weg. Vor jeder Schicht steht die Mannschaft in der eigenen Halle, allein und mit Freunden, und nach der Zeitung kommt
+sie dorthin zurück. Konzept und Aufbau: `docs/LAGERHALLE.md`, Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
+
+- [x] **Die Halle:** Tor mit Lieferwagen, zwei Regale, sechs Paletten, rote Theke, Einsatztafel, Balkendecke mit grünen Emaillelampen, Abendsonne durch
+      die Fenster. 24 Modelle (6515 Dreiecke) aus Blender (Sammlung `lager`), dazu die gemeinsamen Möbel. Beide Sichten
+- [x] **Kaufen, laden, mitnehmen:** jedes Gerät hat sein Fach. Zwei passen auf den gelben Wagen, ins Fünfsternhaus drei. Tragen, tauschen, werfen,
+      einander herumwerfen. Wer lieber nicht läuft, nimmt die Ladeliste
+- [x] **Einsatztafel** mit acht Postkarten, Abfahrt mit Countdown, Vorhang mit der Postkarte des Orts
+- [x] **Nichts stockt, während der nächste Ort lädt:** Räume, grosse Bilder und das Metall der Schneidemaschine packen eigene Threads aus, die
+      Bilder gehen in Streifen an die Grafikkarte. Beim Wechsel des Einsatzes blieben vorher je Ort ein bis sechs Bilder hängen (bis 83 ms), jetzt
+      in Chromium keines, im Browserkern von Safari höchstens eines knapp über 34 ms
+- [x] **Geprüft von vier unabhängigen Prüfern** (Regeln, Ablauf, Bedienung, Tempo; dazu Gegenprüfer, die jeden Fund zu widerlegen suchten): 27 Funde,
+      alle behoben. Die wichtigsten: Wer beim Zurückblättern noch ein Minispiel offen hatte oder bei offener Ladeliste den Tab wechselte, hing fest; die
+      Maus war in der Halle gefangen, bevor man auf «Link kopieren» klicken konnte; am Regal kaufte E manchmal etwas anderes, als der Pfeil sagte; die
+      Schicht lief schon, während der Ort noch lud
+- [x] **Zu mehreren wartet der Wagen:** 10 Sekunden auf jemanden, dem die Verbindung abreisst, höchstens 20 auf jemanden mit langsamer Leitung (gemessen:
+      Der Ort kam 9 Sekunden zu spät, trotzdem sah er die Schicht von der ersten Sekunde an)
+- [x] **Gemessen:** beim allerersten Besuch kein Bild über 50 ms; in der Ich-Sicht auf scharfem Bildschirm an Raststätte, Chilbi und Hütte kein Bild über 45 ms,
+      im Browserkern von Safari zwei knapp über 45 in 25 Sekunden. Nach jeder Schicht wird die Grafikkarte aufgeräumt (vorher blieben im Speisewagen
+      je Runde 4 MB liegen, jetzt 0,1)
+- [ ] Offen: Was hinter der Einsatztafel steckt (bisherige Einsätze, Fortschritt), dazu will Moritz noch mehr sagen
+
+## Chilbi und Hochzeit am See neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Damit sind alle acht Orte auf dem neuen Stand: Möbel, Lampen, Schilder und Deko kommen überall aus Blender.
 
@@ -32,7 +57,7 @@ Damit sind alle acht Orte auf dem neuen Stand: Möbel, Lampen, Schilder und Deko
       Seiten das wirkliche andere Zelt
 - [x] Gezeichnet werden rund halb so viele Dreiecke wie vorher. Im Spiel gemessen (Ich-Sicht, Browserkern von Safari): je die Hälfte der Bilder
       unter 10 ms wie vorher, an der Hochzeit kein einziges über 45 ms, an der Chilbi eines (vorher auch eines)
-- [ ] Als Nächstes: die Lagerhalle als Lobby (`docs/LAGERHALLE.md`)
+- [x] Als Nächstes: die Lagerhalle als Lobby (gebaut, siehe oben)
 
 ## Neu: Der Speisewagen neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
 
@@ -631,23 +656,17 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 ## Als Nächstes
 
 - **Geräte, zweiter Teil:** solche, die neue Gerichte bringen (Mixer, Backofen, Rührwerk, Dessertstation), dazu Servierwagen, Sprinkler,
-  Wischroboter. Moritz (21.12.2026): Die Geräte müssen dort stehen, wo man sie **auch von oben** sieht. Die Rückwand ist voll und von der
+  Wischroboter. Ihre Fächer in der Lagerhalle hängen schon, mit Namen und Umriss. Moritz (21.12.2026): Die Geräte müssen dort stehen, wo man sie **auch von oben** sieht. Die Rückwand ist voll und von der
   eigenen Figur verdeckt; für mehr Geräte braucht die Küche Platz an der Ostseite oder frei im Raum.
 - **Version 16, die Laufbahn** (Moritz, 21.12.2026): Die Muncler AG fängt an einer Raststätte an und arbeitet sich über acht Orte bis ins
   Fünfsternhaus von heute hoch, jeder Ort mit eigener Küche, eigenem Ablauf und einem Kniff. **Der ganze Plan steht in `docs/ORTE.md`**
   (Leiter, Geschichte, jeder Ort einzeln, Reihenfolge des Bauens, wer was baut).
-  - **Gebaut:** das Gerüst, die Raststätte, die Chilbi und die Mensa (siehe oben).
-  - **Als Nächstes, in dieser Reihenfolge** (Moritz, 21.12.2026): Goldener Ochsen, Berghütte, Hochzeit und Speisewagen.
-    An der Chilbi fehlen noch die Erdbeercrêpe und der Generator. Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt. (Das Werfen
-    durch die Durchreiche ist seit 16.3 da.)
+  - **Gebaut:** alle acht Orte und die Lagerhalle. An der Chilbi fehlen noch die Erdbeercrêpe und der Generator.
   - **Figuren:** Der zweite Agent hat alle 56 geliefert (`docs/GASTFIGUREN.md`). Lokal zeigt `?ort=ochsen` die Gäste eines Orts,
-    der noch nicht gebaut ist, im Saal des Finales; `?ort=mensa&abend=2` führt direkt in die Mensa.
-  - **Lagerhalle als Lobby** (Idee von Moritz): Dort wartet man vor jeder Schicht, kauft Geräte, lagert sie ein und wählt zwei
-    oder drei für den Einsatz. Die Vorlage des zweiten Agenten liegt vor (`docs/bilder/orte/00-Lagerhalle/`, Text in
-    `Bauvorlage.md`: Grundriss, 16 Geräteplätze, Ablauf vom Kauf bis zur Abfahrt). Gebaut wird sie, wenn Moritz es sagt.
+    der noch nicht gebaut ist, im Saal des Finales; `?ort=mensa&abend=2` stellt die Mensa als nächsten Einsatz ein.
   - **Offen an der Raststätte:** Tüte für Gäste, die es mitnehmen.
   - **Vorlagen:** `docs/bilder/orte/` (je Ort Küche, Gästebereich, drei Gäste und zwei Gerichte; `Bauvorlage.md`).
-  - **Version 17:** die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) als eigenes Spiel.
+  - **Später:** die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) als eigenes Spiel.
 
 ## Ideen für danach (erst nach Rückmeldung)
 

@@ -116,6 +116,17 @@ export function geschirrspueler(tellerNetz) {
 export const kuechenwecker = () => ding('wecker');
 /** Saucenspender: Flasche mit Pumpe, der Hahn zeigt nach −x (wie die Sauciere) */
 export const saucenspender = (farbe = 0x6e2d0c) => ding('spender', farbe);
+/** Die Geräte, wie sie in der Lagerhalle stehen, getragen und geworfen werden: Mitte der Standfläche im Ursprung, Vorderseite nach +z. Der Geschirrspüler hat dort ein Gehäuse und eine geschlossene Klappe (in der Küche steckt er in der Theke).
+ *  TIEFE: vom Ursprung bis zur Vorderkante. So weit weg vom Bauch trägt man es */
+export const GERAETETIEFE = { wecker: 0.04, spender: 0.06, schneider: 0.17, fritteuse: 0.2, spueler: 0.29 };
+export function geraetBild(was) {
+  const g = new Group();
+  if (was === 'spueler') { const m = geschirrspueler(); m.rotation.y = P2; m.position.set(0, 0.02, GERAETETIEFE.spueler - 0.01); m.userData.lampe(0x1a1a1a); g.add(ding('lager/gehaeuse'), m); }
+  else if (was === 'fritteuse') { const m = fritteuse(); m.position.z = -0.02; g.add(m); }
+  else if (was === 'schneider') { const m = schneidemaschine(); m.position.x = -0.06; g.add(m); g.userData.anziehen = m.userData.anziehen; }
+  else if (was === 'spender') { const m = saucenspender(); m.position.x = 0.025; g.add(m); } else if (was === 'wecker') g.add(kuechenwecker());
+  return g;
+}
 /** Hummerbecken: Glas auf der Theke */
 export function becken() {
   const g = new Group(); g.add(ding('becken'));

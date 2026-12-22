@@ -9,6 +9,7 @@ import * as G from './geraete.js';
 import { sammlungDa } from './edel/dinge.js';
 import { PLAN, amOrt } from '../gemeinsam/grundriss.js';
 import { datenVon, gerichteVon, regeln } from '../gemeinsam/orte/index.js';
+import { GERAETE } from '../gemeinsam/daten.js';
 import { scheite, caquelon } from './orte/huette/dinge.js';      // Berghütte
 
 const szene = new Scene(), kamera = new PerspectiveCamera(24, 1, 0.05, 40), licht = new DirectionalLight(0xfff0d4, 2.4);
@@ -67,7 +68,7 @@ export function bildchen(welt, name) {
 }
 /** Alle Bildchen, die an einem Ort auf Zetteln, Werkzeugen, Karten und im Geräteladen vorkommen, als Arbeiten: Jede fotografiert eines. So liegen sie bereit, statt mitten im Spiel (ein neuer Zettel!) aufzuhalten */
 export function bildchenVoraus(welt, ort) {
-  const alt = PLAN.id, P = amOrt(ort), R = regeln(ort), D = datenVon(ort); amOrt(alt);
+  const alt = PLAN.id, P = amOrt(ort), R = regeln(ort), D = datenVon(ort); amOrt(alt); if (P.HALLE) return [...Object.keys(GERAETE), 'koch0', 'koch1', 'koch2', 'koch3'].map((n) => () => bildchen(welt, n));      // Lagerhalle: die Ladeliste und die Mannschaft
   const l = new Set([...gerichteVon(ort).flatMap((g) => D.GERICHTE[g].teile.map((t) => t.z)), 'sauce', 'dressing', 'salz', 'gruen', 'messer', 'teller', P.TUNKE?.art, P.TUNKE2?.art, R.getraenk === 'kaffee' && 'kaffee', R.getraenk === 'zapf' && 'bier', ...R.laden, 'koch0', 'koch1', 'koch2', 'koch3', ...(R.karten ? Object.keys(KARTENBILD).map((n) => 'm-' + n) : [])]);
   return [...l].filter(Boolean).map((n) => () => { const da = PLAN.id; amOrt(ort); try { bildchen(welt, n); } finally { amOrt(da); } });
 }

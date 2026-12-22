@@ -12,7 +12,8 @@ export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche
   'ochsen-kueche': { ort: 'ochsen', datei: 'ochsen', baut: 'kueche' }, 'ochsen-saal': { ort: 'ochsen', datei: 'ochsen', baut: 'saal' },
   'huette-kueche': { ort: 'huette', datei: 'huette', baut: 'kueche', genau: true }, 'huette-saal': { ort: 'huette', datei: 'huette', baut: 'saal', genau: true },
   'hochzeit-kueche': { ort: 'hochzeit', datei: 'hochzeit', baut: 'kueche', genau: true }, 'hochzeit-saal': { ort: 'hochzeit', datei: 'hochzeit', baut: 'saal', genau: true },
-  'zug-kueche': { ort: 'zug', datei: 'zug', baut: 'kueche' }, 'zug-saal': { ort: 'zug', datei: 'zug', baut: 'saal' } };
+  'zug-kueche': { ort: 'zug', datei: 'zug', baut: 'kueche' }, 'zug-saal': { ort: 'zug', datei: 'zug', baut: 'saal' },
+  'lager-kueche': { ort: 'lager', datei: 'lager', baut: 'kueche' } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
 const weit = (y, z) => [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) => [[x, y, z], [x, y - 1.6, z - 1.2]]);
@@ -35,6 +36,8 @@ const seiten = (raum) => {
   return Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([x, z]) => frei(s.x + x * 0.85, s.z + z * 0.85)).flatMap(([x, z]) => [[s.x + x * 0.55, s.h + 0.78, s.z + z * 0.55], [s.x + x * 0.75, s.h + 1.1, s.z + z * 0.75]]));
 };
 const augen = (raum, schritt) => [...ich(raum, schritt), ...seiten(raum)];
+// Lagerhalle: Die Spielkamera steht fest und rückt nur so weit weg, bis die ganze Breite ins Bild passt (kameraZiel in src/spiel/welt.js). Von breit bis Handy im Hochformat
+const halle = [2.2, 1.78, 1.45, 1.15, 0.95, 0.72, 0.46].flatMap((breit) => { const hoch = Math.max(0, Math.min(1, (0.95 - breit) / 0.4)), a = 0.7 + hoch * 0.2, d = Math.max(9.6, 1.55 + (5.2 - hoch * 1.1) / (0.364 * breit)); return (hoch ? [-hoch, 0, hoch] : [0]).map((x) => [x, 1.1 + Math.sin(a) * d, Math.cos(a) * d]); });
 
 const LICHT = {
   kueche: () => ({
@@ -241,6 +244,20 @@ const LICHT = {
       { ort: [0, 1.6, 4.4], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 1.6, frei: 0.5 },                                    // heller Schein aus der Küche
     ],
   }),
+  // Lagerhalle: Spätnachmittag. Tiefe Sonne von hinten links legt lange honigfarbene Streifen auf den Boden, grüne Lampen wärmen Tafel und Theke, im Hof hinter dem Tor ist es golden.
+  // Über dem Hof liegt die dunkle Kappe: Dort hängen die Lampen der «Sonne» darunter
+  'lager-kueche': () => ({
+    auge: [0, 7.28, 7.34], kameras: halle, ich: [...augen('k'), ...[[0, -3.6], [-0.5, -3.9], [0.5, -3.9], [0, -4.4]].flatMap(([x, z]) => [[x, 1.7, z], [x, 0.75, z]])], deckeOhneLampen: true, belichtung: 1.0, fein: 0.07, glatt: 3,
+    grund: [0.27, 0.205, 0.15],
+    himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.26 + 0.36 * oben + 0.26 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0); aus[0] = k; aus[1] = k * 0.8; aus[2] = k * 0.6; },
+    lampen: [
+      ...[-2.9, 2.75].map((x) => ({ ort: [x, 2.24, -1.95], radius: 0.16, farbe: [1.0, 0.7, 0.4], staerke: 1.1, frei: 0.24 })),      // über Tafel und Theke
+      ...[[0, 0.35], [-2.5, 2.6], [2.5, 2.6]].map(([x, z]) => ({ ort: [x, 2.24, z], radius: 0.16, farbe: WARM, staerke: 0.95, frei: 0.24 })),
+      ...[-2.1, 0, 2.1].map((z) => ({ ort: [-4.35, 2.2, z], radius: 0.4, farbe: ABENDROT, staerke: 0.9, frei: 0.3 })),      // was die hohen Fenster links in die Halle werfen
+      { ort: [0, 1.62, -4.1], radius: 0.12, farbe: WARM, staerke: 0.45, frei: 0.2 },                                        // das Licht im Laderaum
+      ...[-2.4, 2.4].map((x) => ({ ort: [x, 2.3, -5.4], radius: 0.6, farbe: ABENDROT, staerke: 3.2, frei: 0.4 })), { ort: [0, 2.6, -9.5], radius: 0.8, farbe: ABENDROT, staerke: 4.0, frei: 0.4 },      // der Hof
+    ],
+  }),
 };
 // Kühles Restlicht von oben, vom Horizont hinter der Bühne noch ein rosa Schein
 function CHILBI_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.15 + 0.33 * oben + 0.15 * Math.max(0, z), rot = Math.max(0, -z) * Math.max(0, 1 - oben * 2.2) * 0.3; aus[0] = k * 0.56 + rot; aus[1] = k * 0.68 + rot * 0.55; aus[2] = k * 1.0 + rot * 0.7; }
@@ -259,6 +276,7 @@ function chilbiPlatz(dz) {
 }
 // ---------- Sonne und Dunst ----------
 // sonne: Sie fällt im Spiel durch die Fenster, als scharfe Flecken und als Strahlen in der Luft (src/spiel/raum.js, dunst.js). Gebacken wird nur, wo Möbel ihr im Weg stehen.
+//   strahlen: Kommen die Strahlen in der Luft aus anderen Öffnungen als die Flecken, stehen diese hier.
 //   zur: Richtung zur Sonne. kraft: wie viel heller es im Fleck ist. fenster: Öffnungen in einer Wand (achse 'z': Wand bei z = bei, von x bis x. achse 'x': umgekehrt), y von bis, felder: Sprossen (breit, hoch)
 // luft: was sonst in der Luft liegt ('schnee', 'gluehen'): in welchem Kasten, wie viele
 // kegel: Lichtkegel unter Hängelampen [x, y, z, Halbmesser oben, unten, bis zu dieser Höhe, Kraft]. Die Lichthöfe um alles, was leuchtet, findet backen.mjs selbst
@@ -279,6 +297,9 @@ const SCHEIN = {
   'hochzeit-kueche': () => ({ sonne: { zur: [-0.9, 0.42, -0.35], farbe: [1, 0.76, 0.5], kraft: 1.3, fenster: [seite(RAUM.k.x0, [0.25, 2.75], [0.95, 2.0], [1, 1])] } }),
   'zug-kueche': () => ({ sonne: { zur: [-0.86, 0.4, 0.3], farbe: [1, 0.74, 0.46], kraft: 1.15, dunst: 0.13, fenster: PLAN.WAGEN.fenster.k.map((z) => seite(RAUM.k.x0, z, [1.04, 1.74], [1, 1])) } }),
   'zug-saal': () => ({ sonne: { zur: [-0.86, 0.4, 0.3], farbe: [1, 0.74, 0.46], kraft: 1.15, dunst: 0.13, fenster: PLAN.WAGEN.fenster.s.map((z) => seite(RAUM.s.x0, z, [1.04, 1.74], [1, 1])) } }),
+  // Lagerhalle: Hinter den Regalen käme von der tiefen Sonne fast nichts an. Die Streifen auf dem Boden beginnen darum erst vor ihnen (gemalt, wie in der Vorlage), die Strahlen in der Luft kommen aus den echten Fenstern
+  'lager-kueche': () => ({ kegel: [-2.9, 2.75].map((x) => [x, 2.2, -1.95, 0.3, 0.95, 0.9, 0.8]),
+    sonne: { zur: [-0.58, 0.52, -0.62], farbe: [1, 0.72, 0.4], kraft: 1.5, dunst: 0.12, fenster: [-2.62, -1.78, -0.94, -0.1].map((z) => seite(-3.62, [z, z + 0.44], [0.1, 2.35], [1, 3])), strahlen: [-2.1, 0, 2.1].map((z) => seite(-4.8, [z - 0.75, z + 0.75], [1.94, 2.6], [4, 2])) } }),
 };
 /** Das Licht eines Raums. Stellt dabei den Grundriss seines Orts ein: Kameras und Lampen richten sich nach dessen Stationen */
 export function licht(name) { amOrt(RAEUME[name].ort); return { ...LICHT[name](), ...SCHEIN[name]?.() }; }

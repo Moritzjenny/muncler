@@ -27,9 +27,9 @@ Repo und gehört nie hinein. Im Repo, in Meldungen und in Commits stehen auch ke
 
 - **Haben sich Regeln, Nachrichten oder ein Grundriss so geändert, dass alt und neu nicht zusammenpassen:** `VERSION` in
   `src/gemeinsam/daten.js` erhöhen und beides hochladen, zuerst den Server. Wer noch die alte Seite offen hat, wird gebeten, neu zu
-  laden. Vor dem Punkt steht das grosse Vorhaben, wie Moritz es nennt (16: die Laufbahn über acht Orte), dahinter jede Fassung davon
-  (16.1, 16.2 …): So bleibt «Version 17» frei für das, was als Nächstes geplant ist.
-- Nach einem Neustart des Servers verbinden sich alle von selbst wieder, mit demselben Code. Die Küche beginnt in der Lobby.
+  laden. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn über acht Orte, 17: die Lagerhalle), dahinter jede Fassung davon
+  (17.1, 17.2 …). Hinter dem Punkt ist nur eine Stelle Platz: Für den Rechner ist 16.10 dasselbe wie 16.1.
+- Nach einem Neustart des Servers verbinden sich alle von selbst wieder, mit demselben Code. Die Mannschaft steht dann wieder in der Lagerhalle.
 - Danach kurz prüfen: `curl https://play.muncler.ch/kueche/gesund` muss `ok` und die Version sagen, und einmal zu zweit mit Code spielen.
 - Vorher nachsehen, ob gerade jemand spielt (Admin-Seite): Der Neustart des Servers beendet laufende Abende.
 - Beide Skripte bauen selbst frisch. `deploy.sh` bricht ab, wenn der Spielserver noch mit einer anderen `VERSION` läuft.

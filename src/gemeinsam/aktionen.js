@@ -1,18 +1,21 @@
 // Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
 import { STATIONEN, amOrt } from './grundriss.js';
-import { ZUTATEN, STREICHE, GERAET, GAR, KAFFEE } from './daten.js';
+import { ZUTATEN, STREICHE, GERAET, GERAETE, GAR, KAFFEE } from './daten.js';
 import { regeln, datenVon } from './orte/index.js';
 import { huetteAktionen } from './huette.js';
 import { festAktionen } from './fest.js';
 import { fahrtAktionen } from './fahrt.js';
+import { lagerAktionen, HALLE } from './lager.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
 
 const heil = (t) => t.s.length === 0;
-/** Steht dieses Gerät in der Küche? (GERAETE in daten.js.) Gekauft sein muss es, und es braucht an diesem Ort einen Platz */
-export const hatGeraet = (z, g) => !!z.besitz?.includes(g) && regeln(z.ort).laden.includes(g);
+/** Steht dieses Gerät in der Küche? (GERAETE in daten.js.) Es muss mitgekommen sein (z.dabei, lager.js; ohne Lagerhalle: gekauft), und es braucht an diesem Ort einen Platz */
+export const hatGeraet = (z, g) => !!(z.dabei || z.besitz)?.includes(g) && regeln(z.ort).laden.includes(g);
+/** Wird hier gerade Unfug getrieben? Am Abend und in der Lagerhalle: plagen, treffen, erschrecken */
+export const unfug = (z) => z.phase === 'abend' || z.ort === HALLE;
 /** Gibt es diese Station heute? Manche muss man erst kaufen (geraet), manche kommen an einem Ort erst an einem späteren Abend dazu (ab) */
 export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.ab || 1) <= z.abend; };
 /** So voll ist die Tasse unter der Kaffeemaschine gerade (1 = voll, mehr läuft über) */
@@ -39,6 +42,7 @@ export function aktionen(z, sp, id) {
   if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return [];      // mit dem Hummer am Hintern hat man andere Sorgen
   { const f = festAktionen(z, sp, id, hier); if (f) return f; }      // Hochzeit am See: eigene Stationen (fest.js); null heisst: es gilt das Übliche
   { const f = fahrtAktionen(z, sp, id, hier); if (f) return f; }      // Speisewagen: Torte, Kanne und Tassen (fahrt.js)
+  { const l = lagerAktionen(z, sp, hier); if (l) return l; }      // Lagerhalle: Fächer, Ladewagen, Theke und Einsatztafel (lager.js)
   if (!hier) return lose(z, sp, id);
   if (!steht(z, id)) return [];      // noch nicht gekauft, oder das gibt es hier erst später
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;
@@ -171,7 +175,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
   const h = sp.hand, art = id[0], nr = id.slice(2);
   if (art === 'b') {
     const b = z.boden[nr]; if (!b || b.raum !== sp.raum) return [];
-    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Aufheben')];
+    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : b.ding.art === 'geraet' ? `${GERAETE[b.ding.was].name} aufheben` : 'Aufheben')];
     if (b.ding.art !== 'stuecke') return [];
     if (h.art === 'stuecke' && passt(h.teile, b.ding.teile)) return [A('aufheben', 'Auch aufheben')];
     return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
@@ -192,7 +196,7 @@ export function ortVon(z, id) {
 /** Abstand vom Spieler zum Rand des Ziels */
 export function abstand(z, sp, id) {
   const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return 99;
-  const breit = { tisch: 0.62, brett: 0.4, vorrat: 0.36, spuele: 0.4, becken: 0.35, kessel: 0.55 }[o.art] ?? 0.3;
+  const breit = { tisch: 0.62, brett: 0.4, vorrat: 0.36, spuele: 0.4, becken: 0.35, kessel: 0.55, fach: 0.4, theke: 0.75, tafel: 0.95 }[o.art] ?? 0.3;
   return Math.max(0, Math.hypot(o.x - sp.x, o.z - sp.z) - breit);
 }
 /** Das beste Ziel vor der Nase: { id, aktionen }. blick: In der Ich-Sicht zählt nur, wohin man schaut */
@@ -226,6 +230,6 @@ function nebenan(z, sp, blick, koch, gast) {
 export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt ? null : nebenan(z, sp, blick, () => true, () => true); }
 /** Wem könnte man mit dem, was man trägt, einen Streich spielen? { wen | gast, name, art, text } oder null (STREICHE in daten.js) */
 export function plagbar(z, sp, blick = false) {
-  const S = STREICHE[sp.hand?.art]; if (!S || z.phase !== 'abend' || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || (S.art === 'schwips' && !(sp.hand.rest > 0)) || (S.art === 'zwick' && z.hummer.an)) return null;
+  const S = STREICHE[sp.hand?.art]; if (!S || !unfug(z) || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || (S.art === 'schwips' && !(sp.hand.rest > 0)) || (S.art === 'zwick' && z.hummer.an)) return null;
   const o = nebenan(z, sp, blick, (k) => !(k.schonung?.[S.art] > z.t) && (S.art !== 'wisch' || !(k.liegt > 0)), S.art === 'schaum' ? (g) => !(g.blind > z.t) : null); return o && { ...o, art: S.art, text: S.text };
 }

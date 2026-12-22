@@ -1,7 +1,8 @@
 // Oberflächen für Wände, Böden und Decken: Maserung, Adern, Putz und Fäden als Bilder, die sich nahtlos wiederholen. Gerechnet werden sie in modelle/flaechen/flaechen.py.
 // Wo Fugen und Bretter liegen, rechnet weiterhin die Grafikkarte (raum.js): So bleiben sie in jeder Nähe scharf, und kein Brett sieht aus wie das andere.
 // Ein Raum holt nur, was er braucht. Bis ein Bild da ist, gilt ein einzelner neutraler Bildpunkt: Dann ist die Fläche glatt, aber richtig gefärbt.
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, Texture } from 'three';
+import { DataTexture, RepeatWrapping } from 'three';
+import { grossesBild } from './nebenan.js';
 
 /** Je Oberfläche: Farbe (wie viel heller oder dunkler als die Farbe des Raums) und Relief (Rot, Grün: Steigung; Blau: Rauheit). Die Adressen stehen ausgeschrieben da, weil scripts/bau.mjs beim Packen ihren Fingerabdruck einsetzt */
 const DATEIEN = {
@@ -28,11 +29,5 @@ const bilder = Object.fromEntries(Object.keys(DATEIEN).map((n) => [n, { flaecheF
 /** Die zwei Bilder einer Oberfläche als Uniforms für den Werkstoff eines Raums. Sie füllen sich, sobald sie geladen sind */
 export const flaecheBilder = (name) => bilder[name];
 
-async function bild(puffer, halb) {
-  const blob = new Blob([puffer], { type: 'image/webp' }), wie = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let b;
-  if (globalThis.createImageBitmap) { b = await createImageBitmap(blob, wie); if (halb) try { const k = await createImageBitmap(b, { resizeWidth: b.width >> 1, resizeHeight: b.height >> 1, resizeQuality: 'high', ...wie }); b.close(); b = k; } catch { /* kann der Browser das nicht, bleibt es gross */ } }
-  else { b = new Image(); const u = URL.createObjectURL(blob); try { await new Promise((gut, schlecht) => { b.onload = gut; b.onerror = schlecht; b.src = u; }); } finally { URL.revokeObjectURL(u); } }
-  const t = new Texture(b); t.flipY = false; t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = halb ? 4 : 8; t.needsUpdate = true; return t;
-}
 /** Holt eine Oberfläche, jede nur einmal. hole(adresse) liefert die Daten. Geht etwas schief, bleibt die Fläche glatt: Spielen kann man trotzdem */
-export const ladeFlaeche = (name, hole, halb = false) => (geholt[name] ||= Promise.all(DATEIEN[name].map((a) => hole(a).then((p) => bild(p, halb)))).then(([f, r]) => { bilder[name].flaecheFarbe.value = f; bilder[name].flaecheRelief.value = r; }).catch((e) => { delete geholt[name]; console.warn(`Oberfläche ${name}:`, e.message); }));
+export const ladeFlaeche = (name, hole, halb = false) => (geholt[name] ||= Promise.all(DATEIEN[name].map((a) => hole(a).then((p) => grossesBild(p, { halb, rundum: true, schraeg: halb ? 4 : 8 })))).then(([f, r]) => { bilder[name].flaecheFarbe.value = f; bilder[name].flaecheRelief.value = r; }).catch((e) => { delete geholt[name]; console.warn(`Oberfläche ${name}:`, e.message); }));

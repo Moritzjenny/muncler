@@ -5,6 +5,7 @@ import { BufferGeometry, BufferAttribute, Mesh, ShaderMaterial, Color, Vector2, 
 import { LICHT, SONNE_GLSL, raumUniforms } from './licht.js';
 import { bilderVon } from './edel/dinge.js';
 import { MASSE, flaecheBilder, flaecheVon } from './flaechen.js';
+import { laubnetz } from './laub.js';
 
 /** Das «Muster» der Modelle aus Blender (Tische, Stühle, Lampen): Farbe, Relief und Glanz kommen aus dem Atlas ihrer Sammlung, gebacken ist nur das Licht */
 const BILD = 63;
@@ -222,50 +223,19 @@ export function raumStoff(vorne = 99) {
   return stoff;
 }
 
-/** sonne: die Lichtdaten des Raums, wenn sie nicht in dieser Datei stehen (nur die Hauptdatei hat sie) */
-export function raumAusDatei(puffer, stoff, sonne = null) {
-  const k = new DataView(puffer), B = new Uint8Array(puffer);
-  if (k.getUint32(0, true) !== 0x4d434e35) throw new Error('Raumdatei kaputt oder veraltet: node raum/backen.mjs');
-  const nV = k.getUint32(4, true), nI = k.getUint32(8, true), f = (o) => k.getFloat32(o, true);
-  const ind = new Uint32Array(nI), pos = new Uint16Array(nV * 3), farbe = new Uint8Array(nV * 4), richtung = new Int8Array(nV * 4);
-  let o = 40, neu = 0;                                       // Gegenstück zu «schreibe» in raum/backen.mjs
-  for (let i = 0; i < nI; i++) { const d = B[o + i] | (B[o + nI + i] << 8) | (B[o + 2 * nI + i] << 16); ind[i] = neu - d; if (!d) neu++; }
-  o += nI * 3;
-  const zack = (z) => (z >>> 1) ^ -(z & 1);
-  for (let a = 0; a < 3; a++) { let alt = 0; for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i] | (B[o + nV + i] << 8))) & 65535; pos[i * 3 + a] = alt; } o += nV * 2; }
-  for (let a = 0; a < 4; a++) { let alt = 0; for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i])) & 255; farbe[i * 4 + a] = alt; } o += nV; }
-  for (let a = 0; a < 4; a++) { let alt = 0; for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i])) & 255; richtung[i * 4 + a] = alt; } o += nV; }      // Uint8 in Int8: Zahlen über 127 werden von selbst negativ. Die vierte: wie frei die Sonne hierher scheint
-  // Ganz hinten in der Datei: was das Spiel sonst über das Licht wissen muss (Lampen, Sonne, Lichthöfe), als Text, danach die Lichtproben. Siehe lichtdaten in raum/backen.mjs
-  const text = k.getUint32(o, true); let schein = null; o += 4;
-  if (text) { schein = JSON.parse(new TextDecoder().decode(B.subarray(o, o + text))); o += text; const { n } = schein.sonden, zahl = n[0] * n[1] * n[2] * 12; schein.sonden.werte = new Int16Array(puffer.slice(o, o + zahl * 2)); o += zahl * 2; const [b, h] = schein.spiegel; schein.rundum = spiegelbild(B.subarray(o, o + b * h * 3), b, h); o += b * h * 3; }
-  const g = new BufferGeometry();
-  g.setIndex(new BufferAttribute(ind, 1));
-  g.setAttribute('position', new BufferAttribute(pos, 3, true));
-  g.setAttribute('farbe', new BufferAttribute(farbe, 4, true));
-  g.setAttribute('richtung', new BufferAttribute(richtung, 4, true));
-  const m = new Mesh(g);
-  const z = 65535 / (k.getUint32(12, true) || 16383);      // so fein sind die Orte gerastert: 14 Bit, im Freien 16
-  m.position.set(f(16), f(20), f(24)); m.scale.set(f(28) * z, f(32) * z, f(36) * z);
-  m.userData.stoff = stoff; m.userData.sonnig = sonnige(m, (schein || sonne)?.sonne, !schein && !sonne); ordne(m); m.userData.moebel = moebel(k, B, o, m, (schein || sonne)?.sonne, !schein && !sonne);
-  m.userData.sammlungen = m.userData.moebel.map((x) => x.userData.sammlung); m.userData.flaechen = [...new Set(m.material.map((x) => flaecheVon(x.userData.muster)).filter(Boolean))];
-  m.userData.schein = schein; m.userData.lampen = schein?.lampen || []; m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix();
-  return tiefeZuerst(m);
+/** Stellt einen gebackenen Raum auf. teile: was raumLesen aus seiner Datei gelesen hat (raumdatei.js), stoff: raumStoff. Die Möbel und das Laub hängen an userData, ins Bild kommen sie in welt.js */
+export function raumAusDatei(teile, stoff) {
+  const { netz, schein, rundum } = teile, m = festesNetz(teile, netz, (g) => stoff.fuer(g.muster, g.sonne)); if (rundum) schein.rundum = spiegelbild(rundum);
+  m.userData.moebel = teile.moebel.map((n) => { const x = festesNetz(teile, n, (g) => stoff.bild(n.name, g.sonne)); x.userData.fest = true; x.userData.sammlung = n.name; x.name = 'möbel-' + n.name; return x; });
+  m.userData.sammlungen = teile.moebel.map((n) => n.name); m.userData.flaechen = [...new Set(netz.gruppen.map((g) => flaecheVon(g.muster)).filter(Boolean))]; m.userData.laub = teile.laub && laubnetz(teile.laub, stoff.uniforms); m.userData.schein = schein; m.userData.lampen = schein?.lampen || []; if (netz.ohne) { const alle = netz.ind.length; m.userData.schrift = (an) => m.geometry.setDrawRange(0, an ? alle : netz.ohne); } return m;
+}
+/** Ein Netz im Raster des Raums, das sich nie bewegt. Jede Gruppe Dreiecke hat ihren eigenen Werkstoff */
+function festesNetz({ ort, mass }, n, stoffVon) {
+  const g = new BufferGeometry(); g.setIndex(new BufferAttribute(n.ind, 1)); for (const [name, liste, je] of [['position', n.pos, 3], ['uv', n.uv, 2], ['richtung', n.richtung, 4], ['tangente', n.tangente, 4], ['farbe', n.farbe, 4], ['ton', n.ton, 4]]) if (liste) g.setAttribute(name, new BufferAttribute(liste, je, true));
+  n.gruppen.forEach((q, i) => g.addGroup(q.ab, q.zahl, i)); const m = new Mesh(g, n.gruppen.map(stoffVon)); m.position.fromArray(ort); m.scale.fromArray(mass); m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix(); return tiefeZuerst(m);
 }
 /** Der Raum, von seiner Mitte aus rundum gesehen: Das spiegelt sich in Metall und Glasur. Die kleineren Stufen des Bilds sind die Spiegelung in Mattem */
-function spiegelbild(d, b, h) { const f = new Uint8Array(b * h * 4).fill(255); for (let i = 0; i < b * h; i++) for (let a = 0; a < 3; a++) f[i * 4 + a] = d[i * 3 + a]; const t = new DataTexture(f, b, h); t.wrapS = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
-/** Die Möbel aus Blender hinten in der Raumdatei (moebelblock in raum/backen.mjs): je Sammlung ein Netz im Raster des Raums r */
-function moebel(k, B, o, r, sonne, unbekannt) {
-  const aus = [], zahl = k.getUint32(o, true), zack = (z) => (z >>> 1) ^ -(z & 1); o += 4;
-  for (let q = 0; q < zahl; q++) {
-    const lang = k.getUint32(o, true), name = new TextDecoder().decode(B.subarray(o + 4, o + 4 + lang)).trim(), nV = k.getUint32(o + 4 + lang, true), nI = k.getUint32(o + 8 + lang, true); o += 12 + lang;
-    const ind = new Uint32Array(nI); let neu = 0; for (let i = 0; i < nI; i++) { const d = B[o + i] | (B[o + nI + i] << 8) | (B[o + 2 * nI + i] << 16); ind[i] = neu - d; if (!d) neu++; } o += nI * 3;
-    const spur = (ziel, n, a, weit) => { let alt = 0; if (weit) { for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i] | (B[o + nV + i] << 8))) & 65535; ziel[i * n + a] = alt; } o += nV * 2; } else { for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i])) & 255; ziel[i * n + a] = alt; } o += nV; } };
-    const pos = new Uint16Array(nV * 3), uv = new Uint16Array(nV * 2), richtung = new Int8Array(nV * 4), tangente = new Int8Array(nV * 4), farbe = new Uint8Array(nV * 4), ton = new Uint8Array(nV * 4); for (let a = 0; a < 3; a++) spur(pos, 3, a, true); for (let a = 0; a < 2; a++) spur(uv, 2, a, true); for (let a = 0; a < 4; a++) spur(richtung, 4, a); for (let a = 0; a < 4; a++) spur(tangente, 4, a); for (let a = 0; a < 3; a++) spur(farbe, 4, a); for (let a = 0; a < 3; a++) spur(ton, 4, a);
-    const g = new BufferGeometry(), m = new Mesh(g), fest = (n, w, je) => g.setAttribute(n, new BufferAttribute(w, je, true)); g.setIndex(new BufferAttribute(ind, 1)); fest('position', pos, 3); fest('uv', uv, 2); fest('richtung', richtung, 4); fest('tangente', tangente, 4); fest('farbe', farbe, 4); fest('ton', ton, 4);
-    m.position.copy(r.position); m.scale.copy(r.scale); m.userData.stoff = { fuer: (_, sonnig) => r.userData.stoff.bild(name, sonnig) }; m.userData.sonnig = sonnige(m, sonne, unbekannt); ordne(m); m.userData.fest = true; m.userData.sammlung = name; m.name = 'möbel-' + name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix(); aus.push(tiefeZuerst(m));
-  }
-  return aus;
-}
+function spiegelbild({ d, b, h }) { const t = new DataTexture(d, b, h); t.wrapS = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 const feinDefines = (m, f) => ({ ...m.defines, FEIN: f, SONNE: f * m.userData.sonne });
 /** Dieselben Werkstoffe in der anderen Feinheit, auf Netzen, an denen man sie vorwärmen kann (vorwaermen.js): Danach schaltet feinheit um, ohne dass etwas stockt. raum: irgendein gebackener Raum */
 export function andereFeinheit(stoffe, raum) {
@@ -276,32 +246,4 @@ export function feinheit(stoff, an) { const f = an ? 1 : 0; if (stoff.fein === f
 /** Die Lampen des Raums, der gerade gezeigt wird, an das Material geben */
 export function glanzlichter(stoff, lampen = [], rundum = null) {
   const u = stoff.uniforms; if (rundum) for (const m of [stoff, ...stoff.alle.values()]) m.uniforms.spiegelbild.value = rundum; for (let i = 0; i < 4; i++) { const l = lampen[i]; if (l) { u.glanzOrt.value[i].set(l[0], l[1], l[2], Math.min(1.3, 0.45 + l[3] * 0.2)); u.glanzFarbe.value[i].set(l[4], l[5], l[6]); } else u.glanzOrt.value[i].set(0, 3, 0, 0); }
-}
-/** Auf welche Dreiecke kann je Sonne fallen? Eine 1 je Dreieck, das in der Bahn eines Fensters liegt und der Sonne zugewandt ist */
-function sonnige(m, so, unbekannt) {
-  const g = m.geometry, i = g.index.array, p = g.attributes.position.array, r = g.attributes.richtung.array, n = i.length / 3, aus = new Uint8Array(n); if (unbekannt) return aus.fill(1); if (!so) return aus;
-  const [sx, sy, sz] = so.zur, kx = m.scale.x / 65535, ky = m.scale.y / 65535, kz = m.scale.z / 65535, o = m.position, F = so.fenster.slice(0, 4).map((f) => ({ x: f.achse === 'x', bei: f.bei, von: f.von, bis: f.bis, unten: f.y[0], oben: f.y[1] }));
-  for (let k = 0; k < n; k++) {
-    let frei = false, vorn = false; for (let e = 0; e < 3; e++) { const v = i[k * 3 + e] * 4; if (r[v + 3] > 0) frei = true; if (r[v] * sx + r[v + 1] * sy + r[v + 2] * sz > -40) vorn = true; } if (!frei || !vorn) continue;      // −40 von 127: Das Relief kann eine Fläche noch zur Sonne kippen
-    for (const f of F) {
-      let u0 = 1e9, u1 = -1e9, h0 = 1e9, h1 = -1e9, t1 = -1e9; for (let e = 0; e < 3; e++) { const v = i[k * 3 + e] * 3, x = p[v] * kx + o.x, y = p[v + 1] * ky + o.y, z = p[v + 2] * kz + o.z, t = (f.bei - (f.x ? x : z)) / (f.x ? sx : sz), u = (f.x ? z : x) + (f.x ? sz : sx) * t, h = y + sy * t; u0 = Math.min(u0, u); u1 = Math.max(u1, u); h0 = Math.min(h0, h); h1 = Math.max(h1, h); t1 = Math.max(t1, t); }
-      const w = 0.01 + 0.01 * Math.max(0, t1); if (t1 >= 0 && u1 > f.von - w && u0 < f.bis + w && h1 > f.unten - w && h0 < f.oben + w) { aus[k] = 1; break; }
-    }
-  }
-  return aus;
-}
-/** Ordnet die Dreiecke nach Muster, damit jedes seinen eigenen Werkstoff bekommt. dazu(nr): Diese kommen ganz ans Ende. Liefert, wo sie beginnen */
-function ordne(m, dazu = null) {
-  const g = m.geometry, i = g.index.array, f = g.attributes.farbe.array, n = i.length / 3, sonnig = m.userData.sonnig, topf = new Uint8Array(n), zahl = new Uint32Array(257), neu = new Uint32Array(i.length), sonnigNeu = new Uint8Array(n), stoffe = [];
-  for (let k = 0; k < n; k++) zahl[(topf[k] = (f[i[k * 3] * 4 + 3] & 63) + (sonnig[k] ? 64 : 0) + (dazu?.(k) ? 128 : 0)) + 1]++;
-  for (let a = 0; a < 256; a++) zahl[a + 1] += zahl[a]; const ab = zahl.slice();
-  for (let k = 0; k < n; k++) { const z = zahl[topf[k]]++, o = z * 3; neu[o] = i[k * 3]; neu[o + 1] = i[k * 3 + 1]; neu[o + 2] = i[k * 3 + 2]; sonnigNeu[z] = sonnig[k]; }
-  i.set(neu); m.userData.sonnig = sonnigNeu; g.clearGroups(); for (let a = 0; a < 256; a++) if (ab[a + 1] > ab[a]) { g.addGroup(ab[a] * 3, (ab[a + 1] - ab[a]) * 3, stoffe.length); stoffe.push(m.userData.stoff.fuer(a & 63, a & 64)); }
-  m.material = stoffe; return ab[128] * 3;
-}
-/** Schiebt ausgewählte Dreiecke ans Ende der Liste, damit man sie ausblenden kann: liefert einen Schalter */
-export function schaltbar(m, gehoertDazu) {
-  const i = m.geometry.index.array, p = m.geometry.attributes.position.array, f = m.geometry.attributes.farbe.array, s = m.scale, o = m.position;
-  const ort = (v) => [(p[v * 3] / 65535) * s.x + o.x, (p[v * 3 + 1] / 65535) * s.y + o.y, (p[v * 3 + 2] / 65535) * s.z + o.z];
-  const ohne = ordne(m, (k) => gehoertDazu([ort(i[k * 3]), ort(i[k * 3 + 1]), ort(i[k * 3 + 2])], f[i[k * 3] * 4 + 3] & 63)); return (an) => m.geometry.setDrawRange(0, an ? i.length : ohne);
 }

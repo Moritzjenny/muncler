@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Was gilt, warum, und von wem es kommt. Neueste Wünsche von Moritz gehen vor. Stand: 21.12.2026.
+Was gilt, warum, und von wem es kommt. Neueste Wünsche von Moritz gehen vor. Stand: 22.12.2026.
 
 ## Der Weg hierher
 
@@ -120,7 +120,7 @@ Am ersten Abend kam immer dieselbe Frau mit demselben Steak, danach der Salat.
 | Die ersten fünf erleichtern, was am ersten Abend Mühe macht: wenden (Wecker, Fritteuse), schneiden (Schneidemaschine), Sauce (Spender), abwaschen (Geschirrspüler) | genau das war der Wunsch. Was neue Gerichte bringt (Mixer, Backofen, Rührwerk, Dessertstation), folgt als zweiter Teil |
 | Zwei Geräte bringen ein Gericht mit: Fritteuse → Steak Frites, Schneidemaschine → Carpaccio Vert. Beide gab es vorher erst an Abend 5 und 7; jetzt ab Abend 2, aber nur mit Gerät | zehn Pommes von Hand wenden und zehn feine Scheiben schneiden war das Mühsamste im Spiel. Mit dem Gerät wird es machbar: «mit den Geräten solls machbar sein, wenn die Gerichte komplexer werden» |
 | Preise 120 bis 600, zusammen 1770. Blechköche verdienen allein 360 bis 510 je Abend, zu zweit 570 bis 970 | nach dem ersten Abend kann man sich etwas leisten, nach drei bis fünf Abenden alles. Nicht zu langsam, aber man muss wählen |
-| **Die Kasse sammelt sich an**, auch nach einem Abend mit 0 Sternen. Gekauft wird in der Zeitung zwischen den Abenden | das Geld hatte bisher keinen Zweck. Mitten im Abend kaufen würde die Küche umbauen, während man darin steht |
+| **Die Kasse sammelt sich an**, auch nach einem Abend mit 0 Sternen. Gekauft wurde in der Zeitung zwischen den Abenden, seit Version 17 in der Lagerhalle | das Geld hatte bisher keinen Zweck. Mitten im Abend kaufen würde die Küche umbauen, während man darin steht |
 | **Die Küche gehört dem, der sie aufmacht.** Er bringt Kasse und Geräte mit. Wer dazukommt, bringt nur seine Geräte, und jeder nimmt, was dort steht, als eigenes Gerät nach Hause. Der Server speichert nichts davon, jeder Browser merkt es sich selbst | es gibt keine Konten und soll keine geben. So verliert niemand etwas, zusammen hat man mehr, und mit einer fremden Kasse kann man nicht einkaufen gehen |
 | **Karte des Abends** statt aller Gerichte: drei am ersten Abend, vier am zweiten, dann fünf, davon höchstens zwei einfache. Neues steht sicher darauf und wird früh bestellt | so ist nicht jeder Abend gleich, und was man eben freigespielt oder gekauft hat, kommt auch wirklich dran |
 | Am ersten Abend drei von **sechs** einfachen Gerichten (vier neue: nur Steak, nur Pommes, nur Tomaten, Rohkost), der erste Gast bestellt irgendeines davon, nie dreimal dasselbe hintereinander | Moritz: «iwie ist das immer ein bisschen das gleiche». Die neuen brauchen keine neuen Zutaten und keine neuen Handgriffe |
@@ -271,7 +271,7 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Physik rechnet nur der Spieler, der das Minispiel spielt. Das Ergebnis geht an alle, ein paar Mal pro Sekunde auch der Zwischenstand | kein Ruckeln, der Server bleibt klein (1 CPU, 1 GB). Fallen Zwischenstände aus, fehlt nichts: es zählt das Ergebnis |
 | Werfen und Packen rechnet der Server | beide Seiten müssen sich einig sein, wer wo landet; einfache Bögen reichen |
 | Ein Weg, ein Port: `/kueche` auf 9110 | eine Verbindung für alles, der Vermittler des Dorfes ist nicht mehr nötig |
-| Nach einem Neustart des Servers: gleicher Code, aber zurück in der Lobby | der Zustand liegt nur im Arbeitsspeicher; ein Abend dauert keine sechs Minuten |
+| Nach einem Neustart des Servers: gleicher Code, aber zurück in der Lagerhalle | der Zustand liegt nur im Arbeitsspeicher; ein Abend dauert keine sechs Minuten |
 | Dateien mit Fingerabdruck im Namen, ein Jahr im Browser behalten | beim zweiten Besuch lädt fast nichts mehr |
 | **Die Grafikkarte lernt alles im Menü kennen** (`vorwaermen.js`): übersetzen in Threads des Browsers, Bilder hochladen, jedes Programm einmal auf einen Bildpunkt zeichnen | sonst geschieht es beim ersten Anblick, und das Bild steht (Moritz: «Hänger, wenn man in den Besucherbereich geht»). Übersetzen allein genügt nicht: Fertig eingerichtet wird ein Programm erst beim ersten Zeichnen, das dauert je bis zu 0,1 s |
 | Jedes Muster der Räume bleibt ein eigenes kleines Programm, auch wenn es dadurch über dreissig sind | Zusammengelegt auf drei waren sie schneller geladen, aber ein Bild dauerte dreimal so lange (5 → 18 ms). Vorwärmen löst dasselbe, ohne dass es im Spiel etwas kostet |
@@ -306,7 +306,7 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Jeder Ort hat einen anderen Ablauf und eine andere Küche, höchstens ein neues Minispiel und einen Kniff, der sich ankündigt | Moritz: «nicht nur Skin Changes … wirklich andere Prozesse, andere Twists (nicht zu mühsame)» |
 | 2, 2, 2, 3, 2, 1, 2 Abende, dann endlos im Finale | Moritz liess es offen («so dass es Sinn macht»). Zwei Abende zeigen einen Ort und seinen Kniff; die Beiz braucht drei für den Stammtisch, das Fest ist ein einziger langer Abend |
 | Die Überraschungskarten gibt es erst im Finale; ihre Mechaniken kommen vorher als Eigenheit eines Orts wieder (Beben als Kurve, Stromausfall als Tunnel) | Moritz fand die Karten «mässig»; so ist der Ort die Abwechslung, und Gebautes wird wiederverwendet |
-| Die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) kommt in Version 17 | Moritz: «kommt dann in V17 oder so» |
+| Die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) kommt später als eigenes Spiel | Moritz: «kommt dann in V17 oder so». Version 17 ist jetzt die Lagerhalle, siehe unten |
 | Es bleibt überall bei zwei Räumen `k` (Küche) und `s` (Gäste); der Grundriss wird eine Tabelle je Ort | `'k'` und `'s'` stehen an rund 170 Stellen; Tür, Klappe und Durchreiche sind dasselbe in anderer Form |
 | Zwei Agenten, getrennt nach Dateien: Der zweite baut die Figuren (`src/spiel/orte/<id>/figuren.js`, `figuren.js`, Stimmen), der erste alles andere. Abmachung ist der Schlüssel `figur` in `src/gemeinsam/orte/<id>.js` | Moritz: Der andere Agent soll «parallel schon die Charaktere» bauen, ohne Konflikte. Fehlt eine Figur noch, steht der Baron da |
 | Orte, die noch nicht gebaut sind, überspringt die Laufbahn (`gebaut: false`) | so kann nach jedem fertigen Ort hochgeladen und gespielt werden |
@@ -317,7 +317,7 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Die Tür der Raststätte sitzt in derselben Wand wie die Durchreiche, gleich daneben (Version 16.1). Eine Tür kann dafür auch in einer Seitenwand liegen (`quer`) | Moritz: Der Nebenraum sei «anders orientiert, als wenn ich zur Tür rauslaufe». Die Tür führte nach hinten, die Durchreiche zeigte nach rechts. Wo man hindurchsieht, muss man auch hindurchgehen |
 | Jeder Raum zeichnet vom andern nur, was hinter der eigenen Wand liegt. Die Theke selbst gehört beiden und sieht in jedem Raum anders aus (Küche: Arbeitsplatte, Gäste: Tablettschiene) | vorher steckten Fensterbank, Regal und ein zweiter gelber Rahmen im falschen Raum |
 | Was nur die Kamera eines Minispiels sieht, wird mitgebacken: Der Bäcker schaut auch von dort, wo man an einer Station steht, steil hinunter | sonst fehlen Flächen, die weder der Blick von oben noch ein stehender Koch je sieht (der Boden des Spülbeckens, die Platte gleich daneben) |
-| Die Versionsnummer hat eine Stelle hinter dem Punkt (16.1, 16.2 …) | jeder neue Ort ändert Regeln und Grundriss, Server und Browser müssen also neu zusammenpassen. «Version 17» soll aber bleiben, was Moritz so nennt: die Überfahrt |
+| Die Versionsnummer hat eine Stelle hinter dem Punkt (16.1, 16.2 …) | jeder neue Ort ändert Regeln und Grundriss, Server und Browser müssen also neu zusammenpassen |
 | Das Tablett der Raststätte ist grösser als ein echtes (60 × 74 cm) | der Teller misst im Spiel 54 cm, damit man beim Anrichten etwas sieht; er muss samt Kaffeetasse daraufpassen |
 | Auf GitHub wird das Licht mit 40 statt 220 Strahlen gebacken | die Probe braucht nur, dass es die Räume gibt, hochgeladen wird von dort nie. In voller Güte dauerten acht Orte länger als der ganze Lauf dauern darf |
 | Mensa (Version 16.2): Geschöpft wird im Minispiel mit Kellen, die auf einen Klick alles fallen lassen. Kein Eintauchen von Hand | so geht eine Portion in zwei Sekunden, und viele Gäste hintereinander bleiben ein Spass. Die Physik zeigt sich dort, wo der Gast hinschaut: im falschen Fach |
@@ -400,3 +400,20 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Speisewagen: In der Ich-Sicht sieht die Kamera hier 460 m weit statt 70 m (das Bühnenbild stellt es um und wieder zurück) | Berge, Abendhimmel und Sonne lagen hinter dem Ende der Sicht: Durch die Panoramafenster sah man nur Wiese. Der Blick von oben bleibt, wie er war |
 | Speisewagen: Im Tunnel liegt von oben ein dunkles Tuch über der Kappe um den Wagen | die Lichtinseln der Lampen hellen sonst auch die Kappe auf, und sie hob sich als Fläche vom Hintergrund ab |
 | Speisewagen: keine neuen Klänge in `ton.js`; Schienenstösse, Kurve, Halt und Tunnel nehmen vorhandene (`klopf`, `hui`, `zisch`, `wusch`, `hupe`) | `ton.js` gehört mit dem Block `STIMME` dem zweiten Agenten und wurde zugleich für die Berghütte gebraucht. Ein eigenes Fahrgeräusch und ein richtiges Quietschen in der Kurve sind offen |
+
+## Die Lagerhalle (Version 17)
+
+Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.
+
+| Entscheidung | Warum |
+|---|---|
+| Die Halle ist Version 17, die Überfahrt kommt später und bekommt dann ihre eigene Nummer | nach 16.9 ist hinter dem Punkt keine Zahl mehr frei (16.10 ist für den Rechner 16.1), und die Halle ist ein eigenes Vorhaben, das Regeln und Nachrichten ändert |
+| Man ist immer zuerst in der Halle, auch allein, und kommt nach jeder Zeitung dorthin zurück. Der Wartebildschirm und der Laden in der Zeitung sind weg | Moritz: vor jeder Schicht dort warten, Geräte sehen statt eine Liste lesen. Warten heisst jetzt: herumlaufen, packen, werfen |
+| Zwei Geräte kommen mit, ins Finale drei. Was nicht passt, sagt es schon am Fach | Moritz: «2 oder 3» wählen. Im Finale stehen alle fünf zur Wahl, sonst höchstens zwei: Dort wäre ein dritter Platz nie eine Entscheidung |
+| Alles geht auf zwei Wegen: mit den Händen (nehmen, aufladen, werfen) und mit der Ladeliste, ohne zu laufen | wer es eilig hat oder am Handy spielt, soll nicht laufen müssen; wer zu viert wartet, will Unfug treiben. Beide Wege zeigen dieselbe Ladung |
+| Was zuletzt mitkam, steht beim Ankommen schon auf dem Wagen. Was am letzten Ort keinen Platz hatte, gilt nicht als abgewählt | dieselbe Wahl vor jeder Schicht neu zu treffen wäre Arbeit, keine Entscheidung |
+| Bereit ist, wer eingestiegen ist oder den Knopf drückt; dann drei Sekunden Zeit. Allein fährt der Wagen sofort | so kann man Trödler hineintragen oder hineinwerfen, und niemand wird aus Versehen mitgenommen |
+| Die Halle ist gebaut und geladen wie ein Ort, steht aber nicht in der Laufbahn (`LEITER`) | alles, was es für Orte gibt (Räume, Licht, beide Sichten, Umziehen), gilt damit von selbst. Eine zweite Art Raum hätte alles doppelt gebraucht |
+| Sieben Geräte haben schon ihr Fach mit Namen und Umriss, vier nur einen Umriss | man soll sehen, dass noch etwas kommt. Einen Preis haben nur Geräte, die es gibt |
+| An der Tafel hängen nur Postkarten: wo man war, der nächste Einsatz, sonst «?» | Moritz will dazu noch mehr sagen. Gebaut ist, was es zum Wählen braucht |
+| Die gebackenen Räume und die grossen Bilder packt ein eigener Thread aus, die Bilder gehen in Streifen von 4 MB an die Grafikkarte | in der Halle läuft man herum, während der nächste Ort lädt: Dort sieht man jedes Bild, das zu lange braucht. Am Stück hielt ein grosses Bild je nach Browser bis zu 30 ms auf, ein Raum bis 80 |

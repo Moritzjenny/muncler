@@ -23,7 +23,7 @@ export function starte({ port, host = '127.0.0.1', statistik = null, lokal = fal
   class Raum {
     constructor(code, wo) {
       Object.assign(this, { code, leute: new Map(), offen: true, leer: 0, seit: Date.now(), nr: 1 });
-      this.kueche = new Kueche({ senden: (an, m, ausser) => this.senden(an, m, ausser), notiz: (e, d) => notiere(e, { raum: code, ...d }) }); this.kueche.einstellen(wo); raeume.set(code, this);
+      this.kueche = new Kueche({ senden: (an, m, ausser) => this.senden(an, m, ausser), notiz: (e, d) => notiere(e, { raum: code, ...d }) }); this.kueche.inDieHalle(wo); raeume.set(code, this);      // Jede Mannschaft trifft sich zuerst in der Lagerhalle
     }
     senden(an, m, ausser) { const s = JSON.stringify(m), egal = m.t === 'l' || m.t === 'gar'; for (const p of an ? [this.leute.get(an)] : this.leute.values()) if (p?.ws && p.id !== ausser && p.ws.readyState === 1) { if (p.ws.bufferedAmount > 120000) { if (egal) continue; if (p.ws.bufferedAmount > 2e6) { p.ws.terminate(); continue; } } p.ws.send(s); } }
     get da() { return [...this.leute.values()].filter((p) => p.ws); }

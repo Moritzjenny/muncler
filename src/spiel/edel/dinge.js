@@ -1,10 +1,11 @@
 // Die Dinge in schön: in Blender gebaut und gebacken (modelle/blender). Eine Sammlung sind viele Formen, die sich einen Atlas und einen Werkstoff teilen:
 // «dinge» gibt es überall, dazu kommt eine je Ort, die erst geholt wird, wenn man dort kocht. Ein Ding ist ein Netz und ein Zeichenaufruf.
 // ding(name) liefert das Netz sofort; Form und Bilder kommen dazu, sobald sie geladen sind. Das Format der .bin steht in modelle/blender/packen.py.
-import { BufferAttribute, BufferGeometry, Color, Mesh, MeshStandardMaterial, SRGBColorSpace, Texture } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Mesh, MeshStandardMaterial } from 'three';
 import { umgebung } from './umgebung.js';
 import { raumlicht } from '../licht.js';
 import { passend } from '../../gemeinsam/bau.js';
+import { grossesBild } from '../nebenan.js';
 
 const GLANZ = 0.8, farbe = new Color();
 /** Die Dateien je Sammlung: Formen, Farbe, Relief, Stoff (Schatten in Fugen, Rauheit, Metall). Die Adressen stehen ausgeschrieben da, weil scripts/bau.mjs beim Packen ihren Fingerabdruck einsetzt */
@@ -21,6 +22,7 @@ const DATEIEN = {
   huette: ['/huette.bin', '/huette-farbe.webp', '/huette-relief.webp', '/huette-stoff.webp'],
   hochzeit: ['/hochzeit.bin', '/hochzeit-farbe.webp', '/hochzeit-relief.webp', '/hochzeit-stoff.webp'],
   zug: ['/zug.bin', '/zug-farbe.webp', '/zug-relief.webp', '/zug-stoff.webp'],
+  lager: ['/lager.bin', '/lager-farbe.webp', '/lager-relief.webp', '/lager-stoff.webp'],
 };
 /** Eingefärbt wird Lack, nie Metall: Der Goldrand an einer grünen Tür bleibt golden */
 const nurLack = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#if defined( USE_COLOR ) && defined( USE_METALNESSMAP )
@@ -42,7 +44,7 @@ class Sammlung {
   /** Die Form eines Dings. ton: Farbe für die Teile, die sich einfärben lassen (Flasche, Kübel, Caquelon …). auf: andere Breite und Höhe (passend in bau.js), spiegel: an z = 0 gespiegelt. Gleiche Angaben, gleiche Form */
   form(name, ton = null, auf = null) {
     const k = name + '|' + ton + (auf ? JSON.stringify(auf) : ''); let g = this.formen.get(k);
-    if (!g) { g = new BufferGeometry(); g.userData = { name, ton, auf }; this.formen.set(k, g); if (this.roh) this.fuelle(g); }
+    if (!g) { g = new BufferGeometry(); g.userData = { name, ton, auf, geteilt: true }; this.formen.set(k, g); if (this.roh) this.fuelle(g); }
     return g;
   }
   fuelle(g) {
@@ -65,7 +67,7 @@ class Sammlung {
   }
   /** Setzt die drei Bilder des Atlas ein (als Daten, wie sie vom Server kommen). halb: in halber Grösse, für Geräte mit wenig Speicher */
   async bilder(f, n, s, halb) {
-    const [map, normalMap, orm] = await Promise.all([bild(f, halb, true), bild(n, halb), bild(s, halb)]);
+    const [map, normalMap, orm] = await Promise.all([grossesBild(f, { halb, bunt: true }), grossesBild(n, { halb }), grossesBild(s, { halb })]);
     Object.assign(this.stoff, { map, normalMap, roughnessMap: orm, metalnessMap: orm, aoMap: orm, roughness: 1, metalness: 1 }); this.stoff.needsUpdate = true; this.bild.bildFarbe.value = map; this.bild.bildRelief.value = normalMap; this.bild.bildStoff.value = orm;
   }
 }
@@ -79,14 +81,6 @@ export const musterDing = (name) => { const erstes = SAMMLUNGEN[name]?.roh?.keys
 /** Wie die Dinge einer Sammlung heissen (für den Kontaktbogen und die Prüfungen) */
 export const dingNamen = (name) => [...(SAMMLUNGEN[name].roh?.keys() || [])];
 
-async function bild(puffer, halb, bunt = false) {
-  const blob = new Blob([puffer], { type: 'image/webp' }); let b;
-  if (globalThis.createImageBitmap) {
-    const wie = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; b = await createImageBitmap(blob, wie);
-    if (halb) try { const k = await createImageBitmap(b, { resizeWidth: b.width >> 1, resizeHeight: b.height >> 1, resizeQuality: 'high', ...wie }); b.close(); b = k; } catch { /* kann der Browser das nicht, bleibt es gross */ }
-  } else { b = new Image(); const u = URL.createObjectURL(blob); try { await new Promise((gut, schlecht) => { b.onload = gut; b.onerror = schlecht; b.src = u; }); } finally { URL.revokeObjectURL(u); } }
-  const t = new Texture(b); t.flipY = false; if (bunt) t.colorSpace = SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t;
-}
 /** Was sich im Metall spiegelt: braucht den Zeichner, darum erst hier */
 export function dingeAnziehen(r) { const u = umgebung(r); for (const S of Object.values(SAMMLUNGEN)) if (!S.stoff.envMap) { S.stoff.envMap = u; S.stoff.needsUpdate = true; } }
 /** Bei Stromausfall spiegelt sich fast nichts mehr. hell: 0…1 */

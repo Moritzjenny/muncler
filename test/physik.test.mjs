@@ -9,6 +9,7 @@ import { GAR } from '../src/gemeinsam/daten.js';
 const { Physik, setzen, setzenNebenan, setzerStarten } = await ladeRapier(), unten = (t) => dreheZurueck(t.q, [0, -1, 0]);
 /** Die Physik würfelt (Schwung beim Wenden, Beben). Hier würfelt sie mit festem Samen: Sonst fiele eine Prüfung, die «fast immer» verlangt, etwa jedes zwölfte Mal knapp durch, ohne dass sich etwas geändert hat. Andere Würfe ansehen: SAMEN=7 node --test test/physik.test.mjs */
 const wuerfle = (samen) => { let s = samen; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; };
+performance.now = () => 0;      // Und die Uhr steht still: Auf einem langsamen Rechner rechnet die Physik gröber und probiert beim Wenden weniger Würfe durch. Ist dieser Rechner gerade beschäftigt, fiele die Prüfung sonst manchmal durch
 /** Schwerpunkt eines Stücks im Gefäss. t.p ist nur der Ursprung der ganzen Zutat: Bei einer Scheibe vom Rand liegt er weit daneben */
 const mitte = (t) => { const c = drehe(t.q, koerper(t).mitte); return [t.p[0] + c[0], t.p[1] + c[1], t.p[2] + c[2]]; };
 /** Schneidet eine Zutat und lässt die Stücke in die Pfanne fallen */

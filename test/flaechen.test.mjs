@@ -21,7 +21,7 @@ test('Oberflächen: Python und Spiel kennen dieselben Masse', () => {
   assert.deepEqual(py, MASSE);
 });
 test('Oberflächen: Zu jedem Muster der Räume weiss die Grafikkarte, was zu tun ist', () => {
-  const programm = lies('src/spiel/raum.js'), laub = lies('src/spiel/laub.js'); for (const [name, nr] of Object.entries(MUSTER)) if (nr) assert.ok(flaecheVon(nr) || new RegExp(`\\bm == ${nr}\\b`).test(programm) || new RegExp(`\\b${name}: `).test(laub), `Muster ${name} (${nr})`);      // ganze Bäume (baum) bestehen nur aus ihrer Karte (laub.js)
+  const programm = lies('src/spiel/raum.js'), laub = lies('src/spiel/laubkarten.js'); for (const [name, nr] of Object.entries(MUSTER)) if (nr) assert.ok(flaecheVon(nr) || new RegExp(`\\bm == ${nr}\\b`).test(programm) || new RegExp(`\\b${name}: `).test(laub), `Muster ${name} (${nr})`);      // ganze Bäume (baum) bestehen nur aus ihrer Karte (laubkarten.js)
   for (const nr of [7, 8, 9, 10, 11, 26, 27, 28, 29]) assert.ok(new RegExp(`\\bm == ${nr}\\b`).test(programm), `Für das Muster ${nr} fehlen die Fugen`);
   assert.equal(new Set(Object.values(MUSTER)).size, Object.keys(MUSTER).length); assert.ok(Math.max(...Object.values(MUSTER)) < 63, '63 ist für die Modelle aus Blender, mehr passt nicht in die Datei');
 });

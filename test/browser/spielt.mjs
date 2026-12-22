@@ -1,6 +1,7 @@
 // Probe im Browser: Lädt die frisch gebaute Seite (build/web) wirklich, und kann man damit spielen? Einmal allein (wer neu ist,
 // beginnt am ersten Ort der Laufbahn), einmal zu zweit mit Code über den gepackten Spielserver (build/server), so wie er hochgeladen
-// wird: Dort lädt die Gastgeberin ins Finale ein, und wer dazukommt, muss erst dorthin umziehen. Läuft unsichtbar und stumm.
+// wird: Dort lädt die Gastgeberin ins Finale ein, und wer dazukommt, muss erst dorthin umziehen. Jede Schicht fängt in der Lagerhalle an.
+// Läuft unsichtbar und stumm.
 //   npm run bau && npm run probe
 //   PROBE_OHNE_GRAFIKKARTE=1 npm run probe     rechnet das Bild wie auf GitHub ohne Grafikkarte (langsam): so lässt sich nachstellen, was nur dort rot wird
 // Braucht einen Browser von Playwright (einmalig: npx playwright-core install chromium).
@@ -16,6 +17,7 @@ import { chromium } from 'playwright-core';
 import { VERSION } from '../../src/gemeinsam/daten.js';
 import { LEITER, FINALE, regeln, datenVon } from '../../src/gemeinsam/orte/index.js';
 import { MUSTER } from '../../src/gemeinsam/bau.js';
+import { inDerHalle, losfahren } from './halle.mjs';
 
 const W = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), WEB = join(W, 'build/web'), PAKET = join(W, 'build/server/muncler-server.mjs');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' };
@@ -34,25 +36,27 @@ async function paketStartet() {
   k.kill(); pruefe(antwort === `ok ${VERSION}`, `Der gepackte Spielserver startet und sagt «ok ${VERSION}»` + (antwort === `ok ${VERSION}` ? '' : ` (Antwort: «${antwort}» ${laut.slice(0, 400)})`));
 }
 
-/** Seite und Spielserver auf zwei Ports nebeneinander: Die Seite sucht den Spielserver lokal auf ihrem Port + 1 */
+/** Seite und Spielserver auf zwei Ports nebeneinander: Die Seite sucht den Spielserver lokal auf ihrem Port + 1. dienst: der Spielserver, um mitten hineinzugreifen */
+let dienst = null;
 async function bedienen() {
   const { starte } = await import(pathToFileURL(PAKET).href);
   for (let n = 0; n < 12; n++) {
     const S = await starte({ port: 0, lokal: true, log() {} });
     const http = createServer(async (q, a) => { const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^([/\\.])+/, '') || 'index.html'; try { const d = await readFile(join(WEB, p)); a.writeHead(200, { 'Content-Type': TYP[extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); a.end(d); } catch { a.writeHead(404); a.end('gibt es nicht'); } });
     const frei = await new Promise((f) => { http.once('error', () => f(false)); http.listen(S.port - 1, '127.0.0.1', () => f(true)); });
-    if (frei) { aufraeumen.push(() => S.zu(), () => new Promise((f) => { http.close(() => f()); http.closeAllConnections?.(); })); return `http://127.0.0.1:${S.port - 1}/`; }
+    if (frei) { dienst = S; aufraeumen.push(() => S.zu(), () => new Promise((f) => { http.close(() => f()); http.closeAllConnections?.(); })); return `http://127.0.0.1:${S.port - 1}/`; }
     await S.zu();
   }
   throw new Error('Keine zwei freien Ports nebeneinander gefunden.');
 }
 
 async function seite(browser, name, adresse, mehr = {}) {
-  const k = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await k.addInitScript(([n, mehr]) => { for (const [a, x] of Object.entries({ 'mc.gelesen': true, 'mc.name': n, 'mc.farbe': n === 'Ada' ? 2 : 1, ...mehr })) if (localStorage.getItem(a) === null) localStorage.setItem(a, JSON.stringify(x)); }, [name, mehr]);
+  const k = await browser.newContext({ viewport: { width: 1280, height: 720 } }); await k.addInitScript(([n, mehr]) => { for (const [a, x] of Object.entries({ 'mc.gelesen': true, 'mc.name': n, 'mc.farbe': n === 'Ada' ? 2 : 1, ...mehr })) if (localStorage.getItem(a) === null) localStorage.setItem(a, JSON.stringify(x)); const fangen = Element.prototype.requestPointerLock; globalThis.gefangen = 0; Element.prototype.requestPointerLock = function (...r) { globalThis.gefangen++; return fangen?.apply(this, r); }; }, [name, mehr]);      // gefangen: Wie oft das Spiel die Maus einfangen wollte. Der unsichtbare Browser lehnt es ab, darum zählt der Versuch
   const p = await k.newPage(); p.on('pageerror', (e) => fehler.push(`${name}: ${e.message} ${(e.stack || '').split('\n').slice(1, 3).join(' | ')}`)); p.on('console', (m) => { if (m.type() === 'error') fehler.push(`${name} (Konsole): ${m.text().slice(0, 300)}`); });
   await p.goto(adresse); await bis(p.waitForFunction(() => !document.body.classList.contains('laedt'), null, { timeout: 90000 }), `${name}: Die Seite lädt nicht`); return p;
 }
-const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst, null, { timeout: 45000 }), 'Der Abend beginnt nicht');
+const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst && M.welt.ort === M.stand.z.ort, null, { timeout: 60000 }), 'Der Abend beginnt nicht');
+const halle = (p) => bis(inDerHalle(p, 60000), 'Die Lagerhalle erscheint nicht');
 const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id, ort: M.stand.z.ort, bild: M.welt.ort }));
 /** Stellt die eigene Figur vor den Tellerstapel und nimmt mit der echten Taste einen Teller. Vor jedem Versuch neu hinstellen und ausrichten:
  *  Wo der Browser die Maus einfängt (Linux), kann eine Mausbewegung den Blick inzwischen verdreht haben. Gibt true zurück, sonst, woran es lag */
@@ -73,7 +77,7 @@ try {
 
   // Allein: Die Seite lädt, der Abend beginnt, die Zeit läuft, es wird gezeichnet, und eine Taste bewirkt etwas
   const a = await seite(browser, 'Chef', adresse); gut('Die Seite lädt');
-  await a.click('#k-allein'); await imAbend(a); const vor = await lage(a); pruefe(vor.ort === ERSTER.id && vor.bild === ERSTER.id, `Allein: Der Abend beginnt am ersten Ort der Laufbahn («${ERSTER.name}»)` + (vor.ort === ERSTER.id && vor.bild === ERSTER.id ? '' : ` Regeln: ${vor.ort}, Bild: ${vor.bild}`));
+  await a.click('#k-allein'); await halle(a); gut('Allein: Zuerst steht man in der Lagerhalle'); await losfahren(a); await imAbend(a); const vor = await lage(a); pruefe(vor.ort === ERSTER.id && vor.bild === ERSTER.id, `Allein: Der Abend beginnt am ersten Ort der Laufbahn («${ERSTER.name}»)` + (vor.ort === ERSTER.id && vor.bild === ERSTER.id ? '' : ` Regeln: ${vor.ort}, Bild: ${vor.bild}`));
   let nahm = await tellerNehmen(a); pruefe(nahm === true, 'Allein: Mit der Taste E einen Teller vom Stapel genommen' + (nahm === true ? '' : ' ' + nahm));
   // Nicht eine feste Frist abwarten: Wo das Bild ohne Grafikkarte gerechnet wird (GitHub), dauern die ersten Bilder lange, und die Spielzeit läuft nur mit den Bildern
   const laeuft = await a.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [vor.t, vor.bilder], { timeout: 30000 }).then(() => true, () => false), nach = await lage(a); pruefe(laeuft, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
@@ -94,7 +98,7 @@ try {
   // Ohne Grafikkarte (GitHub) dauert das: Die Zeitung zeichnet Teller und Geräte, und jedes neue Material wird dort langsam übersetzt. Der Lauf zu 54dbac2 riss
   // in der Mensa die Frist von 20 Sekunden. Darum 60, und wenn es doch nicht klappt, steht dabei, wie weit die Seite kam
   for (const [o, ab] of ALLE) {
-    const p = await seite(browser, 'Bruno', adresse, { 'mc.stufe': ab, 'mc.stufeWahl': ab }); await p.click('#k-allein'); await imAbend(p); const v = await lage(p), dort = v.ort === o.id && v.bild === o.id; pruefe(dort, `${o.name}: Der Einsatz beginnt dort, wenn man die Stufe ${ab} wählt` + (dort ? '' : ` Regeln: ${v.ort}, Bild: ${v.bild}`));
+    const p = await seite(browser, 'Bruno', adresse, { 'mc.stufe': ab, 'mc.stufeWahl': ab }); await p.click('#k-allein'); await halle(p); await losfahren(p); await imAbend(p); const v = await lage(p), dort = v.ort === o.id && v.bild === o.id; pruefe(dort, `${o.name}: Der Einsatz beginnt dort, wenn man die Stufe ${ab} wählt` + (dort ? '' : ` Regeln: ${v.ort}, Bild: ${v.bild}`));
     const geht = await p.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [v.t, v.bilder], { timeout: 30000 }).then(() => true, () => false); pruefe(geht, `${o.name}: Die Zeit läuft und es wird gezeichnet`);
     const wunsch = regeln(o.id).wuensche ? Object.keys(datenVon(o.id).WUENSCHE).at(-1) : null; await p.evaluate((w) => { const K = M.netz.kueche; if (K.z.karte[0]) K.album.push({ teller: { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] }, gericht: K.z.karte[0], gast: 'Probe', note: 4, makel: [], wunsch: w, erfuellt: true }); K.beenden(false); }, wunsch);
     const zeitung = await bis(p.waitForFunction(() => { const f = document.getElementById('fenster'); return f && !f.hidden && !!f.querySelector('.zeitung'); }, null, { timeout: 60000 }), `${o.name}: Die Zeitung erscheint nicht`).then(() => true, async (e) => { throw new Error(e.message + ' ' + (await p.evaluate(() => JSON.stringify({ phase: M.stand.z.phase, ende: !!M.stand.z.ende, fenster: !document.getElementById('fenster').hidden, inhalt: document.getElementById('fenster').textContent.slice(0, 80), bilder: M.welt.r.info.render.frame, t: Math.round(M.stand.z.t) })).catch(() => '(die Seite antwortet nicht)')) + (fehler.length ? ' Fehler auf der Seite: ' + fehler.slice(-3).join(' | ') : ' (keine Fehler auf der Seite)')); }); pruefe(zeitung, `${o.name}: Am Schluss erscheint die Zeitung` + (wunsch ? ` (mit dem Wunsch «${datenVon(o.id).WUENSCHE[wunsch].kurz}» im Album)` : ''));
@@ -102,14 +106,18 @@ try {
   }
 
   // Zu zweit: Küche aufmachen, mit dem Einladungslink dazukommen, Türen auf, und was die eine tut, sieht der andere
-  const b = await seite(browser, 'Bruno', adresse, { 'mc.stufe': FINALE_AB, 'mc.stufeWahl': FINALE_AB }); await b.click('#k-zusammen'); await b.waitForSelector('#lobby .codefeld', { timeout: 30000 }); const code = (await b.textContent('#lobby .codefeld')).trim();
+  const b = await seite(browser, 'Bruno', adresse, { 'mc.stufe': FINALE_AB, 'mc.stufeWahl': FINALE_AB }); await b.click('#k-zusammen'); await halle(b); await b.waitForSelector('#team .einladen b', { timeout: 30000 }); const code = (await b.textContent('#team .einladen b')).trim();
   pruefe(/^[A-Z]{4}$/.test(code), `Zu zweit: Küche mit Code ${code} geöffnet`);
-  const c = await seite(browser, 'Ada', adresse + '#' + code); await c.click('#k-zusammen');
+  const c = await seite(browser, 'Ada', adresse + '#' + code); await c.click('#k-zusammen'); await halle(c);
   await b.waitForFunction(() => Object.values(M.stand.z.sp).filter((s) => s.da).length === 2, null, { timeout: 30000 }); gut('Zu zweit: Die zweite Person ist über den Link dazugekommen');
-  pruefe(await b.evaluate(() => document.pointerLockElement === null), 'Zu zweit: In der Lobby bleibt die Maus frei (sonst kommt niemand auf «Türen auf!»)');
-  await b.click('#lobby button.gruen'); await Promise.all([imAbend(b), imAbend(c)]); const wo = [await lage(b), await lage(c)], imFinale = wo.every((x) => x.ort === FINALE && x.bild === FINALE); pruefe(imFinale, 'Zu zweit: Der Abend beginnt bei beiden im Finale, auch bei Ada, die an einem anderen Ort angefangen hätte' + (imFinale ? '' : ' ' + JSON.stringify(wo.map((x) => [x.ort, x.bild]))));
+  { await warte(500); const vorher = await b.evaluate(() => [M.welt.ichSicht, document.pointerLockElement === null, gefangen]); await b.mouse.click(640, 560); await warte(200); const danach = await b.evaluate(() => gefangen), frei = vorher[0] && vorher[1] && !vorher[2] && danach > 0; pruefe(frei, 'Zu zweit: In der Halle bleibt die Maus frei, bis jemand ins Bild klickt' + (frei ? '' : ' ' + JSON.stringify([...vorher, danach]))); }
+  // Bruno drückt den Knopf, Ada steigt ein: Dann sind beide bereit, und der Wagen fährt ab
+  await losfahren(b); await b.waitForFunction(() => M.stand.z.bereit[M.stand.selbst.id], null, { timeout: 15000 }); gut('Zu zweit: Bruno ist bereit, der Wagen wartet auf Ada'); await c.evaluate(() => { M.ich.x = 0; M.ich.z = -4; }); await Promise.all([imAbend(b), imAbend(c)]); const wo = [await lage(b), await lage(c)], imFinale = wo.every((x) => x.ort === FINALE && x.bild === FINALE); pruefe(imFinale, 'Zu zweit: Der Abend beginnt bei beiden im Finale, auch bei Ada, die an einem anderen Ort angefangen hätte' + (imFinale ? '' : ' ' + JSON.stringify(wo.map((x) => [x.ort, x.bild]))));
   const ada = (await lage(c)).ich; nahm = await tellerNehmen(c); pruefe(nahm === true, 'Zu zweit: Ada nimmt einen Teller' + (nahm === true ? '' : ' ' + nahm));
   await b.waitForFunction((id) => M.stand.z.sp[id]?.hand?.art === 'teller', ada, { timeout: 15000 }); gut('Zu zweit: Bruno sieht den Teller in Adas Hand');
+  // Ada schneidet, da reisst ihre Verbindung ab. Bis sie wieder da ist, ist die Schicht vorbei, und Bruno hat schon zurück in die Halle geblättert. Dort gibt es kein Schneidebrett: Ihr Minispiel muss trotzdem heil zugehen
+  { const r = [...dienst.raeume.values()].find((x) => x.code === code), k = r.kueche, s = k.z.sp[ada]; s.hand = null; s.mini = 'brett1'; k.z.gef.brett1.wer = ada; k.neu('sp/' + ada); k.neu('gef/brett1'); await bis(c.waitForFunction(() => !!M.mini, null, { timeout: 30000 }), 'Adas Minispiel geht nicht auf');
+    [...r.leute.values()].find((x) => x.id === ada).ws.terminate(); k.beenden(false); k.inDieHalle(); await Promise.all([halle(b), halle(c)]); const heil = await c.waitForFunction(() => !M.mini && !document.body.classList.contains('fahrt'), null, { timeout: 30000 }).then(() => true, () => false); pruefe(heil, 'Zu zweit: Die Verbindung reisst mitten im Minispiel ab, und Ada steht danach trotzdem in der Halle'); }
   pruefe(!fehler.length, 'Keine Fehler auf der Seite');
   console.log('Probe bestanden.');
 } catch (e) {

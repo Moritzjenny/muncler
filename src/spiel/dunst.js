@@ -32,8 +32,8 @@ void main() {
 }`;
 /** Ein Kasten je Fensterfeld. Er endet am Boden oder an der Wand gegenüber */
 function strahlen(so, raum) {
-  const ecken = [], mass = [], wand = [], ind = [];
-  for (const f of so.fenster) { const n = Math.min(4, f.felder[0]), x = f.achse === 'x', q = Math.abs(x ? so.zur[0] : so.zur[2]), lang = Math.min(f.y[1] / so.zur[1], (x ? raum.x1 - raum.x0 : raum.z1 - raum.z0) / q);
+  const ecken = [], mass = [], wand = [], ind = [], woher = so.strahlen || so.fenster;
+  for (const f of woher) { const n = Math.min(4, f.felder[0]), x = f.achse === 'x', q = Math.abs(x ? so.zur[0] : so.zur[2]), lang = Math.min(f.y[1] / so.zur[1], (x ? raum.x1 - raum.x0 : raum.z1 - raum.z0) / q);
     for (let i = 0; i < n; i++) { const b = (f.bis - f.von) / n, a = f.von + i * b + (n > 1 ? 0.025 : 0), e = f.von + (i + 1) * b - (n > 1 ? 0.025 : 0), v = ecken.length / 3;
       for (let k = 0; k < 8; k++) { ecken.push(k & 1, (k >> 1) & 1, (k >> 2) & 1); mass.push(a, e, f.y[0], f.y[1]); wand.push(x ? 0 : 1, f.bei + 0.02 * Math.sign(-(x ? so.zur[0] : so.zur[2])), lang); }
       for (const [p, r, s, t] of [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]) ind.push(v + p, v + r, v + s, v + p, v + s, v + t); } }
@@ -41,8 +41,8 @@ function strahlen(so, raum) {
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(ecken), 3)); g.setAttribute('mass', new BufferAttribute(new Float32Array(mass), 4)); g.setAttribute('wand', new BufferAttribute(new Float32Array(wand), 3)); g.setIndex(ind);
   const m = new Mesh(g, stoff(STRAHL_VS, STRAHL_FS, { dicht: { value: so.dunst ?? 0.2 } })); m.frustumCulled = false; m.renderOrder = 8;
   // Steht die Kamera im Strahl, zeichnen seine Rückwände (davor ist dann nichts mehr, was ihn verdeckt)
-  const ort = (p) => so.fenster.some((f) => { const x = f.achse === 'x', s = (f.bei - (x ? p.x : p.z)) / (x ? so.zur[0] : so.zur[2]); if (s < -0.2) return false; const u = (x ? p.z + so.zur[2] * s : p.x + so.zur[0] * s), y = p.y + so.zur[1] * s; return u > f.von - 0.25 && u < f.bis + 0.25 && y > f.y[0] - 0.25 && y < f.y[1] + 0.25; });
-  const e1 = new Vector3(), dreh = so.fenster.map((f) => { const x = f.achse === 'x', u = x ? [0, 0, 1] : [1, 0, 0], s = so.zur.map((q) => -q); e1.set(u[0], u[1], u[2]).cross(new Vector3(0, 1, 0)); return e1.x * s[0] + e1.y * s[1] + e1.z * s[2]; });
+  const ort = (p) => woher.some((f) => { const x = f.achse === 'x', s = (f.bei - (x ? p.x : p.z)) / (x ? so.zur[0] : so.zur[2]); if (s < -0.2) return false; const u = (x ? p.z + so.zur[2] * s : p.x + so.zur[0] * s), y = p.y + so.zur[1] * s; return u > f.von - 0.25 && u < f.bis + 0.25 && y > f.y[0] - 0.25 && y < f.y[1] + 0.25; });
+  const e1 = new Vector3(), dreh = woher.map((f) => { const x = f.achse === 'x', u = x ? [0, 0, 1] : [1, 0, 0], s = so.zur.map((q) => -q); e1.set(u[0], u[1], u[2]).cross(new Vector3(0, 1, 0)); return e1.x * s[0] + e1.y * s[1] + e1.z * s[2]; });
   const aussen = dreh[0] < 0 ? BackSide : FrontSide, innen = aussen === FrontSide ? BackSide : FrontSide; m.material.side = aussen;
   m.onBeforeRender = (r, s, kamera) => { const drin = ort(kamera.position); m.material.side = drin ? innen : aussen; m.material.depthTest = !drin; }; return m;
 }

@@ -4,6 +4,7 @@
 // Zwei Grundsätze, damit sich Hinweise nie gegenseitig aufheben:
 // 1. planen() teilt Teller und Portionen den Bestellungen zu, und zwar für alle Köche gleich, egal wer gerade was trägt.
 // 2. «Nimm das» heisst es nur, wenn klar ist, wohin damit (wohin() beantwortet beides).
+import { HALLE, lagerHinweis } from './lager.js';
 import { STATIONEN, PFANNEN, RAUM, PLAN, amOrt } from './grundriss.js';
 import { ZUTATEN, GERICHTE, GAR, HERD, WUENSCHE, WEIN, GERAET, KAFFEE } from './daten.js';
 import { koerper, braunVon, dreheZurueck, zuGross } from './form.js';
@@ -239,6 +240,7 @@ const weit = (z, s, ziel) => { const o = ortVon(z, ziel); return o ? Math.hypot(
 /** Die passende Aufgabe für diesen Spieler. Bei mehreren Köchen bekommt jede Aufgabe, wer am nächsten steht. bisher: sein letzter Hinweis (dann springt der Pfeil nicht hin und her). */
 export function hinweis(z, sp, bisher = null) {
   amOrt(z.ort);
+  if (z.ort === HALLE) return lagerHinweis(z, sp);
   const plan = planen(z), da = Object.values(z.sp).filter((s) => s.da && !s.traeger).map((s) => (s.id === sp.id ? sp : s)), weg = new Set(), frei = [];
   for (const s of da) { if (s.mini) { weg.add(s.mini); continue; } if (!s.hand) { frei.push({ s, l: aufgaben(z, s, plan) }); continue; } const x = aufgaben(z, s, plan)[0]; if (s.id === sp.id) return x || null; if (x && !x.ziel.startsWith('pass')) weg.add(x.ziel); }
   const treu = (s, x) => (s.id === sp.id && bisher && x.ziel === bisher.ziel && x.a === bisher.a ? 1.2 : 0);

@@ -1,6 +1,6 @@
 # Die Lagerhalle: hier wartet die Muncler AG (Version 17)
 
-**Im Bau, noch nicht online.** Konzept vom 22.12.2026, nach Moritz' Idee und der Vorlage in `docs/bilder/orte/00-Lagerhalle/` (dazu `Bauvorlage.md`, Abschnitt «00 ·
+**Online seit dem 22.12.2026.** Konzept vom selben Tag, nach Moritz' Idee und der Vorlage in `docs/bilder/orte/00-Lagerhalle/` (dazu `Bauvorlage.md`, Abschnitt «00 ·
 Lagerhalle», und die Koordinaten in `Orte.json`, `nr: 0`).
 
 ## In einem Satz
@@ -38,9 +38,11 @@ mitnehmen, zurücklegen. Beide Wege zeigen dieselbe Ladung.
 | Was passt | `laden` des Orts (`src/gemeinsam/orte/<id>.js`): Raststätte Wecker und Spender, Chilbi, Ochsen und Hütte Wecker, Finale alle fünf, Mensa, Hochzeit und Zug nichts. Was nicht passt, sagt es am Fach und lässt sich nicht aufladen |
 | Preise | wie bisher (`GERAETE` in `daten.js`): Wecker 120, Spender 220, Schneidemaschine 380, Fritteuse 450, Spüler 600 |
 | Fächer | 16 und zwei Reserven, die Nummer bleibt für immer. 01 bis 05 sind gebaut. 06 bis 12 sind geplant: Name und Umriss am Fach, ohne Preis. 13 bis 16 zeigen nur den Umriss |
-| Bereit | auf der Rampe (auch liegend oder getragen) oder mit dem Knopf. Sind es alle, geht es nach 3 Sekunden los, allein sofort. Steigt einer aus, zählt es von vorn |
+| Bereit | auf der Rampe (auch liegend oder getragen) oder mit dem Knopf. Sind es alle, geht es nach 3 Sekunden los, allein sofort. Steigt einer aus, zählt es von vorn. Hängt jemand an der Tafel ein anderes Ziel hin, ist niemand mehr bereit: Zugesagt hat man für etwas anderes. Auf jemanden, dem die Verbindung abreisst, wartet der Wagen 10 Sekunden (`wartet`), dann fährt er ohne ihn. Lädt der nächste Ort bei jemandem noch (langsame Leitung), wartet er auch darauf, höchstens 20 Sekunden (`laedt`) |
+| Goldener Pfeil | nennt den nächsten sinnvollen Schritt, und am Regal tut E genau das (von zwei Fächern übereinander zuerst das gemeinte). Wer schon eingestiegen oder bereit ist, bekommt keinen Pfeil mehr |
 | Einsatztafel | acht Postkarten. Wo man schon war und der nächste Einsatz: mit Bild. Alles dahinter: «?» |
-| Was am Boden liegt | Geräte, die bei der Abfahrt am Boden liegen oder getragen werden, bleiben in der Halle und stehen beim nächsten Mal wieder im Regal |
+| Zurückholen | am Fach, auch vom Wagen oder vom Boden. Nicht, solange es jemand trägt oder es noch fliegt. Verliert jemand die Verbindung, fällt es ihm sofort aus den Händen |
+| Was am Boden liegt | Geräte, die bei der Abfahrt am Boden liegen, bleiben in der Halle und stehen beim nächsten Mal wieder im Regal. Was jemand im Lieferwagen noch in den Händen hält, kommt mit, solange Platz ist |
 
 Solange gebaut wird (`ALLES_OFFEN`), lassen sich auch die Orte hinter einem «?» wählen, mit dem Vermerk «zum Ausprobieren offen».
 
@@ -51,6 +53,8 @@ vorerst nur das Nötigste davon.
 
 - **Von oben:** Die Kamera steht fest, die ganze Halle ist im Bild (mindestens 10,40 m breit). Vorderwand, Decke und Lampen fehlen.
 - **Aus den eigenen Augen:** Balkendecke, grüne Emaillelampen, die Vorderwand mit Tür und Schürzen. Fächer liest man aus einem Meter.
+- **Die Maus** bleibt in der Halle frei, bis jemand ins Bild klickt: Sonst käme man nicht an «Link kopieren», an die Ladeliste und an die Tafel.
+  Escape gibt sie wieder her, ohne die Pause zu öffnen.
 - Zwei Fächer liegen übereinander. In der Ich-Sicht zählt, wohin man schaut, von oben zeigt das Schild beide.
 
 ## Im Code
@@ -59,11 +63,18 @@ vorerst nur das Nötigste davon.
 |---|---|
 | `src/gemeinsam/orte/lager.js` | Grundriss, Fächer, Texte. Die Halle ist ein Ort wie die andern (`z.ort = 'lager'`), zählt aber nicht zur Laufbahn (`LEITER`) |
 | `src/gemeinsam/lager.js` | die Regeln: `lagerAktionen`, `lagerTun`, `lagerBefehl`, `lagerSchritt`. Die `Kueche` ruft sie nur in der Halle |
-| Zustand | `z.ziel` { ort, stufe, abend }, `z.wagen` (drei Plätze), `z.bereit` { Koch: true }, `z.ab` (die Abfahrt läuft), `z.dabei` (was heute in der Küche steht) |
-| Nachrichten | `bereit` { an }, `ziel` { stufe }, `kaufen` { was }, `laden` { was, an } (Ladeliste), `halle` (nach der Zeitung zurück), `start` |
-| `raum/lager.js`, `src/spiel/orte/lager/` | der gebackene Raum und was sich darin bewegt (Tor, Wagen, Geräte, Lichter der Tafel) |
+| Zustand | `z.ziel` (der Ort des nächsten Einsatzes, `z.stufe` und `z.abend` gehören dazu), `z.lager` { Gerät: `'fach'`, Platz 0 bis 2 auf dem Wagen, oder `'weg'` (jemand trägt es, oder es liegt am Boden) }, `z.bereit` { Koch: true }, `z.laedt` { Koch: seit wann sein Browser den nächsten Ort holt }, `z.ab` (Sekunden bis zur Abfahrt), `z.vorliebe` (was zuletzt mitkam), `z.dabei` (was heute in der Küche steht) |
+| Nachrichten | `start`, `bereit` { an }, `laedt` { an } (schickt der Browser von selbst), `ziel` { stufe } oder { ort, abend }, `kaufen` { was }, `laden` { was, an } (Ladeliste), `halle` (nach der Zeitung zurück) |
+| Ereignisse | `gekauft`, `mitgebracht`, `nimmt`, `steht`, `geladen`, `passtNicht`, `wagenVoll`, `bereit`, `ziel`, `geraetBoden`, `wagenFaehrt` { in }, `wagenWartet` |
+| `raum/lager.js` | der gebackene Raum. Er bleibt, wie er ist: Tor, Lieferwagen, Regale, Theke, Einsatztafel, auch die Tafeln der Geräte, die es noch nicht gibt |
+| `src/spiel/orte/lager/` | was sich ändert. `buehne.js`: Geräte, Preise, Postkarten, die vier Lampen der Tafel, die Plane über dem dritten Platz. `blatt.js`: alles Gedruckte auf einer Leinwand und in einem Netz. `umrisse.js`: die Umrisse der Geräte |
 | `src/spiel/halle.js` | die Anzeige: Einsatz, Kasse, Ladeliste, Tafel, Knopf |
 | `modelle/blender/orte/lager.py` | Regal, Wagen, Lieferwagen, Theke, Tafel, Schilder … aus Blender |
 | `test/lager.test.mjs` | kaufen, laden, bereit sein, abfahren, zurückkommen, zu viert |
 
-Der Zielort wird im Hintergrund geladen und vorgewärmt, solange man in der Halle ist. Fährt der Wagen ab, ist er bereit.
+Der Zielort wird im Hintergrund geladen und vorgewärmt, solange man in der Halle ist. Hängt jemand mehrmals schnell hintereinander um, wird nur
+das letzte Ziel geholt. Fährt der Wagen ab, ist er bereit. Damit dabei nichts
+stockt, packen eigene Threads die Räume und die grossen Bilder aus (`nebenan.js`, `auspacker.js`), und die Bilder gehen in Streifen an die Grafikkarte.
+
+**Grundriss:** Der Rückwand entlang (Hecktüren, Theke, Löscher) sperren die Hindernisse bis in die Wand. Sonst landet dort, wer oder was
+geworfen wird, und kommt nicht mehr heraus; eine Prüfung geht dafür die ganze Halle ab.

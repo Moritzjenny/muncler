@@ -154,14 +154,14 @@ export class Ton {
         this.takt.t += TAKT;
       }
     }
-    if (this.geklapper < bis) {
+    if (this.geklapper < bis && !PLAN?.HALLE) {      // in der Lagerhalle kocht niemand
       this.klang(wahl(['klirr', 'topfdeckel', 'klopf', 'hack']), Z(0.1, 0.22) + this.hektik * 0.09, 'k');
       this.geklapper = c.currentTime + Z(1.7, 3.8) * (1 - this.hektik * 0.32);
     }
     // Rauchmelder: in der Küche nicht zu überhören, im Saal nur noch ein feines Piepsen hinter der Tür.
     // Wenn es erst qualmt, piepst er einzeln und langsamer: Dann ist noch Zeit
     if (this.brennt && this.piep < bis) { const t = Math.max(c.currentTime, this.piep || 0) + 0.02, feuer = this.brennt > 1; for (const d of feuer ? [0, 0.16, 0.32] : [0]) { this.ton_(t + d, 2090, 2090, 0.1, 0.078, 'triangle', this.kanal.k.effekt); if (this.wo === 's') this.ton_(t + d, 2090, 2090, 0.1, feuer ? 0.009 : 0.013, 'sine', this.kanal.s.effekt); } this.piep = t + (feuer ? 1.25 : 1.9); }
-    if (this.gemurmel < bis) { if (Math.random() < 0.3) this.klang('glas', 0.14, 's'); else this.rede(wahl(GAESTE).figur, 'mamu la romi na wenu', 's', 0.05); this.gemurmel = c.currentTime + Z(1.2, 3.6); }
+    if (this.gemurmel < bis && !PLAN?.HALLE) { if (Math.random() < 0.3) this.klang('glas', 0.14, 's'); else this.rede(wahl(GAESTE).figur, 'mamu la romi na wenu', 's', 0.05); this.gemurmel = c.currentTime + Z(1.2, 3.6); }
     const b = this.stufen.kochen; if (b > 0 && this.blubb < bis) { this.klang('blubb', b * Z(0.15, 0.4)); this.blubb = c.currentTime + Z(0.05, 0.28) / (0.4 + b); }
   }
   // ---------- Dauergeräusche ----------

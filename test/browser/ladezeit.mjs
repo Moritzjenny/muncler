@@ -1,8 +1,8 @@
 // Wie lange dauert das Laden, und wo ruckelt es? Spielt wie jemand, der die Seite zum ersten Mal öffnet (leerer Zwischenspeicher): Titelbild, Spiel beginnen, in den Gästebereich gehen, zurück.
 //   node test/browser/ladezeit.mjs [ort] [ordner mit der gebauten Seite, sonst build/web]
-// NETZ=20 bremst auf 20 Mbit/s. KALT=1 macht jedes Grafikprogramm einmalig, damit auch macOS nichts aus einem früheren Lauf kennt. PROFIL=1 nennt die teuersten Funktionen.
+// WARTEN=8000 bleibt so lange in der Lagerhalle, bevor es losgeht (sonst 2500 ms). NETZ=20 bremst auf 20 Mbit/s. KALT=1 macht jedes Grafikprogramm einmalig, damit auch macOS nichts aus einem früheren Lauf kennt. PROFIL=1 nennt die teuersten Funktionen.
 import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { join, extname, normalize, resolve } from 'node:path';
-import { chromium } from 'playwright-core'; import { LEITER } from '../../src/gemeinsam/orte/index.js';
+import { chromium } from 'playwright-core'; import { LEITER } from '../../src/gemeinsam/orte/index.js'; import { inDerHalle, zurSchicht } from './halle.mjs';
 
 const ort = process.argv[2] || 'ausfahrt', WEB = resolve(process.argv[3] || 'build/web'), NETZ = +process.env.NETZ || 0, TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' };
 const http = createServer(async (q, a) => { const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^([/\\.])+/, '') || 'index.html'; try { const d = await readFile(join(WEB, p)); a.writeHead(200, { 'Content-Type': TYP[extname(p)] || 'application/octet-stream' }); a.end(d); } catch { a.writeHead(404); a.end(); } });
@@ -38,7 +38,8 @@ async function bericht(name, t0 = von) {
 }
 if (process.env.PROFIL) await cdp.send('Profiler.start'); await p.goto(`http://127.0.0.1:${http.address().port}/`); await p.waitForFunction(() => document.body.classList.contains('buehne'), null, { timeout: 60000 }); const titel = await jetzt(); await p.waitForFunction(() => !document.body.classList.contains('laedt'), null, { timeout: 60000 }); const da = await jetzt(); await warte(2500);
 console.log(`${ort} aus ${WEB}${NETZ ? ` bei ${NETZ} Mbit/s` : ''}: Titelbild nach ${Math.round(titel)} ms, Menü nach ${Math.round(da)} ms`); await bericht('Laden bis 2.5 s nach dem Menü', 0);
-await ab_(); await p.evaluate(() => document.querySelector('#k-allein').click()); await p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst, null, { timeout: 60000 }); const los = await jetzt(); await warte(2000); console.log(`\nVom Knopf bis in die Küche: ${Math.round(los - von)} ms`); await bericht('Beginn in der Küche');
+await ab_(); await p.evaluate(() => document.querySelector('#k-allein').click()); await inDerHalle(p); const drin = await jetzt(); await warte(+(process.env.WARTEN || 2500)); console.log(`\nVom Knopf bis in die Halle: ${Math.round(drin - von)} ms`); await bericht('Ankunft in der Halle');
+await ab_(); const los_ = await jetzt(); await zurSchicht(p); const los = await jetzt(); await warte(2000); console.log(`\nVon der Halle bis in die Küche: ${Math.round(los - los_)} ms`); await bericht('Beginn in der Küche');
 const gehe = async (raum) => { await ab_(); await p.evaluate((r) => { M.welt.zeigeRaum(r, true); M.stand.selbst.raum = r; }, raum); await warte(1500); };
 await gehe('s'); await bericht('In den Gästebereich (zum ersten Mal)'); await gehe('k'); await bericht('Zurück in die Küche'); await gehe('s'); await bericht('Noch einmal in den Gästebereich');
 await p.evaluate(() => { M.welt.sicht = false; }); await ab_(); await warte(1200); await bericht('Blick von oben (zum ersten Mal)');

@@ -7,6 +7,7 @@ import { OCHSEN } from './ochsen/buehne.js';
 import { HUETTE } from './huette/buehne.js';
 import { HOCHZEIT } from './hochzeit/buehne.js';
 import { ZUG } from './zug/buehne.js';
+import { LAGER } from './lager/buehne.js';
 
 export const BUEHNEN = { ausfahrt: AUSFAHRT, mensa: MENSA, chilbi: CHILBI, ochsen: OCHSEN, huette: HUETTE, hochzeit: HOCHZEIT };
-BUEHNEN.zug = ZUG;
+BUEHNEN.zug = ZUG; BUEHNEN.lager = LAGER;

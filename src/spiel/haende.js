@@ -159,6 +159,9 @@ export const HALTEN = {
   tablett: { r: [0.196, -0.024, 0.108, 0, 0.735, -1.467, 0.09, 0.99, -1.4], l: 'spiegel' },
   caquelon: { r: [0.15, -0.03, 0.06, 0.25, 0.2, -0.2, 0.3, 0.8, -0.8], l: 'spiegel' },      // Berghütte: Das Caquelon hält man mit beiden Händen am Bauch, die Scheite liegen auf den Unterarmen
   scheit: { r: [0.2, -0.07, 0.06, 0.2, 0.5, -1.2, 0.2, 0.9, -1.2], l: 'spiegel' },
+  // Lagerhalle: die Geräte. Alle trägt man mit beiden Händen an den Seiten, die Hände weiter unten als die Mitte
+  wecker: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spender: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
+  schneider: { r: [0.205, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, fritteuse: { r: [0.18, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spueler: { r: [0.21, 0.2, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
 };
 
 export class Haende extends Group {

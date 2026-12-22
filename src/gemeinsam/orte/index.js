@@ -9,12 +9,15 @@ import { HUETTE } from './huette.js';
 import { HOCHZEIT } from './hochzeit.js';
 import { ZUG } from './zug.js';
 import { CUISINE } from './cuisine.js';
+import { LAGER } from './lager.js';
 import * as BASIS from '../daten.js';
 import { eintragen, PLAN } from '../grundriss.js';
 
 /** Die Laufbahn von unten nach oben */
 export const LEITER = [AUSFAHRT, CHILBI, MENSA, OCHSEN, HUETTE, HOCHZEIT, ZUG, CUISINE];
-export const ORTE = Object.fromEntries(LEITER.map((o) => [o.id, o]));
+/** Alles, was gebaut und geladen wird wie ein Ort: die acht der Laufbahn und die Lagerhalle, in der man vor jeder Schicht wartet */
+const ALLE = [...LEITER, LAGER];
+export const ORTE = Object.fromEntries(ALLE.map((o) => [o.id, o]));
 /** Hier endet die Laufbahn, und hier spielt alles, was keinen Ort nennt */
 export const FINALE = 'cuisine';
 export const ort = (id) => ORTE[id] || ORTE[FINALE];
@@ -35,10 +38,10 @@ export function stufe(n, nurGebaut = false) {
 export function naechsteStufe(n) { let m = Math.max(0, Math.floor(n)) + 1; while (!ORTE[stufe(m).ort].gebaut) m++; return m; }
 
 // ---------- Was an einem Ort gilt ----------
-for (const o of LEITER) if (o.plan) eintragen(o.id, o.plan);
+for (const o of ALLE) if (o.plan) eintragen(o.id, o.plan);
 // Die Vorgabe ist das Finale: Tische, Überraschungskarten, Wein, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche, alle Geräte
 const VORGABE = { ausgabe: 'tisch', karten: true, wein: true, getraenk: null, hummer: true, kontrolle: true, kritiker: true, wuensche: true, roesti: false, laden: Object.keys(BASIS.GERAETE), tagesmenue: null };
-const REGELN = Object.fromEntries(LEITER.map((o) => [o.id, { ...VORGABE, ...o.regeln }]));
+const REGELN = Object.fromEntries(ALLE.map((o) => [o.id, { ...VORGABE, ...o.regeln }]));
 export const regeln = (id) => REGELN[id] || REGELN[FINALE];
 // Zahlen und Texte: daten.js, und darüber das, was der Ort anders will. Tabellen mit Einträgen je Makel oder Lage werden Eintrag um Eintrag gemischt
 const TIEF = ['MAKEL', 'ENTSETZT', 'SAALWURF', 'ABSCHIED', 'UNGEDULD', 'ZEILEN', 'GERAET'], DATEN = {};

@@ -12,8 +12,8 @@ Was an einem Ort anders ist, steht ganz unten unter «Die Laufbahn und ihre Orte
 - Angefangen wird mit **5 Sternen** (gezählt in halben). Bei 0 Sternen ist sofort Schluss: «SKANDAL!», Abend nochmals versuchen.
 - Wer den Abend übersteht, hat beim nächsten Mal Abend 2, 3, … Der erreichte Abend bleibt im Browser gespeichert, ebenso der
   höchste Tagesumsatz («Neuer Rekord!») und die eigene Titelsammlung.
-- Auf der Startseite wählt man unter «Welcher Abend?», womit es weitergeht: von 1 bis zum höchsten erreichten. Das gilt für allein und mit
-  Freunden. Wer in eine andere Küche kommt, spielt deren Abend.
+- Auf der Startseite wählt man unter «Wo geht es weiter?» den nächsten Einsatz, allein oder mit Freunden. Danach steht man in der
+  **Lagerhalle** (siehe unten) und kann ihn dort noch ändern. Wer in eine andere Küche kommt, spielt deren Abend.
 - Ab Abend 2 wird vorher gewählt, was heute anders ist (siehe unten).
 
 | Köche | Gäste gleichzeitig | neuer Gast alle | Geduld beim Bestellen | Geduld aufs Essen | Teller im Haus |
@@ -58,9 +58,11 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 
 - Was ein Abend einbringt, kommt am Schluss in die **Kasse** (`z.kasse`), auch wenn der Abend mit 0 Sternen endet. Sie bleibt im Browser
   gespeichert.
-- In der Zeitung steht der **Laden**. Gekauft wird zwischen den Abenden, jedes Gerät einmal. Es steht ab dem nächsten Abend in der Küche.
+- **Gekauft wird in der Lagerhalle**, vor jeder Schicht, jedes Gerät einmal. Danach steht es für immer in seinem Fach.
+- **In die Küche kommt nur, was auf dem Wagen steht:** zwei Geräte, im Finale drei. Die Gerichte, die ein Gerät bringt, kommen nur auf die
+  Karte, wenn es dabei ist.
 - **Die Küche gehört dem, der sie aufmacht:** Wer allein spielt oder die Küche für Freunde öffnet, bringt Kasse und Geräte mit. Wer
-  dazukommt, bringt seine Geräte mit (nicht mitten im Abend), aber nicht sein Geld. Was in einer fremden Küche steht, nimmt jeder
+  dazukommt, bringt seine Geräte mit (nicht mitten im Abend), aber nicht sein Geld. Was in einer fremden Halle steht, nimmt jeder
   als eigenes Gerät mit nach Hause; die Kasse behält der Gastgeber.
 
 | Gerät | Preis | Was es tut | Macke |
@@ -73,6 +75,29 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 
 Fritteuse und Schneidemaschine stehen links neben dem Herd. In der Sicht von oben schwebt über ihnen ein Meldelicht (orange: läuft,
 grün: fertig, rot blinkend: gleich schwarz), und der Knopf der Fritteuse sagt, wie weit es ist. Zahlen: `GERAETE`, `GERAET` in `daten.js`.
+
+## Die Lagerhalle
+
+Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `src/gemeinsam/lager.js`, Zahlen: `LAGER` in
+`src/gemeinsam/orte/lager.js`, Konzept: `docs/LAGERHALLE.md`). Man bewegt sich wie in der Küche: laufen, packen, werfen, plagen.
+
+- **Kaufen:** am Fach eines Geräts oder an der roten Theke, aus der gemeinsamen Kasse. Zwei Fächer liegen übereinander: Wer hinunterschaut,
+  meint das untere. Zwölf Fächer haben einen Namen, fünf davon gibt es schon zu kaufen.
+- **Laden:** ein Gerät nehmen und auf den gelben Wagen vor dem Tor stellen, **zwei Plätze, ins Finale drei**. Ist der Platz besetzt, tauscht man.
+  Geworfen gilt auch: Was auf dem Wagen oder im Lieferwagen landet, ist geladen. Ein Kollege mit freien Händen fängt es, den Geschirrspüler
+  fängt niemand. Kaputt geht nichts, aber der Saucenspender spuckt, wenn er zu Boden fällt.
+- **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Raststätte Küchenwecker und Saucenspender, Chilbi, Ochsen und
+  Berghütte der Küchenwecker, Finale alle fünf, Mensa, Hochzeit und Speisewagen nichts.
+- **Vorgeladen:** Beim Ankommen steht auf dem Wagen, was zuletzt mitkam, soweit es in die nächste Küche passt.
+- **Zurückholen:** Was auf dem Wagen steht oder irgendwo am Boden liegt, holt man an seinem Fach zurück. Nur was ein Kollege in den Händen
+  hat oder was gerade fliegt, bekommt man so nicht.
+- **Die Ladeliste** (Taste `L`, Knopf links oben oder die Theke) kann dasselbe ohne Laufen: kaufen, mitnehmen, zurücklegen.
+- **Die Einsatztafel** zeigt acht Postkarten: wo man schon war und den nächsten Einsatz. Dahinter hängt ein «?». Wer eine wählt, ändert den Einsatz für alle,
+  und wer schon bereit war, muss neu zusagen.
+- **Losfahren:** Wer auf der Rampe oder im Lieferwagen steht (auch liegend oder getragen), ist bereit, ebenso wer «Ich bin bereit» drückt
+  (Eingabetaste). Sind es alle, zählt es **drei Sekunden** herunter. Steigt einer aus, steht der Wagen wieder. Reisst jemandem
+  die Verbindung ab, wartet der Wagen **10 Sekunden** auf ihn, dann fährt er ohne ihn. Holt
+  jemandes Browser den nächsten Ort noch, wartet er höchstens **20 Sekunden**. Allein geht es mit «Schicht starten» sofort los. Was jemand im Lieferwagen noch in den Händen hält, kommt mit, solange Platz ist. Was am Boden liegt, bleibt hier.
 
 ## Was heute anders ist
 
@@ -118,7 +143,8 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 
 Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
 mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier»). Es gibt 23, und jeder Browser sammelt
-die eigenen. Dazu steht da, was morgen neu ist, und darunter der Laden mit der Kasse (siehe «Kasse und Geräte»).
+die eigenen. Dazu steht da, was morgen neu ist, was in der Kasse liegt und welches Gerät dafür zu haben
+ist. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
 
 ## Wege und Knöpfe
 
@@ -329,20 +355,19 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 ## Die Laufbahn und ihre Orte
 
 - **Stufe:** `z.stufe` zählt die Abende über alle Orte (Leiter und Geschichte: `docs/ORTE.md`). Wer neu ist, beginnt auf Stufe 1 an der
-  Raststätte. Nach dem letzten Abend eines Orts sagt die Zeitung, warum es weitergeht, und der Knopf heisst «Weiter: <nächster Ort>».
-  Orte, die noch nicht gebaut sind, werden übersprungen. Stufe 0 ist das freie Spiel (ohne Laufbahn, immer am selben Ort).
+  Raststätte. Nach dem letzten Abend eines Orts sagt die Zeitung, warum es weitergeht, und an der Einsatztafel der Halle
+  hängt der nächste Ort. Orte, die noch nicht gebaut sind, werden übersprungen. Stufe 0 ist das freie Spiel (ohne Laufbahn, immer am selben Ort).
 - **Null Sterne:** Das Lokal wird geschlossen, und derselbe Abend kommt noch einmal.
-- **Auf der Startseite** («Wo geht es weiter?») lässt sich jede schon erreichte Stufe wählen (solange gebaut wird: jeder gebaute Ort, siehe `docs/ORTE.md`). Wer eine Küche öffnet, bestimmt ihre Stufe;
-  wer dazukommt, spielt dort mit.
-- **Kasse und Geräte** reisen mit. Ein gekauftes Gerät wirkt aber nur an Orten, an denen es einen Platz hat (`regeln.laden`), und nur
-  diese Geräte bietet der Laden dort an.
+- **Auf der Startseite** («Wo geht es weiter?») und an der Einsatztafel lässt sich jede schon erreichte Stufe wählen (solange gebaut wird: jeder
+  gebaute Ort, siehe `docs/ORTE.md`). Wer dazukommt, spielt dort mit.
+- **Kasse und Geräte** reisen mit. Ein gekauftes Gerät kommt aber nur an Orte mit, an denen es einen Platz hat (`regeln.laden`).
 - **Je Ort umschaltbar** (`regeln` in der Datei des Orts): wie das Essen zum Gast kommt (`ausgabe`), Überraschungskarten, Wein oder ein
   anderes Getränk, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche. Zahlen und Sprüche legt `daten` über die aus `daten.js`.
 
 ### Letzte Ausfahrt (Raststätte, Stufen 1 und 2)
 
 - **Eine Schicht** dauert 5 Minuten (6:00 bis 10:00 Uhr). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung,
-  keinen Kritiker und keine Sonderwünsche. Im Laden: Küchenwecker und Saucenspender (hier mit Ketchup).
+  keinen Kritiker und keine Sonderwünsche. Mit kommen Küchenwecker und Saucenspender (hier mit Ketchup).
 - **Tablettschiene:** Der Gast kommt herein, nimmt ein Tablett und stellt sich an einen der drei Plätze der Durchreiche. Dort sagt er
   selbst, was er will (niemand nimmt eine Bestellung auf). Der Koch stellt den Teller von der Küche aus vor ihn in die Durchreiche;
   er darf auch schon dort stehen, bevor der Gast kommt. Der Gast schaut ihn an wie am Tisch (Makel, Ausreden), geht zur Kasse, zahlt
@@ -371,7 +396,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 ### Chilbi (Imbisswagen, Stufen 3 und 4)
 
 - **Ein Abend** dauert 5 Minuten (ab 18 Uhr). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung und
-  keinen Kritiker, aber Sonderwünsche (am ersten Abend bei 30 %, am zweiten bei 50 % der Gäste). Im Laden: der Küchenwecker.
+  keinen Kritiker, aber Sonderwünsche (am ersten Abend bei 30 %, am zweiten bei 50 % der Gäste). Mit kommt der Küchenwecker.
 - **Klappe:** Zwei Plätze. Der Gast stellt sich hin, bestellt selbst, der Kartonteller kommt vor ihn auf den Sims
   (`pass1`, `pass2`), er schaut ihn an, zahlt dort und isst zwölf Sekunden an einem der vier Stehtische. Sind beide Plätze
   besetzt, steht man an. An Klappe und Schlange zusammen stehen höchstens 3, 4, 5, 6 Leute (ein bis vier Köche).
@@ -400,7 +425,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 105 Sekunden, zu zweit 92, zu
   dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 10 Leute
   (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Keine Karten, kein Wein, kein Hummer, keine
-  Küchenbesichtigung, kein Kritiker, kein Laden. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
+  Küchenbesichtigung, kein Kritiker, kein Platz für gekaufte Geräte. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
 - **Kessel:** Einen Sack vom Vorrat in einen der drei Kippkessel leeren: Das gibt 16 Portionen. Gar nach 15 Sekunden (Erbsen), 20
   (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
   13, Erbsen nie; danach brennt es in 10 Sekunden an (die Lampe am Kessel blinkt orange). Ist es gar (Lampe grün), hält der Kessel
@@ -431,7 +456,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Ein Abend** dauert 300 Sekunden und läuft wie im Finale: Der Gast setzt sich an einen der vier kleinen Tische, man nimmt die
   Bestellung auf, kocht, richtet an, trägt den Teller durch die Schwingtür, serviert und redet sich heraus. Gleichzeitig besetzt
   sind allein 2 Tische, zu zweit und zu dritt 3, zu viert 4; am dritten Abend (Jassturnier) einer mehr. Keine Karten, kein Wein,
-  kein Hummer, keine Küchenbesichtigung, kein Kritiker. Im Laden gibt es hier nur den Wecker.
+  kein Hummer, keine Küchenbesichtigung, kein Kritiker. Von den Geräten kommt nur der Wecker mit.
 - **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce (22 Franken), Rösti nature mit Zwiebelsauce (14); ab dem zweiten Abend
   Älplermagronen (19): Magronen (mindestens 4 auf dem Teller) und drei Stück Kartoffel aus dem Topf, dazu eine Kelle Apfelmus.
   Die Magronen kommen als Handvoll (6 Stück) aus der Blechdose, das Apfelmus fertig aus dem Steinguttopf.
@@ -483,8 +508,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Ein Tag** dauert 300 Sekunden. Bestellt wird an der Ausgabe: Der Gast kommt aus der Bergstation, sagt, was er will, bleibt
   noch 2,2 Sekunden stehen und setzt sich an seinen Platz auf der Terrasse (acht Plätze an vier Tischen). Niemand nimmt die
   Bestellung auf. Er kommt nur, wenn ein Platz frei ist. Zu Fuss sind gleichzeitig da: allein 2 Gäste, zu zweit 3, sonst 4;
-  die aus der Gondel kommen dazu. Keine Karten, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker. Im Laden gibt
-  es hier nur den Wecker.
+  die aus der Gondel kommen dazu. Keine Karten, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker. Von den
+  Geräten kommt nur der Wecker mit.
 - **Gerichte:** Rösti mit Spiegelei (21 Franken); ab dem zweiten Tag Käsefondue für zwei (58): sechs Käsewürfel (keiner
   grösser als 30 % des Keils) geschmolzen im Caquelon, vier Brotwürfel (keiner grösser als 40 %) im Körbchen daneben.
   Sonderwünsche gibt es nur zur Rösti: HELL oder DUNKEL (allein bei 30 % der Gäste, sonst 45 %).
@@ -532,7 +557,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 ### Hochzeit am See (Festzelt, Stufe 12)
 
 - **Ein einziges Fest** von höchstens 420 Sekunden in drei Akten. Keine Karte, keine Tische,
-  kein Herd, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker, keine Wünsche, kein Laden. Im Zelt stehen das
+  kein Herd, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker, keine Wünsche, keine gekauften Geräte. Im Zelt stehen das
   Brautpaar, Brautmutter Rosmarie, Noldi und 8 Gäste (ab zwei Köchen 9); dazu tanzt neben dem Brautpaar 1 Paar (zu dritt und zu
   viert 2). Der Akt und seine Zeit stehen oben rechts unter den Sternen.
 - **Akt 1, Apéro (bis Sekunde 150).** Auf dem Belegplatz steht ein Goldtablett mit 6 nackten Böden; neue gibt es am Blechwagen.
@@ -600,7 +625,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   vier Halte zu 10 Sekunden. Fahrt 1: Bahnhof am See, Rüebligen, Nebelbrugg, Chäsiwil, Gletschwil, Schoggikon. Fahrt 2:
   Schoggikon, Murmeliwil, Föhnlingen, Kuhglockingen, Doppelrahm, Nobligen. An der Endstation steigen alle aus, und der
   «Fahrplan-Bote» erscheint. Tischservice in sechs Nischen; keine Karten, kein Wein, kein Hummer, kein Kritiker, keine Wünsche,
-  kein Laden. Oben rechts steht immer der nächste Halt, die Zeit bis dorthin und welche Tische dort aussteigen («Tische 1, 2 steigen in Rüebligen aus»).
+  keine gekauften Geräte. Oben rechts steht immer der nächste Halt, die Zeit bis dorthin und welche Tische dort aussteigen («Tische 1, 2 steigen in Rüebligen aus»).
 - **Gerichte:** Tomatensuppe mit Brötli (16 Franken: Tomate in vier Stücken gekocht und gesalzen, dazu ein Brötli aus dem Korb).
   Auf der zweiten Fahrt dazu Schokoladentorte (14 Franken: ein Stück auf dem Teller) mit Kaffee (5 Franken).
 - **Halte.** Gäste steigen nur an Halten zu, auch am Abfahrtsort: je Halt höchstens 2 (zu zweit und zu dritt 3, zu viert 4),
