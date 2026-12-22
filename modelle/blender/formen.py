@@ -146,20 +146,24 @@ def hermite(P, Tl, Tr, fein=8.0):
     """Zieht eine weiche Kurve durch die Punkte P. Tl, Tr: Richtung, mit der die Kurve an jedem Punkt ankommt und weitergeht.
     Gerade Strecken bleiben gerade. → dichte Punkte und die Stelle jedes alten Punkts darin"""
     aus, wo = [P[0]], [0]
+    lang = np.linalg.norm(np.diff(P, axis=0), axis=1)
     for j in range(len(P) - 1):
         a, b = P[j], P[j + 1]
         s = b - a
-        l = np.linalg.norm(s)
+        l = lang[j]
+        # neben einer kurzen Strecke biegt eine lange nur an ihrem Ende: Sonst wölbt sich eine gerade Wand in der Mitte um Zentimeter
+        la = min(l, 2.5 * max(lang[j - 1], 0.02 * l)) if j else l
+        lb = min(l, 2.5 * max(lang[j + 1], 0.02 * l)) if j < len(lang) - 1 else l
         if l < 1e-9:
             wo.append(len(aus) - 1)
             continue
         t0, t1 = einheit(Tr[j]), einheit(Tl[j + 1])
         d = s / l
         w = math.acos(max(-1, min(1, float(t0 @ d)))) + math.acos(max(-1, min(1, float(t1 @ d))))
-        q = 1 if w < 0.01 else max(2, min(16, int(math.ceil(math.degrees(w) / fein))))
+        q = 1 if w < 0.01 else max(2, min(16, int(math.ceil(math.degrees(w) / fein)))) * (2 if min(la, lb) < 0.5 * l else 1)
         for i in range(1, q + 1):
             t = i / q
-            aus.append((2 * t**3 - 3 * t**2 + 1) * a + (t**3 - 2 * t**2 + t) * l * t0 + (-2 * t**3 + 3 * t**2) * b + (t**3 - t**2) * l * t1)
+            aus.append((2 * t**3 - 3 * t**2 + 1) * a + (t**3 - 2 * t**2 + t) * la * t0 + (-2 * t**3 + 3 * t**2) * b + (t**3 - t**2) * lb * t1)
         wo.append(len(aus) - 1)
     return np.array(aus), wo
 

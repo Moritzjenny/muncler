@@ -1,9 +1,9 @@
 // Speisewagen: die beweglichen Dinge. Die Kaffeekanne mit ihrer Wärmeplatte, die Schokoladentorte auf dem Ständer unter der Glasglocke, die Tassen auf den Tischen.
 // Die Bühne (buehne.js), die Minispiele (minis.js) und welt.js (was man trägt, was am Boden liegt) bauen damit.
-import { Group, Mesh, MeshPhongMaterial, SphereGeometry } from 'three';
+import { Group, Mesh, SphereGeometry } from 'three';
 import { stoff } from '../../../gemeinsam/bau.js';
 import { TORTE } from '../../../gemeinsam/form.js';
-import { bauen } from '../../stoffe.js';
+import { bauen, glas } from '../../stoffe.js';
 import { ding } from '../../edel/dinge.js';
 import { kaffeetasse } from '../../geraete.js';
 import { FEST_HAND } from '../hochzeit/dinge.js';
@@ -36,7 +36,7 @@ export function torte(rest) {
 }
 /** Die Glasglocke über der Torte: durchsichtig, mit Messingknauf. Steht auf y = 0 */
 export function glasglocke() {
-  const g = new Group(), glas = new Mesh(new SphereGeometry(0.168, 20, 10, 0, Math.PI * 2, 0, P2), new MeshPhongMaterial({ color: 0xe8f4f4, transparent: true, opacity: 0.26, shininess: 140, specular: 0xffffff, depthWrite: false })); glas.scale.y = 0.86; glas.renderOrder = 3; g.add(glas);
+  const g = new Group(), glocke = new Mesh(new SphereGeometry(0.168, 20, 10, 0, Math.PI * 2, 0, P2), glas(0xe8f4f4, 0.08)); glocke.scale.y = 0.86; glocke.renderOrder = 3; g.add(glocke);
   g.add(ding('zug/glockenknauf')); return g;
 }
 /** Eine Kaffeetasse auf ihrer Untertasse. userData.setze(voll) füllt sie */

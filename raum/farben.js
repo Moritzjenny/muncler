@@ -15,6 +15,7 @@ export const F = {
   blatt: stoff(0x4f9a3b), blattDunkel: stoff(0x3a7c33), rot: stoff(0xb3262d), rotDunkel: stoff(0x8a1a24), rose: stoff(0xd2232f),
   vorhang: stoff(0xa81f28, { muster: M.stoffbahn }), teppich: stoff(0xa3212f, { muster: M.teppich }), teppichGold: stoff(0xe2a63f),
   tuch: stoff(0xfaf0e2), schwarz: stoff(0x1d1a1c, { art: 'glanz' }), schwarzMatt: stoff(0x2b2526), nacht: stoff(0x3a3f86, { leucht: 0.55 }), nachtHaus: stoff(0x4a4a86, { leucht: 0.35 }),
+  rosen: stoff(0xc9202e, { muster: M.rose }), laub: stoff(0x4c8f3a, { muster: M.laub }), efeu: stoff(0x43873a, { muster: M.laub }),      // darauf wachsen im Spiel Blüten und Blätter (src/spiel/laub.js)
   licht: stoff(0xffe2a0, { leucht: 3.2 }), lichtWeich: stoff(0xffe9bd, { leucht: 1.5 }), flamme: stoff(0xffc04a, { leucht: 4 }), fensterlicht: stoff(0xffc75e, { leucht: 1.6 }),
   wasser: stoff(0x8fd0d8, { art: 'glanz' }), dunkel: stoff(0x1a1210), saal: stoff(0x8f2a22, { leucht: 0.5 }),
 };

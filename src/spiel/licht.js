@@ -17,7 +17,7 @@ const nimm = (l) => Object.fromEntries(l.map((k) => [k, LICHT[k]]));
 /** Die Angaben zur Sonne als Uniforms, dazu die Uhr (für dunst.js) */
 export const sonnenUniforms = () => nimm([...SONNE, 'zeit', 'dunkel', 'luft']);
 /** Was die gebackenen Räume selbst davon brauchen (raum.js) */
-export const raumUniforms = () => nimm([...SONNE, 'zeit', 'sonden', 'sondenVon', 'sondenBis', 'sondenZahl']);
+export const raumUniforms = () => nimm([...SONNE, 'zeit', 'sonden', 'sondenVon', 'sondenBis', 'sondenZahl', 'sondenMittel']);
 
 export const SONNE_GLSL = `
 uniform vec3 sonneZur; uniform vec3 sonneFarbe; uniform vec4 fenster[4]; uniform vec4 fensterArt[4]; uniform float fensterZahl;

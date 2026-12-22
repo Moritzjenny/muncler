@@ -1,6 +1,7 @@
 // Fotos aller Orte im echten Spiel: Küche und Gästebereich, je von oben und in der Ich-Sicht. Unsichtbar und stumm.
 //   node scripts/bau.mjs --schnell && node test/browser/fotos.mjs build/fotos/vorher [ort …]
-// Vier Orte gleichzeitig. Mit TEMPO=1 stattdessen nacheinander und ohne Fotos: misst, wie lange die Grafikkarte an einem Bild rechnet.
+// Vier Orte gleichzeitig. Mit RUNDUM=1 stattdessen in der Ich-Sicht aus allen vier Ecken: So sieht man auch, was sonst im Rücken der Kamera liegt.
+//   Mit TEMPO=1 nacheinander und ohne Fotos: misst, wie lange die Grafikkarte an einem Bild rechnet.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';
@@ -22,10 +23,10 @@ async function ort({ o, ab, R, K }) {
   await p.goto(`http://127.0.0.1:${http.address().port}/`); await p.waitForFunction(() => !document.body.classList.contains('laedt'), null, { timeout: 25000 }); await p.click('#k-allein'); await p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst && M.welt.hatBauten(M.welt.ort), null, { timeout: 25000 });
   await p.evaluate(() => { M.welt.guete.bild = () => false; });      // Die Güte bleibt, wie sie ist, auch wenn der Computer gerade viel zu tun hat
   await p.addStyleTag({ content: 'body > *:not(canvas), #hud, #klickhin { visibility: hidden !important } canvas { visibility: visible !important }' }); await p.waitForTimeout(2500);
-  if (!TEMPO) for (const raum of ['k', 's']) for (const sicht of ['oben', 'ich']) {
+  if (!TEMPO) for (const raum of ['k', 's']) for (const sicht of process.env.RUNDUM ? ['ecke1', 'ecke2', 'ecke3', 'ecke4'] : ['oben', 'ich']) {
     // Kamera selbst stellen: Von oben wie das Spiel, in der Ich-Sicht aus einer Ecke quer durch den Raum
     await p.evaluate(([raum, sicht, R, m]) => { const w = M.welt; if (!w.fotoRender) { w.fotoRender = w.r.render.bind(w.r); w.r.render = (s, c) => { if (s === w.szene) { w.fotoStellen?.(); w.fotoRender(s, c); } }; }
-      w.zeigeRaum(raum, true); w.sicht = sicht === 'ich'; w.fotoStellen = () => { const k = w.kamera; for (const r of ['k', 's']) w.raeume[r].visible = r === raum; if (sicht === 'ich') { k.position.set(R.x0 + (R.x1 - R.x0) * 0.2, 1.5, R.z1 - 0.55); k.fov = 66; k.near = 0.05; k.lookAt(R.x0 + (R.x1 - R.x0) * 0.62, 0.95, R.z0 + 0.3); } else { const v = raum === 's' ? 0.5 : 0; k.position.set((R.x0 + R.x1) / 2, 0.6 + 4.9 * m, -0.6 + v + 8.6 * m); k.fov = 40; k.lookAt((R.x0 + R.x1) / 2, 0.6, -0.6 + v); } k.updateProjectionMatrix(); k.updateMatrixWorld(); }; }, [raum, sicht, R[raum], K[raum] ?? 1]);
+      w.zeigeRaum(raum, true); w.sicht = sicht !== 'oben'; w.fotoStellen = () => { const k = w.kamera; for (const r of ['k', 's']) w.raeume[r].visible = r === raum; if (sicht.startsWith('ecke')) { const i = +sicht[4] - 1, x = i % 2 ? R.x1 - 0.5 : R.x0 + 0.5, z = i > 1 ? R.z1 - 0.5 : R.z0 + 0.5; k.position.set(x, 1.6, z); k.fov = 74; k.near = 0.05; k.lookAt(R.x0 + R.x1 - x, 0.85, R.z0 + R.z1 - z); } else if (sicht === 'ich') { k.position.set(R.x0 + (R.x1 - R.x0) * 0.2, 1.5, R.z1 - 0.55); k.fov = 66; k.near = 0.05; k.lookAt(R.x0 + (R.x1 - R.x0) * 0.62, 0.95, R.z0 + 0.3); } else { const v = raum === 's' ? 0.5 : 0; k.position.set((R.x0 + R.x1) / 2, 0.6 + 4.9 * m, -0.6 + v + 8.6 * m); k.fov = 40; k.lookAt((R.x0 + R.x1) / 2, 0.6, -0.6 + v); } k.updateProjectionMatrix(); k.updateMatrixWorld(); }; }, [raum, sicht, R[raum], K[raum] ?? 1]);
     await p.waitForTimeout(1200); await p.screenshot({ path: join(ZIEL, `${o.id}-${raum === 'k' ? 'kueche' : 'saal'}-${sicht}.jpg`), type: 'jpeg', quality: 88 });
   }
   // Wie teuer ist ein Bild? Zeit für 60 volle Bilder, die Grafikkarte muss wirklich fertig werden

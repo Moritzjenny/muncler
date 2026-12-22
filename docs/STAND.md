@@ -20,6 +20,23 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: Möbel und Deko aus Blender, zuerst Finale und Goldener Ochsen (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Vierter Schritt der Grafikrunde. Moritz: «Auch nicht nur bewegliche Objekte, auch statische, also Tische, Stühle, Raumdeko, Wände
+etc. alles.»
+
+- [x] **Muncler Cuisine (Finale) und Goldener Ochsen** ganz neu eingerichtet: Schränke, Herde, Hauben, Kühlschrank, Spülbecken,
+      Tische mit Tüchern, Stühle, Eckbank, Kachelofen, Zapfhahn, Lampen, Rahmen, Balken, Bilder, Vorhänge, Geschirr
+- [x] **Gemeinsame Möbel** (`moebel`, 42 Stück) stehen schon an allen acht Orten: Türen, Schubladen, Lampen, Töpfe, Pfannen, Kisten
+      mit Gemüse, Flaschen, Kochjacken
+- [x] Schwingtüren an allen Orten auf Mass, mit Bändern aussen und Griffen in der Mitte
+- [x] Kupfer, Messing und Stahl spiegeln den Raum, in dem sie stehen, und im Schatten kaum etwas
+- [x] Räume holen sich nur die Sammlungen, die sie brauchen
+- [x] Bildzeit im Wechsel mit der Fassung davor gemessen (M4, 2160 × 1215): Finale-Küche rund 1 ms mehr (6 statt 5 ms), sonst kein
+      Unterschied, der grösser wäre als die Schwankung zwischen zwei Messungen (Saal 7 bis 12 ms, Hütte 7 bis 13 ms)
+- [ ] Auf einem echten Handy noch nicht gemessen
+- [ ] Als Nächstes: Wände, Böden und Decken mit echten Oberflächen, dann die übrigen sechs Orte, danach die Lobby
+
 ## Neu: alle losen Dinge aus Blender (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Dritter Schritt der Grafikrunde. Moritz: «Tu möglichst alle Objekte neu bauen, eben genau mit Blender, so wie du das auch schon so
@@ -29,7 +46,9 @@ genial mit der Schneidemaschine gemacht hast, ohne dass es viel mehr Polygone si
       Kuhglocke, Gondel, Torte, Rolltisch, Kaffeekanne, Kippkessel, Säcke, Kaffeemaschine … mit Relief, echtem Metall, Gravur und
       dem Schild des Hauses
 - [x] **Zusammen nicht schwerer als vorher** (zum Beispiel Teller 2744 → 576 Dreiecke, Kübel 1782 → 408, Becken 744 → 212)
-- [x] Umrisse gegen die alten Modelle verglichen: überall auf wenige Millimeter gleich, Hände und Minispiele passen weiterhin
+- [x] Umrisse gegen die alten Modelle verglichen: meist auf wenige Millimeter gleich, höchstens anderthalb Zentimeter daneben
+      (Wecker). Hände und Minispiele passen weiterhin
+- [x] Bildzeit im Wechsel mit der alten Fassung gemessen: gleich, soweit sich das messen lässt, dabei weniger Zeichenaufrufe und Dreiecke
 - [x] Die Kuhglocke hat keine verdrehten Flächen mehr (Moritz' Hinweis)
 - [x] Fehlt eine Datei, bricht der Bau ab; `test/dinge.test.mjs` prüft Namen, Grösse, Gewicht und Richtungen
 - [ ] Als Nächstes: Tische, Stühle, Lampen, Deko und Wände, danach die Lobby

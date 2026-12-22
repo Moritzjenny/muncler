@@ -66,7 +66,7 @@ const PLAN = {
   hinaus: (x, z) => [[Math.sign(x) * 0.3, z], [Math.sign(x) * 0.3, EIN[1][1] + 0.4], ...EIN.slice().reverse()],
   // Nur fürs Bild
   WAGEN: { breit: KB, zeile: ZEILE, hinten: HINTEN, ende: ENDE, theke: THEKE_X, gang: GANG, tx: TX, tz: TZ, bank: BANK, sockel: SOCKEL, luke: [0.78, 1.68], lampen: { k: [-2.0, 0.2, 2.4], s: [-2.5, -0.5, 1.5] }, fenster: { y: [1.02, 2.02], k: [[-2.5, -0.9], [-0.6, 1.0], [1.3, 2.9]], s: TZ.map((z) => [z - 0.8, z + 0.8]) } },      // luke: die Öffnung der Durchreiche (von x, bis x, auf beiden Seiten der Tür). lampen: die Deckenlampen über dem Gang (z). fenster: Höhe, und von wo bis wo (z) die Panoramafenster in den Seitenwänden reichen
-  KAMERA: { k: 0.84, s: 0.86 }, TUER: { blatt: 0x174d5b, zier: 0xd79c42, glas: [0xf3c78c, 0xf0b070] }, EIMER: 0x174d5b,
+  KAMERA: { k: 0.84, s: 0.86 }, TUER: { blatt: 0x174d5b, glas: [0xf3c78c, 0xf0b070] }, EIMER: 0x174d5b,
   BRUEHE: [0xcf3d1c, 0xf5895a],      // Tomatensuppe (Grund, Fettaugen)
   LICHT: { himmel: 0xffdcb4, boden: 0x70503c, sonne: 0xffc88e, grund: 0x1e0d06, ferne: 0xf3ab72 },      // ferne: der Abendhimmel, wenn man in der Ich-Sicht steil durchs Fenster hinaufschaut
 };

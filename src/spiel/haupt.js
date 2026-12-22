@@ -50,16 +50,18 @@ const RAEUME = { cuisine: ['/raum-kueche.bin', '/raum-saal.bin', '/raum-kueche-i
   huette: ['/raum-huette-kueche.bin', '/raum-huette-saal.bin', '/raum-huette-kueche-ich.bin', '/raum-huette-saal-ich.bin'],
   hochzeit: ['/raum-hochzeit-kueche.bin', '/raum-hochzeit-saal.bin', '/raum-hochzeit-kueche-ich.bin', '/raum-hochzeit-saal-ich.bin'],
   zug: ['/raum-zug-kueche.bin', '/raum-zug-saal.bin', '/raum-zug-kueche-ich.bin', '/raum-zug-saal-ich.bin'] }, dateien = {};
-const raumLaden = (ort, i, was = 'x') => (dateien[RAEUME[ort][i]] ||= hole(RAEUME[ort][i], was).then((p) => (i < 2 ? welt.raumDazu(i ? 's' : 'k', p, ort) : welt.raumIch(i === 2 ? 'k' : 's', p, ort))).catch((e) => { delete dateien[RAEUME[ort][i]]; throw e; }));
+const raumLaden = (ort, i, was = 'x') => (dateien[RAEUME[ort][i]] ||= hole(RAEUME[ort][i], was).then((p) => (i < 2 ? welt.raumDazu(i ? 's' : 'k', p, ort) : welt.raumIch(i === 2 ? 'k' : 's', p, ort))).then((braucht) => Promise.all(braucht.map(sammlungLaden))).catch((e) => { delete dateien[RAEUME[ort][i]]; throw e; }));
 // Die losen Dinge (edel/dinge.js): eine Sammlung für alle Orte, dazu die eigene eines Orts. Telefone und Tablets bekommen die Bilder in halber Grösse
 const TASTSCHIRM = matchMedia('(pointer: coarse)').matches, sammlungen = {}, sammlungLaden = (name) => (sammlungDa(name) ? null : (sammlungen[name] ||= ladeSammlung(name, (a) => hole(a, 'x'), TASTSCHIRM).catch((e) => { delete sammlungen[name]; throw e; })));
+/** Die Sammlungen, die ein Ort immer braucht. Was seine Räume sonst noch verlangen (das Ländliche), holen sie selbst, sobald sie da sind */
+const dingeLaden = (ort) => ['dinge', 'moebel', ort].map(sammlungLaden);
 /** Alle Räume und Dinge eines Orts, jede Datei nur einmal. Ein Ort, den es noch nicht gibt, spielt im Fünfsternhaus */
-const ortLaden = (ort) => { const id = RAEUME[ort] ? ort : FINALE; return Promise.all([sammlungLaden('dinge'), sammlungLaden(id), ...[0, 1, 2, 3].map((i) => raumLaden(id, i))]); };
+const ortLaden = (ort) => { const id = RAEUME[ort] ? ort : FINALE; return Promise.all([...dingeLaden(id), ...[0, 1, 2, 3].map((i) => raumLaden(id, i))]); };
 const startOrt = () => { const o = stufeVon(ich_.weiter).ort; return RAEUME[o] ? o : FINALE; };
 // Zuerst nur, was das Titelbild braucht (der Gästebereich der Raststätte), die losen Dinge und die Küche, in der es gleich losgeht. Der Rest dieser beiden Orte kommt hinterher, während man im Menü ist. Jeder andere Ort wird erst geholt, wenn die Küche dorthin zieht
 const bereit = (async () => {
   const saal = raumLaden(TITELORT, 1, 's').then(() => { if (titel) { welt.ortWechseln(TITELORT); szene = new Titelszene(welt, ton); welt.titel = true; welt.zeigeRaum('s', true); document.body.classList.add('buehne'); } });
-  await Promise.all([saal, raumLaden(startOrt(), 0, 'k'), sammlungLaden('dinge'), sammlungLaden(startOrt())]); await ladePhysik('/physik.js'); fortschritt.p = 1; zeigeLaden(); document.body.classList.remove('laedt');
+  await Promise.all([saal, raumLaden(startOrt(), 0, 'k'), ...dingeLaden(startOrt())]); await ladePhysik('/physik.js'); fortschritt.p = 1; zeigeLaden(); document.body.classList.remove('laedt');
 })(); bereit.catch(() => ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'));
 bereit.then(() => ortLaden(startOrt())).then(() => ortLaden(TITELORT)).catch(() => {});
 

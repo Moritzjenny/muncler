@@ -1,7 +1,7 @@
 // Küchengeräte und lose Dinge als kantige Modelle.
 import { Group, Mesh, MeshPhongMaterial, CylinderGeometry, BoxGeometry, MeshBasicMaterial, Vector2, ShapeGeometry, Shape, LatheGeometry, ConeGeometry, DoubleSide, SphereGeometry, InstancedMesh, Object3D, Color } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
-import { bauen } from './stoffe.js';
+import { bauen, glas } from './stoffe.js';
 import { maschine } from './edel/schneider.js';
 import { ding } from './edel/dinge.js';
 import { F } from '../../raum/farben.js';
@@ -46,14 +46,14 @@ export const FLASCHE = 0.39, BAUCH = 0.0494;      // so lang und so dick (Halbme
 export const weinflasche = () => ding('weinflasche');
 // Das Glas auf dem Tisch: Fuss, Stiel, unten ein Kegel, darüber gerade Wände. boden: dort beginnt der Wein, rand: dort läuft er über, r: so weit ist es innen
 export const GLAS = { boden: 0.086, kegel: 0.122, rand: 0.192, r: 0.04 };
-const GLASSTOFF = new MeshPhongMaterial({ color: 0xf4fbff, transparent: true, opacity: 0.3, shininess: 140, specular: 0xffffff, depthWrite: false, side: DoubleSide }), WEINSTOFF = new MeshPhongMaterial({ color: 0x8e1230, shininess: 90, specular: 0x55202c });
+const GLASSTOFF = glas(0xf4fbff, 0.07, { side: DoubleSide }), FUSSGLAS = glas(0xf2f6f4, 0.2), WEINSTOFF = new MeshPhongMaterial({ color: 0x8e1230, shininess: 90, specular: 0x55202c });
 /** Wie hoch steht der Wein im Glas (über dem Tisch), wenn es zu diesem Anteil voll ist? */
 export const weinHoehe = (voll) => GLAS.boden + Math.max(0, Math.min(1, voll)) * (GLAS.rand - 0.004 - GLAS.boden);
 /** Weinglas im Saal: durchsichtig, zwei goldene Ringe zeigen, wie voll ein Kenner einschenkt. userData.setze(voll): 0 leer bis 1 randvoll */
 export function tischglas(von = 0.55, bis = 0.85) {
-  const g = new Group(), G_ = GLAS, hk = G_.kegel - G_.boden; g.add(bauen((b) => { b.mit(F.weiss).dreh([[0.036, 0], [0.036, 0.005], [0.006, 0.013], [0.0055, G_.boden]], 10, { boden: true }); b.mit(F.gold); for (const v of [von, bis]) { const y = weinHoehe(v); b.dreh([[G_.r + 0.0009, y - 0.0019], [G_.r + 0.0009, y + 0.0019]], 16); } }, false));
+  const g = new Group(), G_ = GLAS, hk = G_.kegel - G_.boden, v2 = (l) => l.map(([x, y]) => new Vector2(x, y)); g.add(bauen((b) => { b.mit(F.gold); b.dreh([[0.0352, 0.0015], [0.0366, 0.003], [0.0352, 0.0045]], 20); for (const v of [von, bis]) { const y = weinHoehe(v); b.dreh([[G_.r + 0.0009, y - 0.0015], [G_.r + 0.0009, y + 0.0015]], 24); } }, false));
   const kegel = new Mesh(new ConeGeometry(G_.r - 0.002, hk, 20).rotateX(Math.PI).translate(0, hk / 2, 0), WEINSTOFF), saeule = new Mesh(new CylinderGeometry(G_.r - 0.002, G_.r - 0.002, 1, 20).translate(0, 0.5, 0), WEINSTOFF); kegel.position.y = G_.boden; saeule.position.y = G_.kegel; g.add(kegel, saeule);
-  const kelch = new Mesh(new LatheGeometry([new Vector2(0.006, G_.boden), new Vector2(G_.r, G_.kegel), new Vector2(G_.r, G_.rand)], 20), GLASSTOFF); kelch.renderOrder = 3; g.add(kelch);
+  const kelch = new Mesh(new LatheGeometry(v2([[0.0052, G_.boden - 0.002], [0.014, G_.boden + 0.004], [G_.r - 0.012, G_.kegel - 0.012], [G_.r - 0.0025, G_.kegel - 0.002], [G_.r, G_.kegel + 0.012], [G_.r, G_.rand]]), 24), GLASSTOFF), fuss = new Mesh(new LatheGeometry(v2([[0.036, 0.002], [0.034, 0.005], [0.018, 0.0085], [0.0075, 0.016], [0.0046, 0.03], [0.0044, 0.062], [0.0062, 0.074], [0.0052, G_.boden - 0.002]]), 16), FUSSGLAS); kelch.renderOrder = fuss.renderOrder = 3; g.add(kelch, fuss);
   g.userData.setze = (voll) => { const h = weinHoehe(voll) - G_.boden; kegel.visible = voll > 0.004; kegel.scale.setScalar(Math.max(0.03, Math.min(1, h / hk))); saeule.visible = h > hk; saeule.scale.y = Math.max(0.0001, h - hk); }; g.userData.setze(0); return g;
 }
 /** Schaum aus dem Feuerlöscher: sitzt jemandem vor dem Gesicht und auf dem Kopf (im Kopf der Figur, Ursprung am Hals) */
@@ -119,23 +119,18 @@ export const saucenspender = (farbe = 0x6e2d0c) => ding('spender', farbe);
 /** Hummerbecken: Glas auf der Theke */
 export function becken() {
   const g = new Group(); g.add(ding('becken'));
-  const w = new Mesh(new BoxGeometry(0.69, 0.27, 0.41), new MeshPhongMaterial({ color: 0x8fd3dd, transparent: true, opacity: 0.36, shininess: 120, specular: 0xffffff, depthWrite: false })); w.position.y = 0.17; w.renderOrder = 2; g.add(w); return g;
+  const w = new Mesh(new BoxGeometry(0.69, 0.27, 0.41), glas(0x8fd3dd, 0.3)); w.position.y = 0.17; w.renderOrder = 2; g.add(w); return g;
 }
-/** Derselbe Flügel von der Saalseite aus: abgeschnitten wie die Wand daneben, damit man darüber hinweg in den Saal sieht */
-export const halberFluegel = (breite, hoehe, T = {}) => bauen((b) => {
-  const v = 0.025, zier = T.zier ? stoff(T.zier, { art: 'glanz' }) : F.gold; b.mit(T.blatt ? stoff(T.blatt, { art: 'glanz' }) : F.gruen).kasten(0, 0.015, -v, breite, hoehe, v, 0.004); b.mit(zier).kasten(0, hoehe, -v - 0.012, breite, hoehe + 0.028, v + 0.012, 0.007);
-  for (const s of [1, -1]) { const z0 = s > 0 ? v : -v - 0.012, z1 = s > 0 ? v + 0.012 : -v; b.kasten(0.03, 0.03, z0, breite - 0.03, 0.27, z1, 0.004); b.in(() => { if (s < 0) { b.schieb(breite, 0, 0); b.drehY(Math.PI); } b.rahmen(0.06, 0.33, breite - 0.06, hoehe - 0.06, v, 0.018, 0.01, 0.003); }); }
-}, false);
-/** Ein Flügel der Schwingtür. Scharnier bei x=0, Blatt nach +x (breite), Vorderseite +z */
+/** Die zwei Seiten eines Türflügels: dasselbe Modell, einmal gespiegelt (auch hinten sitzen die Bänder am Scharnier). Scharnier bei x=0, Blatt nach +x */
+const beidseits = (name, ton, breite, auf) => { const g = new Group(), wie = { x: breite, links: true, ...auf }; g.add(ding(name, ton, wie), ding(name, ton, { ...wie, spiegel: true })); return g; };
+const TUERLACK = 0x2f7050;      // das Grün des Hauses
+/** Der halbhohe Flügel vorne im Bild: abgeschnitten wie die Wand daneben, damit man darüber hinweg in den Saal sieht. T: { blatt } färbt die Tür eines anderen Orts */
+export const halberFluegel = (breite, T = {}) => beidseits('moebel/schwinghalb', T.blatt ?? TUERLACK, breite, { rand: [0.12, 0.2] });
+/** Ein Flügel der Schwingtür mit Bullauge. glas: der Werkstoff der Scheibe, sie leuchtet in der Farbe des Raums dahinter. T: { blatt, stahl } die Tür eines anderen Orts: ihre Farbe, und ob die Beschläge aus Stahl sind statt aus Messing.
+ *  Das breite Modell geht bis 70 cm. Ist das Blatt etwas schmaler, wird es im Ganzen kleiner: So bleibt das Bullauge rund */
 export const tuerfluegel = (breite, hoehe, glas, T = {}) => {
-  const g = new Group(); g.add(bauen((b) => {
-    const m = breite / 2, y = hoehe * 0.72, r = breite * 0.27, n = 16, vorn = 0.025, zier = T.zier ? stoff(T.zier, { art: 'glanz' }) : F.gold; b.mit(T.blatt ? stoff(T.blatt, { art: 'glanz' }) : F.gruen); // Blatt mit rundem Loch. T: { blatt, zier } färbt die Tür eines anderen Orts
-    const ecke = (w) => { const c = Math.cos(w), s = Math.sin(w), k = Math.min(m / Math.max(1e-6, Math.abs(c)), (s > 0 ? hoehe - y : y) / Math.max(1e-6, Math.abs(s))); return [m + c * k, y + s * k]; };
-    const eck = [Math.atan2(hoehe - y, m), Math.PI - Math.atan2(hoehe - y, m), Math.PI + Math.atan2(y, m), 2 * Math.PI - Math.atan2(y, m)], winkel = [...Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2), ...eck].sort((a, c) => a - c);
-    for (const s of [1, -1]) for (let i = 0; i < winkel.length; i++) { const a = winkel[i], c = winkel[(i + 1) % winkel.length] + (i === winkel.length - 1 ? Math.PI * 2 : 0), A = ecke(a), C = ecke(c); b.weg([[m + Math.cos(a) * r, y + Math.sin(a) * r, s * vorn], [...A, s * vorn], [...C, s * vorn], [m + Math.cos(c) * r, y + Math.sin(c) * r, s * vorn]], [m, y, -s]); }
-    b.kasten(0, 0, -vorn, 0.004, hoehe, vorn, 0); b.kasten(breite - 0.004, 0, -vorn, breite, hoehe, vorn, 0);
-    b.mit(zier); for (const s of [1, -1]) { const ring = []; for (let i = 0; i <= 18; i++) ring.push([m + Math.cos((i / 18) * Math.PI * 2) * (r + 0.015), y + Math.sin((i / 18) * Math.PI * 2) * (r + 0.015), s * vorn]); b.rohr(ring, 0.026, 6, false); b.kasten(0.03, 0.03, s > 0 ? vorn : -vorn - 0.012, breite - 0.03, 0.32, s > 0 ? vorn + 0.012 : -vorn, 0.004); b.kasten(breite - 0.14, 0.78, s > 0 ? vorn : -vorn - 0.05, breite - 0.09, 1.18, s > 0 ? vorn + 0.05 : -vorn, 0.012); for (const q of [0.3, hoehe - 0.3]) b.kasten(-0.01, q - 0.07, s > 0 ? vorn : -vorn - 0.02, 0.12, q + 0.07, s > 0 ? vorn + 0.02 : -vorn, 0.006); }
-  }, false)); const s = new Mesh(new CylinderGeometry(breite * 0.27, breite * 0.27, 0.01, 20), glas); s.rotation.x = P2; s.position.set(breite / 2, hoehe * 0.72, 0); g.add(s); return g;
+  const schmal = breite < 0.58, k = schmal ? 1 : Math.min(1, breite / 0.7), r = schmal ? 0.122 : 0.207, stahl = T.stahl && schmal, g = beidseits(schmal ? (stahl ? 'moebel/schwingtuerstahl' : 'moebel/schwingtuerschmal') : 'moebel/schwingtuer', T.blatt ?? TUERLACK, breite / k, { y: hoehe / k, rand: schmal ? [0.06, 0.85] : [0.1, 0.85], kern: schmal ? 0.165 : 0.25 });
+  const s = new Mesh(new CylinderGeometry(r, r, 0.0535, 28), glas); s.rotation.x = P2; s.position.set(breite / k / 2, hoehe / k - 0.57, 0); g.add(s); g.scale.setScalar(k); return g;
 };
 
 // ---------- Mensa: Schalen, Säcke und Kellen ----------

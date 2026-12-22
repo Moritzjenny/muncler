@@ -68,7 +68,7 @@ const PLAN = {
   START: (i) => [-1.2 + i * 0.8, 0.04],
   // Nur fürs Bild
   STELLPLATZ: { wecker: [-2.37, -0.1] }, KAMERA: { k: 0.6, s: 0.9, vor: -0.25 }, DRAUSSEN: true, BLOCK, KAMIN: [1.2, 2.8, 0], BUEHNE: { x: 0, z: -5.1, h: 0.38 }, RIESENRAD: { x: 3.7, y: 6.7, z: -13.5, r: 5.4 },      // BUEHNE: Dort steht die Blasmusik. RIESENRAD: Nabe und Radius
-  TUER: { blatt: 0x11766f, zier: 0xffc64f, glas: [0xffedc3, 0xf3d9a4] }, EIMER: 0xda4038,
+  TUER: { blatt: 0x11766f, glas: [0xffedc3, 0xf3d9a4] }, EIMER: 0xda4038,
   TUNKE: { art: 'senf', name: 'Senf', farbe: 0xd9a320 }, TUNKE2: { art: 'ketchup', name: 'Ketchup', farbe: 0xb3261e },      // zwei Flaschen: Was das Gericht verlangt, steht bei ihm (tunke: 2 = die zweite)
   LICHT: { himmel: 0x8794c8, boden: 0x6a5846, sonne: 0xffd29c, grund: 0x141a2c, ferne: 0x1f2742 },
   hinaus: (x, z) => (z > 0.3 ? [[x, 0.72], [EIN[1][0], 0.72], [EIN[0][0], 0.72]] : [[x, -2.6], [-5.0, -2.6], [-6.6, -2.6]]),

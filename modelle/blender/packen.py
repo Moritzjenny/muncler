@@ -17,7 +17,9 @@
 #              Int8 × 4 × e     Tangente x, y, z (Wert / 127) und Vorzeichen der Bitangente (±127): dieselben, mit denen gebacken wurde
 #              Uint16 × i       Dreiecke, aufgefüllt auf ein Vielfaches von 4 Bytes
 #
-# Gelesen wird das in src/spiel/edel/dinge.js.
+# Gelesen wird das in src/spiel/edel/dinge.js und, wenn ein Modell fest in einem Raum steht, in raum/modelle.mjs. Dafür schreibt es dazu
+# raum/modellfarben/<name>.bin: den Atlas in einem Sechzehntel der Grösse, ungepackt (Uint16 Breite, Uint16 Höhe, dann je Punkt R, G, B, Metall).
+# Daraus weiss das Licht, welche Farbe ein Möbel in den Raum zurückwirft: Node kann kein WebP lesen.
 import json
 import os
 import shutil
@@ -97,7 +99,8 @@ def packe(sammlung, lager, web, vorschau=True):
             break
     farbe, relief, stoff = (np.zeros((hoch, breit, 3), np.float32) for _ in range(3))
     relief[:] = (0.5, 0.5, 1.0); farbe[:] = 0.35; stoff[:] = (1.0, 0.5, 0.0)
-    netze, daten, ort = [], [], 0
+    netze, daten, ort, belegt = [], [], 0, np.zeros((hoch, breit), np.float32)
+    linear = np.zeros((hoch, breit, 3), np.float32)
     for name, d in modelle:
         k, (x, y) = int(d['kachel']), platz[name]
         da = (d['farbe'][..., 3] > 0) & (d['relief'][..., 3] > 0) & (d['stoff'][..., 3] > 0)
@@ -107,10 +110,16 @@ def packe(sammlung, lager, web, vorschau=True):
         n = re * 2 - 1
         re = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6) * 0.5 + 0.5
         farbe[y:y + k, x:x + k], relief[y:y + k, x:x + k], stoff[y:y + k, x:x + k] = srgb(fa), re, st
+        linear[y:y + k, x:x + k], belegt[y:y + k, x:x + k] = fa, da + 1e-4      # auch leere Stellen haben eine Farbe, sie zählen nur kaum
         # Netze: Ecken zusammenlegen, die nach dem Runden gleich sind
         for z, teil in enumerate(d['netze']):
             w = d['Z'] == z
             P, N, U, M, T = d['P'][w], d['N'][w], d['U'][w], d['M'][w], d['T'][w]
+            krumm = np.linalg.norm(N, axis=1) < 0.5      # an spitzen Enden heben sich die Richtungen auf: Dort gilt die des Dreiecks
+            if krumm.any():
+                t = P.reshape(-1, 3, 3)
+                f = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+                N = np.where(krumm[:, None], np.repeat(f / np.maximum(np.linalg.norm(f, axis=1, keepdims=True), 1e-12), 3, 0), N)
             mi, gr = P.min(0), np.maximum(np.ptp(P, 0), 1e-6)
             uv = np.stack([(x + U[:, 0] * k) / breit, 1 - (y + U[:, 1] * k) / hoch], 1)
             satz = np.concatenate([np.round((P - mi) / gr * 65535), np.round(np.clip(uv, 0, 1) * 65535), np.round(np.clip(N, -1, 1) * 127), np.round(np.clip(M, 0, 1) * 127)[:, None],
@@ -132,6 +141,13 @@ def packe(sammlung, lager, web, vorschau=True):
         webp(feld[::-1], os.path.join(web, f'{name}-{was}.webp'), guete, was == 'relief')
         if vorschau:
             Image.fromarray((np.clip(feld[::-1], 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(lager, f'atlas-{was}.png'))
+    klein = lambda f: f.reshape(hoch // 16, 16, breit // 16, 16, -1).sum((1, 3))
+    g = np.maximum(klein(belegt), 1e-6)
+    f4 = np.concatenate([srgb(klein(linear * belegt[..., None]) / g), klein(stoff[..., 2:] * belegt[..., None]) / g], -1)[::-1]
+    ziel = os.path.join(os.path.dirname(web), 'raum', 'modellfarben')
+    os.makedirs(ziel, exist_ok=True)
+    with open(os.path.join(ziel, name + '.bin'), 'wb') as f:
+        f.write(np.array([breit // 16, hoch // 16], '<u2').tobytes() + (np.clip(f4, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes())
     gr = {q: os.path.getsize(os.path.join(web, f'{name}{q}')) for q in ('.bin', '-farbe.webp', '-relief.webp', '-stoff.webp')}
     if os.environ.get('WERKSTATT_LISTE'):
         print('  ' + '  '.join(f'{n["n"]} {n["i"] // 3}/{n["e"]}' for n in netze))

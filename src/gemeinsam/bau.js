@@ -137,4 +137,35 @@ export class Bau {
     return this;
   }
   fuege(anderer) { for (const [a, b, c, s] of anderer.dreiecke) this.dreiecke.push([this.ort(a), this.ort(b), this.ort(c), s]); return this; }
+  /** Ein in Blender gebautes Modell («ochsen/stuhl»), fest im Raum: Es bringt sein Bild mit (Farbe, Relief, Glanz), gebacken wird nur sein Licht. Geht nur beim Backen der Räume (raum/modelle.mjs).
+   *  ton: Farbe der färbbaren Teile. leucht: leuchtet selbst (ein Lampenschirm).
+   *  auf: { x, y, rand … } bringt es auf diese Breite und Höhe, ohne Rahmen und Griffe zu verzerren (siehe passend).
+   *  Jedes Dreieck trägt an fünfter Stelle, was die Ecken ausser ihrem Ort wissen */
+  modell(name, { ton = null, leucht = 0, auf = null } = {}) {
+    if (!Bau.modelle) throw new Error('Modelle aus Blender gibt es nur beim Backen der Räume.');
+    const m = this.m, k = [m[5] * m[10] - m[6] * m[9], m[6] * m[8] - m[4] * m[10], m[4] * m[9] - m[5] * m[8], m[2] * m[9] - m[1] * m[10], m[0] * m[10] - m[2] * m[8], m[1] * m[8] - m[0] * m[9], m[1] * m[6] - m[2] * m[5], m[2] * m[4] - m[0] * m[6], m[0] * m[5] - m[1] * m[4]], spiegel = m[0] * k[0] + m[1] * k[1] + m[2] * k[2] < 0, v = spiegel ? -1 : 1;
+    const farbe = ton == null ? null : typeof ton === 'number' ? hex(ton) : ton, ecken = new Map(), stoffe = new Map(), form = Bau.modelle(name), passt = auf ? passend(...reichweite(form), auf) : (p) => p, ecke = (e) => {
+      let q = ecken.get(e); if (!q) ecken.set(e, (q = { p: this.ort(passt(e.p)), mehr: { uv: e.uv, n: einheit([0, 3, 6].map((a) => v * (k[a] * e.n[0] + k[a + 1] * e.n[1] + k[a + 2] * e.n[2]))), t: [...einheit([0, 4, 8].map((a) => m[a] * e.t[0] + m[a + 1] * e.t[1] + m[a + 2] * e.t[2])), e.t[3] * v], f: farbe && e.ton > 0 ? farbe.map((x) => 1 + (x - 1) * e.ton) : null } })); return q;
+    };
+    for (const { d, s } of form) {
+      const [a, b, c] = (spiegel ? [d[0], d[2], d[1]] : d).map(ecke), f = a.mehr.f; let w = s;
+      if (f || leucht) { const n = s; w = stoffe.get(n); if (!w) stoffe.set(n, (w = { ...s, leucht, f: f && s.art !== 'metall' ? s.f.map((x, i) => x * f[i]) : s.f })); }
+      this.dreiecke.push([a.p, b.p, c.p, w, [a.mehr, b.mehr, c.mehr]]);
+    }
+    return this;
+  }
 }
+/**
+ * Bringt ein Modell auf eine andere Breite (x) und Höhe (y), ohne Rahmen, Ecken und Griffe zu verzerren: Was näher als «rand» am Rand liegt, rückt nur; gestreckt wird, was dazwischen liegt.
+ * kern: so weit um die Mitte herum bleibt es ebenfalls, wie es ist (ein Bullauge soll rund bleiben). rand und kern: eine Zahl oder [für x, für y]. Unten bleibt unten; links: Auch die linke Kante bleibt, wo sie ist (ein Scharnier).
+ * min, max: die Ausdehnung des Modells. Liefert eine Funktion, die einen Punkt verschiebt
+ */
+export function passend(min, max, { x = null, y = null, rand = 0.1, kern = 0, links = false }) {
+  const achse = [x, y].map((ziel, a) => {
+    if (ziel == null) return null; const h = (max[a] - min[a]) / 2, z = ziel / 2, r = Math.min(Array.isArray(rand) ? rand[a] : rand, h * 0.98, z * 0.98), k = Math.min(Array.isArray(kern) ? kern[a] : kern, h - r - 1e-4, z - r - 1e-4);
+    return { m: (min[a] + max[a]) / 2, h, z, r, k: Math.max(0, k), neu: a || links ? min[a] + z : (min[a] + max[a]) / 2 };
+  });
+  return (p) => p.map((q, a) => { const A = achse[a]; if (!A) return q; const d = q - A.m, b = Math.abs(d), s = Math.sign(d); return A.neu + s * (b >= A.h - A.r ? A.z - (A.h - b) : b <= A.k ? b : A.k + ((b - A.k) * (A.z - A.r - A.k)) / (A.h - A.r - A.k)); });
+}
+/** Wie weit ein Modell (Liste seiner Dreiecke) reicht */
+function reichweite(form) { const min = [9e9, 9e9, 9e9], max = [-9e9, -9e9, -9e9]; for (const { d } of form) for (const e of d) for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], e.p[a]); max[a] = Math.max(max[a], e.p[a]); } return [min, max]; }

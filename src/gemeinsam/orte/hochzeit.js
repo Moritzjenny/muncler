@@ -35,7 +35,7 @@ const PLAN = {
   },
   START: (i) => [-0.4 + i * 0.8, 1.9],
   KAMERA: { k: 0.93, s: 1 }, DRAUSSEN: true,
-  TUER: { blatt: 0x5c7a45, zier: 0xcd963e, glas: [0xfff0cf, 0xf3d9a4] }, EIMER: 0x617343,
+  TUER: { blatt: 0x5c7a45, glas: [0xfff0cf, 0xf3d9a4] }, EIMER: 0x617343,
   LICHT: { himmel: 0xffe3c4, boden: 0x8c6a50, sonne: 0xffcf9c, grund: 0x2b2438, ferne: 0x8e86bc },      // ferne: das Violett, in dem der gebackene Abendhimmel oben endet
   // Was nur das Fest braucht (fest.js und die Bühne): Tanzfläche, Rosenbogen, Stehplätze, die Runde der Brautmutter, Kabel und Kanten
   FEST: {

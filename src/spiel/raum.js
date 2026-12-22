@@ -1,15 +1,25 @@
 // Lädt einen fertig gebackenen Raum. Das Licht steckt schon in den Farben; die Grafikkarte zeichnet nur
 // noch feine Muster dazu (Fugen, Maserung), ihr Relief und den Glanz der Lampen. Es gibt keine Bilddateien und kein echtes Licht: Darum läuft das auch auf dem Handy flüssig.
 // Relief: Jedes Muster sagt, wie steil es wo ansteigt. Wie eine Normalmap, aber gerechnet statt geladen, und in jeder Nähe scharf.
-import { BufferGeometry, BufferAttribute, Mesh, ShaderMaterial, Color, Vector3, Vector4 } from 'three';
+import { BufferGeometry, BufferAttribute, Mesh, ShaderMaterial, Color, Vector3, Vector4, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three';
 import { LICHT, SONNE_GLSL, raumUniforms } from './licht.js';
+import { bilderVon } from './edel/dinge.js';
+
+/** Das «Muster» der Modelle aus Blender (Tische, Stühle, Lampen): Farbe, Relief und Glanz kommen aus dem Atlas ihrer Sammlung, gebacken ist nur das Licht */
+const BILD = 63;
 
 const RAUM_VS = `
 attribute vec4 farbe; attribute vec4 richtung;
 varying vec3 vN; varying vec3 vF; varying vec3 vP; varying float vM; varying float vS; varying vec4 vL;
+#if MUSTER == 63
+attribute vec4 tangente; attribute vec4 ton; varying vec2 vUv; varying vec4 vT; varying vec3 vTon;
+#endif
 uniform highp sampler3D sonden; uniform vec3 sondenVon; uniform vec3 sondenBis; uniform vec3 sondenZahl; uniform vec3 himmelslicht;
 void main() {
   vN = richtung.xyz; vS = max(0.0, richtung.w); vF = farbe.rgb; vM = floor(farbe.a * 255.0 + 0.5);
+#if MUSTER == 63
+  vUv = uv; vT = tangente; vTon = pow(ton.rgb, vec3(2.2));
+#endif
   vec4 w = modelMatrix * vec4(position, 1.0);
   vP = w.xyz;
   // Woher kommt hier das Licht? Die nächste Lichtprobe sagt es (licht.js). Danach richtet sich, welche Seite einer Fuge oder Faser hell ist. Draussen gilt der Himmel
@@ -24,6 +34,18 @@ varying vec3 vN; varying vec3 vF; varying vec3 vP; varying float vM; varying flo
 ${SONNE_GLSL}
 uniform float zeit; uniform vec3 toenung; uniform float panik; uniform float vorne; uniform float mitte; uniform float dunkel; uniform vec4 lampen[10]; uniform vec3 grund;
 uniform vec4 glanzOrt[4]; uniform vec3 glanzFarbe[4]; uniform vec3 himmelslicht;
+#if MUSTER == 63
+varying vec2 vUv; varying vec4 vT; varying vec3 vTon; uniform sampler2D bildFarbe; uniform sampler2D bildRelief; uniform sampler2D bildStoff;
+#endif
+#if FEIN || MUSTER == 63
+uniform sampler2D spiegelbild; uniform float sondenMittel; uniform vec3 sondenVon; uniform vec3 sondenBis;
+/** Was sich hier in Richtung r spiegelt: scharf in Poliertem, verschwommen in Mattem. Das Bild ist von der Mitte des Raums aus aufgenommen; wo der Strahl die Wände trifft, dort schaut man darin nach.
+ *  So wandert die Spiegelung mit, wenn man an der Theke entlanggeht */
+vec3 umher(vec3 r, float rau) {
+  vec3 von = vec3(sondenVon.x - 0.25, 0.0, sondenVon.z - 0.25), bis = vec3(sondenBis.x + 0.25, 3.2, sondenBis.z + 0.25), p = clamp(vP, von + 0.05, bis - 0.05), k = max((von - p) / r, (bis - p) / r), d = p + r * min(min(k.x, k.y), k.z) - vec3((von.x + bis.x) * 0.5, 1.5, (von.z + bis.z) * 0.5);
+  d = normalize(d); vec3 h = textureLod(spiegelbild, vec2(atan(d.z, d.x) * 0.1591549 + 0.5, acos(clamp(d.y, -1.0, 1.0)) * 0.3183099), rau * 5.2).rgb; h *= h * 4.0; return mix(vec3(dot(h, vec3(0.3, 0.55, 0.15))), h, 0.6);      // etwas entfärbt: Über einem Holzboden würde Gold sonst orange und Kupfer rot
+}
+#endif
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 // Rauschen samt Steigung: x Wert, yz wie steil es in beide Richtungen ist. Daraus wird das Relief, ohne ein zweites Mal zu rechnen
 vec3 rauschS(vec2 p) {
@@ -145,18 +167,41 @@ void main() {
   else if (art == 1) { g = rauschS(q * 9.0).yz * 0.008; }
 #endif
   vec3 S = normalize(vN);
-#if FEIN
+#if MUSTER == 63
+  {      // Modell aus Blender: Licht (gebacken) mal Farbe (Atlas), dazu spiegelt sich der Raum darin
+    N = S; vec3 licht = vF * vF * 4.0; { float l = dot(licht, vec3(0.3, 0.55, 0.15)); licht *= (min(l, 0.8) + max(0.0, l - 0.8) * 0.45) / max(l, 0.001); }      // dicht an einer Lampe wird es hell, aber nicht weiss
+    vec3 st = texture2D(bildStoff, vUv).rgb, farb = texture2D(bildFarbe, vUv).rgb * mix(vTon, vec3(1.0), st.b); float relief = 0.0, rau = max(st.g, 0.06), ecke = mix(1.0, st.r, 0.85);      // eingefärbt wird Lack, nie Metall
+  #if FEIN
+    vec3 t = texture2D(bildRelief, vUv).xyz * 2.0 - 1.0, T1 = normalize(vT.xyz - N * dot(vT.xyz, N)); S = normalize(T1 * t.x + cross(N, T1) * (vT.w * t.y) + N * max(t.z, 0.05));
+    relief = 1.15 * dot(S - N, vL.yzw) / max(vL.x + dot(N, vL.yzw), 0.3 * vL.x);
+  #endif
+    vec3 R = reflect(V, S), schein = vec3(0.0), F0 = mix(vec3(0.045 * (1.0 - 0.85 * smoothstep(0.15, 0.6, rau))), farb, st.b); float kippe = 1.0 - max(0.0, dot(-V, S)), kante = kippe * kippe; kante = kante * kante * kippe;
+    vec3 F = F0 + (max(vec3((1.0 - rau) * (1.0 - rau)), F0) - F0) * kante;      // Raues glänzt auch bei flachem Blick kaum
+  #if FEIN
+    float spitz = clamp(1.6 / (rau * rau * rau), 3.0, 700.0); for (int i = 0; i < 4; i++) { vec3 l = glanzOrt[i].xyz - vP; float d2 = dot(l, l); l *= inversesqrt(d2); float k = glanzOrt[i].w / (1.0 + 0.22 * d2); relief += dot(S - N, l) * k * 0.3; schein += glanzFarbe[i] * (k * exp2(log2(max(0.0001, dot(R, l))) * spitz)); }
+    schein *= 0.55 * sqrt(spitz) * 0.16;
+  #endif
+    float hier = dot(licht, vec3(0.3, 0.55, 0.15)) / max(sondenMittel, 0.02); hier = hier < 1.0 ? 0.12 + 0.88 * hier : 1.0 + 0.55 * min(hier - 1.0, 0.6);      // unter dem Tisch spiegelt sich fast nichts, am Fenster mehr als sonst
+    vec3 sonnig = vec3(1.0);
+  #if FEIN && SONNE
+    { float w = dot(S, sonneZur); if (fensterZahl > 0.0 && w > 0.0) sonnig += sonneFarbe * (sonnenfleck(vP) * vS * min(w, 0.6)); }      // die Sonne macht die Farbe heller, nicht die Spiegelung: Ein grüner Lampenschirm bleibt grün
+  #endif
+    vec3 h = farb * (1.0 - 0.62 * st.b) * licht * sonnig * ecke * clamp(1.0 + relief, 0.45, 1.7) + (umher(R, rau) * hier + schein) * F * ecke * (1.0 - 0.92 * dunkel);
+    h = mix(h, 0.6 + 0.4 * (1.0 - exp((0.6 - h) * 2.5)), step(vec3(0.6), h)); c = 1.055 * pow(max(h, vec3(0.0)), vec3(0.4166667)) - 0.055;      // Lichter laufen aus wie beim Backen (raum/backen.mjs)
+  }
+#elif FEIN
   if (art != 3 && (MUSTER != 0 || art != 0)) {      // glatt und matt: Da gibt es weder Relief noch Glanz
     N = S; S = normalize(N - (T * g.x + B * g.y)); vec3 R = reflect(V, S); float relief = 1.15 * dot(S - N, vL.yzw) / max(vL.x + dot(N, vL.yzw), 0.3 * vL.x), kippe = 1.0 - max(0.0, dot(-V, S)), kante = kippe * kippe; kante = kante * kante * kippe; vec3 schein = vec3(0.0);
     for (int i = 0; i < 4; i++) { vec3 l = glanzOrt[i].xyz - vP; float d2 = dot(l, l); l *= inversesqrt(d2); float st = glanzOrt[i].w / (1.0 + 0.22 * d2); relief += dot(S - N, l) * st * 0.3; float sp = log2(max(0.0001, dot(R, l))) * scharf; schein += glanzFarbe[i] * (st * (exp2(sp * 3.0) + 0.35 * exp2(sp * 0.4))); }
     c *= clamp(1.0 + relief, 0.45, 1.7);
-    float decke = smoothstep(-0.25, 0.9, R.y); vec3 raumfarbe = mix(vec3(0.24, 0.17, 0.12), vec3(0.86, 0.74, 0.58), decke);
-    vec3 zurueck = art == 2 ? c * 1.5 : vec3(0.09 + 0.7 * kante);      // Metall spiegelt in seiner eigenen Farbe
-    c += (schein * (art == 2 ? c * 1.6 + 0.12 : vec3(0.62)) + zurueck * raumfarbe * (art == 2 ? 0.16 : 0.55)) * glanz * (1.0 - 0.92 * dunkel);
+    if (art == 2) {      // Metall spiegelt den Raum in seiner eigenen Farbe, wie die Modelle aus Blender
+      vec3 k = c * c, ton = k / max(max(k.r, k.g), max(k.b, 0.02)), h = k * 0.4 + (umher(R, 0.3) * (ton * 0.34 * min(1.0, 0.12 + max(k.r, k.g) / max(0.75 * sondenMittel, 0.02)) + min(k / max(sondenMittel, 0.02), vec3(1.5)) * 0.5) + schein * ton * 0.5) * (1.0 - 0.92 * dunkel);
+      h = mix(h, 0.6 + 0.4 * (1.0 - exp((0.6 - h) * 2.5)), step(vec3(0.6), h)); c = sqrt(max(h, vec3(0.0)));
+    } else c += (schein * 0.62 + min(sqrt(umher(R, 0.34)), vec3(1.2)) * (0.05 + 0.385 * kante)) * glanz * (1.0 - 0.92 * dunkel);
     c += c * flaum * kante * 2.0;      // Samt und Teppich leuchten am Rand auf
   }
 #endif
-#if FEIN && SONNE
+#if FEIN && SONNE && MUSTER != 63
   // Die Sonne fällt durchs Fenster: ein scharfer Fleck, um so viel heller, wie sie die Fläche von vorne trifft. Was Möbel verdecken, ist gebacken (vS)
   if (fensterZahl > 0.0 && art != 3) { float w = dot(S, sonneZur); if (w > 0.0) { float s = sonnenfleck(vP) * vS * w * (art == 2 ? 0.6 : 1.0); vec3 h = c * pow(1.0 + sonneFarbe * s, vec3(0.4545)), u = max(h - 0.8, 0.0); c = mix(c, min(h, 0.8) + 0.2 * (1.0 - exp(-u * 5.0)), min(1.0, s * 4.0)); } }
 #endif
@@ -173,15 +218,17 @@ void main() {
  *  fällt (ordne). Die Angaben (uniforms) teilen sich alle.
  *  vorne: ab dieser Tiefe (z) läuft der Boden in die Farbe des Hintergrunds aus (grund). mitte: Dort (x) ist die Tür, hinter der er noch hell ist */
 export function raumStoff(vorne = 99) {
-  const alle = new Map(), stoff = { fein: 1, uniforms: { ...raumUniforms(), toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 }, vorne: { value: vorne }, mitte: { value: 0 }, dunkel: { value: 0 }, grund: { value: new Vector3(0.141, 0.078, 0.055) }, lampen: LICHT.lampen, glanzOrt: { value: Array.from({ length: 4 }, () => new Vector4(0, 3, 0, 0)) }, glanzFarbe: { value: Array.from({ length: 4 }, () => new Vector3(1, 1, 1)) }, himmelslicht: { value: new Vector3(-0.42, 0.78, 0.46) } }, alle,
-    fuer(muster, sonne) { const n = muster + (sonne ? 64 : 0); let m = alle.get(n); if (!m) { alle.set(n, (m = new ShaderMaterial({ defines: { FEIN: stoff.fein, MUSTER: muster, SONNE: sonne && stoff.fein ? 1 : 0 }, vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: stoff.uniforms }))); m.userData.sonne = sonne ? 1 : 0; } return m; } };
+  const alle = new Map(), stoff = { fein: 1, uniforms: { ...raumUniforms(), toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 }, vorne: { value: vorne }, mitte: { value: 0 }, dunkel: { value: 0 }, grund: { value: new Vector3(0.141, 0.078, 0.055) }, lampen: LICHT.lampen, glanzOrt: { value: Array.from({ length: 4 }, () => new Vector4(0, 3, 0, 0)) }, glanzFarbe: { value: Array.from({ length: 4 }, () => new Vector3(1, 1, 1)) }, himmelslicht: { value: new Vector3(-0.42, 0.78, 0.46) }, spiegelbild: { value: null } }, alle,
+    fuer(muster, sonne) { const n = muster + (sonne ? 64 : 0); let m = alle.get(n); if (!m) { alle.set(n, (m = new ShaderMaterial({ defines: { FEIN: stoff.fein, MUSTER: muster, SONNE: sonne && stoff.fein ? 1 : 0 }, vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: stoff.uniforms }))); m.userData.sonne = sonne ? 1 : 0; } return m; },
+    /** Der Werkstoff für alles in einem Raum, was aus der Sammlung dieses Namens kommt */
+    bild(name, sonne) { const n = name + (sonne ? '+' : ''); let m = alle.get(n); if (!m) { alle.set(n, (m = new ShaderMaterial({ defines: { FEIN: stoff.fein, MUSTER: BILD, SONNE: sonne && stoff.fein ? 1 : 0 }, vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: Object.assign({}, stoff.uniforms, bilderVon(name)) }))); m.userData.sonne = sonne ? 1 : 0; } return m; } };
   return stoff;
 }
 
 /** sonne: die Lichtdaten des Raums, wenn sie nicht in dieser Datei stehen (nur die Hauptdatei hat sie) */
 export function raumAusDatei(puffer, stoff, sonne = null) {
   const k = new DataView(puffer), B = new Uint8Array(puffer);
-  if (k.getUint32(0, true) !== 0x4d434e34) throw new Error('Raumdatei kaputt');
+  if (k.getUint32(0, true) !== 0x4d434e35) throw new Error('Raumdatei kaputt oder veraltet: node raum/backen.mjs');
   const nV = k.getUint32(4, true), nI = k.getUint32(8, true), f = (o) => k.getFloat32(o, true);
   const ind = new Uint32Array(nI), pos = new Uint16Array(nV * 3), farbe = new Uint8Array(nV * 4), richtung = new Int8Array(nV * 4);
   let o = 40, neu = 0;                                       // Gegenstück zu «schreibe» in raum/backen.mjs
@@ -193,7 +240,7 @@ export function raumAusDatei(puffer, stoff, sonne = null) {
   for (let a = 0; a < 4; a++) { let alt = 0; for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i])) & 255; richtung[i * 4 + a] = alt; } o += nV; }      // Uint8 in Int8: Zahlen über 127 werden von selbst negativ. Die vierte: wie frei die Sonne hierher scheint
   // Ganz hinten in der Datei: was das Spiel sonst über das Licht wissen muss (Lampen, Sonne, Lichthöfe), als Text, danach die Lichtproben. Siehe lichtdaten in raum/backen.mjs
   const text = k.getUint32(o, true); let schein = null; o += 4;
-  if (text) { schein = JSON.parse(new TextDecoder().decode(B.subarray(o, o + text))); o += text; const { n } = schein.sonden, zahl = n[0] * n[1] * n[2] * 12; schein.sonden.werte = new Int16Array(puffer.slice(o, o + zahl * 2)); }
+  if (text) { schein = JSON.parse(new TextDecoder().decode(B.subarray(o, o + text))); o += text; const { n } = schein.sonden, zahl = n[0] * n[1] * n[2] * 12; schein.sonden.werte = new Int16Array(puffer.slice(o, o + zahl * 2)); o += zahl * 2; const [b, h] = schein.spiegel; schein.rundum = spiegelbild(B.subarray(o, o + b * h * 3), b, h); o += b * h * 3; }
   const g = new BufferGeometry();
   g.setIndex(new BufferAttribute(ind, 1));
   g.setAttribute('position', new BufferAttribute(pos, 3, true));
@@ -202,15 +249,31 @@ export function raumAusDatei(puffer, stoff, sonne = null) {
   const m = new Mesh(g);
   const z = 65535 / (k.getUint32(12, true) || 16383);      // so fein sind die Orte gerastert: 14 Bit, im Freien 16
   m.position.set(f(16), f(20), f(24)); m.scale.set(f(28) * z, f(32) * z, f(36) * z);
-  m.userData.stoff = stoff; m.userData.sonnig = sonnige(m, (schein || sonne)?.sonne, !schein && !sonne); ordne(m);
+  m.userData.stoff = stoff; m.userData.sonnig = sonnige(m, (schein || sonne)?.sonne, !schein && !sonne); ordne(m); m.userData.moebel = moebel(k, B, o, m, (schein || sonne)?.sonne, !schein && !sonne);
+  m.userData.sammlungen = m.userData.moebel.map((x) => x.userData.sammlung);
   m.userData.schein = schein; m.userData.lampen = schein?.lampen || []; m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix();
   return m;
+}
+/** Der Raum, von seiner Mitte aus rundum gesehen: Das spiegelt sich in Metall und Glasur. Die kleineren Stufen des Bilds sind die Spiegelung in Mattem */
+function spiegelbild(d, b, h) { const f = new Uint8Array(b * h * 4).fill(255); for (let i = 0; i < b * h; i++) for (let a = 0; a < 3; a++) f[i * 4 + a] = d[i * 3 + a]; const t = new DataTexture(f, b, h); t.wrapS = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
+/** Die Möbel aus Blender hinten in der Raumdatei (moebelblock in raum/backen.mjs): je Sammlung ein Netz im Raster des Raums r */
+function moebel(k, B, o, r, sonne, unbekannt) {
+  const aus = [], zahl = k.getUint32(o, true), zack = (z) => (z >>> 1) ^ -(z & 1); o += 4;
+  for (let q = 0; q < zahl; q++) {
+    const lang = k.getUint32(o, true), name = new TextDecoder().decode(B.subarray(o + 4, o + 4 + lang)).trim(), nV = k.getUint32(o + 4 + lang, true), nI = k.getUint32(o + 8 + lang, true); o += 12 + lang;
+    const ind = new Uint32Array(nI); let neu = 0; for (let i = 0; i < nI; i++) { const d = B[o + i] | (B[o + nI + i] << 8) | (B[o + 2 * nI + i] << 16); ind[i] = neu - d; if (!d) neu++; } o += nI * 3;
+    const spur = (ziel, n, a, weit) => { let alt = 0; if (weit) { for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i] | (B[o + nV + i] << 8))) & 65535; ziel[i * n + a] = alt; } o += nV * 2; } else { for (let i = 0; i < nV; i++) { alt = (alt + zack(B[o + i])) & 255; ziel[i * n + a] = alt; } o += nV; } };
+    const pos = new Uint16Array(nV * 3), uv = new Uint16Array(nV * 2), richtung = new Int8Array(nV * 4), tangente = new Int8Array(nV * 4), farbe = new Uint8Array(nV * 4), ton = new Uint8Array(nV * 4); for (let a = 0; a < 3; a++) spur(pos, 3, a, true); for (let a = 0; a < 2; a++) spur(uv, 2, a, true); for (let a = 0; a < 4; a++) spur(richtung, 4, a); for (let a = 0; a < 4; a++) spur(tangente, 4, a); for (let a = 0; a < 3; a++) spur(farbe, 4, a); for (let a = 0; a < 3; a++) spur(ton, 4, a);
+    const g = new BufferGeometry(), m = new Mesh(g), fest = (n, w, je) => g.setAttribute(n, new BufferAttribute(w, je, true)); g.setIndex(new BufferAttribute(ind, 1)); fest('position', pos, 3); fest('uv', uv, 2); fest('richtung', richtung, 4); fest('tangente', tangente, 4); fest('farbe', farbe, 4); fest('ton', ton, 4);
+    m.position.copy(r.position); m.scale.copy(r.scale); m.userData.stoff = { fuer: (_, sonnig) => r.userData.stoff.bild(name, sonnig) }; m.userData.sonnig = sonnige(m, sonne, unbekannt); ordne(m); m.userData.fest = true; m.userData.sammlung = name; m.name = 'möbel-' + name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix(); aus.push(m);
+  }
+  return aus;
 }
 /** Mit Relief, Glanz und Sonnenflecken, oder für langsame Geräte ohne */
 export function feinheit(stoff, an) { const f = an ? 1 : 0; if (stoff.fein === f) return; stoff.fein = f; for (const m of stoff.alle.values()) { m.defines.FEIN = f; m.defines.SONNE = f && m.userData.sonne; m.needsUpdate = true; } }
 /** Die Lampen des Raums, der gerade gezeigt wird, an das Material geben */
-export function glanzlichter(stoff, lampen = []) {
-  const u = stoff.uniforms; for (let i = 0; i < 4; i++) { const l = lampen[i]; if (l) { u.glanzOrt.value[i].set(l[0], l[1], l[2], Math.min(1.3, 0.45 + l[3] * 0.2)); u.glanzFarbe.value[i].set(l[4], l[5], l[6]); } else u.glanzOrt.value[i].set(0, 3, 0, 0); }
+export function glanzlichter(stoff, lampen = [], rundum = null) {
+  const u = stoff.uniforms; if (rundum) for (const m of [stoff, ...stoff.alle.values()]) m.uniforms.spiegelbild.value = rundum; for (let i = 0; i < 4; i++) { const l = lampen[i]; if (l) { u.glanzOrt.value[i].set(l[0], l[1], l[2], Math.min(1.3, 0.45 + l[3] * 0.2)); u.glanzFarbe.value[i].set(l[4], l[5], l[6]); } else u.glanzOrt.value[i].set(0, 3, 0, 0); }
 }
 /** Auf welche Dreiecke kann je Sonne fallen? Eine 1 je Dreieck, das in der Bahn eines Fensters liegt und der Sonne zugewandt ist */
 function sonnige(m, so, unbekannt) {

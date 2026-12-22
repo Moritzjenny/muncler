@@ -71,7 +71,7 @@ const PLAN = {
   // Nur fürs Bild
   STAMMTISCH: { x: [-3.85, BANK[2] - 0.1], z: [STAMM_Z - 0.56, STAMM_Z + 0.3], bank: [BANK[1], STAMM_Z - 0.5] },      // x, z: die Tischplatte (sie reicht über die Bank: Der Teller steht 22 cm vor der Mitte des Platzes). bank: von der Rückwand bis hierher (z) reicht die Eckbank
   BUFFET, OFEN, DURCHREICHE: DURCH, HERD, RECHTS, INSEL_ORT: INSEL, BANK, HOCKER, KORB,
-  STELLPLATZ: { wecker: [-0.62, -2.66] }, KAMERA: { k: 0.86, s: 0.88 }, TUER: { blatt: 0x2c5237, zier: 0xc1733d, glas: [0xf0cf96, 0xe9bd78] }, EIMER: 0x23452d,
+  STELLPLATZ: { wecker: [-0.62, -2.66] }, KAMERA: { k: 0.86, s: 0.88 }, TUER: { blatt: 0x2c5237, glas: [0xf0cf96, 0xe9bd78] }, EIMER: 0x23452d,
   SAUCE: 'Zwiebelsauce',      // so heisst hier, was aus der Sauciere kommt
   BRUEHE: [0xf3e3b4, 0xfdf4d6],      // was mit Magronen und Kartoffel aus dem Topf auf den Teller kommt, ist hier Rahm (Grund, Fettaugen)
   LICHT: { himmel: 0xffe6c2, boden: 0x86603c, sonne: 0xffdca6, grund: 0x1a130d, ferne: 0xa9d3ea },      // ferne: der Himmel über dem Dorf, wenn man in der Ich-Sicht steil durchs Fenster hinaufschaut

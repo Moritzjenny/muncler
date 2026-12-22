@@ -27,13 +27,13 @@ jobs:
       - name: Prüfungen (Regeln, Physik, Server)
         run: npm test
       # Das Licht aller Räume in voller Güte zu backen dauert hier mehrere Minuten je Ort. Die Probe braucht nur, dass es die Räume gibt:
-      # Darum wird hier mit wenigen Strahlen gebacken (hochgeladen wird von hier nichts), und nur neu, wenn sich an den Räumen etwas geändert hat
+      # Darum wird hier mit wenigen Strahlen gebacken (hochgeladen wird von hier nichts), und nur neu, wenn sich an den Räumen oder an den Möbeln darin (web/*.bin) etwas geändert hat
       - name: Gebackenes Licht vom letzten Mal
         id: licht
         uses: actions/cache/restore@v6
         with:
           path: web/raum-*.bin
-          key: raum16-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'src/gemeinsam/tablett.js', 'src/gemeinsam/orte/**', 'package-lock.json') }}
+          key: raum16-${{ hashFiles('raum/**', 'src/gemeinsam/bau.js', 'src/gemeinsam/form.js', 'src/gemeinsam/grundriss.js', 'src/gemeinsam/tablett.js', 'src/gemeinsam/orte/**', 'web/*.bin', '!web/raum-*.bin', 'package-lock.json') }}
       - name: Licht backen
         if: steps.licht.outputs.cache-hit != 'true'
         run: node raum/backen.mjs 16

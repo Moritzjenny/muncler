@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ding, ladeSammlung, sammlungDa } from '../src/spiel/edel/dinge.js';
+import { passend } from '../src/gemeinsam/bau.js';
 
 const W = resolve(dirname(fileURLToPath(import.meta.url)), '..'), lies = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? lies(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
 const QUELLE = lies(join(W, 'src/spiel')).map((f) => readFileSync(f, 'utf8')).join('\n'), DATEIEN = [...readFileSync(join(W, 'src/spiel/edel/dinge.js'), 'utf8').matchAll(/'\/([a-z]+)(\.bin|-farbe\.webp|-relief\.webp|-stoff\.webp)'/g)], SAMMLUNGEN = [...new Set(DATEIEN.map((m) => m[1]))];
@@ -30,8 +31,20 @@ test('Dinge: Alles, was das Spiel verlangt, gibt es auch', () => {
 });
 
 test('Dinge: Sie bleiben leicht', () => {
-  let alle = 0; for (const [n, q] of LISTE) { const d = q.i / 3; alle += d; assert.ok(d <= 1800, `${n}: ${d} Dreiecke`); assert.ok(q.e <= d * 2.2 + 40, `${n}: ${q.e} Ecken für ${d} Dreiecke`); }
-  assert.ok(alle < 32000, `zusammen ${alle} Dreiecke`);
+  const summe = {}; for (const [n, q] of LISTE) { const d = q.i / 3, s = n.includes('/') ? n.split('/')[0] : 'dinge'; summe[s] = (summe[s] || 0) + d; assert.ok(d <= 1800, `${n}: ${d} Dreiecke`); assert.ok(q.e <= d * 2.2 + 40, `${n}: ${q.e} Ecken für ${d} Dreiecke`); }
+  for (const [s, d] of Object.entries(summe)) assert.ok(d < 14000, `${s}: zusammen ${d} Dreiecke`);
+});
+
+test('Möbel: Alles, was ein Raum aufstellt, gibt es auch, samt den Farben, mit denen gebacken wird', () => {
+  const raum = readdirSync(join(W, 'raum')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(W, 'raum', f), 'utf8')).join('\n'), namen = new Set([...raum.matchAll(/\bmodell\('([a-z]+\/[a-zA-Z0-9]+)'/g)].map((m) => m[1])); assert.ok(namen.size > 40, `nur ${namen.size} Namen gefunden`);
+  for (const n of namen) assert.ok(LISTE.has(n), `«${n}» fehlt in web/`);
+  for (const s of SAMMLUNGEN) { const d = readFileSync(join(W, 'raum/modellfarben', s + '.bin')), [b, h] = kopf(s).atlas; assert.deepEqual([d.readUInt16LE(0), d.readUInt16LE(2)], [b / 16, h / 16], s); assert.equal(d.length, 4 + (b / 16) * (h / 16) * 4, s); }
+});
+
+test('Möbel auf Mass: Der Rand behält seine Breite, die Mitte wächst, das Scharnier bleibt, wo es ist', () => {
+  const p = passend([-0.5, 0, 0], [0.5, 1, 0.1], { x: 2, y: 3, rand: 0.1 }), nah = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a} statt ${b}`));
+  nah(p([-0.5, 0, 0]), [-1, 0, 0]); nah(p([-0.4, 0.1, 0]), [-0.9, 0.1, 0]); nah(p([0, 0.5, 0.1]), [0, 1.5, 0.1]); nah(p([0.4, 0.9, 0]), [0.9, 2.9, 0]); nah(p([0.5, 1, 0]), [1, 3, 0]);
+  const t = passend([0, 0, 0], [1, 2, 0], { x: 0.7, rand: [0.1, 0.5], kern: 0.2, links: true }); nah(t([0, 0, 0]), [0, 0, 0]); nah(t([1, 2, 0]), [0.7, 2, 0]); nah(t([0.4, 1, 0]), [0.25, 1, 0]); nah(t([0.6, 1, 0]), [0.45, 1, 0]);
 });
 
 /** Rand jedes Dings in Millimetern (kleinstes x, y, z, grösstes x, y, z): Danach greifen die Hände, darauf liegt das Essen, damit rechnen die Minispiele */
