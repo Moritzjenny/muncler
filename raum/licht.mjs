@@ -187,28 +187,31 @@ const LICHT = {
   // Hochzeit am See: Sommerdämmerung. Von oben kommt noch helles Licht, vom See her flach und golden die Abendsonne; in den Zelten leuchten Lampions.
   // Das Festzelt steht hinter dem Küchenzelt: Was dort leuchtet, steht in der Küche um (0,8; 6,6) weiter links hinten. Die Lampen hängen frei im Raum, keine nahe an einer Zeltwand
   'hochzeit-kueche': () => ({
-    auge: [0, 4.97, 7.4], kameras: [...heran(false, 0.93, 3.4), ...weit(5.2, 8.2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07, glatt: 3,
+    auge: [0, 4.97, 7.4], kameras: [...heran(false, 0.93, 3.4), ...weit(5.2, 8.2), ...nah('k')], ich: augen('k'), belichtung: 1.0, fein: 0.105, feinIch: 2, glatt: 0,      // glatt 0: Zeltbahnen stossen überall aneinander. Beim Glätten zöge jede ihre Ränder zu sich, und man sähe die Stösse
     grund: [0.3, 0.24, 0.2],
     himmel: HOCHZEIT_HIMMEL,
     lampen: [
-      ...[[-2.6, -1.2], [2.4, -1.2], [0, 1.4]].map(([x, z]) => ({ ort: [x, 2.55, z], radius: 0.3, farbe: WARM, staerke: 2.3, frei: 0.3 })),      // Lampions unter dem Zeltdach
+      ...[[-2.6, -1.2], [2.4, -1.2], [0, 1.4]].map(([x, z]) => ({ ort: [x, 2.5, z], radius: 0.3, farbe: WARM, staerke: 2.7, frei: 0.3, weich: 1.5 })),      // Lampions unter dem Zeltdach. weich: Sie hängen dicht unter dem Tuch und sollen kein Loch hineinbrennen
+      ...[[-3.82, 2.11, -2.92], [-2.16, 1.95, -2.92], [-4.22, 1.95, -1.42], [4.22, 1.97, -1.75], [4.22, 2.04, -0.08], [4.22, 2.03, 2.12]].map((ort) => ({ ort, radius: 0.13, farbe: WARM, staerke: 0.42, frei: 0.3, weich: 0.24 })),      // die grossen Lampions an den Ketten unter der Traufe (wandlicht in raum/hochzeit.js): ein goldener Schein auf dem Tuch dahinter
       { ort: [0.5, 1.5, -2.35], radius: 0.3, farbe: WARM, staerke: 0.4, frei: 0.1, weich: 0.4 },      // Licht unter der Haube
       { ort: [2.7, 1.7, -4.7], radius: 0.5, farbe: KERZE, staerke: 1.4, frei: 0.3 },                  // warmer Schein aus dem Festzelt
       ...[[-2.3, -7.0], [0.7, -7.0]].map(([x, z]) => ({ ort: [x, 2.6, z], radius: 0.4, farbe: WARM, staerke: 3.0, frei: 0.5 })),      // die Lampions über der Tanzfläche, durch die Schwingtür gesehen
     ],
   }),
   'hochzeit-saal': () => ({
-    auge: [0, 5.3, 9.3], kameras: [...weit(5.8, 9.9), ...heran(true, 1, 3.6), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 4.2], [0, 2.4, 6.2]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8, glatt: 3,
+    auge: [0, 5.3, 9.3], kameras: [...weit(5.8, 9.9), ...heran(true, 1, 3.6), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 4.2], [0, 2.4, 6.2]], ich: augen('s'), belichtung: 1.0, fein: 0.11, feinIch: 2.7, leuchtAnteil: 0.8, glatt: 0,
     grund: [0.25, 0.2, 0.18],
     himmel: HOCHZEIT_HIMMEL,
     lampen: [
       ...[[-1.5, -0.4], [1.5, -0.4]].map(([x, z]) => ({ ort: [x, 2.6, z], radius: 0.4, farbe: WARM, staerke: 3.4, frei: 0.5 })),                          // Lampions über der Tanzfläche
       ...[[-4.1, -1.3], [4.0, 1.0], [-0.2, 2.6]].map(([x, z]) => ({ ort: [x, 2.5, z], radius: 0.35, farbe: WARM, staerke: 1.5, frei: 0.4 })),
-      ...HINDERNISSE.s.rund.filter((h) => h[2] > 0.8).map(([x, z]) => ({ ort: [x + 0.17, 0.86, z + 0.1], radius: 0.03, farbe: KERZE, staerke: 0.2, frei: 0.08 })),      // Laternen auf den Tischen
+      ...[-1, 1].flatMap((s) => [[5.42, 1.95, -2.2], [5.42, 2.11, -0.5], [5.42, 2.11, 0.4], [5.42, 1.95, 2.08], [4.95, 2.07, -3.4]].map(([x, y, z]) => ({ ort: [s * x, y, z], radius: 0.13, farbe: WARM, staerke: 0.42, frei: 0.3, weich: 0.24 }))),      // die grossen Lampions an den Ketten unter der Traufe
+      ...HINDERNISSE.s.rund.filter((h) => h[2] > 0.8).map(([x, z]) => ({ ort: [x + 0.2, 0.84, z + 0.12], radius: 0.03, farbe: KERZE, staerke: 0.2, frei: 0.08 })),      // Laternen auf den Tischen
       ...[-1.75, 1.75].map((x) => ({ ort: [x, 0.32, -3.71], radius: 0.06, farbe: KERZE, staerke: 0.32, frei: 0.2 })),                                       // Laternen am Rosenbogen
       ...[-0.95, 0.95].map((x) => ({ ort: [x, 1.1, -4.55], radius: 0.06, farbe: KERZE, staerke: 0.4, frei: 0.16 })),                                        // und am Zaun
       { ort: [-4.43, 0.92, 0.59], radius: 0.03, farbe: KERZE, staerke: 0.2, frei: 0.1 },                                                                    // Laterne auf dem Gabentisch
       { ort: [3.5, 1.7, 4.9], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.0, frei: 0.5 },                                                             // heller Schein aus dem Küchenzelt
+      ...[[0.8, 8.0], [3.6, 8.6]].map(([x, z]) => ({ ort: [x, 2.4, z], radius: 0.4, farbe: WARM, staerke: 2.6, frei: 0.5, weich: 1.2 })),                  // Lampions im Küchenzelt: Durch die Schwingtür gesehen ist es dort so hell wie im Raum selbst. Sie hängen weit hinten, damit sie im Festzelt kaum wirken
     ],
   }),
   // Speisewagen: Sonnenuntergang. Von links scheint die tiefe Sonne flach durch die Panoramafenster, über dem Gang hängen warme Deckenlampen, auf jedem Tisch steht eine kleine Lampe.
@@ -272,4 +275,4 @@ const SCHEIN = {
 /** Das Licht eines Raums. Stellt dabei den Grundriss seines Orts ein: Kameras und Lampen richten sich nach dessen Stationen */
 export function licht(name) { amOrt(RAEUME[name].ort); return { ...LICHT[name](), ...SCHEIN[name]?.() }; }
 // Sommerdämmerung: von oben helles Restlicht, vom See her (−z) flach das Gold der Abendsonne
-function HOCHZEIT_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.34 + 0.4 * oben + 0.3 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0), gold = Math.max(0, -z) * Math.max(0, 1 - oben * 1.8) * 0.9; aus[0] = k + gold; aus[1] = k * 0.84 + gold * 0.7; aus[2] = k * 0.76 + gold * 0.42; }
+function HOCHZEIT_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.23 + 0.28 * oben + 0.2 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0), gold = Math.max(0, -z) * Math.max(0, 1 - oben * 1.8) * 0.9; aus[0] = k + gold; aus[1] = k * 0.84 + gold * 0.7; aus[2] = k * 0.76 + gold * 0.42; }
