@@ -12,22 +12,25 @@ import { musikzeit, SCHLAG, TUSCH } from './eintracht.js';
 
 const P2 = Math.PI / 2, HAENGT = 0.94, NOTE = [new Color(0xffd27a), new Color(0xf4f0e6), new Color(0xe5574a)];      // HAENGT: so hoch über dem Rost sitzt der Haken, um den er pendelt
 
-/** Das Rad des Riesenrads: Die Achse liegt im Ursprung und schaut nach z. Die Gondeln hängen einzeln daran, damit sie aufrecht bleiben */
+/** Das Rad des Riesenrads: Die Achse liegt im Ursprung und schaut nach z. Die Gondeln hängen einzeln daran, damit sie aufrecht bleiben. Lichter hat es nur vorne, auf der Seite des Festplatzes */
 function rad(r, n) {
-  const WEISS = stoff(0xd9d2c4), DUNKEL = stoff(0x6a2a2e), LICHT = [stoff(0xffd27a, { leucht: 1.7 }), stoff(0xfff0d0, { leucht: 1.5 }), stoff(0xff7a5a, { leucht: 1.5 })], kreis = (q, d, m) => Array.from({ length: m + 1 }, (_, k) => [Math.cos((k / m) * 6.2832) * q, Math.sin((k / m) * 6.2832) * q, d]);
+  const WEISS = stoff(0xe6dac2), ROT = stoff(0xb5342e), LICHT = stoff(0xffcf72, { leucht: 1.7 }), HELL = stoff(0xffe6b0, { leucht: 1.8 }), kreis = (q, d, m) => Array.from({ length: m + 1 }, (_, k) => [Math.cos((k / m) * 6.2832) * q, Math.sin((k / m) * 6.2832) * q, d]);
   return bauen((b) => {
-    for (const d of [-0.6, 0.6]) {
-      b.mit(WEISS).rohr(kreis(r, d, 48), 0.07, 5, false); b.rohr(kreis(r * 0.56, d, 36), 0.05, 5, false); for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832; b.mit(k % 2 ? WEISS : DUNKEL).rohr([[0, 0, d], [Math.cos(a) * r, Math.sin(a) * r, d]], 0.045, 4, false); }
-      for (let k = 0; k < 48; k++) { const a = ((k + 0.5) / 48) * 6.2832; b.mit(LICHT[k % 3]).bei(Math.cos(a) * (r + 0.02), Math.sin(a) * (r + 0.02), d + Math.sign(d) * 0.07, () => b.kugel(0.085, 0, 0)); } for (let k = 0; k < n; k++) { const a = ((k + 0.5) / n) * 6.2832; b.mit(LICHT[0]).bei(Math.cos(a) * r * 0.56, Math.sin(a) * r * 0.56, d + Math.sign(d) * 0.06, () => b.kugel(0.075, 0, 0)); }
-    }
+    const birne = (q, w, z, g, s = LICHT) => b.mit(s).bei(Math.cos(w) * q, Math.sin(w) * q, z, () => { b.drehX(P2); b.dreh([[g, 0], [g * 0.72, g * 0.7], [0, g]], 6); });
+    for (const d of [-0.6, 0.6]) { b.mit(WEISS).rohr(kreis(r, d, 48), 0.08, 5, false); b.rohr(kreis(r * 0.56, d, 32), 0.045, 4, false); for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832; b.mit(k % 2 ? WEISS : ROT).rohr([[0, 0, d], [Math.cos(a) * r, Math.sin(a) * r, d]], 0.05, 4, false); } }
     for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832; b.mit(WEISS).rohr([[Math.cos(a) * r, Math.sin(a) * r, -0.6], [Math.cos(a) * r, Math.sin(a) * r, 0.6]], 0.04, 4, false); }
-    b.in(() => { b.schieb(0, 0, -0.78); b.drehX(P2); b.mit(DUNKEL).dose(0.34, 1.56, 12, 0.04); b.mit(LICHT[0]).bei(0, 1.56, 0, () => b.dreh([[0.2, 0], [0.16, 0.05], [0, 0.07]], 10)); });
+    for (let k = 0; k < 54; k++) birne(r, ((k + 0.5) / 54) * 6.2832, 0.665, 0.115); for (let k = 0; k < n; k++) for (let i = 1; i < 7; i++) birne(r * (0.09 + i * 0.128), (k / n) * 6.2832, 0.64, 0.085);
+    // die Nabe: eine leuchtende Scheibe mit einem Kranz aus Lichtern
+    b.in(() => { b.schieb(0, 0, -0.78); b.drehX(P2); b.mit(ROT).dose(0.52, 1.52, 16, 0.05); b.mit(HELL).bei(0, 1.52, 0, () => b.dreh([[0.27, 0], [0.22, 0.07], [0, 0.11]], 12)); }); for (let k = 0; k < 10; k++) birne(0.4, (k / 10) * 6.2832, 0.735, 0.07);
   });
 }
-/** Eine Gondel: Der Ursprung ist die Stange, an der sie hängt */
+/** Eine Gondel: Der Ursprung ist die Stange, an der sie hängt. Ein runder Korb unter einem runden Dach */
 function gondel(k) {
-  const F = [stoff(0xda4038), stoff(0xf4e7c4), stoff(0x11766f), stoff(0xe8a93a)][k % 4], DACH = stoff(k % 2 ? 0xda4038 : 0xf4e7c4), INNEN = stoff(0xffdf9c, { leucht: 1.3 }), STANGE = stoff(0xd9d2c4);
-  return bauen((b) => { for (const s of [-1, 1]) b.mit(STANGE).rohr([[0, 0, s * 0.3], [0, -0.3, s * 0.3]], 0.025, 4, false); b.mit(DACH).bei(0, -0.4, 0, () => b.dreh([[0.5, 0], [0.47, 0.05], [0.12, 0.15], [0, 0.16]], 10, { boden: true })); b.mit(F).kasten(-0.36, -0.82, -0.34, 0.36, -0.6, 0.34, 0.03); b.mit(INNEN).kasten(-0.3, -0.6, -0.28, 0.3, -0.585, 0.28, 0); for (const [x, z] of [[-0.33, -0.31], [0.33, -0.31], [-0.33, 0.31], [0.33, 0.31]]) b.mit(STANGE).rohr([[x, -0.6, z], [x, -0.4, z]], 0.02, 4, false); });
+  const F = stoff([0xc93a32, 0x1a7f77][k % 2]), DACH = stoff([0xda4038, 0xf4e7c4][k % 2]), INNEN = stoff(0xffd58a, { leucht: 1.2 }), STANGE = stoff(0xd9d2c4);
+  return bauen((b) => {
+    for (const s of [-1, 1]) b.mit(STANGE).rohr([[0, 0, s * 0.3], [0, -0.26, s * 0.3]], 0.025, 4, false); b.mit(DACH).dreh([[0.52, -0.36], [0.43, -0.25], [0.2, -0.17], [0, -0.15]], 12, { boden: true });
+    b.mit(F).dreh([[0, -0.84], [0.27, -0.83], [0.41, -0.73], [0.45, -0.58]], 12); b.mit(INNEN).bei(0, -0.6, 0, () => b.dreh([[0.445, 0], [0.445, 0.012]], 12, { deckel: true })); for (let i = 0; i < 4; i++) { const w = i * P2 + 0.785, x = Math.cos(w) * 0.42, z = Math.sin(w) * 0.42; b.mit(STANGE).rohr([[x, -0.6, z], [x, -0.33, z]], 0.02, 4, false); }
+  });
 }
 
 export const CHILBI = {
