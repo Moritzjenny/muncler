@@ -20,6 +20,20 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: Chilbi und Hochzeit am See neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Damit sind alle acht Orte auf dem neuen Stand: Möbel, Lampen, Schilder und Deko kommen überall aus Blender.
+
+- [x] **Chilbi:** Imbisswagen mit Schwenkrost und Markise, Buden mit Teddybären, Lebkuchenherzen und Zuckerwatte, Stehtische, Laternen, Ballone und
+      ein beleuchtetes Riesenrad (Sammlung `chilbi`, 42 Modelle, 9185 Dreiecke). Runde goldene Glühbirnen legen warme Lichtinseln aufs Pflaster,
+      darüber steht eine tiefblaue Nacht
+- [x] **Hochzeit am See:** Zeltbahnen mit Falten, Stühle mit Hussen und Schleifen, gedeckte Tische, Lampions unter Efeu, und im Küchenzelt
+      Gasherd, Kühlkisten und Blechwagen (Sammlung `hochzeit`, jetzt 41 Modelle, 9743 Dreiecke). Durch die Schwingtür sieht man auf beiden
+      Seiten das wirkliche andere Zelt
+- [x] Gezeichnet werden rund halb so viele Dreiecke wie vorher. Im Spiel gemessen (Ich-Sicht, Browserkern von Safari): je die Hälfte der Bilder
+      unter 10 ms wie vorher, an der Hochzeit kein einziges über 45 ms, an der Chilbi eines (vorher auch eines)
+- [ ] Als Nächstes: die Lagerhalle als Lobby (`docs/LAGERHALLE.md`)
+
 ## Neu: Der Speisewagen neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 - [x] Täfer aus Nussbaum, gewölbte Decke mit Messingrippen, runde Messingfenster mit blauen Rollos, Samtbänke, Gepäckträger mit Koffern und eine
@@ -46,7 +60,6 @@ Nach dem Finale und dem Ochsen stehen jetzt auch in diesen drei Orten Möbel, Sc
 - [x] Beim allerersten Besuch steht das Titelbild nach 2.1 statt 1.8 s (es zeigt jetzt mehr Dinge aus Blender), im Spiel stockt weiterhin nichts
 - [x] **Neue Prüfung:** Die Probe im Browser übersetzt jedes Raumprogramm in beiden Fassungen. Damit wäre fast ein Fehler hochgegangen, der auf
       langsamen Geräten Wiesen, Schnee und Himmel schwarz gelassen hätte
-- [ ] Als Nächstes: Chilbi und Hochzeit, danach die Lagerhalle als Lobby (`docs/LAGERHALLE.md`)
 
 ## Neu: keine Aussetzer mehr beim Spielen, auch in der Ich-Sicht (22.12.2026, nur Webseite, Version bleibt 16.9)
 
