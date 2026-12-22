@@ -4,5 +4,6 @@ import { AUSFAHRT } from './ausfahrt/buehne.js';
 import { MENSA } from './mensa/buehne.js';
 import { CHILBI } from './chilbi/buehne.js';
 import { OCHSEN } from './ochsen/buehne.js';
+import { HOCHZEIT } from './hochzeit/buehne.js';
 
-export const BUEHNEN = { ausfahrt: AUSFAHRT, mensa: MENSA, chilbi: CHILBI, ochsen: OCHSEN };
+export const BUEHNEN = { ausfahrt: AUSFAHRT, mensa: MENSA, chilbi: CHILBI, ochsen: OCHSEN, hochzeit: HOCHZEIT };

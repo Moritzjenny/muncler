@@ -6,7 +6,8 @@ const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7]
 export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche' }, saal: { ort: 'cuisine', datei: 'saal', baut: 'saal' }, 'ausfahrt-kueche': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'kueche' }, 'ausfahrt-saal': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'saal' },
   'mensa-kueche': { ort: 'mensa', datei: 'mensa', baut: 'kueche' }, 'mensa-saal': { ort: 'mensa', datei: 'mensa', baut: 'saal' },
   'chilbi-kueche': { ort: 'chilbi', datei: 'chilbi', baut: 'kueche', genau: true }, 'chilbi-saal': { ort: 'chilbi', datei: 'chilbi', baut: 'saal', genau: true },
-  'ochsen-kueche': { ort: 'ochsen', datei: 'ochsen', baut: 'kueche' }, 'ochsen-saal': { ort: 'ochsen', datei: 'ochsen', baut: 'saal' } };
+  'ochsen-kueche': { ort: 'ochsen', datei: 'ochsen', baut: 'kueche' }, 'ochsen-saal': { ort: 'ochsen', datei: 'ochsen', baut: 'saal' },
+  'hochzeit-kueche': { ort: 'hochzeit', datei: 'hochzeit', baut: 'kueche', genau: true }, 'hochzeit-saal': { ort: 'hochzeit', datei: 'hochzeit', baut: 'saal', genau: true } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
 const weit = (y, z) => [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) => [[x, y, z], [x, y - 1.6, z - 1.2]]);
@@ -152,6 +153,33 @@ const LICHT = {
       { ort: [0.4, 1.7, 4.6], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.0, frei: 0.5 },              // heller Schein aus der Küche
     ],
   }),
+  // Hochzeit am See: Sommerdämmerung. Von oben kommt noch helles Licht, vom See her flach und golden die Abendsonne; in den Zelten leuchten Lampions.
+  // Das Festzelt steht hinter dem Küchenzelt: Was dort leuchtet, steht in der Küche um (0,8; 6,6) weiter links hinten. Die Lampen hängen frei im Raum, keine nahe an einer Zeltwand
+  'hochzeit-kueche': () => ({
+    auge: [0, 4.97, 7.4], kameras: [...heran(false, 0.93, 3.4), ...weit(5.2, 8.2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07, glatt: 3,
+    grund: [0.3, 0.24, 0.2],
+    himmel: HOCHZEIT_HIMMEL,
+    lampen: [
+      ...[[-2.6, -1.2], [2.4, -1.2], [0, 1.4]].map(([x, z]) => ({ ort: [x, 2.55, z], radius: 0.3, farbe: WARM, staerke: 2.3, frei: 0.3 })),      // Lampions unter dem Zeltdach
+      { ort: [0.5, 1.5, -2.35], radius: 0.3, farbe: WARM, staerke: 0.4, frei: 0.1, weich: 0.4 },      // Licht unter der Haube
+      { ort: [2.7, 1.7, -4.7], radius: 0.5, farbe: KERZE, staerke: 1.4, frei: 0.3 },                  // warmer Schein aus dem Festzelt
+      ...[[-2.3, -7.0], [0.7, -7.0]].map(([x, z]) => ({ ort: [x, 2.6, z], radius: 0.4, farbe: WARM, staerke: 3.0, frei: 0.5 })),      // die Lampions über der Tanzfläche, durch die Schwingtür gesehen
+    ],
+  }),
+  'hochzeit-saal': () => ({
+    auge: [0, 5.3, 9.3], kameras: [...weit(5.8, 9.9), ...heran(true, 1, 3.6), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 4.2], [0, 2.4, 6.2]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8, glatt: 3,
+    grund: [0.25, 0.2, 0.18],
+    himmel: HOCHZEIT_HIMMEL,
+    lampen: [
+      ...[[-1.5, -0.4], [1.5, -0.4]].map(([x, z]) => ({ ort: [x, 2.6, z], radius: 0.4, farbe: WARM, staerke: 3.4, frei: 0.5 })),                          // Lampions über der Tanzfläche
+      ...[[-4.1, -1.3], [4.0, 1.0], [-0.2, 2.6]].map(([x, z]) => ({ ort: [x, 2.5, z], radius: 0.35, farbe: WARM, staerke: 1.5, frei: 0.4 })),
+      ...HINDERNISSE.s.rund.filter((h) => h[2] > 0.8).map(([x, z]) => ({ ort: [x + 0.17, 0.86, z + 0.1], radius: 0.03, farbe: KERZE, staerke: 0.2, frei: 0.08 })),      // Laternen auf den Tischen
+      ...[-1.75, 1.75].map((x) => ({ ort: [x, 0.32, -3.71], radius: 0.06, farbe: KERZE, staerke: 0.32, frei: 0.2 })),                                       // Laternen am Rosenbogen
+      ...[-0.95, 0.95].map((x) => ({ ort: [x, 1.1, -4.55], radius: 0.06, farbe: KERZE, staerke: 0.4, frei: 0.16 })),                                        // und am Zaun
+      { ort: [-4.43, 0.92, 0.59], radius: 0.03, farbe: KERZE, staerke: 0.2, frei: 0.1 },                                                                    // Laterne auf dem Gabentisch
+      { ort: [3.5, 1.7, 4.9], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.0, frei: 0.5 },                                                             // heller Schein aus dem Küchenzelt
+    ],
+  }),
 };
 // Kühles Restlicht von oben, vom Horizont hinter der Bühne noch ein rosa Schein
 function CHILBI_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.2 + 0.42 * oben + 0.2 * Math.max(0, z), rot = Math.max(0, -z) * Math.max(0, 1 - oben * 2.2) * 0.5; aus[0] = k * 0.56 + rot; aus[1] = k * 0.68 + rot * 0.55; aus[2] = k * 1.0 + rot * 0.7; }
@@ -168,3 +196,5 @@ function chilbiPlatz(dz) {
 }
 /** Das Licht eines Raums. Stellt dabei den Grundriss seines Orts ein: Kameras und Lampen richten sich nach dessen Stationen */
 export function licht(name) { amOrt(RAEUME[name].ort); return LICHT[name](); }
+// Sommerdämmerung: von oben helles Restlicht, vom See her (−z) flach das Gold der Abendsonne
+function HOCHZEIT_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.34 + 0.4 * oben + 0.3 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0), gold = Math.max(0, -z) * Math.max(0, 1 - oben * 1.8) * 0.9; aus[0] = k + gold; aus[1] = k * 0.84 + gold * 0.7; aus[2] = k * 0.76 + gold * 0.42; }

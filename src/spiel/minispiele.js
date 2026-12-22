@@ -17,6 +17,7 @@ import { TELLERHOEHE, hatDressing, SauceNetz, saucenArt, zweiSaucen, petersilie,
 import { FARBE } from './teilchen.js';
 import * as G from './geraete.js';
 import { Color } from 'three';
+import { festMinis } from './orte/hochzeit/minis.js';
 
 const hilf = new Object3D(), R4 = (x) => Math.round(x * 10000) / 10000, Z = (a, b) => a + Math.random() * (b - a), klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 const neueNr = () => 1000000 + Math.floor(Math.random() * 2000000000);
@@ -531,6 +532,7 @@ class Zapfen extends Mini {
 }
 
 export const MINIS = { brett: Schneiden, pfanne: Braten, topf: Ruehren, pass: Anrichten, spuele: Abwaschen, tisch: Einschenken, zapf: Zapfen };
+Object.assign(MINIS, festMinis(Mini));      // Hochzeit am See: Belegen, Torte bauen, Anschneiden (orte/hochzeit/minis.js)
 /** Das Minispiel einer Station. In der Mensa wird am Pass geschöpft statt angerichtet */
 export const miniFuer = (art) => (art === 'pass' && aufTabletts() ? Schoepfen : MINIS[art]);
 export { drehMal, drehungUm };

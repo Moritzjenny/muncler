@@ -23,9 +23,10 @@ test('Jeder gebaute Ort hat einen Grundriss, in dem man an alles herankommt', ()
   for (const o of LEITER.filter((x) => x.gebaut)) {
     assert.ok(hatPlan(o.id), `${o.id}: Grundriss fehlt`); amOrt(o.id); assert.equal(PLAN.id, o.id);
     const schoepft = regeln(o.id).ausgabe === 'schoepftisch';      // Mensa: Kessel und Schalen statt Brett, Herd und Tellerstapel
+    const fest = regeln(o.id).ausgabe === 'fest';      // Hochzeit: weder Pass noch Tische noch Herd, dafür Belegplätze, Kühlkisten und der Rolltisch
     for (const id of ['spuele', schoepft ? 'schalen' : 'teller', 'muell', 'loescher', 'mopp']) assert.ok(STATIONEN[id], `${o.id}: ${id} fehlt`);
-    assert.ok(PLAN.PASS.length >= 1 && PLAN.TISCHE.length >= 2, `${o.id}: Pass, Tische`);
-    if (schoepft) assert.ok(PLAN.KESSEL_ORTE.length >= 2 && PLAN.SCHALEN.length >= 3, `${o.id}: Kessel, Schalen`); else assert.ok(PLAN.BRETTER.length >= 1 && PLAN.PFANNEN.length + PLAN.FRITTEUSEN.length >= 1, `${o.id}: Brett, Herd`);
+    assert.ok(fest || (PLAN.PASS.length >= 1 && PLAN.TISCHE.length >= 2), `${o.id}: Pass, Tische`);
+    if (fest) assert.ok(['beleg1', 'kiste1', 'kiste2', 'kiste3', 'rolltisch', 'tortenplatz'].every((id) => STATIONEN[id]), `${o.id}: Belegplatz, Kühlkisten, Rolltisch`); else if (schoepft) assert.ok(PLAN.KESSEL_ORTE.length >= 2 && PLAN.SCHALEN.length >= 3, `${o.id}: Kessel, Schalen`); else assert.ok(PLAN.BRETTER.length >= 1 && PLAN.PFANNEN.length + PLAN.FRITTEUSEN.length >= 1, `${o.id}: Brett, Herd`);
     for (const [id, s] of Object.entries(STATIONEN)) {      // irgendwo in Reichweite kann man stehen
       const w = RAUM[s.raum]; assert.ok(s.x >= w.x0 && s.x <= w.x1 && s.z >= w.z0 && s.z <= w.z1, `${o.id}: ${id} steht ausserhalb`);
       let nah = false; for (let a = 0; a < 6.3 && !nah; a += 0.2) for (const d of [0.5, 0.7, 0.9, 1.1]) if (frei(s.raum, s.x + Math.sin(a) * d, s.z + Math.cos(a) * d, 0.27) && Math.abs(s.x + Math.sin(a) * d) < 9) { const x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d; if (x > w.x0 + 0.2 && x < w.x1 - 0.2 && z > w.z0 + 0.2 && z < w.z1 - 0.2) { nah = true; break; } }
@@ -33,7 +34,7 @@ test('Jeder gebaute Ort hat einen Grundriss, in dem man an alles herankommt', ()
     }
     for (let i = 0; i < 4; i++) { const [x, z] = PLAN.START(i); assert.ok(frei('k', x, z, 0.27), `${o.id}: Koch ${i} steht zu Beginn in etwas drin`); }
     for (const raum of ['k', 's']) { const t = vorTuer(raum, 0.6); assert.ok(frei(raum, t.x, t.z, 0.27), `${o.id}: Vor der Tür (${raum}) steht etwas`); }
-    for (const z of gerichteVon(o.id).flatMap((g) => GERICHTE[g].teile)) { assert.ok(PLAN.VORRAT[ZUTATEN[z.z].aus?.z || z.z], `${o.id}: kein Vorrat für ${z.z}`); if (z.art === 'gekocht') assert.ok(PLAN.TOEPFE.length || PLAN.KESSEL_ORTE.length, `${o.id}: ${z.z} braucht einen Topf oder Kessel`); if (z.art === 'gebraten') assert.ok(PLAN.PFANNEN.length, `${o.id}: ${z.z} braucht eine Pfanne`); }      // aus: Die Rösti entsteht in der Pfanne aus Kartoffel
+    if (!fest) for (const z of gerichteVon(o.id).flatMap((g) => GERICHTE[g].teile)) { assert.ok(PLAN.VORRAT[ZUTATEN[z.z].aus?.z || z.z], `${o.id}: kein Vorrat für ${z.z}`); if (z.art === 'gekocht') assert.ok(PLAN.TOEPFE.length || PLAN.KESSEL_ORTE.length, `${o.id}: ${z.z} braucht einen Topf oder Kessel`); if (z.art === 'gebraten') assert.ok(PLAN.PFANNEN.length, `${o.id}: ${z.z} braucht eine Pfanne`); }      // aus: Die Rösti entsteht in der Pfanne aus Kartoffel
   }
   amOrt(FINALE);
 });
