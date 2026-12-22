@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { VERSION } from '../../src/gemeinsam/daten.js';
 import { LEITER, FINALE, regeln, datenVon } from '../../src/gemeinsam/orte/index.js';
+import { MUSTER } from '../../src/gemeinsam/bau.js';
 
 const W = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), WEB = join(W, 'build/web'), PAKET = join(W, 'build/server/muncler-server.mjs');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' };
@@ -76,6 +77,12 @@ try {
   let nahm = await tellerNehmen(a); pruefe(nahm === true, 'Allein: Mit der Taste E einen Teller vom Stapel genommen' + (nahm === true ? '' : ' ' + nahm));
   // Nicht eine feste Frist abwarten: Wo das Bild ohne Grafikkarte gerechnet wird (GitHub), dauern die ersten Bilder lange, und die Spielzeit läuft nur mit den Bildern
   const laeuft = await a.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [vor.t, vor.bilder], { timeout: 30000 }).then(() => true, () => false), nach = await lage(a); pruefe(laeuft, `Allein: Die Zeit läuft und es wird gezeichnet (${(nach.t - vor.t).toFixed(1)} s, ${nach.bilder - vor.bilder} Bilder)`);
+  // Jedes Raumprogramm muss sich in beiden Fassungen übersetzen lassen: mit Relief und schlicht (für langsame Geräte). Sonst fiele ein Fehler in der schlichten erst dem auf, dessen Bild dann schwarz bleibt
+  const kaputt = await a.evaluate((muster) => {
+    const w = M.welt, s = w.stoff.k, gl = w.r.getContext(), f = w.schattenfang, buehne = new w.szene.constructor(), alle = [];
+    for (const fein of [0, 1]) for (const q of [...muster.map((n) => s.fuer(n, true)), s.bild('moebel', true)]) { const m = q.clone(); m.defines = { ...q.defines, FEIN: fein, SONNE: fein }; buehne.add(new f.constructor(f.geometry, m)); alle.push([m, `Muster ${m.defines.MUSTER}${fein ? '' : ' schlicht'}`]); }
+    w.r.compile(buehne, w.kamera); const aus = alle.filter(([m]) => !gl.getProgramParameter(w.r.properties.get(m).currentProgram.program, gl.LINK_STATUS)).map((x) => x[1]); for (const [m] of alle) m.dispose(); return aus;
+  }, Object.values(MUSTER)); pruefe(!kaputt.length, `Jedes Raumprogramm lässt sich übersetzen, mit Relief und schlicht${kaputt.length ? ': nicht ' + kaputt.join(', ') : ''}`);
   // Zurück ins Menü: Das Titelbild spielt im Finale, dorthin muss das Bild vom ersten Ort zurückwechseln
   // Ist die Maus eingefangen (Linux), kommt kein Klick beim Menüknopf an: Dann gibt man sie frei wie mit Escape, und das Spiel macht das Menü selbst auf
   const verlassen = a.locator('#fenster button:has-text("Küche verlassen")'), warFrei = await a.evaluate(() => { if (!document.pointerLockElement) return true; document.exitPointerLock(); return false; });

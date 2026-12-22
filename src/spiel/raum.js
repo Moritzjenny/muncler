@@ -54,7 +54,7 @@ vec3 umher(vec3 r, float rau) {
   vec3 von = vec3(sondenVon.x - 0.25, 0.0, sondenVon.z - 0.25), bis = vec3(sondenBis.x + 0.25, 3.2, sondenBis.z + 0.25), p = clamp(vP, von + 0.05, bis - 0.05), k = max((von - p) / r, (bis - p) / r), d = p + r * min(min(k.x, k.y), k.z) - vec3((von.x + bis.x) * 0.5, 1.5, (von.z + bis.z) * 0.5);
   d = normalize(d); vec3 h = textureLod(spiegelbild, vec2(atan(d.z, d.x) * 0.1591549 + 0.5, acos(clamp(d.y, -1.0, 1.0)) * 0.3183099), rau * 5.2).rgb; h *= h * 4.0; return mix(vec3(dot(h, vec3(0.3, 0.55, 0.15))), h, 0.6);      // etwas entfärbt: Über einem Holzboden würde Gold sonst orange und Kupfer rot
 }
-#elif MUSTER == 25
+#elif TEIL == 2
 uniform vec3 sondenVon; uniform vec3 sondenBis;
 #endif
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }

@@ -20,6 +20,24 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: Raststätte, Mensa und Berghütte neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Dritte Runde des Umbaus nach Moritz' Wunsch («auch nicht nur bewegliche Objekte, auch statische, also Tische, Stühle, Raumdeko, Wände»):
+Nach dem Finale und dem Ochsen stehen jetzt auch in diesen drei Orten Möbel, Schilder und Deko aus Blender.
+
+- [x] **Raststätte:** Edelstahlküche mit Haube und Neonröhren, rote Schalenstühle, Tischplatten mit Alurand, Getränkeautomat, Zeitungsständer, und
+      vor dem Fenster Zapfsäule, Lastwagen und Reisecar im Regen
+- [x] **Mensa:** drei Kippkessel mit Nummer, Schöpftisch, Rollenbahn, Tablettwagen, lange Birkentische, Pausenplatz mit Schulhaus vor dem Fenster
+- [x] **Berghütte:** gusseiserner Holzofen, blaue Küchenfronten, Glocke, Wimpel, Laternen; draussen Picknicktische, Sonnenschirm, Skis
+      und verschneite Geländer
+- [x] Neue gemeinsame Sammlung `gastro` (43 Möbel für Grossküchen, 553 KB). Chilbi, Hochzeit, Speisewagen und die Lagerhalle brauchen sie auch
+- [x] **Der Raumbäcker macht das Netz nur noch dort fein, wo man es sieht:** Die zehn neu gebackenen Räume sind um ein Fünftel kleiner und zeichnen
+      ein Viertel bis fast die Hälfte weniger Dreiecke, bei gleichem Bild. Ein Bild dauert gleich lang wie vorher
+- [x] Beim allerersten Besuch steht das Titelbild nach 2.1 statt 1.8 s (es zeigt jetzt mehr Dinge aus Blender), im Spiel stockt weiterhin nichts
+- [x] **Neue Prüfung:** Die Probe im Browser übersetzt jedes Raumprogramm in beiden Fassungen. Damit wäre fast ein Fehler hochgegangen, der auf
+      langsamen Geräten Wiesen, Schnee und Himmel schwarz gelassen hätte
+- [ ] Als Nächstes: Speisewagen, Chilbi und Hochzeit, danach die Lagerhalle als Lobby (`docs/LAGERHALLE.md`)
+
 ## Neu: keine Aussetzer mehr beim Spielen, auch in der Ich-Sicht (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Moritz an der Raststätte, in der Ich-Sicht: «hatte Spikes, also Ruckler. Ist das wegen den Shadern und Grafikprogrammen?» Diesmal nicht: Beim
@@ -74,7 +92,7 @@ Fünfter Schritt der Grafikrunde: Holz, Marmor, Putz und Stoff sehen in allen 16
       keine Platte gleicht der nächsten
 - [x] Glanz nach Rauheit: Lampen und Fenster spiegeln sich in poliertem Marmor scharf, in Holz weich, in Putz gar nicht
 - [x] Keine senkrechten Striche mehr neben den Fenstern, weichere Lampenschatten auf Putz
-- [ ] Als Nächstes: Möbel der übrigen sechs Orte, danach die Lobby
+- [x] Als Nächstes: Möbel der übrigen sechs Orte, danach die Lobby (drei davon sind fertig, siehe oben)
 
 ## Neu: Möbel und Deko aus Blender, zuerst Finale und Goldener Ochsen (22.12.2026, nur Webseite, Version bleibt 16.9)
 
