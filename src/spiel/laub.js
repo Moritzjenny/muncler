@@ -13,6 +13,9 @@ const bild = new Texture(); bild.minFilter = LinearMipmapLinearFilter; bild.magF
 let bestellt = null; const da = { value: 0 };
 const holen = () => (bestellt ||= new Promise((ok) => new ImageBitmapLoader().setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).load(BILD, (b) => { bild.image = b; bild.needsUpdate = true; da.value = 1; ok(); }, undefined, () => ok())));
 
+/** Eingelöst, wenn das Bild der Blätter da ist (oder wenn es bisher niemand braucht) */
+export const laubDa = () => bestellt;
+
 const VS = `
 attribute vec3 ort; attribute vec3 ax; attribute vec3 ay; attribute vec4 farbe; attribute vec2 feld; uniform float zeit; uniform float da; varying vec2 vUv; varying vec3 vF; varying vec3 vA; varying vec3 vB; varying vec3 vP; varying float vK;
 void main() {

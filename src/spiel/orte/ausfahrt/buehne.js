@@ -5,6 +5,7 @@ import { stoff } from '../../../gemeinsam/bau.js';
 import { STATIONEN, THEKE, RAUM } from '../../../gemeinsam/grundriss.js';
 import { kaffeeVoll, steht } from '../../../gemeinsam/aktionen.js';
 import { KAFFEE } from '../../../gemeinsam/daten.js';
+import { draussen } from '../../licht.js';
 import { bauen } from '../../stoffe.js';
 import { ding } from '../../edel/dinge.js';
 import { kaffeetasse } from '../../geraete.js';
@@ -51,7 +52,7 @@ export const AUSFAHRT = {
     // Was es erst ab der zweiten Schicht gibt, trägt bis dahin einen Zettel
     w.zettel = {}; for (const [id, text, dx, dz, dreh, y] of [['kaffee', ['DEFEKT', 'Techniker kommt morgen'], 0, 0.14, 0, THEKE + 0.01], ['wurst', ['LEER', 'Lieferung morgen'], 0.2, 0, P2, 0.865], ['kartoffelsalat', ['AUS', 'morgen wieder'], 0, 0, 0, 0.86]]) { const st = STATIONEN[id], z = zettel(text); z.position.set(st.x + dx, y, st.z + dz); z.rotation.y = dreh; k.add(z); w.zettel[id] = z; }
     // Der Reisecar wartet rechts ausser Sicht und fährt vor, wenn er angekündigt ist
-    w.car = reisecar(); w.car.position.set(22, -0.02, RAUM.s.z0 - 5.6); s.add(w.car); w.carTempo = 0;
+    w.car = draussen(reisecar()); w.car.position.set(22, -0.02, RAUM.s.z0 - 5.6); s.add(w.car); w.carTempo = 0;
     w.regen = new InstancedMesh(new BoxGeometry(0.012, 0.34, 0.012), new MeshBasicMaterial({ color: 0xc9d8e2, transparent: true, opacity: 0.5 }), REGEN); w.regen.frustumCulled = false; s.add(w.regen);
     w.tropfen = Array.from({ length: REGEN }, (_, i) => ({ x: -9 + ((i * 7.31) % 20), z: RAUM.s.z0 - 0.5 - ((i * 3.77) % 9), y: (i * 1.93) % 4.2, v: 7.5 + (i % 5) * 0.6 }));
     // Titelbild: Dort schaut man von vorne über die Wände hinweg in den Raum. Eine Decke schliesst ihn, knapp unter der Oberkante der Wände (in der Ich-Sicht ist sie gebacken, im Blick von oben wäre sie im Weg)

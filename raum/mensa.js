@@ -20,7 +20,7 @@ const FK = [-2.95, 2.35, 1.98, 2.7], FS = [-2.5, 2.9, 0.96, 2.5];      // Fenste
 const A = {
   kachel: stoff(0x8fb59a, { art: 'glanz', muster: M.kacheln }), kachelHell: stoff(0xb4d0b4, { art: 'glanz', muster: M.kacheln }), streifen: stoff(0xf4bb2e, { art: 'glanz', muster: M.kacheln }), creme: stoff(0xf4e6b6, { art: 'glanz', muster: M.kacheln }),
   boden: stoff(0x86a48f, { art: 'glanz', muster: M.kacheln }), stahl: stoff(0xb6afa4, { art: 'metall', rau: 0.45 }), blech: stoff(0x9d968e, { art: 'metall', rau: 0.7 }), stahlDunkel: stoff(0x6c6661, { art: 'metall', rau: 0.6 }), eisen: stoff(0x37302e, { art: 'metall', rau: 0.6 }),
-  gelb: stoff(0xf2b21f, { art: 'glanz' }), gelbHell: stoff(0xf8cf55, { art: 'glanz' }), gruen: stoff(0x86b08e, { art: 'glanz' }), gruenDunkel: stoff(0x5f8f72, { art: 'glanz' }), blau: stoff(0x517eb0, { art: 'glanz' }), blauDunkel: stoff(0x3d6394, { art: 'glanz' }),
+  gelb: stoff(0xf2b21f, { art: 'glanz' }), gelbHell: stoff(0xf8cf55, { art: 'glanz' }), gruen: stoff(0x86b08e, { art: 'glanz' }), gruenDunkel: stoff(0x5f8f72, { art: 'glanz' }), gruenHell: stoff(0xb4d0b4, { art: 'glanz' }), blau: stoff(0x517eb0, { art: 'glanz' }), blauDunkel: stoff(0x3d6394, { art: 'glanz' }),
   birke: stoff(0xe8bb73, { muster: M.holzX }), birkeZ: stoff(0xe8bb73, { muster: M.holzZ }), holz: stoff(0xb9824a, { muster: M.holzX }), fenster: stoff(0x36545b), weiss: stoff(0xf6f1e6, { art: 'glanz' }), schwarz: stoff(0x1f1c1c), gummi: stoff(0x2a2624),
   papier: stoff(0xe9dcc0), sack: stoff(0xd9c7a0), karton: stoff(0xbd8d58), kartonDunkel: stoff(0x9c7242), rot: stoff(0xb53622, { art: 'glanz' }), grau: stoff(0x8e9499, { art: 'glanz' }), tuchGelb: stoff(0xf2c23a), tuchWeiss: stoff(0xf6efe2),
   blatt: stoff(0x5aa343), blattDunkel: stoff(0x3f8236), topfErde: stoff(0xb86a42), bluete: stoff(0xf6cf2f), lampe: stoff(0xfff4d6, { leucht: 3.4 }), zifferblatt: stoff(0xf8f1dc, { leucht: 0.25 }),
@@ -62,7 +62,7 @@ function rahmen(b, x, z0, z1, y0, y1, s = A.gelb, unten = false) { b.mit(s); for
 function stuhl(b, s, hell) {
   b.mit(A.stahl); for (const x of [-0.17, 0.17]) { b.rohr([[x * 1.15, 0, 0.19], [x, 0.4, 0.14]], 0.014, 5); b.rohr([[x * 1.15, 0, -0.21], [x, 0.4, -0.15], [x, 0.74, -0.2]], 0.014, 5); }
   b.mit(s).kasten(-0.2, 0.4, -0.18, 0.2, 0.44, 0.19, 0.03); b.mit(hell).kasten(-0.18, 0.435, -0.16, 0.18, 0.452, 0.17, 0.02);
-  b.mit(s).in(() => { b.schieb(0, 0, -0.2); b.drehX(-0.12); b.prisma([[-0.19, 0.5], [0.19, 0.5], [0.2, 0.78], [0.15, 0.88], [-0.15, 0.88], [-0.2, 0.78]], -0.02, 0.02, 0.016); });
+  b.mit(s).in(() => { b.schieb(0, 0.4, -0.15); b.drehX(-0.146); b.prisma([[-0.19, 0.13], [0.19, 0.13], [0.2, 0.39], [0.15, 0.49], [-0.15, 0.49], [-0.2, 0.39]], -0.004, 0.028, 0.016); });      // Die Lehne sitzt vorne auf den beiden Stangen und ist gleich geneigt wie sie (Moritz: Sie schwebte dahinter)
 }
 /** Topfpflanze, steht auf y = 0 */
 function pflanze(b, gross = 1, samen = 4) { b.mit(A.topfErde).dreh([[0.1 * gross, 0], [0.14 * gross, 0.2 * gross], [0.15 * gross, 0.21 * gross]], 10, { boden: true }); const r = zufall(samen); for (let i = 0; i < 18; i++) b.in(() => { b.drehY(i * 2.4); b.drehZ(0.25 + r() * 1.0); b.schieb((0.1 + r() * 0.18) * gross, 0.16 * gross, 0); b.mit(i % 2 ? A.blatt : A.blattDunkel); b.mass(1, 0.3, 0.6); b.kugel(0.09 * gross, 0, 0.2, i + 2); }); }
@@ -231,7 +231,7 @@ function kLinks(b, v = VK) {
     b.mit(A.gelb).kasten(x1 + 0.014, 1.52, z0 + 0.12, x1 + 0.018, 1.7, z0 + 0.42, 0); }
   // Tiefkühltruhe mit Schiebedeckel
   { const z0 = S.erbse.z - 0.5, z1 = S.erbse.z + 0.5, h = S.erbse.h; b.mit(A.stahlDunkel).kasten(x0 + 0.05, 0, z0 + 0.04, x1 - 0.05, 0.06, z1 - 0.04, 0); b.mit(A.weiss).kasten(x0, 0.06, z0, x1, h - 0.06, z1, 0.03); b.mit(A.blech).kasten(x0, h - 0.06, z0 - 0.01, x1 + 0.015, h, z1 + 0.01, 0.02);
-    b.mit(A.scheibe).kasten(x0 + 0.1, h, z0 + 0.06, x1 - 0.06, h + 0.008, S.erbse.z + 0.1, 0.004); b.mit(A.stahl).kasten(x1 - 0.1, h + 0.008, z0 + 0.2, x1 - 0.07, h + 0.03, S.erbse.z - 0.05, 0.006); b.mit(A.kachelHell); b.bei(x1 + 0.003, 0.5, S.erbse.z, () => { b.drehY(P2); for (let i = 0; i < 3; i++) b.in(() => { b.drehZ((i * Math.PI) / 3); b.kasten(-0.09, -0.012, 0, 0.09, 0.012, 0.003, 0); }); }); }
+    b.mit(A.scheibe).kasten(x0 + 0.1, h, z0 + 0.06, x1 - 0.06, h + 0.008, S.erbse.z + 0.1, 0.004); b.mit(A.stahl).kasten(x1 - 0.1, h + 0.008, z0 + 0.2, x1 - 0.07, h + 0.03, S.erbse.z - 0.05, 0.006); b.mit(A.gruenHell); b.bei(x1 + 0.003, 0.5, S.erbse.z, () => { b.drehY(P2); for (let i = 0; i < 3; i++) b.in(() => { b.drehZ((i * Math.PI) / 3); b.kasten(-0.09, -0.012, 0, 0.09, 0.012, 0.003, 0); }); }); }
   // Palette mit Säcken (Kartoffelflocken), Palette mit Schachteln (Penne)
   const palette = () => { b.mit(A.holz); for (const z of [-0.36, 0, 0.36]) b.kasten(-0.42, 0, z - 0.06, 0.42, 0.09, z + 0.06, 0.006); for (let i = 0; i < 5; i++) b.kasten(-0.42 + i * 0.18, 0.09, -0.44, -0.3 + i * 0.18, 0.115, 0.44, 0.004); };
   b.bei(-3.54, 0, S.stock.z, () => { palette(); const r = zufall(3); for (let i = 0; i < 5; i++) b.bei((r() - 0.5) * 0.04, 0.12 + i * 0.152, (r() - 0.5) * 0.05, () => { b.drehY((r() - 0.5) * 0.16); b.mit(A.sack).kasten(-0.38, 0, -0.3, 0.38, 0.15, 0.3, 0.06); b.mit(A.gelb).kasten(0.376, 0.03, -0.16, 0.384, 0.12, 0.16, 0); }); });
@@ -358,7 +358,7 @@ function rollenbahn(b) {
 function langtisch(b, ids, reihe) {
   const xs = ids.map((id) => S[id].x), x0 = Math.min(...xs) - 0.5, x1 = Math.max(...xs) + 0.5, tz = S[ids[0]].z, z0 = tz - 0.37, z1 = tz + 0.37;
   b.mit(A.stahl); for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.08, z1 - 0.08]) b.rohr([[x, 0, z], [x, TISCH - 0.04, z]], 0.02, 6); b.mit(A.blech).kasten(x0 + 0.08, TISCH - 0.07, z0 + 0.05, x1 - 0.08, TISCH - 0.035, z1 - 0.05, 0.006); b.mit(A.birke).kasten(x0, TISCH - 0.035, z0, x1, TISCH, z1, 0.02);
-  ids.forEach((id, i) => b.bei(S[id].x, 0, S[id].z - STUHL + 0.06, () => stuhl(b, (i + reihe) % 2 ? A.gruen : A.gelb, (i + reihe) % 2 ? A.kachelHell : A.gelbHell)));
+  ids.forEach((id, i) => b.bei(S[id].x, 0, S[id].z - STUHL + 0.06, () => stuhl(b, (i + reihe) % 2 ? A.gruen : A.gelb, (i + reihe) % 2 ? A.gruenHell : A.gelbHell)));
   // Blumen und Streuer in der Mitte
   b.bei((x0 + x1) / 2 + 0.02, TISCH, tz + 0.2, () => { b.mit(A.stahl).dreh([[0.03, 0], [0.036, 0.02], [0.026, 0.09]], 8, { boden: true }); const r = zufall(7 + reihe); for (let i = 0; i < 6; i++) b.bei((r() - 0.5) * 0.07, 0.13 + r() * 0.04, (r() - 0.5) * 0.07, () => { b.mit(A.bluete); b.kugel(0.024, 0, 0.2, i); }); b.mit(A.blattDunkel).rohr([[0, 0.08, 0], [0, 0.13, 0]], 0.012, 5); });
   b.bei((x0 + x1) / 2 - 0.16, TISCH, tz + 0.22, () => { b.mit(A.weiss).dreh([[0.022, 0], [0.026, 0.01], [0.02, 0.07]], 8, { boden: true }); b.mit(A.stahl).dreh([[0.02, 0.07], [0.016, 0.088], [0, 0.092]], 8); });
@@ -392,7 +392,7 @@ function sVorderwand(b) {
   const z = G.z1, hz = [0, 1, z + 9];
   kacheln(b, [G.x0, z], [G.x1, z], 0, H, hz, A.creme); b.mit(A.birke).kasten(G.x0, H, z - 0.07, G.x1, H + RAND, z, 0.02);
   // Anschlagbrett mit Zetteln
-  b.mit(A.holz).kasten(-1.6, 1.05, z - 0.03, 0.2, 2.0, z, 0.008); { const r = zufall(12); for (let i = 0; i < 7; i++) { const x = -1.45 + (i % 4) * 0.4 + r() * 0.05, y = 1.15 + Math.floor(i / 4) * 0.42 + r() * 0.05; b.mit([A.papier, A.gelbHell, A.kachelHell, A.weiss][i % 4]).kasten(x, y, z - 0.036, x + 0.28, y + 0.34, z - 0.03, 0); b.mit(A.rot).bei(x + 0.14, y + 0.32, z - 0.04, () => b.kugel(0.014, 0, 0)); } }
+  b.mit(A.holz).kasten(-1.6, 1.05, z - 0.03, 0.2, 2.0, z, 0.008); { const r = zufall(12); for (let i = 0; i < 7; i++) { const x = -1.45 + (i % 4) * 0.4 + r() * 0.05, y = 1.15 + Math.floor(i / 4) * 0.42 + r() * 0.05; b.mit([A.papier, A.gelbHell, A.gruenHell, A.weiss][i % 4]).kasten(x, y, z - 0.036, x + 0.28, y + 0.34, z - 0.03, 0); b.mit(A.rot).bei(x + 0.14, y + 0.32, z - 0.04, () => b.kugel(0.014, 0, 0)); } }
   // Garderobe mit einer vergessenen Jacke
   b.mit(A.stahl).kasten(1.2, 1.62, z - 0.06, 2.9, 1.65, z - 0.03, 0.006); for (const x of [1.4, 1.8, 2.2, 2.6]) b.kasten(x - 0.012, 1.56, z - 0.09, x + 0.012, 1.63, z - 0.06, 0.004); b.mit(A.blau).kasten(1.58, 0.95, z - 0.14, 2.02, 1.6, z - 0.06, 0.03);
   // Abfalleimer

@@ -5,14 +5,16 @@ import { hatGeraet, steht } from '../gemeinsam/aktionen.js';
 import { regeln, FINALE } from '../gemeinsam/orte/index.js';
 import { BUEHNEN } from './orte/buehnen.js';
 import { scheite } from './orte/huette/dinge.js';      // Berghütte
-import { raumAusDatei, raumStoff, schaltbar, glanzlichter, feinheit } from './raum.js';
+import { raumAusDatei, raumStoff, schaltbar, glanzlichter, feinheit, andereFeinheit } from './raum.js';
 import { Guete } from './guete.js';
+import { Vorwaermer } from './vorwaermen.js';
+import { bildchenVoraus } from './bildchen.js';
 import { LICHT, scheinAn } from './licht.js';
 import { dunst } from './dunst.js';
 import { laub } from './laub.js';
 import { spiegeln } from './stoffe.js';
 import { spiegelnEdel } from './edel/schneider.js';
-import { dingeAnziehen, spiegelnDinge } from './edel/dinge.js';
+import { dingeAnziehen, musterDing, spiegelnDinge } from './edel/dinge.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
 import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
 import { zugDing } from './orte/zug/dinge.js';
@@ -74,7 +76,7 @@ export class Welt {
   constructor(leinwand) {
     this.pixel = { value: 400 };      // halbe Bildhöhe in Bildpunkten: So gross zeichnet dunst.js den Staub
     const r = (this.r = new WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' }));
-    r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; { const g = r.getContext(), i = g.getExtension('WEBGL_debug_renderer_info'), karte = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); this.guete = new Guete(window.devicePixelRatio, /swiftshader|llvmpipe|software|basic render/i.test(karte)); } r.setPixelRatio(this.guete.wert); dingeAnziehen(r);
+    r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; { const g = r.getContext(), i = g.getExtension('WEBGL_debug_renderer_info'), karte = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); this.guete = new Guete(window.devicePixelRatio, /swiftshader|llvmpipe|software|basic render/i.test(karte)); } r.setPixelRatio(this.guete.wert); dingeAnziehen(r); this.waermer = new Vorwaermer(r);
     this.szene = new Scene(); this.szene.background = new Color(HINTERGRUND); this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
     this.himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.1); this.sonne = new DirectionalLight(0xfff0d4, 2.3); this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.radius = 3.5; this.sonne.shadow.bias = -0.0008; this.sonne.shadow.normalBias = 0.004; Object.assign(this.sonne.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.3, far: 5 }); this.sonne.shadow.intensity = 0; this.szene.add(this.himmel, this.sonne, this.sonne.target);
     this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.raum = 'k'; this.ort = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
@@ -82,7 +84,7 @@ export class Welt {
     this.figuren = new Map(); this.gaeste = new Map(); this.tabletts = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.hilfQ = new Quaternion(); this.angekommen = null; this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
     this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.mottos = []; this.zuglicht = 0; this.sonnenschein = 1;
     // Ich-Sicht: Blick aus den eigenen Augen. Was man trägt, wird über das fertige Bild gezeichnet (eigene kleine Bühne), damit es nie in einer Wand steckt
-    this.ichSicht = false; this.ichNah = 0; this.ichHoch = AUGE; this.ichRoll = 0; this.nurIch = {}; this.handSzene = new Scene(); this.handKamera = new PerspectiveCamera(52, 1, 0.02, 6); this.handHalter = gr(this.handSzene); this.handLicht = [new HemisphereLight(0xffe6c8, 0x9a5c38, 2.2), new DirectionalLight(0xfff0d4, 2.1)]; this.handLicht[1].position.set(-1, 2, 1.4); this.handSzene.add(...this.handLicht);
+    this.ichSicht = false; this.ichNah = 0; this.ichHoch = AUGE; this.ichRoll = 0; this.nurIch = {}; this.handSzene = new Scene(); this.handKamera = new PerspectiveCamera(52, 1, 0.02, 6); this.handHalter = gr(this.handSzene); this.handLicht = [new HemisphereLight(0xffe6c8, 0x9a5c38, 2.2), new DirectionalLight(0xfff0d4, 2.1)]; this.handLicht[1].position.set(-1, 2, 1.4); this.handLicht[1].castShadow = true; this.handLicht[1].shadow.intensity = 0; this.handSzene.add(...this.handLicht);      // dieselben Lichter wie im Raum (der Schatten bleibt unsichtbar): Dann passen dieselben Grafikprogramme, und wer zum ersten Mal einen Teller nimmt, wartet nicht auf neue
     this.einrichten(); this.groesse(); addEventListener('resize', () => this.groesse());
   }
   /** Ein gebackener Raum ist geladen. ort: wo er steht. Ins Bild kommt er, wenn die Bühne gerade an diesem Ort ist */
@@ -92,13 +94,18 @@ export class Welt {
   /** Was zu einem gebackenen Raum dazukommt: die Möbel aus Blender (raum.js), das Laub auf Bäumen und Hecken, Sonnenstrahlen, Lichtkegel und Staub. Hängt an m.userData.dazu */
   belebt(m, raum, ort) { const R = (planVon(ort) || PLAN).RAUM[raum]; m.userData.dazu = [...m.userData.moebel, laub(m, R), m.userData.schein && dunst(m.userData.schein, R, this.pixel)].filter(Boolean); return m; }
   /** Die Bildgüte hat sich geändert (guete.js). Schlicht: für langsame Geräte, Räume ohne Relief, Glanzlichter, Sonnenflecken, Dunst und einzelne Blätter, dafür flüssig */
-  gueteAn() { this.r.setPixelRatio(this.guete.wert); this.groesse(); for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.bautenAn(); }
+  gueteAn() {
+    this.schaerfe(this.guete.schlicht); const S = [this.stoff.k, this.stoff.s], raum = this.bauten[this.ort]?.s || this.bauten[this.ort]?.k, wechseln = () => { for (const s of S) feinheit(s, !this.guete.schlicht); this.bautenAn(); };
+    if (!raum || S.every((s) => s.fein === (this.guete.schlicht ? 0 : 1))) wechseln(); else this.waermer.waerme(...(this.andere = andereFeinheit(S, raum))).then(wechseln);      // die andere Fassung zuerst einrichten, sonst stockt es genau dort, wo es ohnehin schon zäh ist
+  }
   /** Laub und Dunst eines Raums zeigen oder nicht. Schlicht: Vom Laub bleiben nur die ganzen Bäume, denn die bestehen allein aus ihrer Karte. Alles andere hat einen Kern, der auch ohne Blätter stimmt */
   dazuAn(m, an) { const s = this.guete.schlicht; for (const x of m.userData.dazu) { const { alle, baeume, fest } = x.userData; if (alle) x.geometry.instanceCount = s ? baeume : alle; x.visible = an && (!s || fest || baeume > 0); } }
   /** Hängt die gebackenen Räume des Orts ein, an dem die Bühne steht */
   bautenAn() { const B = this.bauten[this.ort] || {}; this.nurIch = {}; for (const r of ['k', 's']) { if (B[r]) glanzlichter(this.stoff[r], B[r].userData.lampen, B[r].userData.schein?.rundum); const dazu = (m) => { if (m.parent !== this.raeume[r]) this.raeume[r].add(m); for (const x of m.userData.dazu) if (x.parent !== this.raeume[r]) this.raeume[r].add(x); this.dazuAn(m, true); }; if (B[r]) dazu(B[r]); const i = B['ich' + r]; if (i) { dazu(i); this.nurIch[r] = i; } } this.wandschrift = this.ort === FINALE ? this.schriftSchalter : null; this.wandschrift?.(!this.istTitel); this.sichtAn(); }
-  /** Sind die Räume dieses Orts schon geladen? */
-  hatBauten(ort) { const B = this.bauten[ort]; return !!(B?.k && B?.s); }
+  /** Bereitet alles vor, was an diesem Ort fest dasteht, und die losen Dinge, die es nur dort gibt. Eingelöst, wenn man ihn betreten kann, ohne dass etwas stockt (vorwaermen.js) */
+  waerme(ort) { return Promise.all([this.waermer.waermeVorrat(), this.waermer.waerme(Object.values(this.bauten[ort] || {}).flatMap((m) => [m, ...m.userData.dazu]), musterDing('dinge'), musterDing(ort))]); }
+  /** Danach in Ruhe, was erst später gebraucht wird: die Bildchen für die Zettel */
+  waermeRest(ort) { for (const f of bildchenVoraus(this, ort)) this.waermer.nebenbei(f); return this.waermer.waerme(); }
   /** Umzug: Die Bühne steht ab jetzt an diesem Ort. Alles Eingerichtete wird nach dessen Grundriss neu gebaut, die gebackenen Räume kommen dazu (sobald sie geladen sind) */
   ortWechseln(ort) {
     const p = amOrt(ort); if (p.id === this.ort) return false; this.ort = p.id; this.sonnenschein = 1; for (const r of ['k', 's']) this.raeume[r].clear(); this.boeden.clear(); this.pfuetzen.clear(); for (const b of this.flugbilder.values()) this.szene.remove(b.g); this.flugbilder.clear(); for (const b of this.tabletts.values()) b.g.removeFromParent();
@@ -111,7 +118,14 @@ export class Welt {
   /** Titelbild: Dort steht das grosse Logo davor, also verschwindet derselbe Schriftzug an der Wand */
   set titel(an) { this.istTitel = an; this.wandschrift?.(!an); this.sichtAn(); }
   get titel() { return this.istTitel; }
-  groesse() { const b = innerWidth, h = innerHeight; this.r.setSize(b, h, false); this.seite = b / h; this.kamera.aspect = this.seite; this.kamera.updateProjectionMatrix(); this.handKamera.aspect = this.seite; this.handKamera.updateProjectionMatrix(); this.b = b; this.h = h; }
+  groesse() { const b = innerWidth, h = innerHeight; this.r.setSize(b, h, false); this.seite = b / h; this.kamera.aspect = this.seite; this.kamera.updateProjectionMatrix(); this.handKamera.aspect = this.seite; this.handKamera.updateProjectionMatrix(); this.b = b; this.h = h; this.schaerfe(); }
+  /** So fein wird gezeichnet (guete.js). Eine neue Leinwand anzulegen hält das Bild eine Zehntelsekunde an. Darum bleibt sie, und gemalt wird nur noch auf einen Teil davon (unten links), den der Browser aufs
+   *  ganze Fenster streckt. neu: Gerade schaut niemand hin (Umzug, Zeitung), oder das Gerät ist so langsam, dass sich auch die kleinere Leinwand lohnt */
+  schaerfe(neu = false) {
+    const r = this.r, g = this.guete; if (neu && Math.abs(r.getPixelRatio() - g.wert) > 0.01) r.setPixelRatio(g.wert);
+    const d = r.getPixelRatio(), q = Math.min(1, g.wert / d), s = r.domElement.style, [b, h] = [this.b, this.h].map((x) => (q < 1 ? Math.ceil(x * q * d + 1) / d : x));      // ein Punkt mehr, damit am Rand kein Strich bleibt
+    r.setViewport(0, 0, b, h); this.pixel.value = (h * d) / 2; s.transformOrigin = '0 100%'; s.transform = q < 1 ? `scale(${1 / q})` : '';
+  }
 
   /** Alles, was in den Räumen steht und sich bewegt oder ändert, nach dem Grundriss des Orts (PLAN). Bei jedem Umzug wird es neu gebaut */
   einrichten() {
@@ -378,7 +392,7 @@ export class Welt {
   /** Punkt in der Welt → Bildschirm (in Pixeln); hinter der Kamera: null */
   schirm(x, y, z) { const v = (this.v ||= new Vector3()).set(x, y, z).project(this.kamera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.b, y: (-v.y * 0.5 + 0.5) * this.h }; }
   bild() {
-    this.pixel.value = this.r.domElement.height / 2; this.r.render(this.szene, this.kamera); if (!this.handAn || !this.ichSicht || this.mini) return;
+    this.r.render(this.szene, this.kamera); if (!this.handAn || !this.ichSicht || this.mini) return;
     // Die eigenen Hände stehen auf ihrer eigenen kleinen Bühne: Damit auch sie das Licht des Raums bekommen, sagt zumRaum, wo diese Bühne im Raum steht (vor den Augen)
     LICHT.zumRaum.value.copy(this.kamera.matrixWorld); this.r.autoClear = false; this.r.clearDepth(); this.r.render(this.handSzene, this.handKamera); this.r.autoClear = true; LICHT.zumRaum.value.identity();
   }

@@ -78,11 +78,9 @@ function weicheForm(l) {
 // Abgerundete Modelle teilen sich Eckpunkte. So interpoliert die GPU die Normalen
 // auf der Haut und dem Stoff. Unterschiedliche Farben bleiben an der Naht getrennt.
 const weich = new Map();
+/** Der Werkstoff der abgerundeten Modelle (auch für den Vorrat in vorwaermen.js) */
+export function weicher(material) { if (!weich.has(material)) weich.set(material, material.clone()); return weich.get(material); }
 function rundeForm(liste, material) {
-  if (!weich.has(material)) {
-    const m = material.clone();
-    weich.set(material, m);
-  }
   const punkte = new Map(), ort = [], farben = [], index = [];
   for (const [a, b, c, s] of liste) {
     for (const p of [a, b, c]) {
@@ -103,7 +101,7 @@ function rundeForm(liste, material) {
   g.setAttribute('color', new BufferAttribute(new Float32Array(farben), 3));
   g.setIndex(index);
   g.computeVertexNormals();
-  return new Mesh(g, weich.get(material));
+  return new Mesh(g, weicher(material));
 }
 
 /** Macht aus einem Bau ein Objekt. Alles Gleichartige wird zu einem einzigen Netz verschmolzen. */

@@ -72,6 +72,8 @@ const SAMMLUNGEN = Object.fromEntries(Object.keys(DATEIEN).map((n) => [n, new Sa
 /** Ein Ding als Netz: «pfanne» aus der allgemeinen Sammlung, «huette/caquelon» aus der eines Orts. Teile, die sich bewegen, heissen «ding.teil» und sind eigene Netze */
 export function ding(name, ton = null, auf = null) { const [wo, was] = name.includes('/') ? name.split('/') : ['dinge', name], S = SAMMLUNGEN[wo], m = new Mesh(S.form(was, ton, auf), S.stoff); m.castShadow = m.receiveShadow = true; return m; }
 
+/** Irgendein Ding aus dieser Sammlung, oder null. Damit lernt die Grafikkarte ihren Werkstoff kennen (vorwaermen.js) */
+export const musterDing = (name) => { const erstes = SAMMLUNGEN[name]?.roh?.keys().next().value; return erstes ? ding(`${name}/${erstes}`) : null; };
 /** Wie die Dinge einer Sammlung heissen (für den Kontaktbogen und die Prüfungen) */
 export const dingNamen = (name) => [...(SAMMLUNGEN[name].roh?.keys() || [])];
 

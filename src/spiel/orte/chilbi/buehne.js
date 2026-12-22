@@ -4,6 +4,7 @@
 import { Group, Color } from 'three';
 import { stoff } from '../../../gemeinsam/bau.js';
 import { STATIONEN, PLAN } from '../../../gemeinsam/grundriss.js';
+import { draussen } from '../../licht.js';
 import { bauen } from '../../stoffe.js';
 
 import { musikant } from './kapelle.js';
@@ -39,7 +40,7 @@ export const CHILBI = {
     const B = PLAN.BUEHNE, R = PLAN.RIESENRAD, dz = PLAN.SCHIENE.durch.dz, n = 12, c = (w.chilbi = { leute: [], raeder: [], t: 0, hoch: 0, einsatz: -10, spieltBis: 0, zaehlt: -9, puff: 0, rost: {} });      // dz: Der Festplatz liegt aus dem Wagen gesehen um so viel weiter hinten
     for (const [raum, z0] of [[s, 0], [k, dz]]) {
       [-1.2, -0.4, 0.4, 1.2].forEach((x, i) => { const m = musikant(i); m.position.set(B.x + x, B.h, B.z + z0 + 0.02); m.scale.set(i === 0 ? -0.94 : 0.94, 0.94, 0.94); raum.add(m); c.leute.push(m); });
-      const g = new Group(), dreht = rad(R.r, n), gondeln = Array.from({ length: n }, (_, i) => gondel(i)); g.position.set(R.x, R.y, R.z + z0); g.add(dreht, ...gondeln); raum.add(g); c.raeder.push({ dreht, gondeln });
+      const g = new Group(), dreht = rad(R.r, n), gondeln = Array.from({ length: n }, (_, i) => gondel(i)); g.position.set(R.x, R.y, R.z + z0); g.add(dreht, ...gondeln); raum.add(draussen(g)); c.raeder.push({ dreht, gondeln });
     }
     for (const id of PLAN.PFANNEN) if (STATIONEN[id].rost) c.rost[id] = { a: 0, v: 0 };
   },

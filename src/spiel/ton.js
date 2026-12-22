@@ -21,18 +21,26 @@ const DURCH = { k: [1.5, 0.21, 520], s: [1, 0.15, 420] };
 export class Ton {
   constructor() { this.c = null; this.werte = { musik: 0.55, effekte: 0.8 }; this.wo = 's'; this.hektik = 0; this.hoch = 1; this.an = true; this.spieler = { k: null, s: null }; }
   /** Erst nach dem ersten Klick oder Tastendruck erlaubt der Browser Ton */
-  start() {
-    if (this.c) { if (this.c.state === 'suspended' && this.an) this.c.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  /** Bei jedem Klick und jeder Taste: Vorher darf der Browser keinen Ton machen */
+  start() { this.aufbauen(); if (this.c?.state === 'suspended' && this.an) this.c.resume(); }
+  aufbauen() {
+    if (this.c) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const c = (this.c = new C({ latencyHint: 'interactive' })); this.haupt = c.createGain(); const k = c.createDynamicsCompressor(); k.threshold.value = -9; k.knee.value = 8; k.ratio.value = 9; k.attack.value = 0.003; k.release.value = 0.14; this.haupt.connect(k).connect(c.destination);
-    const n = c.sampleRate * 2, r = (this.rausch = c.createBuffer(1, n, c.sampleRate)), d = r.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    const kn = (this.knister = c.createBuffer(1, n, c.sampleRate)), e = kn.getChannelData(0); let h = 0; for (let i = 0; i < n; i++) { if (Math.random() < 0.0016) h = Z(0.3, 1); e[i] = (Math.random() * 2 - 1) * (0.2 + h); h *= 0.993; }
-    const hall = (dauer, hell) => { const l = Math.floor(c.sampleRate * dauer), b = c.createBuffer(2, l, c.sampleRate); for (let q = 0; q < 2; q++) { const x = b.getChannelData(q); let t = 0; for (let i = 0; i < l; i++) { t += (Math.random() * 2 - 1 - t) * hell; x[i] = t * (1 - i / l) ** 2.6; } } const v = c.createConvolver(); v.buffer = b; return v; };
-    const raum = (dauer, hell, nass) => { const ein = c.createGain(), tief = c.createBiquadFilter(), aus = c.createGain(), v = hall(dauer, hell), w = c.createGain(); tief.type = 'lowpass'; tief.frequency.value = 18000; tief.Q.value = 0.3; w.gain.value = nass; ein.connect(tief); ein.connect(v); v.connect(w).connect(tief); tief.connect(aus).connect(this.haupt); const m = c.createGain(), f = c.createGain(); m.connect(ein); f.connect(ein); return { ein, tief, aus, musik: m, effekt: f }; };
-    this.kanal = { k: raum(0.45, 0.5, 0.35), s: raum(1.7, 0.28, 0.5) }; this.nah = c.createGain(); this.nah.connect(this.haupt); const ui = c.createGain(); ui.gain.value = 0.25; this.nah.connect(ui).connect(this.kanal.k.ein);
+    const puffer = (name) => { const l = this.gewuerfelt(name), b = c.createBuffer(l.length, l[0].length, c.sampleRate); l.forEach((x, i) => b.copyToChannel(x, i)); return b; }; this.rausch = puffer('rausch'); this.knister = puffer('knister');
+    const raum = (hall, nass) => { const ein = c.createGain(), tief = c.createBiquadFilter(), aus = c.createGain(), v = c.createConvolver(), w = c.createGain(); v.buffer = puffer(hall); tief.type = 'lowpass'; tief.frequency.value = 18000; tief.Q.value = 0.3; w.gain.value = nass; ein.connect(tief); ein.connect(v); v.connect(w).connect(tief); tief.connect(aus).connect(this.haupt); const m = c.createGain(), f = c.createGain(); m.connect(ein); f.connect(ein); return { ein, tief, aus, musik: m, effekt: f }; };
+    this.kanal = { k: raum('hallKueche', 0.35), s: raum('hallSaal', 0.5) }; this.nah = c.createGain(); this.nah.connect(this.haupt); const ui = c.createGain(); ui.gain.value = 0.25; this.nah.connect(ui).connect(this.kanal.k.ein);
     this.dauer = { braten: this.schleife(this.knister, 'bandpass', 5200, 0.5), fett: this.schleife(this.rausch, 'highpass', 6500, 0.4), herd: this.schleife(this.knister, 'bandpass', 4200, 0.6, this.kanal.k.effekt), feuer: this.schleife(this.knister, 'lowpass', 900, 0.6, this.kanal.k.effekt), abzug: this.schleife(this.rausch, 'lowpass', 150, 0.5, this.kanal.k.effekt), giessen: this.schleife(this.rausch, 'bandpass', 700, 2), zug: this.schleife(this.rausch, 'lowpass', 85, 0.8), schiene: this.schleife(this.rausch, 'bandpass', 1500, 0.4), saal: this.schleife(this.rausch, 'bandpass', 420, 0.7, this.kanal.s.effekt) }; this.dauer.abzug.gain.value = 0.1; this.dauer.saal.gain.value = 0.012;
+    for (const x of ['sawtooth', 'triangle', 'square']) c.createOscillator().type = x;      // Jede dieser Wellen rechnet der Browser beim ersten Mal: lieber jetzt als mitten im Spiel
     this.setze(); this.raum(this.wo, true); this.stufen = { kochen: 0 }; this.instrumente(); this.takt = { t: c.currentTime + 0.3, n: 0 };
     setInterval(() => this.vorausplanen(), 70); this.geklapper = c.currentTime + 2; this.gemurmel = c.currentTime + 1; this.blubb = 0;
   }
+  /** Rauschen, Knistern und der Nachhall beider Räume, je einmal gewürfelt: eine Liste je Ohr. Gerechnet für 48000 Werte je Sekunde; spielt der Rechner anders, ist es nur etwas länger */
+  gewuerfelt(name) {
+    const S = 48000, w = () => Math.random() * 2 - 1, hall = (dauer, hell) => [0, 1].map(() => { const x = new Float32Array(Math.floor(S * dauer)), l = x.length; let t = 0; for (let i = 0; i < l; i++) { t += (w() - t) * hell; x[i] = t * (1 - i / l) ** 2.6; } return x; });
+    return ((this.roh ||= {})[name] ||= { rausch: () => [new Float32Array(S * 2).map(w)], knister: () => { let h = 0; return [new Float32Array(S * 2).map(() => { if (Math.random() < 0.0016) h = Z(0.3, 1); const x = w() * (0.2 + h); h *= 0.993; return x; })]; }, hallKueche: () => hall(0.45, 0.5), hallSaal: () => hall(1.7, 0.28) }[name]());
+  }
+  /** Alles schon beim Laden aufbauen, stumm und Stück um Stück: Nur schon den Tonausgang zu öffnen, hält den Browser 0,1 bis 0,4 s auf. Das soll nicht erst beim Klick auf «Kochen» geschehen */
+  async vorbereiten() { for (const n of ['rausch', 'knister', 'hallKueche', 'hallSaal']) { this.gewuerfelt(n); await new Promise((f) => setTimeout(f)); } this.aufbauen(); }
   schleife(puffer, art, f, q, ziel) { const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = puffer; s.loop = true; s.loopStart = Math.random(); b.type = art; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(ziel || this.nah); s.start(); return g; }
   hin(p, w, zeit = 0.06) { p.cancelScheduledValues(this.c.currentTime); p.setTargetAtTime(w, this.c.currentTime, zeit); }
   setze(was, x) { if (was) this.werte[was] = x; if (!this.c) return; for (const k of ['k', 's']) { this.hin(this.kanal[k].musik.gain, this.werte.musik * (k === 'k' ? 0.5 : 0.85)); this.hin(this.kanal[k].effekt.gain, this.werte.effekte); } this.hin(this.nah.gain, this.werte.effekte); }

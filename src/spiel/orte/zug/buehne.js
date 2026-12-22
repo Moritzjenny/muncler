@@ -14,7 +14,7 @@ import { inKurve, imTunnel, istSuppe, willKaffee } from '../../../gemeinsam/fahr
 import { WELT } from '../../physik.js';
 import { bauen } from '../../stoffe.js';
 import { baum as baumkarte, bauenMitLaub } from '../../laub.js';
-import { LICHT } from '../../licht.js';
+import { LICHT, draussen } from '../../licht.js';
 import { FARBE } from '../../teilchen.js';
 import * as D from './dinge.js';
 
@@ -221,7 +221,7 @@ export const ZUG = {
     const blenden = [-1, 1].map((sx) => { const m = new Mesh(new PlaneGeometry(7.2, 3.4), new MeshBasicMaterial({ color: L.grund })); m.position.set(sx * (x1 + 3.6), 0.85, VORNE + 0.02); land.add(m); return m; });
     // Im Tunnel scheinen die Lampen auch auf die Kappe um den Wagen: Von oben liegt dann ein Tuch in der Farbe des Hintergrunds darüber
     const tuch = [0, 1, 2].map(() => { const m = new Mesh(new PlaneGeometry(1, 1), blenden[0].material); m.rotation.x = -P2; m.visible = false; land.add(m); return m; });
-    land.add(nah, fern, tunnel, perron); k.add(land);
+    land.add(nah, fern, tunnel, perron); k.add(draussen(land));
     // Was auf den Theken steht und sich ändert: Kanne, Torte, Tassen (zweite Fahrt)
     const dinge = { tassen: {} }; { const q = STATIONEN.kanne; if (q) { const p = D.waermeplatte(), g = D.kanne(); p.position.set(q.x, THEKE + 0.001, q.z); g.position.set(q.x, THEKE + D.PLATTE, q.z); g.rotation.y = -0.6; k.add(p, g); dinge.platte = p; dinge.kanne = g; } }
     { const q = STATIONEN.kuchen; if (q) { const st = D.tortenstaender(), gl = D.glasglocke(), halter = new Group(); st.position.set(q.x, THEKE + 0.001, q.z); halter.position.set(q.x, THEKE + D.STAENDER, q.z); gl.position.set(q.x, THEKE + D.STAENDER - 0.003, q.z); k.add(st, halter, gl); Object.assign(dinge, { staender: st, torte: halter, glocke: gl, rest: -1, hebt: 0 }); } }

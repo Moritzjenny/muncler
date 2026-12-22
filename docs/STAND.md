@@ -20,6 +20,41 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: nichts stockt mehr (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Moritz: «Die Ladezeiten sind enorm geworden, und Hänger, wenn man dann in den Besucherbereich geht. Hat es mit den Blender-Objekten zu
+tun?» Nicht mit ihren Dreiecken: Seit der Grafikrunde hat jede Art von Oberfläche ihr eigenes kleines Programm auf der Grafikkarte, über
+fünfzig zusammen. Jedes wurde genau dann übersetzt, wenn man es zum ersten Mal sah, und so lange stand alles still.
+
+- [x] **Alles wird im Voraus eingerichtet** (`vorwaermen.js`), solange man im Menü ist: Übersetzt wird in eigenen Threads des Browsers,
+      Bilder werden einzeln hochgeladen, jedes Programm wird einmal auf einem Bildpunkt gezeichnet
+- [x] An einen Ort geht es erst, wenn er bereit ist. Der nächste Ort der Laufbahn wird hinter der Zeitung vorbereitet
+- [x] Auch der Ton (Hall, Instrumente) und die Bildchen für die Zettel entstehen im Voraus, nicht beim Klick und nicht mitten im Spiel
+- [x] Muss ein Gerät auf schlichte Räume wechseln, geschieht das im Hintergrund
+- [x] Gemessen beim allerersten Besuch (M4, Finale, `KALT=1`): Titelbild nach 2.2 statt 4.7 s, vom Knopf bis in die Küche 0.1 s, danach
+      steht das Bild nie länger als 50 ms. Vorher standen beim Beginn 3.4 s und beim ersten Gang zu den Gästen 3.7 s
+- [x] Der Blechkoch spielt im echten Browser an allen acht Orten und meldet jedes zu lange Bild (`test/browser/ruckler.mjs`)
+- [x] **Auch das einzelne Bild ist schneller:** Zuerst wird nur gezeichnet, wie weit alles weg ist, dann nur noch, was man wirklich sieht
+      (Hütte und Mensa bis 29 % weniger Bildzeit, sonst 5 bis 15 %). Ob die Sonne durch ein Fenster scheint, wird nur dort gerechnet,
+      wo sie hinkommen kann, und die Landschaft vor dem Speisewagen fragt nicht mehr nach dem Licht im Wagen
+- [x] Speisewagen im scharfen Laptop-Fenster (1512 × 860, zwei Bildpunkte je Punkt): glatte 60 Bilder bei voller Schärfe. Vorher stellte
+      sich das Bild auf 77 % Schärfe zurück und stockte sechsmal in 30 s
+- [x] Muss ein Gerät die Schärfe umstellen, steht das Bild dabei nicht mehr still (vorher rund 0.1 s je Umstellung)
+- [x] Mensa: Die Lehnen der Stühle sitzen an ihren Stangen (Moritz), die Sitze sind glatt statt gekachelt
+- [ ] Auf einem echten Handy noch nicht gemessen
+
+## Neu: echte Oberflächen für Wände, Böden und Decken (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Fünfter Schritt der Grafikrunde: Holz, Marmor, Putz und Stoff sehen in allen 16 Räumen aus wie Holz, Marmor, Putz und Stoff.
+
+- [x] **Elf Oberflächen** mit Farbe, Relief und Rauheit: Holz, Kiefer mit Ästen, Marmor, Putz, Leinen, Teppich, Leder, Handkacheln,
+      Backstein, Kopfsteinpflaster, Beton (Leder und Beton braucht erst die Lobby)
+- [x] **Böden:** Dielen mit versetzten Stössen (Ochsen, Hütte, Speisewagen), Tafelparkett (Hochzeit), Marmorplatten (Finale). Kein Brett,
+      keine Platte gleicht der nächsten
+- [x] Glanz nach Rauheit: Lampen und Fenster spiegeln sich in poliertem Marmor scharf, in Holz weich, in Putz gar nicht
+- [x] Keine senkrechten Striche mehr neben den Fenstern, weichere Lampenschatten auf Putz
+- [ ] Als Nächstes: Möbel der übrigen sechs Orte, danach die Lobby
+
 ## Neu: Möbel und Deko aus Blender, zuerst Finale und Goldener Ochsen (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Vierter Schritt der Grafikrunde. Moritz: «Auch nicht nur bewegliche Objekte, auch statische, also Tische, Stühle, Raumdeko, Wände
@@ -35,7 +70,6 @@ etc. alles.»
 - [x] Bildzeit im Wechsel mit der Fassung davor gemessen (M4, 2160 × 1215): Finale-Küche rund 1 ms mehr (6 statt 5 ms), sonst kein
       Unterschied, der grösser wäre als die Schwankung zwischen zwei Messungen (Saal 7 bis 12 ms, Hütte 7 bis 13 ms)
 - [ ] Auf einem echten Handy noch nicht gemessen
-- [ ] Als Nächstes: Wände, Böden und Decken mit echten Oberflächen, dann die übrigen sechs Orte, danach die Lobby
 
 ## Neu: alle losen Dinge aus Blender (22.12.2026, nur Webseite, Version bleibt 16.9)
 

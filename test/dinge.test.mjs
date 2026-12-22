@@ -47,6 +47,13 @@ test('Möbel auf Mass: Der Rand behält seine Breite, die Mitte wächst, das Sch
   const t = passend([0, 0, 0], [1, 2, 0], { x: 0.7, rand: [0.1, 0.5], kern: 0.2, links: true }); nah(t([0, 0, 0]), [0, 0, 0]); nah(t([1, 2, 0]), [0.7, 2, 0]); nah(t([0.4, 1, 0]), [0.25, 1, 0]); nah(t([0.6, 1, 0]), [0.45, 1, 0]);
 });
 
+test('Möbel auf Mass: Jede Tür wird so breit und hoch, wie man sie bestellt, auch die zweite und dritte', () => {
+  const gross = (name, auf) => { const k = ding(name, null, auf).geometry.boundingBox; return [k.max.x - k.min.x, k.max.y - k.min.y]; }, vorher = mass('moebel/schwingtuer').join();
+  for (const [x, y] of [[0.6, 2.05], [0.9, 2.3], [0.7, 1.9], [0.6, 2.05]]) { const [b, h] = gross('moebel/schwingtuer', { x, y, links: true, rand: [0.1, 0.5] }); assert.ok(Math.abs(b - x) < 1e-4 && Math.abs(h - y) < 1e-4, `${b} × ${h} statt ${x} × ${y}`); }
+  assert.equal(mass('moebel/schwingtuer').join(), vorher, 'Das Mass der Form selbst darf sich dabei nicht ändern');
+  const v = mass('moebel/schwingtuer'), k = ding('moebel/schwingtuer', null, { x: v[3] - v[0], spiegel: true, links: true, rand: 0.1 }).geometry.boundingBox; assert.ok(Math.abs(k.min.z + v[5]) < 1e-4 && Math.abs(k.max.z + v[2]) < 1e-4 && Math.abs(k.min.x - v[0]) < 1e-4, 'Die Rückseite ist an z = 0 gespiegelt, das Scharnier bleibt auf seiner Seite');
+});
+
 /** Rand jedes Dings in Millimetern (kleinstes x, y, z, grösstes x, y, z): Danach greifen die Hände, darauf liegt das Essen, damit rechnen die Minispiele */
 const MASSE = {
   teller: [-276, 0, -276, 277, 39, 277],

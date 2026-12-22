@@ -7,7 +7,8 @@ import { stueckNetz, petersilie, TellerBild, hatDressing, tellerNetz } from './e
 import { Figur, Hummer, kerze } from './figuren.js';
 import * as G from './geraete.js';
 import { sammlungDa } from './edel/dinge.js';
-import { PLAN } from '../gemeinsam/grundriss.js';
+import { PLAN, amOrt } from '../gemeinsam/grundriss.js';
+import { datenVon, gerichteVon, regeln } from '../gemeinsam/orte/index.js';
 import { scheite, caquelon } from './orte/huette/dinge.js';      // Berghütte
 
 const szene = new Scene(), kamera = new PerspectiveCamera(24, 1, 0.05, 40), licht = new DirectionalLight(0xfff0d4, 2.4);
@@ -19,7 +20,7 @@ export function foto(welt, o, { gross = 128, von = [0.25, 0.75, 1], weit = 1.08,
   kamera.position.copy(m).addScaledVector(v, d); kamera.near = Math.max(0.01, d - r * 3); kamera.far = d + r * 4; kamera.updateProjectionMatrix(); kamera.lookAt(m);
   const R = welt.r, pr = R.getPixelRatio(), s = Math.min(gross / pr, R.domElement.width / pr, R.domElement.height / pr), alt = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); R.setScissorTest(true); R.setScissor(0, 0, s, s); R.setViewport(0, 0, s, s); R.clear(); R.render(szene, kamera);
   const c = document.createElement('canvas'); c.width = c.height = gross; const px = Math.round(s * pr); c.getContext('2d').drawImage(R.domElement, 0, R.domElement.height - px, px, px, 0, 0, gross, gross);
-  R.setScissorTest(false); R.setViewport(0, 0, welt.b, welt.h); R.shadowMap.autoUpdate = alt; szene.remove(o); return c.toDataURL('image/png');
+  R.setScissorTest(false); welt.schaerfe(); R.shadowMap.autoUpdate = alt; szene.remove(o); return c.toDataURL('image/png');
 }
 const stueck = (z, v = 0, mehr = {}) => Object.assign(neuesStueck(1, z, v), mehr), netz = (st, q) => { const m = stueckNetz(st); if (q) m.quaternion.fromArray(q); const g = new Group(); g.add(m); return g; };
 const schraeg = (o, x, y, z) => { const g = new Group(); o.rotation.set(x, y, z); g.add(o); return g; };
@@ -63,6 +64,12 @@ export function bildchen(welt, name) {
   if (name === 'kaese' && PLAN.HOLZOFEN) name = 'kaesekeil';      // Berghütte: Käse ist dort ein Keil vom Rad (in der Mensa: die Reibe)
   if (fertig.has(name)) return fertig.get(name); let b; if (name.startsWith('m-')) { const n = name.slice(2), [von, weit] = KARTENBLICK[n]; b = foto(welt, KARTENBILD[n](), { gross: 300, von, weit }); } else if (name.startsWith('koch')) { const f = new Figur(name); for (let i = 0; i < 20; i++) f.schritt(0.03, { x: 0, y: 0, z: 0, w: 0.25 }); f.children[0].visible = false; b = foto(welt, f, { gross: 160, kasten: new Box3(new Vector3(-0.42, 0.62, -0.3), new Vector3(0.42, 1.62, 0.3)), von: [0, 0.12, 1], weit: 0.86 }); } else { const [f, o] = REZEPTE[name] || REZEPTE.teller; b = foto(welt, f(), o); }
   if (sammlungDa('dinge') && sammlungDa(PLAN.id)) fertig.set(name, b); return b;      // Fehlen noch Dinge des Orts, wird später noch einmal fotografiert
+}
+/** Alle Bildchen, die an einem Ort auf Zetteln, Werkzeugen, Karten und im Geräteladen vorkommen, als Arbeiten: Jede fotografiert eines. So liegen sie bereit, statt mitten im Spiel (ein neuer Zettel!) aufzuhalten */
+export function bildchenVoraus(welt, ort) {
+  const alt = PLAN.id, P = amOrt(ort), R = regeln(ort), D = datenVon(ort); amOrt(alt);
+  const l = new Set([...gerichteVon(ort).flatMap((g) => D.GERICHTE[g].teile.map((t) => t.z)), 'sauce', 'dressing', 'salz', 'gruen', 'messer', 'teller', P.TUNKE?.art, P.TUNKE2?.art, R.getraenk === 'kaffee' && 'kaffee', R.getraenk === 'zapf' && 'bier', ...R.laden, 'koch0', 'koch1', 'koch2', 'koch3', ...(R.karten ? Object.keys(KARTENBILD).map((n) => 'm-' + n) : [])]);
+  return [...l].filter(Boolean).map((n) => () => { const da = PLAN.id; amOrt(ort); try { bildchen(welt, n); } finally { amOrt(da); } });
 }
 /** Ein servierter Teller für das Album der Zeitung, von schräg oben (so wie ihn der Gast sah) */
 export function tellerFoto(welt, teller) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); const b = foto(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)) }); return b; }
