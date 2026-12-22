@@ -116,7 +116,7 @@ def lade(b):
 def tuerstahl(b):
     """Schranktür einer Grossküche: gebürsteter Stahl, oben eine Griffleiste. 0.6 breit, 0.52 hoch."""
     with vorne(b, 0.26):
-        b.mit('stahl', strich='x', rau=0.28)
+        b.mit('stahl', strich='x', rau=0.27, alt=0.5, farbe=0xb2aea8, fleck=0.8)
         u = Rechteck(0.3, 0.26)
         b.zug([(0, 0), (0, 0.02, 'v'), (-0.004, 0.024, 'n'), ('zu', 0.024)], u)
         b.zug([(-0.026, 0.0238, 's'), (-0.028, 0.0256, 'g'), (-0.031, 0.0256, 'g'), (-0.033, 0.0238, 's')], u, nur='hoch')

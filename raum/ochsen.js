@@ -7,7 +7,7 @@ import { THEKE, TISCH, STUHL } from '../src/gemeinsam/grundriss.js';
 import { zufall } from '../src/gemeinsam/form.js';
 import { OCHSEN } from '../src/gemeinsam/orte/ochsen.js';
 import { F } from './farben.js';
-import { aussen, kiste, tellerstapel, topf, haengepfanne, haengelampe, pfeffermuehle, flamme, flasche, knauf, konsole, tuerblatt, holzrahmen, holzfelder, bretterplatte, laufmeter, deckenbalken, landschrank, karotuch, blumentopf, nurIch, himmelsband } from './teile.js';
+import { kappe, kiste, tellerstapel, topf, haengepfanne, haengelampe, pfeffermuehle, flamme, flasche, knauf, konsole, tuerblatt, holzrahmen, holzfelder, bretterplatte, laufmeter, deckenbalken, landschrank, karotuch, blumentopf, nurIch, himmelsband } from './teile.js';
 import { schrift } from './schrift.js';
 
 const PL = OCHSEN.plan, S = PL.STATIONEN, K = PL.RAUM.k, G = PL.RAUM.s, P2 = Math.PI / 2;
@@ -93,7 +93,7 @@ function schrank(b, x0, x1, tiefe, h = 0.69) { landschrank(b, x0, x1, tiefe, h, 
 
 // ============================================================ Küche ============================================================
 export function kueche(b) {
-  aussen(b, K, OBEN, VK);
+  kappe(b, K, OBEN, { vorne: VK });
   dielen(b, K.x0, K.z0, K.x1, VK); kWaende(b); herdzeile(b); kLinks(b); kInsel(b); kRechts(b);
   nurIch(b, 2, kDecke); nurIch(b, 1, kVorderwand); nurIch(b, 1, (b) => { for (const [x, z] of [[-1.9, -0.9], [0, 0.75], [1.9, -0.9]]) b.bei(x, OBEN, z, () => haengelampe(b, -0.72, 0.3)); });
 }
@@ -183,7 +183,7 @@ function kVorderwand(b) {
 
 // ============================================================ Stube ============================================================
 export function saal(b) {
-  aussen(b, G, OBEN, V);
+  kappe(b, G, OBEN, { vorne: V });
   dielen(b, G.x0, G.z0, G.x1, G.z1); sWaende(b); draussen(b); eingang(b); stammtisch(b); buffet(b); kachelofen(b); garderobe(b); sVorne(b);
   for (const id of PL.TISCHE) if (!S[id].stamm) b.bei(S[id].x, 0, S[id].z, () => tischKlein(b, S[id].nr));
   nurIch(b, 2, sDecke); nurIch(b, 1, wandZurKueche); nurIch(b, 1, kuechenblick); nurIch(b, 2, (b) => b.mit(A.decke).weg([[BLICK[0], OBEN, G.z1], [BLICK[1], OBEN, G.z1], [BLICK[1], OBEN, BLICK[2]], [BLICK[0], OBEN, BLICK[2]]], [0, 99, 0]));

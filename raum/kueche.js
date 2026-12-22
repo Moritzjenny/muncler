@@ -1,7 +1,7 @@
 // Die Küche. Entspricht den Konzeptbildern 3 bis 5. Feste Einrichtung; was sich bewegt, baut das Spiel selber.
 import { F } from './farben.js';
 import { RAUM, THEKE, STATIONEN as S } from '../src/gemeinsam/grundriss.js';
-import { aussen, ente, schraenke, platte, knauf, konsole, kiste, topf, flasche, haengepfanne, tellerstapel, pfeffermuehle, haengelampe, vase, rosen, leuchter, nurIch, tuerrahmen, bilderrahmen, tuerblatt, LACK } from './teile.js';
+import { kappe, ente, schraenke, platte, knauf, konsole, kiste, topf, flasche, haengepfanne, tellerstapel, pfeffermuehle, haengelampe, vase, rosen, leuchter, nurIch, tuerrahmen, bilderrahmen, tuerblatt, LACK } from './teile.js';
 import { taefer, gesims } from './saal.js';
 import { schrift } from './schrift.js';
 import { stoff, MUSTER } from '../src/gemeinsam/bau.js';
@@ -10,7 +10,7 @@ import { zufall } from '../src/gemeinsam/form.js';
 const R = RAUM.k, H = 3.05, P2 = Math.PI / 2;
 
 export function kueche(b) {
-  aussen(b, R, H + 0.34, 4.6);
+  kappe(b, R, H + 0.34, { vorne: 4.6 });
   boden(b); waende(b); rueckseite(b); links(b); rechts(b); insel(b);
   for (const x of [-2.5, 1.75]) b.bei(x, H + 0.7, -0.9, () => haengelampe(b, -0.75, 0.4));
   nurIch(b, 2, decke); nurIch(b, 1, vorderwand);

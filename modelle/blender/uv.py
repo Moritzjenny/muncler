@@ -5,6 +5,29 @@ import numpy as np
 RAND = 3      # so viele Bildpunkte bleiben um jede Insel frei (zwischen zwei Inseln also doppelt so viele)
 
 
+class Luecken:
+    """Packt Rechtecke dichter als das Dach: merkt sich alle freien Rechtecke (sie dürfen sich überlappen) und nimmt das knappste. Für Atlanten, die fast voll sind."""
+
+    def __init__(self, b, h, wahl=0):
+        self.frei, self.wahl = [(0, 0, b, h)], wahl
+
+    def lege(self, b, h):
+        """→ (x, y) oder None, wenn es nicht mehr passt."""
+        gut = [(min(fb - b, fh - h), max(fb - b, fh - h), y, x) if self.wahl == 0 else (y + h, x, 0, 0) if self.wahl == 1 else (fb * fh - b * h, min(fb - b, fh - h), y, x) for x, y, fb, fh in self.frei if fb >= b and fh >= h]
+        orte = [(x, y) for x, y, fb, fh in self.frei if fb >= b and fh >= h]
+        if not gut:
+            return None
+        x, y = orte[gut.index(min(gut))]
+        neu = []
+        for fx, fy, fb, fh in self.frei:
+            if x >= fx + fb or x + b <= fx or y >= fy + fh or y + h <= fy:
+                neu.append((fx, fy, fb, fh))
+                continue
+            neu += [r for r in ((fx, fy, x - fx, fh), (x + b, fy, fx + fb - x - b, fh), (fx, fy, fb, y - fy), (fx, y + h, fb, fy + fh - y - h)) if r[2] > 0 and r[3] > 0]
+        self.frei = [r for i, r in enumerate(neu) if not any(j != i and q[0] <= r[0] and q[1] <= r[1] and q[0] + q[2] >= r[0] + r[2] and q[1] + q[3] >= r[1] + r[3] and (q != r or j < i) for j, q in enumerate(neu))]
+        return x, y
+
+
 class Dach:
     """Packt Rechtecke von links unten her (Skyline): merkt sich nur die Linie, über der noch frei ist."""
 

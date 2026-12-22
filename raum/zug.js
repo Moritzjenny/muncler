@@ -7,7 +7,7 @@ import { THEKE, TISCH } from '../src/gemeinsam/grundriss.js';
 import { zufall } from '../src/gemeinsam/form.js';
 import { ZUG } from '../src/gemeinsam/orte/zug.js';
 import { F } from './farben.js';
-import { aussen, kiste, tellerstapel, topf, nurIch } from './teile.js';
+import { kappe, kiste, tellerstapel, topf, nurIch } from './teile.js';
 import { schrift } from './schrift.js';
 
 const PL = ZUG.plan, S = PL.STATIONEN, K = PL.RAUM.k, G = PL.RAUM.s, W = PL.WAGEN, P2 = Math.PI / 2;
@@ -87,7 +87,7 @@ const planken = (b, x0, z0, x1, z1, y = 0) => b.mit(A.planke).flaeche([[x0, y, z
 
 // ============================================================ Küche ============================================================
 export function kueche(b) {
-  aussen(b, K, OBEN, VK);
+  kappe(b, K, OBEN, { vorne: VK });
   kacheln(b, K.x0, K.z0, K.x1, VK); kWaende(b); kTheken(b); kLinks(b); kRechts(b);
   nurIch(b, 2, kDecke); nurIch(b, 1, kVorderwand); nurIch(b, 1, (b) => { for (const z of KLAMPEN) b.bei(0, OBEN, z, () => deckenlampe(b)); });
 }
@@ -168,7 +168,7 @@ function kVorderwand(b) {
 
 // ============================================================ Speiseraum ============================================================
 export function saal(b) {
-  aussen(b, G, OBEN, G.z1 + BLICK + 0.1);
+  kappe(b, G, OBEN, { vorne: G.z1 + BLICK + 0.1 });
   planken(b, G.x0, G.z0, G.x1, G.z1); laeufer(b); sWaende(b); for (const s of [-1, 1]) nischen(b, s); sVorne(b);
   nurIch(b, 2, sDecke); nurIch(b, 1, wandZurKueche); nurIch(b, 1, kuechenblick); nurIch(b, 2, (b) => b.mit(A.decke).weg([[-L1 - 0.5, OBEN, G.z1], [L1 + 0.5, OBEN, G.z1], [L1 + 0.5, OBEN, G.z1 + BLICK], [-L1 - 0.5, OBEN, G.z1 + BLICK]], [0, 99, 0]));
   nurIch(b, 1, (b) => { for (const z of SLAMPEN) b.bei(0, OBEN, z, () => deckenlampe(b)); });

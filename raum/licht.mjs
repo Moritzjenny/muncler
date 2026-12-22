@@ -67,9 +67,9 @@ const LICHT = {
   'ausfahrt-kueche': () => ({
     auge: [0, 4.7, 7.4], kameras: [...weit(5.6, 8.8), ...weit(4.8, 7.2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
     grund: [0.3, 0.26, 0.21],
-    himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.42 + 0.5 * oben + 0.35 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.7 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.71; },
+    himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.3 + 0.38 * oben + 0.3 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.6 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.71; },
     lampen: [
-      ...[[-2.0, -2.3, 2.7], [1.2, -2.3, 2.7], [-0.2, 1.4, 2.3]].map(([x, z, st]) => ({ ort: [x, 2.6, z], radius: 0.3, farbe: NEON, staerke: st, frei: 0.25 })),
+      ...[[-2.0, -2.3, 3.0], [1.2, -2.3, 3.0], [-0.2, 1.4, 2.6]].map(([x, z, st]) => ({ ort: [x, 2.6, z], radius: 0.3, farbe: NEON, staerke: st, frei: 0.25 })),
       { ort: [-0.1, 1.82, -2.62], radius: 0.25, farbe: WARM, staerke: 0.7, frei: 0.12 },                 // Licht unter dem Abzug
       ...[5.05, 8.85].map((x) => ({ ort: [x, 2.6, -0.6], radius: 0.4, farbe: NEON, staerke: 3.2, frei: 0.3 })),      // Gästebereich
       { ort: [6.2, 1.7, -4.6], radius: 0.9, farbe: REGEN, staerke: 2.2, frei: 0.4 },
@@ -78,9 +78,9 @@ const LICHT = {
   'ausfahrt-saal': () => ({
     auge: [0, 4.9, 8.0], kameras: [...weit(5.8, 9.9), ...weit(5.0, 8.0), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 3.6], [0, 2.4, 5.6]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
     grund: [0.25, 0.225, 0.2],
-    himmel: (x, y, z, aus) => { const k = 0.3 + 0.45 * Math.max(0, y) + 0.36 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.55 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.72; },
+    himmel: (x, y, z, aus) => { const k = 0.21 + 0.34 * Math.max(0, y) + 0.3 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0); aus[0] = k; aus[1] = k * 0.87; aus[2] = k * 0.72; },
     lampen: [
-      ...[-2.0, 1.8].map((x) => ({ ort: [x, 2.6, -0.6], radius: 0.4, farbe: NEON, staerke: 3.3, frei: 0.3 })),
+      ...[-2.0, 1.8].map((x) => ({ ort: [x, 2.6, -0.6], radius: 0.4, farbe: NEON, staerke: 3.7, frei: 0.3 })),
       { ort: [-0.8, 1.7, -4.7], radius: 1.0, farbe: REGEN, staerke: 3.2, frei: 0.4 },                    // graues Morgenlicht durchs Fenster
       { ort: [3.3, 1.6, -4.4], radius: 0.6, farbe: REGEN, staerke: 1.6, frei: 0.4 },                     // und durch die Tür
       ...[[-9.05, -2.3], [-5.85, -2.3], [-7.25, 1.4]].map(([x, z]) => ({ ort: [x, 2.6, z], radius: 0.3, farbe: NEON, staerke: 2.5, frei: 0.25 })),      // Küche
@@ -257,8 +257,8 @@ const rueck = (bei, x, y, felder) => ({ achse: 'z', bei, von: x[0], bis: x[1], y
 const SCHEIN = {
   kueche: () => ({ kegel: [-2.5, 1.75].map((x) => [x, 2.84, -0.9, 0.34, 1.35, 0.7, 1]) }),
   saal: () => ({ sonne: { zur: [-0.8, 0.62, -0.12], farbe: [0.5, 0.66, 1.0], kraft: 0.85, fenster: [-1.68, 1.52].map((z) => seite(RAUM.s.x0, [z - 1.22, z + 1.22], [0.55, 2.75], [4, 4])) } }),      // Mondlicht
-  'mensa-kueche': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.5, fenster: [rueck(RAUM.k.z0, [-2.95, 2.35], [1.98, 2.7], [4, 1])] } }),
-  'mensa-saal': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.5, fenster: [rueck(RAUM.s.z0, [-2.5, 2.9], [0.96, 2.5], [4, 1])] } }),
+  'mensa-kueche': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.2, fenster: [rueck(RAUM.k.z0, [-2.95, 2.35], [1.98, 2.7], [4, 1])] } }),
+  'mensa-saal': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.05, fenster: [rueck(RAUM.s.z0, [-2.5, 2.9], [0.96, 2.5], [4, 1])] } }),
   'ochsen-kueche': () => ({ kegel: [[-1.9, -0.9], [0, 0.75], [1.9, -0.9]].map(([x, z]) => [x, 1.95, z, 0.28, 0.95, 0.76, 1]) }),
   'ochsen-saal': () => ({ kegel: [[-2.15, -1.75], [-1.5, 1.0], [1.3, -1.0], [2.6, 1.2]].map(([x, z]) => [x, 2.0, z, 0.3, 0.9, 0.76, 0.8]),
     sonne: { zur: [-0.58, 0.55, -0.74], farbe: [1, 0.84, 0.54], kraft: 1.7, fenster: [rueck(RAUM.s.z0, [-3.45, -2.35], [1.12, 2.02], [2, 2]), rueck(RAUM.s.z0, [-1.45, -0.35], [1.12, 2.02], [2, 2]), rueck(RAUM.s.z0, [2.42, 3.58], [0, 2.05], [1, 1])] } }),

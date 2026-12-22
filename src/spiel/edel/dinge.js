@@ -12,6 +12,7 @@ const DATEIEN = {
   dinge: ['/dinge.bin', '/dinge-farbe.webp', '/dinge-relief.webp', '/dinge-stoff.webp'],
   moebel: ['/moebel.bin', '/moebel-farbe.webp', '/moebel-relief.webp', '/moebel-stoff.webp'],
   landhaus: ['/landhaus.bin', '/landhaus-farbe.webp', '/landhaus-relief.webp', '/landhaus-stoff.webp'],
+  gastro: ['/gastro.bin', '/gastro-farbe.webp', '/gastro-relief.webp', '/gastro-stoff.webp'],
   cuisine: ['/cuisine.bin', '/cuisine-farbe.webp', '/cuisine-relief.webp', '/cuisine-stoff.webp'],
   ausfahrt: ['/ausfahrt.bin', '/ausfahrt-farbe.webp', '/ausfahrt-relief.webp', '/ausfahrt-stoff.webp'],
   ochsen: ['/ochsen.bin', '/ochsen-farbe.webp', '/ochsen-relief.webp', '/ochsen-stoff.webp'],

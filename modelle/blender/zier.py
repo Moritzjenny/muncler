@@ -45,22 +45,84 @@ def kurve(xs, ys):
 _schrift = {}
 
 
+def _umriss(spline, fein=5):
+    """Ein Umriss einer Schrift als Streckenzug (x, y)."""
+    from mathutils.geometry import interpolate_bezier
+    q, aus = spline.bezier_points, []
+    for i, p in enumerate(q):
+        n = q[(i + 1) % len(q)]
+        sehne, h, k = n.co - p.co, p.handle_right - p.co, n.handle_left - n.co
+        gerade = all(abs(sehne.x * w.y - sehne.y * w.x) < 1e-4 * max(sehne.length, 1e-6) for w in (h, k))
+        aus += [p.co.xy[:]] if gerade else [w.xy[:] for w in interpolate_bezier(p.co, p.handle_right, n.handle_left, n.co, fein + 1)[:-1]]
+    p = np.array(aus, float)
+    return p[np.linalg.norm(p - np.roll(p, 1, 0), axis=1) > 1e-6]
+
+
+def _gefuellt(ringe):
+    """Füllt die Umrisse eines Zeichens: innen ist, was die Umrisse zusammen nicht null Mal umlaufen. So dürfen sie sich auch überlappen. → (Ecken, Dreiecke gegen den Uhrzeiger)"""
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+    e = np.concatenate(ringe)
+    kanten, ab = [], 0
+    for r in ringe:
+        kanten += [(ab + j, ab + (j + 1) % len(r)) for j in range(len(r))]
+        ab += len(r)
+    v, _, f, *_ = delaunay_2d_cdt([Vector(q) for q in e], kanten, [], 0, 1e-6)
+    v, f = np.array([q[:] for q in v]), np.array(f, int)
+    m = v[f].mean(1)
+    zahl = np.zeros(len(f), int)
+    for r in ringe:
+        a, b = r, np.roll(r, -1, 0)
+        for p, q in zip(a, b):
+            quer = (q[0] - p[0]) * (m[:, 1] - p[1]) - (m[:, 0] - p[0]) * (q[1] - p[1])
+            zahl += ((p[1] <= m[:, 1]) & (q[1] > m[:, 1]) & (quer > 0)).astype(int) - ((p[1] > m[:, 1]) & (q[1] <= m[:, 1]) & (quer < 0)).astype(int)
+    f = f[zahl != 0]
+    d = v[f]
+    kehr = np.cross(d[:, 1] - d[:, 0], d[:, 2] - d[:, 0]) < 0
+    f[kehr] = f[kehr][:, ::-1]
+    return v, f
+
+
 def _buchstaben(text, fett, sperr):
-    """Netz eines Schriftzugs: 1 hoch, mittig um den Ursprung, liegt in der Ebene z = 0 und ist 1 dick."""
+    """Netz eines Schriftzugs: 1 hoch, mittig um den Ursprung, liegt in der Ebene z = 0 und ist 1 dick.
+    Gefüllt wird sie hier (_gefuellt): In der Schrift des Spiels überlappen sich die Striche eines Buchstabens, und dort liesse Blender selbst Löcher.
+    Fett wird sie, indem sie mit acht leicht verschobenen Kopien verschmilzt: Nach aussen geschobene Umrisse überschneiden sich an den Serifen und fransen aus."""
     k = (text, fett, sperr)
     if k not in _schrift:
         import bpy
         c = bpy.data.curves.new('schrift', 'FONT')
         c.font = bpy.data.fonts.load(SCHRIFTART, check_existing=True)
-        c.body, c.extrude, c.resolution_u, c.offset, c.space_character = text, 0.5, 4, fett, sperr
+        c.body, c.space_character = text, sperr
         o = bpy.data.objects.new('schrift', c)
         bpy.context.scene.collection.objects.link(o)
-        m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-        v = np.array([p.co[:] for p in m.vertices], float)
-        f = [tuple(p.vertices) for p in m.polygons]
+        zeichen = {}
+        for s in o.to_curve(bpy.context.evaluated_depsgraph_get()).splines:
+            zeichen.setdefault(s.character_index, []).append(_umriss(s))
+        o.to_curve_clear()
         bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.curves.remove(c)
-        bpy.data.meshes.remove(m)
+        v, f, n = [], [], 0
+        for ringe in zeichen.values():
+            ringe = [r for r in ringe if len(r) > 2]
+            if not ringe:
+                continue
+            gross = max(ringe, key=lambda r: np.ptp(r[:, 0]) * np.ptp(r[:, 1]))      # der äussere Umriss gibt die Richtung vor
+            if (gross[:, 0] * np.roll(gross[:, 1], -1) - np.roll(gross[:, 0], -1) * gross[:, 1]).sum() < 0:
+                ringe = [r[::-1] for r in ringe]
+            if fett:
+                ringe = ringe + [r + [fett * math.cos(w), fett * math.sin(w)] for w in np.arange(8) / 8 * 2 * math.pi for r in ringe]
+            e, d = _gefuellt(ringe)
+            m = len(e)
+            v += [np.column_stack([e, np.full(m, h)]) for h in (0.5, 0.5, -0.5)]      # oben, und für die Seiten der Rand nochmals oben und unten
+            f += [tuple(int(j) + n for j in q) for q in d]
+            innen = {(int(q[i - 1]), int(q[i])) for q in d for i in range(3)}
+            f += [(n + 2 * m + i, n + 2 * m + j, n + m + j, n + m + i) for i, j in innen if (j, i) not in innen]
+            n += 3 * m
+        v = np.concatenate(v)
+        halt = np.unique(np.concatenate(f))      # nur Ecken, die auch jemand braucht
+        neu = np.zeros(len(v), int)
+        neu[halt] = np.arange(len(halt))
+        v, f = v[halt], [tuple(int(neu[j]) for j in q) for q in f]
         v[:, :2] -= (v[:, :2].min(0) + v[:, :2].max(0)) / 2
         v[:, :2] /= np.ptp(v[:, 1])
         _schrift[k] = (v, f)
@@ -68,7 +130,7 @@ def _buchstaben(text, fett, sperr):
     return v.copy(), f
 
 
-def schrift(b, text, hoch, tief=0.0006, *, fett=0.022, sperr=1.08, rund=0.0, breit=None):
+def schrift(b, text, hoch, tief=0.0006, *, fett=0.014, sperr=1.08, rund=0.0, breit=None):
     """Erhabene Schrift, mittig um den Ursprung, schaut nach +z. hoch: Höhe der Buchstaben, tief: wie weit sie vorstehen.
     rund: Halbmesser einer Dose um die Hochachse, auf der sie steht (der Ursprung ist dann die Achse). breit: höchstens so breit"""
     if not b.hoch:

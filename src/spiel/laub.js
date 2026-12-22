@@ -31,7 +31,7 @@ void main() {
   vec4 t = texture2D(bild, vUv); vec2 g = fwidth(vUv * vec2(1024.0, 768.0)); float fern = clamp(log2(max(g.x, g.y)), 0.0, 5.0), a = t.a * (1.0 + fern * 0.28); a = clamp((a - 0.42) / max(fwidth(a), 0.02) + 0.5, 0.0, 1.0); if (a < 0.04 || vP.z > vorne) discard;      // in der Ferne werden Blätter im Bild dünner: dagegenhalten, sonst wird der Baum kahl
   vec3 n = vec3(t.g, t.b, 0.0) * 2.0 - 1.0; n.z = sqrt(max(0.05, 1.0 - dot(n.xy, n.xy))); vec3 N = cross(vA, vB); if (!gl_FrontFacing) { N = -N; n.x = -n.x; } vec3 S = normalize(vA * n.x + vB * n.y + N * n.z);
   float licht = 0.5 + 0.5 * dot(S, himmelslicht), hell = 0.34 + t.r * 1.02;
-  vec3 c = vF * hell * (0.72 + 0.5 * licht) * vK; c += vF * vF * vec3(0.5, 0.42, 0.12) * pow(max(0.0, licht), 3.0) * t.r;      // wo die Sonne draufsteht, leuchten Blätter gelblich
+  vec3 c = vF * hell * (0.72 + 0.5 * licht) * vK; c += vF * vF * vec3(0.5, 0.42, 0.12) * pow(max(0.0, licht), 3.0) * t.r * (1.0 - smoothstep(0.5, 0.75, vF.b));      // wo die Sonne draufsteht, leuchten Blätter gelblich, verschneite Zweige nicht
   c *= toenung; if (dunkel > 0.0) { float l = 0.0; for (int i = 0; i < 10; i++) { vec3 d = vP - lampen[i].xyz; l += lampen[i].w / (0.5 + dot(d, d)); } c *= mix(vec3(1.0), vec3(0.115, 0.11, 0.155) + vec3(1.12, 0.78, 0.46) * min(l, 1.2), dunkel); }
   gl_FragColor = vec4(c, a);
 }`;

@@ -54,6 +54,8 @@ vec3 umher(vec3 r, float rau) {
   vec3 von = vec3(sondenVon.x - 0.25, 0.0, sondenVon.z - 0.25), bis = vec3(sondenBis.x + 0.25, 3.2, sondenBis.z + 0.25), p = clamp(vP, von + 0.05, bis - 0.05), k = max((von - p) / r, (bis - p) / r), d = p + r * min(min(k.x, k.y), k.z) - vec3((von.x + bis.x) * 0.5, 1.5, (von.z + bis.z) * 0.5);
   d = normalize(d); vec3 h = textureLod(spiegelbild, vec2(atan(d.z, d.x) * 0.1591549 + 0.5, acos(clamp(d.y, -1.0, 1.0)) * 0.3183099), rau * 5.2).rgb; h *= h * 4.0; return mix(vec3(dot(h, vec3(0.3, 0.55, 0.15))), h, 0.6);      // etwas entfärbt: Über einem Holzboden würde Gold sonst orange und Kupfer rot
 }
+#elif MUSTER == 25
+uniform vec3 sondenVon; uniform vec3 sondenBis;
 #endif
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 // Rauschen samt Steigung: x Wert, yz wie steil es in beide Richtungen ist. Daraus wird das Relief, ohne ein zweites Mal zu rechnen
@@ -108,11 +110,14 @@ void main() {
   else if (m == 19) { float r = floor(q.y / 0.082), h = 0.13 * mod(r, 2.0); vec2 z = vec2(floor((q.x + h) / 0.26), r); weg = vec2(floor(hash(z) * 4.0) * 0.26, floor(hash(z + 2.7) * 4.0) * 0.164); }      // Backstein: Stein um Stein ein anderer. Verschoben wird um ganze Steine und um zwei Reihen, sonst passen die Fugen nicht
   else if (m == 20) { float r = floor(q.y / 0.125); weg = vec2(floor(hash(vec2(r, 3.0)) * 8.0) * 0.145, 0.0); vec2 z = vec2(floor((q.x + weg.x + 0.145 * fract(mod(r, 8.0) * 0.618)) / 0.145), r); c *= 0.9 + 0.2 * hash(z + 9.0); }      // Pflaster: jede Reihe um ganze Steine verschoben
 #elif TEIL == 2
-  if (m == 25) {  // Himmel: nach oben satter, mit weichen Wolken, die ganz langsam ziehen
-    vec2 k = q * vec2(0.34, 0.75) + vec2(zeit * 0.006, 0.0); float w = rausch(k) * 0.55 + rausch(k * 2.3 + 5.0) * 0.28 + rausch(k * 5.1 + 9.0) * 0.17; c *= mix(vec3(1.06, 1.03, 1.0), vec3(0.8, 0.92, 1.02), smoothstep(0.0, 6.0, vP.y)); c = mix(c, min(vec3(1.0), c * 0.35 + vec3(0.66, 0.65, 0.63)), smoothstep(0.5, 0.74, w) * 0.85);
+  if (m == 25) {  // Himmel: nach oben satter, mit weichen Wolken, die ganz langsam ziehen. Gerechnet in Winkeln von der Mitte des Raums aus, so läuft er ohne Knick rundum. Bei trübem Wetter sind auch die Wolken trüb
+    vec2 d = vP.xz - (sondenVon.xz + sondenBis.xz) * 0.5; float hoch = (vP.y - 1.4) / max(length(d), 1.0), hell = dot(c, vec3(0.3, 0.6, 0.1));
+    vec2 k = vec2(atan(d.x, -d.y) * 4.8 + zeit * 0.006, hoch * 10.5); float w = rausch(k) * 0.55 + rausch(k * 2.3 + 5.0) * 0.28 + rausch(k * 5.1 + 9.0) * 0.17; c *= mix(vec3(1.06, 1.03, 1.0), vec3(0.8, 0.92, 1.02), smoothstep(0.0, 0.42, hoch));
+    c = mix(c, mix(c * 1.4 + 0.02, min(vec3(1.0), c * 0.35 + vec3(0.66, 0.65, 0.63)), smoothstep(0.42, 0.72, hell)), smoothstep(0.5, 0.74, w) * 0.85 * (1.0 - smoothstep(0.36, 0.56, hoch)));
   }
   else if (m == 12 || m == 13 || m == 14 || m == 23) {      // Krone, Tanne, Blüten: Das ist der dunkle Kern hinter den Blättern (laub.js)
-    vec3 w = rauschS(q * 9.0), e = rauschS(q * 27.0); float d = nah(q * 20.0); c *= (m == 14 || m == 23 ? 0.74 : 0.6) + 0.42 * w.x * mix(0.5, e.x, d); g = w.yz * 0.12 + e.yz * 0.1 * d;
+    vec3 w = rauschS(q * 9.0), e = rauschS(q * 27.0); float d = nah(q * 20.0); c *= mix(m == 14 || m == 23 ? 0.74 : 0.6, 0.8, smoothstep(0.55, 0.75, c.b)) + 0.42 * w.x * mix(0.5, e.x, d) * (1.0 - 0.5 * smoothstep(0.55, 0.75, c.b));      // auf weissem Kern (Schnee) nur ein Hauch davon
+    g = w.yz * 0.12 + e.yz * 0.1 * d;
   }
   else if (m == 15) {  // Rasen: Halme, grössere Flecken, da und dort etwas gelber
     vec3 w = rauschS(q * 1.7); vec2 z = q + w.yz * 0.05; float d = nah(q * 62.0), hoch = 0.0; vec2 k = vec2(0.0);      // drei Lagen kurzer Halme, jede in eine andere Richtung gekämmt; obenauf liegt, was am höchsten steht

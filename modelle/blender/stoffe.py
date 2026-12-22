@@ -133,6 +133,11 @@ class K:
         b = self.r('ADD', s.outputs[1], um[2]) if um[0] == 'y' else self.r('SUBTRACT', s.outputs[2], um[2])
         return self.r('SQRT', self.r('ADD', self.r('MULTIPLY', a, a), self.r('MULTIPLY', b, b))), self.r('ARCTAN2', b, a)
 
+    def laengs(self, um):
+        """Wie weit entlang der Achse «um»: So bekommt auch die Wand eines Topfs feine Ringe, nicht nur sein Boden."""
+        s = self.neu('ShaderNodeSeparateXYZ'); self.nt.links.new(self.ort, s.inputs[0])
+        return s.outputs[2] if um[0] == 'y' else s.outputs[1]
+
     def kanten(self, weit=0.004):
         """0 auf der Fläche, gegen 1 an erhabenen Kanten: Dort reibt sich alles ab."""
         n = self.neu('ShaderNodeAmbientOcclusion', inside=True, only_local=True, samples=16)
@@ -264,14 +269,15 @@ def eingebrannt(k, rau=0.3):
     return k.fertig(c, r, 0.35, k.r('MULTIPLY', ringe, 0.00005))
 
 
-def stahl(k, rau=0.3, strich=None, farbe='stahl', alt=0.2, um=('y', 0, 0), faecher=0.0):
+def stahl(k, rau=0.3, strich=None, farbe='stahl', alt=0.2, um=('y', 0, 0), faecher=0.0, fleck=0.0):
     """Stahl. strich: 'x', 'y', 'z' oder eine Richtung (gebürstet entlang dieser Achse im Spiel), 'rund' (gedreht, Ringe um die Achse «um») oder nichts (poliert).
-    faecher 0…1: der helle Fächer, den das Licht auf gedrehte Scheiben zeichnet (Pfannenboden, Deckel). Er steht fest im Bild, das merkt niemand."""
+    faecher 0…1: der helle Fächer, den das Licht auf gedrehte Scheiben zeichnet (Pfannenboden, Deckel), auf der Wand eines Topfs werden daraus senkrechte Streifen. Er steht fest im Bild, das merkt niemand.
+    fleck 0…1: So oft wurde schon daran gewischt. Wolken aus altem Fett und Putzmittel, blank geriebene Kanten."""
     f = lin(farbe)
     ritze = k.ritzen(0.012)
     if strich == 'rund':
         weit, winkel = k.polar(um)
-        v = k.neu('ShaderNodeCombineXYZ'); k.an(v.inputs[0], weit)
+        v = k.neu('ShaderNodeCombineXYZ'); k.an(v.inputs[0], weit); k.an(v.inputs[1], k.laengs(um))
         s = k.rausch(1300, 2, vec=v.outputs[0])
     elif strich:
         s = k.rausch(1300, 2, vec=k.entlang(strich, 0.012))
@@ -288,11 +294,16 @@ def stahl(k, rau=0.3, strich=None, farbe='stahl', alt=0.2, um=('y', 0, 0), faech
         c = k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', welle(1.05 + math.pi / 2, 0.0, 1.0), 0.42 * faecher)))
         c = k.misch(c, k.misch(c, (1.0, 0.95, 0.88, 1.0), 0.55), k.r('MINIMUM', 1.0, k.r('MULTIPLY', hell, 0.75 * faecher)))
     r = k.r('ADD', rau - stark / 2, k.r('ADD', k.r('MULTIPLY', s, stark), k.r('ADD', k.r('MULTIPLY', wolke, 0.12 * alt), k.r('MULTIPLY', ritze, 0.3))))
+    if fleck:
+        fett, blank = k.stufe(k.rausch(5.5, 6), 0.36, 0.7), k.stufe(k.kanten(0.006), 0.08, 0.55)
+        c = k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', fett, 0.3 * fleck)))
+        c = k.mal(c, k.r('ADD', 1.0, k.r('MULTIPLY', blank, 0.55 * fleck)))
+        r = k.r('ADD', r, k.r('SUBTRACT', k.r('MULTIPLY', fett, 0.14 * fleck), k.r('MULTIPLY', blank, 0.08 * fleck)))
     return k.fertig(c, r, 1.0, k.r('MULTIPLY', s, 0.00005) if strich else None)
 
 
-def holz(k, farbe='holz', maser='x', rau=0.42, glanz=0.0):
-    """Geöltes Holz. maser: entlang dieser Achse im Spiel ('x', 'y', 'z' oder eine Richtung)."""
+def holz(k, farbe='holz', maser='x', rau=0.42, glanz=0.0, aeste=0.0):
+    """Geöltes Holz. maser: entlang dieser Achse im Spiel ('x', 'y', 'z' oder eine Richtung). aeste 0…1: so kräftig sieht man die Äste (Arve, Fichte)."""
     f = lin(farbe)
     # Jahrringe: verzogene Bänder, dazu feine Poren entlang der Maser
     v = k.entlang(maser, 0.05)
@@ -300,6 +311,12 @@ def holz(k, farbe='holz', maser='x', rau=0.42, glanz=0.0):
     band = k.r('ABSOLUTE', k.r('SUBTRACT', k.r('FRACT', k.r('MULTIPLY', band, 5.0)), 0.5))
     poren = k.rausch(900, 2, vec=v)
     c = k.mal(f, k.r('ADD', 0.72, k.r('ADD', k.r('MULTIPLY', band, 0.75), k.r('MULTIPLY', poren, 0.16))))
+    if aeste:      # dunkle Augen mit einem Hof, in Richtung der Maser etwas länger als breit
+        a = k.zellen(5.2, vec=k.entlang(maser, 0.62))
+        ring = k.r('ABSOLUTE', k.r('SUBTRACT', k.r('FRACT', k.r('MULTIPLY', a, 34.0)), 0.5))
+        hof, kern = k.r('SUBTRACT', 1.0, k.stufe(a, 0.05, 0.2)), k.r('SUBTRACT', 1.0, k.stufe(a, 0.055, 0.085))
+        c = k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', hof, 0.2 * aeste)))
+        c = k.misch(c, k.mal(f, k.r('ADD', 0.3, k.r('MULTIPLY', ring, 0.3))), k.r('MULTIPLY', kern, aeste))
     ritze, kante = k.ritzen(0.01), k.kanten(0.004)
     c = k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', ritze, 0.5)))
     c = k.misch(c, k.mal(f, 1.45), k.r('MULTIPLY', k.stufe(kante, 0.1, 0.6), 0.35))      # abgegriffene Kanten sind heller
@@ -482,12 +499,20 @@ def karostoff(k, farbe=0xc0282c, zweite=0xf8f1e4, feld=0.05, oben=None, rand=0.5
     return k.fertig(c, 0.86, 0.0, k.r('MULTIPLY', gewebe, 0.00025))
 
 
+def schnee(k, farbe=0xf3f7fb):
+    """Schnee: weich und körnig, in den Mulden blau."""
+    mulde, korn, weich = k.ritzen(0.06), k.rausch(620, 3), k.rausch(26, 3)
+    c = k.misch(lin(farbe), lin(0xa9c8e6), k.r('MULTIPLY', mulde, 0.8))
+    c = k.mal(c, k.r('ADD', 0.95, k.r('MULTIPLY', korn, 0.1)))
+    return k.fertig(c, k.r('ADD', 0.5, k.r('MULTIPLY', korn, 0.35)), 0.0, k.r('ADD', k.r('MULTIPLY', korn, 0.0006), k.r('MULTIPLY', weich, 0.005)))
+
+
 def farbe(k, farbe=0xffffff, rau=0.5, metall=0.0):
     """Schlicht: eine Farbe, eine Rauheit."""
     return k.fertig(lin(farbe), rau, metall)
 
 
-STOFFE = {f.__name__: f for f in (gestrichen, schale, karostoff, lack, email, kunststoff, gummi, messing, kupfer, gusseisen, eingebrannt, stahl, holz, porzellan, keramik, leder, tuch, schwammig, glas, papier, rinde, stirnholz, scheibe, kruste, krume, creme, farbe)}
+STOFFE = {f.__name__: f for f in (gestrichen, schale, karostoff, lack, email, kunststoff, gummi, messing, kupfer, gusseisen, eingebrannt, stahl, holz, porzellan, keramik, leder, tuch, schwammig, glas, papier, rinde, stirnholz, scheibe, kruste, krume, creme, schnee, farbe)}
 _fertige = {}
 
 

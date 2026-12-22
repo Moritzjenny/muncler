@@ -442,11 +442,14 @@ class Bau:
             if not ((so == 'flach') if so else da >= dy):
                 laeufe.append((j0, j1, 'wand'))
                 continue
-            a = j0      # wo der Abstand umkehrt, würde sich die Abwicklung überlappen: dort teilen
-            for j in range(j0 + 1, j1):
-                if S[j - 1, 0] * S[j, 0] < -1e-12:
+            a, zuletzt = j0, 0.0      # wo der Abstand umkehrt, würde sich die Abwicklung überlappen: dort teilen (auch wenn ein senkrechtes Stück dazwischenliegt)
+            for j in range(j0, j1):
+                if abs(S[j, 0]) < 1e-9:
+                    continue
+                if zuletzt * S[j, 0] < 0:
                     laeufe.append((a, j, 'flach'))
                     a = j
+                zuletzt = S[j, 0]
             laeufe.append((a, j1, 'flach'))
         umfang = lambda a: _laenge(um(a))
         Nmittel = einheit(U['Nv'] + U['Nn'])

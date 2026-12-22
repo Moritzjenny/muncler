@@ -11,7 +11,7 @@ from zier import kurve, bogen, niete, schraube, schrift, ente as wappen, P2
 
 SAMMLUNG = S = Sammlung('gastro')
 CHROM = ('stahl', dict(rau=0.14, alt=0.25))
-BLECH = lambda strich='x', rau=0.26: ('stahl', dict(strich=strich, rau=rau, alt=0.35))
+BLECH = lambda strich='x', rau=0.26: ('stahl', dict(strich=strich, rau=rau, alt=0.35, farbe=0xb2aea8, fleck=0.7))      # jeden Abend geputzt, seit dreissig Jahren
 
 
 def mit(b, stoff):
@@ -32,7 +32,9 @@ def stuhl(b):
     t = np.linspace(0, 1, 12)
     pz = kurve(t, [0.212, 0.196, 0.13, 0.03, -0.07, -0.142, -0.19, -0.214, -0.232, -0.25, -0.265, -0.28])
     py = kurve(t, [0.424, 0.441, 0.447, 0.441, 0.438, 0.448, 0.49, 0.56, 0.645, 0.735, 0.82, 0.872])
-    bw = kurve(t, [0.15, 0.196, 0.212, 0.216, 0.211, 0.196, 0.178, 0.178, 0.19, 0.2, 0.19, 0.125])
+    breit = kurve(t, [0.15, 0.196, 0.212, 0.216, 0.211, 0.196, 0.178, 0.178, 0.19, 0.2, 0.2, 0.2])
+    rund = lambda v: np.sqrt(np.clip(1 - np.clip((v - 0.88) / 0.12, 0, 1) ** 2, 0, 1))      # oben läuft die Lehne in einem Bogen aus
+    bw = lambda v: breit(v) * (0.46 + 0.54 * rund(v))
 
     def schale(seite):
         def f(u, v):
@@ -49,9 +51,9 @@ def stuhl(b):
             return np.stack([q * w, y + ny * h, z + nz * h], -1)
         return f
     b.mit('kunststoff', farbe=HELL, farbton=1, rau=0.26)
-    vs = [0, 0.05, 0.16, 0.32, 0.44, 0.53, 0.64, 0.8, 0.94, 1]
+    vs = [0, 0.05, 0.16, 0.32, 0.44, 0.53, 0.64, 0.8, 0.905, 0.955, 0.985, 1]
     b.flaeche(schale(1), [0, 0.2, 0.5, 0.8, 1], vs, fein=(24, n), wichtig=1.2)
-    b.flaeche(schale(-1), [0, 0.5, 1], [0, 0.16, 0.44, 0.53, 0.64, 0.94, 1], fein=(24, n), wende=True, wichtig=0.6)
+    b.flaeche(schale(-1), [0, 0.2, 0.5, 0.8, 1], [0, 0.16, 0.44, 0.53, 0.64, 0.8, 0.905, 0.955, 0.985, 1], fein=(24, n), wende=True, wichtig=0.6)      # an der Lehne dieselben Stufen wie vorne: Sonst stösst die grobe Rückseite durch die Vorderseite
     if b.hoch:      # Griffloch oben in der Lehne, zwei Schrauben im Sitz
         b.mit('farbe', farbe=0x1b1614, rau=0.8)
         with b.lage():
@@ -74,16 +76,14 @@ def stuhl(b):
         b.rohr([(-0.176, 0.418, z), (0.176, 0.418, z)], 0.0095, 5, zu='keins', wichtig=0.5)
 
 
-@S.modell(kachel=288, aus=0.006, offen=0.2)
+@S.modell(kachel=288, aus=0.006, offen=0.4)
 def tischfuss(b):
     """Der Trompetenfuss eines Tischs: 0.7 hoch, unten Halbmesser 0.27, oben ein Teller. Der Raum streckt ihn zwischen 0.2 und 0.6 (rand: [0.05, 0.2])."""
-    mit(b, ('stahl', dict(rau=0.17, alt=0.45, strich='rund')))
-    b.dreh([(0.27, 0, 's'), (0.274, 0.007, 'g'), (0.262, 0.017, 'g'), (0.17, 0.031, 'g'), (0.092, 0.052, 'g'), (0.052, 0.094, 'g'), (0.0415, 0.16, 'g'), (0.04, 0.2, 's'), (0.04, 0.6, 's'), (0.048, 0.628, 'g'), (0.066, 0.645, 's'), Grob(2), (0.13, 0.69, 's'), (0.13, 0.7, 's')], 18)
-    b.mit('gummi')
-    b.dreh([(0.272, 0.0005, 's'), (0.2765, 0.002, 'g'), (0.2765, 0.007, 'g'), (0.272, 0.009, 's')], 48, nur='hoch')
+    mit(b, ('stahl', dict(rau=0.19, alt=0.45, strich='rund', farbe=0xc6c2bb, fleck=0.4)))
+    b.dreh([(0.27, 0, 's'), (0.274, 0.007, 'g'), (0.262, 0.017, 'g'), (0.17, 0.031, 'g'), Grob(2), (0.092, 0.052, 'g'), (0.052, 0.094, 'g'), (0.0415, 0.16, 'g'), (0.04, 0.2, 's'), (0.04, 0.6, 's'), (0.048, 0.628, 'g'), (0.066, 0.645, 's'), Grob(4), (0.13, 0.69, 's'), (0.13, 0.7, 's')], 24)
 
 
-@S.modell(kachel=512, aus=0.006, offen=0.5)
+@S.modell(kachel=480, aus=0.006, offen=0.5)
 def tischplatte(b):
     """Tischblatt mit Kunstharz und Chromband: 1.0 breit (x), 0.8 tief (y), 0.034 dick (nach +z schaut die Oberseite), unten bei y = 0. rand 0.1. Die Fläche färbt der Raum."""
     with vorne(b, 0.4):
@@ -190,9 +190,9 @@ def stahlbein(b):
             schraube(b, 0.006, 0.7, CHROM)
 
 
-@S.modell(kachel=640, aus=0.008, offen=0.55)
+@S.modell(kachel=576, aus=0.008, offen=0.55)
 def stahlplatte(b):
-    """Arbeitsplatte oder Tablar aus Edelstahl: 1.0 breit (x), 0.8 tief (y), 0.045 dick, die Oberseite schaut nach +z, unten bei y = 0. rand 0.1. Gebürstet, rundum eine gerollte Kante, feine Schnittspuren."""
+    """Arbeitsplatte oder Tablar aus Edelstahl: 1.0 breit (x), 0.8 tief (y), 0.045 dick, die Oberseite schaut nach +z, unten bei y = 0. rand 0.1. Gebürstet, rundum eine gerollte Kante."""
     with vorne(b, 0.4):
         mit(b, BLECH('x', 0.27))
         u = Rechteck(0.5, 0.4, 0.004, 1)
@@ -201,14 +201,6 @@ def stahlplatte(b):
         t = lambda e, r: [0, r / (2 * e), 1 - r / (2 * e), 1]
         ex, ey = 0.494, 0.394
         b.flaeche(lambda x, y: np.stack([(x * 2 - 1) * ex, np.full(np.shape(x), 0.045), (1 - y * 2) * ey], -1), t(ex, 0.094), t(ey, 0.094), fein=(4, 4), wichtig=1.1)
-        if b.hoch:      # Spuren von Messern und Töpfen
-            z = np.random.default_rng(17)
-            mit(b, ('stahl', dict(rau=0.4, alt=0.2)))
-            for _ in range(46):
-                x, y, w, l = z.uniform(-0.42, 0.42), z.uniform(-0.32, 0.32), z.normal(0, 0.5), z.uniform(0.02, 0.09)
-                with b.lage():
-                    b.schieb(x, 0.045, y).drehY(w)
-                    b.kasten(-l, -0.0002, -0.0003, l, 0.00012, 0.0003, 0, nur='hoch')
 
 
 @S.modell(kachel=224, aus=0.006, offen=0.5)
@@ -223,7 +215,7 @@ def aufkantung(b):
 
 
 # ---------- Lüftung und Licht ----------
-@S.modell(kachel=640, aus=0.012, offen=0.5)
+@S.modell(kachel=544, aus=0.012, offen=0.5)
 def stahlhaube(b):
     """Abzugshaube einer Grossküche: 1.0 breit, an der Wand 0.46 hoch, 0.9 tief, vorne 0.15. Unten offen (die Filter hängt der Raum hinein). rand 0.15."""
     mit(b, BLECH('x', 0.24))
@@ -251,7 +243,7 @@ def stahlhaube(b):
                     niete(b, 0.0055, 0.5)
 
 
-@S.modell(kachel=288, aus=0.006, offen=0.4)
+@S.modell(kachel=224, aus=0.006, offen=0.5)
 def fettfilter(b):
     """Ein Filter in der Haube, schaut nach unten: 0.5 × 0.5, die Lamellen laufen entlang von z, 0.02 dick, die Unterseite bei y = 0."""
     with b.lage():
@@ -271,7 +263,7 @@ def fettfilter(b):
                 b.rohr([(-0.03, -0.004, z), (-0.03, 0.008, z), (0.03, 0.008, z), (0.03, -0.004, z)], 0.003, 12, nur='hoch')
 
 
-@S.modell(kachel=256, aus=0.008, offen=0.5)
+@S.modell(kachel=224, aus=0.008, offen=0.5)
 def luftkanal(b):
     """Lüftungskanal über der Haube: 0.6 breit, 0.5 tief, 1 m hoch, oben und unten ein Flansch. rand 0.1."""
     mit(b, BLECH('y', 0.32))
@@ -288,7 +280,7 @@ def luftkanal(b):
                     schraube(b, 0.005, x * 9, CHROM)
 
 
-@S.modell(kachel=288, aus=0.008, offen=0.45)
+@S.modell(kachel=256, aus=0.008, offen=0.45)
 def roehre(b):
     """Fassung einer Leuchtstoffröhre: 1.6 lang (x), hängt bei y = 0 an der Decke, 0.075 tief. Die Röhre (Halbmesser 0.019, bei y = −0.088, von −0.74 bis 0.74) leuchtet und kommt vom Raum. rand 0.12."""
     b.mit('email', farbe=0xf2eee4, rau=0.24, abrieb=0.0)
@@ -311,7 +303,7 @@ def roehre(b):
 
 
 # ---------- An der Wand ----------
-@S.modell(kachel=352, aus=0.01, offen=0.45)
+@S.modell(kachel=320, aus=0.01, offen=0.45)
 def wandbrett(b):
     """Tablar aus Edelstahl an der Wand: 1.0 breit, 0.35 tief, die Oberseite bei y = 0, darunter zwei Stützen 0.25 nach innen versetzt. rand 0.3."""
     mit(b, BLECH('x', 0.25))
@@ -333,7 +325,7 @@ def wandbrett(b):
         mit(b, BLECH('x', 0.25))
 
 
-@S.modell(kachel=352, aus=0.008, ao=0.05, offen=0.3)
+@S.modell(kachel=288, aus=0.008, ao=0.05, offen=0.3)
 def kellen(b):
     """Werkzeuge an der Stange: Schöpfkelle, Wender, Schaumkelle und Schwingbesen. Die Stange ist 0.9 lang, ihre Mitte im Ursprung, die Wand bei z = 0, die Werkzeuge hängen 0.42 hinunter."""
     mit(b, CHROM)
@@ -400,7 +392,7 @@ def notausgang(b):
 
 
 # ---------- Kühlen und lagern ----------
-@S.modell(kachel=448, aus=0.008, offen=0.1)
+@S.modell(kachel=384, aus=0.008, offen=0.1)
 def truhe(b):
     """Tiefkühltruhe: 0.96 breit (x), 0.8 tief (z = 0 bis 0.8), 0.86 hoch, die Griffstange schaut nach +z. Der Lack nach Wunsch."""
     b.mit('farbe', farbe=0x24201f, rau=0.7)
@@ -437,7 +429,7 @@ def truhe(b):
                 b.kasten(-0.0014, 0.0045, -0.024, 0.0014, 0.006, 0.004, 0, nur='hoch')
 
 
-@S.modell(kachel=512, aus=0.008, offen=0.15)
+@S.modell(kachel=416, aus=0.008, offen=0.15)
 def kuehlschrankstahl(b):
     """Der Kühlschrank einer Grossküche: 0.96 breit, 0.8 tief (z = 0 bis 0.8), 1.94 hoch, zwei Türen, Griffe links, oben die Anzeige."""
     mit(b, BLECH('y', 0.27))
@@ -474,6 +466,16 @@ def kuehlschrankstahl(b):
         b.mit('farbe', farbe=0x0f0e0d, rau=0.8)
         for i in range(5):
             b.kasten(-0.36, 0.03 + i * 0.017, 0.7345, 0.36, 0.038 + i * 0.017, 0.7362, 0, nur='hoch')
+
+
+@S.modell(kachel=208, aus=0.006, offen=0.55)
+def lacktuer(b):
+    """Schranktür einer Kantine: Lack nach Wunsch, oben eine Griffstange aus Stahl. 0.6 breit, 0.52 hoch, unten bei y = 0, 24 mm dick. rand [0.1, 0.14]."""
+    with vorne(b, 0.26):
+        b.mit('lack', farbe=HELL, farbton=1, rau=0.24, abrieb=0.3)
+        b.zug([(0, 0), (0, 0.019, 'v'), (-0.005, 0.024, 'n'), ('zu', 0.024)], Rechteck(0.3, 0.26, 0.008, 1))
+        mit(b, CHROM)
+        b.rohr([(-0.14, 0.022, -0.2), (-0.14, 0.05, -0.2), (0.14, 0.05, -0.2), (0.14, 0.022, -0.2)], 0.0085, 6, zu='keins', eckig=True)
 
 
 @S.modell(kachel=288, aus=0.006, offen=0.4)
@@ -516,7 +518,7 @@ def karton(b):
     """Zugeklebte Schachtel: 0.5 breit, 0.4 hoch, 0.5 tief, die Mitte der Unterseite im Ursprung. Vorne die Ente und zwei Pfeile, rechts eine Schneeflocke."""
     KART, DRUCK = 0xc0905a, 0x7a4a26
     b.mit('papier', farbe=KART, rau=0.85)
-    b.zug([(-0.003, 0, 's'), (0, 0.006, 'g'), (0, 0.394, 'g'), (-0.004, 0.4, 's'), ('zu', 0.4)], Rechteck(0.25, 0.25, 0.004, 1))
+    b.zug([(-0.002, 0, 's'), (0, 0.002, 's'), (0, 0.397, 's'), (-0.003, 0.4, 's'), ('zu', 0.4)], Rechteck(0.25, 0.25, 0.004, 1))
     if b.hoch:
         b.mit('papier', farbe=0xa67a48, rau=0.9)
         b.kasten(-0.2505, 0.3995, -0.0012, 0.2505, 0.4004, 0.0012, 0, nur='hoch')
@@ -626,7 +628,7 @@ def fussmatte(b):
             b.rohr([(x, 0.0075, -0.255), (x, 0.0075, 0.255)], 0.0062, 10, nur='hoch')
 
 
-@S.modell(kachel=352, aus=0.01, offen=0.5)
+@S.modell(kachel=288, aus=0.01, offen=0.5)
 def heizkoerper(b):
     """Heizkörper mit Rippen: 0.8 breit, 0.6 hoch, 0.12 tief, unten bei y = 0. Der Lack nach Wunsch. Mehrere nebeneinander ergeben einen langen."""
     b.mit('lack', farbe=HELL, farbton=1, rau=0.24, abrieb=0.2)
@@ -644,14 +646,12 @@ def heizkoerper(b):
 
 @S.modell(kachel=320, aus=0.01, offen=0.5)
 def profilrahmen(b):
-    """Fenster- oder Türrahmen aus lackiertem Metall mit Gummidichtung: aussen 1 × 1 (Mitte im Ursprung), 0.09 breit, steht 0.07 vor und reicht 0.06 in die Öffnung hinein. rand 0.12. Der Lack nach Wunsch."""
+    """Fenster- oder Türrahmen aus lackiertem Metall: aussen 1 × 1 (Mitte im Ursprung), 0.09 breit, steht 0.07 vor und reicht 0.06 in die Öffnung hinein. rand 0.12. Der Lack nach Wunsch."""
     with vorne(b):
         b.mit('lack', farbe=HELL, farbton=1, rau=0.26, abrieb=0.25)
         u = Rechteck(0.5, 0.5)
         b.zug([(0, -0.06, 's'), (0, 0.06, 'v'), (-0.01, 0.07, 'n'), (-0.08, 0.07, 'n'), (-0.09, 0.06, 'v'), (-0.09, -0.06, 's')], u, nur='spiel')
         b.zug([(0, -0.06, 's'), (0, 0.058, 'g'), (-0.004, 0.067, 'g'), (-0.013, 0.07, 's'), (-0.05, 0.07, 's'), (-0.053, 0.0665, 's'), (-0.057, 0.0665, 's'), (-0.06, 0.07, 's'), (-0.078, 0.07, 's'), (-0.086, 0.067, 'g'), (-0.09, 0.058, 'g'), (-0.09, -0.06, 's')], u, nur='hoch')
-        b.mit('gummi')
-        b.zug([(-0.0895, -0.012, 's'), (-0.094, -0.006, 'g'), (-0.094, 0.006, 'g'), (-0.0895, 0.012, 's')], u, nur='hoch')
 
 
 @S.modell(kachel=160, aus=0.006, offen=0.5)
@@ -664,3 +664,257 @@ def sprosse(b):
     b.mit('gummi')
     for s in (-1, 1):
         b.rohr([(s * 0.04, 0.0, 0), (s * 0.04, 1.0, 0)], 0.006, 10, nur='hoch')
+
+
+# ---------- Herd, Spüle, Töpfe ----------
+@S.modell(kachel=112, aus=0.004, offen=0.4)
+def regler(b):
+    """Drehregler am Herd: Halbmesser 34 mm, sitzt bei z = 0 auf der Front und schaut nach +z. Den Knopf färbt der Raum."""
+    with vorne(b):
+        mit(b, CHROM)
+        b.dreh([(0.044, 0, 's'), (0.043, 0.003, 'g'), (0.036, 0.0045, 's')], 12, wichtig=0.7)
+        b.mit('kunststoff', farbe=HELL, farbton=1, rau=0.24)
+        b.dreh([(0.034, 0.0035, 's'), (0.0325, 0.026, 'g'), (0.027, 0.033, 'g'), (0, 0.034)], 12)
+        b.kasten(-0.0085, 0.03, -0.03, 0.0085, 0.0385, 0.03, 0.002, ohne='u')
+        if b.hoch:
+            for i in range(20):
+                w = i / 20 * TAU
+                b.rohr([(math.cos(w) * 0.0335, 0.005, math.sin(w) * 0.0335), (math.cos(w) * 0.0325, 0.025, math.sin(w) * 0.0325)], 0.0022, 8, nur='hoch')
+        b.mit('farbe', farbe=0xfbf4e2, rau=0.4)      # der weisse Strich: eigene Fläche, damit ihn die Farbe des Knopfs nicht trifft
+        b.flaeche(lambda u, v: np.stack([(u - 0.5) * 0.0062, np.full(np.shape(u), 0.0392), -0.004 - v * 0.0245], -1), 1, 1, fein=(4, 4), eben=((1, 0, 0), (0, 0, -1)), wichtig=0.6)
+
+
+@S.modell(kachel=352, aus=0.008, ao=0.08, offen=0.7)
+def becken(b):
+    """Spülbecken aus Edelstahl zum Einlegen, liegt wie eine Platte (die Öffnung schaut nach +z, unten bei y = 0): Öffnung 0.74 × 0.68, der Rand rundum 0.03 breiter, 0.22 tief."""
+    with vorne(b, 0.37):
+        u = Rechteck(0.4, 0.37, 0.05, 3)
+        mit(b, BLECH('x', 0.24))
+        b.zug([(0, 0, 's'), (-0.002, 0.004, 'g'), (-0.012, 0.0055, 'g'), (-0.026, 0.003, 'g'), (-0.032, -0.01, 's'), Wechsel(art='wand'), (-0.038, -0.19, 'v'), Wechsel(art='flach'), (-0.066, -0.218, 'n'), ('zu', -0.22)], u)
+        if b.hoch:
+            with b.bei(0, -0.2195, 0.02):
+                mit(b, CHROM)
+                b.dreh([(0.05, -0.001, 's'), (0.048, 0.0024, 'g'), (0.038, 0.0024, 'g'), (0.034, -0.001, 's')], 48, nur='hoch')
+                b.dreh([(0.03, -0.001, 's'), (0.029, 0.0016, 'g'), (0, 0.0016)], 40, nur='hoch')
+                b.mit('farbe', farbe=0x141110, rau=0.9)
+                for i in range(8):
+                    w = i / 8 * TAU
+                    with b.bei(math.cos(w) * 0.019, 0.0015, math.sin(w) * 0.019):
+                        b.dreh([(0, 0), (0.0045, 0, 's'), (0.0045, 0.0006, 's'), (0, 0.0006)], 16, nur='hoch')
+
+
+@S.modell(kachel=192, aus=0.005, offen=0.12)
+def hahn(b):
+    """Der Hahn einer Grossküche: Chrom, 0.36 hoch, mit Federschlauch; der Auslauf endet bei y = 0.24, 21 cm weiter vorne. Steht auf y = 0."""
+    mit(b, CHROM)
+    b.dreh([(0.036, 0, 's'), (0.035, 0.006, 'g'), (0.022, 0.013, 'g'), (0.02, 0.06, 'g'), (0.0245, 0.068, 'g'), (0.0245, 0.082, 'g'), (0.0165, 0.09, 's')], 10)
+    weg = bogen([(0, 0.085, 0), (0, 0.24, 0), (0, 0.335, 0.045), (0, 0.352, 0.11), (0, 0.32, 0.18), (0, 0.27, 0.21)], 9)
+    b.rohr(weg, 0.016, 7, zu='keins')
+    if b.hoch:      # die Feder um den Schlauch
+        lang = bogen([(0, 0.13, 0), (0, 0.24, 0), (0, 0.335, 0.045), (0, 0.352, 0.11), (0, 0.32, 0.18), (0, 0.285, 0.202)], 260)
+        spur = []
+        for i, p in enumerate(lang):
+            q = lang[min(i + 1, len(lang) - 1)]
+            o = lang[max(i - 1, 0)]
+            ty, tz = q[1] - o[1], q[2] - o[2]
+            l = math.hypot(ty, tz)
+            w = i / len(lang) * TAU * 30
+            spur.append((0.0165 * math.cos(w), p[1] + 0.0165 * math.sin(w) * tz / l, p[2] - 0.0165 * math.sin(w) * ty / l))
+        b.rohr(spur, 0.0026, 8, nur='hoch')
+    b.mit('kunststoff', farbe=0x1c1a1a, rau=0.35)
+    b.rohr([(0, 0.275, 0.207), (0, 0.24, 0.21)], [0.019, 0.021], 8, zu='ende')
+    for s in (-1, 1):
+        with b.bei(s * 0.1, 0, 0):
+            mit(b, CHROM)
+            b.dreh([(0.026, 0, 's'), (0.02, 0.01, 'g'), (0.018, 0.045, 'g'), (0, 0.05)], 8)
+            b.rohr([(0, 0.04, 0), (s * 0.028, 0.055, 0.028), (s * 0.05, 0.058, 0.05)], [0.0075, 0.007, 0.0085], 5, zu='ende')
+            b.mit('kunststoff', farbe=0x2a5a9a if s > 0 else 0xb3261e, rau=0.3)
+            b.rohr([(s * 0.047, 0.0578, 0.047), (s * 0.056, 0.0585, 0.056)], 0.0095, 6, zu='beide', wichtig=0.8)
+
+
+def _topf(b, r, h, wand, deckel, knauf, seg=14):
+    mit(b, wand)
+    b.dreh([(0, 0), Wechsel(wichtig=0.3), (r - 0.012, 0, 's'), Wechsel(wichtig=1), (r, 0.012, 'g'), (r, 0.03, 's'), (r, h - 0.006, 's')], seg)
+    mit(b, CHROM)
+    b.dreh([(r, h - 0.006, 's'), (r + 0.007, h, 'g'), (r - 0.004, h + 0.008, 's')], seg, wichtig=0.7)
+    mit(b, deckel)
+    b.dreh([(r - 0.004, h + 0.008, 's'), (r - 0.012, h + 0.0085, 'g'), (r * 0.7, h + 0.028, 'g'), (0, h + 0.043)], seg)
+    mit(b, knauf)
+    with b.bei(0, h + 0.042, 0):
+        b.dreh([(0.013, 0, 's'), (0.012, 0.012, 'g'), (0.027, 0.026, 'g'), (0.018, 0.038, 'g'), (0, 0.039)], 7)
+    mit(b, CHROM if knauf[0] == 'stahl' else wand)
+    for s in (-1, 1):
+        b.rohr([(s * (r - 0.004), h * 0.74, -0.05), (s * (r + 0.036), h * 0.76, -0.045), (s * (r + 0.036), h * 0.76, 0.045), (s * (r - 0.004), h * 0.74, 0.05)], 0.0095, 6, zu='keins')
+
+
+@S.modell(kachel=224, aus=0.006, offen=0.1)
+def kochtopf(b):
+    """Emailtopf mit Deckel: Halbmesser 0.17, Rand bei 0.2, der Knauf endet bei 0.28. Das Email färbt der Raum."""
+    _topf(b, 0.17, 0.2, ('email', dict(farbe=HELL, farbton=1, rau=0.14, abrieb=0.35)), ('email', dict(farbe=HELL, farbton=1, rau=0.14, abrieb=0.25)), ('kunststoff', dict(farbe=0x1a1716, rau=0.3)))
+
+
+@S.modell(kachel=224, aus=0.006, offen=0.1)
+def stahltopf(b):
+    """Grosser Topf aus Edelstahl mit Deckel: Halbmesser 0.2, Rand bei 0.26, der Knauf endet bei 0.34."""
+    _topf(b, 0.2, 0.26, ('stahl', dict(strich='rund', rau=0.25, alt=0.4, farbe=0xaeb1b3, faecher=0.8)), ('stahl', dict(strich='rund', rau=0.22, alt=0.4, farbe=0xb4b6b7, faecher=0.7)), CHROM, 20)
+
+
+# ---------- Türen, Tische, Tücher ----------
+@S.modell(kachel=480, aus=0.012, ao=0.06, offen=0.55)
+def stahltuer(b):
+    """Türblatt aus Stahlblech: 1.0 breit, 2.05 hoch, unten bei y = 0, 0.05 dick; Fenster, Trittblech und Stossstange. Der Lack nach Wunsch."""
+    LACK = ('lack', dict(farbe=HELL, farbton=1, rau=0.28, abrieb=0.4))
+    mit(b, LACK)
+    with vorne(b, 1.025):
+        b.zug([(0, 0, 's'), (0, 0.042, 'v'), (-0.005, 0.047, 'n'), ('zu', 0.047)], Rechteck(0.5, 1.025, 0.0, 1))
+    with vorne(b, 1.5, 0.0465):      # das Fenster mit Gummirand
+        b.mit('gummi')
+        b.zug([(0, 0, 's'), (-0.003, 0.0075, 'g'), (-0.012, 0.0095, 'g'), (-0.024, 0.006, 's'), Wechsel('scheibe', farbe=0x9fb4b4, wichtig=0.5), ('zu', 0.005)], Rechteck(0.23, 0.33, 0.05, 2), wichtig=0.8)
+    if b.hoch:      # flache Prägung unten
+        with vorne(b, 0.6, 0.046):
+            mit(b, LACK); b.zug([(0, 0, 's'), (-0.006, 0.006, 'g'), (-0.014, 0.006, 'g'), (-0.02, 0, 's')], Rechteck(0.4, 0.22, 0.02, 4), nur='hoch')
+    mit(b, BLECH('x', 0.28))
+    with vorne(b, 0.15, 0.047):
+        b.zug([(0, 0, 's'), (-0.002, 0.004, 's'), ('zu', 0.004)], Rechteck(0.47, 0.125, 0.0, 1), wichtig=0.7)
+        if b.hoch:
+            for x in (-0.44, 0.44):
+                for z in (-0.1, 0.1):
+                    with b.bei(x, 0.004, z):
+                        schraube(b, 0.007, x + z * 9, CHROM)
+    mit(b, CHROM)
+    b.rohr([(-0.4, 0.98, 0.047), (-0.4, 0.985, 0.1), (0.4, 0.985, 0.1), (0.4, 0.98, 0.047)], 0.0155, 6, zu='keins', eckig=True)
+    if b.hoch:
+        for x in (-0.4, 0.4):
+            with vorne(b, 0.98, 0.047, x):
+                b.zug([(0, 0, 's'), (-0.002, 0.005, 's'), ('zu', 0.005)], Rechteck(0.028, 0.045, 0.01, 5), nur='hoch')
+        for y in (0.25, 1.05, 1.85):
+            b.rohr([(-0.494, y - 0.055, 0.047), (-0.494, y + 0.055, 0.047)], 0.0105, 16, nur='hoch')
+
+
+@S.modell(kachel=480, aus=0.006, offen=0.55)
+def birkenplatte(b):
+    """Tischblatt aus Birkensperrholz: 1.0 breit (x), 0.8 tief (y), 0.036 dick, die Oberseite schaut nach +z, unten bei y = 0. An der Kante sieht man die Schichten. rand 0.1."""
+    with vorne(b, 0.4):
+        u = Rechteck(0.5, 0.4, 0.03, 2)
+        b.mit('holz', farbe=0xe3b773, maser='x', rau=0.4, glanz=0.05)
+        b.zug([('zu', 0), Wechsel(wichtig=0.12), (0, 0, 's'), Wechsel(wichtig=0.8), (0, 0.032, 'v'), (-0.004, 0.036, 'n')], u, nur='spiel')
+        b.zug([('zu', 0), (0, 0, 's'), (0, 0.032, 'v'), (-0.004, 0.036, 'n')], u, nur='hoch')
+        b.mit('holz', farbe=0xe8bd7b, maser='x', rau=0.34, glanz=0.1)
+        b.zug([(-0.004, 0.036, 's'), (-0.06, 0.036, 's'), ('zu', 0.036)], u, art='flach')
+        if b.hoch:
+            b.mit('farbe', farbe=0x9a6a3a, rau=0.8)
+            for y in (0.007, 0.0145, 0.022, 0.0285):
+                b.zug([(-0.001, y - 0.0012, 's'), (0.0004, y - 0.0008, 's'), (0.0004, y + 0.0008, 's'), (-0.001, y + 0.0012, 's')], Rechteck(0.5, 0.4, 0.03, 8), nur='hoch')
+
+
+def _tuch(b, farbe, haken):
+    lang, breit = 0.42, 0.24
+
+    def form(u, v):
+        eng = 1 - 0.78 * np.exp(-v * 5.2) if haken else 1 - 0.05 * np.sin(np.clip(v * 1.2, 0, 1) * math.pi)
+        falte = np.sin(u * TAU * 1.5 + 1.1) * 0.6 + np.sin(u * TAU * 3.1 + 2) * 0.3
+        tief = 0.02 * (1 - 0.35 * v) if haken else 0.011 * np.clip(v * 2.4, 0, 1)
+        return np.stack([(u - 0.5) * breit * eng, -v * lang * (1 - (0.1 * (2 * u - 1) ** 2 * (1 - v) if haken else 0)), (0.034 if haken else 0.014) + tief * falte - 0.008 * v], -1)
+    b.mit('karostoff', farbe=farbe, feld=0.0215)
+    b.flaeche(form, [0, 0.17, 0.34, 0.5, 0.66, 0.83, 1], [0, 0.12, 0.35, 1] if haken else [0, 0.4, 1], fein=(60, 48), wende=True)
+    if haken:
+        mit(b, CHROM)
+        b.rohr([(0, 0.02, 0), (0, 0.012, 0.045), (0, 0.03, 0.062)], [0.0075, 0.0065, 0.0085], 6, zu='ende')
+        with vorne(b, 0.02, 0):
+            b.dreh([(0.021, 0, 's'), (0.02, 0.004, 'g'), (0, 0.006)], 8)
+
+
+@S.modell(kachel=176, aus=0.006, offen=0.6)
+def tuchrot(b):
+    """Rot kariertes Tuch, das über einer Kante hängt: 0.24 breit, von y = 0 bis −0.42, vor der Fläche bei z = 0."""
+    _tuch(b, 0xc0282c, False)
+
+
+@S.modell(kachel=176, aus=0.006, offen=0.6)
+def tuchgelb(b):
+    """Gelb kariertes Tuch, das über einer Kante hängt, sonst wie tuchrot."""
+    _tuch(b, 0xe0a010, False)
+
+
+@S.modell(kachel=176, aus=0.006, offen=0.6)
+def hakenrot(b):
+    """Rot kariertes Tuch an einem Haken: Der Haken sitzt bei y = 0.02 an der Wand (z = 0), das Tuch hängt 0.42 hinunter."""
+    _tuch(b, 0xc0282c, True)
+
+
+@S.modell(kachel=176, aus=0.006, offen=0.6)
+def hakengelb(b):
+    """Gelb kariertes Tuch an einem Haken, sonst wie hakenrot."""
+    _tuch(b, 0xe0a010, True)
+
+
+# ---------- Lager und Ausgabe ----------
+@S.modell(kachel=352, aus=0.006, ao=0.08, offen=0.4)
+def palette(b):
+    """Palette aus Fichtenholz: 0.84 breit (x), 0.88 tief (z), 0.12 hoch, die Mitte der Unterseite im Ursprung. Die Klötze sieht man von rechts und links."""
+    for z in (-0.38, 0, 0.38):
+        b.mit('holz', farbe=0xb98a54, maser='x', rau=0.62)
+        b.kasten(-0.42, 0, z - 0.05, 0.42, 0.018, z + 0.05, 0.002, ohne='u', wichtig=0.4)
+        for x in (-0.36, 0, 0.36):
+            b.kasten(x - 0.06, 0.018, z - 0.045, x + 0.06, 0.082, z + 0.045, 0.003, ohne='uo', wichtig=0.6)
+        b.kasten(-0.42, 0.082, z - 0.05, 0.42, 0.1, z + 0.05, 0.002, ohne='o', wichtig=0.5)
+    for i in range(6):
+        x = -0.36 + i * 0.144
+        b.mit('holz', farbe=(0xc99b60, 0xbb8a50, 0xd0a368, 0xc2935a, 0xb5854c, 0xcb9d62)[i], maser='z', rau=0.6)
+        b.kasten(x - 0.056, 0.1, -0.44, x + 0.056, 0.12, 0.44, 0.003, ohne='u')
+        if b.hoch:
+            for z in (-0.38, 0, 0.38):
+                for d in (-0.03, 0.03):
+                    with b.bei(x + d, 0.1198, z + d * 0.6):
+                        niete(b, 0.005, 0.3)
+    if b.hoch:
+        b.mit('farbe', farbe=0x4a2c18, rau=0.9)
+        for s in (-1, 1):
+            with b.lage():
+                b.schieb(s * 0.4202, 0.05, 0).drehY(s * P2)
+                schrift(b, 'MUNCLER', 0.028, 0.0006, breit=0.08)
+
+
+@S.modell(kachel=224, aus=0.008, ao=0.1, offen=0.3)
+def wanne(b):
+    """Graue Wanne für schmutziges Geschirr: 0.48 breit (x), 0.64 tief (z), 0.26 hoch, innen hohl, steht auf y = 0. Der Kunststoff nach Wunsch."""
+    b.mit('kunststoff', farbe=HELL, farbton=1, rau=0.42)
+    u = Rechteck(0.24, 0.32, 0.05, 2)
+    b.zug([(-0.03, 0, 's'), (-0.02, 0.006, 'g'), (-0.012, 0.232, 's'), (0, 0.236, 's'), (0, 0.256, 'v'), (-0.004, 0.26, 'n'), Wechsel(wichtig=0.8), (-0.02, 0.26, 's'), (-0.036, 0.016, 's'), ('zu', 0.012)], u)
+    if b.hoch:
+        for s in (-1, 1):      # Griffmulden und Rippen
+            for i in range(7):
+                z = -0.21 + i * 0.07
+                b.kasten(min(s * 0.222, s * 0.2325), 0.03, z - 0.004, max(s * 0.222, s * 0.2325), 0.23, z + 0.004, 0.002, nur='hoch')
+            b.mit('farbe', farbe=0x3a3d40, rau=0.8)
+            b.kasten(-0.07, 0.19, min(s * 0.3, s * 0.313), 0.07, 0.216, max(s * 0.3, s * 0.313), 0, nur='hoch')
+            b.mit('kunststoff', farbe=HELL, farbton=1, rau=0.42)
+
+
+@S.modell(kachel=320, aus=0.008, ao=0.06, offen=0.45)
+def rollenbahn(b):
+    """Ein Stück Rollenbahn: 0.67 breit (x), 0.51 lang (z), sechs Rollen aus Stahl zwischen zwei Holmen. Die Rollen enden oben bei y = −0.002, die Holme bei 0.012, unten bei −0.07."""
+    mit(b, BLECH('z', 0.3))
+    for s in (-1, 1):
+        b.kasten(min(s * 0.297, s * 0.335), -0.07, -0.255, max(s * 0.297, s * 0.335), 0.012, 0.255, 0.004, ohne='u', wichtig=0.7)
+    b.mit('farbe', farbe=0x2a2624, rau=0.85)
+    b.flaeche(lambda u, v: np.stack([(u - 0.5) * 0.594, np.full(np.shape(u), -0.06), (0.5 - v) * 0.51], -1), 1, 1, fein=(4, 4), wichtig=0.35)
+    for i in range(6):
+        z = -0.2125 + i * 0.085
+        mit(b, CHROM)
+        r = 0.021
+        b.flaeche(lambda u, v, z=z: np.stack([(u - 0.5) * 0.594, -0.023 + r * np.sin(math.pi * (1.22 - 1.44 * v)), z + r * np.cos(math.pi * (1.22 - 1.44 * v)) * -1], -1), 1, [0, 0.18, 0.36, 0.5, 0.64, 0.82, 1], fein=(8, 40), wende=False, wichtig=0.9)
+        if b.hoch:
+            for s in (-1, 1):
+                b.mit('kunststoff', farbe=0x2c2a2a, rau=0.4)
+                b.rohr([(s * 0.283, -0.023, z), (s * 0.2975, -0.023, z)], 0.0225, 24, nur='hoch')
+                with b.lage():
+                    b.schieb(s * 0.335, -0.023, z).drehZ(-s * P2)
+                    schraube(b, 0.0085, i * 1.7, CHROM)
+
+
+@S.modell(kachel=160, aus=0.006, offen=0.6)
+def deckenlampe(b):
+    """Runde Deckenlampe, hängt bei y = 0: Halbmesser 0.36, 0.07 tief. Das Opalglas (Halbmesser 0.33, von y = −0.06 bis −0.11) leuchtet und kommt vom Raum."""
+    b.mit('email', farbe=0xf4f0e6, rau=0.2)
+    b.dreh([(0.2, 0, 's'), (0.35, -0.03, 'g'), (0.362, -0.055, 'g'), (0.352, -0.072, 'g'), (0.33, -0.066, 's')][::-1], 20)

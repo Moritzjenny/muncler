@@ -1,17 +1,15 @@
 // Raststätte «Letzte Ausfahrt»: was sich dort bewegt und darum nicht im gebackenen Raum steckt.
 // Kaffeemaschine mit Tasse, die Zettel «ab morgen», der Reisecar vor dem Fenster und der Regen auf dem Parkplatz.
-import { Group, Mesh, MeshBasicMaterial, MeshPhongMaterial, PlaneGeometry, CanvasTexture, InstancedMesh, BoxGeometry, CylinderGeometry, Object3D, SRGBColorSpace } from 'three';
-import { stoff } from '../../../gemeinsam/bau.js';
+import { Group, Mesh, MeshBasicMaterial, MeshPhongMaterial, PlaneGeometry, CanvasTexture, InstancedMesh, BoxGeometry, CylinderGeometry, SphereGeometry, Object3D, SRGBColorSpace } from 'three';
 import { STATIONEN, THEKE, RAUM } from '../../../gemeinsam/grundriss.js';
 import { kaffeeVoll, steht } from '../../../gemeinsam/aktionen.js';
 import { KAFFEE } from '../../../gemeinsam/daten.js';
-import { draussen } from '../../licht.js';
-import { bauen } from '../../stoffe.js';
+import { glas } from '../../stoffe.js';
 import { ding } from '../../edel/dinge.js';
 import { kaffeetasse } from '../../geraete.js';
 import { FARBE } from '../../teilchen.js';
 
-const P2 = Math.PI / 2, STAHL = stoff(0xb9b4ad, { art: 'metall' }), DUNKEL = stoff(0x2a2624, { art: 'glanz' }), ROT = stoff(0xb53622, { art: 'glanz' }), WEISS = stoff(0xf1ede6, { art: 'glanz' }), GLAS = stoff(0x39515e, { art: 'glanz' }), REIFEN = stoff(0x1f1f22), hilf = new Object3D();
+const P2 = Math.PI / 2, hilf = new Object3D();
 const KAFFEEBRAUN = 0x3a1f10;
 
 /** Kaffeemaschine: Die Tasse steht unter dem Auslauf. userData: tasse (setze(voll)), lampe(farbe) */
@@ -32,17 +30,9 @@ export function zettel(zeilen) {
   const bild = new CanvasTexture(c); bild.colorSpace = SRGBColorSpace; const m = new MeshBasicMaterial({ map: bild }), g = new Group();
   for (const s of [1, -1]) { const p = new Mesh(new PlaneGeometry(0.34, 0.19), m); p.position.set(0, 0.092, s * 0.035); p.rotation.set(s * -0.32, s > 0 ? 0 : Math.PI, 0, 'YXZ'); g.add(p); } return g;
 }
-/** Der Reisecar: weiss mit rotem Streifen, Nase nach −x. Er steht hinter dem Fenster und ist darum grob gebaut */
-function reisecar() {
-  const m = bauen((b) => {
-    b.mit(WEISS).kasten(-4.4, 0.55, -1.2, 4.4, 3.25, 1.2, 0.16); b.mit(ROT).kasten(-4.42, 1.2, 1.2, 4.42, 1.5, 1.215, 0); b.kasten(-4.42, 0.55, 1.2, 4.42, 0.75, 1.215, 0);
-    b.mit(GLAS).kasten(-4.2, 1.75, 1.2, 3.6, 2.85, 1.215, 0); b.kasten(-4.41, 1.6, -1.05, -4.39, 2.9, 1.05, 0); b.mit(WEISS); for (let i = 0; i < 7; i++) b.kasten(-3.2 + i * 1.05, 1.75, 1.214, -3.1 + i * 1.05, 2.85, 1.222, 0);
-    b.mit(DUNKEL).kasten(3.7, 0.7, 1.2, 4.25, 2.9, 1.214, 0);      // Tür
-    for (const x of [-3.0, 2.6, 3.4]) b.bei(x, 0.5, 0.95, () => { b.drehX(P2); b.mit(REIFEN).dose(0.5, 0.34, 12, 0.06); b.mit(STAHL).bei(0, 0.34, 0, () => b.dose(0.22, 0.02, 8, 0.004)); });
-    for (const z of [-0.8, 0.8]) b.mit(stoff(0xfff1c0)).bei(-4.41, 0.95, z, () => { b.mass(0.2, 1, 1.6); b.kugel(0.11, 1, 0); });
-  });
-  for (const x of m.isGroup ? m.children : [m]) if (x.material) { x.material = x.material.clone(); x.material.emissive?.setHex(0x30363c); }      // draussen ist es grau und hell: Der Car leuchtet darum leicht von selbst
-  return m;
+/** Die Glasglocke über der Rüeblitorte auf der Fensterbank. Die Torte selbst steht im gebackenen Raum, aber durch Glas schaut nur das Spiel */
+function tortenglocke() {
+  const g = new Group(), glocke = new Mesh(new SphereGeometry(0.14, 20, 8, 0, Math.PI * 2, 0, P2), glas(0xe8f4f4, 0.08)), knauf = ding('moebel/ziernagel'); glocke.scale.y = 0.92; glocke.renderOrder = 3; knauf.position.y = 0.126; knauf.rotation.x = -P2; knauf.scale.setScalar(0.6); g.add(glocke, knauf); return g;
 }
 
 const REGEN = 260;
@@ -51,8 +41,9 @@ export const AUSFAHRT = {
     const q = STATIONEN.kaffee, m = kaffeemaschine(); m.position.set(q.x, THEKE, q.z - 0.1); k.add(m); w.kaffee = m;
     // Was es erst ab der zweiten Schicht gibt, trägt bis dahin einen Zettel
     w.zettel = {}; for (const [id, text, dx, dz, dreh, y] of [['kaffee', ['DEFEKT', 'Techniker kommt morgen'], 0, 0.14, 0, THEKE + 0.01], ['wurst', ['LEER', 'Lieferung morgen'], 0.2, 0, P2, 0.865], ['kartoffelsalat', ['AUS', 'morgen wieder'], 0, 0, 0, 0.86]]) { const st = STATIONEN[id], z = zettel(text); z.position.set(st.x + dx, y, st.z + dz); z.rotation.y = dreh; k.add(z); w.zettel[id] = z; }
-    // Der Reisecar wartet rechts ausser Sicht und fährt vor, wenn er angekündigt ist
-    w.car = draussen(reisecar()); w.car.position.set(22, -0.02, RAUM.s.z0 - 5.6); s.add(w.car); w.carTempo = 0;
+    const haube = tortenglocke(); haube.position.set(-2.95, 0.925, RAUM.s.z0 + 0.16); s.add(haube);
+    // Der Reisecar (Nase nach −x) wartet rechts ausser Sicht und fährt vor, wenn er angekündigt ist
+    w.car = ding('ausfahrt/reisecar'); w.car.position.set(22, -0.02, RAUM.s.z0 - 5.6); s.add(w.car); w.carTempo = 0;
     w.regen = new InstancedMesh(new BoxGeometry(0.012, 0.34, 0.012), new MeshBasicMaterial({ color: 0xc9d8e2, transparent: true, opacity: 0.5 }), REGEN); w.regen.frustumCulled = false; s.add(w.regen);
     w.tropfen = Array.from({ length: REGEN }, (_, i) => ({ x: -9 + ((i * 7.31) % 20), z: RAUM.s.z0 - 0.5 - ((i * 3.77) % 9), y: (i * 1.93) % 4.2, v: 7.5 + (i % 5) * 0.6 }));
     // Titelbild: Dort schaut man von vorne über die Wände hinweg in den Raum. Eine Decke schliesst ihn, knapp unter der Oberkante der Wände (in der Ich-Sicht ist sie gebacken, im Blick von oben wäre sie im Weg)

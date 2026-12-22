@@ -2,7 +2,7 @@
 // Hinten in der Mitte kommen die Gäste herein. Vorne, unten im Bild, liegt die Küche: Schwingtür und Durchreiche.
 import { F } from './farben.js';
 import { RAUM, TISCH, STUHL, TISCHE, FLUEGEL, STATIONEN as S } from '../src/gemeinsam/grundriss.js';
-import { aussen, ente, vase, rosen, leuchter, vorhang, kerze, flamme, flasche, topf, haengepfanne, nurIch, tuerrahmen, fuellungen } from './teile.js';
+import { kappe, ente, vase, rosen, leuchter, vorhang, kerze, flamme, flasche, topf, haengepfanne, nurIch, tuerrahmen, fuellungen } from './teile.js';
 import { schrift } from './schrift.js';
 import { stoff, MUSTER } from '../src/gemeinsam/bau.js';
 import { zufall } from '../src/gemeinsam/form.js';
@@ -15,7 +15,7 @@ export function saal(b) {
   for (const id of TISCHE) b.bei(S[id].x, 0, S[id].z, () => tisch(b, S[id].nr));
   b.bei(FLUEGEL.x, 0, FLUEGEL.z, () => fluegel(b));
   b.bei(S.wein.x, 0, S.wein.z, () => weinwagen(b));
-  aussen(b, R, H + 0.3, V);
+  kappe(b, R, H + 0.3, { vorne: V });
   for (const x of [-2.5, 2.5]) b.bei(x, H + 0.35, -1.2, () => kronleuchter(b));
   b.bei(5.12, 0, -3.1, () => palme(b, 1)); b.bei(-5.12, 0, 2.95, () => palme(b, 5)); b.bei(5.12, 0, 2.95, () => palme(b, 8));
   nurIch(b, 2, decke); nurIch(b, 1, wandZurKueche); nurIch(b, 1, kuechenblick); nurIch(b, 2, (b) => b.mit(stoff(0xf3e6cf)).weg([[BLICK[0], BLICK[3], V], [BLICK[1], BLICK[3], V], [BLICK[1], BLICK[3], BLICK[2]], [BLICK[0], BLICK[3], BLICK[2]]], [0, 99, 0]));

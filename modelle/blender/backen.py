@@ -5,6 +5,7 @@
 #   python modelle/blender/backen.py dinge --packen        nur packen
 #   python modelle/blender/backen.py dinge pfanne --bild   dazu ein Bild des Hochmodells ins Zwischenlager (zum Ansehen der Werkstoffe)
 #   python modelle/blender/backen.py dinge --teil 2/6      das zweite Sechstel der Modelle backen, nicht packen
+#   python modelle/blender/backen.py dinge pfanne --nur-backen   backen, nicht packen (wenn mehrere nebeneinander laufen: am Schluss einmal --packen)
 #
 # Braucht ein Python mit Blender als Modul (pip install bpy pillow numpy). Eine Sammlung ist ein Modul neben dieser Datei,
 # das «SAMMLUNG» anbietet (sammlung.py): heute dinge, später eine je Ort. Gepackt wird nach web/<name>.bin und web/<name>-*.webp.
@@ -296,8 +297,10 @@ def backe(bpy, sammlung, name, bild=False):
         P.append(s['P']); N.append(S(nb.reshape(-1, 3))); U.append(s['U']); M.append(s['M']); Z += s['Z']
         T.append(np.concatenate([S(t.reshape(-1, 3)), v[:, None]], 1))
     netze = sorted(set(Z))
-    np.savez_compressed(os.path.join(lager(sammlung.name), name + '.npz'), P=np.concatenate(P), N=np.concatenate(N), U=np.concatenate(U), M=np.concatenate(M), T=np.concatenate(T),
+    datei = os.path.join(lager(sammlung.name), name)      # erst daneben schreiben, dann umbenennen: So liest niemand, der gerade packt, eine halbe Datei
+    np.savez_compressed(datei + '.neu.npz', P=np.concatenate(P), N=np.concatenate(N), U=np.concatenate(U), M=np.concatenate(M), T=np.concatenate(T),
                         Z=np.array([netze.index(z) for z in Z], np.int32), netze=np.array(netze), relief=px['relief'], farbe=px['farbe'], stoff=px['stoff'], kachel=kachel)
+    os.replace(datei + '.neu.npz', datei + '.npz')
     n = sum(len(s['P']) for s in spiel) // 3
     print(f'{name:16s} {n:5d} Dreiecke  Kachel {kachel}  {dichte:5.0f} Punkte/m  bedeckt {100 * (px["farbe"][..., 3] > 0).mean():3.0f} %  {time.time() - t0:4.1f} s' + (f'  ACHTUNG: {100 * falsch:.1f} % der Flächen zeigen nach innen' if falsch > erlaubt else '') + meldung)
     return falsch > erlaubt
@@ -319,7 +322,7 @@ def main():
         schlecht = [n for n in namen if backe(bpy, sammlung, n, '--bild' in schalter)]
         if schlecht:
             print('Flächen zeigen nach innen bei: ' + ', '.join(schlecht)); sys.exit(1)
-    if not teil:
+    if not teil and '--nur-backen' not in schalter:
         import packen
         packen.packe(sammlung, lager(sammlung.name), os.path.join(HIER, '..', '..', 'web'))
 

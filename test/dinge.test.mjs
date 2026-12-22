@@ -36,7 +36,7 @@ test('Dinge: Sie bleiben leicht', () => {
 });
 
 test('Möbel: Alles, was ein Raum aufstellt, gibt es auch, samt den Farben, mit denen gebacken wird', () => {
-  const raum = readdirSync(join(W, 'raum')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(W, 'raum', f), 'utf8')).join('\n'), namen = new Set([...raum.matchAll(/\bmodell\('([a-z]+\/[a-zA-Z0-9]+)'/g)].map((m) => m[1])); assert.ok(namen.size > 40, `nur ${namen.size} Namen gefunden`);
+  const raum = readdirSync(join(W, 'raum')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(W, 'raum', f), 'utf8')).join('\n'), namen = new Set([...raum.matchAll(/'([a-z]+)\/([a-zA-Z0-9]+)'/g)].filter((m) => SAMMLUNGEN.includes(m[1])).map((m) => m[1] + '/' + m[2]));      // auch Namen, die erst ein Helfer an modell() weitergibt assert.ok(namen.size > 40, `nur ${namen.size} Namen gefunden`);
   for (const n of namen) assert.ok(LISTE.has(n), `«${n}» fehlt in web/`);
   for (const s of SAMMLUNGEN) { const d = readFileSync(join(W, 'raum/modellfarben', s + '.bin')), [b, h] = kopf(s).atlas; assert.deepEqual([d.readUInt16LE(0), d.readUInt16LE(2)], [b / 16, h / 16], s); assert.equal(d.length, 4 + (b / 16) * (h / 16) * 4, s); }
 });

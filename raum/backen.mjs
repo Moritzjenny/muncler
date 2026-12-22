@@ -55,7 +55,7 @@ async function haupt() {
     // B: fürs Licht. BG: fürs Licht auf den Bauteilen der Ich-Sicht (sie werfen Schatten aufeinander). BI: was die Ich-Sicht sieht (mit Decke). BO: was den Blick von oben verdeckt (mit Kappe; sie wirft keinen Schatten und versperrt drinnen keinem die Sicht)
     const B = baum(alle.slice(0, n1)), BG = n2 > n1 ? baum(alle.slice(0, n2)) : B, BI = n3 > n2 ? baum(alle.slice(0, n3)) : BG, BO = alle.length > n3 ? baum([...alle.slice(0, n1), ...alle.slice(n3)]) : B;
     const arbeit = Array.from({ length: Math.max(1, Number(process.env.ARBEITER) || cpus().length - 1) }, () => new Worker(new URL(import.meta.url), { workerData: { B, BG, BI, BO, st, von, nn, name, strahlen } }));
-    const alleArbeiter = (was) => Promise.all(arbeit.map((w) => new Promise((ok, f) => { w.once('message', ok); w.once('error', f); w.postMessage(was); })));
+    for (const w of arbeit) w.setMaxListeners(0); const alleArbeiter = (was) => Promise.all(arbeit.map((w) => new Promise((ok, f) => { w.once('message', ok); w.once('error', f); w.postMessage(was); })));
     // Nur behalten, was eine der Kameras überhaupt sehen kann (0: der Blick von oben sieht es. 1: nur die Ich-Sicht. −1: niemand). Das rechnen die Arbeiter, je 400 Dreiecke am Stück
     const sichten = async (l) => {
       const ein = new Float32Array(new SharedArrayBuffer(l.length * 52)), raus = new Int8Array(new SharedArrayBuffer(l.length)), zaehler = new Int32Array(new SharedArrayBuffer(4));
@@ -74,6 +74,7 @@ async function haupt() {
     for (const x of flach) if (!x.d[4]) for (let e = 0; e < 3; e++) { const k = ortId(x.d[e]), l = am.get(k); if (l) l.push(x); else am.set(k, [x]); }
     const weichEcke = (x, e) => { let a = 0, b = 0, c = 0, viele = false; for (const y of am.get(ortId(x.d[e]))) { const w = y.n[0] * x.n[0] + y.n[1] * x.n[1] + y.n[2] * x.n[2]; if (w > RUND) { a += y.n[0] * y.g; b += y.n[1] * y.g; c += y.n[2] * y.g; if (w < 0.9999) viele = true; } } return viele ? einheit([a, b, c]) : x.n; };
     let netz = flach.map((x) => dreh(x.d, x.n, nr.get(x.d[3]), [0, 1, 2].map((e) => (x.d[4] ? x.d[4][e].n : weichEcke(x, e))), x.d[4]));      // Modelle aus Blender bringen ihre Normalen mit
+    const weite = (a, c) => Math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1], pos[a][2] - pos[c][2]);
     // Nähen: Die Wand über einem Fenster stösst mitten an die Kante der Wand daneben. Ohne gemeinsamen Punkt rechnet jede Seite ihr eigenes Licht, und man sieht einen Strich. Darum wird die lange Kante dort geteilt (kurze nicht: In einer Schrift gäbe das Millionen Splitter)
     {
       const Z = 0.4, orte = new Map(), da = new Set(), gemerkt = new Map(), feld = (v) => Math.floor(v / Z); for (const t of netz) if (!mehr[t[0]]) for (let e = 0; e < 3; e++) if (!da.has(t[e])) { da.add(t[e]); const k = pos[t[e]].map(feld).join(); const l = orte.get(k); if (l) l.push(t[e]); else orte.set(k, [t[e]]); }
@@ -85,15 +86,19 @@ async function haupt() {
         }
         const m = treffer.length ? treffer.sort((x, y) => x[0] - y[0])[treffer.length >> 1][1] : -1; gemerkt.set(k, m); return m;
       };
-      const neu = [], rest = netz.slice().reverse(); while (rest.length) { const t = rest.pop(); let e = 0, p = -1; if (!mehr[t[0]] && !stoffe[t[4] % S].grob) for (; e < 3; e++) if ((p = auf(t[e], t[(e + 1) % 3], t[3], t[4])) >= 0) break; if (p < 0) neu.push(t); else rest.push([p, t[(e + 1) % 3], t[(e + 2) % 3], t[3], t[4]], [t[e], p, t[(e + 2) % 3], t[3], t[4]]); }
+      // An langen, schmalen Streifen liegt auch einmal ein Punkt fast auf der Kante, der zur dritten Ecke gehört. Dort zu teilen ergäbe ein Dreieck ohne Fläche und danach wieder das erste: ohne Ende
+      const duenn = (i, j, k) => { const [a, c, e] = [pos[i], pos[j], pos[k]], u = [0, 1, 2].map((x) => c[x] - a[x]), v = [0, 1, 2].map((x) => e[x] - a[x]); return Math.hypot(...kreuz(u, v)) < 0.0007 * Math.max(Math.hypot(...u), Math.hypot(...v), weite(j, k)); };
+      const neu = [], rest = netz.slice().reverse(); while (rest.length) { const t = rest.pop(); let e = 0, p = -1; if (!mehr[t[0]] && !stoffe[t[4] % S].grob) for (; e < 3; e++) { const r = t[(e + 2) % 3]; if ((p = auf(t[e], t[(e + 1) % 3], t[3], t[4])) >= 0 && !duenn(p, t[(e + 1) % 3], r) && !duenn(t[e], p, r)) break; p = -1; } if (p < 0) neu.push(t); else rest.push([p, t[(e + 1) % 3], t[(e + 2) % 3], t[3], t[4]], [t[e], p, t[(e + 2) % 3], t[3], t[4]]); }
       if (neu.length > netz.length) console.log(`  ${name}: ${neu.length - netz.length} Dreiecke mehr beim Nähen`); netz = neu;
     }
     // Teilen: eine Kante wird überall geteilt, wo sie vorkommt (keine Ritzen)
     const kante = (a, c) => { const x = pos[a].map((v) => Math.round(v * 4000)).join(), y = pos[c].map((v) => Math.round(v * 4000)).join(); return x < y ? x + '/' + y : y + '/' + x; };
-    const teile = (will) => {
+    const teile = (will, kurz = 0) => {
       const zu = new Set();
-      for (const t of netz) for (let i = 0; i < 3; i++) { const a = t[i], c = t[(i + 1) % 3]; if (will(a, c)) zu.add(kante(a, c)); }
+      for (const t of netz) for (let i = 0; i < 3; i++) { const a = t[i], c = t[(i + 1) % 3]; if (will(a, c, t)) zu.add(kante(a, c)); }
       if (!zu.size) return 0;
+      // kurz: Wo ein Dreieck an zwei Kanten geteilt wird, wird es auch an der dritten geteilt (ausser sie ist kürzer als das). So entsteht am Rand eines Schattens ein gleichmässiges Netz, keine Fächer aus spitzen Zacken
+      if (kurz) for (let mehr = true; mehr;) { mehr = false; for (const t of netz) { const k = [0, 1, 2].map((i) => kante(t[i], t[(i + 1) % 3])), offen = k.findIndex((x) => !zu.has(x)); if (offen >= 0 && k.filter((x) => zu.has(x)).length === 2 && weite(t[offen], t[(offen + 1) % 3]) > kurz) { zu.add(k[offen]); mehr = true; } } }
       const neu = [];
       for (const t of netz) {
         const [a, c, e, n, s] = t, mitte = (x, y) => x.map((q, k) => (q + y[k]) / 2), halb = (X, Y) => ({ p: mitte(X.p, Y.p), n: X.n === Y.n ? X.n : einheit(X.n.map((x, k) => x + Y.n[k])), x: X.x && { uv: mitte(X.x.uv, Y.x.uv), n: X.x.n, t: [...einheit(mitte(X.x.t, Y.x.t).slice(0, 3)), X.x.t[3]], f: X.x.f && mitte(X.x.f, Y.x.f || [1, 1, 1]) } });
@@ -107,22 +112,57 @@ async function haupt() {
       }
       netz = neu; return zu.size;
     };
-    const weite = (a, c) => Math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1], pos[a][2] - pos[c][2]);
-    const grob = (i) => !!stoffe[sto[i] % S].grob;      // grob: grosse, überall gleich dunkle Flächen (die Kappe um die Mensa) brauchen kein feines Netz
-    while (teile((a, c) => weite(a, c) > (grob(a) && grob(c) ? 12 : 0.62)));
+    const grob = (i) => { const q = stoffe[sto[i] % S]; return !!q.grob || q.muster === MUSTER.himmel; };      // grob: grosse, überall gleich dunkle Flächen (die Kappe um die Mensa) und der Himmel, der seine Farbe behält, brauchen kein feines Netz
+    const W = RAUM[RAEUME[name].baut === 'saal' ? 's' : 'k'], draussen = (p) => Math.max(W.x0 - p[0], p[0] - W.x1, W.z0 - p[2], p[2] - W.z1) > 0.35;      // ausserhalb der eigenen vier Wände: hinter den Fenstern, und was man durch die Durchreiche vom anderen Raum sieht
+    const hoechstens = (t) => (grob(t[0]) ? 12 : [0, 1, 2].every((i) => draussen(pos[t[i]])) ? 1.3 : 0.62);      // gilt für alle drei Kanten: Dürfte die längste ungeteilt bleiben, fände ein hauchdünnes Dreieck nie ein Ende
+    while (teile((a, c, t) => weite(a, c) > hoechstens(t)));
     const gesehen = await sichten(netz), sichtbar = netz.map((t, i) => [t, gesehen[i]]).filter(([, a]) => a >= 0), obenZahl = sichtbar.filter(([, a]) => !a).length;
     { const neu = sichtbar.map(([t, a]) => [[pos[t[0]], pos[t[1]], pos[t[2]]], t[3], a && t[4] < S ? t[4] + S : t[4], [nor[t[0]], nor[t[1]], nor[t[2]]], [mehr[t[0]], mehr[t[1]], mehr[t[2]]]]); pos.length = nor.length = sto.length = mit.length = mehr.length = 0; map.clear(); netz = neu.map((x) => dreh(...x)); }
+    // Licht messen. liste: [Schlüssel, Ort, Normale, Stoff, Mitte des Dreiecks]. Was gemessen ist, bleibt gemerkt: Wird die Mitte einer Kante später zur Ecke, ist ihr Licht schon da
+    const gemessen = new Map(), stelle = (p, n, s) => p.map((x) => Math.round(x * 4000)).join() + '|' + n.map((x) => Math.round(x * 60)).join() + '|' + s;
+    const messe = async (liste) => {
+      const n = liste.length; if (!n) return; const ein = new Float32Array(new SharedArrayBuffer(n * 40)), raus = new Float32Array(new SharedArrayBuffer(n * 20)), zaehler = new Int32Array(new SharedArrayBuffer(4));
+      liste.forEach(([, p, r, s, m], i) => ein.set([...p, ...r, s, ...m], i * 10)); await alleArbeiter({ ein, raus, zaehler, n });
+      liste.forEach(([k], i) => gemessen.set(k, Array.from(raus.subarray(i * 5, i * 5 + 5))));      // Farbe, ob der Punkt in einem Möbel steckt, und wie frei die Sonne ihn trifft
+    };
     const rechne = async () => {
-      const a = farbe.length, n = pos.length - a; if (!n) return;
-      const ein = new Float32Array(new SharedArrayBuffer(n * 40)), raus = new Float32Array(new SharedArrayBuffer(n * 20)), zaehler = new Int32Array(new SharedArrayBuffer(4));
-      for (let i = 0; i < n; i++) ein.set([...pos[a + i], ...nor[a + i], sto[a + i], ...mit[a + i]], i * 10);
-      await alleArbeiter({ ein, raus, zaehler, n });
-      for (let i = 0; i < n; i++) farbe.push(Array.from(raus.subarray(i * 5, i * 5 + 5)));      // Farbe, ob der Punkt in einem Möbel steckt, und wie frei die Sonne ihn trifft
+      const a = farbe.length, fehlt = new Map(), wo = (i) => stelle(pos[i], nor[i], sto[i]);
+      for (let i = a; i < pos.length; i++) { const k = wo(i); if (!gemessen.has(k) && !fehlt.has(k)) fehlt.set(k, [k, pos[i], nor[i], sto[i], mit[i]]); }
+      await messe([...fehlt.values()]); for (let i = a; i < pos.length; i++) farbe.push(gemessen.get(wo(i)).slice());
+      // Wo die Abwicklung eines Modells eine Naht hat, liegen mehrere Ecken an derselben Stelle. Jede hat ihr eigenes, leicht anderes Licht gemessen: Zusammen nehmen sie das Mittel, sonst sähe man die Naht
+      const gleich = new Map(); for (let i = a; i < pos.length; i++) if (mehr[i] && !farbe[i][3]) { const k = ortId(pos[i]) + '|' + nor[i].map((x) => Math.round(x * 20)).join(); const l = gleich.get(k); if (l) l.push(i); else gleich.set(k, [i]); }
+      for (const l of gleich.values()) if (l.length > 1) for (const e of [0, 1, 2, 4]) { const m = l.reduce((x, i) => x + farbe[i][e], 0) / l.length; for (const i of l) farbe[i][e] = m; }
     };
     await rechne();
-    for (const min of [0.3, 0.15, 0.075]) {            // feiner teilen, wo das Licht schnell wechselt (Schattenkanten)
-      teile((a, c) => { const l = weite(a, c); if (l < min) return false; const x = farbe[a], y = farbe[c]; if (!x || !y) return false; if (x[3] || y[3]) return l > (x[3] !== y[3] ? 0.09 : 0.45); if (l > 0.11 && Math.abs(x[4] - y[4]) > 0.3) return true; const h = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]); return Math.abs(h(x) - h(y)) * (mehr[a] ? 0.7 : 1) > (L.fein || 0.06) * (nurIch(sto[a]) && nurIch(sto[c]) ? L.feinIch || 1.5 : 1); });      // was nur die Ich-Sicht sieht, wird etwas gröber geteilt: Das spart Daten
-      await rechne();
+    // Feiner teilen, aber nur, wo man es sieht. In der Mitte jeder Kante wird das Licht gemessen: Weicht es von dem ab, was die beiden Enden zusammen ergäben, läuft dort ein Schatten durch, und die Kante wird geteilt.
+    // (Bis zur Version 16.9 entschied der Unterschied der Enden. Ein gleichmässiger Verlauf wurde so in lauter kleine Dreiecke zerlegt, die niemand sah)
+    const wert = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]);
+    const BEWACHSEN = new Set(['laub', 'nadel', 'bluete', 'gras', 'rose', 'baum'].map((x) => MUSTER[x]));
+    for (const min of [0.3, 0.15, 0.075]) {
+      const kanten = new Map(), fehlt = new Map(), zu = new Set(), paar = (a, c) => (a < c ? a * 2 ** 26 + c : c * 2 ** 26 + a);
+      for (const t of netz) for (let e = 0; e < 3; e++) {
+        const a = t[e], c = t[(e + 1) % 3], l = weite(a, c), k = paar(a, c); if (l < min || grob(a)) continue;
+        const u = pos[t[(e + 2) % 3]].map((v, i) => v - pos[a][i]), o = pos[c].map((v, i) => v - pos[a][i]), breit = Math.hypot(...kreuz(u, o)) / l, da = kanten.get(k); if (da !== undefined) { if (da) da.breit = Math.max(da.breit, breit); continue; }
+        const x = farbe[a], y = farbe[c], q = stoffe[sto[a] % S], weg = draussen(pos[a]) && draussen(pos[c]), wild = BEWACHSEN.has(q.muster); kanten.set(k, null);
+        // Wie genau? Was weiter weg liegt, was bewachsen ist und was nur die Ich-Sicht sieht, darf gröber bleiben. Bei Modellen: grosse glatte Bleche fein (sonst sieht man darauf die Dreiecke), Kleinteile gröber
+        if (l < (wild ? 0.3 : weg ? 0.15 : 0) || (x[3] !== y[3] && l < 0.09)) continue;
+        const fein = (L.fein || 0.06) * (nurIch(sto[a]) && nurIch(sto[c]) ? L.feinIch || 1.5 : 1) * (wild ? 2.5 : weg ? 1.6 : 1) / (!mehr[a] ? 1 : l > 0.25 ? 1.15 : l > 0.15 ? 0.75 : 0.45);
+        if (l < 0.3 && x[3] === y[3] && Math.abs(wert(x) - wert(y)) < fein * 0.15 && Math.abs(x[4] - y[4]) < 0.1) continue;      // kurz und an beiden Enden gleich
+        const m = [0, 1, 2].map((i) => (pos[t[0]][i] + pos[t[1]][i] + pos[t[2]][i]) / 3), n0 = nor[a], n1 = nor[c];
+        const bei = (w) => { const p = pos[a].map((v, i) => v + (pos[c][i] - v) * w), n = n0 === n1 ? n0 : einheit(n0.map((v, i) => v + (n1[i] - v) * w)), o = stelle(p, n, sto[a]); if (!gemessen.has(o) && !fehlt.has(o)) fehlt.set(o, [o, p, n, sto[a], m]); return o; };
+        kanten.set(k, { a, c, l, fein, breit, mitte: bei(0.5), nah: x[3] === y[3] ? null : bei(x[3] ? 0.25 : 0.75), frei: x[3] === y[3] ? null : bei(x[3] ? 0.75 : 0.25) });
+      }
+      await messe([...fehlt.values()]);
+      for (const [k, q] of kanten) {
+        if (!q) continue; if (q.breit < 0.06) q.fein *= q.breit < 0.03 ? 2 : 1.5;      // schmale Streifen (Rahmen, Leisten, Beine): Da fällt es nicht auf
+        const x = farbe[q.a], y = farbe[q.c], m = gemessen.get(q.mitte), d = Math.abs(wert(x) - wert(y)); let ja;
+        if (x[3] && y[3]) ja = !m[3];                                      // beide Enden stecken in einem Möbel, die Mitte ist frei
+        else if (x[3] !== y[3]) {                                          // Ein Ende steckt: Wird es zum Möbel hin dunkler, soll man das sehen
+          const f = x[3] ? y : x, letzte = [gemessen.get(q.nah), m, gemessen.get(q.frei)].find((e) => !e[3]); ja = letzte ? Math.abs(wert(letzte) - wert(f)) > q.fein * 0.5 || (letzte !== gemessen.get(q.nah) && q.l > 0.3) : false;
+        } else ja = m[3] ? q.l > 0.15 : Math.abs(wert(m) - (wert(x) + wert(y)) / 2) > q.fein * 0.35 || (d > q.fein * 3.5 && q.l > 0.15) || (q.l > 0.11 && (Math.abs(x[4] - y[4]) > 0.3 || Math.abs(m[4] - (x[4] + y[4]) / 2) > 0.25));
+        if (ja) zu.add(k);
+      }
+      teile((a, c) => zu.has(paar(a, c)), min * 0.6); await rechne();
     }
     // Punkte, die unter einem Möbel stecken, übernehmen die Farbe ihrer freien Nachbarn (sonst schwarze Zacken)
     { const steckt = (t) => farbe[t[0]][3] || farbe[t[1]][3] || farbe[t[2]][3], frei = netz.filter((t) => !steckt(t)), halb = netz.filter(steckt), zuSehen = await sichten(halb); netz = frei.concat(halb.filter((_, i) => zuSehen[i] >= 0)); }
@@ -138,8 +178,8 @@ async function haupt() {
     const glatt = L.glatt ?? 2, wand = stoffe.map((x) => x.muster === MUSTER.putz);      // Verputztes ist gross und leer: Dort sieht man jede Zacke im Schatten einer Lampe, darum wird es dreimal mehr geglättet
     for (let mal = 0; mal < glatt + 3; mal++) {
       const summe = new Map();
-      for (const t of netz) if (mal < glatt || wand[t[4] % S]) for (let i = 0; i < 3; i++) { let q = summe.get(t[i]); if (!q) summe.set(t[i], (q = [0, 0, 0, 0])); for (let j = 1; j < 3; j++) { const c = farbe[t[(i + j) % 3]]; q[0] += c[0]; q[1] += c[1]; q[2] += c[2]; q[3]++; } }
-      for (const [i, q] of summe) { const f = farbe[i]; farbe[i] = [f[0] * 0.5 + (q[0] / q[3]) * 0.5, f[1] * 0.5 + (q[1] / q[3]) * 0.5, f[2] * 0.5 + (q[2] / q[3]) * 0.5, ...f.slice(3)]; }
+      for (const t of netz) if (mal < glatt || wand[t[4] % S]) for (let i = 0; i < 3; i++) { let q = summe.get(t[i]); if (!q) summe.set(t[i], (q = [0, 0, 0, 0, 0])); for (let j = 1; j < 3; j++) { const n = t[(i + j) % 3], c = farbe[n], w = 1 / (1 + (weite(t[i], n) / 0.22) ** 2); q[0] += c[0] * w; q[1] += c[1] * w; q[2] += c[2] * w; q[3] += w; q[4]++; } }
+      for (const [i, q] of summe) { const f = farbe[i], a = (0.5 * q[3]) / q[4]; farbe[i] = [f[0] * (1 - a) + (q[0] / q[3]) * a, f[1] * (1 - a) + (q[1] / q[3]) * a, f[2] * (1 - a) + (q[2] / q[3]) * a, ...f.slice(3)]; }      // Wer weit weg liegt, zählt kaum: Sonst verlöre eine grosse Fläche, die mit wenigen Punkten auskommt, ihren Verlauf
     }
     // Beide Dateien teilen sich dasselbe Raster für die Orte: So passen ihre Kanten ohne Ritzen aneinander.
     // genau: Ein Ort im Freien ist viel grösser als eine Küche. Mit 14 Bit lägen die Punkte dort 2 mm auseinander, und Feines flimmert: Darum bekommt er 16
@@ -211,7 +251,9 @@ function schreibe(name, netz, pos, nor, farbe, sto, stoffe, { min, max, stufen }
 
 // ---------- Rechnen (in mehreren Arbeitern gleichzeitig) ----------
 function arbeiter() {
-  const { B, BG, BI, BO, st, von, nn, name, strahlen } = workerData, L = licht(name), sucheB = macheSucher(B), sucheG = BG === B ? sucheB : macheSucher(BG), aus = [0, 0], r = zufall(1 + Math.floor(Math.random() * 1e6)); let suche = sucheB;
+  const { B, BG, BI, BO, st, von, nn, name, strahlen } = workerData, L = licht(name), sucheB = macheSucher(B), sucheG = BG === B ? sucheB : macheSucher(BG), aus = [0, 0]; let suche = sucheB;
+  // Zufall, aber für jeden Punkt derselbe (los(k) beginnt für jeden Strahl an seiner Stelle): Benachbarte Punkte messen so fast dasselbe, die Flächen bleiben ruhig, und zweimal gebacken gibt zweimal dasselbe
+  const ZUFALL = Float32Array.from({ length: 65536 }, ((q) => () => q())(zufall(11))); let rz = 0; const r = () => ZUFALL[(rz = (rz + 1) & 65535)], los = (k) => { rz = (k * 61) & 65535; };
   const env = L.himmel, lampen = L.lampen.map((l) => ({ ...l }));
   // Licht, das direkt von den Lampen auf einen Punkt fällt
   const direkt = (px, py, pz, nx, ny, nz, proben, ziel) => {
@@ -246,11 +288,11 @@ function arbeiter() {
     const e = st[s + 3] * (leucht ? 1 : L.leuchtAnteil ?? 0.6), g = L.grund;
     for (let a = 0; a < 3; a++) ziel[a] = st[s + a] * (H[a] + g[a] * (0.75 + 0.25 * ny) + e * 2);
   };
-  // Sieht eine der Kameras das Dreieck? Zehn Stellen, bei grösseren dazu ein Raster von 5 cm: Manche sieht man nur durch einen schmalen Spalt (zwischen zwei Ofentüren), sonst fehlen sie dort, und der Himmel scheint durch
+  // Sieht eine der Kameras das Dreieck? Zehn Stellen, bei grösseren dazu ein Raster von 5 cm und die drei Kanten entlang alle 1.7 cm: Manche sieht man nur durch einen schmalen Spalt (zwischen zwei Ofentüren, unter dem Boden eines Regals hindurch), sonst fehlen sie dort, und der Himmel scheint durch
   const proben = [[0.34, 0.33, 0.33], [0.97, 0.015, 0.015], [0.015, 0.97, 0.015], [0.015, 0.015, 0.97], [0.49, 0.49, 0.02], [0.02, 0.49, 0.49], [0.49, 0.02, 0.49], [0.7, 0.15, 0.15], [0.15, 0.7, 0.15], [0.15, 0.15, 0.7]], raster = [];
   const stellen = (d) => {
     const l = (i, j) => Math.hypot(d[i] - d[j], d[i + 1] - d[j + 1], d[i + 2] - d[j + 2]), n = Math.min(12, Math.ceil(Math.max(l(0, 3), l(3, 6), l(6, 0)) / 0.05)); if (n < 3) return proben;
-    if (!raster[n]) { raster[n] = proben.slice(); for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) { const u = (i + 0.33) / n, v = (j + 0.33) / n; raster[n].push([1 - u - v, u, v]); } } return raster[n];
+    if (!raster[n]) { raster[n] = proben.slice(); for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) { const u = (i + 0.33) / n, v = (j + 0.33) / n; raster[n].push([1 - u - v, u, v]); } for (let i = 0, m = n * 3; i < m; i++) { const u = 0.01 + (0.98 * (i + 0.5)) / m, r = 0.99 - u; raster[n].push([0.01, u, r], [r, 0.01, u], [u, r, 0.01]); } } return raster[n];
   };
   let sucheO, sucheI; const zuletzt = new Map();          // Nachbarn sieht meist dieselbe Kamera: Die probieren wir zuerst
   const gesehen = (d, kameras, such) => {
@@ -272,7 +314,7 @@ function arbeiter() {
   const messen = ({ ein, raus, zaehler, n }) => {
     suche = sucheB; const Z = [0, 0, 0], N = 500, g = Math.PI * (3 - Math.sqrt(5));
     for (let i; (i = Atomics.add(zaehler, 0, 1)) < n;) {
-      const px = ein[i * 3], py = ein[i * 3 + 1], pz = ein[i * 3 + 2], e = new Float64Array(13);
+      const px = ein[i * 3], py = ein[i * 3 + 1], pz = ein[i * 3 + 2], e = new Float64Array(13); los(0);
       for (let k = 0; k < N; k++) {
         const y = 1 - (2 * (k + 0.5)) / N, q = Math.sqrt(1 - y * y), x = q * Math.cos(k * g), z = q * Math.sin(k * g);
         if (suche(px, py, pz, x, y, z, 0.7, aus, false)) { const j = aus[1] * 3; if (nn[j] * x + nn[j + 1] * y + nn[j + 2] * z > 0) e[12] += 1 / N; }      // von innen getroffen: Der Punkt steckt in etwas
@@ -286,7 +328,7 @@ function arbeiter() {
   const spiegeln = ({ spiegeln: [px, py, pz], raus, zaehler }) => {
     suche = sucheB; const [b, h] = SPIEGEL, Z = [0, 0, 0], N = 32;
     for (let i; (i = Atomics.add(zaehler, 0, 1)) < b * h;) {
-      const e = [0, 0, 0]; for (let k = 0; k < N; k++) { const a = ((i % b) + r()) / b * 2 * Math.PI - Math.PI, t = ((Math.floor(i / b) + r()) / h) * Math.PI, q = Math.sin(t); blick(px, py, pz, Math.cos(a) * q, Math.cos(t), Math.sin(a) * q, true, Z); for (let c = 0; c < 3; c++) e[c] += Math.min(4, Z[c] * L.belichtung) / N; }
+      const e = [0, 0, 0]; los(0); for (let k = 0; k < N; k++) { const a = ((i % b) + r()) / b * 2 * Math.PI - Math.PI, t = ((Math.floor(i / b) + r()) / h) * Math.PI, q = Math.sin(t); blick(px, py, pz, Math.cos(a) * q, Math.cos(t), Math.sin(a) * q, true, Z); for (let c = 0; c < 3; c++) e[c] += Math.min(4, Z[c] * L.belichtung) / N; }
       for (let c = 0; c < 3; c++) raus[i * 3 + c] = Math.min(255, Math.round(Math.sqrt(e[c] / 4) * 255));
     }
     parentPort.postMessage('fertig');
@@ -302,19 +344,21 @@ function arbeiter() {
         // ein Hauch zur Mitte des Dreiecks hin, damit der Punkt nicht in der Nachbarwand steckt
         const zx = ein[o + 7] - ein[o], zy = ein[o + 8] - ein[o + 1], zz = ein[o + 9] - ein[o + 2], zl = Math.hypot(zx, zy, zz) || 1, e = Math.min(0.012, zl * 0.2) / zl;
         const px = ein[o] + zx * e + nx * 0.004, py = ein[o + 1] + zy * e + ny * 0.004, pz = ein[o + 2] + zz * e + nz * 0.004;
-        raus[i * 5 + 3] = suche(px, py, pz, nx, ny, nz, 0.14, aus, true) && zl > 0.05 ? 1 : 0; raus[i * 5 + 4] = sonnig(px, py, pz, nx, ny, nz);
+        // Steckt der Punkt in etwas? Entweder stösst gleich davor etwas an, oder er sieht das nächste Hindernis von hinten: Dann liegt er mitten in einem Balken oder Schrank
+        raus[i * 5 + 3] = zl > 0.05 && suche(px, py, pz, nx, ny, nz, 1.2, aus, false) && (aus[0] < 0.14 || nn[aus[1] * 3] * nx + nn[aus[1] * 3 + 1] * ny + nn[aus[1] * 3 + 2] * nz > 0.2) ? 1 : 0; los(900); raus[i * 5 + 4] = sonnig(px, py, pz, nx, ny, nz);
         if (st[s + 7] === 1) { raus[i * 5] = st[s]; raus[i * 5 + 1] = st[s + 1]; raus[i * 5 + 2] = st[s + 2]; raus[i * 5 + 3] = 0; continue; }
         const bild = st[s + 7] === 2, metall = !bild && st[s + 4] === 1, glanz = !bild && st[s + 4] === 2, leucht = st[s + 3]; if (bild) raus[i * 5 + 3] = 0;
         let tx = Math.abs(nx) < 0.8 ? 1 : 0, ty = tx ? 0 : 1, tz = 0, c = tx * nx + ty * ny; tx -= nx * c; ty -= ny * c; tz = -nz * c; const tl = Math.hypot(tx, ty, tz); tx /= tl; ty /= tl; tz /= tl;
         const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
         let E = [0, 0, 0];
-        const N = metall ? Math.ceil(strahlen / 3) : strahlen, r1 = r(), r2 = r();
+        const N = metall ? Math.ceil(strahlen / 3) : strahlen; los(0); const r1 = r(), r2 = r();
         for (let k = 0; k < N; k++) {
+          los(k + 1);
           const u = (((k + 0.5) / N) + r1) % 1, v = (k * g + r2) % 1, q = Math.sqrt(u), w = v * 2 * Math.PI, x = q * Math.cos(w), y = q * Math.sin(w), z = Math.sqrt(1 - u);
           blick(px, py, pz, tx * x + bx * y + nx * z, ty * x + by * y + ny * z, tz * x + bz * y + nz * z, false, Z);
           for (let h = 0; h < 3; h++) E[h] += Z[h] / N;
         }
-        if (st[s + 6] === 2 && L.deckeOhneLampen) D[0] = D[1] = D[2] = 0; else direkt(px, py, pz, nx, ny, nz, metall ? 8 : 24, D);      // Küchendecke: Die Schirme der Hängelampen werfen sonst ein unruhiges Muster
+        los(700); if (st[s + 6] === 2 && L.deckeOhneLampen) D[0] = D[1] = D[2] = 0; else direkt(px, py, pz, nx, ny, nz, metall ? 8 : 24, D);      // Küchendecke: Die Schirme der Hängelampen werfen sonst ein unruhiges Muster
         if (bild) { for (let h = 0; h < 3; h++) raus[i * 5 + h] = (E[h] + D[h] + leucht) * L.belichtung; continue; }      // Modell aus Blender: nur wie viel Licht ankommt. Farbe, Glanz und Spiegelung rechnet das Spiel mit seinem Bild
         const F = [0, 0, 0];
         if (metall || glanz) {                     // Spiegelung, so wie die feste Kamera sie sieht
@@ -323,7 +367,7 @@ function arbeiter() {
           // Dann spiegelt sich, was gerade vor der Fläche liegt. Sonst träfe kaum ein Strahl, und das Metall würde fleckig.
           const weg = cn > -0.04, rx = weg ? nx : ix - 2 * cn * nx, ry = weg ? ny : iy - 2 * cn * ny, rz = weg ? nz : iz - 2 * cn * nz, rau = metall ? st[s + 5] : 0.16, M = metall ? Math.max(24, strahlen >> 1) : Math.max(10, strahlen >> 3), S = [0, 0, 0]; let m = 0;
           for (let k = 0; k < M; k++) {
-            let x = rx + (r() + r() + r() - 1.5) * rau, y = ry + (r() + r() + r() - 1.5) * rau, z = rz + (r() + r() + r() - 1.5) * rau; const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l;
+            los(k + 400); let x = rx + (r() + r() + r() - 1.5) * rau, y = ry + (r() + r() + r() - 1.5) * rau, z = rz + (r() + r() + r() - 1.5) * rau; const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l;
             if (x * nx + y * ny + z * nz <= 0.01) continue;
             blick(px, py, pz, x, y, z, true, Z); m++; for (let h = 0; h < 3; h++) S[h] += Math.min(Z[h], 4);
           }

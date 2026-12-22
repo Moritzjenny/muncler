@@ -29,7 +29,7 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-from uv import Dach
+from uv import Dach, Luecken
 
 SCHATTEN_IN_FARBE = 0.3      # so viel vom Schatten der Fugen steckt auch in der Farbe: Die Sonne des Spiels wirft auf so Kleines keinen Schatten
 
@@ -85,10 +85,11 @@ def packe(sammlung, lager, web, vorschau=True):
     if not modelle:
         return
     # Kacheln auf den kleinsten Atlas legen, der reicht
-    for breit, hoch in ((256, 256), (512, 256), (512, 512), (768, 512), (1024, 512), (1024, 768), (1024, 1024), (1536, 1024), (2048, 1024), (2048, 1536), (2048, 2048), (0, 0)):
+    voll = [(2048, 2048, lambda b, h, w=w: Luecken(b, h, w)) for w in (0, 1, 2)]      # passt es sonst nirgends, wird dichter gepackt
+    for breit, hoch, art in [(b, h, Dach) for b, h in ((256, 256), (512, 256), (512, 512), (768, 512), (1024, 512), (1024, 768), (1024, 1024), (1536, 1024), (2048, 1024), (2048, 1536), (2048, 2048))] + voll + [(0, 0, None)]:
         if not breit:
             raise RuntimeError('Die Kacheln passen nicht auf 2048 × 2048: Kacheln verkleinern.')
-        dach, platz = Dach(breit, hoch), {}
+        dach, platz = art(breit, hoch), {}
         for name, d in sorted(modelle, key=lambda m: -int(m[1]['kachel'])):
             k = int(d['kachel'])
             p = dach.lege(k, k)

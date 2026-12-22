@@ -68,9 +68,9 @@ const PLAN = {
   // Nur fürs Bild
   KESSEL: { x: KES, z: -2.42, schale: -1.78, hoch: 0.34, r: 0.37, rand: 1.0, boden: 0.5, achse: [0.72, -2.3] },      // wo die Kessel stehen, und wo davor die Schale auf ihrem Wagen (hoch: so hoch steht ihr Rand). r, rand, boden: der Topf. achse: Um sie kippt er (Höhe, z)
   SCHOEPF: { x: SX, kx: KX, z: SZ, mitte: [3.56, 0], reserve: 0.45 }, BAHN,           // die Schalen im Schöpftisch, die Mitte des Bilds beim Schöpfen und wie hoch der Rand der Reserveschale im Fach darunter steht
-  UHR: { k: [3.3, 2.28, -2.955], s: [3.6, 2.3, -3.155] }, HOF: { x: 4.4, z: [-2.2, -1.2], hoch: 2.1 },      // die Schulhausuhren (die Zeiger bewegt die Bühne) und die gelbe Tür zum Pausenhof
+  UHR: { k: [3.3, 2.28, -3.0], s: [3.6, 2.3, -3.2] }, HOF: { x: 4.4, z: [-2.2, -1.2], hoch: 2.1 },      // die Schulhausuhren (die Zeiger bewegt die Bühne) und die gelbe Tür zum Pausenhof
   KAMERA: { k: 0.94, s: 0.98 }, TUER: { blatt: 0xf2b21f, stahl: true, glas: [0xa9c8c4, 0xcfe3dc] }, EIMER: 0xf2b21f, TUNKE: { art: 'tomatensauce', name: 'Tomatensauce', farbe: 0xc2371c }, STREU: { art: 'kaese', name: 'Reibkäse', farbe: 0xf6e3a1 },
-  LICHT: { himmel: 0xf3f7ee, boden: 0x8aa694, sonne: 0xfff3cf, grund: 0x1a2421, ferne: 0xd9eef2 },
+  LICHT: { himmel: 0xf3f7ee, boden: 0x8aa694, sonne: 0xfff3cf, grund: 0x1a2421, ferne: 0x5daae6 },
   hinaus: (x, z) => (x < -2.4 ? [[GANG, z], ...RAUS] : z < -2.2 ? [[3.3, -2.45], EIN[1], EIN[0]] : [[x, gang(z)], [3.3, gang(z)], [3.3, -1.7], EIN[1], EIN[0]]),
 };
 
