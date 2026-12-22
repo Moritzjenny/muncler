@@ -30,8 +30,9 @@ function vorrat() {
 }
 
 export class Vorwaermer {
-  constructor(r) {
-    this.r = r; this.gl = r.getContext(); this.szene = new Scene(); this.halter = new Group(); this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
+  /** ohneKarte: Das Bild rechnet der Prozessor. Dann stockt es ohnehin, und das Vorwärmen hielte den Anfang nur auf: Auf einem langsamen Rechner dauerte es über eine Minute, bis der Abend begann */
+  constructor(r, ohneKarte = false) {
+    this.r = r; this.ohneKarte = ohneKarte; this.gl = r.getContext(); this.szene = new Scene(); this.halter = new Group(); this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
     const l = new DirectionalLight(); l.castShadow = true; l.shadow.intensity = 0; l.shadow.autoUpdate = false; l.shadow.mapSize.set(16, 16); this.licht = l; this.szene.add(new HemisphereLight(), l, l.target, this.halter);      // dieselben Lichter wie im Spiel (welt.js), sonst wären es andere Programme
     this.schlange = []; this.gesehen = new Set(); this.eingerichtet = new Set(); this.zaun = null; this.geduld = 0; this.amWerk = false; this.eilig = true;      // eilig: Noch schaut niemand zu, da darf ein Bild auch einmal länger dauern
   }
@@ -39,6 +40,7 @@ export class Vorwaermer {
   get ruht() { return !this.schlange.length && !this.zaun; }
   /** Bereitet alles vor, was in diesen Dingen steckt, auch das Unsichtbare. Eingelöst, sobald es ohne Stocken gezeichnet werden kann */
   waerme(...dinge) {
+    if (this.ohneKarte) return Promise.resolve();
     const proben = []; for (const d of dinge.flat()) d?.traverse((m) => this.sammle(m, proben)); if (!proben.length) return new Promise((fertig) => { if (this.ruht) fertig(); else this.schlange.push(() => { fertig(); }); });
     this.schlange.push(() => { this.amWerk = true; });
     // Anstossen: ein paar je Bild, denn schon das Zusammensetzen des Texts braucht je bis zu einer Tausendstelsekunde
@@ -74,10 +76,10 @@ export class Vorwaermer {
   /** Vor jedem Bild ein Stück. Nach jeder schweren Arbeit wartet die Schlange, bis die Grafikkarte sie wirklich hinter sich hat: Sonst staut sich alles, und das nächste Bild kommt doch zu spät */
   schritt() {
     if (this.zaun) { const gl = this.gl; if (gl.getSyncParameter(this.zaun, gl.SYNC_STATUS) !== gl.SIGNALED && ++this.geduld < 60) return; gl.deleteSync(this.zaun); this.zaun = null; }
-    const ende = performance.now() + (this.eilig ? 14 : 5); let schwer = 0;
+    const ende = performance.now() + (this.eilig ? 40 : 5); let schwer = 0;
     while (this.schlange.length && performance.now() < ende) {
       let was; try { was = this.schlange[0](); } catch (e) { console.error('Vorwärmen:', e); } if (was === 'warten') return; this.schlange.shift();      // Geht eine Arbeit schief, stockt es dort später vielleicht. Das Spiel darf daran nicht hängen bleiben
-      if (was === 'schwer' && ++schwer >= (this.eilig ? 3 : 1)) { this.zaun = this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0); this.gl.flush(); this.geduld = 0; return; }
+      if (was === 'schwer' && ++schwer >= (this.eilig ? 8 : 1)) { this.zaun = this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0); this.gl.flush(); this.geduld = 0; return; }
     }
   }
 }

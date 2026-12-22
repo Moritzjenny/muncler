@@ -35,6 +35,8 @@ sich das ganze Bild, darum sieht man dort jeden Aussetzer.
       Menü nur ihren Gästeraum zeigt. Das fällt weg; wer woanders anfängt, lädt auch weniger herunter
 - [x] **Der Takt des Bildschirms zählt** (`guete.js`): An einem Monitor mit 100 Hertz hat ein Bild nur 10 ms Zeit. Reicht das knapp nicht, wird es
       ein wenig gröber, aber nur, solange das hilft. Und nach einer zähen Minute wird es auch dort wieder scharf, wo der Bildschirm 50 Bilder zeigt
+- [x] **Ohne Grafikkarte** (das Bild rechnet der Prozessor) wird nichts mehr vorgewärmt: Der Abend beginnt nach 2 statt 12 s, auf einem langsamen
+      Rechner nach 6 statt 70 s. Daran war auch die Prüfung auf GitHub gescheitert
 - [x] Gemessen in Safaris Browserkern (Raststätte, Ich-Sicht, dreimal 45 s, abwechselnd): Am meisten auf einmal gerechnet hat die Seite 18 bis
       131 ms, jetzt sind es 12 bis 23 ms
 - [ ] Auf einem echten Handy noch nicht gemessen
