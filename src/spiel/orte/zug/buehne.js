@@ -4,7 +4,7 @@
 // die Kaffeekanne auf der Wärmeplatte, die Torte unter der Glasglocke, die Tassen auf den Tischen und die Anzeige des Fahrplans.
 // Von oben sieht man nur, was unter der dunklen Kappe des Raums liegt (raum/zug.js: aussen): Darum ist die Landschaft in Abschnitte geteilt, und was über die
 // Kappe hinausragte (Berge, Sonne, die weite Wiese), zeigt nur die Ich-Sicht.
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, CircleGeometry, SphereGeometry, BoxGeometry, CanvasTexture, SRGBColorSpace, Color } from 'three';
+import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, CircleGeometry, CylinderGeometry, BoxGeometry, CanvasTexture, SRGBColorSpace, Color } from 'three';
 import { stoff, MUSTER } from '../../../gemeinsam/bau.js';
 import { zufall } from '../../../gemeinsam/form.js';
 import { STATIONEN, THEKE, TISCH, RAUM, PLAN } from '../../../gemeinsam/grundriss.js';
@@ -227,7 +227,7 @@ export const ZUG = {
     { const q = STATIONEN.kuchen; if (q) { const st = D.tortenstaender(), gl = D.glasglocke(), halter = new Group(); st.position.set(q.x, THEKE + 0.001, q.z); halter.position.set(q.x, THEKE + D.STAENDER, q.z); gl.position.set(q.x, THEKE + D.STAENDER - 0.003, q.z); k.add(st, halter, gl); Object.assign(dinge, { staender: st, torte: halter, glocke: gl, rest: -1, hebt: 0 }); } }
     for (const id in STATIONEN) { const q = STATIONEN[id]; if (q.art !== 'tasse') continue; const g = D.tasse(0); g.position.set(q.x, TISCH + 0.004, q.z); g.rotation.y = q.x > 0 ? 2.4 : 0.7; g.visible = false; s.add(g); dinge.tassen[id] = { g, sig: '' }; }
     // Im Tunnel leuchten nur die Lampen
-    const glut = new MeshBasicMaterial({ color: 0xffd58a }), lampen = []; for (const q of Object.values(STATIONEN)) if (q.art === 'tisch') { const m = new Mesh(new SphereGeometry(0.062, 10, 8), glut); m.position.set(Math.sign(q.x) * (x1 - 0.13), TISCH + 0.2, q.z + 0.24); m.visible = false; s.add(m); lampen.push(m); }
+    const glut = new MeshBasicMaterial({ color: 0xffd58a }), lampen = []; for (const q of Object.values(STATIONEN)) if (q.art === 'tisch') { const m = new Mesh(new CylinderGeometry(0.0585, 0.0975, 0.117, 14), glut); m.position.set(Math.sign(q.x) * (x1 - 0.13), TISCH + 0.2475, q.z + 0.24); m.visible = false; s.add(m); lampen.push(m); }
     w.zug = { land, nah, fern, tunnel, perron, stuecke, teile, hg, bg, wiese, lichter, blenden, tuch, schild, schildName: '', dinge, lampen, hud: anzeigen(), raum: 'k', t: null, pos: 0, v: 0, stossNr: 0, bisStoss: 1, puls: 0, dunkel: 0, neigung: 0, rutscht: [], farbe: new Color(), tassen: dinge.tassen, suppe: { px: 0, pz: 0, vx: 0, vz: 0, lvx: 0, lvz: 0, raus: 0, uhr: 0, ruf: 0 }, klang: 0 };
   },
   uebernehmen(w, z) {
