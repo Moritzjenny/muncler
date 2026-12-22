@@ -20,7 +20,17 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
-## Neu: Raststätte, Mensa und Berghütte neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
+## Neu: Der Speisewagen neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+- [x] Täfer aus Nussbaum, gewölbte Decke mit Messingrippen, runde Messingfenster mit blauen Rollos, Samtbänke, Gepäckträger mit Koffern und eine
+      petrolgrüne Küche: 38 Modelle aus Blender (Sammlung `zug`, 6617 Dreiecke)
+- [x] Das Licht ist warm und golden statt überstrahlt, mit Wandlampen zwischen den Fenstern; im Tunnel leuchten die Schirme auf den Tischen
+- [x] Ein Drittel (Küche) bis fast die Hälfte (Gästewagen) weniger Dreiecke im Bild. Ein Bild dauert in der Küche gleich lang, im Gästewagen rund ein
+      Fünftel weniger; in der Ich-Sicht im Browserkern von Safari kein neuer Aussetzer. Die Raumdateien sind ein Drittel kleiner, die Sammlung wuchs
+      von 79 auf 571 KB
+- [ ] Offen: Die Landschaft vor den Fenstern ist noch die alte (grüner Tag statt Sonnenuntergang wie in der Vorlage)
+
+## Raststätte, Mensa und Berghütte neu eingerichtet (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Dritte Runde des Umbaus nach Moritz' Wunsch («auch nicht nur bewegliche Objekte, auch statische, also Tische, Stühle, Raumdeko, Wände»):
 Nach dem Finale und dem Ochsen stehen jetzt auch in diesen drei Orten Möbel, Schilder und Deko aus Blender.
@@ -36,7 +46,7 @@ Nach dem Finale und dem Ochsen stehen jetzt auch in diesen drei Orten Möbel, Sc
 - [x] Beim allerersten Besuch steht das Titelbild nach 2.1 statt 1.8 s (es zeigt jetzt mehr Dinge aus Blender), im Spiel stockt weiterhin nichts
 - [x] **Neue Prüfung:** Die Probe im Browser übersetzt jedes Raumprogramm in beiden Fassungen. Damit wäre fast ein Fehler hochgegangen, der auf
       langsamen Geräten Wiesen, Schnee und Himmel schwarz gelassen hätte
-- [ ] Als Nächstes: Speisewagen, Chilbi und Hochzeit, danach die Lagerhalle als Lobby (`docs/LAGERHALLE.md`)
+- [ ] Als Nächstes: Chilbi und Hochzeit, danach die Lagerhalle als Lobby (`docs/LAGERHALLE.md`)
 
 ## Neu: keine Aussetzer mehr beim Spielen, auch in der Ich-Sicht (22.12.2026, nur Webseite, Version bleibt 16.9)
 
