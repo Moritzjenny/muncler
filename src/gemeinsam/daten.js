@@ -328,6 +328,20 @@ export const KAFFEE = {
   sagt: { bestellt: ['Und einen Kaffee!', 'Dazu einen Kaffee, schwarz.', 'Und Kaffee. Viel Kaffee.'], gut: ['Der weckt Tote!', 'So muss Kaffee!', 'Merci, den brauch ich.'], knapp: ['Ist das ein Espresso?', 'Halb leer. Oder halb voll?'], voll: ['Randvoll! Den trag ich wie ein rohes Ei.', 'Hoppla, der schwappt.'], durstig: ['Und mein Kaffee?', 'Ohne Kaffee fahr ich in den Graben.'] },
 };
 
+// ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------
+// Jeder Ort der Laufbahn ausser der Raststätte gehört noch jemandem, und der will Geld sehen: Franken aus der gemeinsamen Kasse, bezahlt wird in der Lagerhalle (anzahlung.js)
+export const ANZAHLUNG = { chilbi: 300, mensa: 700, ochsen: 1400, huette: 2500, hochzeit: 4000, zug: 6000, cuisine: 10000 };
+/** Wem der Ort bis dahin gehört. figur: sein Gesicht (figuren.js), will: steht auf dem Zettel an der Postkarte, danke: sagt er, sobald bezahlt ist, der: der Ort mit Artikel, für ganze Sätze */
+export const WIRTE = {
+  chilbi: { der: 'die Chilbi', name: 'Tuba-Toni', figur: 'tubist', will: 'Den Wurstwagen gibt es zum Preis einer neuen Tuba. In der alten steckt seit Samstag eine Bratwurst.', danke: 'Die neue Tuba ist bestellt! Die alte bekommt ihr dazu. Samt Wurst.' },
+  mensa: { der: 'die Mensa', name: 'Abwart Hugentobler', figur: 'abwart', will: 'Kaution für die drei Kessel. Beim letzten Küchenteam waren es am Schluss noch zwei.', danke: 'Drei Kessel, drei Deckel. Ich habe sie gezählt, nummeriert und fotografiert.' },
+  ochsen: { der: 'der Goldene Ochsen', name: 'Mutter Brechbühl', figur: 'stammkundin', will: 'Die Küche bekommt ihr, sobald der Bierdeckel meines Sohnes bezahlt ist. Er läuft seit 1987.', danke: 'Der Deckel ist bezahlt! Mein Sohn hat zur Feier gleich einen neuen angefangen.' },
+  huette: { der: 'die Berghütte', name: 'Trumpf-Rösli', figur: 'jasserin', will: 'Die Hütte habe ich beim Jassen gewonnen. Den Schlüssel gebe ich euch. Über das Schloss reden wir noch.', danke: 'Da ist der Schlüssel. Wenn er klemmt: Ich bin immer durchs Fenster.' },
+  hochzeit: { der: 'die Hochzeit am See', name: 'Brautmutter Rosmarie', figur: 'brautmutter', will: 'Kaution auf die Torte, und zwar bar. Handschlag nehme ich keinen, ich habe eure Hände gesehen.', danke: 'Es stimmt, ich habe zweimal gezählt. Und jetzt: Hände waschen. Alle.' },
+  zug: { der: 'der Speisewagen', name: 'Kondukteur Pünktli', figur: 'kondukteur', will: 'Ein Kollektivbillett samt Küche. Ein Retourbillett hat noch niemand verlangt.', danke: 'Billett geknipst. Einsteigen, Türen schliessen, Suppe festhalten.' },
+  cuisine: { der: 'das Muncler Cuisine', name: 'Amalie Muncler', figur: 'reisende', will: 'Der Lohn, den der alte Küchenstab nie bekam. Dafür gehören euch die Schürzen. Die meisten sind gewaschen.', danke: 'Das Haus gehört euch. Der Schlüssel liegt unter der goldenen Ente. Sie beisst.' },
+};
+
 // ---------- Die Zeitung am Morgen danach ----------
 // zeitung: wie das Blatt heisst. Die Schlagzeile sucht sich die Küche aus (schlagzeile in kueche.js); jeder Ort hat seine eigenen
 export const ZEILEN = {

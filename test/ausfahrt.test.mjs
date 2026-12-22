@@ -188,14 +188,14 @@ for (const n of [1, 2, 3, 4]) for (const schicht of [1, 2]) for (const samen of 
   const { k, hang, ende, R } = spiele(n, 1, samen, Roboter, { stufe: schicht }); assert.equal(k.z.ort, 'ausfahrt'); assert.equal(k.z.abend, schicht);
   assert.deepEqual(hang, [], 'niemand hängt fest'); const hin = hinUndHer(R); assert.ok(hin.length <= 4, 'Hinweise heben sich auf: ' + hin.slice(0, 5).join(', '));
   assert.equal(k.z.phase, 'ende'); assert.equal(ende.zu, false); assert.ok(ende.bedient >= [0, 7, 11, 13, 13][n], `bedient: ${ende.bedient}`); assert.ok(ende.gegangen <= 1, `gegangen: ${ende.gegangen}`);
-  assert.equal(ende.car, datenVon('ausfahrt').CAR.leute[n] * schicht, 'alle aus dem Reisecar wurden satt'); assert.equal(ende.weiter, schicht === 2 ? stufe(naechsteStufe(2)).ort : null);
+  assert.equal(ende.car, datenVon('ausfahrt').CAR.leute[n] * schicht, 'alle aus dem Reisecar wurden satt'); assert.equal(ende.weiter, null, 'die Chilbi gehört ihnen noch nicht: Sie bleiben hier');
 });
 
 test('Raststätte: Auch wer zum ersten Mal kocht, bringt beide Schichten allein zu Ende', () => {
   for (const schicht of [1, 2]) { const { k, hang, ende } = spiele(1, 1, 77 + schicht, Anfaenger, { stufe: schicht }); assert.deepEqual(hang, []); assert.equal(k.z.phase, 'ende'); assert.equal(ende.zu, false, 'die Raststätte bleibt offen'); assert.ok(ende.bedient >= 5 && ende.sterne >= 6, `bedient ${ende.bedient}, Sterne ${ende.sterne}`); }
 });
 
-test('Laufbahn: Sie beginnt an der Raststätte, zieht nach der letzten Schicht weiter und wiederholt eine Schicht, die mit null Sternen endet', () => {
+test('Laufbahn: Sie beginnt an der Raststätte, zieht nach der letzten Schicht weiter, sobald der nächste Ort bezahlt ist, und wiederholt eine Schicht, die mit null Sternen endet', () => {
   const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.beitreten('b', 'B', 1);
   assert.equal(z.ort, FINALE); assert.equal(z.stufe, 0, 'ohne Angabe: freies Spiel im Finale');
   k.einstellen({ stufe: 1 }); assert.deepEqual([z.ort, z.abend, z.stufe], ['ausfahrt', 1, 1]); assert.ok(aus.some((m) => m.t === 'alles' && m.z.ort === 'ausfahrt'), 'alle erfahren vom Umzug');
@@ -203,7 +203,8 @@ test('Laufbahn: Sie beginnt an der Raststätte, zieht nach der letzten Schicht w
   k.befehl('a', { t: 'start' }); assert.equal(z.phase, 'abend', 'an der Raststätte gibt es keine Überraschungskarten'); k.beenden(true); assert.equal(z.ende.weiter, null);
   k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['ausfahrt', 1, 1], 'geschlossen: dieselbe Schicht noch einmal'); k.beenden(false); assert.equal(z.ende.weiter, null); assert.equal(z.ende.ort, 'ausfahrt');
   k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['ausfahrt', 2, 2]); k.beenden(false);
-  const dann = naechsteStufe(2), wo = stufe(dann); assert.equal(z.ende.weiter, wo.ort, 'die Zeitung weiss, wohin es geht'); assert.equal(ORTE[wo.ort].gebaut, true);
+  assert.equal(z.ende.weiter, null, 'der nächste Ort ist noch nicht bezahlt'); k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['ausfahrt', 3, 2], 'also bleibt man, wo man ist');
+  const dann = naechsteStufe(2), wo = stufe(dann); k.ausstatten({ bezahlt: [wo.ort] }); k.beenden(false); assert.equal(z.ende.weiter, wo.ort, 'die Zeitung weiss, wohin es geht'); assert.equal(ORTE[wo.ort].gebaut, true);
   k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], [wo.ort, 1, dann]); amOrt(z.ort); for (const s of Object.values(z.sp)) assert.ok(s.x >= RAUM.k.x0 && s.x <= RAUM.k.x1 && frei('k', s.x, s.z, 0.27));
   amOrt(FINALE);
 });

@@ -242,7 +242,7 @@ test('Amalie Muncler steigt auf der zweiten Fahrt zu, bestellt Torte und fährt 
   const { k, z } = zug(1, 2); laufe(k, 0.2); assert.ok(!Object.values(z.gaeste).some((g) => g.dame), 'am Abfahrtsort sitzt sie noch nicht da'); for (const g of Object.values(z.gaeste)) { z.tische[g.tisch].gast = null; delete z.gaeste[g.id]; }
   vorHalt(k, F.amalie.halt); laufe(k, 3); const damen = Object.values(z.gaeste).filter((g) => g.dame); assert.equal(damen.length, 1); const a = damen[0]; assert.equal(a.name, 'Amalie Muncler'); assert.equal(a.figur, 'reisende'); assert.equal(a.gericht, 'schoggitorte'); assert.equal(a.ziel, 5); assert.equal(a.nach, F.halte[2][5]);
   assert.ok(!zug(1, 1).k.fahrt.amalie, 'auf der ersten Fahrt kommt sie nicht');
-  const dann = naechsteStufe(14), wo = stufe(dann); assert.equal(wo.ort, FINALE); k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.ende.weiter, FINALE); assert.ok(ORTE.zug.abschied.includes('Limousine') && ORTE.zug.morgen[2] && ORTE.zug.ankunft && ORTE.zug.kniff); assert.equal(ORTE.zug.weiter, 'limousine');
+  const dann = naechsteStufe(14), wo = stufe(dann); assert.equal(wo.ort, FINALE); k.ausstatten({ bezahlt: [FINALE] }); k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.ende.weiter, FINALE); assert.ok(ORTE.zug.abschied.includes('Limousine') && ORTE.zug.morgen[2] && ORTE.zug.ankunft && ORTE.zug.kniff); assert.equal(ORTE.zug.weiter, 'limousine');
   const erste = zug(1, 1); erste.k.beenden(false); assert.equal(erste.z.ende.weiter, null, 'nach der ersten Fahrt kommt die zweite, im selben Wagen');
 });
 

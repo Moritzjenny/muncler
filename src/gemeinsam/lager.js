@@ -1,17 +1,19 @@
 // Die Regeln der Lagerhalle: kaufen, laden, bereit sein, abfahren. Die Kueche ruft sie nur in der Halle (daten.LAGER). Konzept: docs/LAGERHALLE.md.
 // Zustand: z.ziel (der Ort, an den es als Nächstes geht; z.stufe und z.abend sind schon die von dort), z.lager { Gerät: wo es steht: 'fach' in seinem Fach,
 // 0 bis 2 auf diesem Platz des Wagens, 'weg' wenn es jemand trägt, wirft oder liegen lässt }, z.bereit { Koch: true } (Knopf), z.ab (so viele Sekunden noch
-// bis zur Abfahrt, 0: niemand fährt), z.laedt { Koch: seit wann sein Browser den nächsten Ort holt }, z.vorliebe (was zuletzt mitkam), z.dabei (was heute in der Küche steht; null: alles, was man besitzt).
+// bis zur Abfahrt, 0: niemand fährt), z.laedt { Koch: seit wann sein Browser den nächsten Ort holt }, z.vorliebe (was zuletzt mitkam), z.dabei (was heute in der Küche steht; null: alles, was man besitzt),
+// z.bezahlt (die Orte, die euch gehören: anzahlung.js).
 import { HINDERNISSE, PLAN, STATIONEN, freihalten } from './grundriss.js';
-import { FINALE, regeln, stufe, naechsteStufe, ORTE } from './orte/index.js';
+import { FINALE, LEITER, regeln, stufe, naechsteStufe, ORTE } from './orte/index.js';
 import { FACH, FACH_VON, LADERAUM, LAGER, TOR, WAGEN } from './orte/lager.js';
 import { GERAETE } from './daten.js';
+import { eigene, ersteStufe, franken, gehoert, preis, sparziel } from './anzahlung.js';
 import { neuesStueck } from './form.js';
 
 const A = (a, text) => ({ a, text }), PLATZ = [0, 1, 2], R3 = (x) => Math.round(x * 1000) / 1000;
 export const HALLE = 'lager';
-/** So viele Geräte haben auf dem Wagen Platz, je nachdem, wohin es geht */
-export const plaetze = (ort) => (ort === FINALE ? 3 : 2);
+/** So viele Geräte haben auf dem Wagen Platz: überall drei, egal, wohin es geht */
+export const plaetze = () => PLATZ.length;
 /** Hat dieses Gerät dort, wo es als Nächstes hingeht, einen Platz? */
 export const passtHin = (z, g) => regeln(z.ziel).laden.includes(g);
 /** Welches Gerät auf diesem Platz des Wagens steht */
@@ -24,10 +26,10 @@ export const eingestiegen = (s) => s.raum === 'k' && s.z < TOR + 0.6 && Math.abs
 export const istBereit = (z, s) => !!z.bereit?.[s.id] || eingestiegen(s);
 /** Wer dieses Gerät gerade in den Händen hat */
 export const traegtWer = (z, g) => Object.values(z.sp).find((s) => s.hand?.art === 'geraet' && s.hand.was === g) || null;
-/** Der nächste Einsatz als { stufe, ort, abend, gastOrt }. stufe: der n-te Abend der Laufbahn, 0 heisst freies Spiel an einem festen Ort */
+/** Der nächste Einsatz als { stufe, ort, abend, gastOrt }. stufe: der n-te Abend der Laufbahn, 0 heisst freies Spiel an einem festen Ort. Ist es der letzte Abend an diesem Ort, darf abend weiterzählen: So lange bleibt man, bis der nächste Ort bezahlt ist (anzahlung.js) */
 export function einsatz({ stufe: n, ort, abend } = {}) {
   // Freies Spiel an einem Ort, der noch nicht gebaut ist: Gekocht wird im Finale, aber es kommen schon die Gäste von dort (gastOrt)
-  if (Number.isFinite(n) && n >= 1) { const nr = naechsteStufe(Math.min(999, Math.floor(n)) - 1), s = stufe(nr); return { stufe: nr, ort: s.ort, abend: s.abend, gastOrt: null }; }
+  if (Number.isFinite(n) && n >= 1) { const nr = naechsteStufe(Math.min(999, Math.floor(n)) - 1), s = stufe(nr); return { stufe: nr, ort: s.ort, abend: s.letzter && Number.isFinite(abend) ? Math.max(s.abend, Math.min(999, Math.floor(abend))) : s.abend, gastOrt: null }; }
   const kennt = typeof ort === 'string' && Object.hasOwn(ORTE, ort) && !ORTE[ort].halle, da = kennt && ORTE[ort].gebaut;
   return { stufe: 0, ort: da ? ort : FINALE, abend: Number.isFinite(abend) ? Math.max(1, Math.min(999, Math.floor(abend))) : 1, gastOrt: kennt && !da ? ort : null };
 }
@@ -37,7 +39,7 @@ export function einsatz({ stufe: n, ort, abend } = {}) {
 export function lagerAktionen(z, sp, hier) {
   const h = sp.hand; if (z.ort !== HALLE || !hier) return null;
   if (hier.art === 'theke') return [A('liste', 'Katalog und Ladeliste')];
-  if (hier.art === 'tafel') return [A('tafel', 'Einsätze anschauen')];
+  if (hier.art === 'tafel') { const Z = zahlbar(z), l = [A('tafel', 'Einsätze anschauen')]; if (Z) l.splice(frisch(z) ? 1 : 0, 0, A('anzahlen:' + Z.ort, `${ORTE[Z.ort].name} anzahlen (${franken(Z.preis)} Franken)`)); return l; }
   if (hier.art === 'fach') {
     const l = hier.faecher.map((nr) => FACH[nr].geraet).filter(Boolean).flatMap((g) => {
       const G = GERAETE[g], wo = z.lager[g]; if (h) return h.art === 'geraet' && h.was === g ? [A('zurueck:' + g, 'Zurück ins Fach')] : [];
@@ -57,15 +59,20 @@ export function lagerAktionen(z, sp, hier) {
 
 /** An welcher Station das Fach dieses Geräts ist */
 export const regalVon = (g) => Object.keys(STATIONEN).find((id) => STATIONEN[id].faecher?.includes(FACH_VON[g].nr));
-/** Was in der Halle als Nächstes sinnvoll ist (goldener Pfeil): abstellen, was man trägt, dann holen, was in die nächste Küche passt, dann kaufen, dann einsteigen */
+/** Reicht die Kasse für den nächsten Ort? Dann { ort, preis, … } (sparziel), sonst null. Wer gerade einen Versuch gewählt hat, will nicht weiterziehen */
+const zahlbar = (z) => { const Z = ORTE[z.ziel]?.probe ? null : sparziel(z); return Z && !Z.fehlt ? Z : null; };
+/** Steht der erste Abend an einem neuen Ort bevor? Dann wird zuerst dort gekocht: Der goldene Pfeil drängt nicht gleich zum übernächsten */
+const frisch = (z) => z.abend === 1 && z.ziel !== LEITER[0].id;
+/** Was in der Halle als Nächstes sinnvoll ist (goldener Pfeil): abstellen, was man trägt, dann holen, was in die nächste Küche passt, dann kaufen, was weniger kostet als der nächste Ort, dann den Ort anzahlen (ort: welchen), dann einsteigen */
 export function lagerHinweis(z, s) {
-  const h = s.hand, frei = freierPlatz(z), l = regeln(z.ziel).laden, name = (g) => GERAETE[g].name;
+  const h = s.hand, frei = freierPlatz(z), l = regeln(z.ziel).laden, name = (g) => GERAETE[g].name, Z = zahlbar(z);
   if (h?.art === 'geraet') return frei >= 0 && passtHin(z, h.was) ? { ziel: `platz${frei + 1}`, a: 'laden', text: `${name(h.was)} auf den Wagen stellen` } : { ziel: regalVon(h.was), a: 'zurueck:' + h.was, text: `${passtHin(z, h.was) ? 'Der Wagen ist voll' : 'Passt heute nicht'}: zurück ins Fach ${FACH_VON[h.was].nr}` };
   if (h || istBereit(z, s)) return null;      // auch wer schon eingestiegen ist: Folgte er dem Pfeil, stiege er wieder aus
   if (frei >= 0) {
     const da = l.find((g) => z.lager[g] === 'fach'); if (da) return { ziel: regalVon(da), a: 'nehmen:' + da, text: `${name(da)} mitnehmen` };
-    const neu = l.find((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis); if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };
+    const neu = l.find((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis && !(Z && GERAETE[g].preis >= Z.preis)); if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };
   }
+  if (Z && !frisch(z)) return { ziel: 'tafel', a: 'anzahlen:' + Z.ort, ort: Z.ort, text: `${ORTE[Z.ort].name} anzahlen: ${franken(Z.preis)} Franken` };
   return { ziel: 'rampe', a: 'rampe', text: 'Einsteigen, dann geht es los' };
 }
 
@@ -99,8 +106,19 @@ export function lagerTun(k, s, st, was, g, sag) {
   else if (was === 'heim') { if (fliegtNoch(k, g)) return true; vomBoden(k, g); stelle(k, g, 'fach'); sag('steht', { geraet: g }); }
   else if (was === 'laden') { s.hand = null; stelle(k, h.was, i); sag('geladen', { geraet: h.was, i }); }
   else if (was === 'tauschen') { stelle(k, h.was, i); stelle(k, drauf, 'weg'); s.hand = { art: 'geraet', was: drauf }; sag('geladen', { geraet: h.was, i }); }
+  else if (was === 'anzahlen') anzahlen(k, s, g);
   else if (was === 'nein') k.ereignis('passtNicht', { geraet: h.was }, s.id);
   return true;
+}
+/** Der nächste Einsatz ist ein anderer. Wer schon bereit war, war es für etwas anderes */
+function umhaengen(k, e) {
+  const z = k.z; if ((e.ort !== z.ziel || e.stufe !== z.stufe || e.abend !== z.abend) && Object.keys(z.bereit).length) { z.bereit = {}; k.neu('bereit'); }
+  Object.assign(z, { ziel: e.ort, stufe: e.stufe, abend: e.abend, gastOrt: e.gastOrt }); neuesZiel(k); for (const p of ['ziel', 'stufe', 'abend', 'gastOrt']) k.neu(p);
+}
+/** Einen Ort anzahlen (anzahlung.js): Reicht die Kasse, gehört er euch, und der nächste Einsatz ist sein erster Abend. Fährt der Wagen gerade ab, ist es zu spät */
+function anzahlen(k, s, ort) {
+  const z = k.z, p = preis(ort); if (!p || z.ab || gehoert(z, ort) || z.kasse < p) return;
+  z.kasse -= p; z.bezahlt = eigene([...z.bezahlt, ort]); k.neu('kasse'); k.neu('bezahlt'); k.ereignis('angezahlt', { ort, wer: s.id }); k.notiz('angezahlt', { ort, preis: p, von: z.ziel, abend: z.abend, name: s.name }); umhaengen(k, einsatz({ stufe: ersteStufe(ort) }));
 }
 /** Nachrichten, die es nur in der Halle gibt. true: erledigt */
 export function lagerBefehl(k, s, m) {
@@ -109,9 +127,9 @@ export function lagerBefehl(k, s, m) {
   if (m.t === 'bereit') { if (m.an) z.bereit[s.id] = true; else delete z.bereit[s.id]; k.neu('bereit'); if (m.an) k.ereignis('bereit', { wer: s.id }); return true; }
   if (m.t === 'laedt') { if (m.an) z.laedt[s.id] = k.uhr; else delete z.laedt[s.id]; k.neu('laedt'); return true; }      // sagt der Browser von selbst
   if (m.t === 'ziel') {
-    const e = einsatz(m); if (z.ab) return true; if ((e.ort !== z.ziel || e.stufe !== z.stufe || e.abend !== z.abend) && Object.keys(z.bereit).length) { z.bereit = {}; k.neu('bereit'); }      // Bereit war man für etwas anderes
-    Object.assign(z, { ziel: e.ort, stufe: e.stufe, abend: e.abend, gastOrt: e.gastOrt }); neuesZiel(k); for (const p of ['ziel', 'stufe', 'abend', 'gastOrt']) k.neu(p); k.ereignis('ziel', { wer: s.id, ort: e.ort, abend: e.abend }); return true;
+    const e = einsatz(m); if (z.ab) return true; umhaengen(k, e); k.ereignis('ziel', { wer: s.id, ort: e.ort, abend: e.abend }); return true;
   }
+  if (m.t === 'anzahlen') { anzahlen(k, s, m.ort); return true; }
   if (m.t === 'laden') {      // die Ladeliste: aufladen oder zurücklegen, ohne zu laufen. Was jemand in den Händen hat, bleibt bei ihm
     const g = m.was; if (!Object.hasOwn(z.lager, g) || (traegtWer(z, g) && traegtWer(z, g) !== s)) return true; if (fliegtNoch(k, g)) return true;
     const i = freierPlatz(z), weg = () => { vomBoden(k, g); if (s.hand?.was === g) { s.hand = null; k.neu('sp/' + s.id); } };

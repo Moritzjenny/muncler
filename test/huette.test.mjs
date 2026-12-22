@@ -319,7 +319,7 @@ test('Berghütte: Der Hinweis führt vom Feuer über Kartoffel und Ei bis zur Gl
 });
 
 test('Berghütte: Nach dem zweiten Tag geht die Laufbahn weiter, die Zeitung heisst «Gipfel-Bote», und sie kündigt das Fondue an', () => {
-  const dann = naechsteStufe(11), wo = stufe(dann); assert.ok(dann > 11 && ORTE[wo.ort].gebaut); const { k, z } = huette(1, 2); k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.ende.weiter, wo.ort); assert.equal(z.ende.ort, 'huette');
+  const dann = naechsteStufe(11), wo = stufe(dann); assert.ok(dann > 11 && ORTE[wo.ort].gebaut); const { k, z } = huette(1, 2); k.ausstatten({ bezahlt: [wo.ort] }); k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.ende.weiter, wo.ort); assert.equal(z.ende.ort, 'huette');
   assert.match(ORTE.huette.morgen[2], /Fondue/); assert.match(ORTE.huette.abschied, /Antrag/); assert.ok(ORTE.huette.ankunft.length > 60 && ORTE.huette.kniff); assert.equal(D.ZEILEN.zeitung, 'Gipfel-Bote');
   const a = huette(1, 1); a.k.beenden(false); assert.equal(a.z.ende.weiter ?? null, null, 'nach dem ersten Tag bleibt man oben'); a.k.befehl('p0', { t: 'start' }); assert.deepEqual([a.z.ort, a.z.stufe, a.z.abend, a.z.phase], ['huette', 11, 2, 'abend']); assert.ok(a.z.karte.includes('fondue'));
   assert.deepEqual(a.z.gef.ofen, { holz: O.holz, kalt: 0, stufe: 2 }, 'am Morgen brennt das Feuer wieder'); assert.equal(a.z.sp.p0.klebt, 0);

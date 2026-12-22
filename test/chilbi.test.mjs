@@ -48,7 +48,7 @@ test('Chilbi: Sie ist gebaut, kommt nach der Raststätte und hat ihre eigenen Re
   assert.ok(z.gef.rost && z.gef.fritteuse && z.gef.pass1 && z.gef.pass2 && !z.gef.pfanne1 && !z.gef.kasse, 'ein Rost, eine Fritteuse, zwei Plätze an der Klappe, keine Kasse'); assert.ok(STATIONEN.rost.rost && PLAN.PFANNEN.includes('rost'), 'der Rost gilt als Pfanne');
   for (const s of Object.values(z.sp)) assert.ok(s.raum === 'k' && frei('k', s.x, s.z, 0.27), 'niemand steht zu Beginn in den Möbeln');
   assert.ok(!steht(z, 'zwiebel'), 'am ersten Abend gibt es keine Zwiebeln'); const zwei = chilbi(1, 2); assert.deepEqual([...zwei.z.karte].sort(), ['bratwurst', 'chilbipommes', 'zwiebelwurst']); assert.ok(steht(zwei.z, 'zwiebel'));
-  k.beenden(false); assert.equal(z.ende.ort, 'chilbi'); assert.equal(z.ende.weiter, null, 'noch ein Abend am selben Ort'); zwei.k.beenden(false); assert.equal(zwei.z.ende.weiter, 'mensa'); amOrt(FINALE);
+  k.beenden(false); assert.equal(z.ende.ort, 'chilbi'); assert.equal(z.ende.weiter, null, 'noch ein Abend am selben Ort'); zwei.k.ausstatten({ bezahlt: ['mensa'] }); zwei.k.beenden(false); assert.equal(zwei.z.ende.weiter, 'mensa'); amOrt(FINALE);
 });
 
 test('Chilbi: Der Wagen ist eng, die Klappe liegt über den beiden Pässen, und draussen steht niemand in den Möbeln', () => {
@@ -192,7 +192,7 @@ test('Chilbi: Auch Anfänger bringen beide Abende zu Ende, und der Wagen bleibt 
 });
 
 test('Laufbahn: Von der Raststätte geht es an die Chilbi; die Küche zieht um, und statt Pfannen steht dort der Rost', () => {
-  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.einstellen({ stufe: 2 }); k.los([]); assert.equal(z.ort, 'ausfahrt'); k.beenden(false); assert.equal(z.ende.weiter, 'chilbi');
+  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.ausstatten({ bezahlt: ['chilbi', 'mensa'] }); k.einstellen({ stufe: 2 }); k.los([]); assert.equal(z.ort, 'ausfahrt'); k.beenden(false); assert.equal(z.ende.weiter, 'chilbi');
   aus.length = 0; k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe, z.phase], ['chilbi', 1, ERSTE, 'abend']); assert.ok(aus.some((m) => m.t === 'alles' && m.z.ort === 'chilbi'), 'alle erfahren vom Umzug'); assert.ok(z.gef.rost && !z.gef.pfanne1 && !z.gef.kasse && !z.car, 'an der Chilbi gibt es weder Pfannen noch Kasse noch Reisecar');
   k.beenden(false); assert.equal(z.ende.weiter, null); k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['chilbi', 2, ERSTE + 1]); k.beenden(false); assert.equal(z.ende.weiter, 'mensa'); k.befehl('a', { t: 'start' }); assert.equal(z.ort, 'mensa'); assert.ok(!z.gef.rost && z.gef.kessel1, 'in der Mensa ist der Rost weg');
 });

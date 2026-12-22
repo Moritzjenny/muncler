@@ -33,10 +33,10 @@ export class Roboter {
     const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const t = vorTuer(s.raum), p = vorTuer(s.raum, 0.5); if (Math.hypot(s.x - t.x, s.z - t.z) < 0.7) { this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(p.x, p.z, dt); return; }
     if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' || h.a === 'kippen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
   }
-  /** In der Lagerhalle: kaufen, aufladen, einsteigen, wie es der goldene Pfeil sagt. Im Lieferwagen bleibt er stehen und wartet */
+  /** In der Lagerhalle: kaufen, aufladen, den nächsten Ort anzahlen (an der Tafel), einsteigen, wie es der goldene Pfeil sagt. Im Lieferwagen bleibt er stehen und wartet */
   halle(s, z, dt) {
     if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return; const h = hinweis(z, s), o = h && ortVon(z, h.ziel); if (!h || eingestiegen(s)) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }
-    if (h.ziel === 'rampe') this.geh(0, LADERAUM.tief + 0.8, dt); else if (abstand(z, s, h.ziel) < 1.0) { this.log.push(h.text); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = 0.35; } else this.geh(o.x, o.z, dt);
+    if (h.ziel === 'rampe') this.geh(0, LADERAUM.tief + 0.8, dt); else if (abstand(z, s, h.ziel) < 1.0) { this.log.push(h.text); this.tu(h.ort ? { t: 'anzahlen', ort: h.ort } : { t: 'tun', z: h.ziel, a: h.a }); this.pause = 0.35; } else this.geh(o.x, o.z, dt);
   }
   geh(x, z, dt) {
     const s = this.s, pf = (s.hand?.art === 'mopp' ? [] : Object.values(this.k.z.pfuetzen).filter((p) => p.raum === s.raum)).concat(festMeiden(this.k.z, s)), sig = `${s.raum}${x.toFixed(1)}${z.toFixed(1)}${pf.length}`; if (sig !== this.sig || (this.wegUhr -= dt) < 0) { this.sig = sig; this.wegUhr = 1; this.pfad = weg(s.raum, s, { x, z }, pf) || []; }
