@@ -9,7 +9,8 @@ import { gruenzeug, stern, ente, faechertablett } from '../../raum/teile.js';
 import { TABLETT } from '../gemeinsam/tablett.js';
 import { stoff as baustoff } from '../gemeinsam/bau.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
-import { regeln } from '../gemeinsam/orte/index.js';
+import { regeln, datenVon } from '../gemeinsam/orte/index.js';
+import { caquelon, brotkorb, kaesefluss, rechaud, fonduegabel, CAQUELON, RECHAUD, KORB } from './orte/huette/dinge.js';      // Berghütte
 
 const TYP = { steak: 1, kartoffel: 2, karotte: 3, tomate: 4, gurke: 5, zwiebel: 6 };      // was hier fehlt (Schnitzel, Wurst …), hat kein eigenes Muster: nur Farbe und Bräune
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -68,7 +69,14 @@ export function stueckNetz(st) {
   g.setAttribute('color', new BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('info', new BufferAttribute(new Float32Array(n * 4), 4));
   const m = new Mesh(g, ESSEN); m.castShadow = m.receiveShadow = true; m.userData = { k, schluessel: k.schluessel };
   if (!st.s.length && ['karotte', 'tomate'].includes(st.z)) { const a = st.z === 'karotte' ? anhang('karotte', (b) => gruenzeug(b)) : anhang('tomate', (b) => stern(b)), g = massstab(st.v); a.scale.setScalar(g); if (st.z === 'karotte') a.position.x = 0.155 * [1, 0.9, 1.1][st.v % RIESE] * g; else a.position.y = 0.066 * g; m.add(a); }
+  if (st.z === 'spiegelei') m.add(anhang(st.v ? 'dotterKaputt' : 'dotter', (b) => dotter(b, st.v)));      // Berghütte: das Gelbe sitzt auf dem Eiweiss; ist es geplatzt, läuft es breit, und es liegt Schale darin
   faerben(m, st); return m;
+}
+const DOTTER = baustoff(0xf7a81c, { art: 'glanz' }), SCHALE_EI = baustoff(0xe6c79c);
+function dotter(b, kaputt) {
+  if (!kaputt) { b.mit(DOTTER).bei(0.004, 0.0045, 0, () => { b.mass(1, 0.55, 1); b.kugel(0.024, 2, 0); }); return; }
+  b.mit(DOTTER); for (const [x, z, r] of [[-0.012, 0.01, 0.026], [0.022, -0.012, 0.02], [0.004, 0.036, 0.014]]) b.bei(x, 0.0042, z, () => { b.mass(1, 0.1, 0.8); b.kugel(r, 1, 0.12, 3); });
+  b.mit(SCHALE_EI); for (const [x, z, w] of [[0.03, 0.02, 0.4], [-0.034, -0.012, 1.7], [0.0, -0.03, 2.9]]) b.bei(x, 0.006, z, () => { b.drehY(w); b.drehX(0.3); b.flaeche([[-0.009, 0, 0.006], [0.008, 0, 0.007], [0.002, 0.003, -0.008]]); b.flaeche([[0.002, 0.003, -0.008], [0.008, 0, 0.007], [-0.009, 0, 0.006]]); });
 }
 const anhaenge = new Map();
 function anhang(name, fn) { if (!anhaenge.has(name)) anhaenge.set(name, bauen(fn)); const o = anhaenge.get(name).clone(); return o; }
@@ -166,10 +174,31 @@ export class Haufen extends Group {
   weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); m.geometry.dispose(); this.netze.delete(i); } }
   leeren() { for (const i of [...this.netze.keys()]) this.weg(i); }
 }
+/**
+ * Berghütte: das Caquelon. Darin die Käsestücke (sie schmelzen weg) und was schon flüssig ist, daneben das Körbchen mit den Brotwürfeln.
+ * t.seite (1 oder -1): Es steht auf dem Tisch, in dessen Mitte, auf dem Rechaud, und zwei Gabeln stecken darin.
+ */
+export class CaquelonBild extends Group {
+  constructor() {
+    super(); this.alles = new Group(); this.add(this.alles); this.topf = new Group(); this.kaese = new Haufen(); this.kaese.position.y = CAQUELON.boden; this.fluss = kaesefluss(); this.topf.add(caquelon(), this.fluss, this.kaese);
+    this.korb = brotkorb(); this.korb.position.x = KORB; this.brot = new Haufen(); this.brot.position.y = 0.012; this.alles.add(this.topf, this.korb, this.brot); this.stand = '';
+  }
+  zeige(t) {
+    const F = datenVon(PLAN.id).FONDUE || { fertig: 0.74 }, teile = t.teile || [], kaese = teile.filter((x) => x.z !== 'brot'), brot = teile.filter((x) => x.z === 'brot'), tisch = t.seite !== undefined;
+    if (tisch !== !!this.rechaud) { if (this.rechaud) { this.topf.remove(this.rechaud, ...this.gabeln); this.rechaud = null; } else { this.rechaud = rechaud(); this.rechaud.position.y = -RECHAUD; this.gabeln = [0.5, 2.3].map((w) => { const g = fonduegabel(); g.position.set(Math.cos(w) * 0.03, CAQUELON.boden + 0.03, Math.sin(w) * 0.03); g.rotation.set(-0.95, -w + Math.PI / 2, 0, 'YXZ'); return g; }); this.topf.add(this.rechaud, ...this.gabeln); } }
+    this.topf.position.y = tisch ? RECHAUD : 0; this.alles.position.x = tisch ? t.seite * 0.38 - KORB / 2 : 0; this.korb.visible = this.brot.visible = brot.length > 0 || tisch;
+    this.kaese.zeige(kaese); this.brot.zeige(brot); let v = 0, fl = 0;
+    for (const st of kaese) { const m = this.kaese.netze.get(st.i), f = Math.min(1, st.k / F.fertig), a = koerper(st).volumen; v += a; fl += a * f; if (m) { m.scale.setScalar(Math.max(0.001, 1 - f * f)); m.visible = f < 0.97; } }
+    this.fluss.userData.setze(Math.min(1, fl / VOLL_KAESE), !!t.geschieden);
+  }
+}
+const VOLL_KAESE = 0.00055;      // so viel Käse (in Kubikmetern) füllt das Caquelon bis zum Strich: etwa ein Keil vom Rad
 /** Ein Teller mit allem darauf. In der Mensa (t.tablett) ist es ein Tablett mit drei Fächern, und statt Petersilie liegt Reibkäse darauf */
 export class TellerBild extends Group {
   constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); this.hoch = TELLERHOEHE; }
   zeige(t, dressing = false) {
+    if ((t.art === 'caquelon') !== !!this.topf) { if (this.topf) { this.remove(this.topf); this.topf = null; this.haufen.visible = this.gruen.visible = true; } else { this.topf = new CaquelonBild(); this.add(this.topf); if (this.teller) { this.remove(this.teller); this.teller = null; } for (const s of [this.sauce, this.sauce2, this.suppe]) if (s) this.remove(s); this.sauce = this.sauce2 = this.suppe = null; this.sauceStand = this.gruenStand = null; this.haufen.leeren(); this.gruen.clear(); this.haufen.visible = this.gruen.visible = false; } }      // Berghütte: Statt eines Tellers steht da ein Caquelon
+    if (this.topf) { this.topf.zeige(t); return; }
     const d = !!t.dreckig, tab = !!t.tablett, kt = karton(); if (!this.teller || this.dreckig !== d || this.tablett !== tab || this.karton !== kt) { if (this.teller) this.remove(this.teller); this.teller = tab ? tablettNetz(d) : tellerNetz(d); this.dreckig = d; this.tablett = tab; this.karton = kt; this.add(this.teller); this.hoch = tab ? TABLETT.dick : TELLERHOEHE; this.haufen.position.y = this.gruen.position.y = this.hoch; for (const s of [this.sauce, this.sauce2]) if (s) s.position.y = this.hoch; this.gruenStand = null; }
     this.haufen.zeige(t.teile || []);
     if (!!t.bruehe !== !!this.suppe) { if (this.suppe) this.remove(this.suppe); this.suppe = t.bruehe ? bruehe() : null; if (this.suppe) this.add(this.suppe); }

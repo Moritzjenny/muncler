@@ -3,6 +3,7 @@
 import { STATIONEN, amOrt } from './grundriss.js';
 import { ZUTATEN, STREICHE, GERAET, GAR, KAFFEE } from './daten.js';
 import { regeln, datenVon } from './orte/index.js';
+import { huetteAktionen } from './huette.js';
 import { festAktionen } from './fest.js';
 
 export const MAX_TEILE = 26;
@@ -40,6 +41,7 @@ export function aktionen(z, sp, id) {
   if (!steht(z, id)) return [];      // noch nicht gekauft, oder das gibt es hier erst später
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;
   const stuecke = h?.art === 'stuecke', teller = h?.art === 'teller' && !h.dreckig;
+  { const l = huetteAktionen(z, sp, id, hier, g, besetzt); if (l) return l; }      // Berghütte: Holzofen, Scheiterbeige, Caquelon und der Tisch, an den das Fondue kommt (huette.js)
   switch (hier.art) {
     case 'vorrat':
       if (ZUTATEN[hier.zutat].sack) return !h ? [A('nehmen', `${ZUTATEN[hier.zutat].sack} nehmen`)] : h.art === 'sack' && h.zutat === hier.zutat ? [A('zurueck', 'Zurückstellen')] : [];

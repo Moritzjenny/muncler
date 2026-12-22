@@ -478,6 +478,57 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Apfelmus obendrauf, Apfelmus daneben.
 - **Titel in der Zeitung:** Zapfmeister (schöne Stangen), Röstikönig (zusammengedrückte Rösti), Glöckner vom Ochsen.
 
+### Berghütte (Sonnenterrasse, Stufen 10 und 11)
+
+- **Ein Tag** dauert 300 Sekunden. Bestellt wird an der Ausgabe: Der Gast kommt aus der Bergstation, sagt, was er will, bleibt
+  noch 2,2 Sekunden stehen und setzt sich an seinen Platz auf der Terrasse (acht Plätze an vier Tischen). Niemand nimmt die
+  Bestellung auf. Er kommt nur, wenn ein Platz frei ist. Zu Fuss sind gleichzeitig da: allein 2 Gäste, zu zweit 3, sonst 4;
+  die aus der Gondel kommen dazu. Keine Karten, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker. Im Laden gibt
+  es hier nur den Wecker.
+- **Gerichte:** Rösti mit Spiegelei (21 Franken); ab dem zweiten Tag Käsefondue für zwei (58): sechs Käsewürfel (keiner
+  grösser als 30 % des Keils) geschmolzen im Caquelon, vier Brotwürfel (keiner grösser als 40 %) im Körbchen daneben.
+  Sonderwünsche gibt es nur zur Rösti: HELL oder DUNKEL (allein bei 30 % der Gäste, sonst 45 %).
+- **Die Glocke** hängt am Pfosten der Ausgabe. Für jeden fertig angerichteten Teller auf der Ausgabe steht ein Gast auf: der,
+  dem der Teller zugedacht ist, sonst der, zu dessen Wunsch er passt, sonst wer am längsten wartet. Wer gerufen ist, hat
+  mindestens noch 30 Sekunden Geduld. Er kommt an die Ausgabe, schaut den Teller an (dort redet man sich heraus), zahlt, trägt
+  ihn an seinen Platz, isst 12 Sekunden und bringt den leeren Teller zurück: Der liegt dann in der Spüle. Ist der Teller weg,
+  wenn er ankommt, kostet das 20 Sekunden Geduld, und er setzt sich wieder. Zwischen zwei Schlägen liegen 1,5 Sekunden. Wer
+  dreimal läutet, ohne dass ein angerichteter Teller dasteht, kostet jeden, der wartet, 14 Sekunden Geduld.
+- **Der Holzofen** hat keinen Drehknopf. Sein Feuer wird in Scheiten gezählt und ist die Hitze beider Pfannen und des
+  Caquelons: bis 1 Scheit **schwach** (Stufe 1), bis 2,6 **gut** (Stufe 2), darüber **zu heiss** (Stufe 3). Der Tag beginnt mit
+  1,7. Ein Scheit brennt allein 55 Sekunden (zu zweit 48, zu dritt 42, zu viert 38). Mehr als 4 passen nicht hinein. Unter 0,55
+  meldet sich das Feuer («wird schwach»), bei 0 ist es aus: Dann gart nichts, und nach dem Nachlegen bleibt die Platte noch
+  7 Sekunden schwach. Der goldene Pfeil rät unter 1,25 zum nächsten Scheit.
+- **Holz:** Neben dem Ofen liegt eine Beige mit 5 Scheiten (Platz für 9). Man nimmt eines und legt es an der Ofentür nach.
+  Ist die Beige leer, holt man draussen auf der Terrasse einen Arm voll (4 Scheite) und legt sie auf die Beige.
+- **Das Ei** kommt roh in die Pfanne und wird im Minispiel aufgeschlagen: Knopf (oder Leertaste) halten, loslassen. Die Kraft
+  steigt in 1,15 Sekunden von 0 auf 1. Unter 0,36 hält die Schale (nochmals), bis 0,74 gibt es ein sauberes Spiegelei, darüber
+  platzt das Gelbe, und es liegt Schale im Ei: Das sieht der Gast als Dreck (0,3), wenn nichts darüber liegt. Das Spiegelei
+  brät nur von unten und wird nicht gewendet. Die Rösti geht wie im Ochsen.
+- **Das Fondue:** Käse vom Rad und Brot vom Laib auf dem Brett würfeln; der Käse kommt ins Caquelon auf dem Ofen, das Brot ins
+  Körbchen daneben. Ein Würfel von 3 cm schmilzt bei gutem Feuer in etwa 20 Sekunden (schwach halb so schnell, zu heiss 1,4-mal;
+  dickere Stücke im Quadrat langsamer: Ein ganzer Keil schmilzt kaum). Ab 30 % geschmolzen will es **in Achten gerührt** werden:
+  Bleibt die Acht allein 24 Sekunden aus (zu zweit 21, zu dritt 19, zu viert 18; bei zu heissem Feuer zählt die Zeit 1,8-fach),
+  **scheidet es**. Ab 60 % dieser Frist meldet es sich. Jede Acht stellt die Uhr auf null und hilft beim Schmelzen; öfter als
+  alle 0,4 Sekunden zählt keine. Im Kreis rühren zählt nicht, und wer zu wild rührt, dem schwappt ein Klecks auf den Boden.
+  Ein geschiedenes Fondue binden 5 Achten wieder. **Glatt** ist es, wenn aller Käse geschmolzen und nichts geschieden ist.
+- **Das Caquelon** nimmt man vom Ofen (das Brot kommt mit) und trägt es an den Tisch dessen, der bestellt hat. Geläutet wird
+  dafür nicht. Dort bleibt es stehen, auch wenn die beiden gegangen sind: Solange das leere Caquelon nicht abgeräumt und
+  zurück auf dem Ofen ist, bleibt der Platz gesperrt. Der Gast sieht, was er auf jedem Teller sieht (roh, zu wenig, zu
+  grosse Stücke), und dazu, ob es **geschieden** ist.
+- **Käse klebt:** Wer mit dem vollen Caquelon rennt, verliert alle 2,2 Sekunden einen Klecks. Eine Käsepfütze lässt niemanden
+  ausrutschen: Wer hineintritt, klebt 1,4 Sekunden und kommt nur mit 38 % des Tempos voran. Der Mopp wischt sie weg (wer ihn
+  trägt, klebt nicht). Ein fallen gelassenes volles Caquelon gibt eine Pfütze, und das Brot liegt daneben.
+- **Die Gondel:** Am ersten Tag kommt sie einmal (nach etwa 150 Sekunden), am zweiten zweimal (etwa 62 und 195), jeweils ± 10.
+  20 Sekunden vorher gibt es einen Gong und eine Ansage, und man sieht sie am Seil steigen. Dann steigen allein 2 Leute aus, zu
+  zweit 3, sonst 4, im Abstand von 1,1 Sekunden; ab 8 Sekunden vorher kommt sonst niemand. Sie warten 1,3-mal so geduldig.
+  Sind alle aus der Gondel bedient, legt die Bergbahn 12 Franken drauf, und es gibt einen halben Stern.
+- **Paare:** Ein Fondue bestellt immer ein Paar, und es braucht einen ganzen freien Tisch. Einer bestellt und zahlt, die
+  Begleitung setzt sich gleich hin. Am zweiten Tag sind die ersten zwei jeder Gondel ein Paar; zu Fuss kommt eines zu zweit
+  mit 25 % (zu dritt 30 %, zu viert 35 %), allein nie. Mit der letzten Gondel kommen Schuss-Beat und Skilehrerin Corina:
+  Bekommt ihr Fondue mindestens die Note 6, macht er ihr den Antrag, sie sagt Ja, und es gibt 20 Franken Trinkgeld.
+- **Zeitung:** «Gipfel-Bote». Titel, die es nur hier gibt: Heizer vom Dienst (nachgelegte Scheite), Achterbahn im Caquelon
+  (gerührte Achten), Eierflüsterer (Eier ohne Schale aufgeschlagen), Hüttenglöckner; dazu der Röstikönig aus dem Ochsen.
 ### Hochzeit am See (Festzelt, Stufe 12)
 
 - **Ein einziges Fest** von höchstens 420 Sekunden in drei Akten. Keine Karte, keine Tische,

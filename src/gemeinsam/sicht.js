@@ -78,6 +78,7 @@ export function makel(teller, gast, dunkel = false) {
     if (x.b.some((v) => v > GAR.verbrannt)) dazu('verbrannt', x.z, (s.verbrannt[x.z] || 0) > ab[1]);
     if (x.d > 0.1) dazu('dreck', x.z, (s.dreck[x.z] || 0) > ab[2]);
   }
+  if (teller.geschieden) dazu('geschieden', 'kaese', true);      // Berghütte: Dem Fondue sieht man an, dass niemand gerührt hat
   if (teller.salz > 46) dazu('salz', null, true); else if (g.salz && teller.salz < 4) dazu('fad', null, true);
   // Was sonst ein Makel wäre, kann genau der Wunsch sein
   if (s.sauce > s.strahlen * 0.5 && w !== 'see') dazu('sauce', null, true);

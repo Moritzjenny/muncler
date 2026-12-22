@@ -1,13 +1,13 @@
 # Stand
 
-Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.7.
+Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.8.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Goldener Ochsen, Finale | Raststätte von Moritz gespielt, Chilbi, Mensa und Ochsen noch nicht. Drei Orte fehlen noch und werden übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
-| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte, Chilbi, Mensa und Ochsen haben je acht eigene Gäste |
-| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen; acht Minispiele mit Physik (schneiden, braten, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen) | fertig |
+| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Goldener Ochsen, Berghütte, Hochzeit am See, Finale | Raststätte von Moritz gespielt, die andern noch nicht. Der Speisewagen fehlt noch und wird übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
+| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte, Chilbi, Mensa, Ochsen, Berghütte und Hochzeit haben je acht eigene Gäste |
+| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen, zwei in der Berghütte; zwölf Minispiele mit Physik (schneiden, braten mit Ei, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen, Fondue rühren, an der Hochzeit belegen, Torte bauen, anschneiden) | fertig |
 | Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
 | Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
@@ -19,6 +19,42 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.7
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu in Version 16.8: die Berghütte (22.12.2026, Server und Webseite)
+
+Der fünfte Ort der Laufbahn (Stufen 10 und 11). Plan und Bild: `docs/ORTE.md`, Zahlen: `docs/SPIELREGELN.md` unter «Berghütte».
+
+- **Die Hütte:** eine Küche aus Arvenholz mit schwarzem Holzofen, Scheiterbeige, Insel, Theke und Ausgabe; draussen die
+  Sonnenterrasse mit vier Festbankgarnituren, Geländer, Skiständer, Schneemann, Tannen, Nebelmeer, Gipfeln und der
+  Bergstation. Licht: Wintermittag.
+- **Die Glocke:** Bestellt wird an der Ausgabe, dann setzt sich der Gast. Ist der Teller angerichtet, läutet man: Der Gast holt
+  ihn, zahlt, isst am Platz und bringt den leeren Teller zurück. Wer umsonst läutet, macht die Terrasse ungeduldig.
+- **Der Holzofen** hat keinen Drehknopf: Das Feuer (schwach, gut, zu heiss) ist die Hitze für beide Pfannen und das Caquelon.
+  Scheite holt man von der Beige, Nachschub armweise draussen im Schnee. Das Feuer sieht man hinter der Ofentür, es steht in
+  jedem Minispiel am Ofen, und es meldet sich, bevor es ausgeht.
+- **Die Gondel:** Gong, Ansage, und man sieht sie am Seil steigen. Zwanzig Sekunden später stehen zwei bis vier Leute an der
+  Ausgabe. Ist die ganze Gondel satt, legt die Bergbahn 12 Franken drauf.
+- **Ei aufschlagen:** im Bratspiel Knopf halten und in der Mitte loslassen. Zu zaghaft hält die Schale, zu fest platzt das
+  Gelbe, und es liegt Schale im Ei. Das Spiegelei wird nicht gewendet.
+- **Fondue rühren:** ein neues Minispiel am Caquelon. Der Käse schmilzt von selbst, will aber in Achten gerührt werden, sonst
+  scheidet er (fünf Achten binden ihn wieder). Kreise zählen nicht, zu wild schwappt es über. Das Caquelon trägt der Koch an
+  den Tisch des Paars und holt es leer wieder ab.
+- **Käse klebt:** Wer mit dem vollen Caquelon rennt, kleckert; wer in Käse tritt, fällt nicht, sondern kommt kaum vom Fleck.
+- **Die Geschichte spielt mit:** Mit der letzten Gondel des zweiten Tags kommen Schuss-Beat und Skilehrerin Corina. Schmeckt
+  das Fondue, macht er ihr den Antrag («Ja! Und die da drin machen das Essen»), und es gibt 20 Franken Trinkgeld.
+- **Zwei Gerichte:** Rösti mit Spiegelei, ab dem zweiten Tag Käsefondue für zwei. Wünsche: Rösti hell, Rösti dunkel. Die
+  Zeitung heisst «Gipfel-Bote»; neue Titel: Heizer vom Dienst, Achterbahn im Caquelon, Eierflüsterer, Hüttenglöckner.
+- **Nach Moritz' Liste gebaut:** Decke, Laternen, Vorderwand und alles Hohe draussen nur in der Ich-Sicht; Blockwände bis unter
+  die Decke; Caquelon, Töpfe, Tassen und Eimer mit Innenwand und Boden; Bänke am Tisch fest; Möbel knapp vor der Wand; die
+  Kulisse des Nachbarraums endet an der eigenen Wand; `LICHT.ferne` ist das Himmelblau. 24 Nahaufnahmen aus der Ich-Sicht in
+  allen Ecken beider Räume und sechs von oben; behoben: schwarze Wandstücke zwischen den Fenstern (alle Ecken lagen in den
+  Rahmen), ein Seil über der Deckenkappe, Wimpel vor dem Schild «AUSGABE», Streifen im Himmel.
+- **Geprüft:** `npm test` (390, zusammen mit der Hochzeit), darunter `test/huette.test.mjs` mit 38 Prüfungen (Plan und Wege, Bestellen und Glocke, Holzofen,
+  Ei, Gondel, Paare und Fondue, Scheiden und Retten, Käse klebt, Antrag, Hinweise, Blechköche und Anfänger über beide Tage, die
+  Laufbahn davor und danach). Die Probe im Browser spielt die Hütte mit. Im Browser von Hand (ohne Bild, stumm): Feuer in
+  allen Stufen, Ei aufgeschlagen und gebraten, Fondue gerührt, geschieden und gerettet, Caquelon getragen und serviert, Gondel,
+  Glocke, Teller geholt und zurückgebracht, Antrag, Käsepfütze.
+- **Noch offen:** Moritz hat die Hütte noch nicht gespielt. Das Caquelon auf dem Ofen ist immer da (auch wenn schon eines auf
+  einem Tisch steht). Ob der zweite Tag allein zu streng ist (zwei Gondeln und Fondue), zeigt erst das Spielen.
 ## Neu in Version 16.7: die Hochzeit am See (22.12.2026, Server und Webseite)
 
 Der sechste Ort der Laufbahn (Stufe 12): ein einziges Fest in drei Akten, ganz ohne Teller. Regeln mit Zahlen in

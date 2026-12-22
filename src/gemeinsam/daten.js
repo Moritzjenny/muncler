@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 16.7;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
+export const VERSION = 16.8;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -37,6 +37,12 @@ export const ZUTATEN = {
   // geht durch, eine halbe hält nicht zusammen). menge: So viel braucht es zusammen mindestens.
   // hand: so viele Stücke greift man auf einmal aus dem Vorrat. topf: so viel länger braucht es im Topf (so Kleines wäre sonst sofort verkocht)
   roesti: { name: 'Rösti', mehr: 'Rösti', ein: 'eine Rösti', braun: 0.6, kern: 3, haut: 0xf3dc8c, schnitt: 0xf6e6a8, gar: 0xeab84c, farbe: '#e0a83c', aus: { z: 'kartoffel', stuecke: 6, hoechst: 0.3, menge: 0.6 } },
+  // Berghütte: Das Spiegelei entsteht in der Pfanne aus dem Ei, das man am Rand aufschlägt (aus.schlag: wie fest, misst das Minispiel; EI in orte/huette.js).
+  // Käse und Brot werden gewürfelt: Der Käse schmilzt im Caquelon, das Brot kommt ins Körbchen daneben
+  ei: { name: 'Ei', mehr: 'Eier', ein: 'ein Ei', braun: 0.2, kern: 6, haut: 0xe6c79c, schnitt: 0xf6d75a, gar: 0xe6c79c, farbe: '#e6c79c' },
+  spiegelei: { name: 'Spiegelei', mehr: 'Spiegeleier', ein: 'ein Spiegelei', braun: 0.3, kern: 17, haut: 0xf3efe2, schnitt: 0xfbf7ea, gar: 0xffffff, farbe: '#f6d75a', aus: { z: 'ei', stuecke: 1, schlag: true } },
+  kaese: { name: 'Käse', mehr: 'Käsewürfel', ein: 'ein Stück Käse', braun: 0.6, kern: 1, haut: 0xd9a23c, schnitt: 0xf4d873, gar: 0xf6d264, farbe: '#f0c850' },
+  brot: { name: 'Brot', mehr: 'Brotwürfel', ein: 'ein Stück Brot', braun: 0.8, kern: 1, haut: 0xb0703a, schnitt: 0xf1dfb6, gar: 0xe8cf9a, farbe: '#c98e4e' },
   hoernli: { name: 'Magronen', mehr: 'Magronen', ein: 'eine Magrone', braun: 1, kern: 1, topf: 8, hand: 6, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260' },
   apfelmus: { name: 'Apfelmus', mehr: 'Kellen Apfelmus', ein: 'eine Kelle Apfelmus', braun: 1, kern: 1, haut: 0xe6c460, schnitt: 0xecd27c, gar: 0xd9b050, farbe: '#e3c05a', fertig: true },
 };
@@ -75,6 +81,9 @@ export const GERICHTE = {
   // Da wird gezählt (mind), nicht geschnitten
   roestiwurst: { ort: 'ochsen', name: 'Rösti mit Bratwurst', zusatz: 'und Zwiebelsauce', preis: 22, ab: 1, sauce: true, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'wurst', art: 'gebraten', stuecke: 1 }] },
   roestinature: { ort: 'ochsen', name: 'Rösti nature', zusatz: 'golden, mit Zwiebelsauce', preis: 14, ab: 1, sauce: true, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }] },
+  // Berghütte: Das Fondue kommt nicht auf einen Teller, sondern im Caquelon an den Tisch (caquelon), ein Topf für zwei
+  roestiei: { ort: 'huette', name: 'Rösti mit Spiegelei', zusatz: 'vom Holzofen', preis: 21, ab: 1, sauce: false, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'spiegelei', art: 'gebraten', stuecke: 1 }] },
+  fondue: { ort: 'huette', name: 'Käsefondue', zusatz: 'für zwei, mit Brotwürfeln', preis: 58, ab: 2, sauce: false, caquelon: true, zeit: 1.2, teile: [{ z: 'kaese', art: 'gekocht', stuecke: 6, hoechst: 0.3 }, { z: 'brot', art: 'roh', stuecke: 4, hoechst: 0.4 }] },
   magronen: { ort: 'ochsen', name: 'Älplermagronen', zusatz: 'Magronen und Kartoffel aus einem Topf, mit Apfelmus', preis: 19, ab: 2, sauce: false, zeit: 1.15, teile: [{ z: 'hoernli', art: 'gekocht', stuecke: 1, mind: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 3 }, { z: 'apfelmus', art: 'roh', stuecke: 1 }] },
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };

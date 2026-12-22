@@ -7,6 +7,7 @@ export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche
   'mensa-kueche': { ort: 'mensa', datei: 'mensa', baut: 'kueche' }, 'mensa-saal': { ort: 'mensa', datei: 'mensa', baut: 'saal' },
   'chilbi-kueche': { ort: 'chilbi', datei: 'chilbi', baut: 'kueche', genau: true }, 'chilbi-saal': { ort: 'chilbi', datei: 'chilbi', baut: 'saal', genau: true },
   'ochsen-kueche': { ort: 'ochsen', datei: 'ochsen', baut: 'kueche' }, 'ochsen-saal': { ort: 'ochsen', datei: 'ochsen', baut: 'saal' },
+  'huette-kueche': { ort: 'huette', datei: 'huette', baut: 'kueche', genau: true }, 'huette-saal': { ort: 'huette', datei: 'huette', baut: 'saal', genau: true },
   'hochzeit-kueche': { ort: 'hochzeit', datei: 'hochzeit', baut: 'kueche', genau: true }, 'hochzeit-saal': { ort: 'hochzeit', datei: 'hochzeit', baut: 'saal', genau: true } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
@@ -151,6 +152,32 @@ const LICHT = {
       { ort: [3.0, 1.4, -4.2], radius: 0.6, farbe: ABEND, staerke: 2.0, frei: 0.4 },                       // durch die offene Tür
       { ort: [5.4, 1.6, -1.45], radius: 0.7, farbe: ABEND, staerke: 2.2, frei: 0.4 },                      // durchs Fenster rechts
       { ort: [0.4, 1.7, 4.6], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.0, frei: 0.5 },              // heller Schein aus der Küche
+    ],
+  }),
+  // Berghütte: Wintermittag. Draussen steht die Sonne hoch über dem Tal (eine einzige starke, ferne Lampe von vorne rechts: lange, klare Schatten nach hinten links),
+  // der Himmel ist blau und der Schnee wirft sein Licht zurück. In der Küche: zwei Stalllaternen über der Insel, das Feuer im Ofen, Tageslicht durch die Fenster und die Ausgabe.
+  // Über der Kulisse der Terrasse liegt in der Küche die dunkle Kappe: Dort hängen die Lampen der «Sonne» darunter. Die Terrasse liegt 7,05 m neben der Küche
+  'huette-kueche': () => ({
+    auge: [0, 4.7, 7.4], kameras: [...weit(5.6, 8.8), ...weit(4.8, 7.2), ...heran(false, 0.86, 3.2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07,
+    grund: [0.31, 0.27, 0.21],
+    himmel: (x, y, z, aus) => { const oben = Math.max(0, y), vorne = Math.max(0, z), k = 0.42 + 0.5 * oben + 0.35 * vorne + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.7 : 0); aus[0] = k; aus[1] = k * 0.89; aus[2] = k * 0.74; },
+    lampen: [
+      ...[-0.85, 0.85].map((x) => ({ ort: [x, 1.6, 0.7], radius: 0.16, farbe: WARM, staerke: 2.7, frei: 0.3 })),      // die zwei Laternen über der Insel
+      { ort: [-1.6, 1.9, -1.5], radius: 0.3, farbe: WARM, staerke: 1.5, frei: 0.25 },                                   // und Licht über dem Herd
+      { ort: [S.ofen.x, 0.46, -1.72], radius: 0.1, farbe: KERZE, staerke: 0.3, frei: 0.1, weich: 0.1 },                 // ein Hauch Glut vor der Feuertür (das Feuer selbst leuchtet im Spiel)
+      ...[-2.0, 0.5, 2.6].map((x) => ({ ort: [x, 1.9, -4.5], radius: 0.8, farbe: MITTAG, staerke: 3.2, frei: 0.4 })),   // Tageslicht durch die Fenster hinten
+      ...[4.9, 7.7, 10.5].flatMap((x) => [-1.6, 1.4].map((z) => ({ ort: [x, 2.52, z], radius: 0.5, farbe: MITTAG, staerke: 3.3, frei: 0.3 }))),      // die Terrasse unter der Kappe
+      { ort: [8.5, 2.4, -5.6], radius: 0.9, farbe: MITTAG, staerke: 4.0, frei: 0.4 },
+    ],
+  }),
+  'huette-saal': () => ({
+    auge: [0, 4.9, 8.0], kameras: [...weit(5.8, 9.9), ...weit(5.0, 8.0), ...heran(true, 0.9, 4.6), ...[-3.4, 0, 3.4].map((x) => [x, 10, 9.3]), ...nah('s'), [0, 1.6, 3.6], [0, 2.4, 5.6]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8,
+    grund: [0.33, 0.37, 0.45],
+    himmel: (x, y, z, aus) => { const k = 0.5 + 0.5 * Math.max(0, y); aus[0] = k * 0.82; aus[1] = k * 0.93; aus[2] = k * 1.1; },
+    lampen: [
+      { ort: [9, 12.5, 8.5], radius: 0.6, farbe: [1.0, 0.95, 0.84], staerke: 360, frei: 0.5, weich: 0.5 },             // die Sonne
+      ...[[-7.9, 0.7], [-6.2, 0.7]].map(([x, z]) => ({ ort: [x, 1.6, z], radius: 0.16, farbe: WARM, staerke: 2.4, frei: 0.3 })),      // Küche: die Laternen über der Insel
+      { ort: [-8.65, 1.9, -1.5], radius: 0.3, farbe: WARM, staerke: 1.4, frei: 0.25 },
     ],
   }),
   // Hochzeit am See: Sommerdämmerung. Von oben kommt noch helles Licht, vom See her flach und golden die Abendsonne; in den Zelten leuchten Lampions.

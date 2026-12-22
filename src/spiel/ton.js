@@ -173,6 +173,9 @@ export class Ton {
       case 'salz': for (let i = 0; i < 3; i++) W(i * 0.03, 0.2, 8200, 0.03, 1); break;
       case 'blubb': { const f = Z(160, 420); this.ton_(t, f, f * Z(1.6, 2.4), 0.07, 0.5 * k, 'sine', z); break; }
       case 'ding': this.glocke(t, 1870, 1.3, 0.32 * k, z); break;
+      case 'kuhglocke': for (const [dt, l] of [[0, 1], [0.19, 0.75], [0.4, 0.5]]) { this.glocke(t + dt, 612, 0.7, 0.3 * l * k, z, [1, 1.52, 2.4, 3.76]); W(dt, 0.25 * l, 2600, 0.03, 1.2); } break;      // Berghütte: scheppert tiefer als die Tischglocke, und schwingt aus
+      case 'gong': this.glocke(t, 660, 1.2, 0.3 * k, z); this.glocke(t + 0.45, 523, 1.7, 0.3 * k, z); break;      // die Bergbahn meldet eine Gondel
+      case 'knack': W(0, 0.7, 3400, 0.03, 1.4); this.ton_(t, 1250, 420, 0.05, 0.3 * k, 'triangle', z); W(0.05, 0.3, 1800, 0.05, 0.8); break;      // ein Ei am Pfannenrand
       // Raststätte: Der Reisecar hupt zweistimmig (zweimal kurz, einmal lang), die Kaffeemaschine gurgelt, und wer den Kaffee selber trinkt, schlürft
       case 'hupe': for (const [dt, d] of [[0, 0.22], [0.3, 0.22], [0.6, 0.62]]) for (const f of [311, 392]) { this.ton_(t + dt, f, f * 0.985, d, 0.16 * k, 'sawtooth', z); this.ton_(t + dt, f * 2, f * 1.97, d, 0.05 * k, 'square', z); } break;
       case 'kaffee': for (let i = 0; i < 7; i++) { const f = Z(140, 260); this.ton_(t + i * 0.09 + Z(0, 0.03), f, f * Z(1.5, 2.1), 0.07, 0.3 * k, 'sine', z); } W(0, 0.25, 4200, 0.7, 0.6); break;

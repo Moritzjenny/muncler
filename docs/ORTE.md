@@ -1,7 +1,7 @@
 # Die Laufbahn: acht Orte (Version 16)
 
-Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, die Raststätte («Letzte Ausfahrt»), die Chilbi, die Mensa, der Goldene Ochsen und das Finale**; die drei
-Orte dazwischen sind Plan und werden vorerst übersprungen (siehe «Im Code» und «Reihenfolge des Bauens»). Bilder zu jedem Ort:
+Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, die Raststätte («Letzte Ausfahrt»), die Chilbi, die Mensa, der Goldene Ochsen, die Berghütte, die Hochzeit am See und das Finale**; der Speisewagen
+ist Plan und wird vorerst übersprungen (siehe «Im Code» und «Reihenfolge des Bauens»). Bilder zu jedem Ort:
 `docs/bilder/orte/`, dort erklärt `Bauvorlage.md` Stationen, Laufwege und Farben.
 
 ## In einem Satz
@@ -153,16 +153,43 @@ unter «Chilbi».
 
 ### 5 · Berghütte (Sonnenterrasse) — Holz und Gondel
 
-- **Ablauf:** Bestellt wird an der Ausgabe. Ist der Teller fertig, läutet man die Glocke, und der Gast holt ihn. Das Fondue trägt
-  man selbst hinaus: ein Caquelon für den ganzen Tisch.
-- **Küche:** schwarzer Holzofen links, Scheiterbeige daneben (Nachschub liegt draussen im Schnee), Insel mit Käserad und Brot,
-  Ausgabe zur Terrasse.
-- **Gerichte:** Rösti mit Spiegelei; am zweiten Tag Käsefondue mit Brotwürfeln.
-- **Kniff:** **Der Ofen hat keinen Drehknopf.** Die Hitze ist das Feuer: Scheit nachlegen gibt Hitze für eine Weile, zu viele
-  verbrennen alles, zu wenige, und es geht aus. Und **die Gondel**: Man sieht sie über dem Geländer steigen, zwanzig Sekunden später
-  stehen vier Leute an der Ausgabe.
-- **Neu:** Holzofen, Ei aufschlagen, Fondue rühren (in Achten, sonst scheidet es), Käse und Brot würfeln. Verschütteter Käse klebt:
-  Wer hineintritt, wird langsam statt umzufallen.
+**Gebaut.** Vorlage: `docs/bilder/orte/05-Berghuette/`. Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md` unter «Berghütte».
+
+- **Ablauf:** Bestellt wird an der Ausgabe: Der Gast sagt, was er will, und setzt sich auf die Terrasse (niemand nimmt eine
+  Bestellung auf). Ist der Teller angerichtet, stellt man ihn auf die Ausgabe und **läutet die Kuhglocke**: Der Gast steht auf,
+  holt ihn, zahlt, isst an seinem Platz und bringt den leeren Teller selbst zurück. Herausgeredet wird an der Ausgabe. Das
+  **Fondue** trägt der Koch hinaus: ein Caquelon für den ganzen Tisch, und das leere holt er auch wieder.
+- **Küche:** hinten der schwarze Holzofen (Feuertür, zwei Pfannen, am zweiten Tag das Caquelon), links daneben die
+  Scheiterbeige, an der linken Wand Kartoffeln und der Eierkorb; in der Mitte die Insel aus Arvenholz mit zwei Brettern, dem
+  Käserad und dem Brot; rechts die Theke mit der Spüle und der Ausgabe, an ihrem Pfosten die Glocke, daneben die rote Tür.
+  Vor den vier Fenstern stehen Tannen und Gipfel.
+- **Terrasse:** vier Festbankgarnituren auf Holzdielen (acht Plätze, gesessen wird auf der hinteren Bank, mit dem Gesicht nach
+  vorne), ringsum ein Geländer mit Schnee, Skiständer, ein Schneemann mit Kochmütze. Vorne links liegt das Holz im Schnee.
+  Hinter dem Geländer das Nebelmeer und die Gipfel, quer durchs Bild das Seil der Gondelbahn; rechts oben die Bergstation,
+  von dort kommen die Gäste durch den gedeckten Gang. Licht: Wintermittag.
+- **Gerichte:** Rösti mit Spiegelei; am zweiten Tag dazu Käsefondue mit Brotwürfeln (für zwei).
+- **Kniff 1: Der Ofen hat keinen Drehknopf.** Die Hitze ist das Feuer, für beide Pfannen und das Caquelon zugleich: schwach,
+  gut oder zu heiss. Ein Scheit hält eine knappe Minute; zu viele auf einmal, und alles brennt an; zu wenige, und es geht aus
+  (dann bleibt die Platte nach dem Nachlegen noch eine Weile kalt). Das Feuer kündigt sich an: Man sieht es hinter der Ofentür,
+  es steht in jedem Minispiel am Ofen, und bevor es ausgeht, meldet es sich. Die Beige neben dem Ofen reicht nicht für den
+  ganzen Tag: Nachschub holt man armweise draussen.
+- **Kniff 2: die Gondel.** Ein Gong, eine Ansage, und man sieht sie hinter dem Geländer am Seil steigen: Zwanzig Sekunden
+  später steigen zwei bis vier Leute aus und stehen an der Ausgabe an. Am ersten Tag kommt sie einmal, am zweiten zweimal.
+  Ist die ganze Gondel satt, legt die Bergbahn etwas drauf.
+- **Neu:** der **Holzofen** (Scheit holen, nachlegen); **Ei aufschlagen** (Knopf halten und in der Mitte loslassen: zu zaghaft
+  hält die Schale, zu fest platzt das Gelbe, und es liegt Schale im Ei; das Spiegelei wird nicht gewendet); **Käse und Brot
+  würfeln**; das Minispiel **Fondue rühren** (der Käse schmilzt von selbst, will aber immer wieder in Achten gerührt werden,
+  sonst scheidet er; im Kreis rühren hilft nichts, zu wild schwappt es über). **Verschütteter Käse klebt:** Wer hineintritt,
+  fällt nicht, sondern kommt eine Weile kaum vom Fleck. Wer mit dem vollen Caquelon rennt, kleckert.
+- **Tage:** 1 Rösti mit Spiegelei, eine Gondel · 2 Fondue, zwei Gondeln: In jeder sitzt ein Paar, das ein Fondue bestellt,
+  und mit der letzten kommen Schuss-Beat und Skilehrerin Corina. Schmeckt es, macht er ihr den Antrag.
+- **Anders als die Vorlage:** Die Ausgabe ist die Durchreiche in der Seitenwand (wie an der Raststätte), die Tür daneben. Die
+  Scheiterbeige steht links neben dem Ofen, der Nachschub liegt auf der Terrasse statt hinter dem Haus: So führt der Weg zum
+  Holz an den Gästen vorbei. Der Sonnenschirm ist zugeklappt, damit er von oben nichts verdeckt.
+- **Im Code:** `src/gemeinsam/orte/huette.js` (Plan, Regeln, Zahlen, Sprüche), `src/gemeinsam/huette.js` (alle Regeln der Hütte:
+  `HUETTE_REGELN` für die `Kueche`, `huetteAktionen`, `huetteAufgaben`), `raum/huette.js`, `src/spiel/orte/huette/buehne.js`
+  (Feuer, Scheite, Glocken, Gondel, Caquelon auf Ofen und Tischen), `dinge.js` (Modelle), `minis.js` (Fondue rühren); das Ei und
+  der Ofen ohne Knopf in `Braten` (`minispiele.js`); `test/huette.test.mjs`.
 
 ### 6 · Hochzeit am See (Festzelt) — ein Abend, drei Akte
 
@@ -309,7 +336,8 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
 4. **Chilbi** (gebaut, Version 16.4)**:** prüft die Klappe: anstehen, zuschauen, Kartonteller, zwei Flaschen.
 5. **Goldener Ochsen** (gebaut, Version 16.6)**:** prüft den Tischservice im Kleinen, einen Tisch, der bleibt, und zwei neue Handgriffe (Rösti, Zapfen).
 6. **Hochzeit am See** (gebaut, Version 16.7, neben dem Ochsen entstanden)**:** prüft, was nicht auf einen Teller passt: balancieren, stapeln, teilen.
-7. **Berghütte, Speisewagen** in dieser Reihenfolge (Moritz, 21.12.2026).
+7. **Berghütte** (gebaut, Version 16.8)**:** prüft die Glocke (der Gast holt selbst), den Herd ohne Knopf und die Gäste im Schub.
+8. **Speisewagen** als letzter Ort vor dem Finale (Moritz, 21.12.2026).
 
 Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 
@@ -322,6 +350,6 @@ Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
   Anfang an zur Wahl, niemand muss die Laufbahn erst durchspielen (`ALLES_OFFEN` in `src/spiel/haupt.js`). Der wirklich erreichte
   Stand bleibt gespeichert. **Vor der Veröffentlichung wieder ausschalten.**
 - **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, Chilbi,
-  Mensa, Goldener Ochsen, dann Finale. Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
+  Mensa, Goldener Ochsen, Berghütte, Hochzeit am See, dann Finale (der Speisewagen fehlt noch). Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
 - **Anzahl Abende:** 2, 2, 2, 3, 2, 1, 2. Das Fest ist ein einziger langer Abend.
 - **Chilbi zu viert:** siehe dort.
