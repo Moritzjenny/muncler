@@ -127,7 +127,7 @@ export const HUETTE_REGELN = {
     if (g.teller?.art === 'caquelon') { if (t) { t.topf = true; this.neu('tische/' + g.tisch); } g.teller = null; return this.gehen(g); }
     if (!g.teller) return this.gehen(g);
     if (t?.gast === g.id) { t.gast = null; this.neu('tische/' + g.tisch); }
-    g.teller = { art: 'teller', teile: [], sauce: g.teller.sauce || [], salz: 0, gruen: [], leer: true };
+    g.teller = { art: 'teller', teile: [], sauce: g.teller.sauce || [], salz: 0, gruen: [], leer: true, dreckig: true };
     Object.assign(g, { zustand: 'zurueckgeben', sitzt: false, tempo: 1.5, weg: [...S.vomSitz(g.x, g.z), [S.gang, S.zurueck[1]], S.zurueck].map((q) => [...q]) }); this.neu('gaeste/' + g.id);
   },
   /** Ein Gast ist dort angekommen, wo er hinwollte. true: Das war etwas, das nur die Hütte kennt (der Teller ist zurück an der Ausgabe und kommt in die Spüle) */

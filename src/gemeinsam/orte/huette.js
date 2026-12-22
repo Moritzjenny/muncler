@@ -9,10 +9,10 @@ import { WUNSCH, TITEL } from '../daten.js';
 // Scheiterbeige, die Kartoffeln und die Eier. In der Mitte die Insel mit zwei Brettern, dem Käserad und dem Brot. Rechts die Spüle, die Ausgabe mit der Glocke
 // und daneben die Schwingtür. Terrasse: links dieselbe Ausgabe in der Hüttenwand und dieselbe Tür, davor im Schnee das Holz. Vier Tische mit Bänken, versetzt
 // in zwei Reihen; hinten das Geländer, hinter dem die Gondel steigt. Die Terrasse liegt wirklich rechts neben der Küche (um KX − GX verschoben).
-const PZ = [-1.0, -0.15, 0.7], KX = 3.2, GX = -3.85, STEH = -3.05, EIN = [[6.6, -2.75], [4.55, -2.75]], TZ = 2.25, TB = 1.0, ENDE = TZ - TB / 2 - 0.05;
+const PZ = [-1.0, -0.15, 0.7], KX = 3.2, GX = -3.85, STEH = -3.05, EIN = [[7.2, -2.75], [4.55, -2.75]], TZ = 2.25, TB = 1.0, ENDE = TZ - TB / 2 - 0.05;
 const HERD = [-3.45, -2.8, 0.25, -2.02], BEIGE = [-3.6, -1.8, -2.85, -0.7], INSEL = [-1.45, 0.25, 1.45, 1.15], THEKE = [2.85, -2.8, 3.6, ENDE], BORD = [0.5, -2.8, 1.5, -2.1], HOLZ = [-3.0, 2.6, -1.8, 3.1], SIMS = [-4.2, -1.6, -3.5, 1.6], SKI = [2.6, -3.3, 4.2, -3.02];
 // Die vier Tische: [x, z] der Mitte. Auf der hinteren Bank (im Bild oben) sitzen je zwei Gäste und schauen nach vorne; die vordere Bank bleibt frei, so sieht man die Teller
-const BAENKE = [[-0.9, -1.25], [2.1, -1.25], [0.4, 1.45], [3.2, 1.45]], SITZ = 0.38, BREIT = 0.8, TIEF = 0.95, VORN = 0.78, HINTEN = -2.7, MITTE = 0.1, GANG = -2.45, RAND = 4.3, SCHIRM = [1.8, 1.3, 0.1];
+const BAENKE = [[-0.9, -1.25], [2.1, -1.25], [0.4, 1.45], [3.2, 1.45]], SITZ = 0.38, BREIT = 0.8, TIEF = 0.95, VORN = 0.78, HINTEN = -2.7, MITTE = 0.1, GANG = -2.45, RAND = 4.3, SCHIRM = [1.8, 1.3, 0.1], FASS = [-3.92, 2.98, 0.2];
 /** Der Gang, von dem aus man sich an diesen Platz setzt (z): hinten dem Geländer entlang, oder zwischen den zwei Reihen */
 const gang = (z) => (z < 0 ? HINTEN : MITTE);
 const sitze = Object.fromEntries(BAENKE.flatMap(([x, z], i) => [-1, 1].map((s, j) => [`tisch${i * 2 + j + 1}`, { raum: 's', art: 'tisch', nr: i * 2 + j + 1, bank: i, x: x + s * SITZ, z, h: TISCH }])));
@@ -59,7 +59,7 @@ const PLAN = {
     },
     s: {
       eckig: [SIMS, HOLZ, SKI, ...BAENKE.map(([x, z]) => [x - BREIT, z - TIEF, x + BREIT, z + VORN])],      // das Sims der Ausgabe, die Holzbeige im Schnee, der Skiständer am Geländer, die vier Tische mit ihren Bänken
-      rund: [SCHIRM],
+      rund: [SCHIRM, FASS],
     },
   },
   // Die Ausgabe: wo ein Gast davorsteht (zum Bestellen und wenn er seinen Teller holt), wo die Schlange wartet und wie er an seinen Platz und wieder hinaus kommt
@@ -80,9 +80,9 @@ const PLAN = {
   hinaus: (x, z) => (x < GANG + 0.25 ? [[GANG, z], [GANG, HINTEN], EIN[1], EIN[0]] : z < HINTEN + 0.3 ? [EIN[1], EIN[0]] : z < -0.2 ? [[x, HINTEN], EIN[1], EIN[0]] : [[x, MITTE], [RAND, MITTE], [RAND, HINTEN], EIN[0]]),
   // Nur fürs Bild
   HOLZOFEN: true,      // der Herd ohne Drehknopf: Die Hitze kommt vom Feuer (z.gef.ofen)
-  HERD, BEIGE, INSEL_ORT: INSEL, THEKE, BORD, HOLZ, SIMS, SKI, BAENKE, BANK: { sitz: SITZ, breit: BREIT, tief: TIEF, vorn: VORN }, SCHIRM, THEKE_ENDE: ENDE,
-  SEIL: { x: [-9.5, 7.2], y: [-1.6, 3.35], z: -7.2 },      // das Seil der Gondel hinter dem Geländer: von links unten nach rechts oben zur Bergstation (dort steigt man aus und kommt von rechts auf die Terrasse)
-  STELLPLATZ: { wecker: [1.32, -2.62] }, KAMERA: { k: 0.86, s: 0.9 }, TUER: { blatt: 0xd5332c, zier: 0xf4f8fb, glas: [0xbfe0f4, 0xf2d6a8] }, EIMER: 0x315c79,
+  HERD, BEIGE, INSEL_ORT: INSEL, THEKE, BORD, HOLZ, SIMS, SKI, BAENKE, BANK: { sitz: SITZ, breit: BREIT, tief: TIEF, vorn: VORN }, SCHIRM, FASS, THEKE_ENDE: ENDE,
+  SEIL: { x: [-9.5, 7.2], y: [0.3, 3.35], z: -7.2 },      // das Seil der Gondel hinter dem Geländer: von links unten nach rechts oben zur Bergstation (dort steigt man aus und kommt von rechts auf die Terrasse)
+  STELLPLATZ: { wecker: [1.37, -2.56] }, KAMERA: { k: 0.86, s: 0.9 }, TUER: { blatt: 0xd5332c, zier: 0xf4f8fb, glas: [0xbfe0f4, 0xf2d6a8] }, EIMER: 0x315c79,
   LICHT: { himmel: 0xf3f7ff, boden: 0xa9a6a2, sonne: 0xfff3da, grund: 0x161a22, ferne: 0x86bdee },      // ferne: der Winterhimmel, wenn man in der Ich-Sicht steil hinaufschaut
   DRAUSSEN: true,
 };

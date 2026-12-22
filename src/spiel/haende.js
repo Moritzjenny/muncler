@@ -156,6 +156,8 @@ export const HALTEN = {
   sack: { r: [0.135, 0.07, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },      // Mensa: Der Sack steht zwischen den Händen, die Schale liegt mit ihrem Rand auf ihnen
   schale: { r: [0.16, -0.044, 0.108, 0.173, 0.237, -0.232, 0.079, 1.02, -0.925], l: 'spiegel' },
   tablett: { r: [0.196, -0.024, 0.108, 0, 0.735, -1.467, 0.09, 0.99, -1.4], l: 'spiegel' },
+  caquelon: { r: [0.15, -0.03, 0.06, 0.25, 0.2, -0.2, 0.3, 0.8, -0.8], l: 'spiegel' },      // Berghütte: Das Caquelon hält man mit beiden Händen am Bauch, die Scheite liegen auf den Unterarmen
+  scheit: { r: [0.2, -0.07, 0.06, 0.2, 0.5, -1.2, 0.2, 0.9, -1.2], l: 'spiegel' },
 };
 
 export class Haende extends Group {

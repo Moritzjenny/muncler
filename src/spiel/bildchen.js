@@ -6,6 +6,8 @@ import { bauen } from './stoffe.js';
 import { stueckNetz, petersilie, TellerBild, hatDressing, tellerNetz } from './essen.js';
 import { Figur, Hummer, kerze } from './figuren.js';
 import * as G from './geraete.js';
+import { PLAN } from '../gemeinsam/grundriss.js';
+import { scheite, caquelon } from './orte/huette/dinge.js';      // Berghütte
 
 const szene = new Scene(), kamera = new PerspectiveCamera(24, 1, 0.05, 40), licht = new DirectionalLight(0xfff0d4, 2.4);
 szene.add(new HemisphereLight(0xffe6c8, 0x9a5c38, 2.3), licht, licht.target); licht.castShadow = true; licht.shadow.intensity = 0; licht.position.set(-1.5, 3, 2.4);     // gleiche Lichter wie im Spiel, dann passen die Shader schon
@@ -47,6 +49,7 @@ const REZEPTE = {
   hackball: [() => netz(stueck('hackball', 0, { k: 1, b: [0.6, 0.6, 0.6, 0.6, 0.6, 0.6] })), { von: [0.2, 0.7, 1] }], erbse: [() => { const g = new Group(); for (const [x, y, z] of [[-0.02, 0, 0], [0.018, 0, 0.006], [0, 0, -0.03], [0.002, 0.026, -0.008]]) { const m = netz(stueck('erbse', 0, { k: 1 })); m.position.set(x, y, z); g.add(m); } return g; }, { von: [0.2, 0.8, 1] }], stock: [() => netz(stueck('stock', 0, { k: 1 })), { von: [0.2, 0.7, 1] }], penne: [() => { const g = new Group(); for (const [x, z, w] of [[0, -0.02, 0.4], [0.01, 0.02, -0.5]]) { const m = netz(stueck('penne', 0, { k: 1 }), drehungUm([0, 1, 0], w)); m.position.set(x, 0, z); g.add(m); } return g; }, { von: [0, 1.2, 0.8] }],
   tomatensauce: [() => { const k = G.schoepfkelle(); k.userData.lade(0xc2371c); return schraeg(k, 0, 0, -0.5); }, { von: [0.3, 0.9, 1] }], kaese: [() => G.kaesereibe(), { von: [0.5, 0.3, 1] }],
   ketchup: [() => schraeg(G.ketchupflasche(), 0, 0, 1.15), { von: [0.2, 0.35, 1] }], senf: [() => schraeg(G.ketchupflasche(0xd9a320), 0, 0, 1.15), { von: [0.2, 0.35, 1] }], buerli: [() => netz(stueck('buerli')), { von: [0.2, 0.8, 1] }], kaffee: [() => G.kaffeetasse(0.95), { von: [0.3, 0.7, 1] }],
+  ei: [() => netz(stueck('ei')), { von: [0.2, 0.8, 1] }], spiegelei: [() => netz(stueck('spiegelei', 0, { k: 0.9 })), { von: [0.1, 1.3, 0.7] }], brot: [() => netz(stueck('brot')), { von: [0.3, 0.8, 1] }], kaesekeil: [() => netz(stueck('kaese')), { von: [0.4, 0.8, 1] }], scheit: [() => scheite(3), { von: [0.5, 0.6, 1] }], caquelon: [() => caquelon(), { von: [0.2, 0.7, 1] }],      // Berghütte
   roesti: [() => netz(stueck('roesti', 0, { k: 1, b: [0.6, 0.6, 0.6, 0.6, 0.6, 0.6] })), { von: [0.1, 1.1, 0.8] }], hoernli: [() => { const g = new Group(); for (const [x, z, w] of [[-0.02, -0.015, 0.4], [0.02, 0.01, -0.6], [0, 0.035, 1.3]]) { const m = netz(stueck('hoernli', 0, { k: 1 })); m.position.set(x, 0, z); m.rotation.y = w; g.add(m); } return g; }, { von: [0.2, 0.9, 1] }], apfelmus: [() => netz(stueck('apfelmus')), { von: [0.2, 0.8, 1] }], bier: [() => G.stange(0.74, 0.2), { von: [0.3, 0.45, 1] }],      // Goldener Ochsen
   sauce: [() => G.sauciere(), { von: [0.1, 0.75, 1] }], dressing: [() => G.sauciere(0xe9cf7a), { von: [0.1, 0.75, 1] }], salz: [() => G.salzstreuer(), { von: [0.3, 0.5, 1] }], gruen: [() => petersilie(), { von: [0, 1.6, 0.7] }], messer: [() => schraeg(G.messer(), 1.35, 0, -0.75), { von: [0, 0, 1] }], teller: [() => G_teller(), { von: [0, 1, 0.8] }],
   fritteuse: [() => G.fritteuse(), { von: [0.5, 0.7, 1] }], schneider: [() => G.schneidemaschine(), { von: [0.6, 0.5, 1] }], wecker: [() => G.kuechenwecker(), { von: [0.25, 0.25, 1] }], spender: [() => G.saucenspender(), { von: [-0.3, 0.3, 1] }], spueler: [() => { const g = G.geschirrspueler(tellerNetz); g.userData.teller(6); g.userData.auf(1); return g; }, { von: [-1, 0.6, 0.8] }],
@@ -55,6 +58,7 @@ const REZEPTE = {
 const G_teller = () => { const t = new TellerBild(); t.zeige({ teile: [], sauce: [], gruen: [] }); return t; };
 const fertig = new Map();
 export function bildchen(welt, name) {
+  if (name === 'kaese' && PLAN.HOLZOFEN) name = 'kaesekeil';      // Berghütte: Käse ist dort ein Keil vom Rad (in der Mensa: die Reibe)
   if (fertig.has(name)) return fertig.get(name); let b; if (name.startsWith('m-')) { const n = name.slice(2), [von, weit] = KARTENBLICK[n]; b = foto(welt, KARTENBILD[n](), { gross: 300, von, weit }); } else if (name.startsWith('koch')) { const f = new Figur(name); for (let i = 0; i < 20; i++) f.schritt(0.03, { x: 0, y: 0, z: 0, w: 0.25 }); f.children[0].visible = false; b = foto(welt, f, { gross: 160, kasten: new Box3(new Vector3(-0.42, 0.62, -0.3), new Vector3(0.42, 1.62, 0.3)), von: [0, 0.12, 1], weit: 0.86 }); } else { const [f, o] = REZEPTE[name] || REZEPTE.teller; b = foto(welt, f(), o); }
   fertig.set(name, b); return b;
 }
