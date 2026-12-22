@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 18.
+Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 19.
 
 | Teil | Stand |
 |---|---|
@@ -11,7 +11,7 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 18.
 | Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
 | Speisewagen (Stufen 13 und 14): zwei Fahrten nach Fahrplan mit Halten, Kurven, Tunnel und Kondukteur; zwei Gerichte, zwei neue Minispiele (Torte schneiden, Kaffee am Tisch einschenken), Suppe mit Pegel | fertig (Version 16.9), von Moritz noch nicht gespielt |
 | **Lagerhalle** (Version 17): Lobby zum Herumlaufen, fünf Küchengeräte kaufen, zwei oder drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
-| **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber» | spielbar, von Moritz noch nicht gespielt |
+| **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19) | spielbar, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -21,6 +21,14 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 18.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 19: Das Wanderschnitzel (22.12.2026)
+
+- [x] **Versuch 2 «Das Wanderschnitzel»:** ein Schnitzel für alle. Wer kaut, hat die Augen zu. Allein und zu zweit im Browser angespielt, in beiden Sichten,
+      auch im Kern von Safari; kein Bild dauerte länger als 34 ms
+- [x] **Die Stille** als Baustein: Alle erstarren und sehen drei Sekunden lang dasselbe, durch die Augen eines Gasts. Neue Bilder hängen danach im Goldrahmen
+- [x] **«Nochmals!»** in der Zeitung jedes Versuchs, und jeder Versuch hat seinen eigenen Rekord
+- [x] Behoben: Sonderwünsche zur Sauce kommen nicht mehr bei einem Gericht, das gar keine Sauce hat
 
 ## Neu in Version 18: die Versuchsküche (22.12.2026)
 

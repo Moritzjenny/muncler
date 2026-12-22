@@ -924,7 +924,7 @@ export class Kueche {
   /** Ein Sonderwunsch, der zum Gericht und zum Abend passt, oder null. Was schon lange nicht mehr da war, kommt eher. */
   wuenschtSich(g) {
     const z = this.z, C = D.WUNSCH.chance, r = D.GERICHTE[g.gericht]; if (!REGEL.wuensche || g.kritiker || this.r() > C[Math.min(z.abend, C.length - 1)]) return null;
-    const stueck = r.teile.reduce((a, t) => a + t.stuecke, 0), geht = { turm: !!r.turm && !this.hat('seife'), abstand: stueck <= 9 && stueck > 1, gesicht: stueck >= 4, see: r.sauce, ohnesauce: r.sauce, fein: !this.hat('riesen') && r.teile.some((t) => t.stuecke > 1 && !t.hoechst) };
+    const stueck = r.teile.reduce((a, t) => a + t.stuecke, 0), geht = { turm: !!r.turm && !this.hat('seife'), abstand: stueck <= 9 && stueck > 1, gesicht: stueck >= 4, see: !!r.sauce, ohnesauce: !!r.sauce, fein: !this.hat('riesen') && r.teile.some((t) => t.stuecke > 1 && !t.hoechst) };
     const l = Object.keys(D.WUENSCHE).filter((w) => geht[w] !== false && (z.abend > 2 || D.WUENSCHE[w].leicht) && (!D.WUENSCHE[w].nur || [].concat(D.WUENSCHE[w].nur).includes(g.gericht))).map((w) => [this.wuensche.lastIndexOf(w) + this.r() * 3, w]).sort((a, b) => a[0] - b[0]); if (!l.length) return null; const w = l[0][1]; this.wuensche.push(w); return w;
   }
   /** Andere Stückzahlen als auf der Karte: bei Riesengemüse und wenn jemand alles ganz klein will */

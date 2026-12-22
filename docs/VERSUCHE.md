@@ -27,6 +27,30 @@ Die Frage: Lachen zwei Leute, wenn ein Gast einen Schwamm für ein Schnitzel hä
 - Durchgerechnet mit Blechköchen (je zehn Runden): allein 10 bis 13 Gäste und 4,5 bis 4,7 Sterne, zu zweit 13 bis 19 Gäste und 3,8 bis 4,7 Sterne. Ob es lustig
   ist, sagt das nicht.
 
+## Versuch 2: Das Wanderschnitzel
+
+**Es gibt ein einziges Schnitzel, und jeder im Saal hat Schnitzel bestellt.**
+Die Fragen: Lachen zwei Leute über denselben Augenblick? Und spielt man gleich nochmals, um einen Gast weiter zu kommen?
+
+- Schauplatz ist der Saal der Muncler Cuisine, die Küche bleibt zu. Der erste Gast hat das Schnitzel schon, ein Koch steht daneben.
+- Der Gast schneidet sich ein Stück ab und kaut es rund fünf Sekunden lang **mit geschlossenen Augen**. So lange gehört das Schnitzel uns:
+  wegziehen, zuwerfen, dem Nächsten geben. Geld gibt es nur für jeden neuen Gast: 10, 20, 30 Franken und so weiter.
+- Kurz vor dem Augenaufmachen flattern die Lider. Wer dann damit am Tisch steht, legt es mit einer dummen Ausrede zurück.
+- **Die Stille:** Macht er die Augen auf, und der Teller ist leer, bricht die Musik ab, alles erstarrt, und alle schauen für drei Sekunden durch seine
+  Augen, zuerst auf den leeren Teller, dann auf die Köche. Wer eine Taste drückt, zuckt; beim zweiten Zucken ist es aus. Gibt das Bild etwas her,
+  das er noch nicht kennt (einer trägt den anderen, einer fliegt, einer liegt), hält er es für Kunst: Es hängt im Goldrahmen, und er geht zufrieden.
+  Dasselbe Bild zieht kein zweites Mal. Zwischen zwei Stillen liegen mindestens neun Sekunden.
+- **Die Jagd:** Sonst springt er auf und rennt dem Schnitzel nach, bis zu fünf auf einmal. Wer es erwischt, beisst ab, kaut wieder mit geschlossenen
+  Augen und lässt es sich wieder wegreissen. Verfolger rennt man mit einem Spurt um, hebt sie hoch oder kegelt sie mit einem geworfenen Kollegen um.
+- Trifft das Schnitzel einen Kopf, trägt der Gast es als Toupet und merkt nichts. Geht er damit hinaus, ist die Runde vorbei.
+- **Aufhören oder weiter:** An der Durchreiche steht die Glocke. Wer mit dem Schnitzel läutet, bringt das ganze Geld nach Hause. Ist es vorher
+  aufgegessen, bleibt die Hälfte.
+- Eine Runde dauert eine bis anderthalb Minuten. Die Zeitung zeigt die Kunstwerke des Abends, und «Nochmals!» fängt sofort wieder an.
+- Durchgerechnet mit Blechköchen (je 24 Runden): brav zu zweit 6 Gäste und kaum Pannen, frech zu zweit 9 Gäste und zwölf Pannen in der Minute, zu viert
+  achtzehn. Wer besser spielt, erlebt also mehr Unfug und nicht weniger. Ob es lustig ist, sagt das nicht.
+
+`src/gemeinsam/proben/stille.js` und `src/spiel/proben/stille.js` sind ein Baustein: Jeder Versuch kann die Stille mit drei Zeilen übernehmen.
+
 ## Einen Versuch bauen
 
 1. `src/gemeinsam/proben/<name>.js`: `versuch(ORT, { id: 'probe-<name>', name, art, kurz, ankunft, speisen, haken, regeln, daten })`. `haken` lenkt einzelne
@@ -34,4 +58,5 @@ Die Frage: Lachen zwei Leute, wenn ein Gast einen Schwamm für ein Schnitzel hä
    Ein Haken kann nur umlenken, was es in der `Kueche` gibt; eigene Helfer sind gewöhnliche Funktionen. Weder `aktionen.js` noch `orte/index.js` einbinden.
 2. `src/spiel/proben/<name>.js`: was der Browser dazu zeigt, gebaut wie die Bühne eines Orts (`einrichten`, `schritt`, `ereignis`, `haltung`, `schilder`, `weg`).
    Ton, Oberfläche und Leitung stehen in `welt.draht`.
-3. Beide in `index.js` daneben eintragen. `test/proben.test.mjs` und die Probe im Browser spielen ihn dann von selbst an.
+   Dazu, wenn nötig: `starr` (niemand darf sich rühren), `tempo` (wie schnell man läuft), `knopf` (wo ein Knopf schwebt), `zeitung` (was die Zeitung noch zeigt).
+3. Beide in `index.js` daneben eintragen. «Nochmals!» und einen eigenen Rekord bekommt jeder Versuch von selbst. `test/proben.test.mjs` und die Probe im Browser spielen ihn dann von selbst an.

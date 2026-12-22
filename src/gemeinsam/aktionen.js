@@ -224,7 +224,7 @@ function nebenan(z, sp, blick, koch, gast) {
   let best = null, nah = 1.15;
   const pruefe = (o, was) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = d + (1 - vorne) * (blick ? 1.2 : 0.25); if (blick && vorne < 0.35) return; if (d < 1.15 && w < nah + 0.3) { nah = w; best = { ...was, name: o.name }; } };
   for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da && koch(o)) pruefe(o, { wen: o.id });
-  if (gast) for (const g of Object.values(z.gaeste)) if (['zurKueche', 'inKueche'].includes(g.zustand) && gast(g)) pruefe(g, { gast: g.id });
+  if (gast) for (const g of Object.values(z.gaeste)) if ((['zurKueche', 'inKueche'].includes(g.zustand) || g.jagt) && gast(g)) pruefe(g, { gast: g.id });
   return best;
 }
 /** Wen könnte man packen? { wen } oder { gast } oder null */
