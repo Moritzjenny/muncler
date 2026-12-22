@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 16.8;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
+export const VERSION = 16.9;             // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -45,6 +45,10 @@ export const ZUTATEN = {
   brot: { name: 'Brot', mehr: 'Brotwürfel', ein: 'ein Stück Brot', braun: 0.8, kern: 1, haut: 0xb0703a, schnitt: 0xf1dfb6, gar: 0xe8cf9a, farbe: '#c98e4e' },
   hoernli: { name: 'Magronen', mehr: 'Magronen', ein: 'eine Magrone', braun: 1, kern: 1, topf: 8, hand: 6, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260' },
   apfelmus: { name: 'Apfelmus', mehr: 'Kellen Apfelmus', ein: 'eine Kelle Apfelmus', braun: 1, kern: 1, haut: 0xe6c460, schnitt: 0xecd27c, gar: 0xd9b050, farbe: '#e3c05a', fertig: true },
+  // Speisewagen (Version 16). Das Brötli liegt im Korb. Die Torte gibt es in keinem Vorrat: Unter der Glasglocke schneidet man ein Stück ab (fahrt.js),
+  // und wie breit es geraten ist, sieht man ihm an
+  broetli: { name: 'Brötli', mehr: 'Brötli', ein: 'ein Brötli', braun: 1, kern: 1, haut: 0xd9a55a, schnitt: 0xf6e8c8, gar: 0xb07a3a, farbe: '#d9a55a', fertig: true },
+  torte: { name: 'Schokoladentorte', mehr: 'Stück Schokoladentorte', ein: 'ein Stück Schokoladentorte', braun: 1, kern: 1, haut: 0x4a281a, schnitt: 0x7a4426, gar: 0x4a281a, farbe: '#5a3120', fertig: true },
 };
 
 // ---------- Gerichte ----------
@@ -85,6 +89,9 @@ export const GERICHTE = {
   roestiei: { ort: 'huette', name: 'Rösti mit Spiegelei', zusatz: 'vom Holzofen', preis: 21, ab: 1, sauce: false, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'spiegelei', art: 'gebraten', stuecke: 1 }] },
   fondue: { ort: 'huette', name: 'Käsefondue', zusatz: 'für zwei, mit Brotwürfeln', preis: 58, ab: 2, sauce: false, caquelon: true, zeit: 1.2, teile: [{ z: 'kaese', art: 'gekocht', stuecke: 6, hoechst: 0.3 }, { z: 'brot', art: 'roh', stuecke: 4, hoechst: 0.4 }] },
   magronen: { ort: 'ochsen', name: 'Älplermagronen', zusatz: 'Magronen und Kartoffel aus einem Topf, mit Apfelmus', preis: 19, ab: 2, sauce: false, zeit: 1.15, teile: [{ z: 'hoernli', art: 'gekocht', stuecke: 1, mind: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 3 }, { z: 'apfelmus', art: 'roh', stuecke: 1 }] },
+  // Speisewagen: Die Suppe kommt aus dem Topf in den Teller und muss voll am Tisch ankommen (pegel, fahrt.js). Zur Torte gehört ein Kaffee aus der Kanne
+  tomatensuppe: { ort: 'zug', name: 'Tomatensuppe', zusatz: 'mit Brötli', preis: 16, ab: 1, sauce: false, salz: true, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'broetli', art: 'roh', stuecke: 1 }] },
+  schoggitorte: { ort: 'zug', name: 'Schokoladentorte', zusatz: 'ein Stück, mit Kaffee', preis: 14, ab: 2, sauce: false, teile: [{ z: 'torte', art: 'roh', stuecke: 1 }] },
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 

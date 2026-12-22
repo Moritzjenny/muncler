@@ -12,7 +12,7 @@ export function ladePhysik(url) {
 
 // Was der Abend an der Physik ändert: g = Fallbeschleunigung (Vollmond), reibung (frisch gebohnert), bebt = 0 bis 1 (Nachtzug).
 // hoch: so viel schneller oder langsamer springt etwas ab, lang: so viel länger ist es dann in der Luft
-export const WELT = { g: 9.8, reibung: 1, hoch: 1, lang: 1, bebt: 0 };
+export const WELT = { g: 9.8, reibung: 1, hoch: 1, lang: 1, bebt: 0, schub: 0 };      // schub: In der Kurve (Speisewagen) zieht es alles Lose zur Seite (m/s², entlang x)
 export function abendPhysik(g = 9.8, reibung = 1) { const hoch = 0.4 + 0.6 * Math.sqrt(g / 9.8); Object.assign(WELT, { g, reibung, hoch, lang: (hoch * 9.8) / g }); }
 
 const FEIN = new Set(['pfanne', 'teller', 'brett', 'tablett']), klemm = (x, a, b) => Math.max(a, Math.min(b, x)), Z = (a, b) => a + Math.random() * (b - a), AB = [0, -1, 0], stossen = (k, s) => { k.setLinvel(s.v, true); k.setAngvel(s.w, true); };
@@ -73,8 +73,9 @@ export class Physik {
   /** So oft wird in einem Sechzigstel gerechnet. Was gedreht durch die Luft fliegt, schlägt mit einer Kante auf: Bei nur einem Schritt taucht es bis zu 4 cm in den Boden ein, bei vieren sieht man nichts mehr. Viele Stücke sind klein und tauchen kaum ein: dort wird gröber gerechnet, und ebenso, wenn das Gerät nicht nachkommt (grob). */
   get fein() { const n = this.koerper.size; return !FEIN.has(this.art) || this.grob ? 1 : n <= 3 ? 4 : n <= 8 ? 2 : 1; }
   /** Rechnet weiter, immer in gleich grossen Schritten. vor: wird vor jedem Schritt gerufen. */
-  schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; if (WELT.bebt) this.beben(WELT.bebt); const n = this.fein, t0 = performance.now(); this.w.timestep = 1 / 60 / n; for (let i = 0; i < n; i++) { vor?.(1 / 60 / n); this.w.step(); } this.zaeh += (performance.now() - t0 - this.zaeh) * 0.05; if (this.zaeh > 5) this.grob = true; else if (this.zaeh < 0.8) this.grob = false; for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } } }
+  schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; if (WELT.bebt) this.beben(WELT.bebt); if (WELT.schub) this.schieben(WELT.schub); const n = this.fein, t0 = performance.now(); this.w.timestep = 1 / 60 / n; for (let i = 0; i < n; i++) { vor?.(1 / 60 / n); this.w.step(); } this.zaeh += (performance.now() - t0 - this.zaeh) * 0.05; if (this.zaeh > 5) this.grob = true; else if (this.zaeh < 0.8) this.grob = false; for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } } }
   /** Der Nachtzug fährt unten durch: Alles hüpft im selben Takt, jedes Stück ein wenig anders. Nachgemessen: Aus der Pfanne geht dabei etwa jedes dreissigste Stück verloren, vom Teller rutscht jedes sechste. */
+  schieben(a) { for (const { b } of this.koerper.values()) { const v = b.linvel(); b.setLinvel({ x: v.x + a / 60, y: v.y, z: v.z }, true); } }
   beben(k) { if (Math.random() > 0.2) return; k *= 0.5 * Math.sqrt(WELT.g / 9.8); const x = Z(-0.3, 0.3) * k, z = Z(-0.3, 0.3) * k, y = Z(0.2, 0.75) * k; for (const { b } of this.koerper.values()) { const v = b.linvel(), a = b.angvel(); if (v.y > 0.5 * k) continue; b.setLinvel({ x: v.x + x * Z(0.5, 1.5), y: v.y + y * Z(0.4, 1.3), z: v.z + z * Z(0.5, 1.5) }, true); b.setAngvel({ x: a.x + Z(-5, 5) * k, y: a.y + Z(-3, 3) * k, z: a.z + Z(-5, 5) * k }, true); } }
   /**
    * Wendet ein Stück in der Pfanne mit einem kleinen Wurf. Ein Keil fällt gern auf dieselbe Seite zurück, darum wird in einer Kopie der Welt vorausgerechnet:

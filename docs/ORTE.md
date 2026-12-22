@@ -1,7 +1,7 @@
 # Die Laufbahn: acht Orte (Version 16)
 
-Plan vom 21.12.2026 nach Moritz' Vorgaben. **Gebaut sind das Gerüst, die Raststätte («Letzte Ausfahrt»), die Chilbi, die Mensa, der Goldene Ochsen, die Berghütte, die Hochzeit am See und das Finale**; der Speisewagen
-ist Plan und wird vorerst übersprungen (siehe «Im Code» und «Reihenfolge des Bauens»). Bilder zu jedem Ort:
+Plan vom 21.12.2026 nach Moritz' Vorgaben. **Alle acht Orte sind gebaut:** die Raststätte («Letzte Ausfahrt»), die Chilbi, die Mensa, der Goldene Ochsen, die Berghütte, die Hochzeit am See, der Speisewagen
+und das Finale (siehe «Im Code» und «Reihenfolge des Bauens»). Bilder zu jedem Ort:
 `docs/bilder/orte/`, dort erklärt `Bauvorlage.md` Stationen, Laufwege und Farben.
 
 ## In einem Satz
@@ -227,14 +227,39 @@ unter «Chilbi».
 
 ### 7 · Speisewagen (Panoramazug) — alles rutscht
 
-- **Ablauf:** Tischservice in den Nischen links und rechts des Gangs. Die Küche ist selbst ein Gang zwischen zwei Zeilen.
-- **Gerichte:** Tomatensuppe mit Brötli; auf der zweiten Fahrt Schokoladentorte mit Kaffee.
-- **Kniff:** **Kurven** (es quietscht, die Landschaft neigt sich, dann rutscht drei Sekunden lang alles Lose nach aussen; die
-  Messingreling fängt, was langsam kommt; die Suppe schwappt). **Halte:** Jeder Gast hat ein Ziel. An seinem Halt steigt er aus,
-  bedient oder nicht, und neue steigen zu. Auf der zweiten Fahrt dazu der **Tunnel** (sechs Sekunden dunkel). Der **Kondukteur** geht
-  nach Fahrplan durch die Küche und sieht, was am Boden liegt.
-- **Neu:** Suppe mit Pegel tragen, ein Stück von der Torte schneiden (weder hauchdünn noch für den Kondukteur), Kaffee am Tisch
-  einschenken, während es rüttelt.
+**Gebaut.** Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md` unter «Speisewagen».
+
+- **Zwei Fahrten nach Fahrplan,** je 340 Sekunden: fünf Strecken, dazwischen vier Halte, dann die Endstation. Oben rechts steht
+  immer der nächste Halt, die Zeit bis dorthin und welche Tische dort aussteigen. Tischservice in sechs Nischen links und rechts
+  des Gangs; die Küche ist selbst ein Gang zwischen zwei Zeilen.
+- **Gerichte:** Tomatensuppe mit Brötli; auf der zweiten Fahrt dazu Schokoladentorte mit Kaffee.
+- **Kniff 1, die Halte:** Jeder Gast steigt an einem Halt zu und hat ein Ziel, das über seinem Kopf steht. Seine Geduld ist
+  die Strecke bis dorthin. An seinem Halt steigt er aus, bedient oder nicht (hungrig: ein halber Stern), und neue steigen zu.
+  Man bedient also nicht der Reihe nach, sondern den, der als Nächster aussteigt.
+- **Kniff 2, die Kurven:** Sie kündigen sich an (ein Pfiff, die Ansage oben, in der Ich-Sicht neigt sich die Landschaft). Dann
+  zieht es drei Sekunden lang alles nach aussen: Ganze Tomaten und Brötli rollen vom Brett über die Reling, was am Boden liegt,
+  rutscht an die Wand, die Suppe schwappt, und wer spurtet, fliegt hin. Was geschnitten ist, hält die Messingreling.
+- **Kniff 3, der Tunnel** (zweite Fahrt, zweimal): sechs Sekunden dunkel, hell nur um die Lampen. Der Gast sieht dann auch
+  weniger genau hin.
+- **Der Kondukteur** geht nach Fahrplan durch die Küche (einmal auf der ersten Fahrt, zweimal auf der zweiten) und schreibt
+  auf, was am Boden liegt: höchstens zwei Dinge je Gang.
+- **Neu zu tun:** Suppe mit Pegel tragen (die Welle im Teller, Anzeige unten im Bild), ein Stück von der Torte schneiden
+  (Minispiel: Das Messer schwingt mit jedem Schienenstoss; weder hauchdünn noch für den Kondukteur), Kaffee am Tisch aus der
+  Kanne einschenken (Minispiel: zwischen zwei Schienenstössen giessen).
+- **Küche:** linke Zeile mit Spüle, Tellern, Tomatenkiste, Brötlikorb und (zweite Fahrt) der Kanne auf der Wärmeplatte; rechte
+  Zeile mit zwei Töpfen, zwei Brettern und der Torte unter der Glasglocke; vorne Löscher, Müll und Mopp. In der Trennwand die
+  Schwingtür, links und rechts davon die Durchreiche mit vier Plätzen. **Speiseraum:** Gang mit Läufer, sechs Nischen an den
+  Panoramafenstern, Gepäcknetze, hinten die Wagentür zum Vorraum.
+- **Draussen** zieht die Landschaft vorbei (Wiesen, Tannen, Kühe, Masten, das Nachbargleis; in der Ich-Sicht dazu Hügel, Berge,
+  Abendhimmel und Sonne), an jedem Halt der Perron mit dem Stationsschild, im Tunnel schwarze Wände mit Lampen. Der Wagen
+  selbst steht still: Es bewegt sich nur das Bühnenbild, und der gebackene Raum bleibt, wie er ist.
+- **Am Schluss:** Auf der zweiten Fahrt steigt Amalie Muncler zu und fährt bis zur Endstation. Die Zeitung erzählt, dass ihrem
+  Haus der Küchenstab gekündigt hat; mit der Limousine geht es ins Finale.
+- **Im Code:** `src/gemeinsam/orte/zug.js` (Plan mit `WAGEN`: Zeilen, Nischen, Fenster; Regeln; Zahlen und Sprüche in
+  `daten.FAHRT`), `src/gemeinsam/fahrt.js` (alle Regeln der Fahrt: Die `Kueche` ruft sie an vier Stellen, sobald ein Ort `FAHRT`
+  hat), `raum/zug.js`, `src/spiel/orte/zug/buehne.js` (Landschaft, Perron, Tunnel, Rütteln, die Welle in der Suppe, Anzeigen),
+  `dinge.js` (Kanne, Wärmeplatte, Torte, Glasglocke, Tasse), `minis.js` (Torte schneiden, Kaffee einschenken),
+  `test/hilfe/fahrt.mjs` (so spielt der Blechkoch die zwei Minispiele), `test/zug.test.mjs`.
 
 ### 8 · Muncler Cuisine — das Finale
 
@@ -297,6 +322,11 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
   und in jedem Schritt. `aktionen.js` und `hinweis.js` fragen ebenso. Was das Bühnenbild über die Welt hinaus braucht (senden,
   Meldungen, Klänge, die eigene Figur), liegt in `welt.draht`; ausser `einrichten`, `uebernehmen`, `schritt` und `ereignis` darf es
   `haltung(gast)` (wie ein Gast dasteht) und `schilder(welt, liste, stand, kopfOrt)` (Zeichen über den Köpfen) anbieten.
+- **Ein Ort, der fährt** (Speisewagen): Seine Regeln stehen in `src/gemeinsam/fahrt.js`, und die `Kueche` fragt dort nur nach, wenn
+  `datenVon(ort).FAHRT` gesetzt ist: beim Aufräumen, bei jedem Befehl, bei jedem Knopf und in jedem Schritt (`aktionen.js` und
+  `hinweis.js` ebenso). Der Fahrplan (`z.fahrt`: Halte, Ankunft, Abfahrt, Kurve, Tunnel) geht an alle; das Bühnenbild rechnet
+  daraus, wo der Zug gerade ist. Was die Minispiele vom Rütteln wissen müssen, steht in `welt.zug` (Schienenstösse) und in
+  `WELT.schub` (`physik.js`: so stark zieht die Kurve alles zur Seite).
 - **Ein neuer Ort braucht also:** `plan`, `regeln`, `daten` in `src/gemeinsam/orte/<id>.js`, die Räume in `raum/<id>.js` samt Eintrag
   in `raum/licht.mjs`, den Eintrag in `RAEUME` (`haupt.js`), wenn nötig ein Bühnenbild, Prüfungen wie `test/ausfahrt.test.mjs`,
   und zum Schluss `gebaut: true`.
@@ -337,7 +367,7 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
 5. **Goldener Ochsen** (gebaut, Version 16.6)**:** prüft den Tischservice im Kleinen, einen Tisch, der bleibt, und zwei neue Handgriffe (Rösti, Zapfen).
 6. **Hochzeit am See** (gebaut, Version 16.7, neben dem Ochsen entstanden)**:** prüft, was nicht auf einen Teller passt: balancieren, stapeln, teilen.
 7. **Berghütte** (gebaut, Version 16.8)**:** prüft die Glocke (der Gast holt selbst), den Herd ohne Knopf und die Gäste im Schub.
-8. **Speisewagen** als letzter Ort vor dem Finale (Moritz, 21.12.2026).
+8. **Speisewagen** (gebaut, Version 16.9, neben der Berghütte entstanden)**:** prüft den Raum, der sich bewegt: Fahrplan statt Geduld, Kurven, Tunnel, tragen mit Pegel.
 
 Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 
@@ -349,7 +379,7 @@ Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 - **Alles wählbar, solange gebaut wird** (Wunsch von Moritz, 21.12.2026)**:** Unter «Wo geht es weiter?» steht jeder gebaute Ort von
   Anfang an zur Wahl, niemand muss die Laufbahn erst durchspielen (`ALLES_OFFEN` in `src/spiel/haupt.js`). Der wirklich erreichte
   Stand bleibt gespeichert. **Vor der Veröffentlichung wieder ausschalten.**
-- **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Heute heisst das: Raststätte, Chilbi,
-  Mensa, Goldener Ochsen, Berghütte, Hochzeit am See, dann Finale (der Speisewagen fehlt noch). Die Zeitung erzählt die Geschichte trotzdem und sagt dazu, dass die Stationen dazwischen noch gebaut werden.
+- **Halbfertige Leiter** (so gebaut)**:** Orte, die noch nicht gebaut sind, werden übersprungen. Seit Version 16.9 sind alle gebaut:
+  Raststätte, Chilbi, Mensa, Goldener Ochsen, Berghütte, Hochzeit am See, Speisewagen, dann Finale.
 - **Anzahl Abende:** 2, 2, 2, 3, 2, 1, 2. Das Fest ist ein einziger langer Abend.
 - **Chilbi zu viert:** siehe dort.

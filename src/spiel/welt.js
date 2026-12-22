@@ -8,6 +8,7 @@ import { scheite } from './orte/huette/dinge.js';      // Berghütte
 import { raumAusDatei, raumStoff, schaltbar } from './raum.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
 import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
+import { zugDing } from './orte/zug/dinge.js';
 import { Haufen, TellerBild, tellerNetz, tablettNetz, aufTabletts, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
 import { HERD, WEIN, STREICH, ZUTATEN, GAR } from '../gemeinsam/daten.js';
@@ -45,6 +46,7 @@ export function dingBild(ding) {
   else if (ding.art === 'bier') { const o = G.stange(ding.voll, ding.schaum); o.scale.setScalar(1.3); o.position.y = -0.09; g.add(o); }      // Goldener Ochsen
   else if (ding.art === 'scheit') { const o = scheite(ding.n); o.position.y = -0.05; g.add(o); }      // Berghütte
   festDing(ding, g);      // Hochzeit am See: Goldtablett, Tortenstock, Tortenmesser (orte/hochzeit/dinge.js)
+  zugDing(ding, g);      // Speisewagen: die Kaffeekanne (orte/zug/dinge.js)
   return g;
 }
 // Was am Boden liegt, liegt flach und mit der Unterseite auf dem Boden: In der Hand hält man es anders (der Mopp steht dort senkrecht und hängt tief), darum steckte es vorher halb im Boden.

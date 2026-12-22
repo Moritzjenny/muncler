@@ -1,6 +1,9 @@
 // Licht der Räume. Werte sind nach Augenmass auf die Konzeptbilder abgestimmt.
 import { STATIONEN as S, RAUM, HINDERNISSE, amOrt } from '../src/gemeinsam/grundriss.js';
 import '../src/gemeinsam/orte/index.js';      // trägt die Grundrisse aller Orte ein
+const ABENDROT = [1.0, 0.68, 0.42];
+/** Speisewagen: Abendhimmel. Hell und golden steht die Sonne tief links (−x), sonst kommt warmes Restlicht von oben */
+const ZUG_HIMMEL = (x, y, z, aus) => { const oben = Math.max(0, y), sonne = x < -0.3 && y > 0.02 && y < 0.5 ? 1.3 * Math.min(1, (-x - 0.3) * 3) : 0, k = 0.3 + 0.4 * oben + 0.25 * Math.max(0, z); aus[0] = k + sonne; aus[1] = k * 0.8 + sonne * 0.62; aus[2] = k * 0.64 + sonne * 0.3; };
 const WARM = [1.0, 0.74, 0.44], KERZE = [1.0, 0.62, 0.3], NEON = [1.0, 0.9, 0.7], REGEN = [0.68, 0.82, 0.98], MITTAG = [1.0, 0.95, 0.8], WEISS = [1.0, 0.96, 0.86], ABEND = [1.0, 0.87, 0.62];
 /** Jeder Raum, der gebacken wird: an welchem Ort er steht, in welcher Datei er gebaut wird und wie die Funktion dort heisst */
 export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche' }, saal: { ort: 'cuisine', datei: 'saal', baut: 'saal' }, 'ausfahrt-kueche': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'kueche' }, 'ausfahrt-saal': { ort: 'ausfahrt', datei: 'ausfahrt', baut: 'saal' },
@@ -8,7 +11,8 @@ export const RAEUME = { kueche: { ort: 'cuisine', datei: 'kueche', baut: 'kueche
   'chilbi-kueche': { ort: 'chilbi', datei: 'chilbi', baut: 'kueche', genau: true }, 'chilbi-saal': { ort: 'chilbi', datei: 'chilbi', baut: 'saal', genau: true },
   'ochsen-kueche': { ort: 'ochsen', datei: 'ochsen', baut: 'kueche' }, 'ochsen-saal': { ort: 'ochsen', datei: 'ochsen', baut: 'saal' },
   'huette-kueche': { ort: 'huette', datei: 'huette', baut: 'kueche', genau: true }, 'huette-saal': { ort: 'huette', datei: 'huette', baut: 'saal', genau: true },
-  'hochzeit-kueche': { ort: 'hochzeit', datei: 'hochzeit', baut: 'kueche', genau: true }, 'hochzeit-saal': { ort: 'hochzeit', datei: 'hochzeit', baut: 'saal', genau: true } };
+  'hochzeit-kueche': { ort: 'hochzeit', datei: 'hochzeit', baut: 'kueche', genau: true }, 'hochzeit-saal': { ort: 'hochzeit', datei: 'hochzeit', baut: 'saal', genau: true },
+  'zug-kueche': { ort: 'zug', datei: 'zug', baut: 'kueche' }, 'zug-saal': { ort: 'zug', datei: 'zug', baut: 'saal' } };
 // Orte, von denen aus das Spiel auf den Raum schaut (auch ganz nah bei den Minispielen)
 const nah = (raum) => Object.values(S).filter((s) => s.raum === raum).flatMap((s) => [[s.x, s.h + 1.3, s.z + 0.95], [s.x - 0.5, s.h + 1.1, s.z + 0.9], [s.x + 0.5, s.h + 1.1, s.z + 0.9]]);
 const weit = (y, z) => [-3.4, -1.7, 0, 1.7, 3.4].flatMap((x) => [[x, y, z], [x, y - 1.6, z - 1.2]]);
@@ -205,6 +209,29 @@ const LICHT = {
       ...[-0.95, 0.95].map((x) => ({ ort: [x, 1.1, -4.55], radius: 0.06, farbe: KERZE, staerke: 0.4, frei: 0.16 })),                                        // und am Zaun
       { ort: [-4.43, 0.92, 0.59], radius: 0.03, farbe: KERZE, staerke: 0.2, frei: 0.1 },                                                                    // Laterne auf dem Gabentisch
       { ort: [3.5, 1.7, 4.9], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 2.0, frei: 0.5 },                                                             // heller Schein aus dem Küchenzelt
+    ],
+  }),
+  // Speisewagen: Sonnenuntergang. Von links scheint die tiefe Sonne flach durch die Panoramafenster, über dem Gang hängen warme Deckenlampen, auf jedem Tisch steht eine kleine Lampe.
+  // Die Deckenlampen hängen in der Mitte des Wagens, weit weg von den Wänden
+  'zug-kueche': () => ({
+    auge: [0, 4.55, 6.62], kameras: [...heran(false, 0.84, 2.0), ...weit(4.6, 7.0).filter((p) => Math.abs(p[0]) < 2), ...nah('k')], ich: augen('k'), deckeOhneLampen: true, belichtung: 1.0, fein: 0.07, glatt: 3,
+    grund: [0.3, 0.22, 0.17],
+    himmel: ZUG_HIMMEL,
+    lampen: [
+      ...[-2.0, 0.2, 2.4].map((z) => ({ ort: [0, 2.2, z], radius: 0.2, farbe: WARM, staerke: 2.3, frei: 0.25 })),
+      ...[-1.7, 0.2, 2.1].map((z) => ({ ort: [-3.6, 1.55, z], radius: 0.7, farbe: ABENDROT, staerke: 2.4, frei: 0.4 })),      // die Abendsonne durch die Fenster links
+      { ort: [0, 1.5, -4.2], radius: 0.4, farbe: KERZE, staerke: 1.0, frei: 0.25 },                                           // warmer Schein aus dem Speiseraum, durch Tür und Durchreiche
+    ],
+  }),
+  'zug-saal': () => ({
+    auge: [0, 4.64, 8.01], kameras: [...heran(true, 0.86, 2.0), ...weit(4.8, 7.6).filter((p) => Math.abs(p[0]) < 2), ...nah('s'), [0, 1.6, 3.0], [0, 2.3, 5.2]], ich: augen('s'), belichtung: 1.0, fein: 0.075, leuchtAnteil: 0.8, glatt: 3,
+    grund: [0.27, 0.19, 0.14],
+    himmel: ZUG_HIMMEL,
+    lampen: [
+      ...[-2.5, -0.5, 1.5].map((z) => ({ ort: [0, 2.2, z], radius: 0.2, farbe: WARM, staerke: 2.2, frei: 0.25 })),
+      ...Object.values(S).filter((s) => s.art === 'tisch').map((s) => ({ ort: [s.x + Math.sign(s.x) * 0.42, s.h + 0.33, s.z + 0.24], radius: 0.05, farbe: KERZE, staerke: 0.2, frei: 0.14, weich: 0.03 })),      // die Tischlampen
+      ...[-2.5, -0.5, 1.5].map((z) => ({ ort: [-3.6, 1.55, z], radius: 0.7, farbe: ABENDROT, staerke: 2.4, frei: 0.4 })),      // die Abendsonne durch die Fenster links
+      { ort: [0, 1.6, 4.4], radius: 0.5, farbe: [1, 0.86, 0.66], staerke: 1.6, frei: 0.5 },                                    // heller Schein aus der Küche
     ],
   }),
 };

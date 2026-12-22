@@ -55,6 +55,7 @@ const REZEPTE = {
   fritteuse: [() => G.fritteuse(), { von: [0.5, 0.7, 1] }], schneider: [() => G.schneidemaschine(), { von: [0.6, 0.5, 1] }], wecker: [() => G.kuechenwecker(), { von: [0.25, 0.25, 1] }], spender: [() => G.saucenspender(), { von: [-0.3, 0.3, 1] }], spueler: [() => { const g = G.geschirrspueler(tellerNetz); g.userData.teller(6); g.userData.auf(1); return g; }, { von: [-1, 0.6, 0.8] }],
   hummer: [() => { const h = new Hummer(); h.children[0].visible = false; h.schritt(0.016, { x: 0, y: 0, z: 0, w: 0.6, g: 0 }); return h; }, { von: [0, 0.9, 1] }], loescher: [() => G.loescher(), { von: [0.4, 0.4, 1] }], mopp: [() => G.mopp(), { von: [0.3, 0.3, 1] }], wein: [() => schraeg(G.weinflasche(), 0, 0, -0.32), { von: [0.25, 0.3, 1] }],
 };
+Object.assign(REZEPTE, { broetli: [() => netz(stueck('broetli')), { von: [0.2, 0.8, 1] }], torte: [() => netz(stueck('torte')), { von: [0.3, 0.9, 1] }] });      // Speisewagen
 const G_teller = () => { const t = new TellerBild(); t.zeige({ teile: [], sauce: [], gruen: [] }); return t; };
 const fertig = new Map();
 export function bildchen(welt, name) {

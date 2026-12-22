@@ -1,14 +1,15 @@
 # Stand
 
-Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.8.
+Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9.
 
 | Teil | Stand |
 |---|---|
 | Alleinspielen, Koop bis 4 mit Code oder Link, mitten im Abend dazukommen | fertig |
-| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Goldener Ochsen, Berghütte, Hochzeit am See, Finale | Raststätte von Moritz gespielt, die andern noch nicht. Der Speisewagen fehlt noch und wird übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
-| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte, Chilbi, Mensa, Ochsen, Berghütte und Hochzeit haben je acht eigene Gäste |
-| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen, zwei in der Berghütte; zwölf Minispiele mit Physik (schneiden, braten mit Ei, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen, Fondue rühren, an der Hochzeit belegen, Torte bauen, anschneiden) | fertig |
+| Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Goldener Ochsen, Berghütte, Hochzeit am See, Speisewagen, Finale | alle acht gebaut. Raststätte von Moritz gespielt, die andern noch nicht. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
+| Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; alle sieben Orte haben je acht eigene Gäste |
+| Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen, zwei in der Berghütte, zwei im Speisewagen; vierzehn Minispiele mit Physik (schneiden, braten mit Ei, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen, Fondue rühren, an der Hochzeit belegen, Torte bauen, anschneiden, im Zug Torte schneiden und Kaffee einschenken) | fertig |
 | Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
+| Speisewagen (Stufen 13 und 14): zwei Fahrten nach Fahrplan mit Halten, Kurven, Tunnel und Kondukteur; zwei Gerichte, zwei neue Minispiele (Torte schneiden, Kaffee am Tisch einschenken), Suppe mit Pegel | fertig (Version 16.9), von Moritz noch nicht gespielt |
 | Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -18,6 +19,31 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.8
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 16.9: der Speisewagen (22.12.2026, Server und Webseite)
+
+Der siebte Ort der Laufbahn (Stufen 13 und 14): zwei Fahrten im Panoramazug. Regeln mit Zahlen in `docs/SPIELREGELN.md`
+(«Speisewagen»), Aufbau in `docs/ORTE.md` (Kapitel 7).
+
+- [x] **Fahrplan:** 340 Sekunden je Fahrt, fünf Strecken, vier Halte, Endstation. Gäste steigen nur an Halten zu, jeder mit einem
+      Ziel über dem Kopf; an seinem Halt steigt er aus, bedient oder nicht. Oben rechts: nächster Halt, Zeit, wer aussteigt
+- [x] **Kurven** kündigen sich an, dann rollt vom Brett, was rund und ganz ist, der Boden rutscht nach aussen, die Suppe
+      schwappt, und wer spurtet, fliegt hin
+- [x] **Tunnel** (zweite Fahrt): sechs Sekunden dunkel mit Lichtinseln um die Lampen; im Dunkeln schaut der Gast weniger genau hin
+- [x] **Kondukteur Pünktli** geht nach Fahrplan durch die Küche und schreibt auf, was am Boden liegt (höchstens zwei Dinge)
+- [x] **Tomatensuppe mit Brötli:** die Suppe hat einen Pegel, die Welle im Teller rechnet der Browser dessen, der trägt
+- [x] **Schokoladentorte mit Kaffee** (zweite Fahrt): Torte schneiden (neues Minispiel, das Messer schwingt mit den
+      Schienenstössen), Kaffee am Tisch aus der Kanne einschenken (neues Minispiel)
+- [x] Küchenwagen und Speiseraum gebacken (`raum/zug.js`); Bühnenbild mit Landschaft, Perron, Stationsschild, Tunnel und Anzeigen
+- [x] Zeitung «Der Fahrplan-Bote»; auf der zweiten Fahrt steigt Amalie Muncler zu, danach geht es ins Finale
+- [x] Blechköche fahren beide Fahrten zu Ende: 1 bis 4, dazu schlampige (`test/zug.test.mjs`, 42 Prüfungen); Probe im Browser grün
+- [ ] **Von Moritz noch nicht gespielt.** Offen ist vor allem das Gefühl: wie leicht die Suppe schwappt (`FAHRT.suppe`), wie
+      stark Messer und Kanne ausschlagen (`FAHRT.torte`, `FAHRT.kaffee`), ob 58 Sekunden je Strecke allein reichen
+- [ ] Kein eigenes Fahrgeräusch und kein richtiges Quietschen in der Kurve: Das Bühnenbild nimmt vorhandene Klänge (`ton.js`
+      blieb unberührt)
+- [ ] Die Gäste des Zugs haben noch keine eigene Haltung für «trinkt Kaffee» (Figuren: zweiter Agent)
+- [ ] Von oben sieht man durch die Fenster nur einen Streifen Landschaft; Berge, Himmel und Sonne zeigt nur die Ich-Sicht
+
 
 ## Neu in Version 16.8: die Berghütte (22.12.2026, Server und Webseite)
 
