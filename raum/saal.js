@@ -28,7 +28,7 @@ function decke(b) {
   const y = H + 0.3;
   b.mit(stoff(0x71402a, { muster: MUSTER.holzX })).weg([[R.x0, y, R.z0], [R.x1, y, R.z0], [R.x1, y, V], [R.x0, y, V]], [0, 99, 0]);
   for (const z of [-2.4, 0, 2.4]) b.mit(F.holzDunkel).kasten(R.x0, y - 0.15, z - 0.11, R.x1, y, z + 0.11, 0.012);
-  for (const x of [-3.75, -1.25, 1.25, 3.75]) b.mit(stoff(0x5d2f1b, { muster: MUSTER.holzZ })).kasten(x - 0.11, y - 0.13, R.z0, x + 0.11, y, V, 0.012);
+  for (const x of [-3.75, -1.25, 1.25, 3.75]) b.mit(stoff(0x5d2f1b, { muster: MUSTER.holzL })).kasten(x - 0.11, y - 0.13, R.z0, x + 0.11, y, V, 0.012);
   for (const x of [-2.5, 2.5]) b.bei(x, y, -1.2, () => b.modell('cuisine/rosette'));
 }
 /** Die Wand zur Küche in voller Höhe, mit den Öffnungen für Schwingtür und Durchreiche */

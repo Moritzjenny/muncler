@@ -23,7 +23,7 @@ const A = {
   petrol: stoff(0x174d5b), petrolHell: stoff(0x236878), petrolDunkel: stoff(0x0f3540), polster: stoff(0x1b5a69), polsterHell: stoff(0x2a7384), tuer: stoff(0x174d5b, { art: 'glanz' }),
   messing: stoff(0xd79c42, { art: 'metall', rau: 0.4 }), messingMatt: stoff(0xb9822f, { art: 'metall', rau: 0.55 }), stahl: stoff(0xb9b7b4, { art: 'metall', rau: 0.35 }), stahlDunkel: stoff(0x8a8885, { art: 'metall', rau: 0.5 }),
   herd: stoff(0x2a2625, { art: 'glanz' }), ring: stoff(0x4a4442, { art: 'metall', rau: 0.6 }), glut: stoff(0xff8a2a, { leucht: 1.4 }), glas: stoff(0x23343a, { art: 'glanz' }),
-  kachelHell: stoff(0xeadcc0, { art: 'glanz' }), kachelDunkel: stoff(0x2c6170, { art: 'glanz' }), fliese: stoff(0xf4e8d2, { art: 'glanz', muster: M.kacheln }), planke: [0.9, 0.97, 1.04, 1.1].map((h) => stoff([0.5 * h, 0.28 * h, 0.17 * h], { muster: M.holzZ })),
+  kachelHell: stoff(0xeadcc0, { art: 'glanz' }), kachelDunkel: stoff(0x2c6170, { art: 'glanz' }), fliese: stoff(0xf4e8d2, { art: 'glanz', muster: M.kacheln }), planke: stoff([0.5, 0.28, 0.17], { muster: M.dielenZ }),
   laeufer: stoff(0x1d5a69, { muster: M.teppich }), laeuferRand: stoff(0xd79c42), tuch: stoff(0xfff4e0), schirm: stoff(0xffdf9e, { leucht: 1.7 }), lampe: stoff(0xffe9bd, { leucht: 2.2 }),
   korb: stoff(0xc19552), korbDunkel: stoff(0x8f6a34), brot: stoff(0xd9a55a), brotHell: stoff(0xf0c888), koffer: stoff(0x8a4a28), kofferRot: stoff(0x9a2e2a), kofferGruen: stoff(0x3f6b4a), schild: stoff(0x23334b), tuchBlau: stoff(0x2f5f8a),
   abend: stoff(0xf09561, { leucht: 1.1 }), abendHell: stoff(0xffd08a, { leucht: 1.3 }),
@@ -82,11 +82,8 @@ function kacheln(b, x0, z0, x1, z1, y = 0, hell = A.kachelHell, dunkel = A.kache
   const nx = Math.round((x1 - x0) / 0.46), nz = Math.round((z1 - z0) / 0.46), wx = (x1 - x0) / nx, wz = (z1 - z0) / nz;
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) b.mit((i + j) % 2 ? hell : dunkel).flaeche([[x0 + i * wx, y, z0 + (j + 1) * wz], [x0 + (i + 1) * wx, y, z0 + (j + 1) * wz], [x0 + (i + 1) * wx, y, z0 + j * wz], [x0 + i * wx, y, z0 + j * wz]]);
 }
-/** Riemenboden: Planken entlang des Wagens (z), jede ein wenig anders getönt, die Stösse versetzt */
-function planken(b, x0, z0, x1, z1, samen, y = 0) {
-  const r = zufall(samen), w = 0.23;
-  for (let x = x0; x < x1 - 0.001; x += w) { const e = Math.min(x1, x + w); let z = z0 - r() * 1.2; while (z < z1) { const l = 0.7 + r() * 0.5, a = Math.max(z0, z), c = Math.min(z1, z + l); if (c - a > 0.01) b.mit(A.planke[Math.floor(r() * A.planke.length)]).flaeche([[x, y, c], [e, y, c], [e, y, a], [x, y, a]]); z += l; } }
-}
+/** Riemenboden entlang des Wagens (z): Fugen, Stösse und Maser zeichnet das Muster (src/spiel/raum.js) */
+const planken = (b, x0, z0, x1, z1, y = 0) => b.mit(A.planke).flaeche([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]]);
 
 // ============================================================ Küche ============================================================
 export function kueche(b) {
@@ -172,7 +169,7 @@ function kVorderwand(b) {
 // ============================================================ Speiseraum ============================================================
 export function saal(b) {
   aussen(b, G, OBEN, G.z1 + BLICK + 0.1);
-  planken(b, G.x0, G.z0, G.x1, G.z1, 23); laeufer(b); sWaende(b); for (const s of [-1, 1]) nischen(b, s); sVorne(b);
+  planken(b, G.x0, G.z0, G.x1, G.z1); laeufer(b); sWaende(b); for (const s of [-1, 1]) nischen(b, s); sVorne(b);
   nurIch(b, 2, sDecke); nurIch(b, 1, wandZurKueche); nurIch(b, 1, kuechenblick); nurIch(b, 2, (b) => b.mit(A.decke).weg([[-L1 - 0.5, OBEN, G.z1], [L1 + 0.5, OBEN, G.z1], [L1 + 0.5, OBEN, G.z1 + BLICK], [-L1 - 0.5, OBEN, G.z1 + BLICK]], [0, 99, 0]));
   nurIch(b, 1, (b) => { for (const z of SLAMPEN) b.bei(0, OBEN, z, () => deckenlampe(b)); });
 }

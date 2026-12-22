@@ -1,9 +1,10 @@
 // Lädt einen fertig gebackenen Raum. Das Licht steckt schon in den Farben; die Grafikkarte zeichnet nur
-// noch feine Muster dazu (Fugen, Maserung), ihr Relief und den Glanz der Lampen. Es gibt keine Bilddateien und kein echtes Licht: Darum läuft das auch auf dem Handy flüssig.
-// Relief: Jedes Muster sagt, wie steil es wo ansteigt. Wie eine Normalmap, aber gerechnet statt geladen, und in jeder Nähe scharf.
+// noch dazu, woraus eine Fläche ist: Fugen und Bretter (gerechnet, darum in jeder Nähe scharf), Maserung, Putz und Fäden samt Relief und Rauheit (Bilder, flaechen.js), und was sich darin spiegelt.
+// Echtes Licht gibt es keines: Darum läuft das auch auf dem Handy flüssig.
 import { BufferGeometry, BufferAttribute, Mesh, ShaderMaterial, Color, Vector3, Vector4, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three';
 import { LICHT, SONNE_GLSL, raumUniforms } from './licht.js';
 import { bilderVon } from './edel/dinge.js';
+import { MASSE, flaecheBilder, flaecheVon } from './flaechen.js';
 
 /** Das «Muster» der Modelle aus Blender (Tische, Stühle, Lampen): Farbe, Relief und Glanz kommen aus dem Atlas ihrer Sammlung, gebacken ist nur das Licht */
 const BILD = 63;
@@ -37,6 +38,12 @@ uniform vec4 glanzOrt[4]; uniform vec3 glanzFarbe[4]; uniform vec3 himmelslicht;
 #if MUSTER == 63
 varying vec2 vUv; varying vec4 vT; varying vec3 vTon; uniform sampler2D bildFarbe; uniform sampler2D bildRelief; uniform sampler2D bildStoff;
 #endif
+#ifdef FLAECHE
+uniform sampler2D flaecheFarbe; uniform sampler2D flaecheRelief;
+/** Helles läuft beim Backen weich aus (raum/backen.mjs). ohne macht das rückgängig, damit man mit dem Licht rechnen kann, mit macht es wieder so */
+vec3 ohne(vec3 h) { return mix(h, 0.6 - 0.4 * log(max(1.0 - (h - 0.6) * 2.5, 0.03)), step(vec3(0.6), h)); }
+vec3 mitAuslauf(vec3 h) { return mix(h, 0.6 + 0.4 * (1.0 - exp((0.6 - h) * 2.5)), step(vec3(0.6), h)); }
+#endif
 #if FEIN || MUSTER == 63
 uniform sampler2D spiegelbild; uniform float sondenMittel; uniform vec3 sondenVon; uniform vec3 sondenBis;
 /** Was sich hier in Richtung r spiegelt: scharf in Poliertem, verschwommen in Mattem. Das Bild ist von der Mitte des Raums aus aufgenommen; wo der Strahl die Wände trifft, dort schaut man darin nach.
@@ -66,56 +73,52 @@ void main() {
   vec3 V = normalize(vP - cameraPosition), N = normalize(cross(dFdx(vP), dFdy(vP))); if (dot(N, V) > 0.0) N = -N;
   vec3 n = abs(N), T = n.x > 0.7 && n.y <= 0.7 ? vec3(0, 0, 1) : vec3(1, 0, 0), B = n.y > 0.7 ? vec3(0, 0, 1) : vec3(0, 1, 0);
   vec2 q = n.y > 0.7 ? vP.xz : (n.x > 0.7 ? vP.zy : vP.xy), g = vec2(0.0);      // g: Relief, wie steil die Fläche hier in T und B ansteigt
-  float glanz = art == 1 ? 0.55 : art == 2 ? 1.0 : 0.0, scharf = art == 2 ? 26.0 : 70.0, flaum = 0.0;
+  float glanz = art == 1 ? 0.55 : art == 2 ? 1.0 : 0.0, scharf = art == 2 ? 26.0 : 70.0, flaum = 0.0, rau = 0.6;
+#ifdef FLAECHE
+  vec2 weg = vec2(0.0); bool quer = false;      // weg: So weit ist das Bild hier verschoben, damit kein Brett aussieht wie das nächste. quer: Die Faser läuft in q.y statt in q.x
+#endif
 #if MUSTER == 1
-  {        // Kacheln: vertiefte Fugen, und jede liegt eine Spur anders, wie von Hand verlegt
-    vec2 k = q / 0.235, z = floor(k); float d = nah(k * 5.0), f = max(linie(k.x, 0.008), linie(k.y, 0.008)); vec3 w = rauschS(q * 11.0);
-    c *= 0.95 + 0.09 * hash(z) + 0.02 * w.x; c = mix(c, c * vec3(0.84, 0.77, 0.71), f * 0.7);
-    g = vec2(fase(k.x, 0.045), fase(k.y, 0.045)) * 0.26 * d + (vec2(hash(z + 3.1), hash(z + 7.7)) - 0.5) * 0.05 + w.yz * 0.012; glanz = max(glanz, 0.6) * (1.0 - 0.9 * f); if (N.y > 0.9) { glanz *= 1.45; scharf = 45.0; }      // Bodenplatten: frisch aufgewischt, die Lampen spiegeln sich darin
-  }
+  { vec2 z = floor(q / 0.235); c *= 0.965 + 0.07 * hash(z); weg = floor(vec2(hash(z + 3.1), hash(z + 7.7)) * 4.0) * 0.235; }      // Kacheln: jede eine andere der sechzehn im Bild
 #elif MUSTER == 2 || MUSTER == 3
-  { bool l = m == 2; vec3 w = maser(l ? q : q.yx); float d = nah((l ? q : q.yx) * vec2(1.0, 30.0)); c *= 0.84 + 0.28 * w.x; g = (l ? w.yz : w.zy) * 0.2 * d; glanz = max(glanz, 0.26) * (0.45 + 0.9 * w.x); scharf = 22.0; }
-#elif MUSTER == 4
-  {   // Marmor: Adern aus verbogenem Rauschen, poliert
-    vec3 w = rauschS(q * 2.3), e = rauschS(q * 6.0); vec2 z = q + (w.yz * 0.05 + e.yz * 0.012); float a1 = abs(rausch(vec2(z.x * 1.1 + z.y * 2.3, z.y * 0.55 - z.x * 0.4) * 1.7) - 0.5), a2 = abs(rausch(vec2(z.y * 2.9 - z.x * 1.7, z.x + z.y) * 2.1 + 9.0) - 0.5);
-    float ader = (1.0 - smoothstep(0.0, 0.05, a1)) * smoothstep(0.35, 0.75, w.x) + 0.5 * (1.0 - smoothstep(0.0, 0.03, a2)) * smoothstep(0.45, 0.8, e.x);
-    c *= 0.955 + 0.075 * rausch(q * 7.0) + 0.03 * w.x; c = mix(c, c * vec3(0.84, 0.79, 0.74), min(1.0, ader) * 0.6); glanz = 0.8; g = w.yz * 0.006;
+  quer = m == 3;
+#elif MUSTER == 30
+  quer = n.y > 0.7;
+#elif MUSTER == 26 || MUSTER == 27 || MUSTER == 10 || MUSTER == 11
+  {   // Riemenboden: jede Diele aus einem anderen Stück Holz, die Stösse versetzt, eine Fase an jeder Kante. Draussen (11) schmaler, mit Spalten dazwischen
+    quer = m == 27; vec2 k = (quer ? q.yx : q) / vec2(2.1, m == 11 ? 0.15 : 0.23); float r = floor(k.y); k.x += fract(r * 0.382) + 0.22 * hash(vec2(r, 3.0)); vec2 z = vec2(floor(k.x), r), d = vec2(nah(vec2(k.x * 90.0, 0.0)), nah(vec2(k.y * 10.0, 0.0)));
+    weg = vec2(hash(z + 1.3), hash(z + 6.1)) * 2.4; float h = hash(z + 3.7); c *= mix(vec3(0.84, 0.83, 0.84), vec3(1.12, 1.11, 1.08), h) * (1.0 - (m == 11 ? 0.7 : 0.5) * max(linie(k.x, 0.0008), linie(k.y, m == 11 ? 0.02 : 0.007)));
+    vec2 f = vec2(fase(k.x, 0.004) * d.x, fase(k.y, 0.035) * d.y) * 0.45 + vec2(0.0, (0.5 - fract(k.y)) * 0.05 + (hash(z + 8.8) - 0.5) * 0.03); g = quer ? f.yx : f;
   }
+#elif MUSTER == 28
+  {   // Tafelparkett: je drei Riemen längs, dann drei quer
+    vec2 t = q / 0.45, z = floor(t); quer = mod(z.x + z.y, 2.0) > 0.5; vec2 k = (quer ? q.yx : q) / vec2(0.45, 0.15); vec2 y = floor(k); weg = vec2(hash(y + z * 3.1), hash(y + 6.1)) * 2.4; c *= (0.86 + 0.24 * hash(y + z * 1.7)) * (1.0 - 0.5 * max(linie(k.x, 0.003), linie(k.y, 0.009)));
+    vec2 f = vec2(fase(k.x, 0.012), fase(k.y, 0.036)) * 0.4 * nah(k * vec2(30.0, 10.0)); g = quer ? f.yx : f;
+  }
+#elif MUSTER == 29
+  { vec2 k = vec2(q.x, q.y - 0.2) / 0.8, z = floor(k); weg = vec2(hash(z + 1.3), hash(z + 6.1)) * 2.0; quer = hash(z + 3.3) > 0.5; c *= 1.0 - 0.45 * max(linie(k.x, 0.0014), linie(k.y, 0.0014)); g = vec2(fase(k.x, 0.006), fase(k.y, 0.006)) * 0.3 * nah(k * 60.0) + (vec2(hash(z + 4.4), hash(z + 9.4)) - 0.5) * 0.006; }      // Marmorplatten zu 80 cm: jede aus einem anderen Block, haarfein verfugt (raum/kueche.js)
 #elif MUSTER == 5
-  { vec3 w = rauschS(q * 38.0), e = rauschS(q * 210.0); float d = nah(q * 150.0); c *= 0.9 + 0.12 * w.x + 0.12 * mix(0.5, e.x, d); g = w.yz * 0.1 + e.yz * 0.35 * d; flaum = 0.35; }
+  { vec3 w = rauschS(q * 1.7), e = rauschS(q * 4.3); c *= 0.9 + 0.13 * w.x + 0.07 * e.x; g = w.yz * 0.02 + e.yz * 0.03; flaum = 0.35; }      // Teppich: grosse Flecken, wo er in eine andere Richtung gestrichen ist
 #elif MUSTER == 6
-  { vec2 k = q * vec2(230.0, 230.0); float d = nah(k * 0.5); c *= 0.96 + 0.06 * rausch(q * vec2(60.0, 8.0)) + 0.05 * d * sin(k.x * 3.1416) * sin(k.y * 3.1416); g = vec2(cos(k.x * 3.1416), cos(k.y * 3.1416)) * 0.16 * d; flaum = 0.25; }
+  flaum = 0.25;
 #elif MUSTER == 7
   {   // Bretter: Fase an jeder Kante, jedes leicht verzogen
-    float x = q.x / 0.16, b = floor(x), d = nah(vec2(x * 6.0, 0.0)); vec3 w = maser(vec2(q.y + b * 3.1, q.x)); c *= 0.8 + 0.24 * w.x + 0.12 * hash(vec2(b, 2.0)); c *= 1.0 - 0.45 * linie(x, 0.02);
-    g = vec2(fase(x, 0.09) * 0.6 * d + (hash(vec2(b, 5.0)) - 0.5) * 0.05 + w.z * 0.16 * nah(vec2(q.x * 30.0, 0.0)), w.y * 0.1); glanz = max(glanz, 0.28) * (0.5 + 0.8 * w.x); scharf = 20.0;
+    float x = q.x / 0.16, b = floor(x), d = nah(vec2(x * 6.0, 0.0)); quer = true; weg = vec2(hash(vec2(b, 1.0)), hash(vec2(b, 7.0))) * 2.4; c *= (0.9 + 0.17 * hash(vec2(b, 2.0))) * (1.0 - 0.5 * linie(x, 0.02));
+    g = vec2(fase(x, 0.09) * 0.6 * d + (hash(vec2(b, 5.0)) - 0.5) * 0.05, 0.0);
   }
 #elif MUSTER == 8
-  {
-    vec2 k = vec2(q.x / 0.17 + floor(q.y / 0.075) * 0.37, q.y / 0.075), z = floor(k); vec3 w = maser(q + z * 0.37); c *= 0.86 + 0.15 * hash(z) + 0.14 * w.x; c *= 1.0 - 0.3 * max(linie(k.x, 0.02), linie(k.y, 0.03));
-    g = vec2(fase(k.x, 0.05), fase(k.y, 0.09)) * 0.4 * nah(k * 5.0) + w.yz * 0.12 * nah(q * 30.0); glanz = max(glanz, 0.22); scharf = 20.0;
+  {   // Hackblock aus verleimten Leisten
+    vec2 k = vec2(q.x / 0.17 + floor(q.y / 0.075) * 0.37, q.y / 0.075), z = floor(k); weg = vec2(hash(z), hash(z + 5.3)) * 2.4; c *= (0.88 + 0.22 * hash(z + 1.9)) * (1.0 - 0.3 * max(linie(k.x, 0.02), linie(k.y, 0.03)));
+    g = vec2(fase(k.x, 0.03), fase(k.y, 0.06)) * 0.22 * nah(k * 5.0);
   }
-#elif MUSTER == 9 || MUSTER == 10 || MUSTER == 11
-  {
-    // Nur die Hütte: Auf allen vier Wänden liegen die Stämme waagrecht.
-    // Brettbreite und Anfang der Dielen wie in raum/huette.js.
-    float reihe = m == 9 ? q.y * (12.0 / 2.72) : (q.y + (m == 10 ? 2.8 : 3.42)) / 0.23;
-    float id = floor(reihe), quer = fract(reihe), versatz = hash(vec2(id, 1.7));
-    float x = q.x + versatz * 7.0;
-    vec2 ast = vec2((fract(x * 0.49) - 0.5) * 5.5, quer - 0.28 - 0.44 * versatz);
-    float r = dot(ast,ast), knoten = max(0.0, 1.0 - r * 5.0);
-    float faser = quer + 0.048 * sin(5.1*x) + 0.17 * ast.y * knoten * 5.0;
-    float wellen = faser * 7.4 + 0.37 * rausch(vec2(x*1.5, id*2.0 + quer*3.0));
-    float deutlich = 1.0 - smoothstep(0.16,0.52,fwidth(wellen)), ring = sin(wellen*6.283) * deutlich;
-    vec3 w = maser(vec2(x, faser*0.23));
-    float hell = 0.91 + 0.16*w.x + 0.034*ring;
-    hell -= 0.17*(1.0 - smoothstep(0.001,0.02,r));
-    float rand = 1.0 - smoothstep(0.0,0.067,min(quer,1.0-quer));
-    hell -= (0.1*rand + 0.18*linie(reihe,0.006)) * (1.0 - smoothstep(0.075,0.28,fwidth(reihe)));
-    c *= vec3(hell,hell*hell*0.36 + hell*0.64,hell*hell*0.52 + hell*0.48);
-    // Stämme sind rund, Dielen haben nur eine Fase. Die Jahrringe stehen fühlbar vor
-    g = vec2(0.0, (m == 9 ? (0.5 - quer) * 0.95 : fase(reihe, 0.07) * 0.5) + cos(wellen*6.283) * 0.1 * deutlich + w.z * 0.08 * deutlich); glanz = max(glanz, m == 9 ? 0.14 : 0.24); scharf = 18.0;
+#elif MUSTER == 9
+  {   // Blockwand der Hütte: Auf allen vier Wänden liegen die Stämme waagrecht, jeder ist rund
+    float reihe = q.y * (12.0 / 2.72), id = floor(reihe), f = fract(reihe); weg = vec2(hash(vec2(id, 1.7)), hash(vec2(id, 4.9))) * 2.4;
+    c *= (0.92 + 0.13 * hash(vec2(id, 3.0))) * (1.0 - (0.12 * (1.0 - smoothstep(0.0, 0.067, min(f, 1.0 - f))) + 0.3 * linie(reihe, 0.006)) * (1.0 - smoothstep(0.075, 0.28, fwidth(reihe)))); g = vec2(0.0, (0.5 - f) * 0.95);
   }
+#elif MUSTER == 19
+  { float r = floor(q.y / 0.082), h = 0.13 * mod(r, 2.0); vec2 z = vec2(floor((q.x + h) / 0.26), r); weg = vec2(floor(hash(z) * 4.0) * 0.26, floor(hash(z + 2.7) * 4.0) * 0.164); }      // Backstein: Stein um Stein ein anderer. Verschoben wird um ganze Steine und um zwei Reihen, sonst passen die Fugen nicht
+#elif MUSTER == 20
+  { float r = floor(q.y / 0.125); weg = vec2(floor(hash(vec2(r, 3.0)) * 8.0) * 0.145, 0.0); vec2 z = vec2(floor((q.x + weg.x + 0.145 * fract(mod(r, 8.0) * 0.618)) / 0.145), r); c *= 0.9 + 0.2 * hash(z + 9.0); }      // Pflaster: jede Reihe um ganze Steine verschoben
 #elif MUSTER == 25
   {  // Himmel: nach oben satter, mit weichen Wolken, die ganz langsam ziehen
     vec2 k = q * vec2(0.34, 0.75) + vec2(zeit * 0.006, 0.0); float w = rausch(k) * 0.55 + rausch(k * 2.3 + 5.0) * 0.28 + rausch(k * 5.1 + 9.0) * 0.17; c *= mix(vec3(1.06, 1.03, 1.0), vec3(0.8, 0.92, 1.02), smoothstep(0.0, 6.0, vP.y)); c = mix(c, min(vec3(1.0), c * 0.35 + vec3(0.66, 0.65, 0.63)), smoothstep(0.5, 0.74, w) * 0.85);
@@ -140,31 +143,28 @@ void main() {
     vec3 a = rauschS(q * vec2(0.8, 2.9) + vec2(zeit * 0.1, zeit * 0.3)), e = rauschS(q * vec2(2.2, 8.0) - vec2(zeit * 0.18, zeit * 0.42)); float d = nah(q * vec2(2.0, 8.0)); g = a.yz * 0.03 + e.yz * 0.03 * d;
     c *= 0.93 + 0.14 * a.x; c += (vec3(0.6) + c) * 0.13 * smoothstep(0.62, 0.95, a.x * 0.5 + e.x * 0.6) * d;
   }
-#elif MUSTER == 18
-  {  // Putz: von Hand abgezogen, leicht wolkig
-    vec3 w = rauschS(q * 2.6), e = rauschS(q * 31.0), f = rauschS(q * 83.0); float d = nah(q * 28.0), df = nah(q * 60.0); c *= 0.952 + 0.05 * w.x + 0.035 * e.x * d; g = w.yz * 0.014 + e.yz * 0.05 * d + f.yz * 0.035 * df;
-  }
-#elif MUSTER == 19
-  {  // Backstein mit hellen Fugen
-    float reihe = floor(q.y / 0.082); vec2 k = vec2(q.x / 0.26 + 0.5 * mod(reihe, 2.0), q.y / 0.082), z = floor(k); vec3 w = rauschS(q * 24.0); float f = max(linie(k.x, 0.018), linie(k.y, 0.055));
-    c *= 0.8 + 0.32 * hash(z) + 0.14 * (w.x - 0.5); c = mix(c, vec3(dot(c, vec3(0.45))) * vec3(1.35, 1.25, 1.1), f * 0.7); g = vec2(fase(k.x, 0.05), fase(k.y, 0.15)) * 0.45 * nah(k * 5.0) + w.yz * 0.05 * nah(q * 24.0);
-  }
-#elif MUSTER == 20
-  {  // Kopfsteinpflaster: gewölbte Steine in versetzten Reihen, in den Fugen ist es dunkel und feucht
-    float reihe = floor(q.y / 0.125); vec2 k = vec2(q.x / 0.145 + hash(vec2(reihe, 3.0)) + 0.06 * sin(q.y * 9.0), q.y / 0.125), z = floor(k), f = fract(k) - 0.5, o = f * f; float r = sqrt(sqrt(dot(o, o))) * 1.0, stein = 1.0 - smoothstep(0.4, 0.5, r), h = hash(z), d = nah(k * 2.5); vec3 w = rauschS(q * 40.0);
-    c *= mix(0.86, mix(0.42, 0.84 + 0.36 * h, stein) + 0.08 * (w.x - 0.5), d); g = (-f * 0.95 * smoothstep(0.12, 0.5, r) + (vec2(hash(z + 3.3), hash(z + 6.1)) - 0.5) * 0.16 + w.yz * 0.05) * d; glanz = 0.5 * stein; scharf = 16.0;
-  }
-#elif MUSTER == 21
-  {  // Beton: wolkig, mit Poren, blank gelaufen
-    vec3 w = rauschS(q * 0.9), e = rauschS(q * 6.5), f = rauschS(q * 70.0); float d = nah(q * 50.0); c *= 0.88 + 0.13 * w.x + 0.1 * e.x + 0.05 * (f.x - 0.5) * d; c *= 1.0 - 0.3 * smoothstep(0.8, 0.9, f.x) * d; g = e.yz * 0.012 + f.yz * 0.05 * d; glanz = max(glanz, 0.34) * (0.6 + 0.7 * w.x); scharf = 22.0;
-  }
-#elif MUSTER == 22
-  {  // Leder: feine Narbung
-    vec3 w = rauschS(q * 55.0), e = rauschS(q * 130.0); float d = nah(q * 60.0); c *= 0.9 + 0.1 * w.x + 0.08 * e.x * d; g = (w.yz * 0.12 + e.yz * 0.16) * d; glanz = max(glanz, 0.4); scharf = 14.0;
-  }
-#else
+#elif !defined( FLAECHE )
   if (art == 2) { vec2 k = q * vec2(7.0, 420.0); vec3 w = rauschS(k); float d = nah(vec2(0.0, k.y)); g = vec2(0.0, w.z * 0.05 * d); c *= 0.97 + 0.06 * mix(0.5, w.x, d); }      // gebürstetes Metall
   else if (art == 1) { g = rauschS(q * 9.0).yz * 0.008; }
+#endif
+#ifdef FLAECHE
+  {   // Das Bild der Oberfläche, mit dem Mass der Verkleinerung von vor dem Verschieben: Sonst flimmert an jeder Brettkante ein Strich
+    vec2 k = quer ? q.yx : q, dx = dFdx(k) / FLAECHE, dy = dFdy(k) / FLAECHE; k = (k + weg) / FLAECHE; vec3 f = textureGrad(flaecheFarbe, k, dx, dy).rgb * 1.9922;
+  #if FEIN || MUSTER == 19
+    vec3 r = textureGrad(flaecheRelief, k, dx, dy).rgb; vec2 h = (r.xy * 1.9922 - 1.0) * STEIL; g += quer ? h.yx : h; rau = clamp(r.z * (art == 1 && r.z > 0.3 ? 0.7 : 1.0), 0.12, 1.0);
+  #endif
+  #if MUSTER == 2 || MUSTER == 3 || MUSTER == 7 || MUSTER == 30
+    if (art == 1) f = mix(vec3(1.0), f, 0.28);      // gestrichenes Holz (art: glanz): Die Maser schimmert nur noch durch
+  #endif
+  #if MUSTER == 4 || MUSTER == 29
+    f = mix(1.0 + (1.0 - f) * 1.5, f, smoothstep(0.12, 0.3, dot(c * c, vec3(0.3, 0.55, 0.15))));      // in dunklem Marmor sind die Adern hell
+  #endif
+  #if MUSTER == 19
+    float moertel = smoothstep(0.84, 0.94, r.z); c = mix(c * sqrt(f), vec3(dot(c, vec3(0.45))) * vec3(1.35, 1.25, 1.1) * sqrt(f), moertel);
+  #else
+    c *= sqrt(f);      // in den Farben, wie man sie sieht; f gilt für das Licht
+  #endif
+  }
 #endif
   vec3 S = normalize(vN);
 #if MUSTER == 63
@@ -189,6 +189,18 @@ void main() {
     vec3 h = farb * (1.0 - 0.62 * st.b) * licht * sonnig * ecke * clamp(1.0 + relief, 0.45, 1.7) + (umher(R, rau) * hier + schein) * F * ecke * (1.0 - 0.92 * dunkel);
     h = mix(h, 0.6 + 0.4 * (1.0 - exp((0.6 - h) * 2.5)), step(vec3(0.6), h)); c = 1.055 * pow(max(h, vec3(0.0)), vec3(0.4166667)) - 0.055;      // Lichter laufen aus wie beim Backen (raum/backen.mjs)
   }
+#elif FEIN && defined( FLAECHE )
+  {   // Oberfläche aus Bildern: Relief, Rauheit und Spiegelung wie bei den Modellen aus Blender
+    N = S; S = normalize(N - (T * g.x + B * g.y)); vec3 R = reflect(V, S), schein = vec3(0.0), h = ohne(c * c), sonnig = vec3(1.0); float relief = 1.15 * dot(S - N, vL.yzw) / max(vL.x + dot(N, vL.yzw), 0.3 * vL.x), kippe = 1.0 - max(0.0, dot(-V, S)), kante = kippe * kippe; kante = kante * kante * kippe;
+    float spitz = clamp(1.6 / (rau * rau * rau), 3.0, 700.0), F0 = 0.045 * (1.0 - 0.85 * smoothstep(0.15, 0.6, rau)), F = F0 + (max((1.0 - rau) * (1.0 - rau), F0) - F0) * kante;
+    for (int i = 0; i < 4; i++) { vec3 l = glanzOrt[i].xyz - vP; float d2 = dot(l, l); l *= inversesqrt(d2); float k = glanzOrt[i].w / (1.0 + 0.22 * d2); relief += dot(S - N, l) * k * 0.3; schein += glanzFarbe[i] * (k * exp2(log2(max(0.0001, dot(R, l))) * spitz)); }
+    float hier = vL.x / max(sondenMittel, 0.02); hier = hier < 1.0 ? 0.12 + 0.88 * hier : 1.0 + 0.55 * min(hier - 1.0, 0.6);
+  #if SONNE
+    { float w = dot(S, sonneZur); if (fensterZahl > 0.0 && w > 0.0) sonnig += sonneFarbe * (sonnenfleck(vP) * vS * w); }
+  #endif
+    h = h * sonnig * clamp(1.0 + relief, 0.45, 1.7) + (umher(R, rau) * hier + schein * 0.088 * sqrt(spitz)) * F * (1.0 - 0.92 * dunkel); h *= 1.0 + flaum * kante * 2.0;      // Samt und Teppich leuchten am Rand auf
+    c = sqrt(max(mitAuslauf(h), vec3(0.0)));
+  }
 #elif FEIN
   if (art != 3 && (MUSTER != 0 || art != 0)) {      // glatt und matt: Da gibt es weder Relief noch Glanz
     N = S; S = normalize(N - (T * g.x + B * g.y)); vec3 R = reflect(V, S); float relief = 1.15 * dot(S - N, vL.yzw) / max(vL.x + dot(N, vL.yzw), 0.3 * vL.x), kippe = 1.0 - max(0.0, dot(-V, S)), kante = kippe * kippe; kante = kante * kante * kippe; vec3 schein = vec3(0.0);
@@ -201,7 +213,7 @@ void main() {
     c += c * flaum * kante * 2.0;      // Samt und Teppich leuchten am Rand auf
   }
 #endif
-#if FEIN && SONNE && MUSTER != 63
+#if FEIN && SONNE && MUSTER != 63 && !defined( FLAECHE )
   // Die Sonne fällt durchs Fenster: ein scharfer Fleck, um so viel heller, wie sie die Fläche von vorne trifft. Was Möbel verdecken, ist gebacken (vS)
   if (fensterZahl > 0.0 && art != 3) { float w = dot(S, sonneZur); if (w > 0.0) { float s = sonnenfleck(vP) * vS * w * (art == 2 ? 0.6 : 1.0); vec3 h = c * pow(1.0 + sonneFarbe * s, vec3(0.4545)), u = max(h - 0.8, 0.0); c = mix(c, min(h, 0.8) + 0.2 * (1.0 - exp(-u * 5.0)), min(1.0, s * 4.0)); } }
 #endif
@@ -219,7 +231,7 @@ void main() {
  *  vorne: ab dieser Tiefe (z) läuft der Boden in die Farbe des Hintergrunds aus (grund). mitte: Dort (x) ist die Tür, hinter der er noch hell ist */
 export function raumStoff(vorne = 99) {
   const alle = new Map(), stoff = { fein: 1, uniforms: { ...raumUniforms(), toenung: { value: new Color(1, 1, 1) }, panik: { value: 0 }, vorne: { value: vorne }, mitte: { value: 0 }, dunkel: { value: 0 }, grund: { value: new Vector3(0.141, 0.078, 0.055) }, lampen: LICHT.lampen, glanzOrt: { value: Array.from({ length: 4 }, () => new Vector4(0, 3, 0, 0)) }, glanzFarbe: { value: Array.from({ length: 4 }, () => new Vector3(1, 1, 1)) }, himmelslicht: { value: new Vector3(-0.42, 0.78, 0.46) }, spiegelbild: { value: null } }, alle,
-    fuer(muster, sonne) { const n = muster + (sonne ? 64 : 0); let m = alle.get(n); if (!m) { alle.set(n, (m = new ShaderMaterial({ defines: { FEIN: stoff.fein, MUSTER: muster, SONNE: sonne && stoff.fein ? 1 : 0 }, vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: stoff.uniforms }))); m.userData.sonne = sonne ? 1 : 0; } return m; },
+    fuer(muster, sonne) { const n = muster + (sonne ? 64 : 0); let m = alle.get(n); if (!m) { const o = flaecheVon(muster), [b, h, steil] = MASSE[o] || []; alle.set(n, (m = new ShaderMaterial({ defines: { FEIN: stoff.fein, MUSTER: muster, SONNE: sonne && stoff.fein ? 1 : 0, ...(o && { FLAECHE: `vec2(${b.toFixed(4)}, ${h.toFixed(4)})`, STEIL: steil.toFixed(3) }) }, vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: o ? Object.assign({}, stoff.uniforms, flaecheBilder(o)) : stoff.uniforms }))); m.userData.sonne = sonne ? 1 : 0; } return m; },
     /** Der Werkstoff für alles in einem Raum, was aus der Sammlung dieses Namens kommt */
     bild(name, sonne) { const n = name + (sonne ? '+' : ''); let m = alle.get(n); if (!m) { alle.set(n, (m = new ShaderMaterial({ defines: { FEIN: stoff.fein, MUSTER: BILD, SONNE: sonne && stoff.fein ? 1 : 0 }, vertexShader: RAUM_VS, fragmentShader: RAUM_FS, uniforms: Object.assign({}, stoff.uniforms, bilderVon(name)) }))); m.userData.sonne = sonne ? 1 : 0; } return m; } };
   return stoff;
@@ -250,7 +262,7 @@ export function raumAusDatei(puffer, stoff, sonne = null) {
   const z = 65535 / (k.getUint32(12, true) || 16383);      // so fein sind die Orte gerastert: 14 Bit, im Freien 16
   m.position.set(f(16), f(20), f(24)); m.scale.set(f(28) * z, f(32) * z, f(36) * z);
   m.userData.stoff = stoff; m.userData.sonnig = sonnige(m, (schein || sonne)?.sonne, !schein && !sonne); ordne(m); m.userData.moebel = moebel(k, B, o, m, (schein || sonne)?.sonne, !schein && !sonne);
-  m.userData.sammlungen = m.userData.moebel.map((x) => x.userData.sammlung);
+  m.userData.sammlungen = m.userData.moebel.map((x) => x.userData.sammlung); m.userData.flaechen = [...new Set(m.material.map((x) => flaecheVon(x.defines.MUSTER)).filter(Boolean))];
   m.userData.schein = schein; m.userData.lampen = schein?.lampen || []; m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix();
   return m;
 }

@@ -86,9 +86,9 @@ export class Welt {
     this.einrichten(); this.groesse(); addEventListener('resize', () => this.groesse());
   }
   /** Ein gebackener Raum ist geladen. ort: wo er steht. Ins Bild kommt er, wenn die Bühne gerade an diesem Ort ist */
-  raumDazu(raum, puffer, ort = FINALE) { const m = this.belebt(raumAusDatei(puffer, this.stoff[raum]), raum, ort); (this.bauten[ort] ||= {})[raum] = m; if (ort === FINALE && raum === 's') this.schriftSchalter = schaltbar(m, GOLDSCHRIFT); if (ort === this.ort) this.bautenAn(); return m.userData.sammlungen; }
+  raumDazu(raum, puffer, ort = FINALE) { const m = this.belebt(raumAusDatei(puffer, this.stoff[raum]), raum, ort); (this.bauten[ort] ||= {})[raum] = m; if (ort === FINALE && raum === 's') this.schriftSchalter = schaltbar(m, GOLDSCHRIFT); if (ort === this.ort) this.bautenAn(); return m.userData; }
   /** Was man nur in der Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel): eigene Datei, kommt nach dem Menü */
-  raumIch(raum, puffer, ort = FINALE) { const m = this.belebt(raumAusDatei(puffer, this.stoff[raum], this.bauten[ort]?.[raum]?.userData.schein), raum, ort); (this.bauten[ort] ||= {})['ich' + raum] = m; if (ort === this.ort) this.bautenAn(); return m.userData.sammlungen; }
+  raumIch(raum, puffer, ort = FINALE) { const m = this.belebt(raumAusDatei(puffer, this.stoff[raum], this.bauten[ort]?.[raum]?.userData.schein), raum, ort); (this.bauten[ort] ||= {})['ich' + raum] = m; if (ort === this.ort) this.bautenAn(); return m.userData; }
   /** Was zu einem gebackenen Raum dazukommt: die Möbel aus Blender (raum.js), das Laub auf Bäumen und Hecken, Sonnenstrahlen, Lichtkegel und Staub. Hängt an m.userData.dazu */
   belebt(m, raum, ort) { const R = (planVon(ort) || PLAN).RAUM[raum]; m.userData.dazu = [...m.userData.moebel, laub(m, R), m.userData.schein && dunst(m.userData.schein, R, this.pixel)].filter(Boolean); return m; }
   /** Die Bildgüte hat sich geändert (guete.js). Schlicht: für langsame Geräte, Räume ohne Relief, Glanzlichter, Sonnenflecken, Dunst und einzelne Blätter, dafür flüssig */

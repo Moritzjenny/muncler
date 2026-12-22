@@ -20,7 +20,7 @@ const EIN = [PL.EINGANG.at(-1)[0] - 0.58, PL.EINGANG.at(-1)[0] + 0.58];         
 const FENSTER = [[-3.45, -2.35], [-1.45, -0.35]], FY = [1.12, 2.02], FZ = [-2.0, -0.9];   // Fenster in der Rückwand (von x, bis x), ihre Höhe, und das Fenster in der rechten Wand (von z, bis z)
 const A = {
   putz: stoff(0xf3e4c6, { muster: M.putz }), decke: stoff(0xf4e6cb, { leucht: 0.14, muster: M.putz }), taefer: stoff(0x7d4a29, { muster: M.bretter }), balken: stoff(0x5b3520, { muster: M.holzX }),
-  leiste: stoff(0x6b3e22, { muster: M.holzX }), diele: [0.9, 0.96, 1, 1.05, 1.1].map((h) => stoff([0.64 * h, 0.42 * h, 0.235 * h], { muster: M.holzX })),
+  leiste: stoff(0x6b3e22, { muster: M.holzX }), diele: stoff([0.64, 0.42, 0.235], { muster: M.dielen }),
   salbei: stoff(0x6f9560), salbeiHell: stoff(0x86ab72), salbeiDunkel: stoff(0x4f7347),
   buffet: stoff(0x6e3f24, { muster: M.bretter }),
   eisenMatt: stoff(0x1f1c1c),
@@ -39,11 +39,8 @@ const A = {
 const T = { rahmen: 0xb9742f, pass: 0xe0a23a, leiste: 0x6f4024, balken: 0x5e3621, buffet: 0x84512e, platte: 0xdba865, salbei: 0x86ab72, tuer: 0x2c5237 };
 
 // ---------- Bauteile ----------
-/** Riemenboden: Dielen entlang x, jede ein wenig anders getönt, die Stösse versetzt */
-function dielen(b, x0, z0, x1, z1, samen, y = 0) {
-  const r = zufall(samen), w = 0.23;
-  for (let z = z0; z < z1 - 0.001; z += w) { const e = Math.min(z1, z + w); let x = x0 - r() * 1.4; while (x < x1) { const l = 1.4 + r() * 1.4, a = Math.max(x0, x), c = Math.min(x1, x + l); if (c - a > 0.01) b.mit(A.diele[Math.floor(r() * A.diele.length)]).flaeche([[a, y, e], [c, y, e], [c, y, z], [a, y, z]]); x += l; } }
-}
+/** Riemenboden: Fugen, Stösse und Maser zeichnet das Muster (src/spiel/raum.js) */
+const dielen = (b, x0, z0, x1, z1, y = 0) => b.mit(A.diele).flaeche([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]]);
 /** Wand über der Strecke a–c am Boden ([x, z]): unten Täfer, darüber Putz bis an die Decke. hinter: ein Punkt hinter der Wand. offen: [[von, bis, y0, y1], …] in Metern ab a: Dort bleibt sie offen */
 function mauer(b, a, c, hinter, offen = [], unten = A.taefer, oben = A.putz) {
   const l = Math.hypot(c[0] - a[0], c[1] - a[1]), ort = (t) => [a[0] + ((c[0] - a[0]) * t) / l, a[1] + ((c[1] - a[1]) * t) / l], schnitte = [...new Set([0, l, ...offen.flatMap((o) => [o[0], o[1]])])].sort((x, y) => x - y);
@@ -97,7 +94,7 @@ function schrank(b, x0, x1, tiefe, h = 0.69) { landschrank(b, x0, x1, tiefe, h, 
 // ============================================================ Küche ============================================================
 export function kueche(b) {
   aussen(b, K, OBEN, VK);
-  dielen(b, K.x0, K.z0, K.x1, VK, 11); kWaende(b); herdzeile(b); kLinks(b); kInsel(b); kRechts(b);
+  dielen(b, K.x0, K.z0, K.x1, VK); kWaende(b); herdzeile(b); kLinks(b); kInsel(b); kRechts(b);
   nurIch(b, 2, kDecke); nurIch(b, 1, kVorderwand); nurIch(b, 1, (b) => { for (const [x, z] of [[-1.9, -0.9], [0, 0.75], [1.9, -0.9]]) b.bei(x, OBEN, z, () => haengelampe(b, -0.72, 0.3)); });
 }
 function kWaende(b) {
@@ -107,13 +104,13 @@ function kWaende(b) {
   leisten(b, [K.x0, K.z0], [K.x0, VK], [1, 0]); leisten(b, [K.x1, K.z0], [K.x1, PASS[0] - 0.09], [-1, 0], false); leisten(b, [K.x1, PASS[1] + 0.09], [K.x1, VK], [-1, 0], false); leisten(b, [K.x1, K.z0], [K.x1, VK], [-1, 0], true, false);
   // Schwingtür zur Stube: Rahmen, darüber der Ochse; dahinter ein Stück Stube, das an der Wand endet
   b.bei(0, 0, K.z0, () => { holzrahmen(b, T0, null, T1, TH, T.rahmen); b.bei(K.tuer, TH + 0.33, 0.03, () => ochsenkopf(b, 1.05)); });
-  { const x0 = T0 - 0.45, x1 = T1 + 0.45, z = K.z0 - 1.5, h = TH + 0.3; dielen(b, x0, z, x1, K.z0, 5); b.mit(A.stubeHolz).weg([[x0, 0, z], [x1, 0, z], [x1, TAEFER, z], [x0, TAEFER, z]], [0, 1, z - 9]); b.mit(A.stube).weg([[x0, TAEFER, z], [x1, TAEFER, z], [x1, h, z], [x0, h, z]], [0, 1, z - 9]);
+  { const x0 = T0 - 0.45, x1 = T1 + 0.45, z = K.z0 - 1.5, h = TH + 0.3; dielen(b, x0, z, x1, K.z0); b.mit(A.stubeHolz).weg([[x0, 0, z], [x1, 0, z], [x1, TAEFER, z], [x0, TAEFER, z]], [0, 1, z - 9]); b.mit(A.stube).weg([[x0, TAEFER, z], [x1, TAEFER, z], [x1, h, z], [x0, h, z]], [0, 1, z - 9]);
     for (const x of [x0, x1]) { b.mit(A.stubeHolz).weg([[x, 0, z], [x, 0, K.z0], [x, TAEFER, K.z0], [x, TAEFER, z]], [x < K.tuer ? x - 9 : x + 9, 1, 0]); b.mit(A.stube).weg([[x, TAEFER, z], [x, TAEFER, K.z0], [x, h, K.z0], [x, h, z]], [x < K.tuer ? x - 9 : x + 9, 1, 0]); } b.mit(A.stube).weg([[x0, h, z], [x1, h, z], [x1, h, K.z0], [x0, h, K.z0]], [0, 99, 0]); }
   // Durchreiche: Rahmen und Sims; dahinter ein Tisch der Stube im Lampenschein
   b.bei(K.x1, 0, 0, () => {
     b.drehY(-P2); const [z0, z1, y0, y1] = PASS;      // x zeigt nach vorne, z in die Küche
     holzrahmen(b, z0, y0, z1, y1, T.pass); bretterplatte(b, z0 - 0.1, -0.3, z1 + 0.1, 0.07, y0 + 0.004, 0.045, T.platte);
-    const a = z0 - 0.6, c = z1 + 0.6, t = -1.7, h = 2.3; b.mit(A.diele[2]).weg([[a, 0, 0], [c, 0, 0], [c, 0, t], [a, 0, t]], [0, -9, 0]); b.mit(A.stubeHolz).weg([[a, 0, t], [c, 0, t], [c, TAEFER, t], [a, TAEFER, t]], [0, 1, t - 9]); b.mit(A.stube).weg([[a, TAEFER, t], [c, TAEFER, t], [c, h, t], [a, h, t]], [0, 1, t - 9]);
+    const a = z0 - 0.6, c = z1 + 0.6, t = -1.7, h = 2.3; b.mit(A.diele).weg([[a, 0, 0], [c, 0, 0], [c, 0, t], [a, 0, t]], [0, -9, 0]); b.mit(A.stubeHolz).weg([[a, 0, t], [c, 0, t], [c, TAEFER, t], [a, TAEFER, t]], [0, 1, t - 9]); b.mit(A.stube).weg([[a, TAEFER, t], [c, TAEFER, t], [c, h, t], [a, h, t]], [0, 1, t - 9]);
     for (const x of [a, c]) b.mit(A.stube).weg([[x, 0, t], [x, 0, 0], [x, h, 0], [x, h, t]], [x < 1 ? x - 9 : x + 9, 1, 0]); b.weg([[a, h, t], [c, h, t], [c, h, 0], [a, h, 0]], [0, 99, 0]);
     b.bei(0.9, 0, -1.05, () => { b.drehY(P2); tischKlein(b, 2); }); b.bei(0.1, 0, -1.3, () => b.modell('ochsen/stabelle')); b.bei(1.62, 1.45, t + 0.004, () => { b.mass(1.1); b.modell('ochsen/bildberg'); });
   });
@@ -187,7 +184,7 @@ function kVorderwand(b) {
 // ============================================================ Stube ============================================================
 export function saal(b) {
   aussen(b, G, OBEN, V);
-  dielen(b, G.x0, G.z0, G.x1, G.z1, 23); sWaende(b); draussen(b); eingang(b); stammtisch(b); buffet(b); kachelofen(b); garderobe(b); sVorne(b);
+  dielen(b, G.x0, G.z0, G.x1, G.z1); sWaende(b); draussen(b); eingang(b); stammtisch(b); buffet(b); kachelofen(b); garderobe(b); sVorne(b);
   for (const id of PL.TISCHE) if (!S[id].stamm) b.bei(S[id].x, 0, S[id].z, () => tischKlein(b, S[id].nr));
   nurIch(b, 2, sDecke); nurIch(b, 1, wandZurKueche); nurIch(b, 1, kuechenblick); nurIch(b, 2, (b) => b.mit(A.decke).weg([[BLICK[0], OBEN, G.z1], [BLICK[1], OBEN, G.z1], [BLICK[1], OBEN, BLICK[2]], [BLICK[0], OBEN, BLICK[2]]], [0, 99, 0]));
   nurIch(b, 1, (b) => { for (const [x, z] of [[-2.15, -1.75], [-1.5, 1.0], [1.3, -1.0], [2.6, 1.2]]) b.bei(x, OBEN, z, () => haengelampe(b, -0.68, 0.32)); });
@@ -284,7 +281,7 @@ function sVorne(b) {
   b.bei(0, 0, z + WAND - 0.02, () => { b.drehY(Math.PI); schrank(b, -dx1, -dx0, z + WAND - 0.02 - dz0 - 0.04); });
   holzfelder(b, dx0, dx1, 0.09, 0.65, z + WAND - 0.02, 3, T.salbei);      // zur Küche hin: Das ist die Seite, die man im Blick von oben sieht
   bretterplatte(b, dx0 - 0.03, dz0 - 0.01, dx1 + 0.03, z + WAND + 0.02, LUKE[2], 0.055, T.platte);
-  dielen(b, G.x0, V, G.x1, V + 2.4, 31);
+  dielen(b, G.x0, V, G.x1, V + 2.4);
 }
 function sDecke(b) {
   b.mit(A.decke).weg([[G.x0, OBEN, G.z0], [G.x1, OBEN, G.z0], [G.x1, OBEN, G.z1], [G.x0, OBEN, G.z1]], [0, 99, 0]);

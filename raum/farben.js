@@ -7,7 +7,7 @@ export const F = {
   kupfer: stoff(0xd9733f, { art: 'metall', rau: 0.3 }), eisen: stoff(0x37302e, { art: 'metall', rau: 0.6 }), stahl: stoff(0xb9b7b4, { art: 'metall', rau: 0.35 }),
   creme: stoff(0xf3e4c8, { art: 'glanz' }), weiss: stoff(0xfbf3e6, { art: 'glanz' }), porzellan: stoff(0xfdf8ee, { art: 'glanz' }),
   stein: stoff(0xc7ad93, { art: 'glanz', muster: M.marmor }),
-  bodenHell: stoff(0xefdab9, { art: 'glanz', muster: M.marmor }), bodenGruen: stoff(0x3e7455, { art: 'glanz', muster: M.marmor }),
+  bodenHell: stoff(0xefdab9, { art: 'glanz', muster: M.platten }), bodenGruen: stoff(0x3e7455, { art: 'glanz', muster: M.platten }),      // Schachbrett aus Marmorplatten; die Fugen zeichnet das Muster
   kachel: stoff(0xf2dcc6, { art: 'glanz', muster: M.kacheln }),
   holz: stoff(0x8a4a28, { muster: M.holzX }), holzZ: stoff(0x8a4a28, { muster: M.holzZ }), holzDunkel: stoff(0x5d2f1b, { muster: M.holzX }),
   holzHell: stoff(0xd8954f, { muster: M.holzX }), stirnholz: stoff(0xe0a35f, { muster: M.stirnholz }), brett: stoff(0xb9683a, { muster: M.holzX }), brettRille: stoff(0x9a5230, { muster: M.holzX }),

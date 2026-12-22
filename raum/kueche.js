@@ -4,7 +4,7 @@ import { RAUM, THEKE, STATIONEN as S } from '../src/gemeinsam/grundriss.js';
 import { aussen, ente, schraenke, platte, knauf, konsole, kiste, topf, flasche, haengepfanne, tellerstapel, pfeffermuehle, haengelampe, vase, rosen, leuchter, nurIch, tuerrahmen, bilderrahmen, tuerblatt, LACK } from './teile.js';
 import { taefer, gesims } from './saal.js';
 import { schrift } from './schrift.js';
-import { stoff } from '../src/gemeinsam/bau.js';
+import { stoff, MUSTER } from '../src/gemeinsam/bau.js';
 import { zufall } from '../src/gemeinsam/form.js';
 
 const R = RAUM.k, H = 3.05, P2 = Math.PI / 2;
@@ -20,7 +20,7 @@ export function kueche(b) {
 const VORN = 4.6;
 function decke(b) {
   const y = H + 0.34;
-  b.mit(stoff(0xf3e6cf, { leucht: 0.14 })).weg([[R.x0, y, R.z0], [R.x1, y, R.z0], [R.x1, y, VORN], [R.x0, y, VORN]], [0, 99, 0]);      // ein Hauch Eigenlicht: Die Decke bekommt nur, was vom Boden zurückkommt, und wäre sonst dunkler als die Wände
+  b.mit(stoff(0xf3e6cf, { leucht: 0.14, muster: MUSTER.putz })).weg([[R.x0, y, R.z0], [R.x1, y, R.z0], [R.x1, y, VORN], [R.x0, y, VORN]], [0, 99, 0]);      // ein Hauch Eigenlicht: Die Decke bekommt nur, was vom Boden zurückkommt, und wäre sonst dunkler als die Wände
   for (const z of [-2.2, -0.55, 1.1, 2.75, 4.2]) b.mit(F.holzDunkel).kasten(R.x0, y - 0.17, z - 0.1, R.x1, y, z + 0.1, 0.012);
 }
 /** Die Wand im Rücken der Kamera: Lieferanteneingang, Tafel, Garderobe, Anrichte */

@@ -29,7 +29,7 @@ const A = {
   harasse: stoff(0xd9737a, { art: 'glanz' }), harasseGruen: stoff(0x6f8a56, { art: 'glanz' }), flasche: stoff(0x3d5a3a, { art: 'glanz' }), hortensie: stoff(0xb59ad0, { muster: M.bluete }), hortensieRosa: stoff(0xe2a6c2, { muster: M.bluete }),
   wagen: stoff(0xf3ead8, { art: 'glanz' }), wagenRose: stoff(0xdb8b8b, { art: 'glanz' }), scheibe: stoff(0x5a5a7a, { art: 'glanz' }),
 };
-const PARKETT = [0.93, 0.97, 1.0, 1.05, 0.95, 1.02].map((k) => [heller(stoff(0xb37246, { muster: M.holzX }), k), heller(stoff(0xb37246, { muster: M.holzZ }), k)]);
+const PARKETT = stoff(0xb37246, { muster: M.parkett });
 
 // ---------- Bauteile ----------
 const flach = (b, x0, z0, x1, z1, s, y = 0) => b.mit(s).flaeche([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]]);
@@ -39,14 +39,8 @@ function rasen(b, x0, z0, x1, z1, y = 0) { const t = 0.7; for (let i = Math.floo
 function wand(b, a, c, y0, y1, hinter, s = A.zelt) { if (y1 - y0 > 0.002) b.mit(s).weg([[a[0], y0, a[1]], [c[0], y0, c[1]], [c[0], y1, c[1]], [a[0], y1, a[1]]], hinter); }
 /** Dünnes Tuch, von beiden Seiten zu sehen */
 const tuch = (b, p) => { b.flaeche(p); b.flaeche(p.slice().reverse()); };
-/** Parkett aus Tafeln zu je drei Riemen, abwechselnd längs und quer */
-function parkett(b, x0, z0, x1, z1, y = 0, tafel = 0.45) {
-  const nx = Math.max(1, Math.round((x1 - x0) / tafel)), nz = Math.max(1, Math.round((z1 - z0) / tafel)), w = (x1 - x0) / nx, t = (z1 - z0) / nz;
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (let k = 0; k < 3; k++) {
-    const quer = (i + j) & 1, s = PARKETT[(i * 7 + j * 13 + k * 5) % PARKETT.length][quer], a = x0 + i * w, c = z0 + j * t;
-    if (quer) flach(b, a + (k * w) / 3, c, a + ((k + 1) * w) / 3, c + t, s, y); else flach(b, a, c + (k * t) / 3, a + w, c + ((k + 1) * t) / 3, s, y);
-  }
-}
+/** Tafelparkett: Riemen und Fugen zeichnet das Muster (src/spiel/raum.js) */
+const parkett = (b, x0, z0, x1, z1, y = 0) => flach(b, x0, z0, x1, z1, PARKETT, y);
 /** Zeltstange aus Messing mit Fuss, Ringen und Knauf */
 function stange(b, x, z, h = H) { b.bei(x, 0, z, () => { b.mit(A.messing).dreh([[0.085, 0], [0.085, 0.02], [0.05, 0.05], [0.04, 0.09], [0.04, h]], 8, { boden: true, deckel: true }); for (const y of [1.05, h - 0.14]) b.bei(0, y, 0, () => b.dose(0.054, 0.045, 10, 0.012)); b.bei(0, h + 0.045, 0, () => b.kugel(0.065, 1, 0)); }); }
 /** Geraffte Zeltbahn mit einem Band in Rosa. Sie ist schlank (7 cm) und steht 8 cm vor der Wand: Wer daneben steht (27 cm von der Wand), schaut nicht hinein */
@@ -374,10 +368,10 @@ export function saal(b) {
 function sBoden(b, ohneKueche) {
   const [x0, z0, x1, z1] = FE.tanz, k = 0.035;
   for (const [a, c, d, e] of [[G.x0, G.z0, G.x1, z0 - k], [G.x0, z1 + k, G.x1, VG], [G.x0, z0 - k, x0 - k, z1 + k], [x1 + k, z0 - k, G.x1, z1 + k]]) rasen(b, a, c, d, e);
-  parkett(b, x0 + k, z0 + k, x1 - k, z1 - k, 0.004, 0.42);
+  parkett(b, x0 + k, z0 + k, x1 - k, z1 - k, 0.004);
   b.mit(A.kante).kasten(x0 - k, 0, z0 - k, x1 + k, 0.02, z0 + k, 0.007); b.kasten(x0 - k, 0, z1 - k, x1 + k, 0.02, z1 + k, 0.007); b.mit(A.kanteZ).kasten(x0 - k, 0, z0 + k, x0 + k, 0.02, z1 - k, 0.007); b.kasten(x1 - k, 0, z0 + k, x1 + k, 0.02, z1 - k, 0.007);
   // Ein Streifen vom Parkett des Küchenzelts vor der Schwingtür. Nach aussen versinkt er im Dunkeln (siehe «vorne» in raum.js)
-  if (!ohneKueche) parkett(b, K.x0 + DX, VG, K.x1 + DX, VG + 2.4, 0, 0.6);
+  if (!ohneKueche) parkett(b, K.x0 + DX, VG, K.x1 + DX, VG + 2.4);
 }
 function sWaende(b) {
   const o = H + 0.04;

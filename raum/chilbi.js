@@ -13,7 +13,7 @@ const H = 2.2, FIRST = 2.5, WD = 0.07, ZA = K.z0 - WD, ZV = K.z1 + WD;      // W
 const O = PL.SCHIENE.durch.x, OY = PL.SCHIENE.durch.y;                        // die Öffnung der Klappe: von x bis x, von y bis y (aus dem Plan: Dort fliegt auch hindurch, was man wirft)
 const T0 = K.tuer - K.tuerBreite / 2, T1 = K.tuer + K.tuerBreite / 2, TH = 2.05, KO = 0.775, LX = S.rost.x;      // die Tür in derselben Wand; Höhe der Arbeitsplatten
 const A = {
-  lack: stoff(0x11766f, { art: 'glanz' }), lackHell: stoff(0x1f8d85, { art: 'glanz' }), lackDunkel: stoff(0x0b4f4a), vanille: stoff(0xffedc3, { muster: M.bretter }), vanilleGlatt: stoff(0xffedc3, { art: 'glanz' }), vanilleAlt: stoff(0xe6d0a0),
+  lack: stoff(0x11766f, { art: 'glanz' }), lackHell: stoff(0x1f8d85, { art: 'glanz' }), lackDunkel: stoff(0x0b4f4a), vanille: stoff(0xffedc3, { art: 'glanz', muster: M.bretter }), vanilleGlatt: stoff(0xffedc3, { art: 'glanz' }), vanilleAlt: stoff(0xe6d0a0),
   rot: stoff(0xda4038, { art: 'glanz' }), rotTuch: stoff(0xda4038), weissTuch: stoff(0xfff1d6), rotDunkel: stoff(0xa42a25), stahl: stoff(0xb3aaa0, { art: 'metall', rau: 0.45 }), blech: stoff(0x9a928a, { art: 'metall', rau: 0.65 }),
   stahlDunkel: stoff(0x5f5a56, { art: 'metall', rau: 0.6 }), eisen: stoff(0x2f2a29, { art: 'metall', rau: 0.6 }), chrom: stoff(0xd8d4cc, { art: 'metall', rau: 0.25 }), messing: stoff(0xc9973a, { art: 'metall', rau: 0.4 }), kupfer: stoff(0xc8733f, { art: 'metall', rau: 0.35 }),
   bodenA: stoff(0x2f8078, { art: 'glanz' }), bodenB: stoff(0xf1e2bd, { art: 'glanz' }), birne: stoff(0xffd27a, { leucht: 1.5 }), kugel: stoff(0xffe9b4, { leucht: 2.2 }), glut: stoff(0xff7a22, { leucht: 2.6 }), glutDunkel: stoff(0x9a3312, { leucht: 0.9 }), kohle: stoff(0x1c1716),

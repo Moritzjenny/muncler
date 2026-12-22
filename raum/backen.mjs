@@ -74,6 +74,20 @@ async function haupt() {
     for (const x of flach) if (!x.d[4]) for (let e = 0; e < 3; e++) { const k = ortId(x.d[e]), l = am.get(k); if (l) l.push(x); else am.set(k, [x]); }
     const weichEcke = (x, e) => { let a = 0, b = 0, c = 0, viele = false; for (const y of am.get(ortId(x.d[e]))) { const w = y.n[0] * x.n[0] + y.n[1] * x.n[1] + y.n[2] * x.n[2]; if (w > RUND) { a += y.n[0] * y.g; b += y.n[1] * y.g; c += y.n[2] * y.g; if (w < 0.9999) viele = true; } } return viele ? einheit([a, b, c]) : x.n; };
     let netz = flach.map((x) => dreh(x.d, x.n, nr.get(x.d[3]), [0, 1, 2].map((e) => (x.d[4] ? x.d[4][e].n : weichEcke(x, e))), x.d[4]));      // Modelle aus Blender bringen ihre Normalen mit
+    // Nähen: Die Wand über einem Fenster stösst mitten an die Kante der Wand daneben. Ohne gemeinsamen Punkt rechnet jede Seite ihr eigenes Licht, und man sieht einen Strich. Darum wird die lange Kante dort geteilt (kurze nicht: In einer Schrift gäbe das Millionen Splitter)
+    {
+      const Z = 0.4, orte = new Map(), da = new Set(), gemerkt = new Map(), feld = (v) => Math.floor(v / Z); for (const t of netz) if (!mehr[t[0]]) for (let e = 0; e < 3; e++) if (!da.has(t[e])) { da.add(t[e]); const k = pos[t[e]].map(feld).join(); const l = orte.get(k); if (l) l.push(t[e]); else orte.set(k, [t[e]]); }
+      const auf = (a, c, n, s) => {      // ein Punkt derselben Fläche, der auf der Strecke a–c liegt (der mittlere, wenn es mehrere sind)
+        const k = a < c ? a + '/' + c : c + '/' + a; if (gemerkt.has(k)) return gemerkt.get(k);
+        const A = pos[a], d = pos[c].map((v, i) => v - A[i]), l = Math.hypot(...d), treffer = [], felder = new Set(); if (l > 0.3) for (let w = 0; w <= l; w += 0.06) felder.add(A.map((v, i) => feld(v + (d[i] * w) / l)).join());
+        for (const f of felder) for (const i of orte.get(f) || []) {
+          if (sto[i] !== s || nor[i][0] * n[0] + nor[i][1] * n[1] + nor[i][2] * n[2] < 0.9999) continue; const q = pos[i].map((v, e) => v - A[e]), t = (q[0] * d[0] + q[1] * d[1] + q[2] * d[2]) / l; if (t > 0.004 && t < l - 0.004 && Math.hypot(...q.map((v, e) => v - (d[e] * t) / l)) < 0.0006) treffer.push([t, i]);
+        }
+        const m = treffer.length ? treffer.sort((x, y) => x[0] - y[0])[treffer.length >> 1][1] : -1; gemerkt.set(k, m); return m;
+      };
+      const neu = [], rest = netz.slice().reverse(); while (rest.length) { const t = rest.pop(); let e = 0, p = -1; if (!mehr[t[0]] && !stoffe[t[4] % S].grob) for (; e < 3; e++) if ((p = auf(t[e], t[(e + 1) % 3], t[3], t[4])) >= 0) break; if (p < 0) neu.push(t); else rest.push([p, t[(e + 1) % 3], t[(e + 2) % 3], t[3], t[4]], [t[e], p, t[(e + 2) % 3], t[3], t[4]]); }
+      if (neu.length > netz.length) console.log(`  ${name}: ${neu.length - netz.length} Dreiecke mehr beim Nähen`); netz = neu;
+    }
     // Teilen: eine Kante wird überall geteilt, wo sie vorkommt (keine Ritzen)
     const kante = (a, c) => { const x = pos[a].map((v) => Math.round(v * 4000)).join(), y = pos[c].map((v) => Math.round(v * 4000)).join(); return x < y ? x + '/' + y : y + '/' + x; };
     const teile = (will) => {
@@ -121,9 +135,10 @@ async function haupt() {
     }
     // Glätten: Jeder Punkt nimmt etwas von seinen Nachbarn auf derselben Fläche an. Ein einzelner dunkler Punkt am Rand eines Bildes oder einer Tafel zog sonst
     // spitze dunkle Zacken über die Wand (Moritz: «komische Dreiecke», an Menüplan, Abzug und Fensterband). Zwei Durchgänge nehmen ihnen drei Viertel der Schärfe
-    for (let mal = 0; mal < (L.glatt ?? 2); mal++) {
+    const glatt = L.glatt ?? 2, wand = stoffe.map((x) => x.muster === MUSTER.putz);      // Verputztes ist gross und leer: Dort sieht man jede Zacke im Schatten einer Lampe, darum wird es dreimal mehr geglättet
+    for (let mal = 0; mal < glatt + 3; mal++) {
       const summe = new Map();
-      for (const t of netz) for (let i = 0; i < 3; i++) { let q = summe.get(t[i]); if (!q) summe.set(t[i], (q = [0, 0, 0, 0])); for (let j = 1; j < 3; j++) { const c = farbe[t[(i + j) % 3]]; q[0] += c[0]; q[1] += c[1]; q[2] += c[2]; q[3]++; } }
+      for (const t of netz) if (mal < glatt || wand[t[4] % S]) for (let i = 0; i < 3; i++) { let q = summe.get(t[i]); if (!q) summe.set(t[i], (q = [0, 0, 0, 0])); for (let j = 1; j < 3; j++) { const c = farbe[t[(i + j) % 3]]; q[0] += c[0]; q[1] += c[1]; q[2] += c[2]; q[3]++; } }
       for (const [i, q] of summe) { const f = farbe[i]; farbe[i] = [f[0] * 0.5 + (q[0] / q[3]) * 0.5, f[1] * 0.5 + (q[1] / q[3]) * 0.5, f[2] * 0.5 + (q[2] / q[3]) * 0.5, ...f.slice(3)]; }
     }
     // Beide Dateien teilen sich dasselbe Raster für die Orte: So passen ihre Kanten ohne Ritzen aneinander.

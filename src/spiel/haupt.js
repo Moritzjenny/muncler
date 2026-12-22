@@ -18,6 +18,7 @@ import { bestesZiel, packbar, plagbar, ortVon } from '../gemeinsam/aktionen.js';
 import { Streiche, STREICHTEXT, ERWISCHT, STREICHKLANG } from './streiche.js';
 import { HALTEN } from './haende.js';
 import { ladeSammlung, sammlungDa } from './edel/dinge.js';
+import { ladeFlaeche } from './flaechen.js';
 import { hinweis, aufgaben } from '../gemeinsam/hinweis.js';
 
 const LOKAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname), SERVER = LOKAL ? `ws://${location.hostname}:${+location.port + 1}/kueche` : 'wss://play.muncler.ch/kueche', SERVER_HTTP = SERVER.replace(/^ws/, 'http');
@@ -50,9 +51,11 @@ const RAEUME = { cuisine: ['/raum-kueche.bin', '/raum-saal.bin', '/raum-kueche-i
   huette: ['/raum-huette-kueche.bin', '/raum-huette-saal.bin', '/raum-huette-kueche-ich.bin', '/raum-huette-saal-ich.bin'],
   hochzeit: ['/raum-hochzeit-kueche.bin', '/raum-hochzeit-saal.bin', '/raum-hochzeit-kueche-ich.bin', '/raum-hochzeit-saal-ich.bin'],
   zug: ['/raum-zug-kueche.bin', '/raum-zug-saal.bin', '/raum-zug-kueche-ich.bin', '/raum-zug-saal-ich.bin'] }, dateien = {};
-const raumLaden = (ort, i, was = 'x') => (dateien[RAEUME[ort][i]] ||= hole(RAEUME[ort][i], was).then((p) => (i < 2 ? welt.raumDazu(i ? 's' : 'k', p, ort) : welt.raumIch(i === 2 ? 'k' : 's', p, ort))).then((braucht) => Promise.all(braucht.map(sammlungLaden))).catch((e) => { delete dateien[RAEUME[ort][i]]; throw e; }));
+const raumLaden = (ort, i, was = 'x') => (dateien[RAEUME[ort][i]] ||= hole(RAEUME[ort][i], was).then((p) => (i < 2 ? welt.raumDazu(i ? 's' : 'k', p, ort) : welt.raumIch(i === 2 ? 'k' : 's', p, ort))).then((braucht) => Promise.all([...braucht.sammlungen.map(sammlungLaden), ...braucht.flaechen.map(flaecheLaden)])).catch((e) => { delete dateien[RAEUME[ort][i]]; throw e; }));
 // Die losen Dinge (edel/dinge.js): eine Sammlung für alle Orte, dazu die eigene eines Orts. Telefone und Tablets bekommen die Bilder in halber Grösse
 const TASTSCHIRM = matchMedia('(pointer: coarse)').matches, sammlungen = {}, sammlungLaden = (name) => (sammlungDa(name) ? null : (sammlungen[name] ||= ladeSammlung(name, (a) => hole(a, 'x'), TASTSCHIRM).catch((e) => { delete sammlungen[name]; throw e; })));
+/** Holz, Marmor, Putz … (flaechen.js): Jeder Raum holt die Oberflächen, die er zeigt */
+const flaecheLaden = (name) => ladeFlaeche(name, (a) => hole(a, 'x'), TASTSCHIRM);
 /** Die Sammlungen, die ein Ort immer braucht. Was seine Räume sonst noch verlangen (das Ländliche), holen sie selbst, sobald sie da sind */
 const dingeLaden = (ort) => ['dinge', 'moebel', ort].map(sammlungLaden);
 /** Alle Räume und Dinge eines Orts, jede Datei nur einmal. Ein Ort, den es noch nicht gibt, spielt im Fünfsternhaus */

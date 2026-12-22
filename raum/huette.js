@@ -22,9 +22,9 @@ const KANTE = -4.5, TIEF = -5.2, STEG = [G.x1 + 0.12, 6.3], WEG = [G.z0 - 0.12, 
 const hell = (f, l, o) => l.map((h) => stoff(f.map((x) => Math.min(1, x * h)), o)), fern = (f) => stoff(f, { fest: true, grob: true });
 const A = {
   block: hell([0.86, 0.62, 0.385], [0.9, 0.95, 1, 1.04, 1.08], { muster: M.blockwand }), blockZ: hell([0.86, 0.62, 0.385], [0.9, 0.95, 1, 1.04, 1.08], { muster: M.blockwand }),
-  diele: hell([0.6, 0.41, 0.265], [0.9, 0.96, 1, 1.05, 1.1], { muster: M.diele }), deck: hell([0.66, 0.5, 0.36], [0.88, 0.95, 1, 1.05, 1.1], { muster: M.terrassendiele }),
+  diele: stoff([0.6, 0.41, 0.265], { muster: M.diele }), deck: stoff([0.66, 0.5, 0.36], { muster: M.terrassendiele }),
   balken: stoff(0x8a5a34, { muster: M.holzX }), balkenZ: stoff(0x8a5a34, { muster: M.holzZ }), arve: stoff(0xd99b5f, { muster: M.holzX }), arveZ: stoff(0xd99b5f, { muster: M.holzZ }), platte: stoff(0xd7a268, { muster: M.holzX }),
-  decke: stoff(0xe0a868, { leucht: 0.12, muster: M.holzZ }), deckeFern: stoff(0xe0a868, { leucht: 0.3 }),
+  decke: stoff(0xe0a868, { leucht: 0.12, muster: M.dielenZ }), deckeFern: stoff(0xe0a868, { leucht: 0.3 }),
   emaille: stoff(0x315c79, { art: 'glanz' }), emailleHell: stoff(0x447a9c, { art: 'glanz' }), emailleDunkel: stoff(0x23445a), rot: stoff(0xd5332c, { art: 'glanz' }), rotTuch: stoff(0xd5332c), weiss: stoff(0xf4f8fb, { art: 'glanz' }), weissTuch: stoff(0xf7f3ea),
   ofen: stoff(0x383536, { art: 'glanz' }), ofenMatt: stoff(0x2b2829), herdplatte: stoff(0x4c484a, { art: 'metall', rau: 0.6 }), ring: stoff(0x2a2728, { art: 'metall', rau: 0.7 }), russ: stoff(0x141212),
   messing: stoff(0xd9a23a, { art: 'metall', rau: 0.36 }), eisen: stoff(0x2f2b2b, { art: 'metall', rau: 0.6 }), stahl: stoff(0xb9b7b4, { art: 'metall', rau: 0.4 }),
@@ -38,11 +38,8 @@ const A = {
 
 // ---------- Bauteile ----------
 const bodenflaeche = (b, x0, z0, x1, z1, s, y = 0) => b.mit(s).flaeche([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]]);
-/** Riemenboden: Dielen entlang x, jede ein wenig anders getönt, die Stösse versetzt */
-function dielen(b, x0, z0, x1, z1, samen, T = A.diele, y = 0, w = 0.23) {
-  const r = zufall(samen);
-  for (let z = z0; z < z1 - 0.001; z += w) { const e = Math.min(z1, z + w); let x = x0 - r() * 1.4; while (x < x1) { const l = 1.3 + r() * 1.3, a = Math.max(x0, x), c = Math.min(x1, x + l); if (c - a > 0.01) b.mit(T[Math.floor(r() * T.length)]).flaeche([[a, y, e], [c, y, e], [c, y, z], [a, y, z]]); x += l; } }
-}
+/** Riemenboden: Fugen, Stösse und Maser zeichnet das Muster (src/spiel/raum.js) */
+const dielen = (b, x0, z0, x1, z1, s = A.diele) => bodenflaeche(b, x0, z0, x1, z1, s);
 /** Blockwand über der Strecke a–c am Boden ([x, z]), von y0 bis y1: liegende Balken, jeder ein wenig anders getönt. hinter: ein Punkt hinter der Wand. offen: [[von, bis, y0, y1], …] in Metern ab a: Dort bleibt sie offen */
 function blockwand(b, a, c, hinter, offen = [], samen = 1, y0 = 0, y1 = OBEN) {
   const l = Math.hypot(c[0] - a[0], c[1] - a[1]), T = Math.abs(c[1] - a[1]) > Math.abs(c[0] - a[0]) ? A.blockZ : A.block, ort = (t) => [a[0] + ((c[0] - a[0]) * t) / l, a[1] + ((c[1] - a[1]) * t) / l], r = zufall(samen);
@@ -114,7 +111,7 @@ export function kueche(b) {
 }
 /** Was auch die Terrasse durch die Ausgabe von der Küche sieht */
 function kuecheInnen(b, rechts = K.x1) {
-  dielen(b, K.x0, K.z0, rechts, VK, 31);
+  dielen(b, K.x0, K.z0, rechts, VK);
   holzofen(b); beige(b); kLinks(b); insel(b); bord(b);
 }
 /** Die Rückwand mit den vier Fenstern, bis x1. Die Küche und die Kulisse der Terrasse bauen dieselbe */
@@ -242,7 +239,7 @@ export function saal(b) {
 /** Was auch die Küche durch die Ausgabe von der Terrasse sieht. links: Von dort an (x) wird gezeichnet: Die Küche lässt weg, was vor ihrer eigenen Wand läge. vorn: so weit nach vorne */
 function terrasse(b, links = G.x0, vorn = VT) {
   const z0 = WEG[0], z1 = vorn, x1 = STEG[0];
-  dielen(b, links, z0, x1, z1, 41, A.deck); dielen(b, x1, z0, STEG[1], WEG[1], 43, A.deck);
+  dielen(b, links, z0, x1, z1, A.deck); dielen(b, x1, z0, STEG[1], WEG[1], A.deck);
   b.mit(A.balken).kasten(links, -0.12, z1, x1 + 0.04, -0.001, z1 + 0.04, 0.006); b.mit(A.balkenZ).kasten(x1, -0.12, WEG[1] + 0.04, x1 + 0.04, -0.001, z1, 0.006); b.mit(A.balken).kasten(x1, -0.12, WEG[1], STEG[1], -0.001, WEG[1] + 0.04, 0.006);      // Stirnbretter
   for (const [x, z] of PL.BAENKE) garnitur(b, x, z);
   sonnenschirm(b);
@@ -408,7 +405,7 @@ function station(b) {
   for (const x of [10.4, 12.0]) { b.mit(A.fenster).kasten(x - 0.4, 1.4, z1, x + 0.4, 2.3, z1 + 0.012, 0); b.mit(A.balken).rahmen(x - 0.46, 1.34, x + 0.46, 2.36, z1, 0.06, 0.03, 0.006); }
   // der gedeckte Gang zum Steg: Wände, Dach unter Schnee, das dunkle Tor zur Terrasse. Die Gäste treten aus dem Dunkel heraus
   const g0 = STEG[1], g1 = 9.2, a = WEG[0] - 0.08, c = WEG[1] + 0.08, gh = 2.3, th = 2.05;
-  dielen(b, g0, WEG[0], g0 + 0.5, WEG[1], 47, A.deck); b.mit(A.block[1]).kasten(g0, gy, a, g1, gh, a + 0.1, 0.012); b.mit(A.block[3]).kasten(g0, gy, c - 0.1, g1, gh, c, 0.012); b.mit(A.block[2]).kasten(g0, th, a + 0.1, g0 + 0.1, gh, c - 0.1, 0.01); b.mit(A.block[2]).kasten(g1 - 0.1, gy, a + 0.1, g1, gh, c - 0.1, 0.012);
+  dielen(b, g0, WEG[0], g0 + 0.5, WEG[1], A.deck); b.mit(A.block[1]).kasten(g0, gy, a, g1, gh, a + 0.1, 0.012); b.mit(A.block[3]).kasten(g0, gy, c - 0.1, g1, gh, c, 0.012); b.mit(A.block[2]).kasten(g0, th, a + 0.1, g0 + 0.1, gh, c - 0.1, 0.01); b.mit(A.block[2]).kasten(g1 - 0.1, gy, a + 0.1, g1, gh, c - 0.1, 0.012);
   b.mit(A.dunkel).weg([[g0 + 0.45, 0, a + 0.1], [g0 + 0.45, 0, c - 0.1], [g0 + 0.45, th, c - 0.1], [g0 + 0.45, th, a + 0.1]], [g0 + 9, 1, 0]); b.mit(A.dunkel).weg([[g0, th - 0.01, a + 0.1], [g0 + 0.45, th - 0.01, a + 0.1], [g0 + 0.45, th - 0.01, c - 0.1], [g0, th - 0.01, c - 0.1]], [0, 99, 0]);
   b.mit(A.balken).kasten(g0 - 0.25, gh, a - 0.2, g1, gh + 0.06, c + 0.2, 0.01); b.mit(A.schnee).kasten(g0 - 0.25, gh + 0.06, a - 0.2, g1, gh + 0.26, c + 0.2, 0.06);
   b.bei(g0 - 0.012, 2.1, (a + c) / 2, () => { b.drehY(-P2); b.mit(A.emaille).kasten(-0.5, -0.03, 0, 0.5, 0.17, 0.02, 0.008); b.mit(A.weiss); b.bei(0, 0.03, 0.02, () => schrift(b, 'TERRASSE', 0.1, 0.004, 0.08, false)); });
