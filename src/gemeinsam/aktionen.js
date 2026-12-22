@@ -43,6 +43,7 @@ export function aktionen(z, sp, id) {
   { const f = festAktionen(z, sp, id, hier); if (f) return f; }      // Hochzeit am See: eigene Stationen (fest.js); null heisst: es gilt das Übliche
   { const f = fahrtAktionen(z, sp, id, hier); if (f) return f; }      // Speisewagen: Torte, Kanne und Tassen (fahrt.js)
   { const l = lagerAktionen(z, sp, hier); if (l) return l; }      // Lagerhalle: Fächer, Ladewagen, Theke und Einsatztafel (lager.js)
+  { const v = regeln(z.ort).haken?.aktionen?.(z, sp, id, hier); if (v) return v; }      // ein Versuch (proben/)
   if (!hier) return lose(z, sp, id);
   if (!steht(z, id)) return [];      // noch nicht gekauft, oder das gibt es hier erst später
   const g = z.gef[hier.pass || id], besetzt = g?.wer && g.wer !== sp.id;

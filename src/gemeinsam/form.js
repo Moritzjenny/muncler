@@ -142,10 +142,13 @@ export const TORTE_GRAD = 72;
 export const STEAK_DICKE = [0.042, 0.052, 0.062, 0.078];     // «wenn's fett ist» dauert es länger
 export const ROESTI_DICKE = 0.026;
 
+/** Weitere Grundformen, von aussen dazugelegt (die Versuche in proben/): Name → ({ v, r, aus, mit, huelle, rundum, laengs, einheit }) => legt Ebenen [n, d] in aus */
+export const FORMEN = {};
 function ebenen(z, v) {
   const r = zufall(v * 97 + z.length * 13 + z.charCodeAt(1));
   const aus = [];
   const mit = (richtungen, h, unruhe) => { for (const n of richtungen) aus.push([n, h(n) * (1 - r() * unruhe)]); };
+  if (FORMEN[z]) { FORMEN[z]({ v, r, aus, mit, huelle, rundum, laengs, einheit }); return aus; }
   if (z === 'kartoffel') {
     const g = [1, 0.92, 1.08, 0.98][v];
     mit(rundum(74, r), huelle([[-0.034 * g, 0, 0.004 * (v - 1), 0.083 * g, 0.073 * g, 0.076 * g], [0.044 * g, 0, 0, 0.086 * g, 0.08 * g, 0.085 * g]]), 0.035);

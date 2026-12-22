@@ -63,6 +63,9 @@ function facette(st, f, braun) {
   c = mix(c, DUNKEL, glatt(1.05, 1.6, braun) * 0.85); return mix(c, KOHLE, glatt(1.5, 2.05, braun));
 }
 
+/** Was ganz und ungebraten nicht als Körper, sondern als fertiges Modell dasteht (die Dinge der Versuche, proben/): Name → () => Object3D. Angeschnitten oder gebräunt sieht man wieder den Körper */
+export const MODELLE = {};
+const UNSICHTBAR = new MeshLambertMaterial({ visible: false });
 /** Ein Stück als Netz. Farben lassen sich nachträglich auffrischen (beim Braten). */
 export function stueckNetz(st) {
   const k = koerper(st); let n = 0; for (const f of k.flaechen) n += (f.p.length - 2) * 3;
@@ -73,6 +76,7 @@ export function stueckNetz(st) {
   const m = new Mesh(g, ESSEN); m.castShadow = m.receiveShadow = true; m.userData = { k, schluessel: k.schluessel };
   if (!st.s.length && ['karotte', 'tomate'].includes(st.z)) { const a = st.z === 'karotte' ? anhang('karotte', (b) => gruenzeug(b)) : anhang('tomate', (b) => stern(b)), g = massstab(st.v); a.scale.setScalar(g); if (st.z === 'karotte') a.position.x = 0.155 * [1, 0.9, 1.1][st.v % RIESE] * g; else a.position.y = 0.066 * g; m.add(a); }
   if (st.z === 'spiegelei') m.add(anhang(st.v ? 'dotterKaputt' : 'dotter', (b) => dotter(b, st.v)));      // Berghütte: das Gelbe sitzt auf dem Eiweiss; ist es geplatzt, läuft es breit, und es liegt Schale darin
+  if (!st.s.length && MODELLE[st.z]) m.add((m.userData.modell = MODELLE[st.z]()));
   faerben(m, st); return m;
 }
 const DOTTER = baustoff(0xf7a81c, { art: 'glanz' }), SCHALE_EI = baustoff(0xe6c79c);
@@ -85,7 +89,7 @@ const anhaenge = new Map();
 function anhang(name, fn) { if (!anhaenge.has(name)) anhaenge.set(name, bauen(fn)); const o = anhaenge.get(name).clone(); return o; }
 
 export function faerben(m, st) {
-  const neu = st.k.toFixed(2) + st.b.map((x) => x.toFixed(2)).join() + st.d.toFixed(2); if (m.userData.stand === neu) return; m.userData.stand = neu;
+  const neu = st.k.toFixed(2) + st.b.map((x) => x.toFixed(2)).join() + st.d.toFixed(2); if (m.userData.stand === neu) return; m.userData.stand = neu; if (m.userData.modell) { const echt = Math.max(...st.b) < 0.22; m.userData.modell.visible = echt; m.material = echt ? UNSICHTBAR : ESSEN; }
   const c = m.geometry.attributes.color, o = m.geometry.attributes.info, t = (TYP[st.z] || 0) + (st.v >= RIESE ? 10 : 0); let i = 0;
   for (const f of m.userData.k.flaechen) {
     const b = braunVon(st.b, f.n), q = facette(st, f, b), n = (f.p.length - 2) * 3;

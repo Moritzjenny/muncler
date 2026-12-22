@@ -1234,7 +1234,7 @@ export class Kueche {
   beenden(zu) {
     const z = this.z, titel = this.titel(); z.phase = 'ende'; this.geschlossen = zu; for (const s of Object.values(z.sp)) { this.miniZu(s); Object.assign(s, { hand: null, schaum: 0, schwips: 0, zwick: 0, schonung: {} }); this.neu('sp/' + s.id); }
     if (z.hummer.an) { Object.assign(z.hummer, { an: null, los: false, getragen: false }); this.neu('hummer'); }      // die Spielzeit steht ab jetzt still: Von selbst liefe nichts mehr ab
-    z.kasse += z.geld; this.neu('kasse');
+    if (!ORTE[z.ort].probe) z.kasse += z.geld; this.neu('kasse');      // was man in einem Versuch verdient, zählt nicht
     const st = z.stufe ? stufe(z.stufe) : null, weiter = st?.letzter && !zu ? stufe(naechsteStufe(z.stufe)).ort : null;      // weiter: Nach diesem Abend zieht die Muncler AG an diesen Ort
     z.ende = { zu, ort: z.ort, stufe: z.stufe, weiter, abend: z.abend, sterne: z.sterne, geld: z.geld, kasse: z.kasse, motto: z.motto, ...this.zahlen, ...(z.stamm ? { stamm: { ...z.stamm } } : {}), album: this.album, titel, zeile: schlagzeile(this) }; this.neu('ende'); this.neu('phase');
     this.notiz('abendEnde', { abend: z.abend, ort: z.ort, sterne: z.sterne, geld: z.geld, motto: z.motto.join('+'), titel: titel.map((t) => t.id), zu, ...this.zahlen }); this.kritikerDa = false; this.ereignis('ende', { zu });
@@ -1265,4 +1265,4 @@ Object.assign(Kueche.prototype, HUETTE_REGELN);      // die Regeln der Berghütt
 // Auf dem Server laufen mehrere Küchen nebeneinander, vielleicht an verschiedenen Orten. Der Grundriss ist aber einer für alle
 // (grundriss.js), und ebenso Zahlen, Texte und Regeln (D, REGEL). Darum wählt jede Methode zuerst, was an ihrem Ort gilt; ist es schon
 // gewählt, kostet das fast nichts.
-for (const n of Object.getOwnPropertyNames(Kueche.prototype)) { const f = Object.getOwnPropertyDescriptor(Kueche.prototype, n).value; if (n !== 'constructor' && typeof f === 'function') Kueche.prototype[n] = function (...a) { const o = this.z.ort; amOrt(o); D = datenVon(o); REGEL = regeln(o); return f.apply(this, a); }; }
+for (const n of Object.getOwnPropertyNames(Kueche.prototype)) { const f = Object.getOwnPropertyDescriptor(Kueche.prototype, n).value; if (n !== 'constructor' && typeof f === 'function') Kueche.prototype[n] = function (...a) { const o = this.z.ort; amOrt(o); D = datenVon(o); REGEL = regeln(o); const h = REGEL.haken?.[n]; return h ? h.call(this, (...b) => f.apply(this, b), ...a) : f.apply(this, a); }; }      // haken: In einem Versuch (proben/) läuft diese Regel anders

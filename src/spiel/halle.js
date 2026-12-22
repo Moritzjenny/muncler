@@ -3,7 +3,8 @@
 // was man in der Halle selbst sieht, in orte/lager/buehne.js. Alle sehen dasselbe: Jedes Fenster zeichnet sich neu, sobald jemand etwas ändert.
 import { $, E, BILD, abendName, geld, stern } from './oberflaeche.js';
 import { FARBEN, GERAETE, GERICHTE, MAX_SPIELER } from '../gemeinsam/daten.js';
-import { LEITER, ORTE, stufe } from '../gemeinsam/orte/index.js';
+import { LEITER, ORTE, stufe, kulisse } from '../gemeinsam/orte/index.js';
+import { PROBEN } from '../gemeinsam/proben/index.js';
 import { FAECHER, FACH_VON } from '../gemeinsam/orte/lager.js';
 import { HALLE, aufPlatz, eingestiegen, freierPlatz, geladen, passtHin, plaetze, traegtWer } from '../gemeinsam/lager.js';
 import { UMRISS } from './orte/lager/umrisse.js';
@@ -19,7 +20,7 @@ export const mannschaft = (stand, ich) => Object.values(stand.z.sp).map((s) => {
   const o = stand.orte.sp.get(s.id), p = s.id === ich?.id && !ich.fremd ? ich : o ? stand.ort(o) : s, drin = eingestiegen({ raum: 'k', x: p.x, z: p.z }); return { id: s.id, name: s.name, farbe: s.farbe, hand: s.hand, weg: !s.da, laedt: !!stand.z.laedt?.[s.id], drin, bereit: drin || !!stand.z.bereit?.[s.id] };
 });
 /** Die Postkarte eines Orts: ein Feld aus dem einen Bild mit allen acht */
-export function postkarte(ort, klasse = '') { const i = LEITER.findIndex((o) => o.id === ort), e = E('i', 'postkarte ' + klasse); e.style.backgroundImage = 'url(/postkarten.webp)'; e.style.backgroundPosition = `${((i % 4) / 3) * 100}% ${i < 4 ? 0 : 100}%`; return e; }
+export function postkarte(ort, klasse = '') { const i = LEITER.findIndex((o) => o.id === kulisse(ort)), e = E('i', 'postkarte ' + klasse); e.style.backgroundImage = 'url(/postkarten.webp)'; e.style.backgroundPosition = `${((i % 4) / 3) * 100}% ${i < 4 ? 0 : 100}%`; return e; }
 
 const umriss = (nr) => { const e = E('i', 'umriss'); e.innerHTML = `<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${UMRISS[nr]}"/></svg>`; return e; };
 const note = (n) => `${Math.floor(n / 2) || (n % 2 ? '' : 0)}${n % 2 ? '½' : ''}`;
@@ -52,7 +53,7 @@ export class Halle {
   // ---------- Links oben: der nächste Einsatz ----------
   einsatz() {
     const z = this.z, k = E('div'), ziel = E('button', 'ziel'), t = E('span'), wagen = E('div', 'wagen'), unten = E('div', 'reihe'); k.id = 'einsatz'; ziel.type = 'button'; ziel.title = 'Zur Einsatztafel';
-    t.append(E('small', '', 'Nächster Einsatz'), E('b', '', this.zielName()), E('em', '', `${abendName(z.ziel, z.abend)}${z.ziel !== LEITER.at(-1).id ? ` von ${ORTE[z.ziel].abende}` : ''}`)); ziel.append(postkarte(z.ziel), t); ziel.onclick = () => { this.ui.ton.klang('karte'); this.tafel(); };
+    t.append(E('small', '', 'Nächster Einsatz'), E('b', '', this.zielName()), E('em', '', `${abendName(z.ziel, z.abend)}${z.ziel !== LEITER.at(-1).id && ORTE[z.ziel].abende < 99 ? ` von ${ORTE[z.ziel].abende}` : ''}`)); ziel.append(postkarte(z.ziel), t); ziel.onclick = () => { this.ui.ton.klang('karte'); this.tafel(); };
     for (let i = 0; i < 3; i++) { const g = aufPlatz(z, i), zu = i >= plaetze(z.ziel), b = E('button', 'platz' + (g ? ' voll' : zu ? ' zu' : '')); b.type = 'button'; b.title = g ? GERAETE[g].name : zu ? 'In diese Küche dürfen nur zwei Geräte mit' : 'Hier ist noch Platz'; if (g) { const im = E('img'); im.src = this.ui.bild(g); im.alt = GERAETE[g].name; b.append(im); } b.append(E('i', '', zu ? '' : String(i + 1))); b.onclick = () => { this.ui.ton.klang('klick'); this.lade(); }; wagen.append(b); }
     const liste = this.knopf('creme klein', 'Ladeliste', 'L', () => this.lade()); wagen.append(liste); unten.append(E('span', 'kasse', geld(z.kasse)), this.losKnopf()); k.append(ziel, wagen, unten); { const f = this.fehlt(); if (f) k.append(E('p', 'fehlt', f)); }
     const alt = $('einsatz'); if (alt) alt.replaceWith(k); else $('schirm').append(k);
@@ -88,16 +89,21 @@ export class Halle {
     else r.append(this.ui.knopfE('gruen', voll ? 'Tauschen' : 'Mitnehmen', () => { if (!voll) return nimm(true); this.frage = g; this.lade(true); }), ...(wer ? [sagt('Du trägst es gerade')] : wo === 'fach' ? [] : [sagt('Liegt am Boden')]));
     const nr = E('u', 'fach', f.nr); d.append(nr, im, t, r); return d;
   }
+  /** Die Versuchsküche: Versuche zum Ausprobieren, sie zählen nicht zur Laufbahn (gemeinsam/proben/) */
+  versuche() {
+    if (!PROBEN.length) return []; const z = this.z, k = E('div', 'versuche'); k.append(E('small', '', 'Versuchsküche · zum Ausprobieren, zählt nicht'));
+    for (const o of PROBEN) { const b = this.ui.knopfE('versuch' + (z.ziel === o.id ? ' an' : ''), '', () => this.sende({ t: 'ziel', ort: o.id, abend: 1 })); b.append(E('b', '', o.name), E('span', '', o.kurz || o.art)); k.append(b); } return [k];
+  }
   /** Die Einsatztafel: wohin es geht, wer noch fehlt, und wo man schon war */
   tafel(nochmals) {
     if (!this.z) return; const z = this.z, R = reise(), k = E('div', 'karte einsatztafel'), kopf = E('header'), t = E('div'), m = E('div', 'leute'), raster = E('div', 'postkarten'), nr = LEITER.findIndex((o) => o.id === z.ziel), da = this.leute.filter((s) => s.bereit).length;
-    t.append(E('small', '', `Nächster Einsatz · ${String(nr + 1).padStart(2, '0')} von ${String(LEITER.length).padStart(2, '0')}`), E('h2', '', this.zielName()), E('p', '', `${ORTE[z.ziel].art} · ${abendName(z.ziel, z.abend)} · ${geladen(z).length ? `${geladen(z).length} ${geladen(z).length > 1 ? 'Geräte' : 'Gerät'} geladen` : 'nichts geladen'}`));
+    t.append(E('small', '', ORTE[z.ziel].probe ? 'Nächster Einsatz · Versuchsküche' : `Nächster Einsatz · ${String(nr + 1).padStart(2, '0')} von ${String(LEITER.length).padStart(2, '0')}`), E('h2', '', this.zielName()), E('p', '', `${ORTE[z.ziel].art} · ${abendName(z.ziel, z.abend)} · ${geladen(z).length ? `${geladen(z).length} ${geladen(z).length > 1 ? 'Geräte' : 'Gerät'} geladen` : 'nichts geladen'}`));
     if (this.leute.length > 1) { for (const s of this.leute) m.append(this.kopf(s)); m.prepend(E('small', '', `Team · ${da} von ${this.leute.length} bereit`)); } kopf.append(t, m);
     LEITER.forEach((o, i) => {
       const war = R.orte.includes(o.id), jetzt = o.id === z.ziel, stufen = R.stufen.filter((n) => stufe(n).ort === o.id).slice(-4), d = E('div', 'post' + (jetzt ? ' jetzt' : '') + (war || jetzt ? '' : ' zu')), s = E('div', 'schichten'); d.append(postkarte(o.id), E('u', '', '?'));
       const n = E('b', '', war || jetzt || R.offen ? o.name : 'Noch geheim'); n.prepend(E('small', '', String(i + 1).padStart(2, '0'))); d.append(n);
       for (const x of stufen) { const a = stufe(x).abend, b = this.ui.knopfE(z.stufe === x ? 'an' : '', String(a), () => this.sende({ t: 'ziel', stufe: x })); b.title = abendName(o.id, a); if (R.sterne[x] !== undefined) { b.insertAdjacentHTML('beforeend', stern(2)); b.append(E('i', '', note(R.sterne[x]))); } s.append(b); } if (stufen.length) d.append(s); raster.append(d);
     });
-    const unten = E('div', 'reihe'); unten.append(this.losKnopf(), this.zu()); const f = this.fehlt(); k.append(kopf, raster, ...(R.offen && R.orte.length < LEITER.length ? [E('p', 'klein', 'Orte mit einem «?» habt ihr euch noch nicht erkocht. Zum Ausprobieren sind sie im Moment trotzdem offen.')] : []), ...(f ? [E('p', 'klein', f)] : []), unten); this.auf(k, 'tafel', nochmals);
+    const unten = E('div', 'reihe'); unten.append(this.losKnopf(), this.zu()); const f = this.fehlt(); k.append(kopf, ...this.versuche(), raster, ...(R.offen && R.orte.length < LEITER.length ? [E('p', 'klein', 'Orte mit einem «?» habt ihr euch noch nicht erkocht. Zum Ausprobieren sind sie im Moment trotzdem offen.')] : []), ...(f ? [E('p', 'klein', f)] : []), unten); this.auf(k, 'tafel', nochmals);
   }
 }

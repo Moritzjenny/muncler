@@ -10,17 +10,20 @@ import { HOCHZEIT } from './hochzeit.js';
 import { ZUG } from './zug.js';
 import { CUISINE } from './cuisine.js';
 import { LAGER } from './lager.js';
+import { PROBEN } from '../proben/index.js';
 import * as BASIS from '../daten.js';
-import { eintragen, PLAN } from '../grundriss.js';
+import { eintragen, planVon, PLAN } from '../grundriss.js';
 
 /** Die Laufbahn von unten nach oben */
 export const LEITER = [AUSFAHRT, CHILBI, MENSA, OCHSEN, HUETTE, HOCHZEIT, ZUG, CUISINE];
 /** Alles, was gebaut und geladen wird wie ein Ort: die acht der Laufbahn und die Lagerhalle, in der man vor jeder Schicht wartet */
-const ALLE = [...LEITER, LAGER];
+const ALLE = [...LEITER, LAGER, ...PROBEN];      // dazu die Versuche (../proben/)
 export const ORTE = Object.fromEntries(ALLE.map((o) => [o.id, o]));
 /** Hier endet die Laufbahn, und hier spielt alles, was keinen Ort nennt */
 export const FINALE = 'cuisine';
 export const ort = (id) => ORTE[id] || ORTE[FINALE];
+/** In wessen Räumen dieser Ort spielt: Ein Versuch leiht sie sich (../proben/), jeder andere hat seine eigenen */
+export const kulisse = (id) => ORTE[id]?.kulisse || id;
 /** Wer an einem Ort als Gast kommen kann: die eigenen und die, die von anderen Orten herüberkommen (dazu) */
 export const gaesteVon = (id) => { const o = ort(id), alle = LEITER.flatMap((x) => x.gaeste); return o.gaeste.concat((o.dazu || []).map((f) => alle.find((g) => g.figur === f)).filter(Boolean)); };
 
@@ -38,10 +41,10 @@ export function stufe(n, nurGebaut = false) {
 export function naechsteStufe(n) { let m = Math.max(0, Math.floor(n)) + 1; while (!ORTE[stufe(m).ort].gebaut) m++; return m; }
 
 // ---------- Was an einem Ort gilt ----------
-for (const o of ALLE) if (o.plan) eintragen(o.id, o.plan);
+for (const o of ALLE) { const p = o.probe ? planVon(o.kulisse) : o.plan; if (p) eintragen(o.id, o.probe ? { ...p, ...o.umbau } : p); }      // ein Versuch bekommt seinen eigenen Abzug vom Grundriss seiner Kulisse. umbau: was darin anders steht
 // Die Vorgabe ist das Finale: Tische, Überraschungskarten, Wein, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche, alle Geräte
 const VORGABE = { ausgabe: 'tisch', karten: true, wein: true, getraenk: null, hummer: true, kontrolle: true, kritiker: true, wuensche: true, roesti: false, laden: Object.keys(BASIS.GERAETE), tagesmenue: null };
-const REGELN = Object.fromEntries(ALLE.map((o) => [o.id, { ...VORGABE, ...o.regeln }]));
+const REGELN = Object.fromEntries(ALLE.map((o) => [o.id, { ...VORGABE, ...o.regeln, haken: o.haken }]));      // haken: Regeln der Kueche, die in einem Versuch anders laufen
 export const regeln = (id) => REGELN[id] || REGELN[FINALE];
 // Zahlen und Texte: daten.js, und darüber das, was der Ort anders will. Tabellen mit Einträgen je Makel oder Lage werden Eintrag um Eintrag gemischt
 const TIEF = ['MAKEL', 'ENTSETZT', 'SAALWURF', 'ABSCHIED', 'UNGEDULD', 'ZEILEN', 'GERAET'], DATEN = {};
@@ -53,4 +56,4 @@ export const hier = () => datenVon(PLAN.id);
 export function stunde(z) { const D = datenVon(z.ort), M = D.MITTAG; if (!M) return (ORTE[z.ort]?.uhr ?? 19) + Math.min(4, (z.t / D.ABEND.dauer) * 4); return z.t < z.zwoelf ? M.uhr[0] + (12 - M.uhr[0]) * (z.t / z.zwoelf) : 12 + (M.uhr[1] - 12) * Math.min(1, (z.t - z.zwoelf) / Math.max(1, D.ABEND.dauer - z.zwoelf)); }
 export function datenVon(id) { const o = ort(id); return (DATEN[o.id] ||= { ...BASIS, ...Object.fromEntries(Object.entries(o.daten || {}).map(([k, v]) => [k, TIEF.includes(k) ? mische(BASIS[k], v) : v])) }); }
 /** Die Gerichte, die an diesem Ort auf der Karte stehen können */
-export const gerichteVon = (id) => { const von = (o) => Object.keys(BASIS.GERICHTE).filter((g) => (BASIS.GERICHTE[g].ort || FINALE) === o), l = von(ort(id).id); return l.length ? l : von(FINALE); };      // ein Ort, der noch keine eigenen hat, kocht die des Finales
+export const gerichteVon = (id) => { const von = (o) => Object.keys(BASIS.GERICHTE).filter((g) => (BASIS.GERICHTE[g].ort || FINALE) === o), l = ort(id).speisen || von(kulisse(ort(id).id)); return l.length ? l : von(FINALE); };      // speisen: was ein Versuch auf die Karte setzt; ein Ort, der noch keine eigenen hat, kocht die des Finales

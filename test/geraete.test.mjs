@@ -40,7 +40,7 @@ test('Ein Gerät steht nur in der Küche, wenn es gekauft ist', () => {
 test('Karte: Am ersten Abend stehen drei einfache Gerichte darauf, und nicht jedes Mal dieselben', () => {
   const gesehen = new Set(), erste = new Set();
   for (let s = 1; s <= 30; s++) { const karte = karteVon(1, s * 97); assert.equal(karte.length, KARTE.gross[1]); assert.equal(new Set(karte).size, karte.length); for (const g of karte) { assert.ok(GERICHTE[g].einfach && GERICHTE[g].ab === 1 && !GERICHTE[g].braucht, g); gesehen.add(g); } erste.add(karte[0]); }
-  assert.equal(gesehen.size, Object.keys(GERICHTE).filter((g) => GERICHTE[g].einfach).length, 'jedes einfache Gericht kommt einmal dran'); assert.ok(erste.size >= 4, 'das erste Gericht wechselt');
+  assert.equal(gesehen.size, Object.keys(GERICHTE).filter((g) => GERICHTE[g].einfach && !GERICHTE[g].ort).length, 'jedes einfache Gericht kommt einmal dran'); assert.ok(erste.size >= 4, 'das erste Gericht wechselt');
 });
 test('Karte: Später wächst sie, höchstens zwei einfache Gerichte bleiben, und was ein Gerät braucht, gibt es erst mit dem Gerät', () => {
   for (let s = 1; s <= 20; s++) for (const abend of [2, 3, 5, 9]) {
