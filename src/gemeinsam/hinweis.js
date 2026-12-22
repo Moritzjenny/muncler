@@ -11,6 +11,7 @@ import { rezept } from './wuensche.js';
 import { aktionen, ortVon, istGanz, passt, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierWill } from './aktionen.js';
 import { regeln, datenVon } from './orte/index.js';
 import { huetteAufgaben } from './huette.js';
+import { festAufgaben } from './fest.js';
 
 // Was zum Kochen bereitsteht, hängt vom Ort und vom Abend ab (PLAN in grundriss.js). Gekaufte Geräte zählen mit: Die Fritteuse ist ein
 // weiterer Herd (brät von selbst), aus der Schneidemaschine nimmt man Geschnittenes wie vom Brett
@@ -64,6 +65,7 @@ export function planen(z) {
 export function aufgaben(z, sp, plan = planen(z)) {
   const l = [], h = sp.hand, dazu = (ziel, a, text, was) => l.push({ ziel, a, text, was }), frei = (id) => !z.gef[id].wer || z.gef[id].wer === sp.id;
   if (z.phase !== 'abend') return l; if (h?.art === 'koch' || h?.art === 'gast') return l;
+  if (regeln(z.ort).ausgabe === 'fest') { festAufgaben(z, sp, dazu, frei); return l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a)); }      // Hochzeit am See (fest.js)
   if (regeln(z.ort).ausgabe === 'schoepftisch') { mensa(z, sp, dazu, frei); return l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a)); }
   huetteAufgaben(z, sp, dazu, frei, false);      // Berghütte: was drängt (das Feuer, das Fondue)
   const brand = hitze(z).find((id) => z.gef[id].feuer > 0);

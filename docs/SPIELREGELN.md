@@ -529,3 +529,67 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Bekommt ihr Fondue mindestens die Note 6, macht er ihr den Antrag, sie sagt Ja, und es gibt 20 Franken Trinkgeld.
 - **Zeitung:** «Gipfel-Bote». Titel, die es nur hier gibt: Heizer vom Dienst (nachgelegte Scheite), Achterbahn im Caquelon
   (gerührte Achten), Eierflüsterer (Eier ohne Schale aufgeschlagen), Hüttenglöckner; dazu der Röstikönig aus dem Ochsen.
+### Hochzeit am See (Festzelt, Stufe 12)
+
+- **Ein einziges Fest** von höchstens 420 Sekunden in drei Akten. Keine Karte, keine Tische,
+  kein Herd, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker, keine Wünsche, kein Laden. Im Zelt stehen das
+  Brautpaar, Brautmutter Rosmarie, Noldi und 8 Gäste (ab zwei Köchen 9); dazu tanzt neben dem Brautpaar 1 Paar (zu dritt und zu
+  viert 2). Der Akt und seine Zeit stehen oben rechts unter den Sternen.
+- **Akt 1, Apéro (bis Sekunde 150).** Auf dem Belegplatz steht ein Goldtablett mit 6 nackten Böden; neue gibt es am Blechwagen.
+  - **Belegen** (Minispiel): Lachsrose, Käse mit Tomate, Cremetupfer wechseln sich ab. Der Belag pendelt unter dem Zeiger und
+    fällt mit dem Schwung, den er hat. Höchstens 2 cm neben der Mitte: schön. Bis 4,5 cm: schief. Weiter daneben: ein Klecks auf dem
+    Tablett, und der Boden bleibt nackt.
+  - **Wer will:** Höchstens 3 Gäste zugleich wollen ein Häppchen (zu zweit 4, zu dritt 5, zu viert 6), der erste nach 5 Sekunden,
+    die letzten bis 12 Sekunden vor der Rede. Sie warten 45 Sekunden (danach: ein halber Stern weg, mit Namen; der ganze Apéro kostet so höchstens zwei Sterne) und sind nach einem
+    Häppchen 14 bis 26 Sekunden satt. Kommt das Tablett auf 95 cm heran, greift der Nächststehende nach 0,4 Sekunden zu; im Spurt
+    bedient man niemanden.
+  - **Was es bringt:** 4 Franken, schön belegt 2 Trinkgeld dazu. Ein nackter Boden bringt nichts, kostet aber auch nichts. Ein
+    Häppchen, das am Boden lag, bezahlen die Gäste trotzdem («schmeckt nach Parkett»).
+  - **Die Brautmutter** macht ihre Runde, nimmt sich das schönste Häppchen und merkt alles: Ein nackter Boden oder eines vom Boden
+    kostet bei ihr einen halben Stern. Was im Festzelt am Boden liegt (Häppchen, ein Tortenstock), findet sie auf 1,5 m: ein halber
+    Stern. Steht ein Koch höchstens 60 cm davor, sieht sie nur seine Schuhe.
+  - **Das Tablett wackelt** (rechnet der Browser dessen, der trägt; die Wasserwaage zeigt es): Anlaufen und Anhalten verträgt es,
+    eine Kehrtwende, Zickzack oder ein Spurt nicht (eine Kurve um die Ecke geht). Dann rutscht alle 0,35 Sekunden ein Stück vom Tablett. Auch die
+    Parkettkante und das Kabel geben einen Stoss: Wer gerade und ruhig darübergeht, merkt nichts.
+  - **Tanzpaare** drehen sich über das Parkett. Wer ihnen auf 62 cm in die Mitte läuft, wird herumgewirbelt: 2 Stücke fliegen vom
+    Tablett, danach hat man 4 Sekunden Ruhe. Das kostet nichts, solange niemand findet, was am Boden liegt.
+  - **Noldi** streunt herum und stibitzt im Vorbeigehen 2 Häppchen vom Tablett, höchstens alle 16 Sekunden.
+  - **Aufheben:** Mit einem Tablett in der Hand kommt ein Häppchen dreckig zurück aufs Tablett, mit leeren Händen steckt man es ein.
+- **Akt 2, die Rede (Sekunde 150 bis 240).** Wer noch wartete, hört zu; die Tanzpaare stehen still. Jetzt wird die Torte gebaut.
+  - **Stöcke:** In jeder Kühlkiste liegt einer (gross, mittel, klein), und sie kommen in dieser Reihenfolge auf den Rolltisch. Im
+    Minispiel hängt der Stock schwer am Zeiger und pendelt; ein Klick setzt ihn ab. Mehr als 8,5 cm neben der Mitte: Er rutscht
+    wieder ab und man versucht es noch einmal. Fällt ein Stock zu Boden, hat er eine Delle (kostet nichts, solange er nicht im Festzelt liegen bleibt).
+  - **Rosen:** Stehen alle drei, steckt jeder Klick auf die Torte eine Rose dorthin, 8 Stück. Dann ist die Torte fertig.
+  - **Vorbauen** darf man schon im Apéro; losschieben erst ab der Rede. Steht die Torte vor dem Ende der Rede im Festzelt, bricht
+    der Bräutigam ab, und der dritte Akt beginnt sofort. 30 Sekunden vor dem Ende kommt eine Warnung.
+- **Akt 3, der Einzug (ab Sekunde 240).** Jetzt darf die Torte auch unfertig los (die Braut merkt es: kein halber Stern dazu).
+  Solange sie nicht steht, hält der Bräutigam die Gäste hin, und alle 20 Sekunden geht ein halber Stern, höchstens viermal.
+  - **Der Rolltisch** fährt vor einem her, mit 82 % des Lauftempos. Er stösst an Möbel und Wände und passt durch die Tür. Mit Q
+    lässt man ihn stehen. **Die Torte schwankt** wie das Tablett: Eine Kehrtwende oder ein Spurt kippt den obersten Stock
+    zu Boden (ein halber Stern, seine Rosen sind hin, und die Brautmutter findet ihn obendrein). Kabel und Parkettkante geben
+    einen Stoss: geradeaus und in ruhiger Fahrt harmlos, in der Kurve oder gleich nach dem Anfahren nicht. Steht ein zweiter Koch auf 1,25 m beim Rolltisch,
+    schwankt alles 2,4-mal weniger. Ist die Torte in der Küche, liegt in der Kühlkiste Ersatz für einen verlorenen Stock.
+  - **Die Torte steht** auf dem Teppich; Brautpaar und Brautmutter stellen sich dazu, die Braut plaudert noch. Das Tortenmesser
+    liegt in der Küche. **Noldi:** Ist 4,5 Sekunden (allein 10 Sekunden) lang kein Koch näher als 2,3 m bei der Torte, beisst er hinein, auf der Seite
+    der Braut. Nach 9 Sekunden ein zweites Mal, dann ist er satt. Die Lücke allein kostet nichts.
+  - **Verstecken:** «Torte drehen» dreht sie um ein Viertel (die Braut sieht eine Lücke, die ihr weniger als 109° abgewandt ist:
+    Es braucht also zwei Vierteldrehungen), «Rose vor die Lücke stecken» deckt sie zu (2 Reserve-Rosen). Über der Torte steht,
+    ob die Braut die Lücke sähe.
+  - **Das Urteil:** Setzt jemand das Messer an, schaut die Braut hin, ein einziges Mal. Sieht sie eine Lücke: ein ganzer Stern weg.
+    Sonst ein halber dazu, wenn die Torte drei Stöcke und mindestens vier Rosen hat.
+  - **Anschneiden** (Minispiel): Das Messer kreist über der Torte, jeder Klick ist ein Schnitt von der Mitte zum Rand. Es braucht
+    so viele Schnitte wie Stücke: 8 (zu zweit 10, zu dritt und zu viert 12). Nach dem ersten zeigen goldene Punkte, wo die übrigen
+    hingehören. Schnitte, die näher als 9° beieinanderliegen, rutschen ab.
+  - **Verteilen:** 4 Stücke passen aufs Goldtablett. Wer Torte bekommt (Brautpaar, Brautmutter, die stehenden Gäste), hat ein
+    Ausrufezeichen und wartet 85 Sekunden. Ein Stück bringt 9 Franken; weicht es höchstens 30 % vom gerechten Mass ab, 3 Trinkgeld
+    dazu; ist es kleiner als 55 %, nur 4. **Das erste Stück gehört der Braut:** ein halber Stern dazu. Wer vergeblich wartet, kostet
+    einen halben Stern. Ein Stück, das am Boden lag, kommt zurück aufs Tablett: Die Gäste merken nichts, Braut und Brautmutter
+    schon (ein halber Stern).
+- **Das Ende:** Haben alle ihre Torte, gibt es 60 Franken Pauschale, es wird angestossen, und nach 7 Sekunden erscheint der
+  «Seebote». Sind die Stücke aus und es warten noch Gäste, gehen sie leer aus (je ein halber Stern, höchstens anderthalb), und das
+  Fest ist ebenfalls aus. Spätestens nach 420 Sekunden ist Schluss: Wer dann keine Torte hat, zählt als leer ausgegangen.
+- **Wer mitten im Fest dazukommt,** steht im Küchenzelt und holt sich ein Tablett vom Blechwagen. Geht die Verbindung dessen weg, der
+  die Torte schiebt, steht der Rolltisch wieder in der Küche.
+- **Die Schlagzeile** nennt das Auffälligste: die entdeckte Lücke, Gäste ohne Torte, den verlorenen Stock, die vertuschte Lücke,
+  vier und mehr Häppchen am Boden, die verspätete Torte, krumme Stücke, sonst das gelungene Fest. Die Zeitung zählt Häppchen,
+  Tortenstücke, wer leer ausging und was am Boden landete.

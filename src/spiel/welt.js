@@ -7,6 +7,7 @@ import { BUEHNEN } from './orte/buehnen.js';
 import { scheite } from './orte/huette/dinge.js';      // Berghütte
 import { raumAusDatei, raumStoff, schaltbar } from './raum.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
+import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
 import { Haufen, TellerBild, tellerNetz, tablettNetz, aufTabletts, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
 import { HERD, WEIN, STREICH, ZUTATEN, GAR } from '../gemeinsam/daten.js';
@@ -43,6 +44,7 @@ export function dingBild(ding) {
   else if (ding.art === 'sack') { const o = G.sackBild(ding.zutat); o.position.y = -0.1; g.add(o); } else if (ding.art === 'schale') { const o = G.gnSchale(); o.userData.setze(ding); o.position.y = 0.05; g.add(o); }      // Mensa
   else if (ding.art === 'bier') { const o = G.stange(ding.voll, ding.schaum); o.scale.setScalar(1.3); o.position.y = -0.09; g.add(o); }      // Goldener Ochsen
   else if (ding.art === 'scheit') { const o = scheite(ding.n); o.position.y = -0.05; g.add(o); }      // Berghütte
+  festDing(ding, g);      // Hochzeit am See: Goldtablett, Tortenstock, Tortenmesser (orte/hochzeit/dinge.js)
   return g;
 }
 // Was am Boden liegt, liegt flach und mit der Unterseite auf dem Boden: In der Hand hält man es anders (der Mopp steht dort senkrecht und hängt tief), darum steckte es vorher halb im Boden.
@@ -257,7 +259,7 @@ export class Welt {
         const g = z.gaeste[id], o = stand.orte.ga.get(id); if (!g) continue; let p = o ? stand.ort(o) : g, l = o?.l || 0, raum = o?.raum || g.raum; if (g.traeger) { const tr = this.figuren.get(g.traeger); if (tr) { p = this.getragen(tr, g.traeger, ich); l = 2; raum = z.sp[g.traeger]?.raum || raum; } } this.umhaengen(f, p.hand || 0);
         const dx = this.durch(raum, p); p = this.versetzt(p, dx); f.visible = raum === this.raum || dx !== null; if (PLAN.SCHIENE) this.tablettVon(id, g, p, f, dx);
         if (!f.visible) continue; const sitzt = g.schiene ? !!g.sitzt : ['bestellen', 'wartet', 'schaut', 'isst', 'stamm'].includes(g.zustand); this.zier(f, g.blind > z.t, g.fleck?.bis > z.t ? g.fleck.art : null, false, dt);
-        f.schritt(dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt });
+        f.schritt(dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt, ...this.buehne?.haltung?.(g) });
       }
       for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); this.flugbilder.delete(id); } continue; } const dx = this.durchFlug(o.raum, stand.ort(o)), p = this.versetzt(stand.ort(o), dx || null); b.g.visible = dx !== null; if (dt > 0 && b.g.visible) b.v.set((p.x - b.g.position.x) / dt, (p.y - b.g.position.y) / dt, (p.z - b.g.position.z) / dt); b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; ueberBoden(b.g); if ((b.wein || b.kaffee) && b.g.visible && Math.random() < dt * 34) this.teilchen.spritzer(p.x, p.y, p.z, b.wein ? 0x8a1a34 : 0x4a2a14, 1, 0.4); }
       for (const o of this.boeden.values()) if (o.flug) this.liegenBleiben(o, dt);      // was drüben vor der Durchreiche fliegt, sieht man durch sie hindurch (um dx verschoben); die offene Flasche verliert im Flug Wein
@@ -265,7 +267,7 @@ export class Welt {
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
       this.ichHand(this.ichSicht && ich && !this.mini && !this.titel ? z.sp[ich.id] : null, dt, ich);
       if (this.raum === 'k') this.herd(z, dt, t);
-      this.buehne?.schritt?.(this, dt, z, t);
+      this.buehne?.schritt?.(this, dt, z, t, stand, ich);
     }
     if (this.raum === 's') { if (this.pianist) { const { x, z: fz, dreh, hocker } = FLUEGEL; this.pianist.schritt(dt, { x: x + Math.sin(dreh) * hocker, y: 0.08, z: fz + Math.cos(dreh) * hocker, w: dreh + Math.PI, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } } else this.beckenHummer?.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
     for (const r of ['k', 's']) { const d = this.tuer[r]; d.v += (-d.w * 42 - d.v * 2.6) * dt; d.w = Math.max(-1.9, Math.min(1.9, d.w + d.v * dt)); d.a.rotation.y = -d.w * d.hin; d.c.rotation.y = d.w * d.hin; }
@@ -330,7 +332,7 @@ export class Welt {
   /** Ich-Sicht: Was man in der Hand hat, sieht man unten rechts im Bild */
   ichHand(selbst, dt, ich) {
     const H = this.handHalter, ding = selbst?.hand;
-    const art = ding?.art === 'teller' && aufTabletts() ? 'tablett' : ding?.art;
+    const art = FEST_HAND[ding?.art] || (ding?.art === 'teller' && aufTabletts() ? 'tablett' : ding?.art);
     const breit = art === 'schale' || art === 'tablett' || art === 'caquelon' || art === 'scheit';
     const s = ding && !['koch', 'gast'].includes(ding.art) ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(a === 'wein' ? 0.8 : a === 'kaffee' || a === 'bier' ? 0.9 : 0.62); if (a === 'wein') flaschenlage(g); if (a === 'kaffee') g.rotation.y = Math.PI * 0.86; if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
     if (!selbst) { this.stoss = 0; return; } const g = H.children[0], hu = g?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 2.6, g: 1 }); if (g) { g.position.x = Math.min(g.userData.ort[0], 0.4877 * -g.userData.ort[2] * this.seite * 0.56); const a = this.stoss > 0 ? Math.sin((1 - this.stoss) * Math.PI) : 0, wein = g.userData.art === 'wein'; g.position.y = g.userData.ort[1] + a * (wein ? 0.1 : 0.06) - (wein ? (1 - Math.min(1, this.seite * 1.25)) * 0.12 : 0); g.position.z = g.userData.ort[2] - a * (wein ? 0.12 : 0.22); this.handKipp = wein ? a * 1.45 : 0; if (wein) flaschenlage(g, this.handKipp); if (this.stoss > 0) this.stoss -= dt / (wein ? 0.6 : 0.42); } else this.handKipp = this.stoss = 0;      // im Hochformat rückt es zur Mitte, sonst wäre es nicht im Bild

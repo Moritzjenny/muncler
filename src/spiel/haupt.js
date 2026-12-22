@@ -36,6 +36,7 @@ Object.assign(ton.werte, { musik: werte.musik, effekte: werte.effekte });
 const ich = { id: null, raum: null, x: 0, z: 0, w: Math.PI, blick: Math.PI, neig: -0.1, y: 0, lage: 0, g: 0, vx: 0, vz: 0, spurt: 0, ruhe: 0, fremd: false, tuer: 0, ort: 0, schritt: 0 }; let maus = false;      // maus: Sobald es geht, die Maus wieder einfangen
 const sichtSetzen = (art, sagen) => { werte.sicht = art === 'ich' ? 'ich' : 'oben'; merken('werte', werte); welt.sicht = werte.sicht === 'ich'; document.body.classList.toggle('ichsicht', welt.ichSicht); ich.blick = ich.w; ich.neig = -0.1; ui.tastenText(welt.ichSicht); if (welt.ichSicht) maus = true; else eingabe.entsperren(); if (sagen) ui.meldung(welt.ichSicht ? 'Ich-Sicht. Mit V zurück zum Blick von oben.' : 'Blick von oben. Mit V zurück in die Ich-Sicht.'); };
 const sende = (m) => netz?.sende(m), jetzt = () => performance.now() / 1000;
+welt.draht = { sende, ui, ton, ich };      // was eine Bühne (orte/<id>/buehne.js) ausser der Welt braucht: senden, Meldungen, Klänge, die eigene Figur
 
 // ---------- Laden: zuerst das Menü, der Rest im Hintergrund ----------
 const fortschritt = { k: 0, s: 0, p: 0 }; const zeigeLaden = () => { $('laden').firstElementChild.style.width = `${(fortschritt.k * 0.36 + fortschritt.s * 0.36 + fortschritt.p * 0.28) * 100}%`; };
@@ -45,7 +46,8 @@ async function hole(adresse, was, versuch = 0) {
 // Die gebackenen Räume je Ort: Küche, Gästeraum, und was davon nur die Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel).
 // Die Namen stehen ausgeschrieben da, weil scripts/bau.mjs beim Packen ihren Fingerabdruck einsetzt
 const RAEUME = { cuisine: ['/raum-kueche.bin', '/raum-saal.bin', '/raum-kueche-ich.bin', '/raum-saal-ich.bin'], ausfahrt: ['/raum-ausfahrt-kueche.bin', '/raum-ausfahrt-saal.bin', '/raum-ausfahrt-kueche-ich.bin', '/raum-ausfahrt-saal-ich.bin'], mensa: ['/raum-mensa-kueche.bin', '/raum-mensa-saal.bin', '/raum-mensa-kueche-ich.bin', '/raum-mensa-saal-ich.bin'], chilbi: ['/raum-chilbi-kueche.bin', '/raum-chilbi-saal.bin', '/raum-chilbi-kueche-ich.bin', '/raum-chilbi-saal-ich.bin'], ochsen: ['/raum-ochsen-kueche.bin', '/raum-ochsen-saal.bin', '/raum-ochsen-kueche-ich.bin', '/raum-ochsen-saal-ich.bin'],
-  huette: ['/raum-huette-kueche.bin', '/raum-huette-saal.bin', '/raum-huette-kueche-ich.bin', '/raum-huette-saal-ich.bin'] }, dateien = {};
+  huette: ['/raum-huette-kueche.bin', '/raum-huette-saal.bin', '/raum-huette-kueche-ich.bin', '/raum-huette-saal-ich.bin'],
+  hochzeit: ['/raum-hochzeit-kueche.bin', '/raum-hochzeit-saal.bin', '/raum-hochzeit-kueche-ich.bin', '/raum-hochzeit-saal-ich.bin'] }, dateien = {};
 const raumLaden = (ort, i, was = 'x') => (dateien[RAEUME[ort][i]] ||= hole(RAEUME[ort][i], was).then((p) => (i < 2 ? welt.raumDazu(i ? 's' : 'k', p, ort) : welt.raumIch(i === 2 ? 'k' : 's', p, ort))).catch((e) => { delete dateien[RAEUME[ort][i]]; throw e; }));
 /** Alle Räume eines Orts, jede Datei nur einmal. Ein Ort, den es noch nicht gibt, spielt im Fünfsternhaus */
 const ortLaden = (ort) => { const id = RAEUME[ort] ? ort : FINALE; return Promise.all([0, 1, 2, 3].map((i) => raumLaden(id, i))); };
@@ -253,6 +255,7 @@ function anzeigen(dt) {
   for (const [id, f] of welt.figuren) if (id !== ich.id && f.visible && z.sp[id] && id !== packt?.wen && !(welt.ichSicht && s.hand?.art === 'koch' && s.hand.id === id)) l.push({ id: 'n' + id, p: kopfOrt(f, 1.72), klasse: 'namen', text: z.sp[id].name, f: '#' + FARBEN[z.sp[id].farbe].schuerze.toString(16).padStart(6, '0') });
   for (const [id, f] of welt.gaeste) { const g = z.gaeste[id]; if (!g || !f.visible || ui.blasen.some((b) => b.wer === 'g:' + id)) continue; const eilig = (stand.orte.ga.get(id)?.ged ?? 100) < 35 ? ' eilig' : ''; if (g.durst && (g.fest || !g.glas) && ['wartet', 'isst', 'stamm', 'bestellen'].includes(g.zustand)) { const p = kopfOrt(f, 1.7), dazu = ['wartet', 'bestellen'].includes(g.zustand); if (p) l.push({ id: 'd' + id, p: dazu ? { x: p.x + 40, y: p.y + 3 } : p, klasse: 'zeichen ruhig durst' + (g.zustand === 'stamm' ? eilig : ''), zeichen: { kaffee: 'kaffee', zapf: 'bier' }[regeln(z.ort).getraenk] || 'weinglas' }); }      // wartet noch auf den Wein
     if (g.zustand === 'bestellen') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen' + eilig, text: '!', nr: nrGast(g) }); else if (g.zustand === 'wartet') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen ruhig' + eilig, nr: nrGast(g), bild: gerichtBild(g.gericht) }); }
+  if (!mini) welt.buehne?.schilder?.(welt, l, stand, kopfOrt);      // was ein Ort über seinen Gästen zeigt (Hochzeit: wer etwas vom Tablett will)
   ui.schilder_(mini ? mini.schilder() : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });
 }
 

@@ -7,6 +7,7 @@ import { ABEND, ZUTATEN, GERICHTE, WUNSCH } from '../../src/gemeinsam/daten.js';
 import { rezept, vorlage } from '../../src/gemeinsam/wuensche.js';
 import { regeln } from '../../src/gemeinsam/orte/index.js';
 import { fachMitte } from '../../src/gemeinsam/tablett.js';
+import { festMini, festMeiden } from './fest.mjs';
 
 let nr = 5000000;
 /** Wegsuche auf einem Raster; um Pfützen macht der Blechkoch einen Bogen */
@@ -30,7 +31,7 @@ export class Roboter {
     if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' || h.a === 'kippen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
   }
   geh(x, z, dt) {
-    const s = this.s, pf = s.hand?.art === 'mopp' ? [] : Object.values(this.k.z.pfuetzen).filter((p) => p.raum === s.raum), sig = `${s.raum}${x.toFixed(1)}${z.toFixed(1)}${pf.length}`; if (sig !== this.sig || (this.wegUhr -= dt) < 0) { this.sig = sig; this.wegUhr = 1; this.pfad = weg(s.raum, s, { x, z }, pf) || []; }
+    const s = this.s, pf = (s.hand?.art === 'mopp' ? [] : Object.values(this.k.z.pfuetzen).filter((p) => p.raum === s.raum)).concat(festMeiden(this.k.z, s)), sig = `${s.raum}${x.toFixed(1)}${z.toFixed(1)}${pf.length}`; if (sig !== this.sig || (this.wegUhr -= dt) < 0) { this.sig = sig; this.wegUhr = 1; this.pfad = weg(s.raum, s, { x, z }, pf) || []; }
     while (this.pfad.length && Math.hypot(this.pfad[0][0] - s.x, this.pfad[0][1] - s.z) < 0.13) this.pfad.shift(); const [tx, tz] = this.pfad[0] || [x, z], l = Math.hypot(tx - s.x, tz - s.z), v = Math.min(1, (this.tempo * (this.k.hat('espresso') ? 1.4 : 1) * dt) / (l || 1)), p = freihalten(s.raum, { x: s.x + (tx - s.x) * v, z: s.z + (tz - s.z) * v });
     this.tu({ t: 'o', r: s.raum, x: p.x, z: p.z, w: Math.atan2(x - s.x, z - s.z), g: 1 });
   }
@@ -38,6 +39,7 @@ export class Roboter {
     this.miniZeit += dt; const id = s.mini, g = z.gef[id], art = STATIONEN[id].art, zu = (f) => { this.tu({ t: 'mini', an: false, fertig: f }); this.pause = 0.2; };
     if (art === 'caquelon') { if (this.miniZeit > 1.2) { this.tu({ t: 'acht' }); if (g.geschieden) this.miniZeit = 0.7; else zu(); } return; }      // Berghütte: eine Acht ins Fondue rühren (ist es geschieden: so viele, bis es wieder bindet)
     if (art === 'zapf') { if (this.miniZeit > 2.5) this.tu({ t: 'zapfen', voll: this.schlampig ? 0.5 : 0.76, schaum: this.schlampig ? 0.42 : 0.18, daneben: this.schlampig ? 0.4 : 0 }); return; }      // eine Stange: Die Küche macht das Minispiel danach selbst zu
+    if (festMini(this, s, z, zu)) return;      // Hochzeit am See: Belegen, Torte bauen, Anschneiden (fest.mjs)
     if (art === 'tisch') { if (this.miniZeit > 2.5) { this.tu({ t: 'schenken', voll: this.schlampig ? 0.45 : 0.7, daneben: this.schlampig ? 0.25 : 0 }); zu(); } return; }      // einschenken: ruhige Hand, ausser bei den Schlampigen
     if (art === 'brett') { if (this.miniZeit < 1) return; this.miniZeit = 0; const soll = Object.values(z.gaeste).filter((q) => q.zustand === 'wartet').flatMap((q) => rezept(q).teile).map((t) => vorstufe(t) || t).filter((t) => t.stuecke > 1), offen = soll.flatMap((t) => { const l = g.teile.filter((x) => x.z === t.z); return l.length && (l.length < t.stuecke || zuGross(l, t)) ? l : []; }), st = offen.sort((a, b) => koerper(b).anteil - koerper(a).anteil)[0]; if (!st || g.teile.length >= MAX_TEILE) return zu(); const k = koerper(st), w = this.k.r() * 3.14, n = [Math.cos(w), 0, Math.sin(w)], m = k.mitte, schief = (this.k.r() - 0.5) * 0.02, t = zerteilen(st, n, n[0] * (st.p[0] + m[0]) + n[2] * (st.p[2] + m[2]) + schief); if (!t) return; t[1].i = nr++; this.tu({ t: 'stand', z: id, schnitt: true, teile: [...g.teile.filter((x) => x !== st), ...t].map((x) => ({ i: x.i, von: t.includes(x) ? st.i : x.i, s: x.s, p: x.p, q: x.q })) }); return; }
     if (art === 'pfanne') {

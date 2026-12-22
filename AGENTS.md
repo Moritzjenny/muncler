@@ -42,6 +42,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /form.js` | schneidbare Zutaten: konvexe Körper aus Ebenen; ein Schnitt ist eine weitere Ebene |
 | `… /sicht.js` | was der Gast auf dem Teller sieht, und daraus die Makel |
 | `… /tablett.js` | Mensa: Masse von Tablett und Schale, die drei Fächer, was durcheinander liegt |
+| `… /fest.js` | Hochzeit am See: alle Regeln des Fests in drei Akten (Häppchen, Goldtablett, Torte, Rolltisch, Noldi). Die `Kueche` ruft sie nur an Orten mit `daten.FEST` |
 | `… /huette.js` | Berghütte: alle Regeln, die nur dort gelten (Holzofen, Glocke, Gondel, Ei, Fondue, klebriger Käse), als `HUETTE_REGELN` für die `Kueche`; dazu `huetteAktionen` und `huetteAufgaben` |
 | `… /wuensche.js` | Sonderwünsche der Gäste (Turm, Herz, Monogramm …): ob der Teller sie erfüllt, und das Rezept einer Bestellung (`rezept(g)`) |
 | `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
@@ -50,6 +51,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /orte/` | die acht Orte der Laufbahn: `index.js` (`LEITER`, `stufe`, `regeln`, `datenVon`), je Ort eine Datei mit Geschichte und Gästen; bei gebauten Orten dazu `plan` (Grundriss, auch was nur das Bild braucht), `regeln` (was dort anders gilt) und `daten` (Zahlen und Sprüche über `daten.js`) |
 | `src/spiel/orte/huette/dinge.js`, `minis.js` | Berghütte: Modelle (Caquelon, Rechaud, Scheite, Kuhglocke, Gondel, Käserad) und das Minispiel «Fondue rühren» |
 | `src/spiel/orte/buehnen.js`, `… /<id>/buehne.js` | das Bühnenbild eines Orts: was sich nur dort bewegt (Reisecar, Regen, Kaffeemaschine, Zettel). Die Küche selbst baut `welt.js` aus dem Plan |
+| `src/spiel/orte/hochzeit/dinge.js`, `minis.js` | Modelle (Goldtablett, Häppchen, Tortenstöcke, Rosen, Rolltisch) und die drei Minispiele der Hochzeit (belegen, Torte bauen, anschneiden) |
 | `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste eines Orts: **gehört dem zweiten Agenten**, wie `figuren.js` und die Stimmen in `ton.js` |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |
 | `src/spiel/haende.js` | die eigenen Hände in der Ich-Sicht: Haltungen für alles, was man trägt, Greifen, Stossen, Werfen |

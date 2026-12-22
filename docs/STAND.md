@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.6.
+Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.7.
 
 | Teil | Stand |
 |---|---|
@@ -8,6 +8,7 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.6
 | Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Goldener Ochsen, Finale | Raststätte von Moritz gespielt, Chilbi, Mensa und Ochsen noch nicht. Drei Orte fehlen noch und werden übersprungen. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
 | Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; Raststätte, Chilbi, Mensa und Ochsen haben je acht eigene Gäste |
 | Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen; acht Minispiele mit Physik (schneiden, braten, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen) | fertig |
+| Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
 | Kasse, Laden in der Zeitung, fünf Küchengeräte, Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -47,13 +48,30 @@ Der fünfte Ort der Laufbahn (Stufen 10 und 11). Plan und Bild: `docs/ORTE.md`, 
   Kulisse des Nachbarraums endet an der eigenen Wand; `LICHT.ferne` ist das Himmelblau. 24 Nahaufnahmen aus der Ich-Sicht in
   allen Ecken beider Räume und sechs von oben; behoben: schwarze Wandstücke zwischen den Fenstern (alle Ecken lagen in den
   Rahmen), ein Seil über der Deckenkappe, Wimpel vor dem Schild «AUSGABE», Streifen im Himmel.
-- **Geprüft:** `npm test` (355), darunter `test/huette.test.mjs` mit 38 Prüfungen (Plan und Wege, Bestellen und Glocke, Holzofen,
+- **Geprüft:** `npm test` (390, zusammen mit der Hochzeit), darunter `test/huette.test.mjs` mit 38 Prüfungen (Plan und Wege, Bestellen und Glocke, Holzofen,
   Ei, Gondel, Paare und Fondue, Scheiden und Retten, Käse klebt, Antrag, Hinweise, Blechköche und Anfänger über beide Tage, die
   Laufbahn davor und danach). Die Probe im Browser spielt die Hütte mit. Im Browser von Hand (ohne Bild, stumm): Feuer in
   allen Stufen, Ei aufgeschlagen und gebraten, Fondue gerührt, geschieden und gerettet, Caquelon getragen und serviert, Gondel,
   Glocke, Teller geholt und zurückgebracht, Antrag, Käsepfütze.
 - **Noch offen:** Moritz hat die Hütte noch nicht gespielt. Das Caquelon auf dem Ofen ist immer da (auch wenn schon eines auf
   einem Tisch steht). Ob der zweite Tag allein zu streng ist (zwei Gondeln und Fondue), zeigt erst das Spielen.
+## Neu in Version 16.7: die Hochzeit am See (22.12.2026, Server und Webseite)
+
+Der sechste Ort der Laufbahn (Stufe 12): ein einziges Fest in drei Akten, ganz ohne Teller. Regeln mit Zahlen in
+`docs/SPIELREGELN.md` («Hochzeit am See»), Aufbau in `docs/ORTE.md` (Kapitel 6).
+
+- [x] **Akt 1, Apéro:** Häppchen belegen (neues Minispiel), mit dem Goldtablett durch die Gäste; das Tablett wackelt (Wasserwaage),
+      Tanzpaare wirbeln einen herum, Noldi stibitzt, die Brautmutter findet, was am Boden liegt
+- [x] **Akt 2, die Rede:** drei Stöcke aus den Kühlkisten auf den Rolltisch setzen und acht Rosen aufstecken (neues Minispiel)
+- [x] **Akt 3, der Einzug:** die Torte auf dem Rolltisch über Kabel und Parkettkante; Noldi nascht, wenn niemand bei ihr steht;
+      drehen oder Rose davor; anschneiden (neues Minispiel) und zu viert auf dem Tablett verteilen
+- [x] Küchenzelt und Festzelt am See gebacken (`raum/hochzeit.js`), Bühnenbild mit Rolltisch, Torte, Tabletts und Anzeigen
+- [x] Zeitung «Seebote» mit eigenen Zahlen und acht Schlagzeilen; danach geht es mit dem Zug weiter
+- [x] Blechköche spielen das Fest zu Ende: 1 bis 4, drei Samen, dazu Anfänger (`test/hochzeit.test.mjs`)
+- [ ] **Von Moritz noch nicht gespielt.** Offen ist vor allem das Gefühl: wie schnell das Tablett rutscht (`FEST.tablett`), wie
+      heikel die Torte ist (`FEST.wagen`), ob 90 Sekunden für die Torte allein reichen
+- [ ] Die Gäste der Hochzeit haben noch keine eigenen Haltungen für «hält ein Häppchen» oder «isst Torte» (Figuren: zweiter Agent)
+- [ ] Wer an der Hochzeit etwas auf Gäste wirft, trifft niemanden (die Regeln des Saals gelten hier nicht)
 
 ## Neu in Version 16.6: der Goldene Ochsen (22.12.2026, Server und Webseite)
 
