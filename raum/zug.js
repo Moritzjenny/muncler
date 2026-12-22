@@ -181,12 +181,84 @@ function laeufer(b) {
   const x = 0.6, z0 = G.z0 + 0.12, z1 = G.z1 - 0.1, n = Math.ceil((z1 - z0) / 0.8), w = (z1 - z0) / n;
   for (let i = 0; i < n; i++) { const a = z0 + i * w, c = a + w; b.mit(A.laeufer).flaeche([[-x, 0.005, c], [x, 0.005, c], [x, 0.005, a], [-x, 0.005, a]]); for (const s of [-1, 1]) b.mit(A.laeuferRand).flaeche([[s * x - 0.03, 0.006, c], [s * x + 0.03, 0.006, c], [s * x + 0.03, 0.006, a], [s * x - 0.03, 0.006, a]]); }
 }
+/** Gefaltete Vorhänge sind seitlich gerafft. Die Mitte der Panoramafenster bleibt frei. */
+function vorhang(b, a, c) {
+  const samt = stoff(0x922637), falte = stoff(0x661e31);
+  b.mit(A.messing).rohr([[a-0.11,2.06,0.088],[c+0.11,2.06,0.088]],0.014,7);
+  for (const s of [-1,1]) b.bei(s < 0 ? a : c, 0, 0, () => {
+    const p = (i,j) => {
+      const t = i/8, breite = [0.183,0.102,0.204,0.282][j];
+      return [s*(0.086-t*breite), [1.065+0.026*(i%2),1.387,1.85,2.046][j], 0.108 + (i%2)*0.036];
+    };
+    for (let i=0; i<8; i++) {
+      for (let j=0; j<3; j++) b.mit(i%2 ? samt : falte).weg([p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)], [0,1,-3]);
+      if (!(i%2)) b.mit(A.messing).bei(s*(0.085-i*0.035),2.019,0.107,()=>b.dose(0.015,0.056,6));
+    }
+    b.mit(A.messing).kasten(-0.104,1.363,0.101,0.104,1.416,0.151,0.008);
+    b.bei(0,1.39,0.151,()=>b.kugel(0.027,1,0));
+  });
+  b.mit(A.nussDunkel).kasten(a-0.117,1.97,0.051,c+0.117,2.039,0.16,0.008);
+  b.mit(A.messingMatt).kasten(a-0.118,1.978,0.16,c+0.118,1.989,0.166,0);
+}
+
+/** Bahnhofsuhr und emaillierte Streckentafeln an der Stirnwand. */
+function stirnwand(b) {
+  b.bei(0,0,G.z0,()=>{
+    for (const s of [-1,1]) b.bei(s*1.415,1.435,0.024,()=>{
+      b.mit(A.nussDunkel).kasten(-0.53,-0.342,0,0.53,0.342,0.032,0.01);
+      b.mit(A.messing).rahmen(-0.507,-0.321,0.507,0.321,0.032,0.018,0.018,0.004);
+      b.mit(A.petrolDunkel).kasten(-0.49,-0.305,0.033,0.49,0.305,0.038,0);
+      if (s<0) {
+        b.mit(A.tuch).bei(0,0.104,0.039,()=>schrift(b,'RESTAURANT',0.103,0.003,0.05,false));
+        b.mit(A.messing).kasten(-0.39,0.013,0.04,0.39,0.023,0.045,0);
+        b.mit(A.tuch).bei(0,-0.161,0.039,()=>schrift(b,'PANORAMA',0.083,0.003,0.05,false));
+      } else {
+        b.mit(A.messing).kasten(-0.4,-0.014,0.04,0.4,0.014,0.046,0);
+        for (let i=-2;i<=2;i++) b.bei(i*0.18,0,0.046,()=>{
+          b.drehX(P2); b.mit(i ? A.tuch : A.kofferRot).dose(i ? 0.034 : 0.049,0.009,10);
+        });
+        b.mit(A.tuch).bei(0,0.115,0.04,()=>schrift(b,'ALPENLINIE',0.092,0.003,0.04,false));
+        b.mit(A.messing).bei(0,-0.194,0.04,()=>schrift(b,'1   2   3   4   5',0.079,0.003,0.06,false));
+      }
+    });
+    b.bei(0,1.827,0.13,()=>{
+      b.mit(A.messing).rohr([[0,0.14,0],[0,0.272,0],[0,0.272,-0.127]],0.021,7);
+      b.in(()=>{ b.drehX(P2); b.dose(0.166,0.043,28,0.006); b.mit(A.tuch).bei(0,0.043,0,()=>b.dose(0.15,0.006,28)); });
+      for (let j=0;j<12;j++) b.in(()=>{ b.drehZ(j*Math.PI/6); b.mit(A.schild).kasten(-0.007,0.113,0.049,0.007,0.14,0.053,0); });
+      for (const [winkel,l] of [[1.04,0.083],[-0.87,0.119]]) b.in(()=>{ b.drehZ(winkel); b.mit(A.schild).kasten(-0.009,-0.01,0.054,0.009,l,0.061,0); });
+      b.mit(A.kofferRot).bei(0,0,0.062,()=>b.kugel(0.016,1,0));
+    });
+  });
+}
+
+/** Am Fenster stehen nur schmale Vasen. Die freie Tischmitte gehört den Tellern. */
+function gedeck(b,tz,t) {
+  b.bei(tz-0.14,TISCH+0.003,0.147,()=>{
+    b.mit(A.tuch).dreh([[0.038,0],[0.052,0.05],[0.022,0.108],[0.024,0.131]],10,{deckel:true});
+    for (let i=-1;i<=1;i++) {
+      const h = 0.23 - Math.abs(i)*0.043;
+      b.mit(A.kofferGruen).rohr([[0,0.13,0],[i*0.049,h,0]],0.005,4);
+      b.mit(i ? A.kofferRot : A.brotHell).bei(i*0.049,h,0,()=>b.kugel(0.035,1,0.05));
+    }
+  });
+  b.mit(A.tuch).kasten(tz-0.298,TISCH-0.17,t-0.017,tz+0.298,TISCH+0.002,t-0.012,0);
+  for (const h of [0.126,0.145]) b.mit(A.petrol).kasten(tz-0.298,TISCH-h,t-0.012,tz+0.298,TISCH-h+0.009,t-0.009,0);
+  for (const s of [-1,1]) b.bei(tz+s*0.887,0,0,()=>{
+    // Jedes Rückenpolster reicht bis zum Täfer, auch in der Naht.
+    const breite = (t - 0.05) / 4;
+    for (let i=0;i<4;i++) b.mit(A.polsterHell).kasten(-0.061,0.455,0.03+i*breite,0.061,1.0,0.03+(i+1)*breite,0.016);
+    b.mit(A.tuch).kasten(-0.014,0.84,0.265,0.014,1.015,0.81,0.012);
+    b.mit(A.messingMatt).kasten(-0.016,0.862,0.265,0.016,0.872,0.81,0.003);
+  });
+}
+
 function sWaende(b) {
+  stirnwand(b);
   const hz = [0, 1, G.z0 - 9], hl = [G.x0 - 9, 1, 0], hr = [G.x1 + 9, 1, 0];
   wand(b, [G.x0, G.z0], [G.x1, G.z0], hz, [[EIN[0] - G.x0, EIN[1] - G.x0, 0, TH]]);
   wand(b, [G.x0, G.z1], [G.x0, G.z0], hl, W.fenster.s.map(([a, c]) => [G.z1 - c, G.z1 - a, FY0, FY1])); wand(b, [G.x1, G.z0], [G.x1, G.z1], hr, W.fenster.s.map(([a, c]) => [a - G.z0, c - G.z0, FY0, FY1]).reverse());
   for (const s of [-1, 1]) anWand(b, G, s, () => {
-    for (const [a, c] of W.fenster.s) fenster(b, a, c); band(b, G.z0, G.z1, false);
+    for (const [a, c] of W.fenster.s) { fenster(b, a, c); vorhang(b, a, c); } band(b, G.z0, G.z1, false);
     // die Gepäckablage über den Fenstern: zwei Messingstangen auf Konsolen, darauf ein paar Koffer
     for (const v of [0.1, 0.3]) b.mit(A.messing).rohr([[G.z0 + 0.25, 2.13, v], [G.z1 - 0.5, 2.13, v]], 0.011, 6); for (let z = G.z0 + 0.3; z < G.z1 - 0.4; z += 1.0) b.mit(A.messingMatt).rohr([[z, 2.02, 0.01], [z, 2.12, 0.06], [z, 2.13, 0.3]], 0.012, 5);
     (s < 0 ? [[-2.9, A.koffer, 0.5], [0.2, A.kofferRot, 0.42]] : [[-1.3, A.kofferGruen, 0.46], [1.9, A.koffer, 0.54]]).forEach(([z, f, l]) => b.bei(z, 2.142, 0.2, () => koffer(b, f, l)));
@@ -211,15 +283,14 @@ function nischen(b, s) {
   anWand(b, G, s, () => {
     const t = W.breit - W.gang - 0.03, grenzen = [...W.tz.map((z) => z - 1.0), W.tz[0] + 1.0];      // t: so weit reicht die Nische in den Raum (bis kurz vor den Gang)
     for (const tz of W.tz) {
-      b.mit(A.nussX).kasten(tz - 0.37, TISCH - 0.035, 0.004, tz + 0.37, TISCH, t - 0.02, 0.012); b.mit(A.tuch).kasten(tz - 0.3, TISCH, 0.05, tz + 0.3, TISCH + 0.003, t - 0.09, 0);
+      b.mit(A.nussX).kasten(tz - 0.37, TISCH - 0.035, 0.004, tz + 0.37, TISCH, t - 0.02, 0.012); b.mit(A.tuch).kasten(tz - 0.3, TISCH, 0.05, tz + 0.3, TISCH + 0.003, t - 0.012, 0);
       b.bei(tz, 0, t - 0.28, () => { b.mit(A.messing).dose(0.17, 0.025, 10, 0.006); b.zylinder(0.035, 0.03, TISCH - 0.035, 8); }); b.mit(A.messingMatt).kasten(tz - 0.03, TISCH - 0.14, 0.004, tz + 0.03, TISCH - 0.035, 0.3, 0.006);
+      gedeck(b,tz,t);
       b.bei(tz + 0.24, TISCH, 0.13, () => tischlampe(b));
       for (const [a, c] of [[tz - 0.95, tz - 0.5], [tz + 0.5, tz + 0.95]]) { b.mit(A.nussZ).kasten(a + 0.02, 0, 0.004, c - 0.03, 0.37, t - 0.04, 0.008); b.mit(A.polster).kasten(a, 0.37, 0.004, c, 0.455, t, 0.02); }
     }
     grenzen.forEach((z) => {
       b.mit(A.nussZ).kasten(z - 0.05, 0, 0.004, z + 0.05, 1.08, t + 0.02, 0.01); b.mit(A.messing).kasten(z - 0.058, 1.08, 0.004, z + 0.058, 1.1, t + 0.028, 0.008);
-      if (W.tz.some((x) => Math.abs(x - 1.0 - z) < 0.01)) b.mit(A.polsterHell).kasten(z + 0.05, 0.455, 0.03, z + 0.105, 1.0, t - 0.02, 0.02);      // das Rückenpolster der Bank, auf der der Gast sitzt
-      if (W.tz.some((x) => Math.abs(x + 1.0 - z) < 0.01)) b.mit(A.polsterHell).kasten(z - 0.105, 0.455, 0.03, z - 0.05, 1.0, t - 0.02, 0.02);      // und das der Bank gegenüber
       b.mit(A.messing).rohr([[z, 0.78, t + 0.02], [z, 0.8, t + 0.07], [z, 0.98, t + 0.07], [z, 1.0, t + 0.02]], 0.011, 5);
     });
   });
@@ -234,6 +305,16 @@ function sVorne(b) {
   }
 }
 function sDecke(b) {
+  // Hohlkehlen mit durchgehenden Messingleisten über den Gepäcknetzen.
+  for (const s of [-1,1]) {
+    const p = [[1.08, OBEN-0.008], [1.59, OBEN-0.048], [2.02, OBEN-0.117], [2.26,OBEN-0.21]];
+    for (let j=1;j<p.length;j++) {
+      const [a,u]=p[j-1], [c,v]=p[j];
+      b.mit(A.decke).weg([[s*a,u,G.z0],[s*c,v,G.z0],[s*c,v,G.z1],[s*a,u,G.z1]],[0,9,0]);
+    }
+    for (const [x,y] of [p[0],p[2]]) b.mit(A.messingMatt).rohr([[s*x,y-0.012,G.z0],[s*x,y-0.012,G.z1]],0.015,6,false);
+    b.mit(A.nussDunkel).kasten(s*0.62-0.036,OBEN-0.041,G.z0,s*0.62+0.036,OBEN,G.z1,0.009);
+  }
   b.mit(A.decke).weg([[G.x0, OBEN, G.z0], [G.x1, OBEN, G.z0], [G.x1, OBEN, G.z1], [G.x0, OBEN, G.z1]], [0, 99, 0]);
   for (let z = G.z0 + 1.2; z < G.z1 - 0.3; z += 2.0) b.mit(A.nussX).kasten(G.x0, OBEN - 0.07, z - 0.05, G.x1, OBEN, z + 0.05, 0.01);
 }

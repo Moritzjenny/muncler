@@ -22,10 +22,10 @@ const TEMPO = 9, AN = 6, BREMST = 7;      // Reisetempo (m/s); so lange fährt d
 const NAH = 70, WEIT = 460, FERN = 330;      // so weit sieht die Kamera sonst (welt.js), so weit in der Ich-Sicht des Zugs; so weit weg steht der Himmel
 const KAPPE = 2.5;      // so hoch liegt die dunkle Kappe um den Wagen (raum/zug.js: OBEN)
 const G0 = -0.5, LANG = 96, STUECK = 4, ZURUECK = 6.3, VORNE = 3.4, VERSATZ = 6.8;      // Boden draussen; die Strecke wiederholt sich nach LANG Metern und ist in Abschnitte geteilt. Von oben reicht die Landschaft von ZURUECK hinter dem Raum bis VORNE. VERSATZ: so weit liegt die Küche hinter dem Speiseraum
-const WIESE = stoff(0xb0bd52), WIESE2 = stoff(0x98a946), WIESE3 = stoff(0xc8c862), WEG = stoff(0xb89a6a), SCHOTTER = stoff(0x857466), SCHWELLE = stoff(0x4a3626), SCHIENE = stoff(0xa9a49d, { art: 'metall', rau: 0.5 }), MAST = stoff(0x4c4e50), BUSCH = stoff(0x4f7a34), BUSCH2 = stoff(0x6a8f3c), STAMM = stoff(0x5a3c26), TANNE = stoff(0x2f5a3a), TANNE2 = stoff(0x3c6c40);
+const WIESE = stoff(0xa7b75d), WIESE2 = stoff(0x98a946), WIESE3 = stoff(0xc8c862), WEG = stoff(0xb89a6a), SCHOTTER = stoff(0x857466), SCHWELLE = stoff(0x4a3626), SCHIENE = stoff(0xa9a49d, { art: 'metall', rau: 0.5 }), MAST = stoff(0x4c4e50), BUSCH = stoff(0x4f7a34), BUSCH2 = stoff(0x6a8f3c), STAMM = stoff(0x5a3c26), TANNE = stoff(0x2f5a3a), TANNE2 = stoff(0x3c6c40);
 const GELB = stoff(0xf4d04a), ROT = stoff(0xe2584a), WEISS = stoff(0xf6efe2), ZAUN = stoff(0x8a6a48), HOLZ = stoff(0x7a4a2c), HOLZ2 = stoff(0x5e3820), DACH = stoff(0x4a3028), FENSTER = stoff(0xffd98a, { leucht: 1.4 }), FELS = stoff(0x8a8086), HEU = stoff(0xd9b860), FELL = stoff(0xf2e8d8), FLECK = stoff(0x6a4028), ROSA = stoff(0xe8a59a), GLOCKE = stoff(0xd79c42, { art: 'metall', rau: 0.4 });
 const BETON = stoff(0xb9b0a2), KANTE = stoff(0xe6dfd0), LINIE = stoff(0xf2c230), PUTZ = stoff(0xead9b8), LATERNE = stoff(0xffe2a8, { leucht: 1.6 }), BLAU = stoff(0x23334b);
-const DUNST = [0xb98a86, 0xcf9f8f, 0xe2b79c].map((f) => stoff(f, { leucht: 1 })), SCHNEE = stoff(0xffe6cc, { leucht: 1 }), HUEGEL = stoff(0x86a052), HUEGEL2 = stoff(0x6f8f4a), HIMMEL = [0xffe2ae, 0xfdd29a, 0xf9c188, 0xf5b47a, 0xf3ab72].map((f) => stoff(f, { leucht: 1 }));
+const HUEGEL = stoff(0x779754), HUEGEL2 = stoff(0x729251), HIMMEL = [0xffe2ae, 0xfdd29a, 0xf9c188, 0xf5b47a, 0xf3ab72].map((f) => stoff(f, { leucht: 1 }));
 const hoch = (b, s, p) => b.mit(s).weg(p, [p[0][0], -99, p[0][2]]);      // eine Fläche, die nach oben schaut
 
 // ---------- Was draussen steht ----------
@@ -75,23 +75,82 @@ function bodenNah() {
 }
 /** Die weite Wiese, die Hügel und die Berge: Sie ragen über die Kappe hinaus, darum sieht sie nur die Ich-Sicht */
 function wieseFern() { return bauen((b) => { hoch(b, WIESE, [[-260, G0 - 0.02, -260], [260, G0 - 0.02, -260], [260, G0 - 0.02, 260], [-260, G0 - 0.02, 260]]); for (const x of [RAUM.k.x0 - 2.7, RAUM.k.x0 - 1.27]) b.mit(SCHIENE).kasten(x, G0 + 0.085, -200, x + 0.07, G0 + 0.16, 200, 0); hoch(b, SCHOTTER, [[RAUM.k.x0 - 3.05, G0 + 0.005, -200], [RAUM.k.x1 + 1.45, G0 + 0.005, -200], [RAUM.k.x1 + 1.45, G0 + 0.005, 200], [RAUM.k.x0 - 3.05, G0 + 0.005, 200]]); hoch(b, WEG, [[RAUM.k.x1 + 1.62, G0 + 0.003, -200], [RAUM.k.x1 + 2.55, G0 + 0.003, -200], [RAUM.k.x1 + 2.55, G0 + 0.003, 200], [RAUM.k.x1 + 1.62, G0 + 0.003, 200]]); }, false); }
+/** Die 96 m am Gleis wiederholen sich. Beide Enden haben dieselbe Uferlinie.
+ * Links am Zug ein See mit Weiden, rechts Felder und Obstwiesen. */
 function huegel() {
-  const r = zufall(77);
+  const r = zufall(77), see = stoff(0x72a3af), reflex = stoff(0xeed7ac, { leucht: 0.8 });
+  const felder = [0x8eab59,0xc7b45c,0x87a756,0xd9b661,0xa2b956,0xe2c673].map(f => stoff(f));
+  const laub = [0x759940,0xa6b84d,0x597f40,0x89a849].map(f=>stoff(f));
+  const ufer = z => -14.7 - 1.7*Math.sin(z*Math.PI/24) - Math.cos(z*Math.PI/8);
   return bauen((b) => {
-    for (const s of [-1, 1]) for (let z = 0; z < LANG; z += 8) {
-      const x = s * (17 + r() * 16), g = 5 + r() * 6; b.in(() => { b.schieb(x, G0 - 0.4, z + r() * 5); b.mass(1.5, 0.32 + r() * 0.2, 2.2); b.mit(r() < 0.5 ? HUEGEL : HUEGEL2).kugel(g, 1, 0.1, Math.floor(r() * 99)); });
-      for (let k = 0; k < 3; k++) b.bei(s * (11 + r() * 9), G0, z + r() * 8, () => tanne(b, 3.2 + r() * 2.6));
-      if (r() < 0.4) b.bei(s * (12 + r() * 5), G0, z + 4, () => { b.drehY(s < 0 ? Math.PI : 0); b.mass(1.7, 1.7, 1.7); huette(b); });
+    const streifen = (x0,x1,z,l,y,f) => hoch(b,f,[[x0,y,z],[x1,y,z],[x1,y,z+l],[x0,y,z+l]]);
+    const baum = (x,z,h) => b.bei(x,G0,z,()=>{
+      b.mit(STAMM).zylinder(0.055*h,0.03*h,h*0.64,6);
+      for (let i=-1;i<=1;i++) b.bei(h*i*0.124,h*(i?0.58:0.77),i*h*0.142,()=>
+        b.mit(laub[Math.floor(r()*4)]).kugel(h*(i?0.224:0.283),1,0.12,3+i));
+    });
+    for (let z=0; z<LANG; z+=4) {
+      const a = ufer(z), c = ufer(z+4), y = G0+0.018;
+      hoch(b,see,[[-36,y,z],[a,y,z],[c,y,z+4],[-36,y,z+4]]);
+      hoch(b,WEG,[[a,y,z],[a+0.65,y+0.15,z],[c+0.65,y+0.15,z+4],[c,y,z+4]]);
+      hoch(b,WIESE2,[[a+0.65,y+0.15,z],[-9.45,G0,z],[-9.45,G0,z+4],[c+0.65,y+0.15,z+4]]);
+      for (let j=0;j<6;j++) {
+        const x = -19-r()*14;
+        streifen(x,x+0.16+r()*0.7,z+j*0.64,0.29+r()*1.3,y+0.014,reflex);
+      }
+      if (z%16===0) baum(a+2.4,z+1.2,2.6+r()*1.7);
+      for(let j=0;j<3;j++) b.bei(a+1.65+r(),y+0.08,z+1+j*0.81,()=>busch(b,0.25+r()*0.5,j+2));
+      const f = Math.floor(z/16);
+      streifen(10.2,28,z,4,y,felder[f]);
+      for(let j=0;j<4;j++) streifen(10.4,27,z+j+0.12,0.21,y+0.009,felder[(f+2)%6]);
+      if (z%16<8) baum(11.1,z+1.1,2.3+r()*1.6);
+      else b.bei(11,G0,z+0.8,()=>heu(b));
+      if (z%16===0) for(let j=0;j<4;j++) b.bei(13+2*j,G0,z+0.8,()=>busch(b,0.75+r()*0.53,j+7));
+    }
+    // Uferdörfer und bewaldete Hänge. Die Bäume folgen dem Hang statt darin zu versinken.
+    for (const s of [-1,1]) {
+      const x = s<0 ? -36 : 23, h = z => 4.8 + 1.96*Math.cos(z*Math.PI/24) + 0.91*Math.sin(z*Math.PI/12);
+      for (let z=0;z<LANG;z+=4) {
+        const p = (v,d) => [x+s*d, G0+d/24*h(v), v];
+        hoch(b,z%12 ? HUEGEL : HUEGEL2,[p(z,0),p(z+4,0),p(z+4,24),p(z,24)]);
+        for (let j=0;j<4;j++) {
+          const d = 7+r()*16;
+          b.bei(...p(z+j,d),()=>tanne(b,2.1+r()*4.1,j%2 ? TANNE : BUSCH));
+        }
+        if (z%32===8 || z%32===12) b.bei(...p(z+2,2),()=>{
+          b.drehY(s<0 ? Math.PI : 0); b.mass(1.65); huette(b);
+        });
+      }
     }
   }, false);
 }
+
+/** Drei langsam wandernde Gebirgsketten. Durchgehende Grate statt einzelner Kegel.
+ * Die Schattentöne werden mit der Entfernung wärmer und heller. */
 function berge() {
-  const r = zufall(5);
-  return bauen((b) => {
-    for (const s of [-1, 1]) for (let z = 0; z < 200; z += 22) {
-      for (const [weit, hoehe, f] of [[150, 46, 2], [112, 32, 1], [84, 20, 0]]) { const x = s * (weit + r() * 14), h = hoehe * (0.7 + r() * 0.5), zz = z + r() * 20, n = 5 + Math.floor(r() * 3); b.bei(x, G0 - 1, zz, () => { b.drehY(r() * 3); b.mit(DUNST[f]).dreh([[h * (1.1 + r() * 0.5), 0], [h * 0.42, h * 0.62], [0, h]], n); if (f) b.mit(SCHNEE).dreh([[h * 0.43, h * 0.615], [0, h * 1.003]], n); }); }
+  const r = zufall(5), farbe = f => stoff(f, { leucht: 1 });
+  const felsen = [[0x686985,0x87809a,0xa7898f], [0x96829a,0xc2918d,0xdba38e], [0xcfa59f,0xe8aea0,0xeeb899]];
+  const eis = [0xe8cad0,0xffe6d1,0xfff1d9].map(farbe);
+  return bauen((b)=>{
+    for (const s of [-1,1]) for (let j=0;j<3;j++) {
+      const x = s*[72,118,166][j], hoehe = [14,30,43][j], fels = felsen[j].map(farbe);
+      const reihe = [], n = 50;
+      for(let i=0; i<n; i++) {
+        const z = i*200/n, h = hoehe*(0.77+0.16*Math.sin(i*0.88+j)+0.12*Math.cos(i*0.38)+0.36*r());
+        const u = x + s*r()*7, k = (0.53+0.34*r())*hoehe;
+        reihe.push([[u,h,z],[u-s*5,Math.min(k,h-0.6),z],[u-s*(10+r()*8),h*0.32,z],[x-s*21,-2,z]]);
+      }
+      reihe.push(reihe[0].map(([u,y])=>[u,y,200]));
+      for (let i=0;i<n;i++) {
+        const a=reihe[i], c=reihe[i+1], l=c[0][1]>a[0][1] ? 0 : 2;
+        for(let k=0;k<3;k++) {
+          const schicht = !k && j && a[0][1]>hoehe*0.78 ? eis : fels;
+          b.mit(schicht[l]).weg([a[k],c[k],a[k+1]],[x*2,0,0]);
+          b.mit(schicht[1]).weg([a[k+1],c[k],c[k+1]],[x*2,0,0]);
+        }
+      }
     }
-  }, false);
+  },false);
 }
 /** Der Abendhimmel hinter den Bergen: ein Rund um den Wagen, unten hell, nach oben wie der Hintergrund der Szene (PLAN.LICHT.ferne) */
 function himmel() { return bauen((b) => { const y = [-8, 30, 60, 95, 140, 200], n = 40, p = (i) => [Math.cos((i / n) * Math.PI * 2) * FERN, Math.sin((i / n) * Math.PI * 2) * FERN]; for (let k = 0; k < n; k++) { const [x0, z0] = p(k), [x1, z1] = p(k + 1); for (let i = 0; i < 5; i++) b.mit(HIMMEL[i]).weg([[x0, y[i], z0], [x1, y[i], z1], [x1, y[i + 1], z1], [x0, y[i + 1], z0]], [x0 * 3, 0, z0 * 3]); } }, false); }
@@ -148,7 +207,8 @@ export const ZUG = {
     const x0 = RAUM.k.x0, x1 = RAUM.k.x1, land = new Group(), nah = new Group(), fern = new Group(), tunnel = new Group(), perron = new Group(), L = PLAN.LICHT;
     // Die Landschaft hängt immer in dem Raum, in dem man gerade ist (schritt hängt sie um)
     const stuecke = Array.from({ length: LANG / STUECK }, (_, i) => { const g = abschnitt(i); nah.add(g); return { g, c: i * STUECK }; }); nah.add(bodenNah());
-    const wiese = wieseFern(), hg = [0, 1].map(() => { const g = huegel(); fern.add(g); return g; }), bg = [0, 1, 2, 3].map(() => { const g = berge(); fern.add(g); return g; }); fern.add(wiese, himmel());
+    const wiese = wieseFern(), hang = huegel(), grat = berge();
+    const hg = [0, 1].map(() => { const g = hang.clone(); fern.add(g); return g; }), bg = [0, 1, 2, 3].map(() => { const g = grat.clone(); fern.add(g); return g; }); fern.add(wiese, himmel());
     { const so = new Mesh(new CircleGeometry(9, 28), new MeshBasicMaterial({ color: 0xfff6d8 })), hof = new Mesh(new CircleGeometry(26, 28), new MeshBasicMaterial({ color: 0xffe0a8, transparent: true, opacity: 0.4, depthWrite: false })); for (const m of [hof, so]) { m.rotation.y = P2; m.position.set(-300, 58, -70); fern.add(m); } so.position.x += 1; }
     // Der Tunnel: schwarze Wände dicht vor den Fenstern, daran ziehen Lampen vorbei
     const z0 = Math.min(RAUM.k.z0, RAUM.s.z0) - ZURUECK, schwarz = new MeshBasicMaterial({ color: 0x0b0908 }), gelb = new MeshBasicMaterial({ color: 0xffc66a }), lichter = [];
