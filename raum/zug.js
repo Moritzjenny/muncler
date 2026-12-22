@@ -19,7 +19,7 @@ const [FY0, FY1] = W.fenster.y, ZEILE = W.zeile;                            // d
 const EIN = [PL.EINGANG.at(-1)[0] - 0.55, PL.EINGANG.at(-1)[0] + 0.55];     // die Wagentür am Ende des Speiseraums
 const KLAMPEN = W.lampen.k, SLAMPEN = W.lampen.s;              // die Deckenlampen über dem Gang (z)
 const A = {
-  leinen: stoff(0xffe9c6), decke: stoff(0xfff0d4, { leucht: 0.14 }), nuss: stoff(0x754026, { muster: M.bretter }), nussX: stoff(0x754026, { muster: M.holzX }), nussZ: stoff(0x754026, { muster: M.holzZ }), nussDunkel: stoff(0x552c1a, { muster: M.holzZ }),
+  leinen: stoff(0xffe9c6, { muster: M.putz }), decke: stoff(0xfff0d4, { leucht: 0.14, muster: M.putz }), nuss: stoff(0x754026, { muster: M.bretter }), nussX: stoff(0x754026, { muster: M.holzX }), nussZ: stoff(0x754026, { muster: M.holzZ }), nussDunkel: stoff(0x552c1a, { muster: M.holzZ }),
   petrol: stoff(0x174d5b), petrolHell: stoff(0x236878), petrolDunkel: stoff(0x0f3540), polster: stoff(0x1b5a69), polsterHell: stoff(0x2a7384), tuer: stoff(0x174d5b, { art: 'glanz' }),
   messing: stoff(0xd79c42, { art: 'metall', rau: 0.4 }), messingMatt: stoff(0xb9822f, { art: 'metall', rau: 0.55 }), stahl: stoff(0xb9b7b4, { art: 'metall', rau: 0.35 }), stahlDunkel: stoff(0x8a8885, { art: 'metall', rau: 0.5 }),
   herd: stoff(0x2a2625, { art: 'glanz' }), ring: stoff(0x4a4442, { art: 'metall', rau: 0.6 }), glut: stoff(0xff8a2a, { leucht: 1.4 }), glas: stoff(0x23343a, { art: 'glanz' }),

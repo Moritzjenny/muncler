@@ -7,7 +7,7 @@ import { TISCH, STUHL } from '../src/gemeinsam/grundriss.js';
 import { zufall } from '../src/gemeinsam/form.js';
 import { MENSA } from '../src/gemeinsam/orte/mensa.js';
 import { SCHALE, STAPELHOEHE } from '../src/gemeinsam/tablett.js';
-import { nurIch, topf, faechertablett, gnschale } from './teile.js';
+import { nurIch, innenwaende, topf, faechertablett, gnschale } from './teile.js';
 import { schrift } from './schrift.js';
 
 const PL = MENSA.plan, S = PL.STATIONEN, K = PL.RAUM.k, G = PL.RAUM.s, DX = K.x1 - G.x0, P2 = Math.PI / 2, KS = PL.KESSEL, W = PL.SCHOEPF;
@@ -24,8 +24,8 @@ const A = {
   birke: stoff(0xe8bb73, { muster: M.holzX }), birkeZ: stoff(0xe8bb73, { muster: M.holzZ }), holz: stoff(0xb9824a, { muster: M.holzX }), fenster: stoff(0x36545b), weiss: stoff(0xf6f1e6, { art: 'glanz' }), schwarz: stoff(0x1f1c1c), gummi: stoff(0x2a2624),
   papier: stoff(0xe9dcc0), sack: stoff(0xd9c7a0), karton: stoff(0xbd8d58), kartonDunkel: stoff(0x9c7242), rot: stoff(0xb53622, { art: 'glanz' }), grau: stoff(0x8e9499, { art: 'glanz' }), tuchGelb: stoff(0xf2c23a), tuchWeiss: stoff(0xf6efe2),
   blatt: stoff(0x5aa343), blattDunkel: stoff(0x3f8236), topfErde: stoff(0xb86a42), bluete: stoff(0xf6cf2f), lampe: stoff(0xfff4d6, { leucht: 3.4 }), zifferblatt: stoff(0xf8f1dc, { leucht: 0.25 }),
-  himmel: stoff(0x9ad7ef, { leucht: 1.0 }), dunst: stoff(0xdcecd2, { leucht: 1.0 }), wiese: stoff(0x93c356, { leucht: 0.5 }), weg: stoff(0xe0cfa6, { leucht: 0.5 }), laub: stoff(0x8fc23c, { leucht: 0.45 }), laubHell: stoff(0xcfdc4e, { leucht: 0.5 }), stamm: stoff(0x6e4a30, { leucht: 0.25 }),
-  backstein: stoff(0xb85a40, { leucht: 0.4 }), scheibe: stoff(0x6f93a8, { art: 'glanz', leucht: 0.3 }), sims: stoff(0xe9dfc8, { leucht: 0.45 }), hofboden: stoff(0xcdbf9f, { leucht: 0.45 }),
+  himmel: stoff(0x9ad7ef, { leucht: 1.0, muster: M.himmel }), dunst: stoff(0xdcecd2, { leucht: 1.0 }), wiese: stoff(0x93c356, { leucht: 0.5, muster: M.gras }), weg: stoff(0xe0cfa6, { leucht: 0.5 }), laub: stoff(0x8fc23c, { leucht: 0.45, muster: M.laub }), laubHell: stoff(0xcfdc4e, { leucht: 0.5, muster: M.laub }), laubTief: stoff(0x5aa343, { leucht: 0.3, muster: M.laub }), stamm: stoff(0x6e4a30, { leucht: 0.25 }),
+  backstein: stoff(0xb85a40, { leucht: 0.4, muster: M.backstein }), scheibe: stoff(0x6f93a8, { art: 'glanz', leucht: 0.3 }), sims: stoff(0xe9dfc8, { leucht: 0.45 }), hofboden: stoff(0xcdbf9f, { leucht: 0.45 }),
 };
 
 // ---------- Bauteile ----------
@@ -103,7 +103,7 @@ function hofbaum(b, x, z, h, samen) {
         const w = j * 2.4, dx = Math.cos(w) * 0.78, dz = Math.sin(w) * 0.78;
         b.mit(A.stamm).rohr([[0, h - 0.94 + rnd() * 0.4, 0], [dx * 0.65, h - 0.26, dz * 0.65], [dx, h + 0.22, dz]], [0.085, 0.057, 0.035], 5);
         b.bei(dx, h + 0.32 + rnd() * 0.51, dz, () => {
-          b.mit(j % 2 ? A.laub : A.blatt); b.mass(1.1, 0.88, 1); b.kugel(0.86 + rnd() * 0.32, 1, 0.18, samen + j);
+          b.mit(j % 2 ? A.laub : A.laubTief); b.mass(1.1, 0.88, 1); b.kugel(0.86 + rnd() * 0.32, 1, 0.18, samen + j);
         });
       }
       b.bei(0, h + 1.35, 0, () => { b.mit(A.laubHell).mass(1.33, 1, 1.2); b.kugel(1.02, 1, 0.14, samen); });
@@ -126,7 +126,7 @@ function sportplatz(b) {
     b.bei(-0.38, 2.22, 0, () => { b.mit(A.rot).dreh([[0.26, 0], [0.26, 0.04], [0.225, 0.04], [0.225, 0], [0.26, 0]], 14); });
   });
   b.bei(3.6, 0.13, 0.06, () => b.mit(0xe46927).kugel(0.12, 1, 0));
-  b.mit(A.blatt);
+  b.mit(A.laubTief);
   for (let i = 0; i < 6; i++) b.bei(6.88, 0.92, -1.25 + i * 1.24, () => { b.mass(0.5, 1.55, 1); b.kugel(1, 1, 0.16, i + 9); });
 }
 
@@ -368,7 +368,7 @@ function geschirrwagen(b) {
   const x0 = 3.8, x1 = G.x1 - 0.04, z0 = 0.36, z1 = 2.14;
   b.mit(A.stahl); for (const x of [x0 + 0.02, x1 - 0.02]) for (const z of [z0 + 0.02, (z0 + z1) / 2, z1 - 0.02]) b.kasten(x - 0.018, 0.07, z - 0.018, x + 0.018, 1.62, z + 0.018, 0.004); for (const y of [0.2, 0.68, 1.14, 1.6]) b.mit(A.blech).kasten(x0, y, z0, x1, y + 0.022, z1, 0.006);
   for (const [y, z, n] of [[1.162, 0.85, 5], [1.162, 1.65, 3], [0.702, 1.6, 6], [1.622, 0.9, 2]]) b.bei((x0 + x1) / 2, y, z, () => { b.drehY(P2); for (let i = 0; i < n; i++) b.bei((i * 37 % 5 - 2) * 0.004, i * STAPELHOEHE, 0, () => faechertablett(b, i % 2 ? A.blauDunkel : A.blau)); });
-  for (const [y, z] of [[0.222, 0.75], [0.222, 1.6], [0.702, 0.8]]) b.bei((x0 + x1) / 2, y, z, () => { b.mit(A.grau).kasten(-0.24, 0, -0.32, 0.24, 0.26, 0.32, 0.02, '+y'); b.mit(stoff(0x6f757a)).weg([[-0.22, 0.03, -0.3], [0.22, 0.03, -0.3], [0.22, 0.03, 0.3], [-0.22, 0.03, 0.3]], [0, -9, 0]); });
+  for (const [y, z] of [[0.222, 0.75], [0.222, 1.6], [0.702, 0.8]]) b.bei((x0 + x1) / 2, y, z, () => { b.mit(A.grau).kasten(-0.24, 0, -0.32, 0.24, 0.26, 0.32, 0.02, '+y'); innenwaende(b, -0.226, 0.03, -0.306, 0.226, 0.25, 0.306); b.mit(stoff(0x6f757a)).weg([[-0.22, 0.03, -0.3], [0.22, 0.03, -0.3], [0.22, 0.03, 0.3], [-0.22, 0.03, 0.3]], [0, -9, 0]); });
   for (const x of [x0 + 0.02, x1 - 0.02]) for (const z of [z0 + 0.02, z1 - 0.02]) b.bei(x, 0.04, z, () => { b.drehZ(P2); b.mit(A.gummi).bei(0, -0.015, 0, () => b.dose(0.04, 0.03, 8, 0.008)); });
 }
 /** Die Wand zur Küche, von den Gästen her: Schwingtür, Durchreiche mit der Tafel darüber, Rückgabe */

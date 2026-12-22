@@ -1,5 +1,5 @@
 // Licht der Räume. Werte sind nach Augenmass auf die Konzeptbilder abgestimmt.
-import { STATIONEN as S, RAUM, HINDERNISSE, amOrt } from '../src/gemeinsam/grundriss.js';
+import { STATIONEN as S, RAUM, HINDERNISSE, PLAN, amOrt } from '../src/gemeinsam/grundriss.js';
 import '../src/gemeinsam/orte/index.js';      // trägt die Grundrisse aller Orte ein
 const ABENDROT = [1.0, 0.68, 0.42];
 /** Speisewagen: Abendhimmel. Hell und golden steht die Sonne tief links (−x), sonst kommt warmes Restlicht von oben */
@@ -248,7 +248,28 @@ function chilbiPlatz(dz) {
     ...Object.values(S).filter((s) => s.art === 'tisch').map((s) => an(s.x + 0.2, s.h + 0.16, s.z - 0.16, 0.03, KERZE, 0.22, 0.08)),
   ];
 }
+// ---------- Sonne und Dunst ----------
+// sonne: Sie fällt im Spiel durch die Fenster, als scharfe Flecken und als Strahlen in der Luft (src/spiel/raum.js, dunst.js). Gebacken wird nur, wo Möbel ihr im Weg stehen.
+//   zur: Richtung zur Sonne. kraft: wie viel heller es im Fleck ist. fenster: Öffnungen in einer Wand (achse 'z': Wand bei z = bei, von x bis x. achse 'x': umgekehrt), y von bis, felder: Sprossen (breit, hoch)
+// luft: was sonst in der Luft liegt ('schnee', 'gluehen'): in welchem Kasten, wie viele
+// kegel: Lichtkegel unter Hängelampen [x, y, z, Halbmesser oben, unten, bis zu dieser Höhe, Kraft]. Die Lichthöfe um alles, was leuchtet, findet backen.mjs selbst
+const rueck = (bei, x, y, felder) => ({ achse: 'z', bei, von: x[0], bis: x[1], y, felder }), seite = (bei, z, y, felder) => ({ achse: 'x', bei, von: z[0], bis: z[1], y, felder });
+const SCHEIN = {
+  kueche: () => ({ kegel: [-2.5, 1.75].map((x) => [x, 2.84, -0.9, 0.34, 1.35, 0.7, 1]) }),
+  saal: () => ({ sonne: { zur: [-0.8, 0.62, -0.12], farbe: [0.5, 0.66, 1.0], kraft: 0.85, fenster: [-1.68, 1.52].map((z) => seite(RAUM.s.x0, [z - 1.22, z + 1.22], [0.55, 2.75], [4, 4])) } }),      // Mondlicht
+  'mensa-kueche': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.5, fenster: [rueck(RAUM.k.z0, [-2.95, 2.35], [1.98, 2.7], [4, 1])] } }),
+  'mensa-saal': () => ({ sonne: { zur: [-0.5, 0.7, -0.85], farbe: [1, 0.93, 0.74], kraft: 1.5, fenster: [rueck(RAUM.s.z0, [-2.5, 2.9], [0.96, 2.5], [4, 1])] } }),
+  'ochsen-kueche': () => ({ kegel: [[-1.9, -0.9], [0, 0.75], [1.9, -0.9]].map(([x, z]) => [x, 1.95, z, 0.28, 0.95, 0.76, 1]) }),
+  'ochsen-saal': () => ({ kegel: [[-2.15, -1.75], [-1.5, 1.0], [1.3, -1.0], [2.6, 1.2]].map(([x, z]) => [x, 2.0, z, 0.3, 0.9, 0.76, 0.8]),
+    sonne: { zur: [-0.58, 0.55, -0.74], farbe: [1, 0.84, 0.54], kraft: 1.7, fenster: [rueck(RAUM.s.z0, [-3.45, -2.35], [1.12, 2.02], [2, 2]), rueck(RAUM.s.z0, [-1.45, -0.35], [1.12, 2.02], [2, 2]), rueck(RAUM.s.z0, [2.42, 3.58], [0, 2.05], [1, 1])] } }),
+  'huette-kueche': () => ({ sonne: { zur: [0.72, 0.58, 0.2], farbe: [1, 0.96, 0.86], kraft: 1.4, fenster: [seite(RAUM.k.x1, PLAN.SCHIENE.durch.z, PLAN.SCHIENE.durch.y, [1, 1])] } }),      // die Wintersonne von der Terrasse, durch die Ausgabe
+  'huette-saal': () => ({ luft: [{ art: 'schnee', von: [RAUM.s.x0 - 1, 0, RAUM.s.z0 - 2], bis: [RAUM.s.x1 + 3, 3.4, RAUM.s.z1], n: 90 }] }),      // Kristalle, die in der Wintersonne glitzern
+  'hochzeit-saal': () => ({ luft: [{ art: 'gluehen', von: [RAUM.s.x0 - 4, 0.25, RAUM.s.z0 - 4], bis: [RAUM.s.x1 + 4, 1.9, RAUM.s.z1 + 1], n: 34 }] }),      // Glühwürmchen
+  'hochzeit-kueche': () => ({ sonne: { zur: [-0.9, 0.42, -0.35], farbe: [1, 0.76, 0.5], kraft: 1.3, fenster: [seite(RAUM.k.x0, [0.25, 2.75], [0.95, 2.0], [1, 1])] } }),
+  'zug-kueche': () => ({ sonne: { zur: [-0.86, 0.4, 0.3], farbe: [1, 0.74, 0.46], kraft: 1.15, dunst: 0.13, fenster: PLAN.WAGEN.fenster.k.map((z) => seite(RAUM.k.x0, z, PLAN.WAGEN.fenster.y, [2, 1])) } }),
+  'zug-saal': () => ({ sonne: { zur: [-0.86, 0.4, 0.3], farbe: [1, 0.74, 0.46], kraft: 1.15, dunst: 0.13, fenster: PLAN.WAGEN.fenster.s.map((z) => seite(RAUM.s.x0, z, PLAN.WAGEN.fenster.y, [2, 1])) } }),
+};
 /** Das Licht eines Raums. Stellt dabei den Grundriss seines Orts ein: Kameras und Lampen richten sich nach dessen Stationen */
-export function licht(name) { amOrt(RAEUME[name].ort); return LICHT[name](); }
+export function licht(name) { amOrt(RAEUME[name].ort); return { ...LICHT[name](), ...SCHEIN[name]?.() }; }
 // Sommerdämmerung: von oben helles Restlicht, vom See her (−z) flach das Gold der Abendsonne
 function HOCHZEIT_HIMMEL(x, y, z, aus) { const oben = Math.max(0, y), k = 0.34 + 0.4 * oben + 0.3 * Math.max(0, z) + (x < -0.1 && y > 0.45 && z > 0.1 ? 0.5 : 0), gold = Math.max(0, -z) * Math.max(0, 1 - oben * 1.8) * 0.9; aus[0] = k + gold; aus[1] = k * 0.84 + gold * 0.7; aus[2] = k * 0.76 + gold * 0.42; }

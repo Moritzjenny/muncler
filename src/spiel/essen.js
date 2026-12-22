@@ -1,4 +1,5 @@
 // So sehen Zutaten, Sauce und Petersilie aus. Die Form kommt aus form.js, hier kommen Farbe, Bräune und Muster dazu.
+import { raumlicht } from './licht.js';
 import { BufferGeometry, BufferAttribute, Mesh, Group, MeshPhongMaterial, InstancedMesh, IcosahedronGeometry, Matrix4, Color, Object3D, MeshLambertMaterial, DoubleSide } from 'three';
 import { koerper, braunVon, SCHNITT, massstab, RIESE } from '../gemeinsam/form.js';
 import { ZUTATEN, RIESIG } from '../gemeinsam/daten.js';
@@ -45,6 +46,7 @@ float punkte(vec3 p, float g, float dichte, float r) { vec3 q = p / g, c = floor
   if (braun > 0.25 && braun < 1.7 && typ != 1) c = mix(c, c * vec3(0.6, 0.42, 0.3), smoothstep(0.55, 0.8, en(o * 48.0)) * smoothstep(0.25, 1.0, braun) * 0.55);
   if (dreck > 0.02) { o = vOrt; vec3 z = floor(o / ${DRECK_GITTER}); float h = er(z); if (h < dreck * 0.42) { vec3 q = fract(o / ${DRECK_GITTER}) - 0.5; float d = 1.0 - smoothstep(0.26, 0.46, length(q.xz) * 0.8 + abs(q.y) * 0.5 + 0.12 * en(o * 300.0)); c = mix(c, h < dreck * 0.14 ? vec3(0.23, 0.22, 0.2) : vec3(0.1, 0.065, 0.04), d * 0.92); } }
   diffuseColor.rgb = c; }`);
+  raumlicht(s);
 };
 
 /** Grundfarbe einer Facette */

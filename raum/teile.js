@@ -1,5 +1,5 @@
 // Bauteile, die in beiden Räumen vorkommen: Schränke, Ente, Lampen, Rosen, Vorhänge …
-import { stoff } from '../src/gemeinsam/bau.js';
+import { stoff, MUSTER } from '../src/gemeinsam/bau.js';
 import { grundform, zufall } from '../src/gemeinsam/form.js';
 import { F } from './farben.js';
 import { TABLETT as FT, SCHALE } from '../src/gemeinsam/tablett.js';
@@ -47,6 +47,11 @@ export function knauf(b, x, y, z, r = 0.024) { b.bei(x, y, z, () => { b.mit(F.go
 export function platte(b, x0, z0, x1, z1, s = F.stein, y = 0.69, d = 0.05) { b.mit(s).kasten(x0, y, z0, x1, y + d, z1, 0.012); }
 
 /** Ein Haufen Gemüse, gestapelt in einer schrägen Kiste. Vorderseite +z. */
+/** Die vier Innenwände eines offenen Kastens (kasten zeichnet nur die Aussenseite: Wer hineinschaut, sähe sonst durch ihn hindurch) */
+export function innenwaende(b, x0, y0, z0, x1, y1, z1) {
+  for (const x of [x0, x1]) b.weg([[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]], [x === x0 ? -99 : 99, y0, z0]);
+  for (const z of [z0, z1]) b.weg([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], [x0, y0, z === z0 ? -99 : 99]);
+}
 export function kiste(b, zutat, breite = 0.6, tiefe = 0.56, samen = 1) {
   const r = zufall(samen * 31 + 5);
   b.in(() => {
@@ -189,4 +194,12 @@ export function gnschale(b, s = F.stahl) {
     }
   }
   b.flaeche(profil.at(-1));
+}
+
+/** Himmel hinter einem Fenster, von p nach q (x, z): stufen [[Höhe, Farbe], …], dazwischen fein abgestuft. Wolken zeichnet das Spiel darauf (MUSTER.himmel). hinter: ein Punkt auf der Rückseite */
+export function himmelsband(b, p, q, hinter, stufen, leucht = 1) {
+  for (let i = 0; i + 1 < stufen.length; i++) {
+    const [y0, a] = stufen[i], [y1, c] = stufen[i + 1], n = Math.max(1, Math.round((y1 - y0) / 0.16));
+    for (let k = 0; k < Math.min(n, 12); k++) { const m = Math.min(n, 12), t = (k + 0.5) / m, f = [16, 8, 0].map((s) => (((a >> s) & 255) + (((c >> s) & 255) - ((a >> s) & 255)) * t) / 255), u = y0 + ((y1 - y0) * k) / m, v = y0 + ((y1 - y0) * (k + 1)) / m; b.mit(stoff(f, { leucht, muster: MUSTER.himmel })).weg([[p[0], u, p[1]], [q[0], u, q[1]], [q[0], v, q[1]], [p[0], v, p[1]]], hinter); }
+  }
 }

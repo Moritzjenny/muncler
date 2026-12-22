@@ -20,6 +20,7 @@ async function ort({ o, ab, R, K }) {
   const k = await browser.newContext({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 1.5 }); await k.addInitScript((n) => { for (const [a, x] of Object.entries({ 'mc.gelesen': true, 'mc.name': 'Test 1', 'mc.stufe': n, 'mc.stufeWahl': n })) localStorage.setItem(a, JSON.stringify(x)); }, ab);
   const p = await k.newPage(); p.on('pageerror', (e) => console.log('  FEHLER', o.id, e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/404|WebSocket/.test(m.text())) console.log('  Konsole', o.id, m.text().slice(0, 500)); });
   await p.goto(`http://127.0.0.1:${http.address().port}/`); await p.waitForFunction(() => !document.body.classList.contains('laedt'), null, { timeout: 25000 }); await p.click('#k-allein'); await p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst && M.welt.hatBauten(M.welt.ort), null, { timeout: 25000 });
+  await p.evaluate(() => { M.welt.guete.bild = () => false; });      // Die Güte bleibt, wie sie ist, auch wenn der Computer gerade viel zu tun hat
   await p.addStyleTag({ content: 'body > *:not(canvas), #hud, #klickhin { visibility: hidden !important } canvas { visibility: visible !important }' }); await p.waitForTimeout(2500);
   if (!TEMPO) for (const raum of ['k', 's']) for (const sicht of ['oben', 'ich']) {
     // Kamera selbst stellen: Von oben wie das Spiel, in der Ich-Sicht aus einer Ecke quer durch den Raum
@@ -31,7 +32,7 @@ async function ort({ o, ab, R, K }) {
   if (TEMPO) for (const raum of ['k', 's']) {
     const [voll, schlicht, dreiecke] = await p.evaluate(([raum, R]) => {
       const w = M.welt, g = w.r.getContext(), px = new Uint8Array(4), k = w.kamera; w.zeigeRaum(raum, true); w.sicht = true; k.position.set(R.x0 + 0.9, 1.5, R.z1 - 0.6); k.lookAt((R.x0 + R.x1) / 2, 0.8, R.z0 + 0.6); k.updateMatrixWorld();
-      const miss = (an) => { for (const r of ['k', 's']) w.stoff[r].uniforms.fein.value = an; let best = 1e9; for (let mal = 0; mal < 5; mal++) { const t = performance.now(); for (let i = 0; i < 12; i++) { w.r.render(w.szene, k); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } best = Math.min(best, (performance.now() - t) / 12); } return best; };
+      const miss = (an) => { w.guete.schlicht = !an; w.gueteAn(); w.r.render(w.szene, k); let best = 1e9; for (let mal = 0; mal < 5; mal++) { const t = performance.now(); for (let i = 0; i < 12; i++) { w.r.render(w.szene, k); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } best = Math.min(best, (performance.now() - t) / 12); } return best; };
       miss(1); const b = miss(0), a = miss(1); return [a, b, w.r.info.render.triangles];
     }, [raum, R[raum]]);
     console.log(`${o.id} ${raum === 'k' ? 'Küche' : 'Gäste'}: ${voll.toFixed(2)} ms je Bild, ohne Relief und Glanz ${schlicht.toFixed(2)} ms, ${dreiecke} Dreiecke`);

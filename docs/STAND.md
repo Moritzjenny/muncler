@@ -20,6 +20,26 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 16.9
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu: Licht und Natur (22.12.2026, nur Webseite, Version bleibt 16.9)
+
+Zweiter Schritt der Grafikrunde. Moritz: «Mach Alphatexturen in den Naturszenen und arbeite an der Beleuchtung, sofern sie nicht
+massiv mehr Performance braucht.»
+
+- [x] **Sonne durch die Fenster:** scharfe Lichtflecken mit Fensterkreuz, die auch über Köche, Gäste und Teller laufen; im Finale
+      Mondlicht, im Zug Abendsonne, die im Tunnel ausgeht
+- [x] **Luft, die man sieht:** Sonnenstrahlen, Lichtkegel unter Hängelampen, Lichthöfe, tanzender Staub, Glitzerschnee auf der
+      Hütte, Glühwürmchen an der Hochzeit
+- [x] **Figuren und lose Dinge stehen im Licht des Raums:** am Herd warm, am Fenster hell
+- [x] **Blätter statt Kugeln:** Laub, Tannenzweige, Gras, Geranien, Hortensien und Rosen aus einem in Blender gebauten Bild;
+      ferne Bäume sind ganze Bäume statt Kegel
+- [x] **Himmel** mit Verlauf und langsam ziehenden Wolken, Rasen in Büscheln
+- [x] **Kerzenlicht beim Stromausfall und im Tunnel** gilt jetzt auch für Köche und lose Dinge, und die Kerze auf dem eigenen Hut
+      leuchtet auch in der Ich-Sicht
+- [x] Langsame Geräte und Rechner ohne Grafikkarte bekommen von selbst ein leichteres Bild (`guete.js`, 7 Prüfungen)
+- [x] Bildzeit gemessen (M4, 2160 × 1215): 6 bis 8 ms je Bild an allen Orten, mit allem Licht
+- [ ] Auf einem echten Handy noch nicht gemessen
+- [ ] Als Nächstes: alle losen Dinge aus Blender, danach Tische, Stühle, Deko und Wände, dann die Lobby
+
 ## Neu: schönere Oberflächen in allen Räumen (22.12.2026, nur Webseite, Version bleibt 16.9)
 
 Moritz: «ansprechend, atmosphärisch, schön und doch performant». Zuerst der gemeinsame Boden für alles, dann Raum für Raum.

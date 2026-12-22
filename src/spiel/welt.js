@@ -1,11 +1,15 @@
 // Die Bühne: zwei Räume, alles Bewegliche darin, Kamera und Licht.
 import { WebGLRenderer, Scene, PerspectiveCamera, Group, HemisphereLight, DirectionalLight, Color, Vector3, Mesh, MeshBasicMaterial, PlaneGeometry, ShadowMaterial, PCFShadowMap, CylinderGeometry, RingGeometry, InstancedMesh, ConeGeometry, Object3D, Quaternion, Euler, SphereGeometry, Box3 } from 'three';
-import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL, FLUEGEL, PLAN, amOrt } from '../gemeinsam/grundriss.js';
+import { STATIONEN, RAUM, THEKE, TISCH, PFANNEN, STUHL, FLUEGEL, PLAN, amOrt, planVon } from '../gemeinsam/grundriss.js';
 import { hatGeraet, steht } from '../gemeinsam/aktionen.js';
 import { regeln, FINALE } from '../gemeinsam/orte/index.js';
 import { BUEHNEN } from './orte/buehnen.js';
 import { scheite } from './orte/huette/dinge.js';      // Berghütte
-import { raumAusDatei, raumStoff, schaltbar, glanzlichter } from './raum.js';
+import { raumAusDatei, raumStoff, schaltbar, glanzlichter, feinheit } from './raum.js';
+import { Guete } from './guete.js';
+import { LICHT, scheinAn } from './licht.js';
+import { dunst } from './dunst.js';
+import { laub } from './laub.js';
 import { spiegeln } from './stoffe.js';
 import { spiegelnEdel } from './edel/schneider.js';
 import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
@@ -67,37 +71,42 @@ const GOLDSCHRIFT = (d, muster) => muster === 0 && d.every(([x, y, z]) => z > -3
 
 export class Welt {
   constructor(leinwand) {
+    this.pixel = { value: 400 };      // halbe Bildhöhe in Bildpunkten: So gross zeichnet dunst.js den Staub
     const r = (this.r = new WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' }));
-    r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; this.guete = Math.min(window.devicePixelRatio || 1, 2); r.setPixelRatio(this.guete);
+    r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; { const g = r.getContext(), i = g.getExtension('WEBGL_debug_renderer_info'), karte = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); this.guete = new Guete(window.devicePixelRatio, /swiftshader|llvmpipe|software|basic render/i.test(karte)); } r.setPixelRatio(this.guete.wert);
     this.szene = new Scene(); this.szene.background = new Color(HINTERGRUND); this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
     this.himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.1); this.sonne = new DirectionalLight(0xfff0d4, 2.3); this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.radius = 3.5; this.sonne.shadow.bias = -0.0008; this.sonne.shadow.normalBias = 0.004; Object.assign(this.sonne.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.3, far: 5 }); this.sonne.shadow.intensity = 0; this.szene.add(this.himmel, this.sonne, this.sonne.target);
-    this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; this.raum = 'k'; this.ort = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
+    this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.raum = 'k'; this.ort = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
     this.teilchen = new Teilchen(); this.szene.add(this.teilchen);
     this.figuren = new Map(); this.gaeste = new Map(); this.tabletts = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.hilfQ = new Quaternion(); this.angekommen = null; this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
-    this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.mottos = []; this.zuglicht = 0;
+    this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.mottos = []; this.zuglicht = 0; this.sonnenschein = 1;
     // Ich-Sicht: Blick aus den eigenen Augen. Was man trägt, wird über das fertige Bild gezeichnet (eigene kleine Bühne), damit es nie in einer Wand steckt
     this.ichSicht = false; this.ichNah = 0; this.ichHoch = AUGE; this.ichRoll = 0; this.nurIch = {}; this.handSzene = new Scene(); this.handKamera = new PerspectiveCamera(52, 1, 0.02, 6); this.handHalter = gr(this.handSzene); this.handLicht = [new HemisphereLight(0xffe6c8, 0x9a5c38, 2.2), new DirectionalLight(0xfff0d4, 2.1)]; this.handLicht[1].position.set(-1, 2, 1.4); this.handSzene.add(...this.handLicht);
     this.einrichten(); this.groesse(); addEventListener('resize', () => this.groesse());
   }
   /** Ein gebackener Raum ist geladen. ort: wo er steht. Ins Bild kommt er, wenn die Bühne gerade an diesem Ort ist */
-  raumDazu(raum, puffer, ort = FINALE) { const m = raumAusDatei(puffer, this.stoff[raum]); (this.bauten[ort] ||= {})[raum] = m; if (ort === FINALE && raum === 's') this.schriftSchalter = schaltbar(m, GOLDSCHRIFT); if (ort === this.ort) this.bautenAn(); }
+  raumDazu(raum, puffer, ort = FINALE) { const m = this.belebt(raumAusDatei(puffer, this.stoff[raum]), raum, ort); (this.bauten[ort] ||= {})[raum] = m; if (ort === FINALE && raum === 's') this.schriftSchalter = schaltbar(m, GOLDSCHRIFT); if (ort === this.ort) this.bautenAn(); }
   /** Was man nur in der Ich-Sicht sieht (Decke, Vorderwand, Rückseiten der Möbel): eigene Datei, kommt nach dem Menü */
-  raumIch(raum, puffer, ort = FINALE) { const m = raumAusDatei(puffer, this.stoff[raum]); (this.bauten[ort] ||= {})['ich' + raum] = m; if (ort === this.ort) this.bautenAn(); }
-  /** Für langsame Geräte: Räume ohne Relief und Glanzlichter, dafür flüssig */
-  schlicht() { if (this.istSchlicht) return false; this.istSchlicht = true; for (const r of ['k', 's']) this.stoff[r].uniforms.fein.value = 0; return true; }
+  raumIch(raum, puffer, ort = FINALE) { const m = this.belebt(raumAusDatei(puffer, this.stoff[raum], this.bauten[ort]?.[raum]?.userData.schein), raum, ort); (this.bauten[ort] ||= {})['ich' + raum] = m; if (ort === this.ort) this.bautenAn(); }
+  /** Was zu einem gebackenen Raum dazukommt, ohne gebacken zu sein: das Laub auf Bäumen und Hecken, Sonnenstrahlen, Lichtkegel und Staub. Hängt an m.userData.dazu */
+  belebt(m, raum, ort) { const R = (planVon(ort) || PLAN).RAUM[raum]; m.userData.dazu = [laub(m, R), m.userData.schein && dunst(m.userData.schein, R, this.pixel)].filter(Boolean); return m; }
+  /** Die Bildgüte hat sich geändert (guete.js). Schlicht: für langsame Geräte, Räume ohne Relief, Glanzlichter, Sonnenflecken, Dunst und einzelne Blätter, dafür flüssig */
+  gueteAn() { this.r.setPixelRatio(this.guete.wert); this.groesse(); for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.bautenAn(); }
+  /** Laub und Dunst eines Raums zeigen oder nicht. Schlicht: Vom Laub bleiben nur die ganzen Bäume, denn die bestehen allein aus ihrer Karte. Alles andere hat einen Kern, der auch ohne Blätter stimmt */
+  dazuAn(m, an) { const s = this.guete.schlicht; for (const x of m.userData.dazu) { const { alle, baeume } = x.userData; if (alle) x.geometry.instanceCount = s ? baeume : alle; x.visible = an && (!s || baeume > 0); } }
   /** Hängt die gebackenen Räume des Orts ein, an dem die Bühne steht */
-  bautenAn() { const B = this.bauten[this.ort] || {}; this.nurIch = {}; for (const r of ['k', 's']) { if (B[r]) glanzlichter(this.stoff[r], B[r].userData.lampen); if (B[r] && B[r].parent !== this.raeume[r]) this.raeume[r].add(B[r]); const i = B['ich' + r]; if (i) { if (i.parent !== this.raeume[r]) this.raeume[r].add(i); this.nurIch[r] = i; } } this.wandschrift = this.ort === FINALE ? this.schriftSchalter : null; this.wandschrift?.(!this.istTitel); this.sichtAn(); }
+  bautenAn() { const B = this.bauten[this.ort] || {}; this.nurIch = {}; for (const r of ['k', 's']) { if (B[r]) glanzlichter(this.stoff[r], B[r].userData.lampen); const dazu = (m) => { if (m.parent !== this.raeume[r]) this.raeume[r].add(m); for (const x of m.userData.dazu) if (x.parent !== this.raeume[r]) this.raeume[r].add(x); this.dazuAn(m, true); }; if (B[r]) dazu(B[r]); const i = B['ich' + r]; if (i) { dazu(i); this.nurIch[r] = i; } } this.wandschrift = this.ort === FINALE ? this.schriftSchalter : null; this.wandschrift?.(!this.istTitel); this.sichtAn(); }
   /** Sind die Räume dieses Orts schon geladen? */
   hatBauten(ort) { const B = this.bauten[ort]; return !!(B?.k && B?.s); }
   /** Umzug: Die Bühne steht ab jetzt an diesem Ort. Alles Eingerichtete wird nach dessen Grundriss neu gebaut, die gebackenen Räume kommen dazu (sobald sie geladen sind) */
   ortWechseln(ort) {
-    const p = amOrt(ort); if (p.id === this.ort) return false; this.ort = p.id; for (const r of ['k', 's']) this.raeume[r].clear(); this.boeden.clear(); this.pfuetzen.clear(); for (const b of this.flugbilder.values()) this.szene.remove(b.g); this.flugbilder.clear(); for (const b of this.tabletts.values()) b.g.removeFromParent();
+    const p = amOrt(ort); if (p.id === this.ort) return false; this.ort = p.id; this.sonnenschein = 1; for (const r of ['k', 's']) this.raeume[r].clear(); this.boeden.clear(); this.pfuetzen.clear(); for (const b of this.flugbilder.values()) this.szene.remove(b.g); this.flugbilder.clear(); for (const b of this.tabletts.values()) b.g.removeFromParent();
     this.stapelN = this.spuelerN = -1; this.mini = null; this.einrichten(); this.bautenAn(); this.zeigeRaum(this.raum, true); return true;
   }
   /** Ich-Sicht an oder aus: Decke und Vorderwand gibt es nur von innen, und die Saaltür ist dann mannshoch */
   set sicht(ich) { this.ichSicht = !!ich; this.ichNah = 0; this.sichtAn(); }
   /** Im Titelbild schaut man von vorne in den Saal wie im Blick von oben: also ohne Vorderwand und mit der halbhohen Tür */
-  sichtAn() { const an = this.ichSicht && !this.istTitel; this.licht(); for (const r in this.nurIch) this.nurIch[r].visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.quer ? 999 : RAUM.s.tuer; const t = this.tuer.s; for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; }
+  sichtAn() { const an = this.ichSicht && !this.istTitel, B = this.bauten[this.ort] || {}; this.licht(); for (const r in this.nurIch) { this.nurIch[r].visible = an; this.dazuAn(this.nurIch[r], an); } for (const r of ['k', 's']) for (const x of B[r]?.userData.dazu || []) for (const y of x.children) if (y.userData.ich) y.visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.quer ? 999 : RAUM.s.tuer; const t = this.tuer.s; for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; }
   /** Titelbild: Dort steht das grosse Logo davor, also verschwindet derselbe Schriftzug an der Wand */
   set titel(an) { this.istTitel = an; this.wandschrift?.(!an); this.sichtAn(); }
   get titel() { return this.istTitel; }
@@ -151,16 +160,21 @@ export class Welt {
   /** Was heute anders ist: Vollmond macht alles bläulich, beim Stromausfall leuchten nur noch Kerzen */
   stimmung(mottos) { this.mottos = mottos; this.mond = mottos.includes('mond'); this.dunkel = mottos.includes('dunkel'); this.zuglicht = 0; this.licht(); for (const [, f] of this.figuren) this.kerzeAuf(f); }
   licht() {
-    spiegeln(this.dunkel ? 0.25 : 1); spiegelnEdel(this.dunkel ? 0.25 : 1);
-    const k = this.raum === 'k', d = this.dunkel, m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = (k ? 2.1 : 1.75) * (d ? 0.36 : 1); this.sonne.intensity = (k ? 2.3 : 1.9) * (d ? 0.5 : 1); this.himmel.color.set(d ? 0xffc98a : m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(d ? 0x3a2418 : m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(d ? 0xffb765 : m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
-    this.handLicht[0].intensity = d ? 0.9 : 2.2; this.handLicht[1].intensity = d ? 1.1 : 2.1; this.handLicht[0].color.copy(this.himmel.color); this.handLicht[1].color.copy(this.sonne.color);
+    this.schein = this.bauten[this.ort]?.[this.raum]?.userData.schein; const proben = scheinAn(this.schein) && !this.guete.schlicht; if (this.guete.schlicht) LICHT.fensterZahl.value = 0;
+    spiegeln(this.dunkel ? 0.7 : 1); spiegelnEdel(this.dunkel ? 0.7 : 1);
+    const k = this.raum === 'k', d = this.dunkel, m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = k ? 2.1 : 1.75; this.sonne.intensity = k ? 2.3 : 1.9; this.himmel.color.set(m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
+    // Köche, Gäste und lose Dinge nehmen das gebackene Licht ihres Standorts an (licht.js). Beim Stromausfall ist es, wie im Raum selbst, nur bei den Kerzen hell (duester)
+    { const f = (a) => 0.3 * a.r + 0.55 * a.g + 0.15 * a.b; LICHT.dunkel.value = LICHT.duester.value = d ? 1 : 0; this.probenKraft = !proben ? 0 : m ? 0.45 : 0.85; LICHT.sondenKraft.value = this.probenKraft * (this.mini ? 0.3 : 1); LICHT.sondenHell.value = this.himmel.intensity * (f(this.himmel.color) + f(this.himmel.groundColor)) * 0.5 * 1.12; this.sonneAn(); }
+    this.handLicht[0].intensity = d ? 1.5 : 2.2; this.handLicht[1].intensity = d ? 1.4 : 2.1; this.handLicht[0].color.copy(this.himmel.color); this.handLicht[1].color.copy(this.sonne.color);
     const h = d ? DUNKEL : m ? NACHT : L.grund ?? HINTERGRUND; this.szene.background.set(d || m || !this.ichSicht || this.istTitel ? h : L.ferne ?? h); this.blende.material.color.set(h); for (const r of ['k', 's']) { const u = this.stoff[r].uniforms; u.dunkel.value = d ? 1 : 0; u.grund.value.set((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255); }      // ferne: Wer in der Ich-Sicht steil durchs Fenster hinaufschaut, sieht über die Kulisse hinaus: dort Himmel, nicht Schwarz
   }
+  /** Wie stark die Sonne gerade durchs Fenster scheint: 1 wie gebacken, 0 gar nicht (im Tunnel) */
+  sonneAn() { const so = this.schein?.sonne, k = so ? so.kraft * (this.sonnenschein ?? 1) * (this.dunkel ? 0.25 : this.mond ? 0.6 : 1) : 0; if (so) LICHT.sonneFarbe.value.fromArray(so.farbe).multiplyScalar(k); }
   kerzeAuf(f) { if (!f.hut) return; if (this.dunkel && !f.kerze) { f.kerze = kerze(); f.kerze.position.y = 0.325; f.hut.add(f.kerze); } if (f.kerze) f.kerze.visible = !!this.dunkel; }
   /** Wo es beim Stromausfall hell ist: Köche, Flammen, Tische, Klavier. Es flackert ein wenig. Im Minispiel folgt das Licht der Hand. */
   lampen(z, t) {
     const l = [], fl = (i) => 0.9 + 0.1 * Math.sin(t * 11 + i * 2.3) * Math.sin(t * 6.1 + i); let i = 0; const m = this.mini; if (m) { const o = m.g.position, [x, z] = m.maus[0] ? m.auf(...m.maus, 0.05) : [0, 0], k = (this.kerzenlicht ||= [0, 0]); k[0] += (Math.max(-0.42, Math.min(0.42, x)) - k[0]) * 0.12; k[1] += (Math.max(-0.28, Math.min(0.28, z)) - k[1]) * 0.12; l.push([o.x + k[0], o.y + 0.36, o.z + k[1], 0.46 * fl(i++)]); }
-    for (const f of this.figuren.values()) if (f.visible) l.push([f.position.x, 1.75, f.position.z, 1.05 * fl(i++)]);
+    for (const f of this.figuren.values()) if (f.visible || (f.imRaum && !m)) l.push([f.position.x, 1.75, f.position.z, 1.05 * fl(i++)]);      // auch die eigene Kerze: In der Ich-Sicht sieht man sich selbst nicht, ihr Licht aber schon
     if (this.raum === 'k') for (const id of [...PFANNEN, ...PLAN.TOEPFE]) { const g = z.gef[id], q = STATIONEN[id]; if (g.feuer > 0) l.push([q.x, 1.2, q.z + 0.3, (1 + g.feuer) * fl(i++)]); else if (g.hitze && g.teile.length) l.push([q.x, 0.85, q.z + 0.35, 0.22 * fl(i++)]); }
     else { for (const id in this.tische) { const q = STATIONEN[id]; l.push([q.x, 0.95, q.z, 0.5 * fl(i++)]); } if (FLUEGEL) l.push([FLUEGEL.x + 0.2, 1.5, FLUEGEL.z + 0.3, 0.45 * fl(i++)]); }
     if (this.raum === 'k') { const q = STATIONEN[PLAN.PASS[1] || PLAN.PASS[0]]; l.push([q.x - 0.2, 1.3, q.z, 0.3 * fl(i++)]); } const u = this.stoff[this.raum].uniforms.lampen.value; for (let n = 0; n < 10; n++) u[n].set(...(l[n] || [0, -9, 0, 0]));
@@ -252,7 +266,7 @@ export class Welt {
 
   // ---------- je Bild ----------
   schritt(dt, stand, ich) {
-    this.zeit += dt; const z = stand.z, t = this.zeit; this.uebernehmen(stand);
+    this.zeit += dt; const z = stand.z, t = this.zeit; LICHT.zeit.value = t; this.uebernehmen(stand);
     if (z) {
       const brand = Object.values(z.gef).filter((g) => g.feuer > 0).length; this.panik += ((brand ? 1 : 0) - this.panik) * Math.min(1, dt * 2); const fl = 0.9 + 0.1 * Math.sin(t * 19) * Math.sin(t * 7.3); { const M = this.mond && !this.titel ? [0.66, 0.8, 1.2] : [1, 1, 1], L = 1 + this.zuglicht * 0.3; this.stoff.k.uniforms.toenung.value.setRGB(M[0] * L * (1 + this.panik * 0.12 * fl), M[1] * L * (1 - this.panik * 0.1 * fl), M[2] * L * (1 - this.panik * 0.2 * fl)); this.stoff.s.uniforms.toenung.value.setRGB(M[0] * L, M[1] * L, M[2] * L); } if (this.dunkel) this.lampen(z, t);
       // Wohin die Augen schauen: zum nächsten Koch in der Nähe. In der Ich-Sicht schauen sie einem dabei wirklich ins Gesicht (Ort der Kamera)
@@ -362,11 +376,15 @@ export class Welt {
   }
   /** Punkt in der Welt → Bildschirm (in Pixeln); hinter der Kamera: null */
   schirm(x, y, z) { const v = (this.v ||= new Vector3()).set(x, y, z).project(this.kamera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.b, y: (-v.y * 0.5 + 0.5) * this.h }; }
-  bild() { this.r.render(this.szene, this.kamera); if (this.handAn && this.ichSicht && !this.mini) { this.r.autoClear = false; this.r.clearDepth(); this.r.render(this.handSzene, this.handKamera); this.r.autoClear = true; } }
+  bild() {
+    this.pixel.value = this.r.domElement.height / 2; this.r.render(this.szene, this.kamera); if (!this.handAn || !this.ichSicht || this.mini) return;
+    // Die eigenen Hände stehen auf ihrer eigenen kleinen Bühne: Damit auch sie das Licht des Raums bekommen, sagt zumRaum, wo diese Bühne im Raum steht (vor den Augen)
+    LICHT.zumRaum.value.copy(this.kamera.matrixWorld); this.r.autoClear = false; this.r.clearDepth(); this.r.render(this.handSzene, this.handKamera); this.r.autoClear = true; LICHT.zumRaum.value.identity();
+  }
 
   // ---------- Licht und Schatten fürs Minispiel ----------
-  miniLicht(x, y, z, [lx, lz] = [-0.75, 0.75]) { if (this.dunkel) { this.himmel.intensity *= 2.1; this.sonne.intensity *= 1.5; } this.sonne.position.set(x + lx, y + 1.9, z + lz); this.sonne.target.position.set(x, y, z); this.sonne.shadow.intensity = 1; this.r.shadowMap.autoUpdate = true; this.schattenfang.position.set(x, y + 0.003, z); this.schattenfang.visible = true; }
-  weltLicht() { this.licht(); this.sonne.position.set(-2.5, 4.5, 4); this.sonne.target.position.set(0, 0, 0); this.sonne.shadow.intensity = 0; this.r.shadowMap.autoUpdate = false; this.schattenfang.visible = false; }
+  miniLicht(x, y, z, [lx, lz] = [-0.75, 0.75]) { LICHT.sondenKraft.value = (this.probenKraft || 0) * 0.3; LICHT.luft.value = 0.25; this.sonne.position.set(x + lx, y + 1.9, z + lz); this.sonne.target.position.set(x, y, z); this.sonne.shadow.intensity = 1; this.r.shadowMap.autoUpdate = true; this.schattenfang.position.set(x, y + 0.003, z); this.schattenfang.visible = true; }
+  weltLicht() { LICHT.luft.value = 1; this.licht(); this.sonne.position.set(-2.5, 4.5, 4); this.sonne.target.position.set(0, 0, 0); this.sonne.shadow.intensity = 0; this.r.shadowMap.autoUpdate = false; this.schattenfang.visible = false; }
 
   // ---------- Ereignisse ----------
   figur(m) { return m.wer ? this.figuren.get(m.wer) : m.g ? this.gaeste.get(m.g) : null; }

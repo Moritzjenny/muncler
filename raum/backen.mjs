@@ -13,8 +13,9 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { baum, macheSucher } from './strahlen.mjs';
 import { licht, RAEUME } from './licht.mjs';
-import { Bau } from '../src/gemeinsam/bau.js';
+import { Bau, MUSTER } from '../src/gemeinsam/bau.js';
 import { kreuz, einheit, zufall } from '../src/gemeinsam/form.js';
+import { RAUM } from '../src/gemeinsam/grundriss.js';
 
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const srgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -38,7 +39,7 @@ async function haupt() {
     // Stoffe stehen doppelt in der Liste: Nummer + S heisst «derselbe Stoff, aber nur in der Ich-Sicht zu sehen»
     const st = new Float32Array(new SharedArrayBuffer(S * 64));
     stoffe.forEach((s, i) => { for (const o of [i, i + S]) st.set([lin(s.f[0]), lin(s.f[1]), lin(s.f[2]), s.leucht, s.art === 'metall' ? 1 : s.art === 'glanz' ? 2 : 0, s.rau, s.nurIch || 0, s.fest ? 1 : 0], o * 8); });      // fest: bleibt genau in seiner Farbe, ohne Licht (die dunkle Kappe um einen Raum in der Farbe des Hintergrunds)
-    const nurIch = (s) => s >= S || !!stoffe[s].nurIch;
+    const nurIch = (s) => s >= S || !!stoffe[s].nurIch, nurIchStoff = (s) => !!s.nurIch;
     const von = new Uint16Array(new SharedArrayBuffer(alle.length * 2)); alle.forEach((d, i) => { von[i] = nr.get(d[3]); });
     const normale = (d) => einheit(kreuz([d[1][0] - d[0][0], d[1][1] - d[0][1], d[1][2] - d[0][2]], [d[2][0] - d[0][0], d[2][1] - d[0][1], d[2][2] - d[0][2]]));
     const nn = new Float32Array(new SharedArrayBuffer(alle.length * 12)); alle.forEach((d, i) => nn.set(normale(d), i * 3));
@@ -89,24 +90,24 @@ async function haupt() {
     { const neu = sichtbar.map(([t, a]) => [[pos[t[0]], pos[t[1]], pos[t[2]]], t[3], a && t[4] < S ? t[4] + S : t[4], [nor[t[0]], nor[t[1]], nor[t[2]]]]); pos.length = nor.length = sto.length = mit.length = 0; map.clear(); netz = neu.map(([d, n, s, en]) => dreh(d, n, s, en)); }
     const rechne = async () => {
       const a = farbe.length, n = pos.length - a; if (!n) return;
-      const ein = new Float32Array(new SharedArrayBuffer(n * 40)), raus = new Float32Array(new SharedArrayBuffer(n * 16)), zaehler = new Int32Array(new SharedArrayBuffer(4));
+      const ein = new Float32Array(new SharedArrayBuffer(n * 40)), raus = new Float32Array(new SharedArrayBuffer(n * 20)), zaehler = new Int32Array(new SharedArrayBuffer(4));
       for (let i = 0; i < n; i++) ein.set([...pos[a + i], ...nor[a + i], sto[a + i], ...mit[a + i]], i * 10);
       await alleArbeiter({ ein, raus, zaehler, n });
-      for (let i = 0; i < n; i++) farbe.push([raus[i * 4], raus[i * 4 + 1], raus[i * 4 + 2], raus[i * 4 + 3]]);
+      for (let i = 0; i < n; i++) farbe.push(Array.from(raus.subarray(i * 5, i * 5 + 5)));      // Farbe, ob der Punkt in einem Möbel steckt, und wie frei die Sonne ihn trifft
     };
     await rechne();
     for (const min of [0.3, 0.15, 0.075]) {            // feiner teilen, wo das Licht schnell wechselt (Schattenkanten)
-      teile((a, c) => { const l = weite(a, c); if (l < min) return false; const x = farbe[a], y = farbe[c]; if (!x || !y) return false; if (x[3] || y[3]) return l > (x[3] !== y[3] ? 0.09 : 0.45); const h = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]); return Math.abs(h(x) - h(y)) > (L.fein || 0.06) * (nurIch(sto[a]) && nurIch(sto[c]) ? L.feinIch || 1.5 : 1); });      // was nur die Ich-Sicht sieht, wird etwas gröber geteilt: Das spart Daten
+      teile((a, c) => { const l = weite(a, c); if (l < min) return false; const x = farbe[a], y = farbe[c]; if (!x || !y) return false; if (x[3] || y[3]) return l > (x[3] !== y[3] ? 0.09 : 0.45); if (l > 0.11 && Math.abs(x[4] - y[4]) > 0.3) return true; const h = (q) => Math.sqrt(0.3 * q[0] + 0.6 * q[1] + 0.1 * q[2]); return Math.abs(h(x) - h(y)) > (L.fein || 0.06) * (nurIch(sto[a]) && nurIch(sto[c]) ? L.feinIch || 1.5 : 1); });      // was nur die Ich-Sicht sieht, wird etwas gröber geteilt: Das spart Daten
       await rechne();
     }
     // Punkte, die unter einem Möbel stecken, übernehmen die Farbe ihrer freien Nachbarn (sonst schwarze Zacken)
     { const steckt = (t) => farbe[t[0]][3] || farbe[t[1]][3] || farbe[t[2]][3], frei = netz.filter((t) => !steckt(t)), halb = netz.filter(steckt), zuSehen = await sichten(halb); netz = frei.concat(halb.filter((_, i) => zuSehen[i] >= 0)); }
-    arbeit.forEach((w) => w.terminate());
+    const schein = await lichtdaten(RAEUME[name].baut === 'saal' ? 's' : 'k', L, alle, nurIchStoff, alleArbeiter); arbeit.forEach((w) => w.terminate());
     for (let mal = 0; mal < 12; mal++) {
       const nachbar = new Map();
       for (const t of netz) for (let i = 0; i < 3; i++) if (farbe[t[i]][3]) { let q = nachbar.get(t[i]); if (!q) nachbar.set(t[i], (q = [])); for (let j = 1; j < 3; j++) { const c = farbe[t[(i + j) % 3]]; if (!c[3]) q.push(c); } }
       if (!nachbar.size) break;
-      for (const [i, q] of nachbar) if (q.length) farbe[i] = [0, 1, 2].map((a) => (q.reduce((x, c) => x + c[a], 0) / q.length) * 0.97);      // kaum dunkler als die Nachbarn: Bei 0.82 ragten dunkle Zacken unter Bildern, Rahmen und Tafeln hervor (Moritz: «komische Dreiecke»)
+      for (const [i, q] of nachbar) if (q.length) { const m = (a) => q.reduce((x, c) => x + c[a], 0) / q.length; farbe[i] = [m(0) * 0.97, m(1) * 0.97, m(2) * 0.97, 0, m(4)]; }      // kaum dunkler als die Nachbarn: Bei 0.82 ragten dunkle Zacken unter Bildern, Rahmen und Tafeln hervor (Moritz: «komische Dreiecke»)
     }
     // Glätten: Jeder Punkt nimmt etwas von seinen Nachbarn auf derselben Fläche an. Ein einzelner dunkler Punkt am Rand eines Bildes oder einer Tafel zog sonst
     // spitze dunkle Zacken über die Wand (Moritz: «komische Dreiecke», an Menüplan, Abzug und Fensterband). Zwei Durchgänge nehmen ihnen drei Viertel der Schärfe
@@ -118,21 +119,41 @@ async function haupt() {
     // Beide Dateien teilen sich dasselbe Raster für die Orte: So passen ihre Kanten ohne Ritzen aneinander.
     // genau: Ein Ort im Freien ist viel grösser als eine Küche. Mit 14 Bit lägen die Punkte dort 2 mm auseinander, und Feines flimmert: Darum bekommt er 16
     const rand = { min: [9e9, 9e9, 9e9], max: [-9e9, -9e9, -9e9], stufen: RAEUME[name].genau ? 65535 : 16383 }; for (const t of netz) for (let i = 0; i < 3; i++) for (let a = 0; a < 3; a++) { const x = pos[t[i]][a]; if (x < rand.min[a]) rand.min[a] = x; if (x > rand.max[a]) rand.max[a] = x; }
-    schreibe(name, netz.filter((t) => !nurIch(t[4])), pos, nor, farbe, sto, stoffe, rand); schreibe(`${name}-ich`, netz.filter((t) => nurIch(t[4])), pos, nor, farbe, sto, stoffe, rand);
+    schreibe(name, netz.filter((t) => !nurIch(t[4])), pos, nor, farbe, sto, stoffe, rand, schein); schreibe(`${name}-ich`, netz.filter((t) => nurIch(t[4])), pos, nor, farbe, sto, stoffe, rand);
     console.log(`${name}: ${alle.length} Dreiecke, davon ${obenZahl} von oben und ${sichtbar.length - obenZahl} nur in der Ich-Sicht zu sehen → ${netz.length} gebacken (${netz.filter((t) => nurIch(t[4])).length} nur Ich-Sicht) in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
 }
 
-function schreibe(name, netz, pos, nor, farbe, sto, stoffe, { min, max, stufen }) {
+/**
+ * Was das Spiel ausser den Dreiecken über das Licht dieses Raums wissen muss: die vier stärksten Lampen (sie spiegeln sich in allem, was glänzt), die Sonne mit ihren Fenstern, die Lichtkegel,
+ * die Lichthöfe (um alles, was leuchtet) und die Lichtproben: ein Raster von Punkten, an denen gemessen ist, wie viel Licht aus welcher Richtung kommt. Danach richten sich Köche, Gäste und alle losen Dinge
+ */
+async function lichtdaten(raum, L, alle, nurIch, alleArbeiter) {
+  const R3 = (x) => Math.round(x * 1000) / 1000, W = RAUM[raum], zahl = (a, b) => Math.max(2, Math.round((b - a) / 0.6) + 1), von = [W.x0 + 0.25, 0.2, W.z0 + 0.25], bis = [W.x1 - 0.25, 1.8, W.z1 - 0.25], n = [zahl(von[0], bis[0]), 3, zahl(von[2], bis[2])], N = n[0] * n[1] * n[2];
+  const ein = new Float32Array(new SharedArrayBuffer(N * 12)), raus = new Float32Array(new SharedArrayBuffer(N * 52)), zaehler = new Int32Array(new SharedArrayBuffer(4)), ort = (i) => { const x = i % n[0], y = Math.floor(i / n[0]) % n[1], z = Math.floor(i / (n[0] * n[1])); return [x, y, z]; };
+  for (let i = 0; i < N; i++) ein.set(ort(i).map((q, a) => von[a] + ((bis[a] - von[a]) * q) / (n[a] - 1)), i * 3);
+  await alleArbeiter({ sonden: true, ein, raus, zaehler, n: N });
+  // Punkte, die in einem Möbel oder einer Wand stecken, übernehmen das Licht ihrer Nachbarn
+  const gut = Array.from({ length: N }, (_, i) => raus[i * 13 + 12] < 0.22); for (let mal = 0; mal < 20 && gut.includes(false); mal++) { const neu = []; for (let i = 0; i < N; i++) if (!gut[i]) { const a = ort(i), q = []; for (let j = 0; j < N; j++) if (gut[j]) { const c = ort(j); if (Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]) === 1) q.push(j); } if (q.length) neu.push([i, q]); } if (!neu.length) break; for (const [i, q] of neu) { for (let k = 0; k < 12; k++) raus[i * 13 + k] = q.reduce((s, j) => s + raus[j * 13 + k], 0) / q.length; gut[i] = true; } }
+  const mittel = [0, 4, 8].map((k) => { let s = 0; for (let i = 0; i < N; i++) s += raus[i * 13 + k]; return R3(s / N); }), proben = Buffer.alloc(N * 24); for (let i = 0; i < N; i++) for (let k = 0; k < 12; k++) proben.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(raus[i * 13 + k] * 4096))), (i * 12 + k) * 2);
+  // Lichthöfe: leuchtende Dreiecke, die nah beieinander liegen, sind eine Lampe. Himmel, Fernes und grosse leuchtende Flächen nicht
+  const H = []; for (const d of alle) { const s = d[3]; if (s.leucht < 1.4 || s.fest) continue; const p = [0, 1, 2].map((a) => (d[0][a] + d[1][a] + d[2][a]) / 3); let h = H.find((h) => h.s === s && Math.hypot(h.p[0] - p[0], h.p[1] - p[1], h.p[2] - p[2]) < 0.3); if (!h) H.push((h = { s, n: 0, p, sum: [0, 0, 0], min: [9e9, 9e9, 9e9], max: [-9e9, -9e9, -9e9] })); h.n++; for (let a = 0; a < 3; a++) { h.sum[a] += p[a]; h.p[a] = h.sum[a] / h.n; for (let e = 0; e < 3; e++) { h.min[a] = Math.min(h.min[a], d[e][a]); h.max[a] = Math.max(h.max[a], d[e][a]); } } }
+  const hof = H.map((h) => ({ ...h, g: Math.hypot(...h.max.map((x, a) => x - h.min[a])) })).filter((h) => h.g < 1 && Math.hypot(h.p[0], h.p[2]) < 13).map((h) => { const [x, , z] = h.p, o = h.max[1]; let decke = 99; for (const d of alle) { if (d[3] === h.s) continue; const y = Math.min(d[0][1], d[1][1], d[2][1]); if (y > o - 0.02 && y < Math.min(decke, o + 0.35) && Math.min(d[0][0], d[1][0], d[2][0]) <= x && Math.max(d[0][0], d[1][0], d[2][0]) >= x && Math.min(d[0][2], d[1][2], d[2][2]) <= z && Math.max(d[0][2], d[1][2], d[2][2]) >= z && Math.max(d[0][0], d[1][0], d[2][0]) - Math.min(d[0][0], d[1][0], d[2][0]) > 0.6) decke = y; }
+    return [...h.p.map(R3), R3(0.18 + h.g * 0.75), R3(Math.min(1, h.s.leucht / 4) / (1 + 1.6 * Math.max(0, h.g - 0.12))), ...h.s.f.map(R3), nurIch(h.s) ? 1 : 0, R3(decke)]; });      // decke: Hängt die Lampe an ihr? Dann hört dort auch der Hof auf
+  return { daten: { lampen: L.lampen.slice().sort((a, b) => b.staerke - a.staerke).slice(0, 4).map((l) => [...l.ort, l.staerke, ...l.farbe].map(R3)), sonne: L.sonne ? { ...L.sonne, zur: einheit(L.sonne.zur).map(R3) } : null, kegel: L.kegel || [], luft: L.luft || [], hof, sonden: { n, von: von.map(R3), bis: bis.map(R3), mittel } }, proben };
+}
+
+function schreibe(name, netz, pos, nor, farbe, sto, stoffe, { min, max, stufen }, schein = null) {
   const neu = new Map(), vp = [], vc = [], ind = [];
   for (const t of netz) for (let i = 0; i < 3; i++) {
-    const p = pos[t[i]], w = nor[t[i]].map((x) => Math.round(x * 127) & 255), c = farbe[t[i]].slice(0, 3).map((x) => Math.max(0, Math.min(255, Math.round(srgb(x) * 255)))), q = stoffe[sto[t[i]] % stoffe.length], m = q.muster + 16 * (q.leucht ? 3 : q.art === 'metall' ? 2 : q.art === 'glanz' ? 1 : 0);      // Muster und Art in einer Zahl: So weiss die Grafikkarte, was glänzt
-    const k = p.map((x) => Math.round(x * 2000)).join() + '|' + c.map((x) => x >> 2).join() + '|' + m + '|' + w;       // fast gleiche Punkte zusammenlegen
-    let j = neu.get(k); if (j === undefined) { j = vp.length; neu.set(k, j); vp.push(p); vc.push([...c, m, ...w]); }
+    const p = pos[t[i]], w = nor[t[i]].map((x) => Math.round(x * 127) & 255), q = stoffe[sto[t[i]] % stoffe.length], c = q.muster === MUSTER.himmel ? q.f.map((x) => Math.round(x * 255)) : farbe[t[i]].slice(0, 3).map((x) => Math.max(0, Math.min(255, Math.round(srgb(x) * 255)))),      // Der Himmel leuchtet in den Raum, bleibt selbst aber in seiner Farbe: Sonst wäre er reinweiss
+      m = q.muster + 64 * (q.leucht ? 3 : q.art === 'metall' ? 2 : q.art === 'glanz' ? 1 : 0), so = Math.round(Math.max(0, Math.min(1, farbe[t[i]][4] ?? 1)) * 127);      // Muster und Art in einer Zahl: So weiss die Grafikkarte, was glänzt. so: wie frei die Sonne diesen Punkt trifft
+    const k = p.map((x) => Math.round(x * 2000)).join() + '|' + c.map((x) => x >> 2).join() + '|' + m + '|' + w + '|' + (so >> 2);       // fast gleiche Punkte zusammenlegen
+    let j = neu.get(k); if (j === undefined) { j = vp.length; neu.set(k, j); vp.push(p); vc.push([...c, m, ...w, so]); }
     ind.push(j);
   }
   const nV = vp.length, nI = ind.length;
-  const kopf = Buffer.alloc(40); kopf.writeUInt32LE(0x4d434e33, 0); kopf.writeUInt32LE(nV, 4); kopf.writeUInt32LE(nI, 8); kopf.writeUInt32LE(stufen, 12);
+  const kopf = Buffer.alloc(40); kopf.writeUInt32LE(0x4d434e34, 0); kopf.writeUInt32LE(nV, 4); kopf.writeUInt32LE(nI, 8); kopf.writeUInt32LE(stufen, 12);
   for (let a = 0; a < 3; a++) { kopf.writeFloatLE(min[a], 16 + a * 4); kopf.writeFloatLE(max[a] - min[a], 28 + a * 4); }
   // Punkte stehen in der Reihenfolge ihres ersten Gebrauchs: der Abstand zum neuesten Punkt ist meist sehr klein
   const ebene = (werte, bytes) => { const n = werte.length, aus = Buffer.alloc(n * bytes); for (let i = 0; i < n; i++) for (let b = 0; b < bytes; b++) aus[b * n + i] = (werte[i] >>> (8 * b)) & 255; return aus; };
@@ -140,9 +161,9 @@ function schreibe(name, netz, pos, nor, farbe, sto, stoffe, { min, max, stufen }
   const zick = (d, bits) => { const h = 1 << (bits - 1), m = (1 << bits) - 1; d = ((d + h) & m) - h; return (d << 1) ^ (d >> 31); };
   const teile = [kopf, ebene(iz, 3)];
   for (let a = 0; a < 3; a++) { let alt = 0; teile.push(ebene(vp.map((p) => { const q = Math.round(((p[a] - min[a]) / (max[a] - min[a])) * stufen), d = zick(q - alt, 16); alt = q; return d; }), 2)); }
-  for (let a = 0; a < 7; a++) { let alt = 0; teile.push(ebene(vc.map((c) => { const d = zick(c[a] - alt, 8) & 255; alt = c[a]; return d; }), 1)); }
-  // Die vier stärksten Lampen reisen mit: Sie spiegeln sich im Spiel in allem, was glänzt
-  const lampen = licht(name.replace(/-ich$/, '')).lampen.slice().sort((a, b) => b.staerke - a.staerke).slice(0, 4), lb = Buffer.alloc(1 + lampen.length * 28); lb[0] = lampen.length; lampen.forEach((l, i) => [...l.ort, l.staerke, ...l.farbe].forEach((x, j) => lb.writeFloatLE(x, 1 + i * 28 + j * 4))); teile.push(lb);
+  for (let a = 0; a < 8; a++) { let alt = 0; teile.push(ebene(vc.map((c) => { const d = zick(c[a] - alt, 8) & 255; alt = c[a]; return d; }), 1)); }
+  // Ganz hinten: die Lichtdaten als Text (davor seine Länge), dann die Lichtproben
+  const text = Buffer.from(schein ? JSON.stringify(schein.daten) : ''), laenge = Buffer.alloc(4); laenge.writeUInt32LE(text.length); teile.push(laenge, text, ...(schein ? [schein.proben] : []));
   const alles = Buffer.concat(teile);
   writeFileSync(new URL(`../web/raum-${name}.bin`, import.meta.url), alles);
   console.log(`  ${name}: ${nV} Punkte, ${(alles.length / 1024).toFixed(0)} KB, gepackt ${(gzipSync(alles, { level: 9 }).length / 1024).toFixed(0)} KB`);
@@ -167,6 +188,15 @@ function arbeiter() {
     ziel[0] = R; ziel[1] = G; ziel[2] = C;
   };
   const D = [0, 0, 0], H = [0, 0, 0];
+  // Wie frei liegt der Punkt zur Sonne hin? Gesucht wird nur bis knapp vor das Fenster: Seine Form zeichnet das Spiel selbst, gestochen scharf. Hier zählen die Möbel, die im Weg stehen
+  const SO = L.sonne && { ...L.sonne, zur: einheit(L.sonne.zur) }, sonnig = (px, py, pz, nx, ny, nz) => {
+    if (!SO) return 1; const [lx, ly, lz] = SO.zur; if (nx * lx + ny * ly + nz * lz <= 0) return 1;
+    for (const f of SO.fenster) {
+      const x = f.achse === 'x', a = x ? lx : lz, t = (f.bei - (x ? px : pz)) / a; if (!(t > 0.05)) continue; const q = x ? pz + lz * t : px + lx * t, y = py + ly * t; if (q < f.von - 0.45 || q > f.bis + 0.45 || y < f.y[0] - 0.45 || y > f.y[1] + 0.45) continue;
+      const weit = t - 0.15 / Math.abs(a); if (weit < 0.03) return 1; let frei = 0; for (let k = 0; k < 14; k++) { const dx = lx + (r() - 0.5) * 0.035, dy = ly + (r() - 0.5) * 0.035, dz = lz + (r() - 0.5) * 0.035, l = Math.hypot(dx, dy, dz); if (!suche(px, py, pz, dx / l, dy / l, dz / l, weit, aus, true)) frei++; } return frei / 14;
+    }
+    return 1;
+  };
   // Wie hell ist es in Richtung d? (leucht: leuchtende Dinge mitzählen)
   const blick = (px, py, pz, dx, dy, dz, leucht, ziel) => {
     if (!suche(px, py, pz, dx, dy, dz, 60, aus, false)) { env(dx, dy, dz, ziel); return; }
@@ -198,8 +228,23 @@ function arbeiter() {
     for (let a; (a = Atomics.add(zaehler, 0, 400)) < n;) for (let i = a; i < Math.min(n, a + 400); i++) { const d = ein.subarray(i * 13, i * 13 + 13); raus[i] = !d[12] && gesehen(d, L.kameras, sucheO) ? 0 : gesehen(d, ichK, sucheI) ? 1 : -1; }
     parentPort.postMessage('fertig');
   };
+  // Lichtproben: Aus 500 Richtungen wird gemessen, wie hell es ist, und in vier Zahlen je Farbe gefasst (Grundhelligkeit und wohin es heller wird). Dazu die Lampen, jede als Licht aus ihrer Richtung
+  const messen = ({ ein, raus, zaehler, n }) => {
+    suche = sucheB; const Z = [0, 0, 0], N = 500, g = Math.PI * (3 - Math.sqrt(5));
+    for (let i; (i = Atomics.add(zaehler, 0, 1)) < n;) {
+      const px = ein[i * 3], py = ein[i * 3 + 1], pz = ein[i * 3 + 2], e = new Float64Array(13);
+      for (let k = 0; k < N; k++) {
+        const y = 1 - (2 * (k + 0.5)) / N, q = Math.sqrt(1 - y * y), x = q * Math.cos(k * g), z = q * Math.sin(k * g);
+        if (suche(px, py, pz, x, y, z, 0.7, aus, false)) { const j = aus[1] * 3; if (nn[j] * x + nn[j + 1] * y + nn[j + 2] * z > 0) e[12] += 1 / N; }      // von innen getroffen: Der Punkt steckt in etwas
+        blick(px, py, pz, x, y, z, false, Z); for (let c = 0; c < 3; c++) { const v = Math.min(3, Z[c]) / N; e[c * 4] += v; e[c * 4 + 1] += 2 * v * x; e[c * 4 + 2] += 2 * v * y; e[c * 4 + 3] += 2 * v * z; }
+      }
+      for (const l of lampen) for (let k = 0; k < 16; k++) { let x = l.ort[0] - px + (r() - 0.5) * 2 * l.radius, y = l.ort[1] - py + (r() - 0.5) * 2 * l.radius, z = l.ort[2] - pz + (r() - 0.5) * 2 * l.radius; const d2 = x * x + y * y + z * z, d = Math.sqrt(d2), v = Math.min(3, l.staerke / (d2 + Math.max(0.3, l.weich ?? 0.15))) / 16; if (suche(px, py, pz, x / d, y / d, z / d, Math.max(0.01, d - (l.frei ?? 0.12)), aus, true)) continue; for (let c = 0; c < 3; c++) { const f = v * l.farbe[c]; e[c * 4] += f / 4; e[c * 4 + 1] += (f / 2) * (x / d); e[c * 4 + 2] += (f / 2) * (y / d); e[c * 4 + 3] += (f / 2) * (z / d); } }
+      raus.set(e, i * 13);
+    }
+    parentPort.postMessage('fertig');
+  };
   parentPort.on('message', (was) => {
-    if (was.sehen) return sehen(was);
+    if (was.sehen) return sehen(was); if (was.sonden) return messen(was);
     const { ein, raus, zaehler, n } = was;
     const Z = [0, 0, 0], g = (Math.sqrt(5) - 1) / 2;
     for (;;) {
@@ -209,8 +254,8 @@ function arbeiter() {
         // ein Hauch zur Mitte des Dreiecks hin, damit der Punkt nicht in der Nachbarwand steckt
         const zx = ein[o + 7] - ein[o], zy = ein[o + 8] - ein[o + 1], zz = ein[o + 9] - ein[o + 2], zl = Math.hypot(zx, zy, zz) || 1, e = Math.min(0.012, zl * 0.2) / zl;
         const px = ein[o] + zx * e + nx * 0.004, py = ein[o + 1] + zy * e + ny * 0.004, pz = ein[o + 2] + zz * e + nz * 0.004;
-        raus[i * 4 + 3] = suche(px, py, pz, nx, ny, nz, 0.14, aus, true) && zl > 0.05 ? 1 : 0;
-        if (st[s + 7]) { raus[i * 4] = st[s]; raus[i * 4 + 1] = st[s + 1]; raus[i * 4 + 2] = st[s + 2]; raus[i * 4 + 3] = 0; continue; }
+        raus[i * 5 + 3] = suche(px, py, pz, nx, ny, nz, 0.14, aus, true) && zl > 0.05 ? 1 : 0; raus[i * 5 + 4] = sonnig(px, py, pz, nx, ny, nz);
+        if (st[s + 7]) { raus[i * 5] = st[s]; raus[i * 5 + 1] = st[s + 1]; raus[i * 5 + 2] = st[s + 2]; raus[i * 5 + 3] = 0; continue; }
         const metall = st[s + 4] === 1, glanz = st[s + 4] === 2, leucht = st[s + 3];
         let tx = Math.abs(nx) < 0.8 ? 1 : 0, ty = tx ? 0 : 1, tz = 0, c = tx * nx + ty * ny; tx -= nx * c; ty -= ny * c; tz = -nz * c; const tl = Math.hypot(tx, ty, tz); tx /= tl; ty /= tl; tz /= tl;
         const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
@@ -239,7 +284,7 @@ function arbeiter() {
         for (let h = 0; h < 3; h++) {
           const alb = st[s + h], diff = (E[h] + D[h]) * alb * (metall ? 0.35 : 1);
           const x = (diff + F[h] + leucht * alb) * L.belichtung;
-          raus[i * 4 + h] = x < 0.6 ? x : 0.6 + 0.4 * (1 - Math.exp(-(x - 0.6) / 0.4));       // Lichter weich auslaufen lassen
+          raus[i * 5 + h] = x < 0.6 ? x : 0.6 + 0.4 * (1 - Math.exp(-(x - 0.6) / 0.4));       // Lichter weich auslaufen lassen
         }
       }
     }

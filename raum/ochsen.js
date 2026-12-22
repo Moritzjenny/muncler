@@ -7,7 +7,7 @@ import { THEKE, TISCH, STUHL } from '../src/gemeinsam/grundriss.js';
 import { zufall } from '../src/gemeinsam/form.js';
 import { OCHSEN } from '../src/gemeinsam/orte/ochsen.js';
 import { F } from './farben.js';
-import { aussen, kiste, tellerstapel, topf, haengepfanne, haengelampe, pfeffermuehle, kerze, nurIch } from './teile.js';
+import { aussen, kiste, tellerstapel, topf, haengepfanne, haengelampe, pfeffermuehle, kerze, nurIch, himmelsband } from './teile.js';
 import { schrift } from './schrift.js';
 
 const PL = OCHSEN.plan, S = PL.STATIONEN, K = PL.RAUM.k, G = PL.RAUM.s, P2 = Math.PI / 2;
@@ -19,7 +19,7 @@ const LUKE = [PL.DURCHREICHE[0] + 0.03, PL.DURCHREICHE[2] - 0.03, 0.745, 1.78]; 
 const EIN = [PL.EINGANG.at(-1)[0] - 0.58, PL.EINGANG.at(-1)[0] + 0.58];                    // der Eingang in der Rückwand der Stube
 const FENSTER = [[-3.45, -2.35], [-1.45, -0.35]], FY = [1.12, 2.02], FZ = [-2.0, -0.9];   // Fenster in der Rückwand (von x, bis x), ihre Höhe, und das Fenster in der rechten Wand (von z, bis z)
 const A = {
-  putz: stoff(0xf3e4c6), decke: stoff(0xf4e6cb, { leucht: 0.14 }), taefer: stoff(0x7d4a29, { muster: M.bretter }), balken: stoff(0x5b3520, { muster: M.holzX }), balkenZ: stoff(0x5b3520, { muster: M.holzZ }),
+  putz: stoff(0xf3e4c6, { muster: M.putz }), decke: stoff(0xf4e6cb, { leucht: 0.14, muster: M.putz }), taefer: stoff(0x7d4a29, { muster: M.bretter }), balken: stoff(0x5b3520, { muster: M.holzX }), balkenZ: stoff(0x5b3520, { muster: M.holzZ }),
   leiste: stoff(0x6b3e22, { muster: M.holzX }), leisteZ: stoff(0x6b3e22, { muster: M.holzZ }), diele: [0.9, 0.96, 1, 1.05, 1.1].map((h) => stoff([0.64 * h, 0.42 * h, 0.235 * h], { muster: M.holzX })),
   salbei: stoff(0x6f9560), salbeiHell: stoff(0x86ab72), salbeiDunkel: stoff(0x4f7347), platte: stoff(0xdba865, { muster: M.holzX }), platteZ: stoff(0xdba865, { muster: M.holzZ }), stuhl: stoff(0x9a5a2e, { muster: M.holzX }), herz: stoff(0x4a2a18),
   tischholz: stoff(0x8a4f2a, { muster: M.holzX }), bank: stoff(0x7a4526, { muster: M.holzX }), bankZ: stoff(0x7a4526, { muster: M.holzZ }), polster: stoff(0x2f6b45), buffet: stoff(0x6e3f24, { muster: M.bretter }), buffetFeld: stoff(0x82502e, { muster: M.holzX }),
@@ -27,12 +27,12 @@ const A = {
   ofen: stoff(0x2c7046, { art: 'glanz' }), ofenHell: stoff(0x3c8a58, { art: 'glanz' }), ofenDunkel: stoff(0x1d4e31, { art: 'glanz' }), glut: stoff(0xff8a2a, { leucht: 2.6 }), glutHell: stoff(0xffd060, { leucht: 3.2 }),
   karoRot: stoff(0xc8332c), karoRosa: stoff(0xe58b82), karoWeiss: stoff(0xf8f0e2), tuer: stoff(0x2c5237, { art: 'glanz' }), tuerHell: stoff(0x3a6a48, { art: 'glanz' }), rahmen: stoff(0xb9742f, { muster: M.holzX }), passholz: stoff(0xe0a23a, { art: 'glanz' }),
   steingut: stoff(0xe6dcc6, { art: 'glanz' }), blau: stoff(0x3f5f9a, { art: 'glanz' }), mus: stoff(0xe9b84a, { art: 'glanz' }), hoernli: stoff(0xf0d488), blech: stoff(0xb9b2a6, { art: 'metall', rau: 0.5 }), dose: stoff(0xb6392c, { art: 'glanz' }),
-  wurst: stoff(0xc98a6a, { art: 'glanz' }), zwiebel: stoff(0xc9762c, { art: 'glanz' }), rinde: stoff(0x6a4a30), scheit: stoff(0xdcb47c, { muster: M.stirnholz }), korb: stoff(0xc19552), korbDunkel: stoff(0x8f6a34),
-  glas: stoff(0xdcecec, { art: 'glanz' }), flasche: stoff(0x2f6a3c, { art: 'glanz' }), ton: stoff(0xb86a3c), erde: stoff(0x3a2a20), blatt: stoff(0x4f9a3b), blattDunkel: stoff(0x3a7c33), bluete: stoff(0xe2322c, { leucht: 0.25 }),
+  wurst: stoff(0xc98a6a, { art: 'glanz' }), zwiebel: stoff(0xc9762c, { art: 'glanz' }), rinde: stoff(0x6a4a30), scheit: stoff(0xdcb47c), korb: stoff(0xc19552), korbDunkel: stoff(0x8f6a34),
+  glas: stoff(0xdcecec, { art: 'glanz' }), flasche: stoff(0x2f6a3c, { art: 'glanz' }), ton: stoff(0xb86a3c), erde: stoff(0x3a2a20), blatt: stoff(0x4f9a3b, { muster: M.laub }), blattDunkel: stoff(0x3a7c33, { muster: M.laub }), bluete: stoff(0xe2322c, { leucht: 0.25, muster: M.bluete }),
   loden: stoff(0x4a5a3c), hut: stoff(0x3d5a36), filz: stoff(0x6a2a24), tafel: stoff(0x232b28), kreide: stoff(0xf2ecdc), karte: stoff(0xfaf5e8), brezel: stoff(0xb8732e, { art: 'glanz' }), laeufer: stoff(0xa3262c, { muster: M.teppich }), laeuferRand: stoff(0xd9a23a),
   himmelOben: stoff(0x9fcfe8, { leucht: 1.2 }), himmelMitte: stoff(0xd3e6dc, { leucht: 1.2 }), himmelUnten: stoff(0xffe3ac, { leucht: 1.25 }), berg: stoff(0x8fa9bb, { leucht: 0.75 }), schnee: stoff(0xf3f3f0, { leucht: 0.9 }),
-  huegel: stoff(0x86b45c, { leucht: 0.6 }), huegelNah: stoff(0x5f9a4c, { leucht: 0.5 }), wiese: stoff(0x7fb052, { leucht: 0.42 }), kies: stoff(0xdcc496, { leucht: 0.4 }), haus: stoff(0xf4ead4, { leucht: 0.7 }), dach: stoff(0xb5482c, { leucht: 0.5 }),
-  baum: stoff(0x4a8a3c, { leucht: 0.4 }), baumHerbst: stoff(0xe09a2c, { leucht: 0.5 }), stamm: stoff(0x6a4a30, { leucht: 0.3 }), zaun: stoff(0xb98a56, { leucht: 0.35 }),
+  huegel: stoff(0x86b45c, { leucht: 0.6 }), huegelNah: stoff(0x5f9a4c, { leucht: 0.5, muster: M.gras }), wiese: stoff(0x7fb052, { leucht: 0.42, muster: M.gras }), kies: stoff(0xdcc496, { leucht: 0.4 }), haus: stoff(0xf4ead4, { leucht: 0.7 }), dach: stoff(0xb5482c, { leucht: 0.5 }),
+  baum: stoff(0x4a8a3c, { leucht: 0.4, muster: M.laub }), baumHerbst: stoff(0xe09a2c, { leucht: 0.5, muster: M.laub }), stamm: stoff(0x6a4a30, { leucht: 0.3 }), zaun: stoff(0xb98a56, { leucht: 0.35 }),
   stube: stoff(0xf3dcae, { leucht: 0.5 }), stubeHolz: stoff(0x7d4a29, { leucht: 0.3 }), bildHimmel: stoff(0xbfdcee), bildWiese: stoff(0x8ab85e), ochs: stoff(0x8a5a36),
 };
 const karo = (i, j) => (i % 2 && j % 2 ? A.karoRot : (i + j) % 2 ? A.karoRosa : A.karoWeiss);
@@ -267,7 +267,7 @@ function draussen(b) {
   const z0 = G.z0, zf = z0 - 3.4, x0 = G.x0 - 0.8, x1 = G.x1 + 2.6, yo = OBEN - 0.04, zr = 0.3, r = zufall(17);
   b.mit(A.wiese).weg([[x0, 0, zf], [x1, 0, zf], [x1, 0, z0], [x0, 0, z0]], [0, -9, 0]); b.weg([[G.x1, 0, z0], [x1, 0, z0], [x1, 0, zr], [G.x1, 0, zr]], [0, -9, 0]);
   b.mit(A.kies).weg([[EIN[0] - 0.15, 0.004, z0 - 1.3], [EIN[1] + 0.15, 0.004, z0 - 1.3], [EIN[1] + 0.15, 0.004, z0], [EIN[0] - 0.15, 0.004, z0]], [0, -9, 0]); b.weg([[EIN[1] + 0.15, 0.004, z0 - 1.3], [x1, 0.004, z0 - 1.3], [x1, 0.004, z0 - 0.42], [EIN[1] + 0.15, 0.004, z0 - 0.42]], [0, -9, 0]);
-  const band = (p, q, hinter) => [[0, 0.5, A.huegel], [0.5, 1.15, A.himmelUnten], [1.15, 1.9, A.himmelMitte], [1.9, yo, A.himmelOben]].forEach(([u, v, s]) => b.mit(s).weg([[p[0], u, p[1]], [q[0], u, q[1]], [q[0], v, q[1]], [p[0], v, p[1]]], hinter));
+  const band = (p, q, hinter) => { b.mit(A.huegel).weg([[p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], 0.5, q[1]], [p[0], 0.5, p[1]]], hinter); himmelsband(b, p, q, hinter, [[0.5, 0xffe3ac], [1.2, 0xf1e6c4], [1.75, 0xd3e6dc], [2.6, 0x9fcfe8], [yo, 0x86bfe2]], 1.2); };
   band([x0, zf], [x1, zf], [0, 1, zf - 9]); band([x0, z0], [x0, zf], [x0 - 9, 1, 0]); band([x1, zf], [x1, zr], [x1 + 9, 1, 0]); band([G.x1, zr], [x1, zr], [0, 1, zr + 9]); b.mit(A.himmelOben).weg([[x0, yo, zf], [x1, yo, zf], [x1, yo, z0], [x0, yo, z0]], [0, 99, 0]); b.weg([[G.x1, yo, z0], [x1, yo, z0], [x1, yo, zr], [G.x1, yo, zr]], [0, 99, 0]);
   // Berge, Hügel, das Dorf
   b.mit(A.berg); for (const [a, h, w] of [[-4.6, 1.75, 1.5], [-2.2, 2.05, 1.7], [0.6, 1.7, 1.6], [3.4, 1.95, 1.8], [5.9, 1.6, 1.4]]) { b.mit(A.berg).prisma([[a - w, 0.4], [a + w, 0.4], [a, h]], zf + 0.01, zf + 0.03); b.mit(A.schnee).prisma([[a - w * 0.2, 0.4 + (h - 0.4) * 0.8], [a + w * 0.2, 0.4 + (h - 0.4) * 0.8], [a, h]], zf + 0.03, zf + 0.04); }

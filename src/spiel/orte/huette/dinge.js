@@ -40,8 +40,8 @@ export const beigenScheit = (samen = 0) => bauen((b) => { b.drehZ(Math.PI / 2); 
 
 /** Die Kuhglocke an der Ausgabe: Ein Balken ragt aus der Wand (nach +x), daran hängt am Lederriemen die Glocke. Die Glocke selbst schwingt: userData.glocke */
 export function kuhglocke() {
-  const g = bauen((b) => { b.mit(BALKEN).kasten(0, -0.03, -0.03, 0.3, 0.03, 0.03, 0.008); b.prisma([[0, -0.03], [0.16, -0.03], [0, -0.2]], -0.02, 0.02, 0); }, true, true);
-  const h = bauen((b) => { b.mit(LEDER).kasten(-0.035, -0.1, -0.012, 0.035, 0, 0.012, 0.004); b.mit(MESSING).dreh([[0.036, -0.1], [0.05, -0.12], [0.085, -0.25], [0.09, -0.262], [0.078, -0.262], [0.07, -0.25], [0, -0.25]], 10); b.mit(EISEN).rohr([[0, -0.2, 0], [0, -0.275, 0]], 0.008, 5); b.bei(0, -0.285, 0, () => b.kugel(0.018, 1, 0)); }, true, true);
+  const g = bauen((b) => { b.mit(BALKEN).kasten(0, -0.03, -0.03, 0.3, 0.03, 0.03, 0.008); b.prisma([[0, -0.2], [0.16, -0.03], [0, -0.03]], -0.02, 0.02, 0); }, true, true);
+  const h = bauen((b) => { b.mit(LEDER).kasten(-0.035, -0.1, -0.012, 0.035, 0, 0.012, 0.004); b.mit(MESSING).dreh([[0, -0.13], [0.04, -0.14], [0.07, -0.25], [0.078, -0.262], [0.09, -0.262], [0.085, -0.25], [0.05, -0.12], [0.036, -0.1], [0, -0.098]], 14); b.mit(EISEN).rohr([[0, -0.2, 0], [0, -0.275, 0]], 0.008, 5); b.bei(0, -0.285, 0, () => b.kugel(0.018, 1, 0)); }, true, true);
   h.position.set(0.24, -0.03, 0); g.add(h); g.userData.glocke = h; return g;
 }
 

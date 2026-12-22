@@ -217,7 +217,11 @@ function efeu(b, l, samen) {
   for (let i = 0; i < 9; i++) b.bei((b.r() - 0.5) * 0.26, 0.16 + b.r() * 0.1, (b.r() - 0.5) * 0.24, () => blatt(b, 0.1));
   for (let k = 0; k < 4; k++) { const x = -0.18 + k * 0.12, n = Math.round((l * (0.6 + b.r() * 0.5)) / 0.1); for (let i = 0; i < n; i++) b.bei(x + Math.sin(i * 1.7 + k) * 0.05, 0.12 - i * 0.1, 0.16 + Math.min(i, 2) * 0.03 + (b.r() - 0.5) * 0.04, () => blatt(b, 0.075)); }
 }
-function blatt(b, g) { b.mit(b.r() < 0.5 ? F.blatt : F.blattDunkel); b.drehY((b.r() - 0.5) * 1.4); b.drehX(0.4 + (b.r() - 0.5) * 0.9); b.drehZ((b.r() - 0.5) * 1.2); const z = g * 0.25; b.weg([[0, g, 0], [-g * 0.75, 0.1 * g, z * 0.3], [0, -g * 0.2, z]], [0, 0, -1]); b.weg([[0, g, 0], [0, -g * 0.2, z], [g * 0.75, 0.1 * g, z * 0.3]], [0, 0, -1]); b.weg([[-g * 0.75, 0.1 * g, z * 0.3], [0, -g, 0], [0, -g * 0.2, z]], [0, 0, -1]); b.weg([[0, -g * 0.2, z], [0, -g, 0], [g * 0.75, 0.1 * g, z * 0.3]], [0, 0, -1]); }
+/** Ein Efeublatt aus vier Dreiecken, von beiden Seiten zu sehen */
+function blatt(b, g) {
+  b.mit(b.r() < 0.5 ? F.blatt : F.blattDunkel); b.drehY((b.r() - 0.5) * 1.4); b.drehX(0.4 + (b.r() - 0.5) * 0.9); b.drehZ((b.r() - 0.5) * 1.2); const z = g * 0.25, o = [0, g, 0], u = [0, -g, 0], m = [0, -g * 0.2, z], l = [-g * 0.75, 0.1 * g, z * 0.3], r = [g * 0.75, 0.1 * g, z * 0.3];
+  for (const hinter of [-1, 1]) for (const p of [[o, l, m], [o, m, r], [l, u, m], [m, u, r]]) b.weg(p, [0, 0, hinter * 9]);
+}
 
 function rechts(b) {
   b.bei(R.x1, 0, 0, () => {

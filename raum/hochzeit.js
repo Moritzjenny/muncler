@@ -13,20 +13,20 @@ const H = 2.45, FIRST_K = 3.45, FIRST_G = 3.85, TH = 2.05, THEKE = 0.74;      //
 // VK: die Vorderwand des Küchenzelts, nur in der Ich-Sicht. VORN: Bis dorthin reichen Boden und Seitenwände im Blick von oben (im Hochformat sieht die Kamera weit nach vorne)
 const VK = K.z1 + 0.55, VORN = 5.6, WAND = 0.16, VG = G.z1 + WAND, DX = G.tuer - K.tuer, DZ = G.z1 - K.z0;      // Vorderwand des Küchenzelts (nur Ich-Sicht), Sockel vorne im Festzelt
 const F0 = 0.25, F1 = 2.75, FY0 = 0.95, FY1 = 2.0;      // die aufgerollte Zeltbahn links im Küchenzelt: von z bis z, von y bis y
-const FERN = new Map(), fern = (f) => FERN.get(f) || (FERN.set(f, stoff(f, { fest: true, grob: true })), FERN.get(f)), heller = (s, k) => ({ ...s, f: s.f.map((c) => Math.min(1, c * k)) });
+const FERN = new Map(), fern = (f, muster = 0) => FERN.get(f + '|' + muster) || (FERN.set(f + '|' + muster, stoff(f, { fest: true, grob: true, muster })), FERN.get(f + '|' + muster)), heller = (s, k) => ({ ...s, f: s.f.map((c) => Math.min(1, c * k)) });
 const A = {
   zelt: stoff(0xffebd1, { muster: M.stoffbahn }), zeltFalte: stoff(0xf2d9b8, { muster: M.stoffbahn }), dach: stoff(0xfff0d8, { leucht: 0.42, muster: M.stoffbahn }), naht: stoff(0xe2cba6), dachAussen: stoff(0xf7e4c6, { muster: M.stoffbahn }),
   messing: stoff(0xcd963e, { art: 'metall', rau: 0.4 }), gold: stoff(0xe9b54c, { art: 'metall', rau: 0.33 }), stahl: stoff(0xb9b4ac, { art: 'metall', rau: 0.42 }), stahlDunkel: stoff(0x8c8780, { art: 'metall', rau: 0.6 }), eisen: stoff(0x2f2b2a, { art: 'metall', rau: 0.6 }),
-  rose: stoff(0xdb8b8b), roseHell: stoff(0xf3b9b4), roseDunkel: stoff(0xc2656f), creme: stoff(0xfff4e2), blatt: stoff(0x617343), blattHell: stoff(0x7f9455), blattDunkel: stoff(0x4a5c36),
-  rasen: stoff(0x71854a, { muster: M.teppich }), rasen2: stoff(0x6a7e45, { muster: M.teppich }), rasenFern: stoff(0x71854a, { grob: true }), ufer: stoff(0xc8b88c, { grob: true }), kante: stoff(0x7a4628, { muster: M.holzX }), kanteZ: stoff(0x7a4628, { muster: M.holzZ }),
+  rose: stoff(0xdb8b8b), roseHell: stoff(0xf3b9b4), roseDunkel: stoff(0xc2656f), creme: stoff(0xfff4e2), geschenk: stoff(0x7f9455), blatt: stoff(0x617343, { muster: M.laub }), blattHell: stoff(0x7f9455, { muster: M.laub }), blattDunkel: stoff(0x4a5c36, { muster: M.laub }),
+  rasen: stoff(0x71854a, { muster: M.gras }), rasen2: stoff(0x6a7e45, { muster: M.gras }), rasenFern: stoff(0x71854a, { grob: true, muster: M.gras }), ufer: stoff(0xc8b88c, { grob: true }), kante: stoff(0x7a4628, { muster: M.holzX }), kanteZ: stoff(0x7a4628, { muster: M.holzZ }),
   kisteWeiss: stoff(0xf4eee0, { art: 'glanz' }), kisteGruen: stoff(0x6c8455, { art: 'glanz' }), kisteInnen: stoff(0xe3e9e6),
   tuch: stoff(0xfffaf0), husse: stoff(0xfff6ea), schleife: stoff(0xe7a2a6), porzellan: stoff(0xfdf8ee, { art: 'glanz' }), glas: stoff(0xf4f1ea, { art: 'glanz' }), sekt: stoff(0xf3cf6a, { art: 'glanz', leucht: 0.25 }),
   lampion: stoff(0xffe7b0, { leucht: 1.9 }), licht: stoff(0xffe2a0, { leucht: 2.6 }), flamme: stoff(0xffc04a, { leucht: 4 }), kerze: stoff(0xfff3dc),
-  holz: stoff(0x8a5a34, { muster: M.holzX }), holzZ: stoff(0x8a5a34, { muster: M.holzZ }), holzHell: stoff(0xc79a62, { muster: M.holzX }), zaun: stoff(0x9a6a40, { muster: M.holzX }), stamm: stoff(0x5c4030), krone: stoff(0x566f3c), kroneHell: stoff(0x6f8748),
+  holz: stoff(0x8a5a34, { muster: M.holzX }), holzZ: stoff(0x8a5a34, { muster: M.holzZ }), holzHell: stoff(0xc79a62, { muster: M.holzX }), zaun: stoff(0x9a6a40, { muster: M.holzX }), stamm: stoff(0x5c4030), krone: stoff(0x566f3c, { muster: M.laub }), kroneHell: stoff(0x6f8748, { muster: M.laub }),
   kabel: stoff(0x1f1c1c), gelb: stoff(0xf2c23a, { art: 'glanz' }), schwarz: stoff(0x1d1a1c, { art: 'glanz' }), gummi: stoff(0x242224),
   lachs: stoff(0xf0937a), kaese: stoff(0xf2cf5a), beere: stoff(0xb3263a, { art: 'glanz' }), teig: stoff(0xe2bd7c), rahm: stoff(0xfffbf0),
   teppich: stoff(0xdb8b8b, { muster: M.teppich }), teppichRand: stoff(0xfff0dc, { muster: M.teppich }), matte: stoff(0xf4efe2), tafel: stoff(0x27312c), kreide: stoff(0xf4efe0),
-  harasse: stoff(0xd9737a, { art: 'glanz' }), harasseGruen: stoff(0x6f8a56, { art: 'glanz' }), flasche: stoff(0x3d5a3a, { art: 'glanz' }), hortensie: stoff(0xb59ad0), hortensieRosa: stoff(0xe2a6c2),
+  harasse: stoff(0xd9737a, { art: 'glanz' }), harasseGruen: stoff(0x6f8a56, { art: 'glanz' }), flasche: stoff(0x3d5a3a, { art: 'glanz' }), hortensie: stoff(0xb59ad0, { muster: M.bluete }), hortensieRosa: stoff(0xe2a6c2, { muster: M.bluete }),
   wagen: stoff(0xf3ead8, { art: 'glanz' }), wagenRose: stoff(0xdb8b8b, { art: 'glanz' }), scheibe: stoff(0x5a5a7a, { art: 'glanz' }),
 };
 const PARKETT = [0.93, 0.97, 1.0, 1.05, 0.95, 1.02].map((k) => [heller(stoff(0xb37246, { muster: M.holzX }), k), heller(stoff(0xb37246, { muster: M.holzZ }), k)]);
@@ -52,8 +52,9 @@ function stange(b, x, z, h = H) { b.bei(x, 0, z, () => { b.mit(A.messing).dreh([
 /** Geraffte Zeltbahn mit einem Band in Rosa. Sie ist schlank (7 cm) und steht 8 cm vor der Wand: Wer daneben steht (27 cm von der Wand), schaut nicht hinein */
 function raffung(b, x, z, h = H) { b.bei(x, 0, z, () => { b.mit(A.zeltFalte).rohr([[0, h - 0.02, 0], [0, h - 0.4, 0], [0, 1.3, 0], [0, 1.1, 0], [0, 0.45, 0], [0, 0.012, 0]], [0.07, 0.066, 0.048, 0.048, 0.06, 0.07], 9); b.mit(A.rose).bei(0, 1.16, 0, () => b.dose(0.058, 0.08, 10, 0.02)); }); }
 /** Blätter entlang einer Linie, dazwischen Rosen. vorn: nach dieser Seite schauen die Rosen */
+const ROSE = [0xdb8b8b, 0xf3b9b4, 0xc2656f, 0xfff4e2].map((f) => stoff(f, { muster: M.rose })), [R1, R2, , R4] = ROSE;      // Blüten: Auf ihnen wachsen im Spiel die Rosen (src/spiel/laub.js)
 function girlande(b, p, { dicht = 0.13, r = 0.09, rosen = 3, samen = 1, vorn = [0, 0, 1] } = {}) {
-  const rnd = zufall(samen * 17 + 3), ROSEN = [A.rose, A.roseHell, A.roseDunkel, A.creme], BLATT = [A.blatt, A.blattHell, A.blattDunkel]; let n = 0;
+  const rnd = zufall(samen * 17 + 3), ROSEN = ROSE, BLATT = [A.blatt, A.blattHell, A.blattDunkel]; let n = 0;
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1], c = p[i], m = Math.max(1, Math.round(Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) / dicht));
     for (let k = 0; k < m; k++, n++) {
@@ -98,7 +99,7 @@ function festtisch(b, nr) {
     b.bei(0, THEKE, -0.33, () => { teller(b); b.mit(A.rose).bei(0, 0.012, 0, () => b.kasten(-0.03, 0, -0.045, 0.03, 0.022, 0.045, 0.008)); });
     b.bei(0.14, THEKE, -0.24, () => sektglas(b));
   });
-  b.bei(0, THEKE, 0, () => { b.mit(A.gold).dreh([[0.04, 0], [0.05, 0.03], [0.03, 0.08], [0.045, 0.13], [0.035, 0.13], [0.024, 0.08], [0, 0.08]], 10, { boden: true }); const r = zufall(nr * 7 + 1); for (let i = 0; i < 6; i++) b.bei(Math.cos(i * 1.05) * 0.045, 0.165 + r() * 0.03, Math.sin(i * 1.05) * 0.045, () => b.mit([A.rose, A.roseHell, A.creme][i % 3]).kugel(0.04, 1, 0.14, i + nr)); for (let i = 0; i < 4; i++) b.bei(Math.cos(i * 1.6 + 0.5) * 0.075, 0.135, Math.sin(i * 1.6 + 0.5) * 0.075, () => { b.mass(1, 0.5, 1); b.mit(A.blatt).kugel(0.04, 0, 0.2, i); }); });
+  b.bei(0, THEKE, 0, () => { b.mit(A.gold).dreh([[0.04, 0], [0.05, 0.03], [0.03, 0.08], [0.045, 0.13], [0.035, 0.13], [0.024, 0.08], [0, 0.08]], 10, { boden: true }); const r = zufall(nr * 7 + 1); for (let i = 0; i < 6; i++) b.bei(Math.cos(i * 1.05) * 0.045, 0.165 + r() * 0.03, Math.sin(i * 1.05) * 0.045, () => b.mit([R1, R2, R4][i % 3]).kugel(0.04, 1, 0.14, i + nr)); for (let i = 0; i < 4; i++) b.bei(Math.cos(i * 1.6 + 0.5) * 0.075, 0.135, Math.sin(i * 1.6 + 0.5) * 0.075, () => { b.mass(1, 0.5, 1); b.mit(A.blatt).kugel(0.04, 0, 0.2, i); }); });
   b.bei(0.17, THEKE, 0.1, () => laterne(b, 0.6));
 }
 /** Baum: Stamm und eine Krone aus ein paar Kugeln */
@@ -164,11 +165,11 @@ function abendsee(b) {
     for (let j=0;j<6;j++) {
       const x = s * (1.64 + j*1.29), z = G.z0-0.89;
       b.mit(A.blattDunkel).rohr([[x-0.65,0.77,z],[x-0.32,0.54,z],[x,0.48,z],[x+0.32,0.54,z],[x+0.65,0.77,z]],0.038,5,false);
-      for (let i=-2;i<=2;i++) b.mit(i%2 ? A.rose : A.creme).bei(x+i*0.234,0.48+i*i*0.041,z+0.03,()=>b.kugel(0.061,0,0));
+      for (let i=-2;i<=2;i++) b.mit(i%2 ? R1 : R4).bei(x+i*0.234,0.48+i*i*0.041,z+0.03,()=>b.kugel(0.061,0,0));
       for (let i=0;i<6;i++) {
         const u = x+r()*0.94-0.47, v = UFER_Z+0.4+r()*0.52, h = 0.18+r()*0.43;
         b.mit(A.blatt).rohr([[u,0,v],[u+0.06,h,v]],[0.05,0.014],4,false);
-        b.mit(i%2 ? A.roseHell : A.creme).bei(u+0.06,h,v,()=>b.kugel(0.087,0,0.08));
+        b.mit(i%2 ? R2 : R4).bei(u+0.06,h,v,()=>b.kugel(0.087,0,0.08));
       }
     }
   }
@@ -182,7 +183,7 @@ function ferne(b) {
   for (const [x0, z0, x1, z1] of [[UFER_X + 0.5, N[1], N[0], N[3]], [N[2], UFER_Z + 0.4, O, N[3]], [UFER_X + 0.5, N[3], O, U]]) flach(b, x0, z0, x1, z1, A.rasenFern, y);
   b.mit(A.ufer).flaeche([[UFER_X, y - 0.02, U], [UFER_X + 0.5, y, U], [UFER_X + 0.5, y, UFER_Z + 0.4], [UFER_X, y - 0.02, UFER_Z]]); b.flaeche([[UFER_X, y - 0.02, UFER_Z], [UFER_X + 0.5, y, UFER_Z + 0.4], [O, y, UFER_Z + 0.4], [O, y - 0.02, UFER_Z]]);
   // See: Ringe um die Zelte, nach aussen immer heller. Wo Land ist, liegt der Rasen darüber
-  { let r0 = 7, t = 0.7; while (r0 < WEIT) { const r1 = Math.min(WEIT, r0 + t); for (let i = 0; i < n; i++) b.mit(fern(seefarbe((r0 + r1) / 2, (i + 0.5) * dw))).flaeche([rund(i * dw, r0, SEE_Y), rund((i + 1) * dw, r0, SEE_Y), rund((i + 1) * dw, r1, SEE_Y), rund(i * dw, r1, SEE_Y)]); r0 = r1; t *= 1.1; } }
+  { let r0 = 7, t = 0.7; while (r0 < WEIT) { const r1 = Math.min(WEIT, r0 + t); for (let i = 0; i < n; i++) b.mit(fern(seefarbe((r0 + r1) / 2, (i + 0.5) * dw), M.wasser)).flaeche([rund(i * dw, r0, SEE_Y), rund((i + 1) * dw, r0, SEE_Y), rund((i + 1) * dw, r1, SEE_Y), rund(i * dw, r1, SEE_Y)]); r0 = r1; t *= 1.1; } }
   // Das Gold der Abendsonne auf dem Wasser: kurze, schmale Glanzlichter, die nach hinten dichter und breiter werden
   for (let z = -9.6; z > MITTE[1] - WEIT + 1.5; z -= 0.3 + r() * 0.7) { const d = -z, w = (0.2 + r() * 0.7) * (1 + d / 14), x = SONNE[0] * d + (r() - 0.5) * (1.4 + d * 0.1), t = 0.06 + d * 0.006; flach(b, x - w, z - t, x + w, z, fern(mix(seefarbe(Math.hypot(x - MITTE[0], z - MITTE[1]), 0), 0xffe2ad, 0.3 + r() * 0.4)), SEE_Y + 0.004); }
   // Himmel: ein runder Vorhang aus Bändern. Über dem See, wo die Sonne unterging, glüht er golden und rosa; ringsum ist er schon violett
@@ -198,7 +199,7 @@ function ferne(b) {
     w = 0; k = 0; while (w < 2 * Math.PI) { const breit = 0.26 + r() * 0.3, R = WEIT - 2.6 - (k % 2) * 0.35, hoehe = 1.3 + r() * 1.3, wm = w + breit * (0.3 + r() * 0.4); b.mit(fern(mix(k % 2 ? 0x6d6498 : 0x655d90, 0x8a6f9c, glut(w) * 0.4))).weg([rund(w - 0.03, R, SEE_Y), rund(w + breit + 0.03, R, SEE_Y), rund(wm, R, hoehe)], rund(w, WEIT * 3)); w += breit * 0.55; k++; } }
   // Am Ufer gegenüber Wald und ein Dorf mit Lichtern. Auf der Landseite (rechts und vorne) steht derselbe Wald nah und hoch; dazwischen wächst er, als käme das Ufer näher
   { const land = (w) => { const g = ((w * 180) / Math.PI + 360) % 360; return Math.max(0, Math.min(1, (g - 40) / 40)) * Math.max(0, Math.min(1, (236 - g) / 36)); }, wald = [0x4b5560, 0x53604f, 0x47525a];
-    for (let i = 0; i < 300; i++) { const w = ((i + r() * 0.8) / 300) * 2 * Math.PI, L = land(w), hoehe = (0.55 + r() * 0.5) * (1 + L * 6), breit = (0.03 + r() * 0.02) * (1 + L * 1.6), R = WEIT - 3.3 - (i % 3) * 0.25; b.mit(fern(mix(wald[i % 3], 0x4f6140, L))).weg([rund(w - breit, R, SEE_Y), rund(w + breit, R, SEE_Y), rund(w, R, SEE_Y + hoehe)], rund(w, WEIT * 3)); }
+    for (let i = 0; i < 300; i++) { const w = ((i + r() * 0.8) / 300) * 2 * Math.PI, L = land(w), hoehe = (0.55 + r() * 0.5) * (1 + L * 6), breit = (0.03 + r() * 0.02) * (1 + L * 1.6), R = WEIT - 3.3 - (i % 3) * 0.25; b.mit(fern(mix(wald[i % 3], 0x4f6140, L), M.baum)).weg([rund(w - breit, R, SEE_Y), rund(w + breit, R, SEE_Y), rund(w, R, SEE_Y + hoehe)], rund(w, WEIT * 3)); }
     for (let i = 0; i < 46; i++) { const w = (i / 46) * 2 * Math.PI + r() * 0.08; if (land(w) > 0.05 || i % 4 === 3) continue; const R = WEIT - 4.2, h0 = SEE_Y + 0.12 + r() * 0.3; b.mit(fern(0xffd48a)).weg([rund(w, R, h0), rund(w + 0.008, R, h0), rund(w + 0.008, R, h0 + 0.1), rund(w, R, h0 + 0.1)], rund(w, WEIT * 3)); } }
   // Zwei Segelboote
   for (const [x, z, w, g] of [[4.4, -16.5, 0.5, 0.9], [-18.5, 2.5, 1.2, 0.75]]) b.bei(x, SEE_Y, z, () => { b.drehY(w); b.mass(g); b.mit(fern(0x7a4a3a)).kasten(-0.9, 0, -0.22, 0.9, 0.26, 0.22, 0.08); b.mit(fern(0x5c3a2c)).kasten(-0.015, 0.26, -0.015, 0.015, 2.5, 0.015, 0); const segel = fern(0xfff5e6); b.mit(segel); tuch(b, [[0.06, 0.4, 0], [0.95, 0.4, 0], [0.06, 2.45, 0]]); tuch(b, [[-0.06, 0.45, 0], [-0.75, 0.45, 0], [-0.06, 1.9, 0]]); });
@@ -405,7 +406,7 @@ function sVorne(b) {
 function gabentisch(b) {
   b.bei(GABEN[0], 0, GABEN[1], () => {
     b.mit(A.tuch).kasten(-0.45, 0, -0.3, 0.45, 0.72, 0.3, 0.02); b.mit(A.rose).kasten(-0.452, 0.5, -0.302, 0.452, 0.56, 0.302, 0.006);
-    for (const [x, z, w, t, h, s, band] of [[-0.25, -0.05, 0.3, 0.26, 0.22, A.roseHell, A.creme], [0.12, -0.1, 0.22, 0.22, 0.3, A.creme, A.gold], [0.02, 0.14, 0.18, 0.16, 0.12, A.blattHell, A.creme], [-0.27, -0.03, 0.16, 0.16, 0.14, A.gold, A.rose]]) b.bei(x, x === -0.27 ? 0.94 : 0.72, z, () => { b.mit(s).kasten(-w / 2, 0, -t / 2, w / 2, h, t / 2, 0.008); b.mit(band).kasten(-0.018, 0, -t / 2 - 0.003, 0.018, h + 0.003, t / 2 + 0.003, 0.002); b.kasten(-w / 2 - 0.003, 0, -0.018, w / 2 + 0.003, h + 0.003, 0.018, 0.002); for (const k of [-1, 1]) b.bei(k * 0.028, h + 0.02, 0, () => { b.mass(1, 0.6, 0.6); b.kugel(0.03, 0, 0); }); });
+    for (const [x, z, w, t, h, s, band] of [[-0.25, -0.05, 0.3, 0.26, 0.22, A.roseHell, A.creme], [0.12, -0.1, 0.22, 0.22, 0.3, A.creme, A.gold], [0.02, 0.14, 0.18, 0.16, 0.12, A.geschenk, A.creme], [-0.27, -0.03, 0.16, 0.16, 0.14, A.gold, A.rose]]) b.bei(x, x === -0.27 ? 0.94 : 0.72, z, () => { b.mit(s).kasten(-w / 2, 0, -t / 2, w / 2, h, t / 2, 0.008); b.mit(band).kasten(-0.018, 0, -t / 2 - 0.003, 0.018, h + 0.003, t / 2 + 0.003, 0.002); b.kasten(-w / 2 - 0.003, 0, -0.018, w / 2 + 0.003, h + 0.003, 0.018, 0.002); for (const k of [-1, 1]) b.bei(k * 0.028, h + 0.02, 0, () => { b.mass(1, 0.6, 0.6); b.kugel(0.03, 0, 0); }); });
     b.bei(0.32, 0.72, 0.14, () => laterne(b, 0.8));
     b.bei(0.3, 0.72, -0.2, () => { b.drehY(P2); b.drehX(-0.2); b.mit(A.creme).kasten(-0.09, 0, 0, 0.09, 0.13, 0.008, 0.002); b.mit(A.gold).bei(0, 0.05, 0.008, () => schrift(b, 'DANKE', 0.034, 0.002, 0.07, false)); });
   });

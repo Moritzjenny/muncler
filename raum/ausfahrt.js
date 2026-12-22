@@ -8,7 +8,7 @@ import { THEKE, TISCH, STUHL } from '../src/gemeinsam/grundriss.js';
 import { zufall } from '../src/gemeinsam/form.js';
 import { AUSFAHRT } from '../src/gemeinsam/orte/ausfahrt.js';
 import { F } from './farben.js';
-import { aussen, kiste, gemuese, tellerstapel, topf, nurIch, schienentablett as tablett } from './teile.js';
+import { aussen, innenwaende, kiste, gemuese, tellerstapel, topf, nurIch, schienentablett as tablett } from './teile.js';
 import { schrift } from './schrift.js';
 
 const PL = AUSFAHRT.plan, S = PL.STATIONEN, K = PL.RAUM.k, G = PL.RAUM.s, DX = S.pass1.x - S.luke1.x, P2 = Math.PI / 2;
@@ -23,7 +23,7 @@ const A = {
   petrol: stoff(0x365456), petrolHell: stoff(0x4a7172), creme: stoff(0xeed7ab, { art: 'glanz' }), cremeAlt: stoff(0xe3cd9c, { art: 'glanz' }), rost: stoff(0x9a6a45),
   karton: stoff(0xbd8d58), kartonDunkel: stoff(0x9c7242), holz: stoff(0x7a4a2a, { muster: M.holzX }), holzZ: stoff(0x7a4a2a, { muster: M.holzZ }), blatt: stoff(0xd8a05c, { muster: M.stirnholz }),
   roehre: stoff(0xfff2d2, { leucht: 3.6 }), gummi: stoff(0x2a2624), weiss: stoff(0xf4efe6, { art: 'glanz' }), schwarz: stoff(0x1f1c1c), tuchRot: stoff(0xc23a2c), tuchWeiss: stoff(0xf6efe2),
-  himmel: stoff(0xa8bccb, { leucht: 1.25 }), dunst: stoff(0x8fa3ae, { leucht: 0.8 }), asphalt: stoff(0x50545a, { art: 'glanz' }), wald: stoff(0x35564a, { leucht: 0.3 }), nass: stoff(0x6f7d88, { art: 'glanz', leucht: 0.12 }),
+  himmel: stoff(0xa8bccb, { leucht: 1.25, muster: M.himmel }), dunst: stoff(0x8fa3ae, { leucht: 0.8 }), asphalt: stoff(0x50545a, { art: 'glanz' }), wald: stoff(0x35564a, { leucht: 0.3, muster: M.baum }), nass: stoff(0x6f7d88, { art: 'glanz', leucht: 0.12 }),
   gruen: stoff(0x4f9a3b), gruenDunkel: stoff(0x386f33), plane: stoff(0x9c3a2a, { leucht: 0.22 }), fahrer: stoff(0xe9e6df, { leucht: 0.25 }), reifen: stoff(0x232326), scheibe: stoff(0x5d7482, { art: 'glanz', leucht: 0.15 }),
   flur: stoff(0xc9a877, { leucht: 0.45 }), ocker: stoff(0xd9b35c), salat: stoff(0xe8cf7a), papier: stoff(0xf3ecd9),
 };
@@ -95,7 +95,7 @@ function herdzeile(b) {
   // Abzug: Blechhaube über Fritteusen und Herd, mit Filtern unten und dem Rohr zur Decke
   const hx0 = -2.4, hx1 = 1.0, hy = 1.9, ht = -1.92;
   b.mit(A.stahl).kasten(hx0, hy, z0, hx1, hy + 0.2, ht, 0.012, '-y'); b.mit(A.blech).kasten(hx0 + 0.35, hy + 0.2, z0, hx1 - 0.35, hy + 0.46, ht - 0.28, 0.02); b.kasten(-1.0, hy + 0.46, z0, -0.4, H + RAND, z0 + 0.5, 0.012);
-  b.mit(A.stahlDunkel).weg([[hx0, hy + 0.12, z0], [hx1, hy + 0.12, z0], [hx1, hy + 0.12, ht], [hx0, hy + 0.12, ht]], [0, 99, 0]);
+  b.mit(A.stahlDunkel).weg([[hx0, hy + 0.12, z0], [hx1, hy + 0.12, z0], [hx1, hy + 0.12, ht], [hx0, hy + 0.12, ht]], [0, 99, 0]); innenwaende(b, hx0 + 0.012, hy + 0.01, z0 + 0.004, hx1 - 0.012, hy + 0.13, ht - 0.012);
   for (let i = 0; i < 6; i++) { const a = hx0 + 0.08 + i * 0.55; b.mit(i % 2 ? A.blech : A.stahl).kasten(a, hy + 0.02, z0 + 0.12, a + 0.5, hy + 0.05, ht - 0.1, 0.006); }
   b.mit(stoff(0xffe2a0, { leucht: 2.2 })).kasten(-0.5, hy + 0.06, z0 + 0.03, 0.3, hy + 0.1, z0 + 0.09, 0.008);
   // Kellen an der Stange, links vom Abzug

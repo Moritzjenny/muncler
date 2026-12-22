@@ -5,7 +5,7 @@
 // Von oben sieht man nur, was unter der dunklen Kappe des Raums liegt (raum/zug.js: aussen): Darum ist die Landschaft in Abschnitte geteilt, und was über die
 // Kappe hinausragte (Berge, Sonne, die weite Wiese), zeigt nur die Ich-Sicht.
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, CircleGeometry, SphereGeometry, BoxGeometry, CanvasTexture, SRGBColorSpace, Color } from 'three';
-import { stoff } from '../../../gemeinsam/bau.js';
+import { stoff, MUSTER } from '../../../gemeinsam/bau.js';
 import { zufall } from '../../../gemeinsam/form.js';
 import { STATIONEN, THEKE, TISCH, RAUM, PLAN } from '../../../gemeinsam/grundriss.js';
 import { datenVon } from '../../../gemeinsam/orte/index.js';
@@ -13,6 +13,8 @@ import { steht } from '../../../gemeinsam/aktionen.js';
 import { inKurve, imTunnel, istSuppe, willKaffee } from '../../../gemeinsam/fahrt.js';
 import { WELT } from '../../physik.js';
 import { bauen } from '../../stoffe.js';
+import { baum as baumkarte, bauenMitLaub } from '../../laub.js';
+import { LICHT } from '../../licht.js';
 import { FARBE } from '../../teilchen.js';
 import * as D from './dinge.js';
 
@@ -22,7 +24,7 @@ const TEMPO = 9, AN = 6, BREMST = 7;      // Reisetempo (m/s); so lange fährt d
 const NAH = 70, WEIT = 460, FERN = 330;      // so weit sieht die Kamera sonst (welt.js), so weit in der Ich-Sicht des Zugs; so weit weg steht der Himmel
 const KAPPE = 2.5;      // so hoch liegt die dunkle Kappe um den Wagen (raum/zug.js: OBEN)
 const G0 = -0.5, LANG = 96, STUECK = 4, ZURUECK = 6.3, VORNE = 3.4, VERSATZ = 6.8;      // Boden draussen; die Strecke wiederholt sich nach LANG Metern und ist in Abschnitte geteilt. Von oben reicht die Landschaft von ZURUECK hinter dem Raum bis VORNE. VERSATZ: so weit liegt die Küche hinter dem Speiseraum
-const WIESE = stoff(0xa7b75d), WIESE2 = stoff(0x98a946), WIESE3 = stoff(0xc8c862), WEG = stoff(0xb89a6a), SCHOTTER = stoff(0x857466), SCHWELLE = stoff(0x4a3626), SCHIENE = stoff(0xa9a49d, { art: 'metall', rau: 0.5 }), MAST = stoff(0x4c4e50), BUSCH = stoff(0x4f7a34), BUSCH2 = stoff(0x6a8f3c), STAMM = stoff(0x5a3c26), TANNE = stoff(0x2f5a3a), TANNE2 = stoff(0x3c6c40);
+const WIESE = stoff(0xa7b75d), WIESE2 = stoff(0x98a946), WIESE3 = stoff(0xc8c862), WEG = stoff(0xb89a6a), SCHOTTER = stoff(0x857466), SCHWELLE = stoff(0x4a3626), SCHIENE = stoff(0xa9a49d, { art: 'metall', rau: 0.5 }), MAST = stoff(0x4c4e50), BUSCH = stoff(0x4f7a34, { muster: MUSTER.laub }), BUSCH2 = stoff(0x6a8f3c, { muster: MUSTER.laub }), STAMM = stoff(0x5a3c26), TANNE = stoff(0x2f5a3a), TANNE2 = stoff(0x3c6c40);
 const GELB = stoff(0xf4d04a), ROT = stoff(0xe2584a), WEISS = stoff(0xf6efe2), ZAUN = stoff(0x8a6a48), HOLZ = stoff(0x7a4a2c), HOLZ2 = stoff(0x5e3820), DACH = stoff(0x4a3028), FENSTER = stoff(0xffd98a, { leucht: 1.4 }), FELS = stoff(0x8a8086), HEU = stoff(0xd9b860), FELL = stoff(0xf2e8d8), FLECK = stoff(0x6a4028), ROSA = stoff(0xe8a59a), GLOCKE = stoff(0xd79c42, { art: 'metall', rau: 0.4 });
 const BETON = stoff(0xb9b0a2), KANTE = stoff(0xe6dfd0), LINIE = stoff(0xf2c230), PUTZ = stoff(0xead9b8), LATERNE = stoff(0xffe2a8, { leucht: 1.6 }), BLAU = stoff(0x23334b);
 const HUEGEL = stoff(0x779754), HUEGEL2 = stoff(0x729251), HIMMEL = [0xffe2ae, 0xfdd29a, 0xf9c188, 0xf5b47a, 0xf3ab72].map((f) => stoff(f, { leucht: 1 }));
@@ -34,7 +36,7 @@ function kuh(b) {
   b.mit(FLECK).kasten(-0.3, 0.7, -0.205, 0.05, 1.085, 0.205, 0.04); b.kasten(0.2, 0.86, -0.205, 0.4, 1.085, 0.0, 0.03); b.kasten(0.6, 0.98, -0.135, 0.8, 1.165, 0.135, 0.03); b.mit(ROSA).kasten(0.82, 0.8, -0.1, 0.9, 0.96, 0.1, 0.03); b.kasten(-0.2, 0.44, -0.09, 0.02, 0.54, 0.09, 0.03);
   b.mit(WEISS).kasten(0.52, 1.14, -0.17, 0.57, 1.26, -0.13, 0.01); b.kasten(0.52, 1.14, 0.13, 0.57, 1.26, 0.17, 0.01); b.mit(GLOCKE).kasten(0.5, 0.62, -0.06, 0.6, 0.76, 0.06, 0.02); b.mit(FLECK).kasten(-0.56, 0.5, -0.02, -0.5, 1.0, 0.02, 0.01);
 }
-function tanne(b, h, s = TANNE) { b.mit(STAMM).zylinder(0.07, 0.05, h * 0.3, 6); for (let i = 0; i < 3; i++) b.bei(0, h * (0.18 + i * 0.25), 0, () => b.mit(i % 2 ? TANNE2 : s).dreh([[h * (0.3 - i * 0.07), 0], [0, h * 0.36]], 7, { boden: true })); }
+function tanne(b, h, s = TANNE) { b.mit(STAMM).zylinder(0.07, 0.05, h * 0.2, 6); baumkarte(b, h * 1.04, h * 0.37, s); }
 function busch(b, r, samen) { b.in(() => { b.mass(1, 0.75, 1); b.bei(0, r * 0.6, 0, () => b.mit(samen % 2 ? BUSCH : BUSCH2).kugel(r, 1, 0.16, samen)); }); }
 function mast(b) { b.mit(MAST).zylinder(0.07, 0.05, 2.86, 6); b.kasten(-0.95, 2.72, -0.03, 0.03, 2.78, 0.03, 0.008); b.kasten(-0.5, 2.4, -0.02, 0.0, 2.44, 0.02, 0.006); b.mit(WEISS).kasten(-0.09, 1.2, -0.075, 0.09, 1.5, -0.068, 0); }
 function zaun(b, l) { for (let z = 0; z < l + 0.01; z += l / 2) b.mit(ZAUN).kasten(-0.04, 0, z - 0.04, 0.04, 0.85, z + 0.04, 0.008); for (const y of [0.35, 0.68]) b.mit(ZAUN).kasten(-0.02, y, 0, 0.02, y + 0.07, l, 0.006); }
@@ -49,7 +51,7 @@ function blumen(b, r, x, z) { for (let i = 0; i < 5; i++) { const a = x + (r() -
 /** Ein Abschnitt der Strecke, STUECK Meter lang (z von 0 bis STUECK). Links das Nachbargleis, rechts der Weg; alles bleibt unter der Kappe des Raums */
 function abschnitt(i) {
   const r = zufall(31 + i * 7), x0 = RAUM.k.x0, x1 = RAUM.k.x1;
-  return bauen((b) => {
+  return bauenMitLaub((b) => {
     for (let z = 0.15; z < STUECK; z += 0.667) b.mit(SCHWELLE).kasten(x0 - 2.8, G0 + 0.02, z, x0 - 1.1, G0 + 0.085, z + 0.23, 0.01);      // die Schwellen des Nachbargleises: An ihnen sieht man, wie schnell es geht
     for (let z = 0.4; z < STUECK; z += 1.333) hoch(b, KANTE, [[x1 + 1.5, G0 + 0.012, z], [x1 + 1.62, G0 + 0.012, z], [x1 + 1.62, G0 + 0.012, z + 0.5], [x1 + 1.5, G0 + 0.012, z + 0.5]]);      // helle Randsteine am Weg
     if (i % 3 === 0) b.bei(x1 + 1.0, G0, 2, () => mast(b));
@@ -82,12 +84,11 @@ function huegel() {
   const felder = [0x8eab59,0xc7b45c,0x87a756,0xd9b661,0xa2b956,0xe2c673].map(f => stoff(f));
   const laub = [0x759940,0xa6b84d,0x597f40,0x89a849].map(f=>stoff(f));
   const ufer = z => -14.7 - 1.7*Math.sin(z*Math.PI/24) - Math.cos(z*Math.PI/8);
-  return bauen((b) => {
+  return bauenMitLaub((b) => {
     const streifen = (x0,x1,z,l,y,f) => hoch(b,f,[[x0,y,z],[x1,y,z],[x1,y,z+l],[x0,y,z+l]]);
     const baum = (x,z,h) => b.bei(x,G0,z,()=>{
       b.mit(STAMM).zylinder(0.055*h,0.03*h,h*0.64,6);
-      for (let i=-1;i<=1;i++) b.bei(h*i*0.124,h*(i?0.58:0.77),i*h*0.142,()=>
-        b.mit(laub[Math.floor(r()*4)]).kugel(h*(i?0.224:0.283),1,0.12,3+i));
+      b.bei(0,h*0.32,0,()=>baumkarte(b,h*0.86,h*0.47,laub[Math.floor(r()*4)],true));
     });
     for (let z=0; z<LANG; z+=4) {
       const a = ufer(z), c = ufer(z+4), y = G0+0.018;
@@ -159,7 +160,7 @@ function himmel() { return bauen((b) => { const y = [-8, 30, 60, 95, 140, 200], 
 /** Ein Abschnitt des Perrons rechts vom Zug. j wählt, was darauf steht: Laterne, Bank, das Stationshaus */
 function perronStueck(j) {
   const x = RAUM.k.x1;
-  return bauen((b) => {
+  return bauenMitLaub((b) => {
     b.mit(BETON).kasten(x + 0.07, G0, 0, x + 3.9, -0.1, STUECK, 0); b.mit(KANTE).kasten(x + 0.07, -0.16, 0, x + 0.3, -0.097, STUECK, 0); hoch(b, LINIE, [[x + 0.85, -0.097, 0], [x + 1.0, -0.097, 0], [x + 1.0, -0.097, STUECK], [x + 0.85, -0.097, STUECK]]);
     if (j % 2 === 0) b.bei(x + 3.3, -0.1, 0.6, () => { b.mit(MAST).zylinder(0.05, 0.035, 2.1, 6); b.bei(0, 2.1, 0, () => { b.mit(LATERNE).kugel(0.13, 1, 0); b.mit(MAST).dreh([[0.15, 0.06], [0.04, 0.17], [0, 0.18]], 8); }); });
     if (j % 2 === 1) b.bei(x + 3.2, -0.1, 2, () => { b.mit(HOLZ).kasten(-0.2, 0.4, -0.75, 0.2, 0.45, 0.75, 0.01); b.kasten(0.15, 0.45, -0.75, 0.2, 0.85, 0.75, 0.01); for (const z of [-0.6, 0.6]) b.mit(MAST).kasten(-0.18, 0, z - 0.03, 0.18, 0.4, z + 0.03, 0.006); });
@@ -255,6 +256,8 @@ export const ZUG = {
     Q.nah.visible = !dunkel; Q.fern.visible = ichSicht && !dunkel; Q.tunnel.visible = dunkel; for (const m of Q.blenden) m.visible = !ichSicht; if (w.blende) w.blende.visible = !ichSicht;
     if (!dunkel) for (const o of Q.stuecke) { const zz = anfang + mod(o.c + wo.pos + versatz, LANG); o.g.position.z = zz; o.g.visible = ichSicht ? zz < R.z1 + 40 : zz >= hinten && zz + STUECK <= VORNE; }
     if (ichSicht && !dunkel) { Q.hg.forEach((g, i) => { g.position.z = -LANG + mod(wo.pos + versatz, LANG) + (i - 1) * LANG + LANG / 2; }); Q.bg.forEach((g, i) => { g.position.z = mod((wo.pos + versatz) * 0.07, 200) + (i - 2) * 200; }); }
+    // Die Abendsonne scheint von links herein. Ziehen Bäume und Masten vorbei, flackert sie über Tische und Gesichter; im Tunnel ist sie weg
+    { const p = wo.pos / 5.3, i = Math.floor(p), h = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, frei = dunkel ? 0 : h > 0.42 && Math.abs(p - i - 0.5) < 0.1 + h * 0.16 ? 0.28 : 1; w.sonnenschein += (frei - w.sonnenschein) * Math.min(1, dt * (dunkel ? 9 : 16)); w.sonneAn(); }
     if (dunkel) for (const o of Q.lichter) o.m.position.z = hinten + mod(o.c + wo.pos, VORNE - hinten - 0.6) + 0.3;
     // Der Perron des Halts, der am nächsten liegt
     { const i = klemm(Math.round(wo.pos / wo.weit), 0, (f?.halte.length || 1) - 1), rel = wo.pos - i * wo.weit, name = f?.halte[i] || ''; Q.perron.visible = !dunkel && Math.abs(rel) < 60;
@@ -268,7 +271,7 @@ export const ZUG = {
     if (abend) { WELT.bebt = 0.07 * schnell + 0.3 * Q.puls + 0.12 * Math.abs(kurve) * kraft; WELT.schub = kurve * kraft * F.kurve.mini; H.an = true; H.zuletzt = performance.now(); } else if (H.an) { WELT.bebt = 0; WELT.schub = 0; }
     // Der Tunnel: Das Licht geht aus, nur die Lampen glimmen
     const zielD = dunkel ? 1 : 0; if (Q.dunkel !== zielD || zielD) {
-      Q.dunkel += (zielD - Q.dunkel) * Math.min(1, dt * 7); if (Math.abs(Q.dunkel - zielD) < 0.01) Q.dunkel = zielD; const k = Q.dunkel, hell = 1 - 0.8 * k, g = PLAN.LICHT.grund; w.licht(); w.himmel.intensity *= hell; w.sonne.intensity *= hell * hell; for (const l of w.handLicht) l.intensity *= hell;
+      Q.dunkel += (zielD - Q.dunkel) * Math.min(1, dt * 7); if (Math.abs(Q.dunkel - zielD) < 0.01) Q.dunkel = zielD; const k = Q.dunkel, g = PLAN.LICHT.grund; w.licht(); LICHT.duester.value = k;
       // Der Raum selbst wird dunkel wie beim Stromausfall (raum.js): hell bleibt es nur um die Lampen. Kappe, Blenden und Hintergrund müssen gleich dunkel werden
       Q.farbe.setRGB((((g >> 16) & 255) / 255) * (1 - 0.885 * k), (((g >> 8) & 255) / 255) * (1 - 0.89 * k), ((g & 255) / 255) * (1 - 0.845 * k), SRGBColorSpace); if (ichSicht) w.szene.background.multiplyScalar(1 - k); else w.szene.background.copy(Q.farbe); for (const m of Q.blenden) m.material.color.copy(Q.farbe); w.blende?.material.color.copy(Q.farbe);
       { const zu = !ichSicht && k > 0.02, R = RAUM[w.raum], vorn = R.z1 + (w.raum === 'k' ? 0.9 : 2.4), lage = [[(R.x0 + R.x1) / 2, R.z0 - 3.5, R.x1 - R.x0 + 14, 7], [R.x0 - 3.5, (R.z0 + vorn) / 2, 7, vorn - R.z0], [R.x1 + 3.5, (R.z0 + vorn) / 2, 7, vorn - R.z0]]; Q.tuch.forEach((m, i) => { m.visible = zu; m.position.set(lage[i][0], KAPPE + 0.012, lage[i][1]); m.scale.set(lage[i][2], lage[i][3], 1); }); }

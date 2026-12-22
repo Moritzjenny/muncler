@@ -6,7 +6,8 @@ const hex = (h) => [(h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 /** Stoff: Farbe plus Eigenschaften. art: matt | glanz | metall; leucht: wie stark er selber leuchtet; muster: siehe MUSTER */
 export const stoff = (farbe, o = {}) => ({ f: typeof farbe === 'number' ? hex(farbe) : farbe, art: 'matt', rau: 0.5, leucht: 0, muster: 0, ...o });
 // Muster zeichnet die Grafikkarte auf grosse Flächen (Fugen, Maserung), ganz ohne Bilddateien
-export const MUSTER = { keins: 0, kacheln: 1, holzX: 2, holzZ: 3, marmor: 4, teppich: 5, stoffbahn: 6, bretter: 7, stirnholz: 8, blockwand: 9, diele: 10, terrassendiele: 11 };
+// laub, nadel, bluete: Darauf wachsen im Spiel Blätter, Zweige und Blüten (src/spiel/laub.js). gras: Rasen, in der Nähe mit Halmen
+export const MUSTER = { keins: 0, kacheln: 1, holzX: 2, holzZ: 3, marmor: 4, teppich: 5, stoffbahn: 6, bretter: 7, stirnholz: 8, blockwand: 9, diele: 10, terrassendiele: 11, laub: 12, nadel: 13, bluete: 14, gras: 15, schnee: 16, wasser: 17, putz: 18, backstein: 19, pflaster: 20, beton: 21, leder: 22, rose: 23, baum: 24, himmel: 25 };
 
 const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const mal = (a, b) => {

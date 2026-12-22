@@ -29,8 +29,8 @@ const A = {
   ofen: stoff(0x383536, { art: 'glanz' }), ofenMatt: stoff(0x2b2829), herdplatte: stoff(0x4c484a, { art: 'metall', rau: 0.6 }), ring: stoff(0x2a2728, { art: 'metall', rau: 0.7 }), russ: stoff(0x141212),
   messing: stoff(0xd9a23a, { art: 'metall', rau: 0.36 }), eisen: stoff(0x2f2b2b, { art: 'metall', rau: 0.6 }), stahl: stoff(0xb9b7b4, { art: 'metall', rau: 0.4 }),
   korb: stoff(0xc79a56), korbDunkel: stoff(0x9c7238), eiWeiss: stoff(0xf6efe2, { art: 'glanz' }), eiBraun: stoff(0xd9a877, { art: 'glanz' }),
-  scheit: stoff(0xdcb47c, { muster: M.stirnholz }), rinde: stoff(0x6a4a30), ton: stoff(0xb86a3c), blatt: stoff(0x4f9a3b), bluete: stoff(0xf7f4ea, { leucht: 0.15 }), blueteGelb: stoff(0xf2c23a),
-  schnee: stoff(0xf4f8fb), schneeFern: stoff(0xf1f6fb, { fest: true, grob: true }), eis: stoff(0x99c9ef, { art: 'glanz' }), tanne: stoff(0x2f5d46), tanneDunkel: stoff(0x254a3a), stamm: stoff(0x5d4330),
+  scheit: stoff(0xdcb47c), rinde: stoff(0x6a4a30), ton: stoff(0xb86a3c), blatt: stoff(0x4f9a3b), bluete: stoff(0xf7f4ea, { leucht: 0.15 }), blueteGelb: stoff(0xf2c23a),
+  schnee: stoff(0xf4f8fb, { muster: M.schnee }), schneeFern: stoff(0xf1f6fb, { fest: true, grob: true, muster: M.schnee }), eis: stoff(0x99c9ef, { art: 'glanz' }), tanne: stoff(0x2f5d46, { muster: M.nadel }), tanneDunkel: stoff(0x254a3a, { muster: M.nadel }), stamm: stoff(0x5d4330),
   lampe: stoff(0xffe2a0, { leucht: 3.0 }), fenster: stoff(0xffd98a, { leucht: 1.2 }), dunkel: stoff(0x191513), beton: stoff(0xb9bcc0), betonDunkel: stoff(0x8e9298), kohle: stoff(0x1c1716), karotte: stoff(0xf07f22),
   ski: [0xd5332c, 0x2c5ea8, 0x2c5ea8, 0xf2c23a, 0xe8872a].map((f) => stoff(f, { art: 'glanz' })), jacke: [stoff(0xd5332c), stoff(0x2c5ea8), stoff(0xf2c23a)],
   fels: fern(0x7f93aa), nebel: [0xf8fbfe, 0xecf3fa, 0xe0ebf6].map(fern), seil: fern(0x2a2c30),
@@ -387,7 +387,7 @@ function panorama(b) {
   gipfel(3,-33,12,15.3,-2.1); gipfel(11,-30,8,9,-1.8); gipfel(21,-32,11,11,2);
 
   // Ein bewaldeter Vordergrat taucht in der Mitte ins Nebelmeer.
-  const wald = [0x496581,0x577b96,0x7290a6].map(fern);
+  const wald = [0x496581,0x577b96,0x7290a6].map((f) => stoff(f, { fest: true, grob: true, muster: M.baum }));
   const hang = (x) => [x, Math.min(3, Math.abs(x)*0.21) - 1.7 + 0.5*Math.sin(x*0.64), -23 + Math.sin(x*0.3)];
   for (let x = -34; x < 34; x++) {
     const a = hang(x), c = hang(x+1);

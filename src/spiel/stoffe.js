@@ -1,6 +1,7 @@
 // Materialien und Umwandlung vom Modellbaukasten in Three.js-Objekte.
 import { BufferGeometry, BufferAttribute, Mesh, Group, MeshLambertMaterial, MeshPhongMaterial, MeshMatcapMaterial, MeshBasicMaterial, DataTexture, SRGBColorSpace, LinearFilter, Color } from 'three';
 import { Bau } from '../gemeinsam/bau.js';
+import { raumlicht } from './licht.js';
 
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
@@ -24,7 +25,7 @@ const lackiert = (m) => { m.onBeforeCompile = (s) => { s.uniforms.spiegelung = s
     float fenster = smoothstep(0.16, 0.24, sp.y) * smoothstep(0.86, 0.78, sp.y) * smoothstep(-0.8, -0.72, sp.x) * smoothstep(-0.1, -0.18, sp.x) * step(0.0, sp.z);
     outgoingLight += vec3(1.0, 0.88, 0.7) * spiegelung * ((0.035 + 0.3 * rand) * smoothstep(-0.35, 0.9, sp.y) + 0.13 * fenster);
   }
-  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'lackiert'; return m; };
+  #include <opaque_fragment>`); raumlicht(s); }; m.customProgramCacheKey = () => 'lackiert'; return m; };
 /** Gedrehtes Metall: ganz feine Rillen rundum, nur aus der Nähe zu sehen */
 const gedreht = (m) => { m.onBeforeCompile = (s) => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHoch;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHoch = position.y;');
@@ -32,6 +33,7 @@ const gedreht = (m) => { m.onBeforeCompile = (s) => {
   { float h = vHoch * 650.0, i = floor(h), f = fract(h), nahe = 1.0 - smoothstep(0.2, 0.7, fwidth(h)); normal = normalize(normal + vec3(0.0, mix(fract(sin(i * 12.9898) * 43758.5453), fract(sin((i + 1.0) * 12.9898) * 43758.5453), f) - 0.5, 0.0) * 0.11 * nahe); }`);
   // Wo es blitzt, ist auch Gold fast weiss
   s.fragmentShader = s.fragmentShader.replace('vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;', 'float blitz = smoothstep(0.62, 1.0, matcapColor.g); vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb * 1.38 + vec3(1.0, 0.94, 0.82) * diffuse.r * blitz * 0.34;');
+  raumlicht(s);
 }; m.customProgramCacheKey = () => 'gedreht'; return m; };
 
 export const STOFF = {

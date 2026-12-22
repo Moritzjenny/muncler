@@ -18,10 +18,10 @@ const A = {
   stahlDunkel: stoff(0x5f5a56, { art: 'metall', rau: 0.6 }), eisen: stoff(0x2f2a29, { art: 'metall', rau: 0.6 }), chrom: stoff(0xd8d4cc, { art: 'metall', rau: 0.25 }), messing: stoff(0xc9973a, { art: 'metall', rau: 0.4 }), kupfer: stoff(0xc8733f, { art: 'metall', rau: 0.35 }),
   bodenA: stoff(0x2f8078, { art: 'glanz' }), bodenB: stoff(0xf1e2bd, { art: 'glanz' }), birne: stoff(0xffd27a, { leucht: 1.5 }), kugel: stoff(0xffe9b4, { leucht: 2.2 }), glut: stoff(0xff7a22, { leucht: 2.6 }), glutDunkel: stoff(0x9a3312, { leucht: 0.9 }), kohle: stoff(0x1c1716),
   holz: stoff(0x8a5a34, { muster: M.holzX }), holzZ: stoff(0x8a5a34, { muster: M.holzZ }), brett: stoff(0xc98f54, { muster: M.holzX }), rille: stoff(0xa8703c, { muster: M.holzX }), korb: stoff(0xc79a56), korbDunkel: stoff(0x9c7238),
-  pflaster: stoff(0x625d6c, { muster: M.kacheln }), pflasterDunkel: stoff(0x4a4654, { muster: M.kacheln }),
+  pflaster: stoff(0x625d6c, { muster: M.pflaster }), pflasterDunkel: stoff(0x4a4654, { muster: M.pflaster }),
   gummi: stoff(0x242224), karton: stoff(0xdcc095), papier: stoff(0xf6efdc), senf: stoff(0xd9a320, { art: 'glanz' }), ketchup: stoff(0xb3261e, { art: 'glanz' }),
   blau: stoff(0x2c5a8a, { art: 'glanz' }), eis: stoff(0xdfeef2, { art: 'glanz' }), tafel: stoff(0x21312e), kreide: stoff(0xf4efe0), gold: stoff(0xf0b03c, { art: 'metall', rau: 0.36 }), fenster: stoff(0xffcf7a, { leucht: 1.5 }),
-  rosa: stoff(0xf2a0b8), gelb: stoff(0xf2c23a, { art: 'glanz' }), dach: stoff(0xf6e6c0, { leucht: 0.12 }), scheibe: stoff(0x2b3a66, { leucht: 0.55 }), pflasterFern: stoff(0x5a5666, { grob: true }),
+  rosa: stoff(0xf2a0b8), gelb: stoff(0xf2c23a, { art: 'glanz' }), dach: stoff(0xf6e6c0, { leucht: 0.12 }), scheibe: stoff(0x2b3a66, { leucht: 0.55 }), pflasterFern: stoff(0x5a5666, { grob: true, muster: M.pflaster }),
 };
 
 // ---------- Bauteile ----------
@@ -240,7 +240,7 @@ function festschmuck(b) {
       for (let i = -3; i <= 3; i++) {
         const u = i * 0.2, v = r() * 0.18 - 0.09, y = 0.51 + r() * 0.14;
         b.mit(i & 1 ? gruen : laub).bei(u, y - 0.12, v, () => b.kugel(0.2, 0, 0.1));
-        for (const d of [-1, 1]) b.mit(farben[Math.floor(r() * 3.9) + (i % 2 ? 0 : 1)]).bei(u + d * 0.06, y, v + d * 0.08, () => b.kugel(0.085, 0, 0.1));
+        for (const d of [-1, 1]) b.mit({ ...farben[Math.floor(r() * 3.9) + (i % 2 ? 0 : 1)], art: 'matt', muster: M.bluete }).bei(u + d * 0.06, y, v + d * 0.08, () => b.kugel(0.085, 0, 0.1));
       }
     });
   }
@@ -254,7 +254,7 @@ function festschmuck(b) {
     });
   }
 }
-const gruen = stoff(0x398455), laub = stoff(0x76ae42);
+const gruen = stoff(0x398455, { muster: M.laub }), laub = stoff(0x76ae42, { muster: M.laub });
 
 /** Die Buden haben ihre eigenen Waren und Gewinne. Alles kann mit dem Platz gebacken werden. */
 function auslage(b, text) {
@@ -402,7 +402,7 @@ function himmel(b) {
   const X = 15, Z0 = -22, Z1 = 10, ring = [[[-X, Z0], [X, Z0], [0, Z0 - 30]], [[-X, Z1], [-X, Z0], [-X * 3, 0]], [[X, Z0], [X, Z1], [X * 3, 0]], [[X, Z1], [-X, Z1], [0, Z1 + 30]]];
   dorfsaum(b, fern, zufall(91));
   for (let i = 0, n = 96; i < n; i++) { const y0 = -1.5 + (15.5 * i) / n, y1 = -1.5 + (15.5 * (i + 1)) / n, s = fern(farbe((y0 + y1) / 2)); for (const [p, q, h] of ring) b.mit(s).weg([[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], [h[0], 1, h[1]]); }
-  const r = zufall(9), berg = fern(0x1b2140), bergFern = fern(0x3a3768), wald = fern(0x101a2a), stern = fern(0xfff0c4), dorf = fern(0xffc96e);
+  const r = zufall(9), berg = fern(0x1b2140), bergFern = fern(0x3a3768), wald = stoff(0x101a2a, { fest: true, grob: true, muster: M.baum }), stern = fern(0xfff0c4), dorf = fern(0xffc96e);
   for (const [s, z, hoch] of [[bergFern, Z0 + 0.2, 6.5], [berg, Z0 + 0.5, 4]]) { let x = -X - 2; while (x < X) { const breit = 5 + r() * 6, h = hoch * (0.55 + r() * 0.45); b.mit(s).weg([[x - 1, -1.5, z], [x + breit + 1, -1.5, z], [x + breit * (0.35 + r() * 0.3), h, z]], [0, 1, z - 30]); x += breit * 0.6; } }
   for (let i = 0; i < 24; i++) { const a = -X + 0.6 + i * 1.25 + r() * 0.5, t = 1.3 + r() * 1.7; b.mit(wald).bei(a, 0, Z0 + 1.2 + r(), () => b.dreh([[0.9, 0], [0.5, t * 0.5], [0, t]], 6)); }
   for (let i = 0; i < 36; i++) b.mit(stern).bei(-X + r() * 2 * X, 7 + r() * 6.5, Z0 + 0.15, () => b.kugel(0.03 + r() * 0.03, 0, 0));

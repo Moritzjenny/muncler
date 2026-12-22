@@ -22,7 +22,7 @@ export async function baueWeb({ schnell = false } = {}) {
   // Dateien bekommen ihren Fingerabdruck in den Namen, dann darf der Browser sie für immer behalten
   const namen = {}, merken = (alt) => { const d = readFileSync(join(AUS, alt)), h = createHash('sha256').update(d).digest('hex').slice(0, 10), neu = alt.replace(/(\.[a-z0-9]+)$/, `-${h}$1`); writeFileSync(join(AUS, neu), d); rmSync(join(AUS, alt)); namen[alt] = neu; };
   for (const f of readdirSync(join(W, 'web'))) if (f !== 'index.html') cpSync(join(W, 'web', f), join(AUS, f), { recursive: true });
-  for (const f of [...raeume, 'physik.js', 'spiel.css', 'titel.webp'].filter((f) => existsSync(join(AUS, f)))) merken(f);
+  for (const f of [...raeume, 'physik.js', 'spiel.css', 'titel.webp', 'laub.webp'].filter((f) => existsSync(join(AUS, f)))) merken(f);
   let js = readFileSync(join(AUS, 'spiel.js'), 'utf8'); for (const [a, n] of Object.entries(namen)) js = js.replaceAll(`/${a}`, `/${n}`); writeFileSync(join(AUS, 'spiel.js'), js); merken('spiel.js');
   let html = readFileSync(join(W, 'web/index.html'), 'utf8'); for (const [a, n] of Object.entries(namen)) html = html.replaceAll(a, n); writeFileSync(join(AUS, 'index.html'), html);
   return e;
