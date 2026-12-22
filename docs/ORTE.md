@@ -146,15 +146,37 @@ unter «Chilbi».
 
 ### 6 · Hochzeit am See (Festzelt) — ein Abend, drei Akte
 
-- **Akt 1, Apéro:** Häppchen im Akkord belegen und auf dem Goldtablett durch die Gäste tragen. Wer steht, nimmt sich eines. **Das
-  Tablett kippt**, wenn man rennt, bremst oder angerempelt wird. Tanzende Paare wirbeln einen herum.
-- **Akt 2, die Torte bauen:** drei Stöcke stapeln, mit Rosen verzieren, während draussen die Rede läuft («noch 90 Sekunden»).
-- **Akt 3, der Einzug:** Zu zweit trägt man die Torte über die Tanzfläche (allein: auf dem Rolltisch über Kabel und Teppichkanten),
-  schneidet sie in gleich grosse Stücke und verteilt sie. Noldi nascht, wenn niemand hinschaut: **Die Braut darf die Lücke nicht
-  sehen.** Also die Torte drehen oder die Lücke mit Rosen zudecken.
-- **Küche:** Küchenzelt mit Kühlkisten, Blechwagen und Rolltisch; die Torte braucht rundum Platz.
-- **Neu:** Tablett balancieren, zu zweit tragen, eine Torte als «Teller» (stapeln, verzieren, schneiden). Die Brautmutter ist die
-  Strengste im Zelt.
+**Gebaut.** Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md` unter «Hochzeit am See».
+
+- **Ein einziges Fest von höchstens sieben Minuten**, ohne Karte, ohne Tische, ohne Herd. Niemand bestellt: Alle im Zelt wollen
+  dasselbe, zuerst Häppchen, dann Torte. Oben rechts steht, welcher Akt läuft und wie lange noch.
+- **Akt 1, Apéro (150 Sekunden):** Am Belegplatz Häppchen belegen (Minispiel: Der Belag pendelt unter dem Zeiger, ein Klick lässt
+  ihn fallen) und mit dem Goldtablett ins Festzelt. Wer ein Häppchen will, hat ein Ausrufezeichen über dem Kopf und greift selbst
+  zu, sobald das Tablett bei ihm ist. **Das Tablett wackelt:** Wer spurtet oder Haken schlägt, verliert Häppchen (die Wasserwaage
+  unten im Bild zeigt es). Tanzpaare wirbeln einen herum, Noldi stibitzt zwei aufs Mal, und die Brautmutter findet, was am Boden
+  liegt, ausser man steht davor.
+- **Akt 2, die Rede (90 Sekunden):** Der Bräutigam redet, niemand will mehr etwas, die Tanzpaare stehen still. In dieser Zeit
+  entsteht die Torte: drei Stöcke aus den drei Kühlkisten auf den Rolltisch setzen (Minispiel: Der Stock pendelt schwer, Punkt in
+  den Ring bringen, klicken), dann acht Rosen aufstecken. Wer im Apéro nichts zu tun hat, darf schon vorbauen; hinaus geht es
+  erst ab der Rede.
+- **Akt 3, der Einzug:** Mit dem Rolltisch durch die Tür, über das Kabel und die Parkettkante bis zum Teppich neben dem Brautpaar.
+  **Die Torte schwankt:** Wer ruckartig fährt, verliert den obersten Stock. Steht ein zweiter Koch am Rolltisch, schwankt sie viel
+  weniger. Dann fehlt noch das Tortenmesser aus der Küche, und **Noldi nascht, sobald niemand bei der Torte steht.** Die Braut
+  darf die Lücke nicht sehen: die Torte drehen oder eine der zwei Reserve-Rosen davorstecken. Sie schaut erst hin, wenn jemand das
+  Messer ansetzt. Anschneiden (Minispiel: Das Messer kreist, jeder Klick ist ein Schnitt, goldene Punkte zeigen gleich grosse
+  Stücke), die Stücke zu viert auf dem Goldtablett verteilen: das erste der Braut.
+- **Küche:** ein Küchenzelt mit Blechwagen (Tabletts mit Böden), drei Kühlkisten, einer langen Theke mit zwei Belegplätzen und
+  dem Brett fürs Tortenmesser, in der Mitte der Rolltisch. Quer vor der Tür liegt ein Kabel. Das Festzelt ist vorne offen zum
+  See: Parkett in der Mitte, Rosenbogen und Steg, fünf runde Tische am Rand, Gabentisch, der Teppich für die Torte.
+- **Kniff: Es zählt nur, was jemand sieht.** Ein Häppchen vom Boden kommt zurück aufs Tablett, ein Tortenstück ebenso: Den Gästen
+  ist das gleich, Braut und Brautmutter nicht. Die Lücke in der Torte kostet nichts, solange die Braut sie nicht sieht.
+- **Zu zweit tragen** wurde zu «der Zweite stützt»: Wer neben dem Rolltisch hergeht, beruhigt die Torte. Getragen wird sie nicht;
+  so muss niemand im Gleichschritt laufen, und allein geht es genauso, nur heikler.
+- **Im Code:** `src/gemeinsam/orte/hochzeit.js` (Plan mit `FEST`: Tanzfläche, Stehplätze, Schwellen; Regeln; Zahlen und Sprüche
+  in `daten.FEST`), `src/gemeinsam/fest.js` (alle Regeln des Fests: Die `Kueche` ruft sie an fünf Stellen, sobald ein Ort `FEST`
+  hat), `raum/hochzeit.js`, `src/spiel/orte/hochzeit/buehne.js` (Rolltisch und Torte, Tabletts, Wackeln, Wirbel, Anzeigen),
+  `dinge.js` (Modelle: Tablett, Häppchen, Stöcke, Rosen, Rolltisch, Messer), `minis.js` (Belegen, Torte bauen, Anschneiden),
+  `test/hilfe/fest.mjs` (so spielt der Blechkoch die drei Minispiele), `test/hochzeit.test.mjs`.
 
 ### 7 · Speisewagen (Panoramazug) — alles rutscht
 
@@ -223,6 +245,11 @@ Die Schlüssel der Orte: `ausfahrt`, `chilbi`, `mensa`, `ochsen`, `huette`, `hoc
   den Himmel. Was höher ist als die Wand (Himmel, Baumkronen), gehört in `nurIch`.
 - **Laden:** Die gebackenen Räume eines Orts (`web/raum-<ort>-kueche.bin` …, Tabelle `RAEUME` in `haupt.js`) werden erst geholt, wenn
   man dorthin geht. Das Titelbild spielt immer im Finale.
+- **Ein Ort ganz ohne Teller** (Hochzeit): Seine Regeln stehen in einer eigenen Datei (`src/gemeinsam/fest.js`), und die `Kueche` fragt
+  dort nur nach, wenn `datenVon(ort).FEST` gesetzt ist: beim Aufräumen, bei jedem Befehl, bei jedem Knopf, wenn etwas zu Boden fällt
+  und in jedem Schritt. `aktionen.js` und `hinweis.js` fragen ebenso. Was das Bühnenbild über die Welt hinaus braucht (senden,
+  Meldungen, Klänge, die eigene Figur), liegt in `welt.draht`; ausser `einrichten`, `uebernehmen`, `schritt` und `ereignis` darf es
+  `haltung(gast)` (wie ein Gast dasteht) und `schilder(welt, liste, stand, kopfOrt)` (Zeichen über den Köpfen) anbieten.
 - **Ein neuer Ort braucht also:** `plan`, `regeln`, `daten` in `src/gemeinsam/orte/<id>.js`, die Räume in `raum/<id>.js` samt Eintrag
   in `raum/licht.mjs`, den Eintrag in `RAEUME` (`haupt.js`), wenn nötig ein Bühnenbild, Prüfungen wie `test/ausfahrt.test.mjs`,
   und zum Schluss `gebaut: true`.
@@ -260,7 +287,8 @@ Der zweite Agent baut die Gäste, der erste alles andere. Damit sich nichts in d
 2. **Letzte Ausfahrt** (gebaut)**:** prüft die Tablettschiene. Damit ist die Laufbahn spielbar: Raststätte, dann Finale.
 3. **Mensa** (gebaut, Version 16.2)**:** prüft das Schöpfen.
 4. **Chilbi** (gebaut, Version 16.4)**:** prüft die Klappe: anstehen, zuschauen, Kartonteller, zwei Flaschen.
-5. **Goldener Ochsen, Berghütte, Hochzeit, Speisewagen** in dieser Reihenfolge (Moritz, 21.12.2026).
+5. **Goldener Ochsen, Berghütte, Hochzeit, Speisewagen** in dieser Reihenfolge (Moritz, 21.12.2026). Ochsen und Hochzeit
+   entstehen nebeneinander; die **Hochzeit** ist gebaut und prüft, was nicht auf einen Teller passt: balancieren, stapeln, teilen.
 
 Nach jedem Ort: Prüfungen, Probe, hochladen, Moritz spielt.
 

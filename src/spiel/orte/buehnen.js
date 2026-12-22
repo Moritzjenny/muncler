@@ -3,5 +3,6 @@
 import { AUSFAHRT } from './ausfahrt/buehne.js';
 import { MENSA } from './mensa/buehne.js';
 import { CHILBI } from './chilbi/buehne.js';
+import { HOCHZEIT } from './hochzeit/buehne.js';
 
-export const BUEHNEN = { ausfahrt: AUSFAHRT, mensa: MENSA, chilbi: CHILBI };
+export const BUEHNEN = { ausfahrt: AUSFAHRT, mensa: MENSA, chilbi: CHILBI, hochzeit: HOCHZEIT };
