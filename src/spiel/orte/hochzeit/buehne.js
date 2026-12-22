@@ -94,7 +94,9 @@ export const HOCHZEIT = {
       H.waage.hidden = false; if (H.ichSicht !== w.ichSicht) { H.ichSicht = w.ichSicht; H.waage.style.left = w.ichSicht ? 'min(calc(50% + 310px), calc(100% - 64px))' : '50%'; } H.blase.setAttribute('cx', bx.toFixed(1)); H.blase.setAttribute('cy', by.toFixed(1)); H.blase.setAttribute('fill', voll > 1 ? '#e0483c' : voll > 0.72 ? '#f2b21f' : '#fff3cf');
       const text = was === 'wagen' ? (hilft ? 'gestützt' : voll > 0.72 ? 'Sachte!' : 'Torte') : voll > 0.8 ? 'Es rutscht!' : 'Tablett'; if (H.wText !== text) { H.wText = text; H.text.textContent = text; }
       // Das Tablett in den eigenen Händen neigt sich mit; die Stöcke der Torte schwanken, jeder etwas mehr als der darunter
-      const hand = w.ichSicht ? w.handHalter?.children[0] : w.figuren.get(ich.id)?.hand.children[0]; if (was === 'tablett' && hand?.userData.art === 'gold') { const k = w.ichSicht ? -0.3 : 0.3; hand.rotation.x = Math.max(-0.5, Math.min(0.5, (vor / C.rutscht) * k)); hand.rotation.z = Math.max(-0.5, Math.min(0.5, (rechts / C.rutscht) * k)); }
+      const hand = w.ichSicht ? w.handHalter?.children[0] : w.figuren.get(ich.id)?.hand.children[0]; if (was === 'tablett' && hand?.userData.art === 'gold') { const k = w.ichSicht ? -0.3 : 0.3; hand.rotation.x = Math.max(-0.5, Math.min(0.5, (vor / C.rutscht) * k)); hand.rotation.z = Math.max(-0.5, Math.min(0.5, (rechts / C.rutscht) * k));
+        if (w.ichSicht) w.haende.mitNeigen(hand);
+      }
       if (was === 'wagen' && f.torte) { const cw = Math.cos(f.rig.rotation.y), sw = Math.sin(f.rig.rotation.y), lx = K.x * cw - K.z * sw, lz = K.x * sw + K.z * cw; for (const o of f.torte.userData.stoecke) o.rotation.set(lz * 0.085, 0, -lx * 0.085); }
     }
   },

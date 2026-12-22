@@ -21,8 +21,8 @@ const FENSTER = [[-2.5, -1.5], [-1.15, -0.15], [0.2, 1.2], [1.55, 2.55]], FY = [
 const KANTE = -4.5, TIEF = -5.2, STEG = [G.x1 + 0.12, 6.3], WEG = [G.z0 - 0.12, -2.08];      // dort bricht der Berg ab; so tief liegt das Nebelmeer; der Steg zum gedeckten Gang (von x, bis x; von z, bis z)
 const hell = (f, l, o) => l.map((h) => stoff(f.map((x) => Math.min(1, x * h)), o)), fern = (f) => stoff(f, { fest: true, grob: true });
 const A = {
-  block: hell([0.86, 0.62, 0.385], [0.9, 0.95, 1, 1.04, 1.08], { muster: M.holzX }), blockZ: hell([0.86, 0.62, 0.385], [0.9, 0.95, 1, 1.04, 1.08], { muster: M.holzZ }),
-  diele: hell([0.6, 0.41, 0.265], [0.9, 0.96, 1, 1.05, 1.1], { muster: M.holzX }), deck: hell([0.66, 0.5, 0.36], [0.88, 0.95, 1, 1.05, 1.1], { muster: M.holzX }),
+  block: hell([0.86, 0.62, 0.385], [0.9, 0.95, 1, 1.04, 1.08], { muster: M.blockwand }), blockZ: hell([0.86, 0.62, 0.385], [0.9, 0.95, 1, 1.04, 1.08], { muster: M.blockwand }),
+  diele: hell([0.6, 0.41, 0.265], [0.9, 0.96, 1, 1.05, 1.1], { muster: M.diele }), deck: hell([0.66, 0.5, 0.36], [0.88, 0.95, 1, 1.05, 1.1], { muster: M.terrassendiele }),
   balken: stoff(0x8a5a34, { muster: M.holzX }), balkenZ: stoff(0x8a5a34, { muster: M.holzZ }), arve: stoff(0xd99b5f, { muster: M.holzX }), arveZ: stoff(0xd99b5f, { muster: M.holzZ }), platte: stoff(0xd7a268, { muster: M.holzX }),
   decke: stoff(0xe0a868, { leucht: 0.12, muster: M.holzZ }), deckeFern: stoff(0xe0a868, { leucht: 0.3 }),
   emaille: stoff(0x315c79, { art: 'glanz' }), emailleHell: stoff(0x447a9c, { art: 'glanz' }), emailleDunkel: stoff(0x23445a), rot: stoff(0xd5332c, { art: 'glanz' }), rotTuch: stoff(0xd5332c), weiss: stoff(0xf4f8fb, { art: 'glanz' }), weissTuch: stoff(0xf7f3ea),
@@ -33,7 +33,7 @@ const A = {
   schnee: stoff(0xf4f8fb), schneeFern: stoff(0xf1f6fb, { fest: true, grob: true }), eis: stoff(0x99c9ef, { art: 'glanz' }), tanne: stoff(0x2f5d46), tanneDunkel: stoff(0x254a3a), stamm: stoff(0x5d4330),
   lampe: stoff(0xffe2a0, { leucht: 3.0 }), fenster: stoff(0xffd98a, { leucht: 1.2 }), dunkel: stoff(0x191513), beton: stoff(0xb9bcc0), betonDunkel: stoff(0x8e9298), kohle: stoff(0x1c1716), karotte: stoff(0xf07f22),
   ski: [0xd5332c, 0x2c5ea8, 0x2c5ea8, 0xf2c23a, 0xe8872a].map((f) => stoff(f, { art: 'glanz' })), jacke: [stoff(0xd5332c), stoff(0x2c5ea8), stoff(0xf2c23a)],
-  fels: fern(0x7f93aa), nebel: [0xf8fbfe, 0xecf3fa, 0xe0ebf6].map(fern), berg: [0x7d98bd, 0x93abc9, 0x6f8cb4].map(fern), bergSchnee: [0xf6f9fd, 0xe8f0f9].map(fern), seil: fern(0x2a2c30),
+  fels: fern(0x7f93aa), nebel: [0xf8fbfe, 0xecf3fa, 0xe0ebf6].map(fern), seil: fern(0x2a2c30),
 };
 
 // ---------- Bauteile ----------
@@ -351,10 +351,52 @@ function hochDraussen(b) {
   { const E = PL.SEIL, sy = (x) => E.y[0] + ((x - E.x[0]) / (E.x[1] - E.x[0])) * (E.y[1] - E.y[0]), mx = 1.4, my = sy(mx);
     b.mit(A.seil).rohr([[-30, sy(-30), E.z], [9.2, sy(9.2), E.z]], 0.022, 5, false);
     for (const k of [-1, 1]) b.mit(A.fels).rohr([[mx + k * 1.1, TIEF - 1, E.z - 0.9], [mx + k * 0.12, my - 0.1, E.z - 0.9]], [0.1, 0.06], 5, false); b.mit(A.seil).rohr([[mx, my + 0.14, E.z - 1.0], [mx, my + 0.14, E.z + 0.2]], 0.05, 5); for (let i = 1; i < 5; i++) { const t = i / 5, yy = TIEF - 1 + t * (my + 0.9 - TIEF), w = 1.1 - t * 0.98; b.mit(A.fels).rohr([[mx - w, yy, E.z - 0.9], [mx + w, yy + 0.5, E.z - 0.9]], 0.035, 4, false); } }
-  // die Gipfel: zwei Reihen hinter dem Nebelmeer, in der Mitte der eine, den jeder kennt
-  const r = zufall(12), gipfel = (x, z, q, h, i) => b.bei(x, TIEF - 0.4, z, () => { b.drehY(i * 1.3); const k = 0.46 + (i % 3) * 0.07, n = 5 + (i % 2); b.mit(A.berg[i % 3]).dreh([[q, 0], [q * (1 - k) * 0.95, h * k]], n); b.mit(A.bergSchnee[i % 2]).dreh([[q * (1 - k) * 0.95, h * k], [q * 0.2, h * 0.86], [0, h]], n); });
-  for (let i = 0; i < 12; i++) gipfel(-38 + i * 7 + r() * 2, -39.5 + (i % 3) * 1.6, 7.5 + r() * 3.5, 11 + r() * 7, i); gipfel(3.5, -37.5, 6.2, 23, 20);
-  for (const k of [-1, 1]) for (let i = 0; i < 5; i++) gipfel(k * (37 - (i % 2) * 2), -31 + i * 8.5, 7 + r() * 3, 10 + r() * 6, 30 + i + (k > 0 ? 7 : 0));
+  panorama(b);
+}
+
+/** Die Grate teilen sich Punkte an der Schneegrenze. Ihre Sonnenseite ist warm,
+ * die Rinnen sind blau. Feste Farben wie beim Himmel, ohne Lichtproben pro Grat. */
+function panorama(b) {
+  const r = zufall(124);
+  const schnee = [0xfff9e8, 0xf2f7ff, 0xd3e4f8, 0xb4cae7].map(fern);
+  const stein = [0xa9b9cf, 0x8fa8c7, 0x718fb7, 0x5e7ba2].map(fern);
+  function gipfel(x, z, radius, h, versatz) {
+    const n = 16, spitze = [x + versatz, h, z], ring = [];
+    for (let i = 0; i < n; i++) {
+      const a = i * Math.PI * 2 / n, dx = radius * Math.cos(a), dz = radius * Math.sin(a);
+      const k = 0.22 + r() * 0.28, grat = i % 2 ? 0.98 : 0.68, m = 0.52 + r() * 0.17;
+      const punkt = (t, f) => [x + (1-t) * versatz + dx*f, h - t*(h - TIEF + 0.4), z + dz*f];
+      ring.push([punkt(k * 0.46, k * 0.42 * grat), punkt(k, k * grat), punkt(m, m * grat), punkt(1, 1)]);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = ring[i], c = ring[(i+1) % n], licht = Math.cos((i+0.5)*Math.PI*2/n);
+      const ton = Math.max(0, Math.min(3, Math.floor(1.85 + licht * 1.44 + (i%2 ? 0.56 : -0.56))));
+      // Richtung vom Fuss über den Grat zur Spitze. Alle Dreiecke zeigen nach aussen.
+      b.mit(schnee[ton]).flaeche([spitze, c[0], a[0]]);
+      for (let j = 0; j < 3; j++) {
+        const s = j === 0 ? schnee : stein;
+        b.mit(s[ton]).flaeche([a[j], c[j], c[j+1]]);
+        b.mit(s[j === 2 ? 1 : Math.min(3,ton+1)]).flaeche([a[j], c[j+1], a[j+1]]);
+      }
+    }
+  }
+  for (let i = 0; i < 12; i++) gipfel(-38 + i*7, -40 + r()*2, 8 + r()*4, 5 + r()*6, r()*4-2);
+  for (const s of [-1,1]) for (let i = 0; i < 5; i++)
+    gipfel(s * (35 + r()*2), -31 + i*8.5, 9 + r()*3, 5 + r()*5, s*1.6);
+  gipfel(-18,-31,13,11,-2.6); gipfel(-8,-30,9,7,2);
+  gipfel(3,-33,12,15.3,-2.1); gipfel(11,-30,8,9,-1.8); gipfel(21,-32,11,11,2);
+
+  // Ein bewaldeter Vordergrat taucht in der Mitte ins Nebelmeer.
+  const wald = [0x496581,0x577b96,0x7290a6].map(fern);
+  const hang = (x) => [x, Math.min(3, Math.abs(x)*0.21) - 1.7 + 0.5*Math.sin(x*0.64), -23 + Math.sin(x*0.3)];
+  for (let x = -34; x < 34; x++) {
+    const a = hang(x), c = hang(x+1);
+    b.mit(schnee[2]).weg([a,c,[x+1,TIEF,c[2]+5],[x,TIEF,a[2]+5]], [x,TIEF-8,-26]);
+    for (let j=0; j<3; j++) {
+      const [u,y,z] = hang(x + j/3), h = 0.5 + r()*1.6;
+      b.mit(wald[Math.floor(r()*3)]).weg([[u-0.27,y-0.25,z],[u+0.27,y-0.25,z],[u,y+h,z]], [x,0,-30]);
+    }
+  }
 }
 /** Die Bergstation rechts hinten: Die Gondel fährt von links hinein. Davor der gedeckte Gang: Aus seinem dunklen Tor kommen die Gäste auf den Steg */
 function station(b) {

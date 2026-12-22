@@ -30,6 +30,23 @@ void main() {
   else if (m == 6) { c *= 0.97 + 0.06 * rausch(q * vec2(60.0, 8.0)); }
   else if (m == 7) { vec2 k = q; k.x /= 0.16; float b = floor(k.x); c *= 0.84 + 0.2 * maserung(vec2(q.y + b * 3.1, q.x)) + 0.08 * hash(vec2(b, 2.0)); c *= 1.0 - 0.35 * linie(k.x, 0.02); }
   else if (m == 8) { vec2 k = vec2(q.x / 0.17 + floor(q.y / 0.075) * 0.37, q.y / 0.075); vec2 z = floor(k); c *= 0.88 + 0.13 * hash(z) + 0.1 * maserung(q + z * 0.37); c *= 1.0 - 0.22 * max(linie(k.x, 0.02), linie(k.y, 0.03)); }
+  else if (m == 9 || m == 10 || m == 11) {
+    // Nur die Hütte: Auf allen vier Wänden liegen die Stämme waagrecht.
+    // Brettbreite und Anfang der Dielen wie in raum/huette.js.
+    float reihe = m == 9 ? q.y * (12.0 / 2.72) : (q.y + (m == 10 ? 2.8 : 3.42)) / 0.23;
+    float id = floor(reihe), quer = fract(reihe), versatz = hash(vec2(id, 1.7));
+    float x = q.x + versatz * 7.0;
+    vec2 ast = vec2((fract(x * 0.49) - 0.5) * 5.5, quer - 0.28 - 0.44 * versatz);
+    float r = dot(ast,ast), knoten = max(0.0, 1.0 - r * 5.0);
+    float faser = quer + 0.048 * sin(5.1*x) + 0.17 * ast.y * knoten * 5.0;
+    float wellen = faser * 7.4 + 0.37 * rausch(vec2(x*1.5, id*2.0 + quer*3.0));
+    float ring = sin(wellen*6.283) * (1.0 - smoothstep(0.16,0.52,fwidth(wellen)));
+    float hell = 0.91 + 0.16*maserung(vec2(x, faser*0.23)) + 0.034*ring;
+    hell -= 0.17*(1.0 - smoothstep(0.001,0.02,r));
+    float fase = 1.0 - smoothstep(0.0,0.067,min(quer,1.0-quer));
+    hell -= (0.1*fase + 0.18*linie(reihe,0.006)) * (1.0 - smoothstep(0.075,0.28,fwidth(reihe)));
+    c *= vec3(hell,hell*hell*0.36 + hell*0.64,hell*hell*0.52 + hell*0.48);
+  }
   c *= toenung;
   // Stromausfall: Hell ist es nur noch rund um die Lampen (xyz: wo, w: wie hell)
   if (dunkel > 0.0) { float l = 0.0; for (int i = 0; i < 10; i++) { vec3 d = vP - lampen[i].xyz; l += lampen[i].w / (0.5 + dot(d, d)); } c *= mix(vec3(1.0), vec3(0.115, 0.11, 0.155) + vec3(1.12, 0.78, 0.46) * min(l, 1.2), dunkel); }

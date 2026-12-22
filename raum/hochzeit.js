@@ -120,7 +120,62 @@ const glut = (w) => Math.max(0, (Math.sin(w) * SONNE[0] - Math.cos(w) * SONNE[1]
 const DUNST = [[-2, 0xc9a3b6], [3, 0xc39cb8], [9, 0xae93bb], [18, 0x9b8cbd], [30, PL.LICHT.ferne]], GLUT = [[-2, 0xffdca4], [4, 0xfecf98], [9, 0xfbbd92], [14, 0xf4a996], [19, 0xe59aa3], [25, 0xc791b1], [32, 0xa68cbb], [40, PL.LICHT.ferne]];
 /** Farbe des Sees: nah dunkel, nach hinten spiegelt er den Himmel über dem Horizont */
 const seefarbe = (r, w) => mix(0x67658c, mix(0xc5a1b8, 0xf6c4a0, glut(w)), Math.max(0, (r - 7) / (WEIT - 7)) ** 1.2);
+/** Abend am See. Die Silhouetten und Spiegelungen kosten keine zusätzlichen Lichtproben. */
+function abendsee(b) {
+  const r = zufall(99), schiefer = fern(0x534663), rose = fern(0xffce99), licht = fern(0xffecb5);
+  // Die Sonne sitzt hinter dem Grat. Kurze, unregelmässige Striche fangen ihr Licht auf dem Wasser ein.
+  b.bei(1.72, 4.55, -29.48, () => { b.drehX(Math.PI/2); b.mit(licht).dose(1.22, 0.02, 32); });
+  function spiegel(x,z,breite,n,hell) {
+    for (let i=0; i<n; i++) {
+      const y = SEE_Y + 0.013 + (i%4)*0.002, t = i/n;
+      const u = x + (r()-0.5)*breite, v = z + i*0.23, w = (0.09+r()*0.45)*(1-0.62*t);
+      flach(b,u-w,v,u+w,v+0.075,fern(mix(hell,0x977fa2,0.18+t*0.72)),y);
+    }
+  }
+  spiegel(1.22,-24,2.45,62,0xffe4a2);
+  // Dorf mit kleinem Zwiebelturm am anderen Ufer, unterhalb der Schneegrenze.
+  for (let j=0;j<2;j++) {
+    const x = j ? -12.7 : 6.85, z = j ? -16.6 : -21.8;
+    b.bei(x, SEE_Y, z, () => {
+      b.drehY(j ? 0.67 : -0.27);
+      b.mit(schiefer).kasten(-3.4,-0.1,-0.85,3.4,0.24,0.92,0.11);
+      for (let i=-3; i<=3; i++) {
+        const h = i ? 0.75+r()*0.78 : 2.36;
+        b.bei(i*0.95,0,0,() => {
+          b.mit(fern(i%2 ? 0xa67580 : 0xd59785)).kasten(-0.42,0.23,-0.42,0.42,h,0.42,0);
+          b.mit(schiefer).bei(0,h,0,() => {
+            b.drehY(Math.PI/4);
+            if (i) b.dreh([[0.736,0],[0,0.56]],4);
+            else {
+              b.dreh([[0.63,0],[0.42,0.24],[0.5,0.5],[0.21,0.87],[0,1.32]],10);
+              b.mit(rose).bei(0,1.33,0,()=>b.kugel(0.081,1,0));
+            }
+          });
+          for (const k of [-1,1]) b.mit(licht).kasten(k*0.2-0.06,h-0.36,0.42,k*0.2+0.06,h-0.14,0.44,0);
+          if (!i) b.mit(rose).bei(0,1.39,0.43,() => { b.drehX(Math.PI/2); b.dose(0.215,0.026,12); });
+        });
+      }
+    });
+    for (let i=-2;i<=2;i++) spiegel(x+i*0.91,z+1.42,0.51,11,0xffbc8e);
+  }
+  for (const s of [-1,1]) {
+    for (const z of [UFER_Z-3.1,UFER_Z-1.4]) b.bei(s*0.7,0.32,z,()=>laterne(b,0.83));
+    // Kleine Blumengruppen an der Wasserkante und Girlanden entlang dem Zaun.
+    for (let j=0;j<6;j++) {
+      const x = s * (1.64 + j*1.29), z = G.z0-0.89;
+      b.mit(A.blattDunkel).rohr([[x-0.65,0.77,z],[x-0.32,0.54,z],[x,0.48,z],[x+0.32,0.54,z],[x+0.65,0.77,z]],0.038,5,false);
+      for (let i=-2;i<=2;i++) b.mit(i%2 ? A.rose : A.creme).bei(x+i*0.234,0.48+i*i*0.041,z+0.03,()=>b.kugel(0.061,0,0));
+      for (let i=0;i<6;i++) {
+        const u = x+r()*0.94-0.47, v = UFER_Z+0.4+r()*0.52, h = 0.18+r()*0.43;
+        b.mit(A.blatt).rohr([[u,0,v],[u+0.06,h,v]],[0.05,0.014],4,false);
+        b.mit(i%2 ? A.roseHell : A.creme).bei(u+0.06,h,v,()=>b.kugel(0.087,0,0.08));
+      }
+    }
+  }
+}
+
 function ferne(b) {
+  abendsee(b);
   // Rasen: nah beim Zelt fein und in gemähten Bahnen (dort fällt Licht aus den Zelten darauf), weiter weg grob. Er liegt einen Hauch tiefer als die Böden der Zelte
   const y = -0.012, N = [-9.6, UFER_Z + 0.4, 10.5, 11], r = zufall(11), n = 72, dw = (2 * Math.PI) / n, O = MITTE[0] + WEIT, U = MITTE[1] + WEIT;
   rasen(b, N[0], N[1], N[2], N[3], y);

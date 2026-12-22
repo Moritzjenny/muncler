@@ -122,7 +122,17 @@ function hocker(b) { b.mit(A.stuhl); for (let i = 0; i < 3; i++) { const w = (i 
 function glas(b, r = 0.03, h = 0.12) { b.mit(A.glas).dreh([[r * 0.9, 0], [r, h], [r - 0.005, h], [r * 0.9 - 0.005, 0.012], [0, 0.012]], 8, { boden: true }); }
 /** Schrank in Salbeigrün mit Messingknöpfen: Rückseite bei z = 0, von x0 bis x1, so tief und so hoch */
 function schrank(b, x0, x1, tiefe, h = 0.69) {
-  const z = tiefe - 0.04, n = Math.max(1, Math.round((x1 - x0) / 0.6)), w = (x1 - x0) / n; b.mit(A.salbeiDunkel).kasten(x0, 0, 0.004, x1, 0.07, z - 0.05, 0); b.mit(A.salbei).kasten(x0, 0.07, 0.004, x1, h, z, 0.004, '-y');
+  const z = tiefe - 0.04, n = Math.max(1, Math.round((x1 - x0) / 0.6)), w = (x1 - x0) / n; b.mit(A.salbeiDunkel).kasten(x0, 0, 0.004, x1, 0.07, z - 0.05, 0); b.mit(A.salbei).kasten(x0, 0.07, 0.004, x1, h, z, 0, '-y+z');
+  // Eigene Flächen für die schmalen Stege. Auf einem grossen Dreieck lagen alle
+  // Sichtproben hinter den Schubladen und der Bäcker entfernte die Ecke unter der Glocke.
+  const zeilen = h > 0.55 ? [0.07, 0.12, h - 0.24, h - 0.2, h - 0.05, h] : [0.07, 0.12, h - 0.05, h];
+  for (let i = 0; i < n; i++) {
+    const l = x0 + i * w, r = l + w, spalten = [l, l + 0.035, r - 0.035, r];
+    for (let j = 1; j < zeilen.length; j++) for (let k = 1; k < spalten.length; k++) {
+      const a = spalten[k - 1], c = spalten[k], u = zeilen[j - 1], v = zeilen[j];
+      b.flaeche([[a,u,z],[c,u,z],[c,v,z],[a,v,z]]);
+    }
+  }
   for (let i = 0; i < n; i++) { const a = x0 + i * w + 0.035, c = x0 + (i + 1) * w - 0.035; if (h > 0.55) { b.mit(A.salbeiHell).kasten(a, h - 0.2, z, c, h - 0.05, z + 0.022, 0.008); b.bei((a + c) / 2, h - 0.125, z + 0.03, () => b.mit(F.gold).kugel(0.02, 1, 0)); } const o = h > 0.55 ? h - 0.24 : h - 0.05; b.mit(A.salbeiHell).kasten(a, 0.12, z, c, o, z + 0.022, 0.008); b.mit(A.salbei).kasten(a + 0.05, 0.17, z + 0.022, c - 0.05, o - 0.05, z + 0.03, 0.006); b.bei(i % 2 ? a + 0.045 : c - 0.045, o - 0.1, z + 0.035, () => b.mit(F.gold).kugel(0.02, 1, 0)); }
 }
 

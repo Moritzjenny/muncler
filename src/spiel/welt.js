@@ -348,8 +348,11 @@ export class Welt {
     // Griff und Gefäss zusammen ins Hochformat einpassen. Die Handgelenke
     // liegen ausserhalb der Seitenwände, die Daumen über dem Rand.
     this.haende.scale.x = Math.min(1, this.seite * 1.25);
-    if (breit && g) g.scale.x = g.scale.y * this.haende.scale.x;
-    this.haende.schritt(dt, { ding: art || null, ort: g ? [g.position.x / this.haende.scale.x, g.position.y, g.position.z] : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: breit || this.stoss > 0 });
+    // Beim Goldtablett erst neigen, dann zusammen mit den Händen in die Bildbreite einpassen.
+    const gold = ding?.art === 'gold';
+    H.scale.x = gold ? this.haende.scale.x : 1;
+    if (breit && g && !gold) g.scale.x = g.scale.y * this.haende.scale.x;
+    this.haende.schritt(dt, { ding: gold ? 'gold' : art || null, ort: g ? [g.position.x / this.haende.scale.x, g.position.y, g.position.z] : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: breit || this.stoss > 0 });
     const geht = ich.g ? 1 : 0; this.handGang = (this.handGang || 0) + (geht - (this.handGang || 0)) * Math.min(1, dt * 8); H.position.set(Math.sin(this.zeit * 5.8) * 0.006 * this.handGang, Math.abs(Math.sin(this.zeit * 5.8)) * -0.012 * this.handGang - (1 - this.ichNah) * 0.5, 0); this.haende.position.copy(H.position);
   }
   /** Punkt in der Welt → Bildschirm (in Pixeln); hinter der Kamera: null */

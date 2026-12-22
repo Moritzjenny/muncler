@@ -155,6 +155,7 @@ export const HALTEN = {
   hummer: { r: [0.035, -0.085, 0.05, 0.4, 0.2, OBEN + 0.2, 0.5, 0.3], l: 'angst' },
   sack: { r: [0.135, 0.07, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },      // Mensa: Der Sack steht zwischen den Händen, die Schale liegt mit ihrem Rand auf ihnen
   schale: { r: [0.16, -0.044, 0.108, 0.173, 0.237, -0.232, 0.079, 1.02, -0.925], l: 'spiegel' },
+  gold: { r: [0.201, -0.038, 0.077, 0, 0.735, -1.467, 0.09, 0.99, -1.4], l: 'spiegel' },
   tablett: { r: [0.196, -0.024, 0.108, 0, 0.735, -1.467, 0.09, 0.99, -1.4], l: 'spiegel' },
   caquelon: { r: [0.15, -0.03, 0.06, 0.25, 0.2, -0.2, 0.3, 0.8, -0.8], l: 'spiegel' },      // Berghütte: Das Caquelon hält man mit beiden Händen am Bauch, die Scheite liegen auf den Unterarmen
   scheit: { r: [0.2, -0.07, 0.06, 0.2, 0.5, -1.2, 0.2, 0.9, -1.2], l: 'spiegel' },
@@ -164,6 +165,14 @@ export class Haende extends Group {
   constructor(farbe) {
     super(); this.farbe = farbe; this.h = [hand(farbe.haut, farbe.schuerze), hand(farbe.haut, farbe.schuerze)]; this.h[0].g.scale.x = -1; this.ist = [LEER.slice(), LEER.slice()]; this.ist[0][0] *= -1; this.griff = null; this.t = 0; this.schwung = 0;
     for (const x of this.h) this.add(x.g);
+  }
+  /** Goldtablett: Die frische Greifpose um denselben Punkt wie das Tablett drehen.
+   * schritt setzt beide Hände jedes Bild neu, die Neigung summiert sich also nicht. */
+  mitNeigen(tablett) {
+    for (const { g } of this.h) {
+      g.position.sub(tablett.position).applyQuaternion(tablett.quaternion).add(tablett.position);
+      g.quaternion.premultiply(tablett.quaternion);
+    }
   }
   /** Zugreifen: 'eine' (die rechte greift nach vorne), 'beide' (stossen, packen), 'wurf' (beide schleudern nach vorne oben) */
   greifen(art = 'eine') { this.griff = { t: 0, art }; }
