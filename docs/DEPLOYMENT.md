@@ -30,6 +30,7 @@ Repo und gehört nie hinein. Im Repo, in Meldungen und in Commits stehen auch ke
   laden. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn über acht Orte, 17: die Lagerhalle), dahinter jede Fassung davon
   (17.1, 17.2 …). Hinter dem Punkt ist nur eine Stelle Platz: Für den Rechner ist 16.10 dasselbe wie 16.1.
 - Nach einem Neustart des Servers verbinden sich alle von selbst wieder, mit demselben Code. Die Mannschaft steht dann wieder in der Lagerhalle.
+  Kasse, Geräte, bezahlte Orte und der nächste Einsatz sind so, wie sie zuletzt waren (die Browser bringen sie mit). Nur die angefangene Schicht zählt nicht.
 - Danach kurz prüfen: `curl https://play.muncler.ch/kueche/gesund` muss `ok` und die Version sagen, und einmal zu zweit mit Code spielen.
 - Vorher nachsehen, ob gerade jemand spielt (Admin-Seite): Der Neustart des Servers beendet laufende Abende.
 - Beide Skripte bauen selbst frisch. `deploy.sh` bricht ab, wenn der Spielserver noch mit einer anderen `VERSION` läuft.

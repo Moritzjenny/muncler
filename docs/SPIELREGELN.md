@@ -64,7 +64,8 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 - **Die Küche gehört dem, der sie aufmacht:** Wer allein spielt oder die Küche für Freunde öffnet, bringt Kasse und Geräte mit. Wer
   dazukommt, bringt seine Geräte mit (nicht mitten im Abend), aber nicht sein Geld. Was in einer fremden Halle steht, nimmt jeder
   als eigenes Gerät mit nach Hause; die Kasse behält der Gastgeber. Auch die bezahlten Orte (siehe
-  Anzahlungen) sind die des Gastgebers, und wer mitspielt, nimmt sie mit nach Hause.
+  Anzahlungen) sind die des Gastgebers, und wer mitspielt, nimmt sie mit nach Hause. Gastgeber bleibt man auch, wenn man die
+  Seite neu lädt und über den Code zurückkommt, ausser man hat dazwischen allein gespielt.
 
 | Gerät | Preis | Was es tut | Macke |
 |---|---|---|---|
@@ -94,7 +95,8 @@ Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerich
 | Muncler Cuisine | 10'000 | Amalie Muncler |
 
 - **Bezahlt wird in der Lagerhalle,** mit dem goldenen Knopf links oben (Taste `B`), an der Einsatztafel oder auf dem Zettel an der Postkarte.
-  Danach hängt der erste Abend an diesem Ort als nächster Einsatz da. Jeder in der Halle darf zahlen, solange der Wagen nicht abfährt.
+  Danach hängt der erste Abend an diesem Ort als nächster Einsatz da. Jeder in der Halle darf zahlen, solange der Wagen nicht abfährt. Wer im
+  Eifer zweimal drückt, zahlt trotzdem nur einen Ort: Der Knopf links oben ruht danach kurz. Hängt ein Versuch da, bleibt dort der Balken.
 - **Die Reihenfolge ist frei:** Wer genug hat, darf einen Ort überspringen und ihn später nachholen.
 - **Nicht bezahlt? Dann bleibt man.** Der letzte Abend eines Orts kommt wieder, und der Abend zählt weiter («Schicht 3»). Wer früher zahlen kann, zieht
   früher weiter, auch schon nach der ersten Schicht.

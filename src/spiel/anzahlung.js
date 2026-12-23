@@ -47,12 +47,12 @@ export function wieWeiter(z, e) {
 }
 
 // ---------- Während der Schicht ----------
-/** Unten in der Uhr: wie viel noch fehlt. Was heute schon hereinkam, zählt mit. Reicht es während der Schicht zum ersten Mal, sagt es eine Meldung */
+/** Unten in der Uhr: wie viel noch fehlt. Was heute schon hereinkam, zählt mit. Reicht es während der Schicht zum ersten Mal, sagt es eine Meldung, und zwar nur einmal: Im Speisewagen kostet eine neue Torte etwas, dann fehlt vielleicht wieder ein wenig */
 export class SparUhr {
-  constructor(ui) { this.ui = ui; this.sig = ''; this.fehlte = null; this.e = E('div'); this.e.id = 'az-uhr'; this.e.hidden = true; this.e.append(E('i'), E('span')); $('uhr').append(this.e); }
+  constructor(ui) { this.ui = ui; this.sig = ''; this.fehlte = null; this.gesagt = false; this.e = E('div'); this.e.id = 'az-uhr'; this.e.hidden = true; this.e.append(E('i'), E('span')); $('uhr').append(this.e); }
   schritt(z) {
-    const Z = z.phase === 'abend' && !ORTE[z.ort].probe ? sparziel(z) : null, sig = Z ? `${Z.ort} ${Z.hat}` : ''; if (sig === this.sig) return; this.sig = sig; this.e.hidden = !Z; $('uhr').classList.toggle('az-mit', !!Z); if (!Z) { this.fehlte = null; return; }
+    const Z = z.phase === 'abend' && !ORTE[z.ort].probe ? sparziel(z) : null, sig = Z ? `${Z.ort} ${Z.hat}` : ''; if (sig === this.sig) return; this.sig = sig; this.e.hidden = !Z; $('uhr').classList.toggle('az-mit', !!Z); if (!Z) { this.fehlte = null; this.gesagt = false; return; }
     const name = kurz(Z.ort); this.e.firstChild.style.width = `${Math.min(100, (Z.hat / Z.preis) * 100).toFixed(1)}%`; this.e.lastChild.textContent = Z.fehlt ? `bis ${name}: ${franken(Z.fehlt)}` : `${name}: reicht!`; this.e.classList.toggle('az-voll', !Z.fehlt);
-    if (!Z.fehlt && this.fehlte > 0) { this.ui.ton.klang('kasse'); this.ui.meldung(`Das Geld reicht! ${gross(WIRTE[Z.ort].der)} gehört euch, sobald ihr nachher in der Halle zahlt.`, 'gut'); } this.fehlte = Z.fehlt;
+    if (!Z.fehlt && this.fehlte > 0 && !this.gesagt) { this.gesagt = true; this.ui.ton.klang('kasse'); this.ui.meldung(`Das Geld reicht! ${gross(WIRTE[Z.ort].der)} gehört euch, sobald ihr nachher in der Halle zahlt.`, 'gut'); } this.fehlte = Z.fehlt;
   }
 }

@@ -6,7 +6,10 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { starte } from '../server/server.mjs';
-import { VERSION } from '../src/gemeinsam/daten.js';
+import { ANZAHLUNG, GERAETE, VERSION } from '../src/gemeinsam/daten.js';
+import { ersteStufe } from '../src/gemeinsam/anzahlung.js';
+import { ORTE } from '../src/gemeinsam/orte/index.js';
+import { Stand, Zusammen } from '../src/spiel/netz.js';
 
 const ablage = mkdtempSync(join(tmpdir(), 'muncler-')), S = await starte({ port: 0, statistik: ablage, lokal: true, abwesendZeit: 1, log() {} }), U = `ws://127.0.0.1:${S.port}/kueche`, H = `http://127.0.0.1:${S.port}/kueche`;
 const bis = async (f, was, ms = 3000) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > ms) throw new Error('nicht passiert: ' + was); await new Promise((r) => setTimeout(r, 15)); } };
@@ -31,5 +34,23 @@ test('Höchstens vier Köche, falscher Code, alte Version, fremde Herkunft', asy
 test('Müll und Dauerfeuer legen den Server nicht lahm', async () => {
   const a = await verbinde(); await bis(() => a.z, 'drin'); for (const m of ['', '{', '[]', 'null', '"x"', '{"t":"tun","z":"__proto__"}', '{"t":"stand","z":"brett1","teile":[[[]]]}', '{"t":1}']) a.ws.send(m); a.ws.send(Buffer.from([1, 2, 3])); for (let i = 0; i < 3000; i++) a.sende({ t: 'o', r: 'k', x: i, z: i, w: 0, g: 1 });
   const b = await verbinde({ name: 'Danach' }); await bis(() => b.z, 'andere können weiter spielen'); const g = await verbinde(null); g.ws.send('x'.repeat(60000)); await bis(() => g.zu, 'zu grosse Nachricht trennt'); assert.equal(await (await fetch(H + '/gesund')).text(), `ok ${VERSION}`, 'daran erkennt das Hochladen, ob Server und Webseite zusammenpassen'); a.ws.close(); b.ws.close();
+});
+test('Startet der Server neu, geht nichts verloren: Einsatz, Kasse, Geräte und bezahlte Orte sind wieder so, wie sie zuletzt waren', async () => {
+  globalThis.WebSocket = WebSocket; const start = (port) => starte({ port, lokal: true, log() {} }); let s = await start(0); const { port } = s, alle = [];
+  const rein = async (name, mehr) => { const p = { stand: new Stand(), weg: 0 }; p.netz = new Zusammen(p.stand, `ws://127.0.0.1:${port}/kueche`, { name, stufe: 2, abend: 5, kueche: { kasse: 900, besitz: ['wecker'], wagen: ['wecker'], bezahlt: [] }, ...mehr }, { raum: (m) => { p.code = m.code; }, weg: () => { p.weg++; } }); alle.push(p); await bis(() => p.code && p.stand.z, `${name} ist drin`); return p; };
+  const a = await rein('Ada'), b = await rein('Bruno', { stufe: 1, abend: 1, raum: a.code, kueche: { kasse: 5, besitz: [], wagen: [], bezahlt: ['mensa'] } }), kueche = () => s.raeume.get(a.code).kueche, wohin = (z) => [z.ziel, z.stufe, z.abend, z.kasse, z.bezahlt.join(), z.besitz.join()];
+  const neuStart = async () => { const da = [a.weg, b.weg]; await s.zu(); await bis(() => a.weg > da[0] && b.weg > da[1], 'beide merken es'); s = await start(port); await bis(() => s.raeume.get(a.code)?.da.length === 2 && [a, b].every((p) => p.stand.z.phase === 'warten' && p.netz.ws.readyState === 1), 'beide sind wieder da', 9000); await new Promise((r) => setTimeout(r, 150)); };
+  try {
+    assert.deepEqual(wohin(kueche().z), ['ausfahrt', 2, 5, 900, 'ausfahrt', 'wecker'], 'die fünfte Schicht am selben Ort');
+    // In der Halle: Bruno zahlt aus Adas Kasse, Ada kauft etwas
+    b.netz.sende({ t: 'anzahlen', ort: 'chilbi' }); a.netz.sende({ t: 'kaufen', was: 'spender' }); const rest = 900 - ANZAHLUNG.chilbi - GERAETE.spender.preis; await bis(() => [a, b].every((p) => p.stand.z.kasse === rest), 'bezahlt und gekauft'); await neuStart();
+    for (const z of [kueche().z, a.stand.z, b.stand.z]) assert.deepEqual(wohin(z), ['chilbi', ersteStufe('chilbi'), 1, rest, 'ausfahrt,chilbi', 'wecker,spender'], 'was in dieser Küche galt, nicht was jemand beim Aufmachen in der Tasche hatte');
+    // Bei der Zeitung: Das Geld der Schicht ist schon in der Kasse, und es geht mit dem nächsten Abend weiter
+    { const k = kueche(); k.z.kasse = 10; k.umziehen('chilbi'); k.anfangen(); k.z.geld = 50; k.beenden(false); await bis(() => [a, b].every((p) => p.stand.z.phase === 'ende' && p.stand.z.kasse === 60), 'beide lesen die Zeitung'); await neuStart(); assert.deepEqual(wohin(kueche().z).slice(0, 4), ['chilbi', ersteStufe('chilbi') + 1, 2, 60]); }
+    // Mitten in der Schicht: Die Einnahmen von heute sind weg, der Abend beginnt noch einmal
+    { const k = kueche(); k.umziehen('chilbi'); k.anfangen(); k.z.geld = 70; k.neu('geld'); await bis(() => [a, b].every((p) => p.stand.z.phase === 'abend' && p.stand.z.geld === 70), 'die Schicht läuft'); await neuStart(); assert.deepEqual(wohin(kueche().z).slice(0, 4), ['chilbi', ersteStufe('chilbi') + 1, 2, 60]); }
+    // Auch ein Versuch mit einem langen Namen kommt wieder
+    const lang = Object.keys(ORTE).filter((id) => ORTE[id].probe).sort((x, y) => y.length - x.length)[0]; if (lang) { a.netz.sende({ t: 'ziel', ort: lang, abend: 1 }); await bis(() => b.stand.z.ziel === lang, 'der Versuch ist gewählt'); await neuStart(); assert.deepEqual([kueche().z.ziel, kueche().z.stufe], [lang, 0]); }
+  } finally { for (const p of alle) p.netz.ende(); await s.zu(); }
 });
 test.after(() => S.zu());
