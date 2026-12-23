@@ -1,7 +1,7 @@
 // Das Eckbild: Kippt ein Gast um, während man selbst am Herd steht, woanders hinschaut oder gerade schneidet, sieht man es trotzdem, live und im selben Augenblick wie alle andern, in einem kleinen Bild unter der Uhr.
 // Gelacht wird nur über das, was alle sehen. Gezeichnet wird dieselbe Bühne ein zweites Mal, klein und mit einer eigenen Kamera neben dem Gast (welt.bild ruft nach dem grossen Bild zeichnen auf). Sieht man ihn ohnehin, bleibt es weg.
 import { PerspectiveCamera, Vector3 } from 'three';
-import { PLAN, RAUM } from '../gemeinsam/grundriss.js';
+import { HINDERNISSE, PLAN, RAUM } from '../gemeinsam/grundriss.js';
 
 const v = new Vector3(), weich = (u) => u * u * (3 - 2 * u), E = (art, klasse = '', text = '') => { const e = document.createElement(art); e.className = klasse; e.textContent = text; return e; };
 const VERHAELTNIS = 1.45, AB = 0.1;      // AB: so viel muss auf dem Spiel stehen (u, siehe wucht in feilschen.js). Für ein paar Franken Pommes braucht niemand ein zweites Bild
@@ -27,10 +27,10 @@ export class Eckbild {
     }
     const vx = Math.sin(e.w), vz = Math.cos(e.w), liegt = e.um && w.zeit > e.um + 0.1; v.set(f.position.x - (liegt ? vx * 0.7 : 0), liegt ? 0.3 : 0.85 + e.weit * 0.017, f.position.z - (liegt ? vz * 0.7 : 0)); this.hin.lerp(v, Math.min(1, dt * 7)); const nah = liegt ? 36 : 46 + e.weit; if (Math.abs(this.kamera.fov - nah) > 0.1) { this.kamera.fov += (nah - this.kamera.fov) * Math.min(1, dt * 6); this.kamera.updateProjectionMatrix(); } this.kamera.lookAt(this.hin); this.kamera.updateMatrixWorld();
   }
-  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz. vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen */
+  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz und nie hinter einem grossen Möbel (im Finale steht dort der Flügel). vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen */
   standort(f, fern, vor) {
     const w = this.welt, vx = Math.sin(f.w), vz = Math.cos(f.w), p = f.position, D = PLAN.DURCH, luke = D && !fern && w.raum === 'k' && D.offen, R = RAUM[fern || w.raum], rein = (x, a, b) => Math.max(a + 0.35, Math.min(b - 0.35, x)), q = vor ?? (luke ? 0.5 : 0.9); let best = null;
-    for (const s of [1, -1]) { let x = p.x + vx * q + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * q - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z); if (!best || d > best.d) best = { d, x, z }; }
+    for (const s of [1, -1]) { let x = p.x + vx * q + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * q - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z) - (HINDERNISSE[fern || w.raum].eckig.some(([a, b, c, e]) => (c - a) * (e - b) > 2 && x > a - 0.3 && x < c + 0.3 && z > b - 0.3 && z < e + 0.3) ? 5 : 0); if (!best || d > best.d) best = { d, x, z }; }
     return best;
   }
   weg() { this.an = null; if (this.kasten) this.kasten.hidden = true; }
