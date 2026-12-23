@@ -70,7 +70,7 @@ const PLAN = {
   },
   START: (i) => [1.6 - i * 0.8, 1.95],
   // Nur fürs Bild: wo gekaufte Geräte stehen ([x, z], beim Spender dazu Drehung und Farbe: hier ist es Ketchup), wie nah die Kamera von oben ist, Farben von Tür und Eimer
-  ABZUG: { x: [-2.3, 0.88], z: [-2.7, -1.98], y: 1.93, ende: -1.9 }, DECKE: 3.0,
+  ABZUG: { x: [-2.3, 0.88], z: [-2.7, -1.98], y: 1.93, ende: -1.9, zettel: [0.13, 1.27, -2.785] }, DECKE: 3.0,
   STELLPLATZ: { wecker: [1.06, -2.62], spender: [KX + 0.22, 1.06, 0.5, 0xb3261e] }, THEKE_ENDE: ENDE, KAMERA: { k: 0.86, s: 0.86 }, TUER: { blatt: 0xb53622, glas: [0xc9a877, 0xd9c9a6] }, EIMER: 0x3f6b6c, TUNKE: { art: 'ketchup', name: 'Ketchup', farbe: 0xb3261e }, LICHT: { himmel: 0xf6f1e4, boden: 0x8f8577, sonne: 0xfff4de, grund: 0x1b1a1a, ferne: 0x405d80 },      // TUNKE: was hier statt der Sauce über den Teller kommt
   hinaus: (x, z) => (x < -2.4 ? [[-2.5, z], [-2.3, GANG + 0.15], [EIN[2][0], GANG + 0.15], EIN[2], EIN[1], EIN[0]] : [[x, -1.15], [EIN[2][0], -1.7], EIN[2], EIN[1], EIN[0]]),
 };

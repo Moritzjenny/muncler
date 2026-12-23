@@ -198,6 +198,7 @@ export class Welt {
     this.pianist = FLUEGEL ? new Figur('pianist') : null; if (this.pianist) s.add(this.pianist);
     // Vorne endet die Fensterwand. Daneben steht eine Blende im Dunkel des Hintergrunds, sonst sähe man auf breiten Bildschirmen aussen die Häuser
     { const w = RAUM.s, b = new Mesh(new PlaneGeometry(6, 5), new MeshBasicMaterial({ color: HINTERGRUND })); b.position.set(w.x0 - 3, 2.4, w.z1 + 0.16); b.visible = !PLAN.DRAUSSEN; s.add(b); this.blende = b; }      // DRAUSSEN: Auf einem Platz im Freien gibt es keine Kulisse zu verstecken
+    if (regeln(PLAN.id).gruss) this.gruss.einrichten();
     if (!this.pfeil) {      // einmal für alle Orte: Pfeil, Ring und der Schatten im Minispiel
       this.pfeil = gr(this.szene); { const m = new MeshBasicMaterial({ color: 0xffc93c, depthTest: false, transparent: true }), a = new Mesh(new CylinderGeometry(0.16, 0, 0.26, 4), m), b = new Mesh(new CylinderGeometry(0.06, 0.06, 0.2, 4), m); b.position.y = 0.22; a.renderOrder = b.renderOrder = 9; this.pfeil.add(a, b); this.pfeil.visible = false; }
       this.ring = new Mesh(new RingGeometry(0.34, 0.4, 28), new MeshBasicMaterial({ color: 0xffe7a8, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.02; this.ring.visible = false; this.szene.add(this.ring);

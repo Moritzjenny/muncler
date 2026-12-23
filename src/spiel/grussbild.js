@@ -6,6 +6,7 @@ import { PLAN, STATIONEN, vorTuer } from '../gemeinsam/grundriss.js';
 import { datenVon } from '../gemeinsam/orte/index.js';
 import { drehe, flach, koerper } from '../gemeinsam/form.js';
 import { stueckNetz } from './essen.js';
+import { abzugbild } from './abzugbild.js';
 import { armLang } from './feilbild.js';
 import { FARBE } from './teilchen.js';
 
@@ -30,6 +31,8 @@ function stapel(teile, gross) {
 
 export class Grussbild {
   constructor(welt) { this.welt = welt; this.laeufe = []; this.schluerft = []; this.faellt = []; this.koepfe = new Map(); this.starrt = null; this.hustet = null; this.naechstes = 0; }
+  /** Beim Einzug: der Zettel an der Wand und, wo es eine gibt, die Dachluke */
+  einrichten() { const A = PLAN.ABZUG; this.luke = null; if (!A) return; const b = abzugbild(A, datenVon(PLAN.id).GRUSS.schild); for (const o of Object.values(b)) this.welt.raeume.k.add(o); this.luke = b.luke || null; }
   leeren() { for (const l of [this.schluerft, this.faellt]) { for (const e of l) weg(e.g); l.length = 0; } for (const [id, f] of this.koepfe) this.ab(id, f); this.laeufe.length = 0; this.starrt = this.hustet = null; }
   /** Hier ist nichts Besonderes mehr auf dem Kopf */
   ab(id, f) { if (f.gruss) { weg(f.gruss.g); f.gruss = null; } f.kopf.position.y = HALS; f.arme[1].scale.y = 1; this.koepfe.delete(id); }
@@ -67,7 +70,7 @@ export class Grussbild {
   rieselt(x, z, n = 5, y = PLAN.DECKE) { for (let i = 0; i < n; i++) this.welt.teilchen.matt.dazu({ x: x + Z(-0.1, 0.1), y: y - 0.03, z: z + Z(-0.1, 0.1), vx: Z(-0.1, 0.1), vy: 0, vz: Z(-0.1, 0.1), g: -4.5, boden: 0.02, r: Z(0.008, 0.02), ab: 0.8, zeit: Z(0.7, 1.1), f: FARBE.HELL }); }
 
   schritt(dt, stand) {
-    const w = this.welt, t = w.zeit, z = stand.z;
+    const w = this.welt, t = w.zeit, z = stand.z; if (this.luke) this.luke.visible = !!(w.ichSicht || w.fremd || w.mini?.ganz);      // von oben gesehen läge sie vor der Pfanne
     for (const e of this.schluerft) {      // lang und dünn, dann ein Ruck, und weg
       e.t += dt; const u = Math.min(1, e.t / 0.3), v = weich(0, 1, u); e.g.position.set(e.von[0] + (e.nach[0] - e.von[0]) * v, e.von[1] + (e.nach[1] - e.von[1]) * v * v, e.von[2] + (e.nach[2] - e.von[2]) * v); const s = 1 - 0.9 * weich(0.25, 1, u); e.g.scale.set(s, 1 + Math.sin(u * Math.PI) * 1.5, s); if (u >= 1) { weg(e.g); e.fertig = true; }
     }

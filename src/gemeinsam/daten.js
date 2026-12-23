@@ -392,6 +392,7 @@ export const GRUSS = {
   tempo: 2.3, reise: [1.7, 3.2], still: [0.7, 1.2], folgt: [0, 0.4, 1.7, 2.2],
   klemmt: 0.26, zurueck: 0.16, voll: [3, 6], spaet: [40, 80], loest: 0.6, hustet: 1.6, russ: 1.7,
   starrt: 1.1, spricht: 1.1, isst: 2.6, holt: 0.75, behaelt: 0.22, geduld: 0.3,
+  schild: ['Abzug zieht!', ['Nicht zu fest', 'schwenken.'], 'Der Chef'],      // der Zettel an der Wand über dem Herd (abzugbild.js)
   // Was beim Schwenken im Bild steht, wenn der Balken schon voll ist: der Reihe nach
   warnt: ['Das reicht!', 'Zu fest!', 'Du willst es so.'], weg: ['Verschluckt!', 'Weg ist es!', 'Schlüüürf!'],
   klemmtSagt: ['Im Abzug klemmt etwas.', 'Im Abzug klemmt noch mehr.'], hustetSagt: 'Der Abzug hustet!',

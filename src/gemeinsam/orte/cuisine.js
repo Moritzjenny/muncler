@@ -13,6 +13,7 @@ export const CUISINE = {
   farben: { smaragd: 0x104f35, gold: 0xe3ac3c, burgunder: 0x941f2b, porzellan: 0xfff0cd, nussbaum: 0x60331f, nacht: 0x263054 },
   regeln: { laden: Object.keys(GERAETE).filter((g) => g !== 'kiste') },          // hier wohnt schon ein Hummer, im Becken
   daten: {
+    GRUSS: { schild: ['Der Abzug zieht.', ['Bitte nicht zu', 'fest schwenken.'], 'Die Direktion'] },
     FEILSCHEN: { wucht: [70, 420] },      // ein Teller kostet hier so viel wie an der Raststätte die halbe Speisekarte
     HAUBE: { geld: [0.13, 0.13] },      // Silberhaube: gut ein Achtel statt ein Viertel. Hier kommen fünf Leute schauen, und die Teller kosten am meisten: Mit einem Fünftel brachte sie alleine zwei Fünftel mehr, so sind es 19 % (zu zweit 31 %)
     LOESCHER: { teller: { mal: 1.3, name: 'Espuma' }, sahne: ['Espuma!', 'Endlich. Espuma.', 'Espuma! Wie in Barcelona!'] },      // Feuerlöscher: Schaum auf dem Teller ist hier grosse Kunst

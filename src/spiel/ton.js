@@ -234,10 +234,10 @@ export class Ton {
       case 'bonk': this.ton_(t, 640, 190, 0.2, 0.7 * k, 'triangle', z); this.ton_(t, 180, 70, 0.18, 0.8 * k, 'sine', z); this.glocke(t + 0.03, 900, 0.5, 0.12 * k, z); break;
       // «Gruss aus der Küche» (grussbild.js): ein Stück schlägt im Blechrohr an (n: Tonhöhe), der Abzug schlürft, es pfeift herunter (n: so lange), er rattert (n: so lange), und dann hustet er alles heraus
       case 'rohr': { const h = Z(168, 226) * 1.045 ** Math.min(12, n); this.glocke(t, h, 0.42, 0.34 * k, z, [1, 1.47, 2.09, 2.9]); W(0, 0.55, 430, 0.05, 1.4); this.ton_(t, 104, 62, 0.13, 0.5 * k, 'sine', z); break; }
-      case 'schlurf': [500, 800, 1300, 2000, 3000].forEach((f, i) => W(i * 0.045, 0.35 + i * 0.13, f, 0.07, 1.3)); this.ton_(t, 170, 940, 0.24, 0.2 * k, 'sawtooth', z); this.ton_(t + 0.25, 260, 1050, 0.045, 0.6 * k, 'sine', z); break;
+      case 'schlurf': [500, 800, 1300, 2000, 3000].forEach((f, i) => W(i * 0.045, 0.5 + i * 0.2, f, 0.07, 1.3)); this.ton_(t, 170, 940, 0.24, 0.3 * k, 'sawtooth', z); this.ton_(t + 0.25, 260, 1050, 0.045, 0.75 * k, 'sine', z); break;
       case 'pfeift': this.ton_(t, 1750, 560, n || 0.5, 0.13 * k, 'sine', z); this.ton_(t, 1762, 566, n || 0.5, 0.06 * k, 'triangle', z); break;
       case 'rattert': for (let a = 0; a < n; a += Z(0.05, 0.1)) { const u = a / n; this.glocke(t + a, Z(150, 330), 0.16, (0.1 + 0.2 * u) * k, z, [1, 1.47, 2.3]); W(a, 0.2 + 0.4 * u, Z(300, 700), 0.035, 1.6); } W(0, 0.35, 160, n, 0.7); break;
-      case 'speit': W(0, 1, 420, 0.4, 0.55); W(0.02, 0.9, 1500, 0.22, 0.6); this.ton_(t, 210, 38, 0.4, k, 'sine', z); this.ton_(t, 150, 60, 0.16, 0.45 * k, 'sawtooth', z); W(0.3, 0.5, 700, 0.5, 0.6); break;
+      case 'speit': W(0, 0.7, 420, 0.4, 0.55); W(0.02, 0.62, 1500, 0.22, 0.6); this.ton_(t, 210, 38, 0.4, 0.62 * k, 'sine', z); this.ton_(t, 150, 60, 0.16, 0.3 * k, 'sawtooth', z); W(0.3, 0.4, 700, 0.5, 0.6); break;
       case 'plumps': this.ton_(t, 130, 45, 0.22, 1 * k, 'sine', z); W(0, 0.6, 300, 0.12, 0.8); break;
       case 'rutsch': this.ton_(t, 1250, 260, 0.42, 0.28 * k, 'sine', z); this.ton_(t + 0.4, 130, 50, 0.2, 0.9 * k, 'sine', z); break;
       case 'hui': this.ton_(t, 320, 1150, 0.42, 0.26 * k, 'sine', z); W(0, 0.3, 1200, 0.35, 1); break;

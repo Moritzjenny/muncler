@@ -57,7 +57,8 @@ class Mini {
   melden(mehr = {}, voll = false) { this.sende({ t: 'stand', z: this.z, teile: this.teile.map((t) => ({ i: t.i, p: t.p.map(R4), q: t.q.map(R4), ...(voll ? { s: t.s, von: t.von ?? t.i } : {}) })), ...(voll ? { schnitt: true } : {}), ...mehr }); this.sendeUhr = 0; this.bewegt = false; }
   zeigeTeile() { const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h.netze.get(st.i); if (m) { m.position.fromArray(st.p); m.quaternion.fromArray(st.q); } } }
   neuerStand(g) { const neu = new Map((g.teller || g).teile.map((t) => [t.i, t])); for (const t of this.teile) { const n = neu.get(t.i); if (n) { t.k = n.k; t.b = n.b; t.d = n.d; } } const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h?.netze.get(st.i); if (m) faerben(m, st); } }
-  verloren(st, x, z) { if (this.offen) this.meldeSchnitt(); this.teile.splice(this.teile.indexOf(st), 1); this.welten?.weg(st.i); (this.bild.h || this.haufen).weg(st.i); this.sende({ t: 'weg', i: st.i, x: R4(x), zz: R4(z) }); this.ton.klang('platsch'); this.ui.ruf('Ups!', 'schlecht'); if (this.hand?.st === st) this.hand = null; }
+  /** Bis die Küche es auch weiss, steht es noch in ihrem Stand. fort: Diese Stücke kommen nicht wieder (neuerStand beim Braten) */
+  verloren(st, x, z) { if (this.offen) this.meldeSchnitt(); (this.fort ||= new Set()).add(st.i); this.teile.splice(this.teile.indexOf(st), 1); this.welten?.weg(st.i); (this.bild.h || this.haufen).weg(st.i); this.sende({ t: 'weg', i: st.i, x: R4(x), zz: R4(z) }); this.ton.klang('platsch'); this.ui.ruf('Ups!', 'schlecht'); if (this.hand?.st === st) this.hand = null; }
   zeiger() {} taste() {} rad() {}
   /** Ein Streich trifft einen mitten in der Arbeit (erschreckt, getroffen, eingeschäumt): Es wackelt, und je nach Minispiel passiert ein Missgeschick. art: welcher, k: wie stark (nebenan wirft einer alles hoch: halb so stark) */
   ruck(art, k = 1) { this.welt.wackel = Math.max(this.welt.wackel, 0.9 * k); if (!this.welten) return; for (const e of this.welten.koerper.values()) { const m = e.b.mass() * k; e.b.applyImpulse({ x: Z(-0.45, 0.45) * m, y: Z(0.9, 1.4) * m, z: Z(-0.45, 0.45) * m }, true); } this.bewegt = true; }      // alles hüpft: Was am Rand lag, ist weg
@@ -175,8 +176,8 @@ class Braten extends Mini {
   druecken() { if (this.druckUhr > 0 || !this.roh().length) return; this.druckUhr = 0.7; this.melden(); this.sende({ t: 'roesti' }); this.ton.klang('klopf', 0.8); this.wendeUhr = 0.28; this.wOrt = [this.pf.x, this.pf.z]; }
   /** Die Küche hat aus den Stücken einen Kuchen gemacht (aus zwei Kartoffeln zwei): Die Stücke verschwinden, die Rösti liegt in der Pfanne */
   neuerStand(g) {
-    const neue = this.roesti ? g.teile.filter((t) => t.z === 'roesti' && !this.teile.some((x) => x.i === t.i)) : [];
-    for (const ei of this.holz ? g.teile.filter((t) => t.z === 'spiegelei' && !this.teile.some((x) => x.i === t.i)) : []) {      // Berghütte: Aus dem Ei ist ein Spiegelei geworden
+    const da = (t) => this.fort?.has(t.i) || this.teile.some((x) => x.i === t.i), neue = this.roesti ? g.teile.filter((t) => t.z === 'roesti' && !da(t)) : [];
+    for (const ei of this.holz ? g.teile.filter((t) => t.z === 'spiegelei' && !da(t)) : []) {      // Berghütte: Aus dem Ei ist ein Spiegelei geworden
       const alt = this.teile.find((x) => x.z === 'ei' && !g.teile.some((y) => y.i === x.i)); if (alt) { this.welten.weg(alt.i); this.teile.splice(this.teile.indexOf(alt), 1); } const st = { ...ei, s: [...ei.s], b: [...ei.b], p: [this.pf.x + ei.p[0], ei.p[1] + 0.012, this.pf.z + ei.p[2]], q: [...ei.q] }; this.teile.push(st); this.welten.dazu(st, { reibung: 0.5, sprung: 0.02 }); this.bild.h.zeige(this.teile); this.hand = null; this.bewegt = true; this.ton.klang('zisch', 0.8);
     }
     if (neue.length) {
