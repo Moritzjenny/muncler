@@ -303,7 +303,7 @@ function verdrahten() {
       case 'kommt': if (netz && !netz.allein) { ui.meldung(`${m.name} kommt in die Küche.`); ton.klang('frage'); } break; case 'geht': ui.meldung(`${m.name} ist gegangen.`); break;
       case 'schuld': {      // «Das war Ada!» (schuld.js): wer hat gepetzt, wen beschuldigt er
         const von = st.z.sp[m.wer], wen = st.z.sp[m.wen]; if (!von || !wen) break; ui.blase('s:' + m.wer, `Das war ${wen.name}!`, 2.4); ton.klang(m.wen === ich.id ? 'huch' : 'frage', 0.9);
-        if (m.wen === ich.id) ui.ansageText('Weg da!', `${von.name} sagt, das warst du.`, 1.5); else if (m.wer === ich.id) ui.ruf('Und jetzt aus der Bahn!', 'gut'); else ui.meldung(`${von.name} schiebt es auf ${wen.name}.`); break;
+        if (m.wen === ich.id) ui.ansageText('Weg da!', `${von.name} sagt, das warst du.`, 1.5); else if (m.wer === ich.id) ui.ansageText('Aus der Bahn!', `Es fliegt gleich zu ${wen.name}, und du stehst vielleicht im Weg.`, 1.5, null, true); else ui.meldung(`${von.name} schiebt es auf ${wen.name}.`); break;
       }
       case 'schuldtreffer': {
         const von = st.z.sp[m.wer], bock = st.z.sp[m.bock], wen = st.z.sp[m.wen], g = st.z.gaeste[m.g]; if (!von || !bock) break; const ich_ = (s) => s?.id === ich.id;
