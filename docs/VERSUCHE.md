@@ -74,8 +74,8 @@ beim zweiten Spielen jemand «Nicht den Zug!» ruft. Nein, wenn die Karten still
   wieder Hunger haben. Nach 50 Sekunden steht mit einem Schlag alles still, und einer fragt höflich: «Und sonst? Alles in Ordnung?» Die Antwort wird
   die Schlagzeile, darunter stehen alle Ausreden der Runde als Tatsachen, mit Quelle.
 - Eine Runde dauert gut dreieinhalb Minuten. Beim «Nochmals!» kommen zuerst die Ausreden dran, die eben gefehlt haben.
-- Durchgerechnet mit Blechköchen (je zehn Runden): Anfänger bedienen allein 47 und zu zweit 68 Gäste, Könner 117 und 165. Wer nur Unfug macht, kommt zu
-  zweit auch auf 177, liegt dafür aber ein Viertel der Zeit am Boden. Ob es lustig ist, sagt das nicht.
+- Durchgerechnet mit Blechköchen (je zehn Runden): Anfänger bedienen allein 55 und zu zweit 73 Gäste, Könner 117 und 169. Am meisten schaffen zwei, die nur
+  Unfug machen (239), liegen dafür aber ein Viertel der Zeit am Boden. Ob es lustig ist, sagt das nicht.
 
 ## Einen Versuch bauen
 

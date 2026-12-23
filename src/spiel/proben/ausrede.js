@@ -12,7 +12,7 @@ import { stoff } from '../../gemeinsam/bau.js';
 import { BILD } from '../oberflaeche.js';
 
 const E = (art, klasse = '', text = '') => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; };
-const STIL = `body.ausrede #uhr,body.ausrede #zettel,body.ausrede #alarm{display:none}body.ausrede #meldungen{top:auto;bottom:calc(16px + var(--unten,0px))}body.ausrede #ansage{top:calc(10px + var(--oben,0px))}
+const STIL = `body.ausrede #uhr,body.ausrede #zettel,body.ausrede #alarm{display:none}body.ausrede #meldungen{top:auto;bottom:calc(16px + var(--unten,0px))}body.ausrede #ansage{top:calc(10px + var(--oben,0px))}body.ausrede #klickhin{top:67%}
 #ausr{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;font-size:clamp(12.5px,1.95vmin,23px);line-height:1.14;color:#fff4dc}#ausr[hidden]{display:none}
 #ausr .ausr-zahl{position:absolute;left:calc(12px + var(--links,0px));top:calc(10px + var(--oben,0px));width:9.6em;padding:.3em .6em .75em;text-align:center;border:.18em solid #e3ac35;border-radius:.9em;background:linear-gradient(#1c4a31,#0f2a1b);box-shadow:0 4px 12px #0007}#ausr .ausr-zahl b{display:inline-block;font-size:2.9em;line-height:1;color:#ffd76a}#ausr .ausr-zahl span{display:block;font-size:.95em}#ausr .ausr-zahl i{position:absolute;left:.7em;right:.7em;bottom:.32em;height:.24em;border-radius:.2em;background:#e3ac35;transform-origin:0 0}#ausr .ausr-zahl.eilt i{background:#ff6a4a}#ausr .ausr-zahl b.hops{animation:ausr-hops .3s}
 #ausr .ausr-tafel{position:absolute;left:calc(12px + var(--links,0px));top:calc(10px + 6.7em + var(--oben,0px));min-width:9.6em;max-width:17em;padding:.5em .75em .6em;border:.26em solid #a87a3e;border-radius:.4em;background:repeating-linear-gradient(#202226 0 .44em,#121316 .44em .52em);box-shadow:0 4px 12px #0008}#ausr .ausr-tafel h5{margin:.05em 0 .15em;font:inherit;font-size:.76em;letter-spacing:.05em;color:#f4e9cf;opacity:.72}#ausr .ausr-tafel .weg{margin-top:.5em}
@@ -156,6 +156,7 @@ export const AUSREDE = {
       case 'arNein': laut('wusch', 1); laut('schlecht', 0.35); break;
       case 'aufschlag': if (L.zurueck.delete(m.f)) { laut('platsch', 0.8, m.raum); w.wackel = Math.max(w.wackel, 0.25); } break;
       case 'arTreff': laut('klatsch', 0.6, 's'); if (g) { g.staunBis = jetzt + 0.5; if (g.visible) T.spritzer(g.position.x, 1.25, g.position.z, 0xf3d36a, 9, 0.7); } break;
+      case 'arKlatsch': laut('klatsch', m.wen === stand.ich ? 1 : 0.6, m.raum !== w.raum ? m.raum : null); w.ereignis({ ...m, e: 'streich' }, stand); break;      // getroffen, aber ohne Text: Es spritzt und wackelt nur
       case 'durchreiche': if (m.person) { laut('kreisch', 0.7); w.wackel = Math.max(w.wackel, 0.4); } break;
       case 'arKegel': ui.ruf(`${m.n} auf einen Streich!`); laut('sternplus', 0.9); break;
       case 'arSpruch': { const s = z.sp[m.wer]; w.draht.ton.rede('koch' + (s?.farbe ?? 0), m.text, s?.raum || 'k', 0.9); if (m.wer === stand.ich && w.ichSicht) { K.ich.textContent = m.text; K.ich.hidden = false; L.ichBis = jetzt + 1.9; } else ui.blase('s:' + m.wer, m.text, 1.8); break; }
