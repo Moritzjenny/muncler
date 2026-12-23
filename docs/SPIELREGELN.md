@@ -26,6 +26,9 @@ Der allererste Gast hat 60 s mehr beim Bestellen und 50 s mehr beim Essen. Am er
 (allein 65 s, zu zweit 40, sonst 24 und 16): zuerst einmal ein Gericht kennenlernen. Aufs Essen wartet niemand gleich lang: am ersten
 Abend volle Geduld, danach jeden Abend 5 % weniger (nie unter 70 %).
 
+**Wer übt, wird nicht überrannt** (`ABEND.atem`): Warten mehr Leute aufs Essen, als Köche da sind, lässt sich der nächste Gast viel länger Zeit (nur noch ein Fünftel so
+schnell, an der Raststätte und an der Chilbi zwei Fünftel). Wer flink ist, hat dafür mehr zu tun und mehr in der Kasse.
+
 Wer bestellen will, hat schon einen Zettel («will bestellen») mit Geduldsbalken, den man überall sieht, auch in der Küche und im
 Minispiel. Bei 35 % Restgeduld kommt für alle eine Meldung mit Ton: «Tisch 2 wird ungeduldig: …».
 
@@ -130,8 +133,8 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
   man nichts an, die Mimosen (Baron, Diva, Gräfin …) sterben schon beim ersten Mal und halten doch mehr aus als die anderen. Kinder haben 2 Franken und fallen nicht um.
 - **Die Ausrede:** Fragt ein Gast nach einem Makel und die Ausrede sitzt, wird es gleich teurer («Spezialität»). Sitzt sie nicht, erschrickt er.
 - **Die letzten 30 Sekunden** zählt jedes «Teurer!» doppelt, beim Preis und beim Schreck.
-- **Der letzte Gast** (seit Version 22, `src/gemeinsam/letzter.js`, Zahlen: `LETZTER`): Ist Feierabend und wartet höchstens noch einer auf sein Essen, geht die Tür noch einmal auf. Er zahlt
-  das Doppelte, wartet länger (mal 1,4) und hält etwas mehr aus (mal 1,25). Bei ihm geht es wieder in gewöhnlichen Schritten hinauf, damit es länger spannend bleibt. Nach ihm ist Schluss. Er ist nie ein Kind.
+- **Der letzte Gast** (seit Version 22, `src/gemeinsam/letzter.js`, Zahlen: `LETZTER`): Ist Feierabend und wartet höchstens noch einer auf sein Essen, geht die Tür noch einmal auf, spätestens 40 Sekunden nach Küchenschluss. Damit es bis dahin ruhiger wird,
+  kommt in der letzten Pause vor Feierabend sonst niemand mehr. Er zahlt das Doppelte, wartet länger (mal 1,4) und hält etwas mehr aus (mal 1,25). Bei ihm geht es wieder in gewöhnlichen Schritten hinauf, damit es länger spannend bleibt. Nach ihm ist Schluss. Er ist nie ein Kind.
   In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer am letzten Halt als Letzter zusteigt. An der Hochzeit und in den Versuchen gibt es ihn nicht.
 
 **Der Hummer** (Hummerkiste; in der Muncler Cuisine wohnt er im Becken; am allerersten Abend wird er falsch geliefert, und wer ihn noch nie hatte, bekommt ihn einmal geliehen):
@@ -514,10 +517,10 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 ### Mensa (Berufsschule, Stufen 5 und 6)
 
-- **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 105 Sekunden, zu zweit 92, zu
-  dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 10 Leute
-  (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Kein Wein, keine
-  Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passt nur die Hummerkiste. Vor der Durchreiche wartet man allein 100, zu viert 78 Sekunden, vor dem leeren Tablett 76 bis 58. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
+- **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 100 Sekunden, zu zweit 90, zu
+  dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 9 Leute
+  (zu zweit 14, zu dritt 16, zu viert 18; am zweiten Mittag 1 mehr, ab drei Köchen 2), allein alle 14 Sekunden einer, zu viert alle 7. Kein Wein, keine
+  Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passt nur die Hummerkiste. Vor der Durchreiche wartet man allein 120, zu viert 96 Sekunden, vor dem leeren Tablett 84 bis 68. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
 - **Kessel:** Einen Sack vom Vorrat in einen der drei Kippkessel leeren: Das gibt 16 Portionen. Gar nach 15 Sekunden (Erbsen), 20
   (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
   13, Erbsen nie; danach brennt es in 10 Sekunden an (die Lampe am Kessel blinkt orange). Ist es gar (Lampe grün), hält der Kessel
@@ -588,7 +591,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   werden, und es wird weitergejasst.
 - **Die Runde** (nur am dritten Abend, nach etwa 105 und 215 Sekunden): 12 Sekunden vorher sagt das Spiel sie an. Dann sind alle
   Gläser leer. Stehen alle Stangen innert der anderthalbfachen Frist, gibt das +8 Laune obendrauf.
-- **Zahltag:** Nach Feierabend, sobald die Stube sonst leer ist, zahlt der Stammtisch die Zeche: bei Laune ab 80 130 % und ein halber Stern dazu, ab
+- **Zahltag:** Nach Feierabend, sobald auch der letzte Gast gegangen und die Stube sonst leer ist, zahlt der Stammtisch die Zeche: bei Laune ab 80 130 % und ein halber Stern dazu, ab
   55 alles, ab 30 60 %, darunter ein Viertel und ein halber Stern weg.
 - **Meinungen:** Geht eine Rösti an einen anderen Tisch, sagt in 70 % der Fälle einer vom Stammtisch, ob sie nach seinem Geschmack
   ist. Trifft sie ihn, gibt das einen Punkt Laune; sonst kostet es nichts.

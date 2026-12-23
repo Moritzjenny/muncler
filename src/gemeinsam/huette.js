@@ -278,9 +278,10 @@ export function huetteAktionen(z, sp, id, hier, g, besetzt) {
 /**
  * Die Aufgaben, die es nur in der Hütte gibt. hinweis.js ruft das zweimal: zuerst für alles, was drängt (das Feuer, das Fondue, was man mit Holz oder
  * dem Caquelon in der Hand tut), und am Schluss (spaet) für das, was Zeit hat (Holz von draussen holen, das leere Caquelon abräumen).
- * dazu(ziel, a, text, was): eine Aufgabe anfügen. frei(id): Dort ist kein Kollege zugange
+ * dazu(ziel, a, text, was): eine Aufgabe anfügen. frei(id): Dort ist kein Kollege zugange. platz(id, n): Lässt sich auf diesem Brett noch schneiden, auch wenn n Stücke
+ * dazukommen? raeumen(): Reste von den vollen Brettern nehmen
  */
-export function huetteAufgaben(z, sp, dazu, frei, spaet) {
+export function huetteAufgaben(z, sp, dazu, frei, spaet, platz = () => true, raeumen = () => {}) {
   if (!inHuette(z)) return;
   const D = datenVon(z.ort), O = D.OFEN, F = D.FONDUE, h = sp.hand, o = z.gef.ofen, beige = z.gef.scheite, c = z.gef.caquelon, koeche = Object.values(z.sp).filter((s) => s.da), n = Math.max(1, koeche.length);
   const brand = PLAN.HEISS.some((id) => z.gef[id].feuer > 0), holzKommt = koeche.some((s) => s.id !== sp.id && s.hand?.art === 'scheit'), gaeste = wirte(z);
@@ -303,7 +304,7 @@ export function huetteAufgaben(z, sp, dazu, frei, spaet) {
   if (!h && !brand && o.holz < O.nachlegen && !holzKommt) { if (beige.n > 0) dazu('ofen', 'nachlegen', o.holz > 0 ? 'Das Feuer wird schwach: ein Scheit nachlegen' : 'Das Feuer ist aus: ein Scheit nachlegen!', 'kochen'); else dazu('holz', 'nehmen', 'Kein Scheit mehr am Ofen: draussen im Schnee Holz holen', 'holen'); }
   if (!gaeste.length && !c.teile.length && !c.brot.length) return;      // heute will (noch) niemand Fondue
   if (h?.art === 'stuecke' && h.teile.every((t) => t.z === 'kaese' || t.z === 'brot')) {      // würfeln, dann hinein: der Käse ins Caquelon, das Brot ins Körbchen
-    const grob = ['kaese', 'brot'].some((x) => { const l = h.teile.filter((t) => t.z === x); return l.length && zuGross(l, teilVon(x)); }), brett = PLAN.BRETTER.find(frei), wort = D.ZUTATEN[h.teile[0].z].name;
+    const grob = ['kaese', 'brot'].some((x) => { const l = h.teile.filter((t) => t.z === x); return l.length && zuGross(l, teilVon(x)); }), bretter = PLAN.BRETTER.filter((id) => frei(id) && platz(id, h.teile.length)), brett = bretter.find((id) => !z.gef[id].teile.length) || bretter[0], wort = D.ZUTATEN[h.teile[0].z].name;
     if (grob) { if (brett) dazu(brett, 'zack', `ZACK! ${wort} würfeln`, 'schneiden'); } else if (frei('caquelon')) dazu('caquelon', 'ablegen', h.teile[0].z === 'brot' ? 'Brotwürfel ins Körbchen beim Caquelon' : 'Käsewürfel ins Caquelon', 'ablegen');
     return;
   }
@@ -314,7 +315,9 @@ export function huetteAufgaben(z, sp, dazu, frei, spaet) {
   for (const [x, wo] of [['kaese', c.teile], ['brot', c.brot]]) {
     const teil = teilVon(x), wort = D.ZUTATEN[x].name; if (menge(wo, x) >= 0.85 || koeche.some((s) => s.hand?.art === 'stuecke' && s.hand.teile.some((t) => t.z === x))) continue;
     const b = PLAN.BRETTER.map((id) => ({ id, l: z.gef[id].teile.filter((t) => t.z === x) })).find((q) => q.l.length);
-    if (b) { if (!frei(b.id)) continue; if (b.l.length < teil.stuecke || zuGross(b.l, teil)) dazu(b.id, 'zack', `ZACK! ${wort} würfeln`, 'schneiden'); else dazu(b.id, 'nehmen' + (z.gef[b.id].teile.every((t) => t.z === x) ? '' : ':' + x), `${wort}würfel nehmen`, 'nehmen'); continue; }
-    if (PLAN.BRETTER.some((id) => frei(id) && z.gef[id].teile.length < MAX - 8)) dazu(PLAN.VORRAT[x], 'nehmen', x === 'kaese' ? 'Käse vom Rad holen' : 'Brot holen', 'holen');
+    if (b) { if (!frei(b.id)) continue; const grob = b.l.length < teil.stuecke || zuGross(b.l, teil);
+      if (grob && !platz(b.id)) { if (PLAN.BRETTER.some((id) => id !== b.id && frei(id) && (!z.gef[id].teile.length || platz(id, Math.max(b.l.length, teil.stuecke))))) dazu(b.id, 'nehmen:' + x, `Das Brett ist voll: ${wort} aufs andere`, 'nehmen'); else raeumen(); continue; }
+      if (grob) dazu(b.id, 'zack', `ZACK! ${wort} würfeln`, 'schneiden'); else dazu(b.id, 'nehmen' + (z.gef[b.id].teile.every((t) => t.z === x) ? '' : ':' + x), `${wort}würfel nehmen`, 'nehmen'); continue; }
+    if (PLAN.BRETTER.some((id) => frei(id) && z.gef[id].teile.length < MAX - 8 && platz(id, teil.stuecke))) dazu(PLAN.VORRAT[x], 'nehmen', x === 'kaese' ? 'Käse vom Rad holen' : 'Brot holen', 'holen'); else raeumen();
   }
 }

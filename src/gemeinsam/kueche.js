@@ -861,7 +861,7 @@ export class Kueche {
   }
   // ---------- Die Mensa: der Mittag und die Kessel ----------
   /** Bis zwölf kommt niemand. Dann geht die Tür auf, und einer nach dem andern stellt sich an, bis alle da waren. Sind alle wieder draussen, ist der Mittag vorbei */
-  mittagSoll() { const M = D.MITTAG; return M.gaeste[this.leute] + (this.z.abend > 1 ? M.dazu : 0); }
+  mittagSoll() { const M = D.MITTAG; return M.gaeste[this.leute] + (this.z.abend > 1 ? M.dazu[this.leute] : 0); }
   mittagSchritt(da) {
     const z = this.z, n = this.leute, soll = this.mittagSoll();
     if (!z.tuerAuf) { if (z.t < z.zwoelf) return; z.tuerAuf = true; this.neu('tuerAuf'); this.plan.gast = 1.2; this.ereignis('zwoelf', { n: soll }); this.melden('Zwölf Uhr! Die gelbe Tür geht auf.', 'warnung'); }

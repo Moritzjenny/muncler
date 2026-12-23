@@ -85,7 +85,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   if (z.phase !== 'abend') return l; if (h?.art === 'koch' || h?.art === 'gast') return l;
   if (regeln(z.ort).ausgabe === 'fest') { festAufgaben(z, sp, dazu, frei); return geht(z, sp, l, plan); }      // Hochzeit am See (fest.js)
   if (regeln(z.ort).ausgabe === 'schoepftisch') { mensa(z, sp, dazu, frei); return geht(z, sp, l, plan); }
-  huetteAufgaben(z, sp, dazu, frei, false);      // Berghütte: was drängt (das Feuer, das Fondue)
+  huetteAufgaben(z, sp, dazu, frei, false, (id, n) => schnittplatz(z, id, n), () => bretterRaeumen(z, plan, dazu, frei));      // Berghütte: was drängt (das Feuer, das Fondue)
   const brand = hitze(z).find((id) => z.gef[id].feuer > 0);
   if (z.fahrt) fahrtAufgaben(z, sp, plan, dazu, frei);      // Speisewagen: Kaffee und Torte (fahrt.js)
   if (brand) { if (h?.art === 'loescher') dazu(brand, 'loeschen', 'Löschen! Knopf gedrückt halten', 'feuer'); else if (!h && z.geraete.loescher) dazu('loescher', 'nehmen', 'Feuerlöscher holen!', 'feuer'); }
@@ -208,6 +208,8 @@ const passFrei = (z, frei, lieber) => (lieber && !z.gef[lieber].teller && frei(l
 const platz = (z, frei, n) => { const l = PLAN.BRETTER.filter((id) => frei(id) && (!z.gef[id].teile.length || z.gef[id].teile.length + n < MAX_TEILE - 3)); return l.find((id) => !z.gef[id].teile.length) || l[0]; };
 /** Sind beide Bretter so voll, dass nichts Neues mehr daraufpasst? dort, n: Und wenn noch n Stücke dorthin kämen? */
 const voll = (z, dort, n) => PLAN.BRETTER.every((id) => z.gef[id].teile.length + (id === dort ? n : 0) + 10 >= MAX_TEILE - 3);
+/** Beide Bretter voll mit Resten: weg damit, was niemand bestellt hat, am liebsten der grösste Haufen */
+const bretterRaeumen = (z, plan, dazu, frei) => { const l = PLAN.BRETTER.filter(frei).flatMap((id) => sorten(z.gef[id].teile).filter((x) => !plan.best.some((b) => b.offen.some((o) => o.q?.wo === id && o.q.z === x))).map((x) => ({ id, x, n: von(z.gef[id].teile, x).length }))).sort((a, b) => b.n - a.n)[0]; if (l) dazu(l.id, 'nehmen' + nur(z, { wo: l.id, z: l.x }), `Die Bretter sind voll: ${N(l.x)} wegräumen`, 'nehmen'); };
 /** Haben die Stücke l (oder eines, wenn es sie noch nicht gibt) in diesem Topf Platz? Was dem ersten angefangenen Gericht noch fehlt, muss danach auch noch hinein */
 const topfPlatz = (z, plan, id, teil, l) => { const nochNicht = (o) => o.teil.art === 'gekocht' && o.q?.wo !== id, erster = plan.best.find((b) => b.offen.some((o) => o.q?.wo === id) && b.offen.some(nochNicht)); return z.gef[id].teile.length + (l?.length || 1) + (erster?.offen || []).filter((o) => nochNicht(o) && o.teil.z !== teil.z).reduce((a, o) => a + (o.l.length || o.teil.stuecke), 0) <= MAX_TEILE; };
 /** Ein Herd für diesen Teil des Rezepts. l: die Stücke, wenn es sie schon gibt. Zu Fertigem, auf das noch jemand wartet, kommt nichts Rohes: Sonst wird es schwarz */
@@ -262,8 +264,7 @@ function kochen(z, sp, plan, dazu, frei) {
   const ware = (o) => !o.q && ZUTATEN[o.teil.z].fertig && schale(o.teil.z), da = (o) => o.q && o.q.wo !== 'hand' && frei(o.q.wo) && dran(z, o), rang = (o) => (PFANNEN.includes(o.q.wo) ? 0 : istFritteuse(o.q.wo) ? 1 : istTopf(o.q.wo) ? 2 : 3);
   /** Was fertig ist, kommt auf einen Teller: Den nimmt man gleich dort vom Stapel. Steht er schon am Pass, geht man mit ihm reihum */
   const sammeln = (b, l) => { const o = l.sort((x, y) => rang(x) - rang(y))[0]; if (amPass(b, frei)) dazu(b.teller.wo, 'nehmen', `Teller nehmen: ${N(o.teil.z)} ist so weit`, 'teller'); else if (!b.teller && z.stapel > 0) dazu(o.q.wo, 'tellern', `${N(o.teil.z)} auf einen Teller`, 'teller'); };
-  /** Beide Bretter voll mit Resten: weg damit, was niemand bestellt hat, am liebsten der grösste Haufen */
-  const raeumen = () => { const l = PLAN.BRETTER.filter(frei).flatMap((id) => sorten(z.gef[id].teile).filter((x) => !plan.best.some((b) => b.offen.some((o) => o.q?.wo === id && o.q.z === x))).map((x) => ({ id, x, n: von(z.gef[id].teile, x).length }))).sort((a, b) => b.n - a.n)[0]; if (l) dazu(l.id, 'nehmen' + nur(z, { wo: l.id, z: l.x }), `Die Bretter sind voll: ${N(l.x)} wegräumen`, 'nehmen'); };
+  const raeumen = () => bretterRaeumen(z, plan, dazu, frei);
   /** Der Topf ist so voll, dass das Fehlende (l) für die Bestellung b nicht mehr hineinpasst: heraus mit dem, was am ehesten warten kann */
   const entlasten = (teil, l, b) => { const zuerst = plan.best.slice(0, plan.best.indexOf(b) + 1); for (const id of PLAN.TOEPFE.filter(frei)) { const g = z.gef[id], x = g.feuer || topfPlatz(z, plan, id, teil, l) ? null : sorten(g.teile).map((y) => ({ y, n: von(g.teile, y).length - zuerst.flatMap((x) => x.offen).filter((o) => o.q?.wo === id && o.q.z === y).reduce((a, o) => a + o.l.length, 0) })).sort((a, b) => b.n - a.n)[0]; if (x?.n > 2) dazu(id, 'nehmen' + nur(z, { wo: id, z: x.y }), `Der Topf ist voll: ${N(x.y)} herausnehmen`, 'nehmen'); } };
   /** Kein Herd mehr frei, und in einer Pfanne liegt nur, was niemand braucht: heraus damit */

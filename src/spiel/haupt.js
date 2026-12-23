@@ -200,6 +200,7 @@ const fertig = () => miniZu(true), zurueck = () => miniZu(mini?.nurKnopf ? 'weg'
 function seiteVon(id) { const st = STATIONEN[id], a = Math.atan2(ich.x - st.x, ich.z - st.z); let best = 0, wert = 9; for (const v of [0, 1, 2, -1]) { const w = (v * Math.PI) / 2, p = { x: st.x + Math.sin(w) * 0.85, z: st.z + Math.cos(w) * 0.85 }, q = freihalten(st.raum, { ...p }); if (Math.hypot(q.x - p.x, q.z - p.z) > 0.25) continue; const d = Math.abs(((a - w + 9.42478) % 6.28319) - Math.PI); if (d < wert) { wert = d; best = v; } } return best; }
 function miniPruefen() {
   const id = stand.selbst?.mini || null; if (!id) zu = null; if (mini && mini.z !== id) miniZu(false); if (!id || mini || zu === id) return; if (!physikDa()) return;
+  welt.zeigeGef(id, stand.z.gef[id]);      // Hat man es eben erst hingestellt, weiss das Bild noch nichts davon: Sonst fehlte beim Anrichten der Teller
   mini = new (miniFuer(STATIONEN[id].art))({ welt, stand, ui, ton, sende, fertig, von: welt.ichSicht ? seiteVon(id) : null }, id); welt.mini = mini; ui.miniAuf(mini, fertig, zurueck); ui.knoepfe(null, []); ui.hinweis(''); gedrueckt = null;
 }
 /** Was jemand abgelegt hat, fällt mit echter Physik ins Gefäss. Das rechnet der Browser der Person, die es abgelegt hat, in einem eigenen Thread (setzer.js): Bis die Antwort da ist, liegt es so, wie die Küche es hingelegt hat.

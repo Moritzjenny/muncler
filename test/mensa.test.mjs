@@ -44,7 +44,7 @@ test('Mensa: Sie ist gebaut, kommt nach der Chilbi und hat ihre eigenen Regeln, 
   for (const w of Object.values(D.WUENSCHE)) assert.ok(w.was && w.namen?.length >= 2 && w.nur, 'Wünsche der Mensa haben Text und gelten nur für bestimmte Menüs');
   const { k, z } = mensa(2); assert.deepEqual([z.ort, z.abend, z.stufe, z.phase], ['mensa', 1, ERSTE, 'abend']); assert.deepEqual(z.karte, ['menu1']); assert.equal(z.tuerAuf, false); assert.equal(z.kommen, D.MITTAG.gaeste[2]);
   for (const s of Object.values(z.sp)) assert.ok(s.raum === 'k' && frei('k', s.x, s.z, 0.27), 'niemand steht zu Beginn in den Möbeln');
-  assert.ok(!steht(z, 'penne') && !steht(z, 'schale4'), 'am ersten Mittag gibt es weder Penne noch den vierten Platz im Schöpftisch'); const zwei = mensa(1, 2); assert.deepEqual([...zwei.z.karte].sort(), ['menu1', 'menu2']); assert.ok(steht(zwei.z, 'penne') && steht(zwei.z, 'schale4')); assert.equal(zwei.z.kommen, D.MITTAG.gaeste[1] + D.MITTAG.dazu);
+  assert.ok(!steht(z, 'penne') && !steht(z, 'schale4'), 'am ersten Mittag gibt es weder Penne noch den vierten Platz im Schöpftisch'); const zwei = mensa(1, 2); assert.deepEqual([...zwei.z.karte].sort(), ['menu1', 'menu2']); assert.ok(steht(zwei.z, 'penne') && steht(zwei.z, 'schale4')); assert.equal(zwei.z.kommen, D.MITTAG.gaeste[1] + D.MITTAG.dazu[1]);
   k.beenden(false); assert.equal(z.ende.ort, 'mensa');
 });
 
@@ -186,9 +186,9 @@ test('Mensa: Der Gast sieht, was im falschen Fach liegt, was fehlt und was nicht
 });
 
 test('Mensa: Wem die Schlange zu lang ist, der geht zum Kebab, und jeder zweite kostet einen halben Stern. Ohne saubere Tabletts steht die Schlange', () => {
-  const { k, z, e } = mensa(1), M = datenVon('mensa').MITTAG, sterne = z.sterne, geduldig = (zz) => { for (const g of Object.values(zz.gaeste)) g.geduld = g.geduldMax; }; z.zwoelf = 0.1; laufe(k, 150, () => { geduldig(z); return z.kebab >= M.kebab; });      // geduldig: Hier soll keiner gehen, weil niemand schöpft
+  const { k, z, e } = mensa(1, 2), M = datenVon('mensa').MITTAG, sterne = z.sterne, geduldig = (zz) => { for (const g of Object.values(zz.gaeste)) g.geduld = g.geduldMax; }; z.zwoelf = 0.1; laufe(k, 150, () => { geduldig(z); return z.kebab >= M.kebab; });      // geduldig: Hier soll keiner gehen, weil niemand schöpft
   assert.equal(z.kebab, M.kebab); assert.equal(e('kebab').length, M.kebab); assert.equal(z.sterne, sterne - 1, 'ein halber Stern weg'); assert.ok(e('stern').some((m) => /Kebab/.test(m.warum))); assert.equal(Object.values(z.gaeste).filter((g) => !g.platz && g.zustand !== 'geht').length, M.schlange[1], 'mehr stehen nicht an');
-  assert.ok(z.kommen < M.gaeste[1] && z.kommen >= 0, `angezeigt wird, wie viele noch kommen: ${z.kommen}`);
+  assert.ok(z.kommen < M.gaeste[1] + M.dazu[1] && z.kommen >= 0, `angezeigt wird, wie viele noch kommen: ${z.kommen}`);
   const ohne = mensa(1); ohne.z.zwoelf = 0.1; ohne.z.stapel = 1; laufe(ohne.k, 60, () => ohne.e('ohneTablett').length > 0); assert.equal(ohne.e('ohneTablett').length, 1, 'das letzte Tablett ist weg'); assert.equal(ohne.z.stapel, 0); assert.equal(Object.values(ohne.z.gaeste).filter((g) => g.platz).length, 1, 'nur einer hat eines bekommen');
   ohne.z.stapel = 1; laufe(ohne.k, 8, () => Object.values(ohne.z.gaeste).filter((g) => g.platz).length === 2); assert.equal(Object.values(ohne.z.gaeste).filter((g) => g.platz).length, 2, 'ist wieder eines gewaschen, rückt der Nächste auf');
 });
@@ -202,7 +202,7 @@ test('Mensa: Ist die Rückgabe voll, bleiben die Tabletts auf den Tischen stehen
 });
 
 for (const n of [1, 2, 3, 4]) for (const mittag of [1, 2]) for (const samen of [101, 1078]) test(`Mensa: ${n} Blechkoch/-köche, Mittag ${mittag}, Samen ${samen}`, () => {
-  const { k, hang, ende, R } = spiele(n, 1, samen, Roboter, { stufe: ERSTE - 1 + mittag }), soll = datenVon('mensa').MITTAG.gaeste[n] + (mittag > 1 ? 2 : 0); assert.equal(k.z.ort, 'mensa'); assert.equal(k.z.abend, mittag);
+  const { k, hang, ende, R } = spiele(n, 1, samen, Roboter, { stufe: ERSTE - 1 + mittag }), { gaeste, dazu } = datenVon('mensa').MITTAG, soll = gaeste[n] + (mittag > 1 ? dazu[n] : 0); assert.equal(k.z.ort, 'mensa'); assert.equal(k.z.abend, mittag);
   assert.deepEqual(hang, [], 'niemand hängt fest'); const hin = hinUndHer(R); assert.ok(hin.length <= 4, 'Hinweise heben sich auf: ' + hin.slice(0, 5).join(', ')); assert.equal(k.z.phase, 'ende'); assert.equal(ende.zu, false);
   assert.ok(ende.bedient >= soll - 2, `bedient: ${ende.bedient} von ${soll}`); assert.ok(ende.sterne >= 8, `Sterne: ${ende.sterne}`); assert.equal(ende.bedient + ende.gegangen, soll, 'jeder, der kam, ist bedient oder gegangen');
 });

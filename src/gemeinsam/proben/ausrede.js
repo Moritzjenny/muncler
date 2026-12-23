@@ -358,12 +358,11 @@ const HAKEN = {
 };
 
 const fuenf = (x) => [x, x, x, x, x], NIE = 1e9, FEST = AUSFAHRT.plan.HINDERNISSE;
-const NISCHEN = [[-1, -0.45, -0.1, -0.02], [1.9, -0.45, 2.8, -0.02], [3.6, 1.7, 4.2, 2.9]], WINKEL = [-3.6, -2.8, -2.45, -1.95];      // zwischen zwei Hockern und dem Tisch landet, wer durch die Luke fliegt, und käme nie wieder heraus (dasselbe in der Ecke beim Automaten und in der Küche hinter den Kartons, dort führt nur ein Spalt von sechs Zentimetern hinaus)
 const { luxus: WAGEN, ...PLAETZE } = AUSFAHRT.plan.STATIONEN, frei = FEST.k.eckig.filter(([a, b, c, d]) => !(WAGEN && a < WAGEN.x && WAGEN.x < c && b < WAGEN.z && WAGEN.z < d));      // steht an der Raststätte ein goldener Wagen für den Hummer, bleibt er hier weg: Es gibt nur Pommes
 export const AUSREDE = versuch(AUSFAHRT, {
   id: ID, name: 'Das war nur der Zug', art: 'Versuch 4', kurz: 'Es kracht, ein Gast fragt, ihr schwindelt. Und zwei Sekunden später ist die Ausrede wahr.', licht: 'Mittag, durchgehend geöffnet', kniff: 'Jede Ausrede wird wahr: der Zug, der Bohnerwachs, der Vollmond.',
   ankunft: 'Bringt den Leuten Pommes. Geht etwas schief, fragt ein Gast, und eure Ausrede wird wahr!',
-  speisen: [SPEISE], haken: HAKEN, gaeste: LEUTE, umbau: { START: (i) => STAND[i % 4], STATIONEN: PLAETZE, HINDERNISSE: { k: { ...FEST.k, eckig: [...frei, WINKEL] }, s: { ...FEST.s, eckig: [...FEST.s.eckig, ...NISCHEN] } } },
+  speisen: [SPEISE], haken: HAKEN, gaeste: LEUTE, umbau: { START: (i) => STAND[i % 4], STATIONEN: PLAETZE, HINDERNISSE: { k: { ...FEST.k, eckig: frei }, s: FEST.s } },
   regeln: { ausgabe: 'schiene', sterne: false, wuensche: false, kontrolle: false, kritiker: false, hummer: false, wein: false, getraenk: null, laden: [], tagesmenue: null, blosseZahl: true },      // blosseZahl: Der Rekord in der Zeitung sind Gäste, keine Franken
   daten: {
     ABEND: { dauer: W.dauer + W.finale, tische: fuenf(W.gaeste), pause: fuenf(NIE), zweiter: fuenf(NIE), geduldBestellen: fuenf(NIE), geduldEssen: fuenf(NIE), ungeduldig: 0, essen: 5, teller: fuenf(9), kontrolleNach: NIE, kontrollePause: NIE, hummer: { mal: fuenf(0), ab: NIE, dazu: 0, pause: NIE, bummelt: fuenf(NIE), imSaal: NIE } },

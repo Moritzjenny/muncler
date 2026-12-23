@@ -171,7 +171,8 @@ export const ABEND = {
   dauer: 330,                                  // Sekunden, in denen neue Gäste kommen (19:00 bis 23:00)
   tische: [0, 2, 3, 4, 4],                     // gleichzeitig besetzte Tische je Anzahl Köche
   pause: [0, 34, 22, 16, 12],                  // Sekunden zwischen zwei Gästen
-  zweiter: [0, 65, 40, 24, 16],                // am ersten Abend lässt sich der zweite Gast länger Zeit: zuerst einmal ein Gericht kennenlernen. Hat ein Ort atem, kommen die Gäste dicht, aber nur so viel langsamer, solange mehr aufs Essen warten, als Köche da sind
+  zweiter: [0, 65, 40, 24, 16],                // am ersten Abend lässt sich der zweite Gast länger Zeit: zuerst einmal ein Gericht kennenlernen
+  atem: 0.2,                                   // nur noch so schnell kommen neue Gäste, solange mehr aufs Essen warten, als Köche da sind: Wer flink ist, hat mehr zu tun, wer übt, wird nicht überrannt
   geduldBestellen: [0, 140, 110, 95, 85], geduldEssen: [0, 200, 175, 160, 150],
   ungeduldig: 0.35,                            // bei so viel Restgeduld melden sie sich, und das hört man auch in der Küche
   essen: 9, teller: [0, 4, 5, 6, 6],
@@ -408,7 +409,7 @@ export const SCHULD = {
 // mal: so viel mehr zahlt er, hungrig: er kommt erst, wenn höchstens so viele noch auf ihr Essen warten, spaet: aber spätestens so viele Sekunden nach Feierabend, geduld, nerven: so viel mehr davon hat er
 // vorher: So lange vor Feierabend kommt sonst niemand mehr, gerechnet in Pausen zwischen zwei Gästen: Sein Platz ist schon vergeben, und der Abend wird durch ihn kaum länger
 export const LETZTER = {
-  mal: 2, hungrig: 1, spaet: 40, vorher: 0.6, geduld: 1.4, nerven: 1.25,
+  mal: 2, hungrig: 1, spaet: 40, vorher: 1, geduld: 1.4, nerven: 1.25,
   sagt: ['Haben Sie noch offen? Ich zahle das Doppelte!', 'Überall ist schon zu. Ich zahle das Doppelte!', 'Ich habe noch Licht gesehen. Ich zahle das Doppelte!', 'Bitte! Irgendetwas! Ich zahle das Doppelte!'],
 };
 

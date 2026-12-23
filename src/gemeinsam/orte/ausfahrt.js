@@ -49,11 +49,11 @@ const PLAN = {
   INSEL: 4,
   HINDERNISSE: {
     k: {
-      eckig: [[-2.45, -2.8, 1.75, -2.02], [-3.6, 1.05, -2.72, 2.05], [-3.6, -0.05, -2.72, 0.95], [2.85, -2.8, 3.6, ENDE], [-1.45, 0.25, 1.45, 1.15], [-3.6, -1.1, -2.8, -0.2], [-3.6, -1.95, -3.05, -1.3], [1.45, 0.22, 1.94, 1.18]],      // Herdzeile, Kühlschrank, Truhe, Theke mit Durchreiche, Insel, Kartoffeln, Schachteln, goldener Wagen
+      eckig: [[-2.45, -2.8, 1.75, -2.02], [-3.6, 1.05, -2.72, 2.05], [-3.6, -0.05, -2.72, 0.95], [2.85, -2.8, 3.6, ENDE], [-1.45, 0.25, 1.45, 1.15], [-3.6, -1.1, -2.8, -0.2], [-3.6, -1.95, -3.05, -1.3], [1.45, 0.22, 1.94, 1.18], [-3.6, -2.8, -2.45, -1.95]],      // Herdzeile, Kühlschrank, Truhe, Theke mit Durchreiche, Insel, Kartoffeln, Schachteln, goldener Wagen, der Winkel hinter den Schachteln (heraus führt nur ein Spalt)
       rund: [[2.3, -2.52, 0.22], [1.9, -2.66, 0.14], [-3.2, -2.62, 0.16]],
     },
     s: {
-      eckig: [[-4.2, -2.3, -3.5, ENDE], [-1.45, -0.02, 0.35, 0.72], [1.45, -0.02, 3.25, 0.72], [3.45, 0.6, 4.2, 1.7], [-4.2, -3.0, 2.3, -2.72]],      // Schiene, zwei Tische, Automat, Fensterbank
+      eckig: [[-4.2, -2.3, -3.5, ENDE], [-1.45, -0.02, 0.35, 0.72], [1.45, -0.02, 3.25, 0.72], [3.45, 0.6, 4.2, 1.7], [-4.2, -3.0, 2.3, -2.72], [-1, -0.45, -0.1, -0.02], [1.9, -0.45, 2.8, -0.02], [3.6, 1.7, 4.2, 2.9]],      // Schiene, zwei Tische, Automat, Fensterbank; zwischen zwei Hockern und ihrem Tisch und in der Ecke beim Automaten bliebe man stecken
       rund: [[-1.0, -0.45, 0.22], [-0.1, -0.45, 0.22], [1.9, -0.45, 0.22], [2.8, -0.45, 0.22], [3.85, 2.35, 0.24]],
     },
   },

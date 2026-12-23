@@ -92,16 +92,16 @@ class Schneiden extends Mini {
   waehle(w) { this.werkzeug = w; this.leiste = w === 'hand' ? [['hand', 'Stücke schieben']] : tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden']]; }
   hacken() { if (this.hieb > 0) return; this.hieb = 0.0001; this.getan = false; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel); this.x = this.zx; this.zz = this.zz2; }
   schnitt() {
-    const c = Math.cos(this.w), s = Math.sin(this.w), n = [-s, 0, c], d = n[0] * this.x + n[2] * this.zz, kr = this.kraft; let geschnitten = 0;
+    const c = Math.cos(this.w), s = Math.sin(this.w), n = [-s, 0, c], d = n[0] * this.x + n[2] * this.zz, kr = this.kraft; let geschnitten = 0, voll = false;
     for (const st of [...this.teile]) {
-      if (st.s.length / 4 >= MAX_SCHNITTE || this.teile.length >= MAX_TEILE) continue; let uMin = 9, uMax = -9, sMin = 9, sMax = -9;
+      if (st.s.length / 4 >= MAX_SCHNITTE) continue; let uMin = 9, uMax = -9, sMin = 9, sMax = -9;
       for (const f of koerper(st).flaechen) for (const p of f.p) { const q = drehe(st.q, p), x = q[0] + st.p[0], z = q[2] + st.p[2], u = (x - this.x) * c + (z - this.zz) * s, a = n[0] * x + n[2] * z - d; uMin = Math.min(uMin, u); uMax = Math.max(uMax, u); sMin = Math.min(sMin, a); sMax = Math.max(sMax, a); }
-      if (sMin > -0.002 || sMax < 0.002 || Math.min(uMax, 0.2) - Math.max(uMin, -0.2) < (uMax - uMin) * 0.4) continue; const z = zerteilen(st, n, d); if (!z) continue;
+      if (sMin > -0.002 || sMax < 0.002 || Math.min(uMax, 0.2) - Math.max(uMin, -0.2) < (uMax - uMin) * 0.4) continue; if (this.teile.length >= MAX_TEILE) { voll = true; continue; } const z = zerteilen(st, n, d); if (!z) continue;
       const [a, b] = z; b.i = neueNr(); a.von = st.von ?? st.i; b.von = a.von; a.p = [...st.p]; a.q = [...st.q]; b.p = [...st.p]; b.q = [...st.q]; this.welten.weg(st.i); this.teile.splice(this.teile.indexOf(st), 1, a, b); geschnitten++;
       for (const [t, r] of [[a, -1], [b, 1]]) { const e = this.welten.dazu(t); if (!e) continue; const v = r * (0.1 + kr * 0.55) * Z(0.8, 1.2), duenn = koerper(t).anteil < 0.25 ? 1.5 : 1; e.b.setLinvel({ x: n[0] * v * duenn, y: kr * Z(0.1, 0.7), z: n[2] * v * duenn }, true); e.b.setAngvel({ x: c * r * (0.5 + kr * 5), y: Z(-1, 1) * kr * 4, z: s * r * (0.5 + kr * 5) }, true); }
     }
     if (kr > 0.5) for (const e of this.welten.koerper.values()) { const v = e.b.linvel(); e.b.setLinvel({ x: v.x + Z(-0.1, 0.1), y: v.y + (kr - 0.4) * 1.5, z: v.z + Z(-0.1, 0.1) }, true); }
-    this.ton.klang(geschnitten ? 'hack' : 'klopf', kr); this.welt.wackel = Math.max(this.welt.wackel, kr * 0.45); if (kr > 0.75) this.ui.ruf('ZACK!'); if (geschnitten) { this.bild.h.zeige(this.teile); this.melden({}, true); for (const t of this.teile) delete t.von; this.zaehle(); }
+    this.ton.klang(geschnitten ? 'hack' : 'klopf', kr); this.welt.wackel = Math.max(this.welt.wackel, kr * 0.45); if (voll && !geschnitten) this.ui.ruf('Das Brett ist voll!', 'schlecht'); else if (kr > 0.75) this.ui.ruf('ZACK!'); if (geschnitten) { this.bild.h.zeige(this.teile); this.melden({}, true); for (const t of this.teile) delete t.von; this.zaehle(); }
   }
   schritt(dt) {
     super.schritt(dt); if (this.hieb > 0) { this.hieb += dt / (0.34 - this.kraft * 0.12); if (this.hieb > 0.4 && !this.getan) { this.getan = true; this.schnitt(); } if (this.hieb >= 1) this.hieb = 0; } else { const u = Math.min(1, dt * 24); this.x += (this.zx - this.x) * u; this.zz += (this.zz2 - this.zz) * u; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel) * Math.min(1, dt * 18); }

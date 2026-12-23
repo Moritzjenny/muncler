@@ -84,14 +84,14 @@ const REGELN = {
 // Zahlen und Sprüche, die in der Mensa anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
   // geduldBestellen: so lange steht man hier in der Schlange, geduldEssen: so lange wartet man vor dem leeren Tablett. teller: so viele Tabletts gibt es
-  ABEND: { dauer: 205, tische: [0, 8, 8, 8, 8], pause: [0, 10, 7, 5.6, 5], zweiter: [0, 10, 7, 5.6, 5], geduldBestellen: [0, 100, 92, 84, 78], geduldEssen: [0, 76, 68, 62, 58], ungeduldig: 0.3, essen: 11, teller: [0, 8, 9, 10, 11], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
+  ABEND: { dauer: 205, tische: [0, 8, 8, 8, 8], pause: [0, 14, 9, 7.5, 7], zweiter: [0, 14, 9, 7.5, 7], geduldBestellen: [0, 120, 104, 100, 96], geduldEssen: [0, 84, 74, 70, 68], ungeduldig: 0.3, essen: 11, teller: [0, 8, 9, 10, 11], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
   HEIKEL: 0.7,          // die Lernenden sind nicht heikel: Ein Makel wiegt hier so viel weniger
-  // Der Mittag: Bis «vor» Sekunden (je Anzahl Köche) wird vorgekocht, dann ist es zwölf. Danach kommen «gaeste» Leute (am zweiten Mittag «dazu» mehr),
+  // Der Mittag: Bis «vor» Sekunden (je Anzahl Köche) wird vorgekocht, dann ist es zwölf. Danach kommen «gaeste» Leute (am zweiten Mittag «dazu» mehr, je Anzahl Köche),
   // einer alle ABEND.pause Sekunden. Stehen schon «schlange» Leute an, kehrt der Nächste um und geht zum Kebab; jeder «kebab»-te kostet einen halben Stern.
   // rueckgabe: So viele schmutzige Tabletts fasst die Rückgabe. Ist sie voll, bleiben die Tabletts auf den Tischen stehen
   // Mehr Köche heisst nicht viel mehr Gäste: Geschöpft wird nur an zwei Plätzen. Wer dazukommt, kocht nach, füllt ab und wäscht Tabletts
-  MITTAG: { vor: [0, 105, 92, 82, 76], gaeste: [0, 10, 15, 19, 22], dazu: 2, schlange: [0, 5, 6, 7, 8], kebab: 2, rueckgabe: 6, uhr: [11.5, 13], sagt: ['Die Schlange! Ich geh zum Kebab.', 'So lange steh ich nicht an. Kebab!', 'Bis ich dran bin, ist die Pause um.'], vollSagt: ['Die Rückgabe ist voll! Ich lass es stehen.', 'Wohin mit dem Tablett? Egal.'] },      // uhr: Die Uhr läuft von halb zwölf bis zwölf (so lange wird vorgekocht), danach in ABEND.dauer Sekunden bis eins
+  MITTAG: { vor: [0, 100, 90, 82, 76], gaeste: [0, 9, 14, 16, 18], dazu: [0, 1, 1, 2, 2], schlange: [0, 5, 6, 7, 8], kebab: 2, rueckgabe: 6, uhr: [11.5, 13], sagt: ['Die Schlange! Ich geh zum Kebab.', 'So lange steh ich nicht an. Kebab!', 'Bis ich dran bin, ist die Pause um.'], vollSagt: ['Die Rückgabe ist voll! Ich lass es stehen.', 'Wohin mit dem Tablett? Egal.'] },      // uhr: Die Uhr läuft von halb zwölf bis zwölf (so lange wird vorgekocht), danach in ABEND.dauer Sekunden bis eins
   // Die Kessel: Ein Sack gibt «sack» Portionen, eine Schale fasst «schale». Beim Kippen laufen «fluss» Portionen je Sekunde hinaus, solange jemand
   // den Hebel hält (und noch «halten» Sekunden länger). zeit: nach so vielen Sekunden gar, nach so vielen verkocht. ansetzen: So lange darf es beim
   // Kochen ohne Umrühren stehen, dann brennt es in «brand» Sekunden an. Ist es gar, hält der Kessel warm, und nichts setzt mehr an.

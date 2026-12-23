@@ -13,7 +13,7 @@ export function stilleLeeren(k) { k.z.stille = null; k.stilleN = 0; k.gesehen = 
 /** g: wem die Augen aufgehen. ziel: [x, z], wohin er schaut. teller: [x, y, z], worauf zuerst. bild: was tableau(…) dazu sagt. dann(urteil, wer): «kunst», «langweilig» oder «ertappt» */
 export function stilleBeginnen(k, g, { ziel, teller = null, bild }, dann) {
   const z = k.z, n = ++k.stilleN, lang = STILLE.lang[0] + (STILLE.lang[1] - STILLE.lang[0]) * Math.min(1, (n - 1) / (STILLE.mal - 1)); k.stilleAb = k.uhr; k.stilleDann = dann;
-  z.stille = { g: g.id, n, lang: R3(lang), frei: R3(lang - STILLE.zuletzt), zuck: [], ziel, teller, bild: { titel: bild.titel, dazu: bild.dazu, wer: bild.wer, art: bild.art } }; if (bild.art === 'kunst') k.gesehen.push(bild.key); k.neu('stille'); k.ereignis('stille', { g: g.id, n });
+  z.stille = { g: g.id, n, lang: R3(lang), frei: R3(lang - STILLE.zuletzt), zuck: [], ziel, teller, bild: { titel: bild.titel, dazu: bild.dazu, wer: bild.wer, art: bild.art } }; if (bild.art === 'kunst') k.gesehen.push(bild.key); k.neu('stille'); k.ereignis('stilleAn', { g: g.id, n });      // «stille» ist beim Feilschen der Augenblick, bevor er umfällt
 }
 function stilleSchritt(k, dt) {
   k.uhr += dt; k.ortUhr += dt; if (k.ortUhr >= 0.075) { k.ortUhr = 0; k.verschicken(); } const S = k.z.stille; if (k.uhr - k.stilleAb >= S.lang) stilleEnde(k, S.bild.art);

@@ -90,7 +90,7 @@ const DATEN = {
   // tische: so viele der vier kleinen Tische sind gleichzeitig besetzt (der Stammtisch zählt nicht mit). eile: so viel kürzer sind die Pausen je Abend,
   // mehr: so viele Tische mehr sind es je Abend (am dritten ist Jassturnier, die Stube ist voll)
   GRIFF: { kartoffel: 2 },      // zwei Rösti, genau eine Pfanne voll: Nichts bleibt liegen
-  ABEND: { dauer: 300, tische: [0, 2, 3, 3, 4], pause: [0, 40, 26, 18, 14], zweiter: [0, 70, 45, 28, 18], geduldBestellen: [0, 150, 120, 100, 90], geduldEssen: [0, 215, 190, 170, 160], ungeduldig: 0.35, essen: 11, teller: [0, 5, 6, 7, 8], eile: [1, 1, 0.95, 0.8], mehr: [0, 0, 0, 1], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
+  ABEND: { dauer: 300, tische: [0, 2, 3, 3, 4], pause: [0, 40, 26, 18, 14], zweiter: [0, 70, 45, 28, 18], atem: 0.2, geduldBestellen: [0, 150, 120, 100, 90], geduldEssen: [0, 215, 190, 170, 160], ungeduldig: 0.35, essen: 11, teller: [0, 5, 6, 7, 8], eile: [1, 1, 0.95, 0.8], mehr: [0, 0, 0, 1], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
   FEILSCHEN: { wucht: [28, 170] },      // hier kostet alles mehr: Für den Preis eines Tellers fällt noch keiner weit
   // Die Stange vom Zapfhahn. Gezapft wird in einem Minispiel; heraus kommt, wie voll das Glas ist (voll: Bier, schaum: die Krone darüber, zusammen höchstens 1)

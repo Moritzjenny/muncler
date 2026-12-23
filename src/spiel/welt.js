@@ -213,12 +213,16 @@ export class Welt {
   sonneAn() { const so = this.schein?.sonne, k = so ? so.kraft * (this.sonnenschein ?? 1) * (this.mond ? 0.6 : 1) : 0; if (so) LICHT.sonneFarbe.value.fromArray(so.farbe).multiplyScalar(k); }
 
   // ---------- Zustand übernehmen ----------
+  /** Zeigt, was in einem Gefäss ist: der Teller am Pass, die Stücke auf dem Brett, der Stapel in der Spüle */
+  zeigeGef(id, g) {
+    const b = this.gef[id]; if (!b || !g) return; if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) b.h.zeige(g.teile);
+    if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); const tab = aufTabletts(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const oben = i === Math.min(6, g.schmutzig) - 1, t = tab ? tablettNetz(oben) : tellerNetz(oben); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, tab ? i * STAPELHOEHE * t.scale.y - 0.014 : 0.01 + i * 0.035, 0); if (tab) t.rotation.y = (i % 3 - 1) * 0.14; else t.rotation.set(0.06 * (i % 3 - 1), i * 2, 0.05 * (i % 2)); b.t.add(t); } }
+  }
   uebernehmen(stand) {
     const z = stand.z, neu = stand.geaendert; if (!z || !neu.size) return; const alles = neu.has('*'), hat = (p) => alles || [...neu].some((x) => x === p || x.startsWith(p + '/'));
     for (const id in this.gef) if (hat('gef/' + id) || hat('gar/' + id)) {
-      const g = z.gef[id], b = this.gef[id]; if (!g) continue; if (this.mini?.z === id) { this.mini.neuerStand?.(g); if (!['pfanne', 'topf'].includes(STATIONEN[id].art)) continue; }
-      if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) b.h.zeige(g.teile);
-      if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); const tab = aufTabletts(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const oben = i === Math.min(6, g.schmutzig) - 1, t = tab ? tablettNetz(oben) : tellerNetz(oben); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, tab ? i * STAPELHOEHE * t.scale.y - 0.014 : 0.01 + i * 0.035, 0); if (tab) t.rotation.y = (i % 3 - 1) * 0.14; else t.rotation.set(0.06 * (i % 3 - 1), i * 2, 0.05 * (i % 2)); b.t.add(t); } }
+      const g = z.gef[id]; if (!g) continue; if (this.mini?.z === id) { this.mini.neuerStand?.(g); if (!['pfanne', 'topf'].includes(STATIONEN[id].art)) continue; }
+      this.zeigeGef(id, g);
     }
     for (const id in this.geraete) this.geraete[id].visible = hatGeraet(z, id); for (const id of PLAN.FRITTEUSEN) this.gef[id].g.visible = steht(z, id); if (this.gef.schneider) { const q = this.gef.schneider; q.g.visible = steht(z, 'schneider'); if (q.g.visible) q.m.userData.anziehen(this.r); }
     if (hat('gef/spuele') && this.geraete.spueler) { const g = z.gef.spuele, n = g.sauber || 0; if (this.spuelerN !== n) { this.spuelerN = n; if (n) this.geraete.spueler.userData.teller(n); } }

@@ -108,7 +108,7 @@ test('Berghütte: Der Gast bestellt an der Ausgabe und setzt sich; läutet es, h
   const { k, z, aus } = huette(1, 1, 5), robo = new Roboter(k, 'p0', { kennt: true }), weg = {}, geld = {}; k.plan.gondel = []; let zurueck = 0, glocke = 0; amOrt('huette'); const S = PLAN.SCHIENE;
   for (let i = 0; i < 30 * 260 && z.phase === 'abend' && !zurueck; i++) {
     k.schritt(1 / 30); robo.schritt(1 / 30);
-    for (const m of aus.splice(0)) { if (m.t === 'frage') robo.frage(m); if (m.e === 'zahlt') geld[m.g] = (geld[m.g] || 0) + 1; if (m.e === 'bestellung') assert.equal(m.wer, undefined, 'niemand nimmt die Bestellung auf'); if (m.e === 'tellerZurueck') zurueck++; if (m.e === 'glocke' && m.gut) glocke++; }
+    for (const m of aus.splice(0)) { if (m.t === 'frage') robo.frage(m); if (m.e === 'zahlt') geld[m.g] = (geld[m.g] || 0) + 1; if (m.e === 'bestellung') assert.equal(m.wer, undefined, 'niemand nimmt die Bestellung auf'); if (m.e === 'tellerZurueck') zurueck++; if (m.e === 'glocke' && m.gut && !geld[Object.keys(weg)[0]]) glocke++; }      // danach läutet es vielleicht schon für den Nächsten
     for (const g of Object.values(z.gaeste)) {
       const l = (weg[g.id] ||= []); if (l.at(-1) !== g.zustand) l.push(g.zustand); assert.equal(z.tische[g.tisch].gast === g.id, !['geht', 'zurueckgeben'].includes(g.zustand), `${g.zustand}: Sein Platz gehört ihm, bis er aufsteht`);
       if (g.zustand === 'wartet' && g.sitzt) { assert.deepEqual([g.x, g.z], k.sitzOrt(g.tisch)); assert.ok(!PLAN.PASS.some((p) => z.gef[p].gast === g.id), 'an der Ausgabe ist wieder frei'); }
