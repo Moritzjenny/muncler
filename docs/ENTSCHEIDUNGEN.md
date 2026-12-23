@@ -502,6 +502,20 @@ Die Frage war: Was macht die zwanzigste Kartoffel lustig, wenn von Hand geschnit
 | Am Boden sammelt sich alles auf einem Haufen | drei Stücke einzeln aufzuheben, ist kein Witz mehr |
 | Die Zeitlupe rechnet der Browser dessen, der schneidet, nur über seinem Brett | für alle andern läuft die Küche weiter, und ihre Uhr auch |
 
+## «Hepp!» (Version 26)
+
+Die Fortsetzung davon für zwei: Einer wirft, der andere zerschneidet es in der Luft.
+
+| Entscheidung | Warum |
+|---|---|
+| Wer trägt, wirft, und wer schneidet, schneidet weiter. Keiner muss etwas dafür liegen lassen | die besten Augenblicke zu zweit sind die, in denen beide dasselbe sehen und beide etwas zu tun haben |
+| Verpasst heisst: im Gesicht. Die Kartoffel liegt danach trotzdem auf dem Brett | wer wirft, soll nie überlegen müssen, ob er schadet. So wirft man gern, auch ungefragt |
+| Der Werfer ruft von selbst, bevor es da ist | ohne Vorwarnung wäre es Pech, mit ihr ist es ein Spiel |
+| Die ganze Belohnung ist, dass der andere «Noch eine!» ruft. Kein Zähler, kein Bonus, kein Pfeil dorthin | sobald es sich lohnt, muss man es immer tun |
+| Es fliegt langsamer und höher als ein gewöhnlicher Wurf, und zielen muss man nur ungefähr | man soll es kommen sehen. Von jedem Platz, an dem der Knopf erscheint, kommt es auch an: an allen sechs Orten mit Schneidebrett durchgerechnet |
+| Ab dem Rand des Bretts rechnet der Browser dessen, der schneidet | nur dort läuft die Zeitlupe, und nur dort weiss man, wo die Klinge ist. Übers Netz käme jeder Strich zu spät |
+| Nur ganze, saubere, rohe Zutaten | wer jemanden mit etwas Dreckigem bewirft, will ihn treffen und nicht ihm helfen, und das soll weiterhin gehen |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.

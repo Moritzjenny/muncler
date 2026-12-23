@@ -28,13 +28,13 @@ export function zuwurf(k, f, dt) {
     const st = STATIONEN[o.mini], ziel = f.hepp === o.id, kopf = f.y > 0.45 && f.y < 1.85 && streift(f, o, dt, 0.42), brett = f.y > st.h && f.y < st.h + 1.3 && (ziel || (f.vy < 0 && f.y < st.h + 0.35)) && streift(f, st, dt, 0.43); if (!kopf && !brett) continue;      // was nicht ihm gilt, darf übers Brett hinwegfliegen, in die Pfanne nebenan
     const l = Math.hypot(f.vx, f.vz) || 1, r = [-f.vx / l, -f.vz / l], vorn = Math.round(Math.atan2(o.x - st.x, o.z - st.z) / (Math.PI / 2)) * (Math.PI / 2), hinten = kopf && r[0] * Math.sin(vorn) + r[1] * Math.cos(vorn) > 0.5, g = k.z.gef[o.mini], W = { von: f.von, wen: o.id, brett: o.mini, seit: k.uhr, hopp: false, kopf: hinten };
     for (const t of f.ding.teile) { haeufeln([t]); t.p = [R3(r[0] * 0.3), R3(t.p[1] + 0.3), R3(r[1] * 0.25)]; k.hepp.set(t.i, { W, da: false }); }
-    g.teile.push(...f.ding.teile); o.oben = true; k.neu('gef/' + o.mini); k.zahlen.hepp = (k.zahlen.hepp || 0) + 1; k.ereignis('zuwurf', { z: o.mini, wer: o.id, von: f.von, f: f.id, r: r.map(R3), hinten, teile: f.ding.teile.map((t) => ({ ...t })) }); if (hinten) insGesicht(k, W, o, f.ding.teile[0].z, f); return true;
+    g.teile.push(...f.ding.teile); o.oben = true; k.neu('gef/' + o.mini); k.zahlen.hepp = (k.zahlen.hepp || 0) + 1; k.ereignis('zuwurf', { z: o.mini, wer: o.id, von: f.von, f: f.id, r: r.map(R3), hinten, teile: f.ding.teile.map((t) => ({ ...t })) }); if (hinten) insGesicht(k, W, o, f.ding.teile[0].z, f, true); return true;
   }
   return false;
 }
 /** Es klatscht: ein Fleck, und sein Browser lässt auf dem Brett alles hochspringen (ruck) */
-function insGesicht(k, W, o, zutat, p) {
-  W.kopf = true; o.fleck = { art: zutat, bis: R3(k.z.t + datenVon(k.z.ort).STREICH.fleck) }; k.neu('sp/' + o.id); const von = k.z.sp[W.von]; k.streich('klatsch', von && von !== o ? von : null, o, { ding: 'stuecke', zutat, hepp: true, x: R3(p.x), y: R3(p.y), z: R3(p.z) });
+function insGesicht(k, W, o, zutat, p, hinten = false) {
+  W.kopf = true; o.fleck = { art: zutat, bis: R3(k.z.t + datenVon(k.z.ort).STREICH.fleck) }; k.neu('sp/' + o.id); const von = k.z.sp[W.von]; k.streich('klatsch', von && von !== o ? von : null, o, { ding: 'stuecke', zutat, hepp: true, ...(hinten ? { hinten } : {}), x: R3(p.x), y: R3(p.y), z: R3(p.z) });
 }
 /** Der Browser am Brett meldet, was jetzt dort liegt. neu: die Liste, die gilt. Von einem Stück, das eben erst angeflogen kam, weiss er vielleicht noch nichts: Es bleibt. Hat er es in der Luft geteilt, freuen sich beide */
 export function behalten(k, s, alt, gemeldet, neu, luft) {

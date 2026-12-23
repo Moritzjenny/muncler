@@ -364,6 +364,10 @@ Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Kn
   Steht gleich neben dem Brett eine Wand (Speisewagen, Chilbi), prallt dort alles ab. Wer mitten im Flug aufhört oder weggerissen wird, verliert auch nichts: Es fällt aufs Brett.
   Wer schneidet, sieht im kleinen Bild unter der Uhr, wen es trifft («Ada: Platsch!»), wer es fängt oder ob es danebenging. Wer am Brett erschreckt («BUH!») oder getroffen wird, dem fliegt ebenfalls alles hoch, und wirft einer daneben mit aller Kraft, hüpft es auch bei einem selbst.
   Es ist nie nötig und bringt nichts ein: Ein Strich in der Luft teilt ein bis zwei Stücke, einer auf dem Brett oft mehr.
+- **«Hepp!»** (seit Version 26, `src/gemeinsam/hepp.js`, Zahlen: `LUFT.hepp`): Wer eine ganze, saubere, rohe Zutat trägt und zu einem Kollegen schaut, der gerade schneidet, wirft sie ihm zu («Q: Ada zuwerfen: Hepp!», am Handy der Knopf «Hepp!»).
+  Er ruft es laut, und sie segelt im Bogen übers Brett. Dort hat der andere ein bis zwei Sekunden: Zerschneidet er sie in der Luft, fallen die Hälften aufs Brett, beide lesen «Und hopp!», und er ruft «Noch eine!».
+  Verpasst er sie, hat er sie im Gesicht («Volltreffer!», ein Fleck, und auf dem Brett springt alles hoch). Von hinten trifft sie zuerst seinen Hinterkopf, auch danach lässt sie sich noch zerschneiden. **Auf dem Brett liegt sie am Schluss so oder so.**
+  Es kostet nichts, bringt nichts ein und ist nie nötig. Zwei Stück auf einmal gehen auch. Halbes, Schmutziges und Teller treffen ihn wie immer auf die Jacke, und auf ein volles Brett passt nichts mehr. In den Versuchen ist es aus.
 - **Braten:** Klicken oder tippen wendet ein Stück, Ziehen schiebt es, Schwenken wirft alles hoch (auch daneben). Hitze klein, mittel, gross.
   Die Unterseite sieht man nicht, darum zeigt ein Rand, was zu tun ist: **golden = wenden, rot = gleich schwarz, grün = gar.** Ist alles
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».

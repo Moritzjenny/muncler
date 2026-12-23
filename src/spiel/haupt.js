@@ -338,7 +338,7 @@ function verdrahten() {
         if (m.art === 'brand' || m.heiss) break;      // das erzählt brennerbild.js
         const tat = st.z.sp[m.wer], o = st.z.sp[m.wen], gast = st.z.gaeste[m.g], mich = m.wen === ich.id; ton.klang(STREICHKLANG[m.art], mich || m.wer === ich.id ? 1 : 0.7, r && r !== ich.raum ? r : null);
         if (mich) { ui.ruf(ERWISCHT[m.art], 'schlecht'); if (mini && ['schreck', 'klatsch'].includes(m.art)) mini.ruck(m.art); else if (m.art !== 'schaum') welt.wackel = Math.max(welt.wackel, 0.7); }
-        if (tat && (o || gast) && m.art !== 'schreck' && (!mich || m.art === 'klatsch')) ui.meldung(`${tat.name} ${STREICHTEXT[m.art].replace('#', mich ? 'dich' : (o || gast).name)}.`, m.wer === ich.id ? 'gut' : '');
+        if (tat && (o || gast) && m.art !== 'schreck' && (!mich || m.art === 'klatsch')) ui.meldung(`${tat.name} ${(m.hepp ? STREICHTEXT[m.hinten ? 'hinten' : 'gesicht'] : STREICHTEXT[m.art]).replace('#', mich ? 'dich' : (o || gast).name)}.`, m.wer === ich.id ? 'gut' : '');
         break;
       }
       case 'wurf': if (m.f.hepp && !m.springt) { const s = st.z.sp[m.wer], l = datenVon(st.z.ort).LUFT.hepp.ruft, text = l[Math.floor(Math.random() * l.length)]; if (!s) break; ui.blase('s:' + m.wer, text, 1.6); ton.rede('koch' + s.farbe, text, s.raum, 0.8); if (m.f.hepp === ich.id && mini) ui.ruf(text, 'lu'); } break;      // jemandem am Schneidebrett etwas zuwerfen (hepp.js)

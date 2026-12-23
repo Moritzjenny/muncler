@@ -3,7 +3,7 @@
 import { STREICH } from '../gemeinsam/daten.js';
 
 /** Was alle lesen, wenn jemand jemanden plagt. # ist der Name des Opfers */
-export const STREICHTEXT = { schaum: 'schäumt # ein', wisch: 'wischt # die Füsse weg', schwips: 'flösst # Wein ein', zwick: 'setzt # den Hummer an', schreck: 'erschreckt #', klatsch: 'trifft # mitten auf die Jacke', pfeffer: 'bläst # Pfeffer in die Nase' };
+export const STREICHTEXT = { schaum: 'schäumt # ein', wisch: 'wischt # die Füsse weg', schwips: 'flösst # Wein ein', zwick: 'setzt # den Hummer an', schreck: 'erschreckt #', klatsch: 'trifft # mitten auf die Jacke', gesicht: 'trifft # mitten ins Gesicht', hinten: 'trifft # am Hinterkopf', pfeffer: 'bläst # Pfeffer in die Nase' };
 /** Was man selbst liest, wenn es einen erwischt */
 export const ERWISCHT = { schaum: 'Eingeschäumt!', wisch: 'Weggewischt!', schwips: 'Prost! Hicks.', zwick: 'AUA! Der Hummer!', schreck: 'Huch!', klatsch: 'Volltreffer!', pfeffer: 'Pfeffer! Ha …' };
 export const STREICHKLANG = { schaum: 'sprueh', wisch: 'schrubb', schwips: 'schluck', zwick: 'schnapp', schreck: 'buh', klatsch: 'klatsch', pfeffer: 'sprueh' };

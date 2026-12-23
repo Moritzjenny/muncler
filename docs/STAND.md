@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 25.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 26.
 
 | Teil | Stand |
 |---|---|
@@ -17,7 +17,7 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 25.
 | **Gekocht wird von Hand** (Version 22): alle Minispiele, immer. Abgekürzt sind nur die Wege | fertig |
 | **Flambierbrenner, Pfeffermühle und Silberhaube** (Version 23): drei neue Geräte, die Teller teurer machen, bis etwas schiefgeht | fertig, von Moritz noch nicht gespielt |
 | **Die ersten Minuten, der Schluss, der Feuerlöscher und sieben Arten umzufallen** (Version 24) | fertig, von Moritz noch nicht gespielt |
-| **Hochwerfen und in der Luft schneiden** (Version 25) | fertig, von Moritz noch nicht gespielt |
+| **Hochwerfen und in der Luft schneiden** (Version 25), **«Hepp!»**: einander zuwerfen (Version 26) | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -27,6 +27,14 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 25.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 26 (23.12.2026)
+
+Regeln: `docs/SPIELREGELN.md` («Minispiele»), warum so: `docs/ENTSCHEIDUNGEN.md` («Hepp!»).
+
+- [x] **«Hepp!»:** Wer eine ganze Kartoffel in der Hand hat, wirft sie dem Kollegen am Schneidebrett zu. Der zerschneidet sie in der Luft («Und hopp!»), oder er hat sie im Gesicht. Auf dem Brett liegt sie so oder so
+- [x] Es geht an allen sechs Orten mit Schneidebrett, von jedem Platz in der Küche, mit einem oder zwei Stück, am Handy mit einem eigenen Knopf
+- [ ] Noch offen: was beim Schwenken der Pfanne an der Decke kleben bleibt
 
 ## Neu in Version 25 (23.12.2026)
 
@@ -40,7 +48,6 @@ Was macht die zwanzigste Kartoffel lustig? Regeln: `docs/SPIELREGELN.md` («Mini
 - [x] Der Feuerlöscher auf dem Handy: Hochkant liegt nichts mehr auf dem Preis. Der Zettel färbt sich auch, solange der Gast ihn nicht sieht. Ein kurzer Tipp gibt einen ganzen Spritzer, und was roh ist oder fehlt, merkt der Gast auch unter Schaum
 - [x] **Am Handy** ging das Schneidebrett beim Loslassen des Knopfs gleich wieder zu (hochkant immer): behoben
 - [x] **Nichts schwebt mehr:** Auf Tellern blieb beim Anrichten ab und zu ein Randstück sechs Zentimeter in der Luft hängen, an allen Orten
-- [ ] Noch offen: einem Kollegen am Brett etwas zuwerfen, das er in der Luft zerschneidet, und was beim Schwenken der Pfanne an der Decke kleben bleibt
 
 ## Neu in Version 24 (23.12.2026)
 
