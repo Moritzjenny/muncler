@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 20.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 21.
 
 | Teil | Stand |
 |---|---|
