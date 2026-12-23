@@ -455,6 +455,15 @@ Moritz wollte Geräte, mit denen Teller «krasse Preise» bekommen, damit man sc
 | Unter der Haube zählt jeder Zuschauer für alle: fünf bringen viel mehr als fünfmal einer | sonst wäre es am besten, immer gleich zu springen. So lohnt sich das Warten, und das Warten ist der Witz |
 | Jeden erschreckt man mit der Haube nur einmal | der Witz wird sonst zur Arbeit. Es braucht neue Gesichter |
 
+## Der Feuerlöscher spritzt (Version 24)
+
+| Entscheidung | Warum |
+|---|---|
+| Der Löscher spritzt auf alles: Feuer, Kollegen, Gäste, Teller. Wer Schaum im Gesicht hat, sieht weder Teller noch Preis | er hängt an jedem Ort, kostet nichts, und jeder weiss ohne ein Wort, was er tut: Danach greift man in den ersten Minuten von selbst. Und er dreht den Grundsatz des Spiels um: Es zählt nur, was der Gast sieht, also sorgt man dafür, dass er nichts sieht |
+| Der Schreck kommt am Schluss auf einmal, 55 % kleiner als einzeln (geplant waren 30 %) | gemessen: Mit 30 % hielt nach vier Mal «Teurer!» nur jeder vierte durch. So lohnt es sich fast immer bis vier, und wer gierig wird, bekommt weniger als ohne Löscher |
+| Je Gast nur einmal, der Tank reicht 6 Sekunden, jeder Gast kostet einen halben Stern | sonst täte man den ganzen Abend nichts anderes. Über eine Schicht bringt es etwa gleich viel wie freches Feilschen: Man macht es, weil es lustig ist |
+| Der Schaum auf dem Teller sind sechzehn feste Kugeln (`schaum.js`), dieselben im Bild und in dem, was der Gast sieht | er soll wirklich verdecken und nicht nur so aussehen. Ausrede, nicht Abkürzung: Was fehlt, fehlt auch darunter |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.
