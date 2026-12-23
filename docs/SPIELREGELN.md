@@ -149,7 +149,7 @@ War etwas verbrannt, gilt es nun als flambiert. Dem Hummer wird es nach gut eine
 - **Die Lunte:** Nach 2 bis 8 Sekunden Flamme springt sie über, auf die Mütze des nächsten Kollegen im Umkreis von 2,4 m, sonst auf die eigene. Gezählt wird über alle Teller zusammen, loslassen
   hilft also nichts. Kurz vorher hustet der Brenner. Aber er hustet auch sonst. Was der Teller schon wert ist, bleibt.
 - **Wer brennt,** merkt es als Letzter: Eine Sekunde lang hat er nur ein Flämmchen auf der Mütze und keine Ahnung («Sie haben da was.»). Dann rennt er 1,4-mal so schnell und kann nicht stehen bleiben, nur lenken.
-  Er greift nach nichts mehr. Aber den Teller, den er gerade trägt, bringt er noch hin, und der wird dabei mitflambiert: Koch brennt, Suppe pünktlich.
+  Er greift nach nichts mehr. Aber den Teller, den er gerade trägt, bringt er noch hin: E halten und am richtigen Gast vorbeirennen (am Handy genügt das Rennen). Der Teller wird dabei mitflambiert: Koch brennt, Suppe pünktlich.
 - **Aus** geht es nach sechs Sekunden von selbst, sofort an der Spüle (mit einem Teller in der Hand muss er ganz nahe heran), in einer Pfütze (danach ist der Boden trocken) und mit Schaum aus dem Löscher. Oder er gibt das Feuer weiter: Ab zweieinhalb Sekunden brennt, wen er
   berührt. Danach raucht die Mütze, das Gesicht ist eine halbe Minute lang russig, und 14 Sekunden nach dem Anzünden kann er wieder Feuer fangen.
 - **Das Publikum:** Wer einen brennenden Koch sieht, im selben Raum oder durch die Durchreiche, klatscht, hat wieder etwas mehr Geduld (14 Sekunden) und wirft beim ersten Mal einen Batzen (30 % von dem, was sein Gericht kostet).

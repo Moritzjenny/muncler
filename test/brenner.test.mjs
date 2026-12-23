@@ -5,7 +5,7 @@ import { Kueche } from '../src/gemeinsam/kueche.js';
 import { BRENNER as B, FEILSCHEN as F, GERICHTE, GERAETE, STREICHE } from '../src/gemeinsam/daten.js';
 import { LEITER, FINALE, ORTE, regeln } from '../src/gemeinsam/orte/index.js';
 import { PROBEN } from '../src/gemeinsam/proben/index.js';
-import { amOrt, PLAN, STATIONEN, freihalten } from '../src/gemeinsam/grundriss.js';
+import { amOrt, PLAN, STATIONEN, freihalten, vorTuer } from '../src/gemeinsam/grundriss.js';
 import { aktionen, abstand, steht, plagbar, packbar } from '../src/gemeinsam/aktionen.js';
 import { hinweis } from '../src/gemeinsam/hinweis.js';
 import { griff, schreck } from '../src/gemeinsam/feilschen.js';
@@ -94,6 +94,10 @@ test('Wer brennt, merkt es als Letzter, und dann nützt ihm nichts mehr, was er 
 });
 test('Es geht von selbst aus, und man sieht es ihm noch lange an', () => {
   const x = kueche(), { k, z, s } = x; zuendeAn(x); const t = z.t; Object.assign(s, { x: 0, z: 2.2 }); laufe(k, 9, () => !brennt(s, z.t)); assert.ok(Math.abs(z.t - t - B.brennt) < 0.15, `${z.t - t}`); laufe(k, 0.1); assert.deepEqual([x.e('brandAus').length, x.e('brandAus')[0].wie], [1, 'zeit']); assert.ok(s.raucht > z.t + 5 && s.fleck.art === 'russ' && s.brennt === 0);
+});
+test('Wer brennt, rennt weiter gegen die Schwingtür, auch wenn die Antwort noch unterwegs ist: Er landet drüben und nicht wieder am Anfang', () => {
+  const x = kueche(), { k, s } = x, T = vorTuer('k', 0.4); Object.assign(s, { raum: 'k', x: T.x, z: T.z }); for (let i = 0; i < 3; i++) k.befehl('p0', { t: 'tuer', r: 'k' }); assert.equal(s.raum, 's'); k.befehl('p0', { t: 'tuer', r: 's' }); assert.equal(s.raum, 'k');
+  k.befehl('p0', { t: 'tuer' }); assert.equal(s.raum, 's', 'ohne Raum gilt es wie früher');
 });
 test('Zisch! Die Spüle, eine Pfütze oder der Löscher machen es sofort aus', () => {
   { const x = kueche(); zuendeAn(x); hin(x, 'spuele'); laufe(x.k, 0.2); assert.equal(x.e('brandAus').length, 0, 'zuerst muss er es merken'); laufe(x.k, B.merkt); assert.equal(x.e('brandAus')[0].wie, 'spuele'); }

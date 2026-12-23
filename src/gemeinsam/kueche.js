@@ -174,8 +174,9 @@ export class Kueche {
     const w = RAUM[s.raum]; if (m.r !== s.raum) return;
     const x = s.x, z = s.z; s.x = R3(Math.max(w.x0, Math.min(w.x1, m.x))); s.z = R3(Math.max(w.z0, Math.min(w.z1, m.z))); s.w = R3(m.w); s.n = Number.isFinite(m.n) ? Math.round(Math.max(-1.3, Math.min(1.2, m.n)) * 20) / 20 : 0; { const l = Math.hypot(s.x - x, s.z - z); if (l < 1.5) this.zaehle(s.id, 'weg', l); } s.g = m.g === 2 ? 2 : m.g ? 1 : 0; if (s.g === 2) s.spurt = this.uhr;
   }
-  bTuer(s) {
-    const von = vorTuer(s.raum); if (Math.hypot(s.x - von.x, s.z - von.z) > 1.6 || s.mini || s.liegt > 0 || s.traeger || s.fliegt) return;
+  bTuer(s, m) {
+    if (m.r && m.r !== s.raum) return; const von = vorTuer(s.raum);      // Er ist schon drüben, die Antwort war nur noch unterwegs: Sonst stiesse ihn das zweite Mal gleich wieder hinaus
+    if (Math.hypot(s.x - von.x, s.z - von.z) > 1.6 || s.mini || s.liegt > 0 || s.traeger || s.fliegt) return;
     const raum = s.raum === 'k' ? 's' : 'k', halb = Math.min(0.45, RAUM[raum].tuerBreite / 2 - 0.3), seit = Math.max(-halb, Math.min(halb, nebenTuer(s.raum, s))), da = vorTuer(raum, 0.6, seit), davor = vorTuer(raum, 0.35, seit * 0.5), stoss = 3.2 * RAUM[raum].hinein;      // man kommt dort heraus, wo man hineingeht
     s.raum = raum; s.x = da.x; s.z = da.z; s.w = R3(tuerBlick(raum)); this.neu('sp/' + s.id); this.ereignis('tuer', { raum, wer: s.id });
     for (const o of this.koeche) if (o !== s && o.raum === raum && !o.liegt && !o.traeger && !o.fliegt && Math.hypot(o.x - davor.x, o.z - davor.z) < 0.62) this.hinfallen(o, 'bonk', RAUM[raum].quer ? stoss : 0, RAUM[raum].quer ? 0 : stoss);

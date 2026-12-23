@@ -7,18 +7,19 @@ import { PLAN, RAUM, STATIONEN, hinterTuer, nebenTuer } from '../gemeinsam/grund
 import { datenVon, regeln } from '../gemeinsam/orte/index.js';
 import { hatBrenner, brennt, ahnungslos, flammMal } from '../gemeinsam/brenner.js';
 import { feilGast } from '../gemeinsam/feilschen.js';
+import { hinweis } from '../gemeinsam/hinweis.js';
 import { ding } from './edel/dinge.js';
 import { bauen } from './stoffe.js';
 import { Flammen, DUESE, ZIELT, MASS } from './flammen.js';
 import { FARBE } from './teilchen.js';
 import { zuSehen } from './luxusbild.js';
 
-const a = new Vector3(), b = new Vector3(), c = new Vector3(), UNTEN = new Vector3(0, -1, 0), q = new Quaternion(), eu = new Euler();
+const a = new Vector3(), b = new Vector3(), c = new Vector3(), UNTEN = new Vector3(0, -1, 0), q = new Quaternion(), eu = new Euler(), RAUS = ['servieren', 'reichen'];
 const eng = (x, u = 0, o = 1) => Math.max(u, Math.min(o, x)), wahl = (l, n) => l[Math.abs(Math.floor(n)) % l.length], quer = (id) => [...String(id)].reduce((n, x) => n + x.charCodeAt(0), 0);
 const E = (art, klasse = '', text) => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
 
 /** Wer brennt, sucht Wasser: Der goldene Pfeil zeigt ihm, wo es welches gibt. Trägt er einen Teller, den jemand bestellt hat, bringt er ihn zuerst hin. Nur im Bild: Die Blechköche spielen nach hinweis.js */
-export const brennerTipp = (z, s, t) => (!brennt(s, z.t) || ahnungslos(s, z.t, datenVon(z.ort).BRENNER) || (s.hand?.art === 'teller' && ['servieren', 'reichen'].includes(t?.a)) ? t : { ziel: STATIONEN.spuele ? 'spuele' : 'becken', a: 'zisch', text: 'Wasser! Ab in die Spüle!' });
+export const brennerTipp = (z, s, t, touch) => (!brennt(s, z.t) || ahnungslos(s, z.t, datenVon(z.ort).BRENNER) ? t : s.hand?.art === 'teller' && RAUS.includes(t?.a) ? { ...t, text: touch ? 'Renn am Gast vorbei!' : `${t.text}: E halten und vorbeirennen` } : { ziel: STATIONEN.spuele ? 'spuele' : 'becken', a: 'zisch', text: 'Wasser! Ab in die Spüle!' });
 
 // ---------- Russ ----------
 /** Derselbe Werkstoff, nur geschwärzt: Es ist dasselbe Programm mit einer anderen Farbe, darum stockt nichts */
@@ -127,6 +128,11 @@ export class Brennerbild {
   randAn(u) { if (u === this.randU) return; this.randU = u; if (!this.rand) { this.rand = E('div'); this.rand.id = 'fl-rand'; document.getElementById('schaum')?.after(this.rand); } this.rand.style.opacity = u; this.rand.classList.toggle('fl-an', u > 0); }
   /** Wer brennt, kann nicht stehen bleiben, nur lenken. Ich-Sicht: immer dorthin, wohin man schaut. Von oben: wohin man zuletzt wollte */
   lenken(x, z) { const zick = Math.sin(this.t * 8.5) * 0.28; if (this.welt.ichSicht) return [x * 0.6 + zick, -1]; if (Math.hypot(x, z) > 0.25) this.lauf = Math.atan2(x, z); return [Math.sin(this.lauf + zick), Math.cos(this.lauf + zick)]; }
+  /** Wer brennt, ist am Tisch vorbei, bevor er drücken kann. Darum gilt E auch, wenn man es schon einen Augenblick vorher drückt oder festhält, und am Handy geht es von selbst. Liefert, was jetzt zu drücken ist, aber nur bei einem, der genau das bestellt hat: Am falschen Tisch muss man schon selbst drücken */
+  imVorbei(z, s, eingabe, ziel, touch) {
+    if (!this.rennt) { this.will = 0; return null; } if (eingabe.tasten.has('KeyE') || eingabe.knopf === 0 || touch) this.will = this.t + 0.4; const a = ziel?.aktionen[0]; if (!RAUS.includes(a?.a) || this.t > this.will || this.t < (this.gereicht || 0)) return null; this.gereicht = this.t + 0.25;
+    const g = Object.values(z.gaeste).find((x) => x.zustand === 'wartet' && (x.tisch === ziel.id || x.platz === ziel.id)), t = g && hinweis({ ...z, gaeste: { [g.id]: g } }, s); return t?.ziel === ziel.id && t.a === a.a ? a : null;
+  }
   /** Kommt er nicht vom Fleck, ist da eine Wand oder ein Tisch: Er prallt ab. Von oben gesehen dreht er dabei um */
   prallen(dt, ich) {
     const v = this.vorher, w = this.welt; this.prall = Math.max(0, this.prall - dt); if (this.raumWar !== ich.raum) { this.raumWar = ich.raum; this.prall = Math.max(this.prall, 0.6); this.steckt = 0; }      // eben erst durch die Schwingtür: nicht gleich rückwärts wieder hinaus
