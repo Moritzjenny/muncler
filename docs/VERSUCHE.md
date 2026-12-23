@@ -90,6 +90,8 @@ beim zweiten Spielen jemand «Nicht den Zug!» ruft. Nein, wenn die Karten still
 - **Die Frage:** Kracht es, oder stimmt etwas mit dem Essen nicht, geht oben eine Karte mit zwei Ausreden auf, für alle dieselbe. Zwei Sekunden lang
   sind die Tasten gesperrt, damit man streiten kann (allein eine), dann gilt der erste Druck. Sagt acht Sekunden lang niemand etwas, erklärt es sich
   der Gast selbst. Danach sind neun Sekunden Ruhe. Die erste Frage kommt nach vier Sekunden, weil ein Tellerstapel umfällt, den niemand berührt hat.
+- **Der erste Lacher** muss vor Sekunde 10 sitzen: «Das war nur der Zug.» Der Zettel hängt noch, da läutet es schon, und mit dem Stempel «WAHR» bebt es.
+  Wer da gerade läuft, liegt. Mitten im Beben sagt der Gast: «Pünktlich, das muss man sagen.»
 - **Sieben Ausreden machen die Welt verrückt:** Zug, Bohnerwachs, Vollmond, starker Kaffee, unzertrennlich (ab zwei Köchen), Blasmusik, grosse
   Kartoffeln. Es gelten nur die zwei jüngsten: Mit der dritten ist die älteste vorbei.
 - **Sieben schaffen einen Handgriff ab,** bis zum Schluss: Roh ist Rohkost, Teller sind von gestern, Dreck ist Meersalz, eine Pommes ist eine Portion,
@@ -98,8 +100,9 @@ beim zweiten Spielen jemand «Nicht den Zug!» ruft. Nein, wenn die Karten still
 - Ist gerade keine Frage dran, wirft der Gast zurück, was ihm nicht passt, und zwar genau dorthin, wo der Koch steht. Beim zweiten Mal isst er es.
 - An der Tafel steht, was gerade wahr ist, wer es gesagt hat und wie viele deswegen schon gestürzt sind.
 - **Die Schlussminute:** Nach 2:45 ist alles auf einmal wahr, was in dieser Runde gesagt wurde, und aus dem Car steigen zwölf Leute, die nach drei Sekunden
-  wieder Hunger haben. Nach 50 Sekunden steht mit einem Schlag alles still, und einer fragt höflich: «Und sonst? Alles in Ordnung?» Die Antwort wird
-  die Schlagzeile, darunter stehen alle Ausreden der Runde als Tatsachen, mit Quelle.
+  wieder Hunger haben. Nach 50 Sekunden steht mit einem Schlag alles still. Alle sehen dasselbe: zuerst den Chauffeur, der mitten unter ihnen steht und
+  höflich fragt: «Und sonst? Alles in Ordnung?», dann durch seine Augen die Küche, wie sie gerade ist. Die Antwort wird die Schlagzeile, darunter stehen
+  alle Ausreden der Runde als Tatsachen, mit Quelle.
 - Eine Runde dauert gut dreieinhalb Minuten. Beim «Nochmals!» kommen zuerst die Ausreden dran, die eben gefehlt haben.
 - Durchgerechnet mit Blechköchen (je zehn Runden): Anfänger bedienen allein 55 und zu zweit 73 Gäste, Könner 117 und 169. Am meisten schaffen zwei, die nur
   Unfug machen (239), liegen dafür aber ein Viertel der Zeit am Boden. Ob es lustig ist, sagt das nicht.
