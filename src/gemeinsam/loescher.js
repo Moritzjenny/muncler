@@ -73,7 +73,7 @@ function aus(k, s) { if (!k.strahl[s.id]) return; delete k.strahl[s.id]; zeigt(k
 function losgelassen(k, s) { const S = k.strahl[s.id], bis = S ? S.ab + zahlen(k.z).kurz : 0; if (bis > k.uhr) S.bis = bis; else aus(k, s); }
 
 /** Ein Punkt in den Massen des Raums, in dem dieser Koch steht. In den andern Raum spritzt man nur durch die offene Durchreiche, und nur, wenn die Linie auch hindurchgeht. Sonst null */
-function hierher(raum, p, s) {
+export function hierher(raum, p, s) {
   if (raum === s.raum) return p; const L = PLAN.DURCH; if (!L) return null; const { a, b } = L, inK = s.raum === 'k', q = { x: p.x, z: p.z }; q[a] += inK ? L.d : -L.d;
   const u = ((inK ? L.k : L.s) - s[a]) / (q[a] - s[a] || 1e-6), quer = s[b] + (q[b] - s[b]) * u; return u > 0 && u < 1 && quer > L.offen[0] - 0.15 && quer < L.offen[1] + 0.15 ? q : null;
 }
@@ -92,14 +92,14 @@ function imStrahl(k, s, S, L) {
   const z = k.z, sin = Math.sin(S.w), cos = Math.cos(S.w), l = [], breit = (L.winkel * Math.PI) / 180;
   const dazu = (was, p, unten, oben, mehr) => {      // unten, oben: So hoch ist es. Das zählt nur in der Ich-Sicht
     if (!p) return; const dx = p.x - s.x, dz = p.z - s.z, vorn = dx * sin + dz * cos, d = Math.hypot(dx, dz); if (vorn < 0.05 || d > L.weit + (mehr.gast?.liegt > 0 ? L.amBoden : 0)) return; let wert = Math.atan2(Math.abs(dx * cos - dz * sin), vorn);
-    if (S.n !== null) { const a = Math.atan2(unten - AUGE, d), b = Math.atan2(oben - AUGE, d); wert = Math.hypot(wert, S.n < a ? a - S.n : S.n > b ? S.n - b : 0); }
+    if (S.n !== null) { const a = Math.atan2(unten - AUGE, d), b = Math.atan2(oben - AUGE, d); wert = Math.hypot(wert, (S.n < a ? a - S.n : S.n > b ? S.n - b : 0) * L.steil); }
     if (wert <= breit + L.rand / Math.max(0.35, d)) l.push({ was, x: p.x, z: p.z, d, wert: wert + d * 0.06, ...mehr });
   };
   if (z.phase === 'abend') for (const id of PLAN.HEISS) if (z.gef[id]?.feuer > 0) dazu('f:' + id, hierher('k', STATIONEN[id], s), 0.6, 1.4, { feuer: id });
   for (const o of k.koeche) if (o !== s && !o.traeger && !o.fliegt && !(z.haube?.wo === 'drauf' && z.haube.s === o.id)) { const t = taugt(o.hand); dazu('k:' + o.id, hierher(o.raum, o, s), o.liegt > 0 ? 0 : t ? 1 : 0.35, o.liegt > 0 ? 0.45 : 1.5, { koch: o }); if (t && mitGaesten(z)) dazu('t:k' + o.id, hierher(o.raum, o, s), 0.75, 0.95, { teller: o.hand, neu: 'sp/' + o.id, dann: '/hand', bei: o }); }
   if (z.hummer.los && z.phase === 'abend') dazu('h', hierher(z.hummer.raum, z.hummer, s), 0, 0.15, { hummer: true });
   if (!mitGaesten(z)) return l;
-  for (const id of PLAN.PASS) { const p = z.gef[id], st = STATIONEN[id]; if (taugt(p?.teller) && !p.wer) dazu('t:' + id, hierher(st.raum, st, s), 0.7, 0.9, { teller: p.teller, neu: 'gef/' + id, dann: '/teller', fuer: z.gaeste[p.gast]?.zustand === 'wartet' ? p.gast : null }); }
+  for (const id of PLAN.PASS) { const p = z.gef[id], st = STATIONEN[id]; if (taugt(p?.teller)) dazu('t:' + id, hierher(st.raum, st, s), 0.7, 0.9, { teller: p.teller, neu: 'gef/' + id, dann: '/teller', fuer: z.gaeste[p.gast]?.zustand === 'wartet' ? p.gast : null }); }
   for (const g of Object.values(z.gaeste)) {
     const f = g.feil, st = platte(g), sitzt = SITZT.includes(g.zustand) && (!g.schiene || g.sitzt); if (g.traeger || g.fliegt || f?.faellt || f?.auf || (g.liegt > 0 && !f?.liegt)) continue;
     dazu('g:' + g.id, hierher(g.raum, g, s), g.liegt > 0 ? 0 : sitzt ? 0.55 : 0.75, g.liegt > 0 ? 0.4 : sitzt ? 1.1 : 1.25, { gast: g });

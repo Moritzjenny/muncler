@@ -13,12 +13,12 @@ import { HUETTE_REGELN, HUETTE_BEFEHLE } from './huette.js';
 import { festAufraeumen, festBefehl, festTun, festFallen, festSchritt } from './fest.js';
 import { fahrtAufraeumen, fahrtBefehl, fahrtTun, fahrtSchritt } from './fahrt.js';
 import { feilAuf, feilTun, feilSchritt, feilWelt, feilAntwort, feilAufraeumen, verkauft, buhGast, istKind, leichterGast } from './feilschen.js';
-import { anDieNase } from './nase.js';
+import { anDieNase, nasenziel } from './nase.js';
 import { luxusTun, luxusSchritt, luxusMakel, luxusMal, luxusFliegt, luxusAufraeumen } from './luxus.js';
 import { haubeTun, haubeBefehl, haubeGast, haubeSchritt, haubeTrifft, haubeZu, haubeZeile, haubeAufraeumen, haubeSchluss } from './haube.js';
 import { hatLetzten, letzterKommt, letzterWer, letzterDa, letzterMal, letzterVorher, letzterFehlt, letzterAufraeumen, nochDa, schlingt, ausklang } from './letzter.js';
 import { suendenbock, beschuldigen, schuldSchritt, schuldFlug, schuldAufraeumen } from './schuld.js';
-import { kochAnzuenden, brennt, brennerTun, brennerSchritt, brennerAufraeumen, brennerZeile } from './brenner.js';
+import { kochAnzuenden, brennt, brennerTun, brennerSchritt, brennerAufraeumen, brennerZeile, anwaermen } from './brenner.js';
 import { muehleTun, muehleBefehl, muehleSchritt, muehleAufraeumen, muehleZeile, pfeffern } from './muehle.js';
 import { loescherBefehl, loescherTun, loescherSchritt, loeschStrahl, schaumMakel, gastSchaeumen, loescherAufraeumen, schaumZeile } from './loescher.js';
 import { bHoch, davongeflogen, zumHaufen, nochOben } from './luft.js';
@@ -470,7 +470,7 @@ export class Kueche {
     if (!s.hand || s.mini || s.liegt > 0 || s.traeger || !Number.isFinite(m.w)) return;
     const d = s.hand, person = d.art === 'koch' || d.art === 'gast', v = (person ? 6.2 : d.art === 'geraet' ? D.LAGER.wurf[D.LAGER.schwer[d.was]] : 4.6) * (this.hat('mond') ? 0.72 : 1); s.hand = null; this.neu('sp/' + s.id); if (person) { this.zaehle(s.id, 'wirft'); if (d.art === 'koch') this.zaehle(d.id, 'geflogen'); }      // bei Vollmond fliegt alles dreimal so lang
     const f = { id: this.id(), ding: d, raum: s.raum, x: s.x, y: (person ? 1.25 : 0.85) + grund(s), z: s.z, vx: Math.sin(m.w) * v, vy: person ? 3.3 : 3.1, vz: Math.cos(m.w) * v, von: s.id, t: 0 };
-    { const o = REGEL.zielhilfe && !person && d.art !== 'geraet' && wurfziel(this.koeche, s, m.w, d.art, (x) => schneidet(this.z, x, d)); const g = !o && REGEL.zielhilfe && !person && d.art !== 'geraet' && gastziel(this, s, m.w, d.art); if (o) Object.assign(f, schneidet(this.z, o, d) ? heppBogen(this.z, s, o, f.y) : anflug(s, o, f.y - grund(s), 9.8)); else if (g) Object.assign(f, anflug(s, g, f.y - grund(s), 9.8)); }      // ungefähr auf einen Kollegen gezielt heisst: getroffen (wurf.js), und steht dort keiner, auf einen Gast (schlacht.js)
+    const nase = d.art === 'hummer' && typeof m.gast === 'string' && nasenziel(this.z, { ...s, hand: d, w: m.w }, m.gast); if (nase) Object.assign(f, anflug(s, nase, f.y - grund(s), 9.8)); else { const o = REGEL.zielhilfe && !person && d.art !== 'geraet' && wurfziel(this.koeche, s, m.w, d.art, (x) => schneidet(this.z, x, d)); const g = !o && REGEL.zielhilfe && !person && d.art !== 'geraet' && gastziel(this, s, m.w, d.art); if (o) Object.assign(f, schneidet(this.z, o, d) ? heppBogen(this.z, s, o, f.y) : anflug(s, o, f.y - grund(s), 9.8)); else if (g) Object.assign(f, anflug(s, g, f.y - grund(s), 9.8)); }      // ungefähr auf einen Kollegen gezielt heisst: getroffen (wurf.js), und steht dort keiner, auf einen Gast (schlacht.js)
     if (person) { const o = d.art === 'koch' ? this.z.sp[d.id] : this.z.gaeste[d.id]; if (!o) return; o.traeger = null; o.fliegt = f.id; o.w = R3(m.w); this.neu((d.art === 'koch' ? 'sp/' : 'gaeste/') + d.id); this.ereignis('geworfen', { wer: s.id, wen: d.id }); if (klappe() && s.raum === 'k') this.staunen(); }
     this.fluege.push(f); this.ereignis('wurf', { f: { ...f }, wer: s.id });
   }
@@ -575,7 +575,7 @@ export class Kueche {
   streich(art, s, o, mehr = {}) { if (s) { this.zaehle(s.id, 'plagt'); this.notiz('streich', { art, name: s.name }); } if (o) this.zaehle(o.id, 'geplagt'); this.ereignis('streich', { art, wer: s?.id, wen: o?.id, raum: (o || s).raum, ...mehr }); }
   bPlagen(s, m) {                       // mit dem, was man trägt, dem Kollegen nebenan etwas antun (STREICHE in daten.js)
     const z = this.z, S = D.STREICHE[s.hand?.art], T = D.STREICH; if (!S || !unfug(z) || s.mini || s.liegt > 0 || s.traeger || s.fliegt || brennt(s, z.t) || this.uhr - (s.streicht ?? -9) < T.pause) return;
-    const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < T.weit, o = z.sp[m.wen], g = z.gaeste[m.gast];
+    const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < Math.max(T.weit, (S.weit || 0) + 0.25), o = z.sp[m.wen], g = z.gaeste[m.gast];
     if (o && o !== s && o.da && nah(o)) {
       if (o.schonung?.[S.art] > z.t && !(S.art === 'schaum' && brennt(o, z.t))) return;      // eben erst so geplagt (wer brennt, bekommt seinen Schaum trotzdem): Vor demselben Streich hat er jetzt eine Weile Ruhe
       if (S.art === 'schaum') { o.schaum = R3(z.t + T.schaum); this.zaehle(s.id, 'schaeumt'); }
@@ -586,6 +586,7 @@ export class Kueche {
       else if (S.art === 'pfeffer') pfeffern(this, s, o);
       s.streicht = this.uhr; o.schonung = { ...o.schonung, [S.art]: R3(z.t + S.schonung) }; this.neu('sp/' + o.id); this.neu('sp/' + s.id); this.streich(S.art, s, o); return;
     }
+    if (S.art === 'brand' && g) { if (anwaermen(this, s, g, S.weit + 0.3)) s.streicht = this.uhr; return; }
     if (S.art !== 'schaum' || !nah(g) || !['zurKueche', 'inKueche'].includes(g.zustand) || g.blind > z.t) return;      // ein Gast auf Küchenbesuch: Mit Schaum im Gesicht sieht er eine Weile nichts
     s.streicht = this.uhr; gastSchaeumen(this, s, g);
   }
@@ -709,7 +710,7 @@ export class Kueche {
   }
   /** Zurück zum Jass: nach dem Essen, oder wenn daraus nichts wurde */
   stammRuhe(g) {
-    for (const k in this.fragen) if (this.fragen[k].gast === g.id) delete this.fragen[k]; this.tischZu(g.tisch);
+    this.frageZu(g); this.tischZu(g.tisch);
     Object.assign(g, { zustand: 'stamm', wunsch: null, makel: null, erfuellt: false, entsetzt: false, bonus: 0, abzug: 0, weingeld: 0, geduld: 1, geduldMax: 1 }); delete g.teile; delete g.mist; delete g.note; if (g.durst) g.geduld = g.geduldMax = D.STAMM.geduld[this.leute]; this.neu('gaeste/' + g.id);
   }
   /** Niemand nahm die Bestellung auf, oder das Essen kam nie: Er isst heute nichts mehr und ist verstimmt */
@@ -970,7 +971,7 @@ export class Kueche {
   }
   /** Der entsetzte Gast nimmt den Teller nicht an: Er geht, ohne zu zahlen, und der Teller bleibt stehen */
   abgelehnt(g, satz) {
-    const z = this.z; for (const k in this.fragen) if (this.fragen[k].gast === g.id) delete this.fragen[k];
+    const z = this.z; this.frageZu(g);
     this.album.push({ teller: JSON.parse(JSON.stringify(g.teller)), gericht: g.gericht, gast: g.name, note: 0, makel: g.makel, wunsch: g.wunsch, erfuellt: false, abgelehnt: true }); if (this.album.length > 14) this.album.shift();
     this.zahlen.gegangen++; this.zahlen.entdeckt++; this.notiz('teller', { gericht: g.gericht, note: 0, offen: g.makel.filter((m) => m.sichtbar).map((m) => m.art), vertuscht: [], abgelehnt: true, name: z.sp[g.kellner]?.name });
     this.sagt(g, satz, 4); this.tellerBleibt(g); g.entsetzt = false; this.gehen(g); this.ereignis('sauer', { g: g.id });
@@ -982,7 +983,7 @@ export class Kueche {
   wertVon(g) { const note = this.urteil(g); return Math.round((g.egal?.preis ?? D.GERICHTE[g.gericht].preis) * (note >= 8 ? 1 : 0.25 + note * 0.07) * luxusMal(this.z, g.teller) * letzterMal(this.z, g)); }
   essen(g) {
     if (g.entsetzt) return this.abgelehnt(g, this.wahl(D.ENTSETZT.stumm));
-    for (const k in this.fragen) if (this.fragen[k].gast === g.id) delete this.fragen[k];
+    this.frageZu(g);
     const note = this.urteil(g), offen = g.makel.filter((m) => m.sichtbar), zu = g.makel.filter((m) => !m.sichtbar), geld = g.gezahlt !== undefined ? 0 : this.wertVon(g), tip = Math.round(zu.length * 6 + (note >= 9 ? 8 : 0) + (g.erfuellt ? D.WUNSCH.trinkgeld : 0) + (g.geduld / g.geduldMax) * 6);
     Object.assign(g, { zustand: 'isst', warten: D.ABEND.essen, note, zahlt: geld + tip + (g.weingeld || 0) }); this.neu('gaeste/' + g.id);
     this.zahlen.bedient++; this.zahlen.vertuscht += zu.length; this.zahlen.entdeckt += offen.length; this.zahlen.trinkgeld += tip; if (g.erfuellt) { this.zahlen.erfuellt++; this.ereignis('erfuellt', { g: g.id, wunsch: g.wunsch }); }
@@ -1010,7 +1011,9 @@ export class Kueche {
     if (reif && this.r() < lust) this.zurKueche(g); else this.gehen(g);
   }
   zurRueckgabe(g) { const z = this.z, t = z.tische[g.tisch]; if (t?.gast === g.id) { t.gast = null; this.neu('tische/' + g.tisch); } Object.assign(g, { zustand: 'zurueckgeben', sitzt: false, tempo: 1.5, teller: { ...leererTeller(), tablett: true, leer: true }, weg: PLAN.SCHIENE.zurRueckgabe(g.x, g.z).map((q) => [...q]) }); this.neu('gaeste/' + g.id); }
-  gehen(g) { const z = this.z, t = z.tische[g.tisch]; delete g.feil; if (g.fest) return this.stammBleibt(g); g.zustand = 'geht'; this.platzFrei(g); g.sitzt = false; if (t?.gast === g.id) { this.tischZu(g.tisch); t.gast = null; if (!t.dreckig) t.glas = t.fleck = 0; this.neu('tische/' + g.tisch); } Object.assign(g, { zustand: 'geht', tempo: 1.7, weg: g.raum === 's' ? hinaus(g.x, g.z) : g.weg }); this.neu('gaeste/' + g.id); }
+  /** Er will es nicht mehr wissen (gegangen, bedient, abgelenkt): Dann verschwindet die Frage auch beim Koch vom Bildschirm */
+  frageZu(g) { for (const s in this.fragen) if (this.fragen[s].gast === g.id) { delete this.fragen[s]; this.senden(s, { t: 'frageWeg', g: g.id }); } }
+  gehen(g) { const z = this.z, t = z.tische[g.tisch]; this.frageZu(g); delete g.feil; if (g.fest) return this.stammBleibt(g); g.zustand = 'geht'; this.platzFrei(g); g.sitzt = false; if (t?.gast === g.id) { this.tischZu(g.tisch); t.gast = null; if (!t.dreckig) t.glas = t.fleck = 0; this.neu('tische/' + g.tisch); } Object.assign(g, { zustand: 'geht', tempo: 1.7, weg: g.raum === 's' ? hinaus(g.x, g.z) : g.weg }); this.neu('gaeste/' + g.id); }
   zurKueche(g) {
     this.kontrollen++; this.plan.kontrolle = this.z.t + D.ABEND.kontrollePause; this.z.tische[g.tisch].gast = null; this.neu('tische/' + g.tisch);
     Object.assign(g, { zustand: 'zurKueche', warten: 4.5, tempo: 0.95, gesehen: {}, weg: [[0, g.z], ort(vorTuer('s', 2.4)), ort(vorTuer('s', 0.45))] }); this.neu('gaeste/' + g.id);

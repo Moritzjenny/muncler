@@ -9,6 +9,7 @@ const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a)
 export class Schuldbild {
   constructor(welt) { this.welt = welt; this.l = new Map(); }
   ereignis(m, stand) {
+    if (m.e === 'wurf' && m.gast !== undefined) { const e = this.l.get(m.gast); if (e) e.los = true; return; }      // Es fliegt: In der Hand ist nichts mehr
     if (m.e !== 'schuld') return; const w = this.welt, g = stand.z?.gaeste[m.g], o = stand.z?.sp[m.wen]; if (!g || !o) return; const t = g.teller, teil = t?.teile.length > 2 && !g.entsetzt ? t.teile.find((s) => g.makel?.some((x) => x.verziehen && x.z === s.z)) || t.teile[0] : null;
     this.weg(m.g); this.l.set(m.g, { ab: w.zeit, dauer: m.dauer, wen: m.wen, ding: g.entsetzt ? t : { art: 'stuecke', teile: [{ ...(teil || { i: 'x', z: 'kartoffel', v: 0, s: [], k: 0, b: [0, 0, 0, 0, 0, 0], d: 0, q: [0, 0, 0, 1] }), p: [0, 0, 0] }] } }); w.eckbild.zeigen(m.g, stand, `${g.name}: «${o.name}!»`, m.dauer + 0.45, 18);
   }
@@ -23,6 +24,6 @@ export class Schuldbild {
   nach(g, f) {
     const e = this.l.get(g.id); if (!e || e.t === undefined) return; const a = f.arme[1], hoch = weich(0.12, 0.42, e.t), ab = weich(e.dauer - 0.04, e.dauer + 0.12, e.t), zurueck = weich(e.dauer + 0.25, e.dauer + 0.7, e.t), zittern = hoch * (1 - ab) * Math.sin(e.t * 46) * 0.05;
     const x = -2.95 * hoch + 2.35 * ab + zittern, s = hoch * (1 - zurueck); a.rotation.x += (x - a.rotation.x) * s; a.rotation.z += (0.12 - a.rotation.z) * s; f.rumpf.rotation.x += (-0.22 * hoch * (1 - ab) + 0.3 * ab) * (1 - zurueck);
-    if (hoch > 0.3 && !e.halt && ab < 0.5) { e.halt = new Group(); e.halt.position.y = -armLang(f) - 0.04; e.halt.add(dingBild(e.ding)); a.add(e.halt); } if (e.halt) e.halt.visible = ab < 0.5;
+    if (hoch > 0.3 && !e.halt && ab < 0.5 && !e.los) { e.halt = new Group(); e.halt.position.y = -armLang(f) - 0.04; e.halt.add(dingBild(e.ding)); a.add(e.halt); } if (e.halt) e.halt.visible = ab < 0.5 && !e.los;
   }
 }

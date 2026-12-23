@@ -12,9 +12,10 @@ import { luxusAktionen, wagenSteht, hatHummer, hummerHeim } from './luxus.js';
 import { haubeAktionen, hatHaube } from './haube.js';
 import { flinkAktionen, flinkPass, handarbeit } from './flink.js';
 import { planen } from './hinweis.js';
-import { brennerAktionen, brennendAktionen, brennt } from './brenner.js';
+import { brennerAktionen, brennendAktionen, brennt, frisuren } from './brenner.js';
 import { muehleAktionen, muehleDa, muehleWo } from './muehle.js';
 import { loescherAktionen } from './loescher.js';
+import { nasenziel, gastVorne } from './nase.js';
 import { vorbei, stationKoerper, wagenKoerper, muehlenplatz } from './blick.js';
 
 export const MAX_TEILE = 26;
@@ -209,8 +210,24 @@ const AUFWAGEN = { haube: ['haube'], kiste: ['kiste', 'hummer', 'hummerauf'], br
 const DRINGEND = new Set(['klack', 'wecken', 'reichen', 'servieren', 'bestellung', 'kaffee', 'wein', 'bier', 'hummer', 'kiste', 'hummerauf', 'krebs', 'haube', 'selber', 'brenner', 'flammen', 'muehle', 'mahlen', 'pfefferwecken', 'loeschen', 'fangen']), GERAETIG = new Set(['loescher', 'muehle', 'brenner']), SCHWANKT = { eng: 0.3, weit: 0.8 };
 /** Ich-Sicht: Was unter dem Fadenkreuz liegt, gewinnt (blick.js). Schaut man nichts genau an, ist es das, woran man am knappsten vorbeischaut */
 function imBlick(z, sp) {
+  const { L, nah, plan } = imVisier(z, sp), leer = new Set(); let sonst = null;
+  for (const { id, k, was } of L) {
+    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0) continue;
+    const e = was ? { id, aktionen: [a[i]], ort: [k.x, k.bis + 0.08, k.z] } : { id, aktionen: a };      // auf dem Wagen steht nur der Knopf da, der zu dem gehört, was man anschaut
+    if (nah > (a[i].a === 'aufheben' || a[i].a === 'loescher' ? SCHWANKT.weit : SCHWANKT.eng) || DRINGEND.has(a[i].a) || GERAETIG.has(STATIONEN[id]?.art || z.boden[id.slice(2)]?.ding.art)) return e; sonst ||= e;
+  }
+  return sonst;
+}
+/** Ich-Sicht: Er drückt E, und es geschieht nichts. Was er genau anschaut, geht gerade nicht: Warum? Ein kurzer Satz oder null */
+export function warumNicht(z, sp) {
+  amOrt(z.ort); const { L, plan } = imVisier(z, sp), c = L.find((x) => x.genau && STATIONEN[x.id]) || L.find((x) => x.genau), N = datenVon(z.ort).NEIN; if (!c || aktionen(z, sp, c.id, plan).length) return null;
+  const st = STATIONEN[c.id], g = z.gef[st?.pass || c.id], wer = g?.wer && g.wer !== sp.id && z.sp[g.wer]; if (wer) return `${wer.name} ${N.dran[st?.art] || N.dran.sonst}`; if (g?.feuer > 0) return N.feuer;
+  if (!sp.hand) return null; if (sp.hand.art === 'brenner' && ['pass', 'tisch'].includes(st?.art)) return N.leer; return aktionen(z, { ...sp, hand: null }, c.id, plan).some((a) => !c.was || c.was.includes(a.a)) ? N.haende : null;
+}
+/** Alles in Reichweite, das Nächste am Fadenkreuz zuerst: { L: [{ id, k: Körper, was, w, genau }], nah: so weit schaut man an jemandem vorbei, der gerade feilscht, plan } */
+function imVisier(z, sp) {
   const L = [], gut = zuSchade(sp.hand), plan = zuteilung(z, sp); let nah = 9;
-  const dazu = (id, k, malus = 0, was = null) => { const d = was ? Math.max(0, Math.hypot(k.x - sp.x, k.z - sp.z) - 0.3) : abstand(z, sp, id); if (d > ANGESCHAUT) return; const p = vorbei(sp, k); if (p.seit > SEITLICH || (p.w > 0 && d > REICHWEITE)) return; L.push({ id, k, was, w: p.w + 0.06 * d + malus }); };
+  const dazu = (id, k, malus = 0, was = null) => { const d = was ? Math.max(0, Math.hypot(k.x - sp.x, k.z - sp.z) - 0.3) : abstand(z, sp, id); if (d > ANGESCHAUT) return; const p = vorbei(sp, k); if (p.seit > SEITLICH || (p.w > 0 && d > REICHWEITE)) return; L.push({ id, k, was, w: p.w + 0.06 * d + malus, genau: p.w < 0 }); };
   const feilen = (id, k) => { const u = vorbei(sp, k).seit; if (abstand(z, sp, id) <= REICHWEITE) nah = Math.min(nah, u); dazu(id, k, u < SCHWANKT.weit ? -1.2 : -0.3); };      // Steht einer vor seinem Teller und schwankt, gehört die Taste ihm
   for (const id in STATIONEN) {
     const s = STATIONEN[id]; if (s.raum !== sp.raum) continue; const k = stationKoerper(id), feil = feilGast(z, id);
@@ -222,22 +239,16 @@ function imBlick(z, sp) {
   for (const id in z.pfuetzen) { const p = z.pfuetzen[id]; if (p.raum === sp.raum) dazu('p:' + id, { x: p.x, z: p.z, r: 0.4, von: 0, bis: 0.1 }, -0.3); }
   for (const id in z.gaeste) { const g = z.gaeste[id], k = { x: g.x, z: g.z, r: 0.26, von: 0.2, bis: 1.65 }; if (g.raum !== sp.raum) continue; if (feilGast(z, 'g:' + id)) feilen('g:' + id, k); else dazu('g:' + id, k, -0.3); }
   if (z.hummer.los && z.hummer.raum === sp.raum) dazu('h', { x: z.hummer.x, z: z.hummer.z, r: 0.3, von: 0, bis: 0.25 }, -0.35);
-  L.sort((a, b) => a.w - b.w); const leer = new Set(); let sonst = null;
-  for (const { id, k, was } of L) {
-    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0) continue;
-    const e = was ? { id, aktionen: [a[i]], ort: [k.x, k.bis + 0.08, k.z] } : { id, aktionen: a };      // auf dem Wagen steht nur der Knopf da, der zu dem gehört, was man anschaut
-    if (nah > (a[i].a === 'aufheben' || a[i].a === 'loescher' ? SCHWANKT.weit : SCHWANKT.eng) || DRINGEND.has(a[i].a) || GERAETIG.has(STATIONEN[id]?.art || z.boden[id.slice(2)]?.ding.art)) return e; sonst ||= e;
-  }
-  return sonst;
+  L.sort((a, b) => a.w - b.w); return { L, nah, plan };
 }
 
 /** Steht irgendwo etwas in Flammen? */
 const brennts = (z) => Object.values(z.gef).some((g) => g.feuer > 0);
 const ARMLANG = 1.4;      // Zwei, die sich gegenüberstehen, haben schnell einen guten Meter zwischen sich
 /** Wer steht einem vor der Nase? { wen, name } oder { gast, name } oder null. koch(o), gast(g): wer überhaupt in Frage kommt */
-function nebenan(z, sp, blick, koch, gast) {
+function nebenan(z, sp, blick, koch, gast, armlang = ARMLANG) {
   let best = null, nah = 9;      // In der Ich-Sicht zählt vor allem, wen man anschaut, von oben, wer am nächsten steht
-  const pruefe = (o, was, bonus = 0) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = (blick ? d * 0.35 + Math.acos(Math.max(-1, Math.min(1, vorne))) : d + (1 - vorne) * 0.25) - bonus; if (blick && vorne < 0.35) return; if (d < ARMLANG && w < nah) { nah = w; best = { ...was, name: o.name }; } };
+  const pruefe = (o, was, bonus = 0) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = (blick ? d * 0.35 + Math.acos(Math.max(-1, Math.min(1, vorne))) : d + (1 - vorne) * 0.25) - bonus; if (blick && vorne < 0.35) return; if (d < armlang && w < nah) { nah = w; best = { ...was, name: o.name }; } };
   for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da && koch(o)) pruefe(o, { wen: o.id });
   if (gast) for (const g of Object.values(z.gaeste)) if ((['zurKueche', 'inKueche'].includes(g.zustand) || g.jagt) && gast(g)) pruefe(g, { gast: g.id }, 0.3);
   return best;
@@ -247,5 +258,8 @@ export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.
 /** Wem könnte man mit dem, was man trägt, einen Streich spielen? { wen | gast, name, art, text } oder null (STREICHE in daten.js) */
 export function plagbar(z, sp, blick = false) {
   const S = STREICHE[sp.hand?.art]; if (!S || !unfug(z) || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) || (S.art === 'schwips' && !(sp.hand.rest > 0)) || (S.art === 'zwick' && z.hummer.an)) return null;
-  const o = nebenan(z, sp, blick, (k) => (!(k.schonung?.[S.art] > z.t) || (S.art === 'schaum' && brennt(k, z.t))) && (!['wisch', 'brand'].includes(S.art) || !(k.liegt > 0)), S.art === 'schaum' ? (g) => !(g.blind > z.t) && !(g.geschaeumt > 1) : null); return o && { ...o, art: S.art, text: S.text };
+  const o = nebenan(z, sp, blick, (k) => (!(k.schonung?.[S.art] > z.t) || (S.art === 'schaum' && brennt(k, z.t))) && (!['wisch', 'brand'].includes(S.art) || !(k.liegt > 0)), S.art === 'schaum' ? (g) => !(g.blind > z.t) && !(g.geschaeumt > 1) : null, S.weit);
+  if (S.art === 'zwick') { const n = nasenziel(z, sp), k = o?.wen && z.sp[o.wen], dx = k && k.x - sp.x, dz = k && k.z - sp.z; if (n && !(k && dx * Math.sin(sp.w) + dz * Math.cos(sp.w) > 0 && Math.abs(dx * Math.cos(sp.w) - dz * Math.sin(sp.w)) < (blick ? 0.3 : 0.6))) return { gast: n.gast, name: n.name, art: 'nase', text: S.nase }; }
+  if (S.art === 'brand' && !o && z.phase === 'abend') { const n = gastVorne(sp, frisuren(z), S.weit); if (n) return { gast: n.gast, name: n.name, art: 'warm', text: S.gast }; }      // Nasen hat jeder: Schaut man an einem Kollegen vorbei auf einen Gast, gilt der Gast
+  return o && { ...o, art: S.art, text: S.text };
 }

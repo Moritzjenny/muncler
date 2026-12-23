@@ -198,6 +198,7 @@ export const BRENNER = {
   mal: 2, dauer: 7, steil: 1.3, nach: 0.5, halten: 0.45, genug: 5, krebs: 1.3, lunte: [2, 8], hustet: [1.4, 3.4], kurz: [0.35, 1], springt: 2.4,
   brennt: 6, merkt: 0.9, tempo: 1.4, weiter: 0.7, weiterAb: 2.4, spuele: [0.5, 0.2], schaum: 2.5, raucht: 6, russ: 30, geduld: 14, batzen: 0.3,
   staunt: ['Oh! Feuer!', 'Wie schön das tanzt …', 'Näher! Noch näher!', 'Ich habe ganz vergessen, was ich wollte.', 'Nicht aufhören.', 'Wer braucht schon Augenbrauen.'],
+  gast: ['Ich bin schon durch, danke.', 'Nicht die Frisur!', 'Medium. Höchstens.', 'Erst zahlen, dann grillieren!', 'Vorsicht, das ist Kunstfaser!', 'Ich hatte Mittagessen bestellt, keine Dauerwelle.', 'Warm genug. Danke.'], gastRuhe: 4,
   daWas: ['Sie haben da was.', 'Verzeihung. Ihre Mütze.', 'Weiter oben. Noch weiter oben.', 'Gehört die Kerze zur Uniform?', 'Riecht es hier nach Hut?'],
   klatscht: ['Ah! Am Tisch flambiert!', 'Ist das der Koch oder das Dessert?', 'Bei uns brennt nur die Kerze.', 'Endlich einer mit Feuer!', 'Bravo! Noch einen!', 'Den hätte ich gern medium.', 'Kommt der auch an unseren Tisch?', 'So frisch sieht man das selten.'],
   bringt: ['Und er serviert noch!', 'Pünktlich. Respekt.', 'Ist der im Preis inbegriffen?', 'Vorsicht, der Koch ist heiss.', 'Stellen Sie es hin. Und sich in den Regen.'],
@@ -244,7 +245,7 @@ export const HAUBE = {
 // teller: Voll Schaum ist er nach «voll» Sekunden, und nach «faellt» Sekunden ist alles wieder zusammengefallen. Mit einem ordentlichen Klecks (von … bis) kostet er mal «mal», und so («name») steht es auf dem Zettel.
 // schaut: Alle so viele Sekunden sieht der Gast nach, ob darunter etwas zum Vorschein kommt (moment) oder ob das, wonach er eben fragt, gerade verschwunden ist (weg), seife: So viel später schmeckt er es
 export const LOESCHER = {
-  weit: 2.6, winkel: 20, rand: 0.18, amBoden: 0.7, gilt: 0.45, trifft: 0.25, rueck: 0.4, schub: 1.1, tank: 6, fuellt: 12, pfff: 1.4, bart: 28, steht: 2, wehrt: 1.4, kurz: 0.36, sieht: { harmlos: 0.9, sonst: [1.65, 1.95] }, abschlag: 0.45, gefasst: 0.6, kippt: 0.32, nochmal: 0.9,
+  weit: 3.4, winkel: 20, rand: 0.18, steil: 1.7, amBoden: 0.7, gilt: 0.45, trifft: 0.25, rueck: 0.4, schub: 1.1, tank: 6, fuellt: 12, pfff: 1.4, bart: 28, steht: 2, wehrt: 1.4, kurz: 0.36, sieht: { harmlos: 0.9, sonst: [1.65, 1.95] }, abschlag: 0.45, gefasst: 0.6, kippt: 0.32, nochmal: 0.9,
   teller: { voll: 1.8, faellt: 16, klecks: [0.3, 0.8], mal: 1.15, name: 'Schaum', schaut: 0.4, seife: 1.6 },
   knopf: 'Schaum marsch! (halten)', ungelesen: 'ungelesen', ecke: ['Gleich sieht {name} den Preis', '{name} nimmt es gefasst'], tipp: 'Er sieht den Preis nicht: Jetzt «Teurer!»', stellt: 'Löscher hier abstellen', nimmt: 'Feuerlöscher nehmen', karte: ['Schaum marsch!', 'Wer Schaum im Gesicht hat, sieht weder Teller noch Preis.'],
   leer: ['Pfff.', 'Mehr ist nicht drin.', 'Der ist leer. Wie ich.', 'Das war sein letzter Schnauf.'],
@@ -414,11 +415,13 @@ export const GRUSS = {
 // text: was auf dem Knopf steht. Dazu kommen: Geworfenes trifft, wer keine Hand frei hat (klatsch), und «BUH!» erschreckt, wer nah steht (schreck).
 // schonung: So viele Sekunden lang kann man demselben Kollegen denselben Streich nicht nochmals spielen (sonst liegt einer dauernd am Boden oder sieht nie mehr etwas).
 // Ein anderer Streich geht sofort: Schaum, dann Mopp, dann Hummer ist erlaubtes Chaos
-export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schonung: 14 }, mopp: { art: 'wisch', text: 'die Füsse wegwischen', schonung: 5 }, wein: { art: 'schwips', text: 'Wein einflössen', schonung: 4 }, hummer: { art: 'zwick', text: 'den Hummer ansetzen', schonung: 7 }, muehle: { art: 'pfeffer', text: 'Pfeffer in die Nase blasen', schonung: 8 },
-  brenner: { art: 'brand', text: 'anzünden', schonung: 14 } };      // die Schonung gilt auch, wenn die Flamme von selbst überspringt (brenner.js)
-// weit: so nah muss man stehen. schaum: Sekunden Schaum vor den Augen, schwips: so lange schwankt alles, zwick: so lange hängt der Hummer am Hintern,
+export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schonung: 14, weit: 2.4 }, mopp: { art: 'wisch', text: 'die Füsse wegwischen', schonung: 5, weit: 1.8 }, wein: { art: 'schwips', text: 'Wein einflössen', schonung: 4 }, hummer: { art: 'zwick', text: 'den Hummer ansetzen', nase: 'den Hummer an die Nase', schonung: 7 }, muehle: { art: 'pfeffer', text: 'Pfeffer in die Nase blasen', schonung: 8, weit: 1.9 },
+  brenner: { art: 'brand', text: 'anzünden', gast: 'die Frisur anwärmen', schonung: 14, weit: 2.1 } };      // die Schonung gilt auch, wenn die Flamme von selbst überspringt (brenner.js)
+// weit: so nah muss man stehen (mit langem Werkzeug reicht man weiter, das steht oben). schaum: Sekunden Schaum vor den Augen, schwips: so lange schwankt alles, zwick: so lange hängt der Hummer am Hintern,
 // fleck: so lange sieht man, was einen getroffen hat. schreck: so nah muss man für «BUH!» stehen, ruhe: so lange erschrickt jemand danach nicht
 // noch einmal. blind: so lange sieht ein eingeschäumter Gast nichts (kostet einen halben Stern, loescher.js). pause: so lange kann derselbe Koch nicht nochmals plagen
+/** Wer E drückt, und es geschieht nichts, soll wenigstens wissen, warum (warumNicht in aktionen.js) */
+export const NEIN = { dran: { brett: 'schneidet hier', pfanne: 'brät hier', fritteuse: 'frittiert hier', topf: 'rührt hier', kessel: 'schöpft hier', pass: 'richtet hier an', spuele: 'wäscht hier ab', sonst: 'ist hier dran' }, haende: 'Beide Hände voll', feuer: 'Das löscht nur der Feuerlöscher', leer: 'Da ist nichts zum Flambieren' };
 export const STREICH = { weit: 1.5, pause: 1.2, schaum: 7, schwips: 14, zwick: 4, fleck: 40, schreck: 1.9, ruhe: 7, blind: 6 };
 export const SCHAUMGAST = ['ICH SEHE NICHTS!', 'Ist das SAHNE?', 'Mein Monokel!', 'Wer hat das Licht ausgemacht?', 'Ist das der Gruss aus der Küche?'];
 

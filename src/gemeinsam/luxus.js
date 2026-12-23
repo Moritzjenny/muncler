@@ -61,7 +61,7 @@ export function luxusMakel(k, g, t) {
   if (t.krebs || (haengt(k.z, g) && t.teile?.length)) abgelenkt(k, g); if (haengt(k.z, g)) k.sagt(g, k.wahl(zahlen(k.z).hummer.nase.tellerSagt), 2.4);
 }
 /** Er sieht nichts anderes mehr (oder gar nichts, loescher.js): Alle Fragen sind vergessen */
-export function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); } }
+export function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; k.frageZu(g); }
 
 // ---------- Wo er sitzt ----------
 /** Alle Teller, auf denen er sitzen könnte: am Pass, in einer Hand, vor einem Gast. ort: in der Küche oder im Saal */
@@ -132,7 +132,7 @@ function leer(k, o) {
 }
 /** Vor ihm steht ein leerer Teller, und er hat immer noch Hunger: Der Teller geht zurück, er wartet auf einen neuen */
 export function hungrig(k, g, saetze) {      // saetze: was er dazu sagt (null: nichts)
-  for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); }      // was am alten Teller fehlte, ist gegessen
+  k.frageZu(g);      // was am alten Teller fehlte, ist gegessen
   const z = k.z, L = zahlen(z).hummer, p = z.gef[g.platz], t = g.teller; delete g.feil; delete g.makel; Object.assign(g, { liegt: 0, teller: null, zustand: 'wartet', warten: 0, geduld: Math.max(g.geduld, g.geduldMax * L.geduld) });
   if (g.schiene && !g.sitzt && p && !p.teller) { p.teller = t; k.neu('gef/' + g.platz); } else if (t?.art === 'teller') k.stapeln(1); k.neu('gaeste/' + g.id); if (saetze !== null) k.sagt(g, k.wahl(saetze || L.leerSagt), 3.4);
 }

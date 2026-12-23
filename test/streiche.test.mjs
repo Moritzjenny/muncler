@@ -125,9 +125,9 @@ test('Streich: Der Hummer beisst sich fest und lässt nach ein paar Sekunden wie
 test('Streich: Ein eingeschäumter Gast sieht in der Küche eine Weile nichts, kostet aber einen halben Stern', () => {
   for (const schaum of [false, true]) {
     const { k, z, a, e } = kueche(), g = gast(k, a, false); z.tische[g.tisch].gast = null; k.inKueche(g); Object.assign(g, { x: 2.3, z: 1.2, w: 0, warten: 60, gesehen: {}, weg: [[2.3, 1.2, 1]] }); k.aufBoden('k', 2.3, 2.5, { art: 'stuecke', teile: [steak()] });
-    hin(a, 3.1, 1.3); a.hand = { art: 'loescher' }; if (schaum) { assert.deepEqual(plagbar(z, a), { gast: g.id, name: g.name, art: 'schaum', text: 'einschäumen' }); k.befehl('a', { t: 'plagen', gast: g.id }); assert.ok(SCHAUMGAST.includes(e('sagt').at(-1).text)); assert.equal(plagbar(z, a), null, 'nicht zweimal hintereinander'); }
+    hin(a, 3.1, 1.3); a.hand = { art: 'loescher' }; if (schaum) { assert.deepEqual(plagbar(z, a), { gast: g.id, name: g.name, art: 'schaum', text: 'einschäumen' }); k.befehl('a', { t: 'plagen', gast: g.id }); assert.ok(SCHAUMGAST.includes(e('sagt').at(-1).text)); assert.notEqual(plagbar(z, a)?.gast, g.id, 'nicht zweimal hintereinander'); }
     lauf(k, STREICH.blind - 1); assert.equal(e('entdeckt').length, schaum ? 0 : 1, schaum ? 'blind' : 'ohne Schaum sieht er es sofort'); assert.deepEqual(e('stern').map((m) => m.warum).filter((w) => w === 'Gast eingeschäumt').length, schaum ? 1 : 0);
-    lauf(k, 3); assert.equal(e('entdeckt').length, 1, 'danach sieht er wieder'); a.hand = { art: 'mopp' }; assert.equal(plagbar(z, a), null, 'Gästen wischt man nicht die Füsse weg');
+    lauf(k, 3); assert.equal(e('entdeckt').length, 1, 'danach sieht er wieder'); a.hand = { art: 'mopp' }; assert.equal(plagbar(z, a)?.gast, undefined, 'Gästen wischt man nicht die Füsse weg');
   }
 });
 test('Streich: BUH! Wer daneben steht, lässt etwas fallen; wer weit weg ist oder gerade erst erschrocken ist, nicht', () => {

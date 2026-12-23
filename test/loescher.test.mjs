@@ -100,8 +100,8 @@ test('Kollege: nach einer Viertelsekunde eine Schaumhaube, danach hat er Ruhe un
   const x = zwei(), { k, z, o } = x; spritz(x, 0.17, { los: false }); assert.ok(!(o.schaum > z.t), 'nicht sofort'); assert.equal(x.s.strahl, 'k:p1'); spritz(x, 0.3, { los: false }); assert.ok(nah(o.schaum, z.t + D.STREICH.schaum, 0.4)); const s = x.e('streich'); assert.deepEqual([s.length, s[0].art, s[0].wer, s[0].wen], [1, 'schaum', 'p0', 'p1']); assert.equal(k.werke.p0.schaeumt, 1);
   spritz(x, 3, { los: false }); assert.equal(x.e('streich').length, 1, 'die Schonung gilt'); assert.equal(x.s.strahl, 'k:p1', 'schieben tut er ihn weiter'); assert.equal(x.e('stern').length, 0); laufe(k, D.STREICHE.loescher.schonung); z.tank.n = 1; spritz(x, 0.5); assert.equal(x.e('streich').length, 2, 'später wieder'); amOrt(FINALE);
 });
-test('Reichweite und Kegel: weiter als 2.6 m, seitlich oder hinter einem trifft es niemanden', () => {
-  for (const [dx, dz, trifft] of [[0, 2.4, true], [0, 2.8, false], [0.5, 1.8, true], [1.6, 1, false], [0, -1, false], [0.35, 0.5, true]]) { const x = zwei({ ort: FINALE }); Object.assign(x.s, { x: -0.6, z: -1.5 }); Object.assign(x.o, { x: -0.6 + dx, z: -1.5 + dz }); spritz(x, 0.6); assert.equal(x.o.schaum > x.z.t, trifft, `${dx}, ${dz}`); }
+test('Reichweite und Kegel: weiter als 3.4 m, seitlich oder hinter einem trifft es niemanden', () => {
+  for (const [dx, dz, trifft] of [[0, 3.2, true], [0, 3.6, false], [0.5, 1.8, true], [1.6, 1, false], [0, -1, false], [0.35, 0.5, true]]) { const x = zwei({ ort: FINALE }); Object.assign(x.s, { x: -0.6, z: -1.5 }); Object.assign(x.o, { x: -0.6 + dx, z: -1.5 + dz }); spritz(x, 0.6); assert.equal(x.o.schaum > x.z.t, trifft, `${dx}, ${dz}`); }
   { const x = zwei(); x.o.raum = 's'; spritz(x, 0.6); assert.ok(!(x.o.schaum > x.z.t), 'durch die Wand nicht'); } amOrt(FINALE);
 });
 test('Ich-Sicht: Am Boden vorbei und über den Kopf trifft es ihn nicht. Wer liegt, wird getroffen, wenn man hinunterschaut', () => {

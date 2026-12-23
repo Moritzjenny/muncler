@@ -12,8 +12,9 @@ import { STREICHE } from './daten.js';
 import { hatGeraet, abstand } from './aktionen.js';
 import { feilGast, feilRechnen, istKind } from './feilschen.js';
 import { tellerBei, hinunter, krebsFliegt } from './luxus.js';
+import { gastVorne } from './nase.js';
 
-const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text }), weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text, voll) => (voll ? { a, text, voll } : { a, text }), weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const zahlen = (z) => datenVon(z.ort).BRENNER, zwischen = ([a, b], u) => a + (b - a) * u;
 
 // ---------- Was es ausmacht ----------
@@ -39,7 +40,7 @@ export function brennerAktionen(z, sp, id, l) {
   if (!hatBrenner(z) || sp.mini) return l; const h = sp.hand;
   if (STATIONEN[id]?.art === 'luxus') return h?.art === 'brenner' ? [A('zurueck', 'Zurückhängen')] : !h && z.geraete.brenner && !kollegeBrennt(z, sp) ? [...l, A('brenner', 'Brenner nehmen')] : l;
   if (h?.art !== 'brenner') return l; const t = flammbar(z, id), g = z.gaeste[z.gef[id]?.gast]; if (!t) return l;
-  return [A('flammen', t.flamme >= zahlen(z).dauer ? 'Flambieren (teurer wird es nicht)' : 'Flambieren (gedrückt halten)'), ...(g?.zustand === 'wartet' && t === z.gef[id].teller ? [A('reichen', `Teller für ${g.name} hinüberschieben`)] : []), ...l];      // Tablettschiene: schieben geht auch mit einer Hand
+  return [A('flammen', t.flamme >= zahlen(z).dauer ? 'Flambieren (teurer wird es nicht)' : 'Flambieren (gedrückt halten)', t.flamme >= zahlen(z).dauer), ...(g?.zustand === 'wartet' && t === z.gef[id].teller ? [A('reichen', `Teller für ${g.name} hinüberschieben`)] : []), ...l];      // Tablettschiene: schieben geht auch mit einer Hand
 }
 /** Wer brennt, greift nach nichts mehr. Aber den Teller bringt er noch hin, und «Teurer!» schreien geht auch. knopf: der vom Feilschen. Wer eben noch flambiert hat und nichts ahnt, drückt gleich noch einmal auf dieselbe Taste: Das soll ihm nicht den Preis verderben */
 export const brennendAktionen = (sp, l, knopf, z) => z && sp.hand?.art === 'brenner' && ahnungslos(sp, z.t, zahlen(z)) ? [] : [...(sp.hand?.art === 'teller' ? l.filter((a) => a.a === 'servieren' || a.a === 'reichen') : []), ...(knopf ? [knopf] : [])];
@@ -114,6 +115,15 @@ function brand(k, s, dt, B) {
   if (seit < B.weiterAb) return; const o = k.koeche.find((x) => x !== s && x.raum === s.raum && !x.mini && faengt(z, x) && weit(x, s) < B.weiter); if (o) { loeschen(k, s, 'weiter'); kochAnzuenden(k, o, s, 'weiter'); }      // Fangis: Wen er berührt, dem gehört das Feuer jetzt
 }
 
+// ---------- Und die Gäste ----------
+/** Wem man damit vor dem Gesicht herumfuchteln kann. Anzünden lässt sich keiner, aber jeder hat etwas dazu zu sagen */
+export const frisuren = (z) => Object.values(z.gaeste).filter((g) => g.raum === 's' && !(g.liegt > 0) && !g.traeger && !g.fliegt && !(g.feil && (g.feil.faellt || g.feil.liegt || g.feil.auf || g.feil.gebannt !== undefined)) && !(g.blind > z.t) && !(g.nase > z.t));
+/** Der Koch hält einem Gast die Flamme vor die Frisur. true: Er hat es gemerkt */
+export function anwaermen(k, s, g, weit) {
+  const z = k.z, B = zahlen(z), H = (k.gewaermt ||= {}); if (z.phase !== 'abend' || !hatBrenner(z) || !gastVorne(s, frisuren(z), weit, g?.id) || H[g.id] > z.t) return false;
+  H[g.id] = z.t + B.gastRuhe; k.sagt(g, k.wahl(B.gast), 2.8); k.ereignis('angewaermt', { g: g.id, wer: s.id }); return true;
+}
+
 // ---------- Jedes Bild ----------
 export function brennerSchritt(k, dt) {
   const z = k.z; if (!hatBrenner(z)) return; const B = zahlen(z); if (k.flamme) flamme(k, dt, B); for (const s of k.koeche) if (s.brennt) brand(k, s, dt, B);
@@ -124,7 +134,7 @@ export function brennerSchritt(k, dt) {
 /** Vor der Schicht: Er hängt am Wagen, niemand brennt, und niemand weiss, wie lang die Lunte ist. Am Ende der Schicht (ende) ist nur noch jeder Brand aus: Die Spielzeit steht dann still, von selbst ginge er nicht mehr aus */
 export function brennerAufraeumen(k, ende) {
   const z = k.z; k.flamme = null; k.brand = {}; for (const s of Object.values(z.sp)) if (s.brennt || s.raucht) s.brennt = s.raucht = 0; if (z.flamme) { z.flamme = null; k.neu('flamme'); } if (ende) return;
-  k.lunte = null; k.glut = 0; k.hustet = 99; k.gebracht = null; k.flambiert = null; if (hatBrenner(z)) { z.geraete.brenner = true; z.flamme = null; } else delete z.flamme;
+  k.gewaermt = null; k.lunte = null; k.glut = 0; k.hustet = 99; k.gebracht = null; k.flambiert = null; if (hatBrenner(z)) { z.geraete.brenner = true; z.flamme = null; } else delete z.flamme;
 }
 /** Die Schlagzeile, wenn heute jemand gebrannt hat, oder null */
 export function brennerZeile(k) {

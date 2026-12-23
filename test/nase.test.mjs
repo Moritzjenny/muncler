@@ -6,7 +6,7 @@ import { datenVon } from '../src/gemeinsam/orte/index.js';
 import { PLAN, STATIONEN } from '../src/gemeinsam/grundriss.js';
 import { haengt } from '../src/gemeinsam/nase.js';
 import { feilTun, feilKnopf, griff, schreck, teurer } from '../src/gemeinsam/feilschen.js';
-import { aktionen } from '../src/gemeinsam/aktionen.js';
+import { aktionen, plagbar } from '../src/gemeinsam/aktionen.js';
 import { gastSchaeumen } from '../src/gemeinsam/loescher.js';
 import { teller } from './hilfe/teller.mjs';
 
@@ -49,5 +49,15 @@ test('Hummer im Schaumbart: Solange er hängt, sieht der Gast den Zettel nicht. 
   for (const zuerst of ['schaum', 'hummer']) {
     const x = kueche(), { k, z, g, s, lauf } = x; s.hand = teller(g.gericht); k.servieren(g, s); g.feil.nerven = 3; const schaum = () => gastSchaeumen(k, s, g); if (zuerst === 'schaum') { schaum(); lauf(4.6); wirf(x); } else { wirf(x); lauf(0.4); schaum(); }
     assert.ok(haengt(z, g) && g.blind >= g.nase, zuerst); feilTun(k, s, g.platz, 'klack'); feilTun(k, s, g.platz, 'klack'); let gelesen = 0; lauf(25, () => { if (g.feil?.sieht) { gelesen++; assert.ok(!haengt(z, g), zuerst + ': Er liest erst, wenn der Hummer weg ist'); } return !g.feil; }); assert.ok(gelesen > 0, zuerst); assert.equal(g.feil, undefined, zuerst + ': und danach geht es weiter'); assert.ok(!z.hummer.nase);
+  }
+});
+test('Mit dem Hummer in der Hand steht vor jedem Gast mit freier Nase der Knopf, auch durch die Durchreiche, und dann trifft er auch. Wer an einem Kollegen vorbei zum Gast schaut, trifft den Gast', () => {
+  for (const ort of ['ausfahrt', 'chilbi', 'huette', 'cuisine']) {
+    const x = kueche(ort, { figur: 'gibtsnicht' }), { k, z, g, s, lauf, e } = x, D = PLAN.DURCH, durch = !!(D && g.platz && !g.sitzt), hin = durch ? { [D.a]: g[D.a] + D.d, [D.b]: g[D.b] } : g;
+    const st = STATIONEN[g.platz], o = z.sp.p1; o.da = false; Object.assign(s, durch ? { raum: 'k', [D.a]: st[D.a] - D.vor * 0.8, [D.b]: g[D.b] + 0.1 } : { raum: 's', x: g.x + 1.4, z: g.z });
+    Object.assign(s, { hand: { art: 'hummer' }, mini: null, liegt: 0, w: Math.atan2(hin.x - s.x, hin.z - s.z) + 0.12 }); Object.assign(z.hummer, { getragen: true, los: false });
+    const q = plagbar(z, s, true); assert.deepEqual([q?.art, q?.gast, q?.text], ['nase', g.id, 'den Hummer an die Nase'], ort); assert.equal(plagbar(z, { ...s, w: s.w + 2.6 }, true), null, ort + ': in die andere Richtung steht keiner');
+    Object.assign(o, { da: true, raum: s.raum, x: s.x + Math.sin(s.w + 0.9), z: s.z + Math.cos(s.w + 0.9), liegt: 0, mini: null }); assert.equal(plagbar(z, s, true)?.gast, g.id, ort + ': der Kollege steht daneben'); Object.assign(o, { x: s.x + Math.sin(s.w) * 0.8, z: s.z + Math.cos(s.w) * 0.8 }); assert.equal(plagbar(z, s, true)?.wen, 'p1', ort + ': der Kollege steht davor'); Object.assign(o, { raum: 'k', x: 0, z: 0.4 }); if (s.raum === 'k') o.da = false;
+    k.befehl('p0', { t: 'wurf', w: s.w, gast: g.id }); lauf(1.5, () => !k.fluege.length); assert.equal(e('nase').length, 1, ort + ': getroffen'); assert.equal(plagbar(z, { ...s, hand: { art: 'hummer' } }, true)?.gast, undefined, ort + ': jedem nur einmal');
   }
 });
