@@ -11,7 +11,7 @@ import { regeln, datenVon, gaesteVon } from './orte/index.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, R4 = (x) => Math.round(x * 10000) / 10000, A = (a, text) => ({ a, text });
 const zahl = (x, a, b) => (Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : a);
-const MAX = 26;      // so viele Stücke haben in einem Gefäss Platz (wie MAX_TEILE in aktionen.js)
+const MAX = 26;      // so viele Stücke haben in einem Gefäss Platz (wie MAX_TEILE in aktionen.js); das Körbchen mit dem Brot zählt für sich
 /** Gilt hier die Glocke? (Nur in der Berghütte.) */
 export const inHuette = (z) => regeln(z.ort).ausgabe === 'glocke';
 /** Wie das Feuer im Holzofen steht: 0 aus, 1 schwach, 2 gut, 3 zu heiss. o: z.gef.ofen, O: OFEN, t: Spielzeit */
@@ -257,7 +257,7 @@ export function huetteAktionen(z, sp, id, hier, g, besetzt) {
     case 'caquelon': {
       if (besetzt) return []; const kaese = g.teile.length > 0, F = D.FONDUE;
       if (topf) return h.leer ? [A('zurueck', 'Caquelon zurück auf den Ofen')] : !kaese && !g.brot.length ? [A('abstellen', 'Zurück auf den Ofen stellen')] : [];
-      if (h?.art === 'stuecke') return g.teile.length + g.brot.length + h.teile.length <= MAX ? [A('ablegen', h.teile.every((t) => t.z === 'brot') ? 'Brot ins Körbchen' : 'Ins Caquelon')] : [];
+      if (h?.art === 'stuecke') return [g.teile, g.brot].every((l, i) => l.length + h.teile.filter((t) => (t.z === 'brot') === !!i).length <= MAX) ? [A('ablegen', h.teile.every((t) => t.z === 'brot') ? 'Brot ins Körbchen' : 'Ins Caquelon')] : [];
       if (h) return [];
       const glatt = kaese && !g.geschieden && geschmolzen(g.teile, F) >= 1, ruehren = kaese ? [A('mini', g.geschieden ? 'Rühren: Es ist geschieden!' : 'In Achten rühren')] : [], nehmen = kaese ? [A('nehmen', glatt ? 'Caquelon hinaustragen' : 'Caquelon nehmen (noch nicht glatt)')] : [];
       return [...(glatt ? [...nehmen, ...ruehren] : [...ruehren, ...nehmen]), ...(g.brot.length ? [A('nehmen:brot', 'Nur das Brot nehmen')] : []), ...(kaese ? [...new Set(g.teile.map((t) => t.z))].map((x) => A('nehmen:' + x, `${D.ZUTATEN[x].name} wieder herausnehmen`)) : [])];
