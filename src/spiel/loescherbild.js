@@ -249,8 +249,6 @@ export class Loescherbild {
   }
   /** So lange steht nichts vor seinem Gesicht: kein Name, kein Knopf, kein Hinweis */
   still(an) { if (an !== !!this.ruhig) document.body.classList.toggle('ls-still', (this.ruhig = an)); }
-  /** So rot ist der Zettel, solange er ihn nicht sieht (0 bis 3): Alle ahnen, wie das ausgeht, nur er nicht */
-  stufe(f, z) { if (!f?.tastet && !f?.sieht) return 0; const s = f.schreck + (f.stau || 0) * (1 - datenVon(z.ort).LOESCHER.abschlag); return s > 92 ? 3 : s > 62 ? 2 : s > 28 ? 1 : 0; }
 
   // ---------- Worte ----------
   /** Wo «Schaum marsch!» steht: in der Ich-Sicht unter dem Fadenkreuz, von oben unter den Füssen. Am Handy steht es schon auf dem grossen Knopf */
@@ -261,7 +259,7 @@ export class Loescherbild {
     const w = this.w, D = w.draht, z = stand.z; if (!D || !z?.sp) return; const { ton, ui, ich } = D, T = w.teilchen, f = m.g !== undefined ? w.gaeste.get(m.g) : null, K = m.g !== undefined ? this.g.get(m.g) : null, mich = m.wer === ich.id;
     switch (m.e) {
       case 'leerspritz': ton.klang('pfff', mich ? 1 : 0.5, z.sp[m.wer]?.raum !== w.raum ? z.sp[m.wer]?.raum : null); if (mich) ui.ruf(m.text, 'ls-pfff'); else ui.blase('s:' + m.wer, m.text, 1.6); break;
-      case 'schaumweg': { const g = z.gaeste[m.g]; if (!f || !g) break; const k = this.kopf(g, f); k.blind = false; k.vorbei = g.blind; this.rutscht(k, m.n, m.dauer); ton.klang('glitscht', f.visible ? 1 : 0.4); if (m.n) { const { zu, rechts } = this.stehtZu(f, w.kamera), q = w.feil.l.get(m.g); if (q && Math.abs(zu) < 0.62) { q.seite = rechts < 0 ? 'l' : 'r'; k.umgehaengt = q; } w.eckbild.zeigen(m.g, stand, datenVon(z.ort).LOESCHER.ecke[0].replace('{name}', g.name), m.dauer + 2.2, -17, false, { immer: zu < -0.3 || Math.hypot(f.position.x - ich.x, f.position.z - ich.z) > 2.6, vor: 1.3, quer: 0.62, hoch: 1.2, mitte: 0.98, platz: 0.19 }); } break; }
+      case 'schaumweg': { const g = z.gaeste[m.g]; if (!f || !g) break; const k = this.kopf(g, f); k.blind = false; k.vorbei = g.blind; this.rutscht(k, m.n, m.dauer); ton.klang('glitscht', f.visible ? 1 : 0.4); if (m.n) { const { zu, rechts } = this.stehtZu(f, w.kamera), q = w.feil.l.get(m.g); if (q && Math.abs(zu) < 0.62) { q.seite = rechts < 0 ? 'l' : 'r'; k.umgehaengt = q; } const immer = zu < -0.3 || Math.hypot(f.position.x - ich.x, f.position.z - ich.z) > 2.6; if (immer || !w.eckbild.imBild(m.g)) w.eckbild.zeigen(m.g, stand, datenVon(z.ort).LOESCHER.ecke[0].replace('{name}', g.name), m.dauer + 2.2, -17, false, { immer, vor: 1.3, quer: 0.62, hoch: 1.2, mitte: 0.98, platz: 0.19 }); } break; }      // Wer davorsteht und sein Gesicht im Bild hat, braucht kein kleines: Dem rückt die Kamera heran (blick)
       case 'schaumpreis': if (K) { this.schildWeg(K); K.bis = this.t + 0.8; } if (w.eckbild.an?.g === m.g) w.eckbild.schrift.textContent = datenVon(z.ort).LOESCHER.ecke[1].replace('{name}', z.gaeste[m.g]?.name); ton.klang('puh', 0.8); if (f?.visible) { f.kopf.localToWorld(a.set(0, 0.36, 0.1)); T.spritzer(a.x, a.y, a.z, 0xbfe6ff, 7, 0.8); } break;
       case 'stille': if (m.schaum && K) { this.schildWeg(K); K.bis = this.t + 9; K.rut = null; } break;
       case 'umgefallen': case 'geht': if (K) K.bis = this.t; break;

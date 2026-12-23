@@ -482,8 +482,9 @@ Lustige kommt erst danach.
 | Entscheidung | Warum |
 |---|---|
 | Der Löscher spritzt auf alles: Feuer, Kollegen, Gäste, Teller. Wer Schaum im Gesicht hat, sieht weder Teller noch Preis | er hängt an jedem Ort, kostet nichts, und jeder weiss ohne ein Wort, was er tut: Danach greift man in den ersten Minuten von selbst. Und er dreht den Grundsatz des Spiels um: Es zählt nur, was der Gast sieht, also sorgt man dafür, dass er nichts sieht |
-| Der Schreck kommt am Schluss auf einmal, 55 % kleiner als einzeln (geplant waren 30 %) | gemessen: Mit 30 % hielt nach vier Mal «Teurer!» nur jeder vierte durch. So lohnt es sich fast immer bis vier, und wer gierig wird, bekommt weniger als ohne Löscher |
-| Je Gast nur einmal, der Tank reicht 6 Sekunden, jeder Gast kostet einen halben Stern | sonst täte man den ganzen Abend nichts anderes. Über eine Schicht bringt es etwa gleich viel wie freches Feilschen: Man macht es, weil es lustig ist |
+| Der Schreck kommt am Schluss auf einmal, 45 % kleiner als einzeln (geplant waren 30 %), und der Zettel färbt sich, auch wenn der Gast ihn nicht sieht | gemessen: Mit 30 % brachten vier Rufe an jedem Ort weniger als gewöhnliches Feilschen. Jetzt sind es je Gast 21 % mehr, und wer auf die Farbe schaut und bei Rot aufhört, holt 39 % heraus. Es ist dieselbe Wette wie sonst (bei Rot noch einmal: drei von vier fallen um), nur weiss man erst am Schluss, wie sie ausgeht |
+| Haut ihn der ganze Preis auf einmal um, vergisst er ihn in einer Sekunde statt in sechs, und die Knie zittern ihm weiter | sonst wäre einschäumen, umhauen und gleich wecken das beste Geschäft im Haus. Der Zettel rennt dabei sichtbar hinunter: Er verspricht nichts, was er nicht hält |
+| Je Gast nur einmal, der Tank reicht 6 Sekunden, jeder Gast kostet einen halben Stern | sonst täte man den ganzen Abend nichts anderes. Über eine Schicht bringt es im Mittel etwa gleich viel wie freches Feilschen (Raststätte ein Viertel mehr, Finale ein Fünftel weniger): Man macht es, weil es lustig ist |
 | Der Schaum auf dem Teller sind sechzehn feste Kugeln (`schaum.js`), dieselben im Bild und in dem, was der Gast sieht | er soll wirklich verdecken und nicht nur so aussehen. Ausrede, nicht Abkürzung: Was fehlt, fehlt auch darunter |
 
 ## Die Lagerhalle (Version 17)

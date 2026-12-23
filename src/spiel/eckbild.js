@@ -27,7 +27,8 @@ export class Eckbild {
     if (!e) { this.an = { g: id, koch: id, seit: w.zeit, bis: 0, u: 0, fern, w: null, um: 0, weit: 0 }; this.kamera.fov = 50; this.kamera.updateProjectionMatrix(); } if (!e || this.schrift.textContent !== text) { if (e) this.kasten.style.transform = ''; this.rahmen(text); } this.an.fern = fern; this.an.bis = w.zeit + 0.35;
   }
   ereignis(m, stand) {
-    const w = this.welt; if (m.e === 'stille') { if (m.schaum && this.an?.g === m.g) this.an.bis = w.zeit + m.dauer + 2.6; else if (m.u >= AB) this.zeigen(m.g, stand, `${stand.z?.gaeste[m.g]?.name}: ${franken(m.preis)} Franken`, m.dauer + 2.6, WEIT[m.wie] || 0); return; }
+    const w = this.welt; if (m.e === 'stille') { if (m.schaum) { if (this.an?.g === m.g) this.an.bis = w.zeit + m.dauer + 2.6; } else if (m.u >= AB) this.zeigen(m.g, stand, `${stand.z?.gaeste[m.g]?.name}: ${franken(m.preis)} Franken`, m.dauer + 2.6, WEIT[m.wie] || 0); return; }
+    if (m.e === 'umgefallen' && !this.an && m.u >= AB && stand.z?.gaeste[m.g]?.feil?.traum) this.zeigen(m.g, stand, m.name, 2.6);      // Er hat eben den Zettel gelesen (loescherbild.js), und die grosse Kamera war dafür nah bei ihm: Erst jetzt weiss man, wo Platz ist
     if (m.e === 'umgefallen' && this.an?.g === m.g) { this.an.um = w.zeit; this.an.bis = w.zeit + 2.3 + m.n * 0.3; this.schrift.textContent = m.n ? `${m.name} und ${m.n === 1 ? 'noch jemand' : m.n + ' andere'}` : `${m.name} liegt`; this.kasten.classList.add('ek-um'); }
   }
   /** Von oben liegt die Durchreiche an manchen Orten rechts im Bild, genau dort, wo unter der Uhr das kleine Bild hinkäme. Dann kommt es nach links, unter die Bestellungen (die Fotos in kundschaft.js auch) */

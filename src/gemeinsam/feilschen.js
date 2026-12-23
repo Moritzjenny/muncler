@@ -25,7 +25,7 @@ import { STATIONEN, PLAN, STUHL, freihalten } from './grundriss.js';
 import { regeln, datenVon } from './orte/index.js';
 import { luxusVerkauft, hungrig, zusatz } from './luxus.js';
 import { muehleNiest, muehleVerkauft } from './muehle.js';
-import { blindKlack, schaumSchritt } from './loescher.js';
+import { blindKlack, schaumSchritt, drohtBlind } from './loescher.js';
 import { franken } from './anzahlung.js';
 import { zahlerin, postenDazu, rechnungVergessen, rechnungBezahlt, rechnungVater } from './rechnung.js';
 
@@ -45,8 +45,8 @@ export const gesicht = (figur, P) => (P.stein.includes(figur) ? 'stein' : P.mimo
 /** So sehr haut es ihn um: 0 für ein paar Franken, 1 für ein kleines Vermögen */
 export const wucht = (preis, P) => Math.max(0, Math.min(1, (preis - P.wucht[0]) / (P.wucht[1] - P.wucht[0])));
 const zwischen = ([a, b], u) => a + (b - a) * u;
-/** Solange er am Boden liegt, vergisst er den Preis. So viel vom Aufschlag weiss er noch: 1 alles, 0 nichts mehr */
-const merkt = (f, t, P) => 1 - Math.max(0, Math.min(1, (t - (f.liegt - P.liegt) - P.vergisst[0]) / (P.vergisst[1] - P.vergisst[0])));
+/** Solange er am Boden liegt, vergisst er den Preis. So viel vom Aufschlag weiss er noch: 1 alles, 0 nichts mehr. Hat ihn der ganze Preis auf einmal umgehauen (loescher.js), geht das im Nu */
+const merkt = (f, t, P) => { const [ab, bis] = f.traum ? P.traum : P.vergisst; return 1 - Math.max(0, Math.min(1, (t - (f.liegt - P.liegt) - ab) / (bis - ab))); };
 /** Der Verpächter vergisst immer alles, und die Rechnung der Hochzeit hat eigene Regeln */
 export const sinkt = (f) => !!f.liegt && !f.tasche && !f.rechnung;
 const malNoch = (f, t, P) => 1 + (f.mal - 1) * merkt(f, t, P);
@@ -63,7 +63,7 @@ export function druck(z, f) {
   const P = zahlen(z), n = zaehlt(z, f), faktor = f.sprung || f.schritt || P.mal, mal = f.mal * faktor ** n; return { faktor, mal, stoss: (P.schreck + P.je * Math.log2(f.tasche ? P.mal ** (f.n + 1) : mal)) * (f.sprung ? 1 : Math.log(faktor) / Math.log(P.mal)) * n };
 }
 /** Wo sein Schreck nach dem nächsten Druck stünde, hätte er gewöhnliche Nerven und einen gewöhnlichen Tag. Danach färbt sich der Zettel. Weiss und Gelb halten immer, Rot ist eine Wette (gemessen: zwei von drei fallen um), und genauer weiss es niemand */
-export const droht = (z, f, t) => schreck(f, t, zahlen(z)) + druck(z, f).stoss;
+export const droht = (z, f, t) => (f.tastet || f.blinde ? drohtBlind(z, f) : schreck(f, t, zahlen(z)) + druck(z, f).stoss);
 /** Was auf dem Zettel stünde, wenn jetzt jemand «Teurer!» sagt */
 export const teurer = (z, f) => Math.min(f.tasche || Infinity, Math.max(f.preis + 1, Math.round(f.grund * f.mal * (f.sprung || f.schritt || zahlen(z).mal) ** zaehlt(z, f))));
 /** Mit wem man an dieser Station feilschen kann: wer am Pass oder an der Durchreiche davorsteht oder am Tisch sitzt, mit einem Teller vor sich */
@@ -177,7 +177,7 @@ export function feilSchritt(k, g, dt) {
     const [x, zz] = platzVon(k, g), dx = x - g.x, dz = zz - g.z, d = Math.hypot(dx, dz), s = 1.9 * dt; if (d > s + 0.02) { g.x = R3(g.x + (dx / d) * s); g.z = R3(g.z + (dz / d) * s); g.w = R3(Math.atan2(dx, dz)); if (!g.g) { g.g = 1; k.neu('gaeste/' + g.id); } return true; }
     Object.assign(g, { x: R3(x), z: R3(zz), w: f.rechnung ? g.w : g.schiene ? R3(PLAN.SCHIENE.blick) : 0, g: 0 }); Object.assign(f, { auf: 0, seit: R3(t + 0.5), am: R3(t) }); const wuerfel = k.r();
     if (f.rechnung) { const R = datenVon(z.ort).FEST.rechnung, weg = wuerfel < P.vergessen; if (weg) { rechnungVergessen(k, g); k.ereignis('vergessen', { g: g.id }); } k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(weg ? R.vergessenSagt : R.wiederDa), 3); return true; }
-    if (wuerfel < P.satt && !f.tasche) return satt(k, g), true; const vergisst = !!f.tasche || f.weiss < P.weg; if (vergisst) { Object.assign(f, { mal: 1, n: 0, schreck: 0, dauer: P.griff, nerven: f.tasche ? f.nerven : nervenVon(k, g, P) }); feilRechnen(k, g); k.ereignis('vergessen', { g: g.id }); }
+    if (wuerfel < P.satt && !f.tasche) return satt(k, g), true; const vergisst = !!f.tasche || f.weiss < P.weg; if (vergisst) { Object.assign(f, { mal: 1, n: 0, dauer: P.griff, ...(!f.traum && { schreck: 0, nerven: f.tasche ? f.nerven : nervenVon(k, g, P) }) }); feilRechnen(k, g); k.ereignis('vergessen', { g: g.id }); }      // Wer schlecht geträumt hat (loescher.js), weiss den Preis nicht mehr, aber die Knie zittern ihm noch
     k.neu('gaeste/' + g.id); sagen(k, g, vergisst ? P.vergessenSagt : f.weiss < 0.75 ? P.wenigerSagt : P.wiederDa, 2.6); return true;
   }
   if (g.liegt > 0) { const auf = t + g.liegt; g.liegt = Math.max(0, g.liegt - dt); if (f.seit < auf) f.seit = R3(auf + P.zuckt); else if (g.liegt) return true; k.neu('gaeste/' + g.id); return true; }      // etwas anderes hat ihn umgehauen (Silberhaube, Kegel, ein Koch): Zuerst steht er auf, dann greift er zu

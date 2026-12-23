@@ -8,12 +8,13 @@ import { PROBEN } from '../src/gemeinsam/proben/index.js';
 import { amOrt, PLAN, STATIONEN, freihalten } from '../src/gemeinsam/grundriss.js';
 import { aktionen, bestesZiel, plagbar } from '../src/gemeinsam/aktionen.js';
 import { hinweis } from '../src/gemeinsam/hinweis.js';
-import { griff, feilKnopf, schreck } from '../src/gemeinsam/feilschen.js';
+import { griff, feilKnopf, schreck, droht, nochWert } from '../src/gemeinsam/feilschen.js';
 import { zusatz } from '../src/gemeinsam/luxus.js';
 import { brennt, flammbar } from '../src/gemeinsam/brenner.js';
 import { makel, sicht } from '../src/gemeinsam/sicht.js';
 import { schaumKugeln, KUGELN } from '../src/gemeinsam/schaum.js';
 import { tank, spritzKnopf, kannSpritzen, zahlwort, schaumZeile } from '../src/gemeinsam/loescher.js';
+import { franken } from '../src/gemeinsam/anzahlung.js';
 import { Roboter } from './hilfe/roboter.mjs';
 import { teller, scheiben } from './hilfe/teller.mjs';
 
@@ -158,10 +159,23 @@ test('Dann rutscht der Schaum: Er liest den Preis, und der ganze Schreck kommt a
   assert.equal(g.gezahlt, undefined); laufe(k, L.nochmal * 0.8); assert.equal(g.gezahlt, undefined, 'er zögert noch: Zeit für ein letztes «Teurer!»'); laufe(k, 5, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, hoch); amOrt(FINALE);
 });
 test('Wer gar nicht «Teurer!» gesagt hat: Er schüttelt sich und greift weiter zu', () => { const { x, k, g, f } = blindDavor(1), p = f.preis; laufe(k, 9, () => x.e('schaumweg').length); assert.equal(x.e('schaumweg')[0].dauer, L.sieht.harmlos); laufe(k, 1.2, () => !f.sieht); assert.ok(L.harmlos.includes(x.sagt())); laufe(k, 5, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, p); amOrt(FINALE); });
+test('Die Farbe des Zettels gilt auch jetzt: Sie sagt, was nach dem nächsten «Teurer!» auf ihn wartet. Solange er liest, wechselt sie nicht mehr', () => {
+  for (let mal = 1; mal < 9; mal++) {
+    const { x, k, z, g, f } = blindDavor(1); let dann = 0; x.fest.r = 0.5; for (let i = 0; i < mal; i++) { dann = droht(z, f, z.t); teurer(x, g); assert.ok(nah(f.schreck + f.stau * (1 - L.abschlag), dann, 0.02), `${i + 1}. Ruf: ${f.stau} statt ${dann}`); }      // gewöhnliche Nerven, ein gewöhnlicher Tag
+    laufe(k, 9, () => f.sieht); const farbe = droht(z, f, z.t); laufe(k, 1); assert.ok(f.sieht); assert.equal(droht(z, f, z.t), farbe); laufe(k, 3, () => f.faellt || x.e('schaumpreis').length); assert.equal(!!f.faellt, dann >= 100, `${mal} Mal: ${dann}`);
+  } amOrt(FINALE);
+});
+test('Wer bei Rot aufhört, dem halten fast alle stand. Wer bei Rot noch einmal ruft, haut die meisten um, aber nicht jeden', () => {
+  const um = [0, 0], alle = 40; for (let i = 0; i < alle; i++) for (const gierig of [0, 1]) { const { x, k, z, g, f } = blindDavor(F.nerven[0] + (F.nerven[1] - F.nerven[0]) * ((i * 0.37) % 1), { samen: i * 31 + 5 }); for (let n = 0; n < 12 && droht(z, f, z.t) <= 94; n++) teurer(x, g); if (gierig) teurer(x, g); laufe(k, 12, () => f.faellt || x.e('schaumpreis').length); if (f.faellt) um[gierig]++; } amOrt(FINALE);
+  assert.ok(um[0] <= alle * 0.12, `aufgehört: ${um[0]} von ${alle} fallen`); assert.ok(um[1] >= alle * 0.5 && um[1] < alle * 0.95, `weitergerufen: ${um[1]} von ${alle} fallen`);
+});
+test('Der allererste Gast wartet, bis man «Teurer!» kennt. Wer es beim Blinden gesagt hat, kennt es: Danach erklärt er es nicht noch einmal', () => {
+  const x = kueche({ stufe: 1, abend: 1 }), { k, z } = x, g = gast(x); x.s.hand = teller(g.gericht); g.kellner = 'p0'; k.servieren(g, x.s); const f = g.feil; k.fragen = {}; f.frage = false; f.nerven = 9; assert.ok(f.lehre, 'er lernt es gerade'); const n = davor(x, g); spritz(x, 0.4, { n: n.gesicht }); assert.ok(g.blind > z.t); teurer(x, g); assert.ok(!f.lehre); laufe(k, 14, () => g.gezahlt !== undefined); assert.ok(g.gezahlt > 0); assert.ok(!x.aus.some((m) => m.e === 'sagt' && F.lehre.sagt.includes(m.text))); amOrt(FINALE);
+});
 test('War es zu viel, kommt er nicht einmal bis zum Ende der Zahl. Wer ihn weckt, fängt wieder unten an: Er hält es für einen Traum', () => {
   for (const ort of ['ausfahrt', 'ochsen', FINALE]) {
     const { x, k, z, g, f } = blindDavor(1, { ort }), alt = f.preis; teurer(x, g, 7); const hoch = f.preis; assert.ok(hoch > alt * 8, `${alt} → ${hoch}`); laufe(k, 8, () => f.faellt); assert.ok(f.faellt, ort); assert.match(x.sagt(), / …$/); assert.ok(zahlwort(hoch).startsWith(x.sagt().slice(0, -2).toLowerCase().replaceAll('\u00AD', '')), 'mit Stellen, an denen die Zeile umbrechen darf'); const still = x.e('stille').at(-1); assert.deepEqual([still.g, still.schaum, still.preis], [g.id, true, hoch]);
-    laufe(k, 2, () => f.liegt); assert.ok(f.liegt); assert.equal(f.preis, hoch, 'solange er liegt, steht es noch da'); laufe(k, 1.4); davor(x, g); k.befehl('p0', { t: 'tun', z: wohin(g), a: 'wecken' }); assert.ok(f.auf); k.fest; x.fest.r = 0.99; laufe(k, 4, () => !f.auf && !f.traum); assert.equal(f.preis, alt, 'er weiss von nichts mehr'); assert.equal(f.n, 0); assert.ok(!f.traum); assert.match(x.sagt(), /Traum|geträumt/); assert.equal(g.gezahlt, undefined); x.fest.r = null; laufe(k, 6, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, alt);
+    laufe(k, 2, () => f.liegt); assert.ok(f.liegt); assert.equal(nochWert(f, z.t, datenVon(ort).FEILSCHEN), hoch, 'zuerst steht es noch da'); const l = []; laufe(k, F.ruht - 0.05, () => { l.push(nochWert(f, z.t, datenVon(ort).FEILSCHEN)); }); for (let i = 1; i < l.length; i++) assert.ok(l[i] <= l[i - 1]); assert.equal(l.at(-1), alt, 'und bevor ihn jemand wecken kann, ist alles weg: Der Zettel verspricht nichts, was er nicht hält'); laufe(k, 0.4); davor(x, g); k.befehl('p0', { t: 'tun', z: wohin(g), a: 'wecken' }); assert.ok(f.auf); assert.equal(f.preis, alt); x.fest.r = 0.99; laufe(k, 4, () => !f.auf && !f.traum); assert.equal(f.preis, alt, 'er weiss von nichts mehr'); assert.equal(f.n, 0); assert.ok(!f.traum); assert.equal(x.e('vergessen').length, 1); assert.ok(schreck(f, z.t, F) > 20 && f.nerven < 1, 'den Preis hat er vergessen, den Schrecken nicht');  assert.match(x.sagt(), /Traum|geträumt/); if (/\d/.test(x.sagt())) assert.ok(x.sagt().includes(franken(hoch)), 'im Traum war es der ganze Preis'); assert.equal(g.gezahlt, undefined); x.fest.r = null; laufe(k, 6, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, alt);
   } amOrt(FINALE);
 });
 test('Mit dem Löscher weckt man ihn auch, und das kostet keinen Stern mehr', () => { const { x, k, z, g, f, n } = blindDavor(1); teurer(x, g, 7); laufe(k, 10, () => f.liegt); laufe(k, 1.4); const sterne = z.sterne; z.tank.n = 1; davor(x, g); spritz(x, 1, { bis: () => f.auf }); assert.ok(f.auf); assert.equal(z.sterne, sterne); assert.equal(g.fleck.art, 'rahm'); amOrt(FINALE); });
