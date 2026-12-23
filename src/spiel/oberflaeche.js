@@ -80,7 +80,7 @@ export class Oberflaeche {
   }
   sternAendert(gut) { const u = $('uhr'); u.classList.remove('gut', 'schlecht'); void u.offsetWidth; u.classList.add(gut ? 'gut' : 'schlecht'); }
   meldung(text, art = '') { const e = E('div', 'meldung ' + art, text), m = $('meldungen'); m.append(e); while (m.children.length > 3) m.firstChild.remove(); setTimeout(() => e.remove(), ['gut', 'schlecht', 'warnung'].includes(art) ? 5200 : 3700); }
-  ruf(text, art = '') { const e = E('div', art, text); $('rufe').append(e); setTimeout(() => e.remove(), 950); }
+  ruf(text, art = '', ort = null) { const e = E('div', art, text); if (ort) { e.style.left = `${ort[0]}px`; e.style.top = `${ort[1]}px`; } $('rufe').append(e); setTimeout(() => e.remove(), 950); }
   alarm(b, text) { const a = $('alarm'); if (!b) { a.hidden = true; this.alarmSig = ''; return; } if (this.alarmSig === b + text) return; this.alarmSig = b + text; a.hidden = false; a.replaceChildren(E('b', '', b), E('span', '', text)); }
   /** Grosse Ansage in der Mitte: was heute gilt, oder dass gleich der Zug kommt */
   ansage(bild, titel, text, zeit = 3.6) { this.ansageText(titel, text, zeit, 'm-' + bild); }
@@ -90,6 +90,8 @@ export class Oberflaeche {
   tasten(an) { if (!this.touch) $('tasten').hidden = !an; }
 
   // ---------- Knöpfe beim Ziel ----------
+  /** Einen Augenblick lang sieht man durch die Knöpfe hindurch (flink.js) */
+  blass(an) { $('knoepfe').classList.toggle('fk-blass', an); }
   knoepfe(p, aktionen) {
     const k = $('knoepfe'), sig = p ? aktionen.map((a) => a.a + a.text).join('|') : ''; if (sig !== this.knopfSig) { this.knopfSig = sig; k.classList.toggle('da', !!sig); if (sig) k.replaceChildren(...aktionen.slice(0, 4).map((a, i) => { const b = E('button'); b.append(E('kbd', '', a.taste || TASTEN[i]), E('span', '', a.text)); b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.klick?.(a, true); }; b.onpointerup = b.onpointerleave = () => this.klick?.(a, false); return b; })); }
     if (p) k.style.transform = `translate(-50%, -100%) translate(${Math.max(90, Math.min(innerWidth - 90, p.x)).toFixed(0)}px, ${Math.max(90, Math.min(innerHeight - 60, p.y)).toFixed(0)}px)`;

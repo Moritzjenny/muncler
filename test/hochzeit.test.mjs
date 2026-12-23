@@ -90,6 +90,8 @@ test('Belegen mit einem Druck: abstellen, ein Boden nach dem andern, und das Tab
   tu(k, 'beleg2', 'abstellen'); assert.deepEqual(knoepfe(k, 'beleg2'), ['nehmen'], 'alles belegt');
   tu(k, 'beleg1', 'belegen'); laufe(k, F.rasch.je * 2 + 0.05); s.x += 0.6; laufe(k, 1); const fertig = z.gef.beleg1.happen.filter((p) => p.s != null).length; assert.ok(fertig >= 1 && fertig <= 3, `${fertig} belegt`); assert.equal(s.tut, null); assert.equal(s.hand, null); assert.equal(z.gef.beleg1.wer, null);
   let gut = 0; for (let i = 0; i < 20; i++) { s.hand = null; z.gef.beleg1.happen = Array.from({ length: 6 }, (_, j) => ({ i: j, s: null })); z.gef.beleg1.da = true; tu(k, 'beleg1', 'belegen'); laufe(k, F.rasch.je * 6 + 0.3); gut += s.hand.teile.filter((p) => p.gut).length; } assert.ok(gut > 45 && gut < 100, `${gut} von 120 sitzen schön: Von Hand geht es besser`);
+  // Mit einem zweiten Tablett in den Händen: Auch das geht mit dem ersten Knopf, und das belegte bleibt stehen
+  s.hand = null; z.gef.beleg1.happen = Array.from({ length: 6 }, (_, j) => ({ i: j, s: null })); z.gef.beleg1.da = true; tu(k, 'blech', 'nehmen'); const mein = s.hand; assert.deepEqual(knoepfe(k, 'beleg1'), ['belegen', 'mini']); tu(k, 'beleg1', 'belegen'); laufe(k, F.rasch.je * 6 + 0.3); assert.equal(s.hand, mein); assert.equal(z.gef.beleg1.da, true); assert.ok(z.gef.beleg1.happen.every((p) => p.s != null)); assert.equal(z.gef.beleg1.wer, null); assert.deepEqual(knoepfe(k, 'beleg1'), []);
 });
 
 test('Apéro: Wer ein Häppchen will, nimmt es sich vom Tablett, sobald man bei ihm steht; schöne geben Trinkgeld, nackte nichts', () => {

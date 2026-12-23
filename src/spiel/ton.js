@@ -178,6 +178,8 @@ export class Ton {
     switch (name) {
       case 'klick': this.ton_(t, 900, 600, 0.04, 0.2, 'triangle', z); break;
       case 'hack': W(0, 0.9, 2300, 0.05, 0.7); this.ton_(t, 260, 90, 0.11, 0.8 * k, 'triangle', z); this.ton_(t, 510, 290, 0.064, 0.24 * k, 'triangle', z); break;
+      case 'zack': W(0, 1, 2700, 0.045, 0.7); W(0.004, 0.7, 640, 0.09, 0.8); this.ton_(t, 330, 74, 0.13, 0.95 * k, 'triangle', z); this.ton_(t, 150, 52, 0.15, 0.8 * k, 'sine', z); this.glocke(t, 3350, 0.16, 0.07 * k, z, [1, 1.51]); break;      // ein Hieb mit dem schweren Messer: Klinge, Holz, und das Brett hüpft
+      case 'spritz': W(0, 0.7, 1250, 0.2, 1.3); W(0.1, 0.5, 2300, 0.16, 1.6); this.ton_(t + 0.02, 150, 96, 0.17, 0.3 * k, 'sawtooth', z); W(0.27, 0.6, 700, 0.09, 0.9); break;      // aus der Flasche auf den Teller
       case 'klopf': W(0, 0.4, 900, 0.05, 1); this.ton_(t, 200, 110, 0.09, 0.5 * k, 'triangle', z); break;
       case 'legt': W(0, 0.55, 700, 0.08, 0.8); this.ton_(t, 150, 80, 0.09, 0.45 * k, 'sine', z); break;
       case 'nimmt': this.ton_(t, 330, 520, 0.08, 0.36 * k, 'triangle', z); W(0, 0.2, 3000, 0.06); break;

@@ -24,6 +24,7 @@ import { Teilchen, FARBE } from './teilchen.js';
 import { HERD, WEIN, STREICH, ZUTATEN, GAR, KRITIKER } from '../gemeinsam/daten.js';
 import * as G from './geraete.js';
 import { Haende, HALTEN } from './haende.js';
+import { Flink } from './flink.js';
 import { STAPELHOEHE, TABLETT } from '../gemeinsam/tablett.js';
 import { FARBEN } from '../gemeinsam/daten.js';
 
@@ -77,7 +78,9 @@ function ueberBoden(g, boden = 0.005, teil = g) { g.updateMatrixWorld(true); KIS
 /** Gibt der Grafikkarte zurück, was eigens für g gebaut wurde. ab: Ältere Formen als diese (ihre Nummer) teilen sich mehrere, sie bleiben, ebenso alles aus den Sammlungen. Werkstoffe bleiben immer:
  *  Mit dem letzten seiner Art ginge auch sein Grafikprogramm, und das nächste Mal stockte es */
 function freigeben(g, ab) { g.traverse((o) => { const f = o.geometry; if (f && f.id > ab && !f.userData.geteilt) f.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
-function mitte(h) { let x = 0, z = 0, n = 0, y = 9; for (const m of h.netze.values()) { x += m.position.x; z += m.position.z; n++; } if (!n) return; for (const m of h.netze.values()) { m.geometry.computeBoundingSphere(); y = Math.min(y, m.position.y - m.geometry.boundingSphere.radius * 0.6); } h.position.set(-x / n, 0, -z / n); }
+function mitte(h) { let x = 0, z = 0, n = 0; for (const m of h.netze.values()) { x += m.position.x; z += m.position.z; n++; } if (n) h.position.set(-x / n, 0, -z / n); }
+/** Zeigt dieses Ding schon dasselbe wie vorher, nur etwas anders (Sauce dazu, ein Stück weniger)? Dann bleibt es stehen und wird nachgeführt, statt neu gebaut zu werden */
+const nachgefuehrt = (g, ding) => { if (!g?.userData.zeige || !ding || ding.dreckig || g.userData.art !== ding.art) return false; g.userData.zeige(ding); return true; };
 
 export class Welt {
   constructor(leinwand) {
@@ -151,7 +154,7 @@ export class Welt {
   /** Alles, was in den Räumen steht und sich bewegt oder ändert, nach dem Grundriss des Orts (PLAN). Bei jedem Umzug wird es neu gebaut */
   einrichten() {
     this.einzug = new BufferGeometry().id;      // Formen mit einer höheren Nummer sind erst seit dem Einzug entstanden (freigeben)
-    const k = this.raeume.k, s = this.raeume.s, fein = !PLAN.SCHIENE, schatten = (x) => { x.castShadow = true; }; this.gef = {}; this.tische = {}; this.glaeser = {}; this.melder = {}; this.geraete = {}; this.tabletts = new Map(); this.buehne = buehneVon(PLAN.id);
+    const k = this.raeume.k, s = this.raeume.s, fein = !PLAN.SCHIENE, schatten = (x) => { x.castShadow = true; }; this.gef = {}; this.tische = {}; this.glaeser = {}; this.melder = {}; this.geraete = {}; this.tabletts = new Map(); this.buehne = buehneVon(PLAN.id); this.flink = new Flink(this);
     const melder = (id) => { const q = STATIONEN[id], m = new Mesh(new SphereGeometry(0.1, 16, 12), new MeshBasicMaterial({ color: 0xffa02a })), rand = new Mesh(new SphereGeometry(0.125, 16, 12), new MeshBasicMaterial({ color: 0x2a1512, side: 1 })); m.add(rand); m.position.set(q.x, 1.5, q.z); m.visible = false; k.add(m); this.melder[id] = m; };      // Meldelicht: In der Sicht von oben steht man vor dem Gerät und verdeckt es, das Licht schwebt über dem Kopf
     for (const id of PLAN.PFANNEN) { const q = STATIONEN[id], g = gr(k, q.x, PFANNE_H, q.z); const p = gr(g); if (q.rost) p.add(G.schwenkrost(), new Group()); else p.add(G.pfanne(), G.oel()); const h = new Haufen(); p.add(h); this.gef[id] = { g, p, h }; }      // Chilbi: ein Schwenkrost über der Glut, ohne Öl
     for (const id of PLAN.TOEPFE) { const q = STATIONEN[id], g = gr(k, q.x, PFANNE_H, q.z), h = new Haufen(), w = G.kochwasser(); g.add(G.kochtopf(), h, w); this.gef[id] = { g, p: g, h, w }; }
@@ -299,7 +302,7 @@ export class Welt {
       b.g.rotation.y = tab ? -Math.PI / 2 : 0;
     }      // Kinder tragen tiefer
   }
-  inHand(f, ding) { const s = ding ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; if (f.handStand === s) return; f.handStand = s; f.hand.clear(); f.traegt = ding ? (ding.art === 'koch' || ding.art === 'gast' ? 'koch' : ding.art) : null; if (ding && f.traegt !== 'koch') f.hand.add(dingBild(ding)); }
+  inHand(f, ding) { const s = ding ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; if (f.handStand === s) return; f.handStand = s; if (nachgefuehrt(f.hand.children[0], ding)) return; for (const g of f.hand.children) freigeben(g, this.einzug); f.hand.clear(); f.traegt = ding ? (ding.art === 'koch' || ding.art === 'gast' ? 'koch' : ding.art) : null; if (ding && f.traegt !== 'koch') f.hand.add(dingBild(ding)); }
 
   // ---------- je Bild ----------
   schritt(dt, stand, ich) {
@@ -316,7 +319,7 @@ export class Welt {
         const dx = this.durch(raum, p); p = this.versetzt(p, dx);      // an der Durchreiche sieht man die Kollegen auch von der anderen Seite
         f.imRaum = (raum === this.raum || dx !== null) && s.da; f.visible = f.imRaum && !(this.mini && selbst) && !(this.ichSicht && selbst && !this.fremd) && !(this.mini?.imWeg && !selbst && this.mini.imWeg(raum, p)); if (!f.visible && raum !== this.raum) continue;
         this.zier(f, s.schaum > z.t, s.fleck?.bis > z.t ? s.fleck.art : null, z.hummer.an === id, dt); const hops = f.hopsBis > t; if (hops) f.hopsBis = 0;      // ein Hopser ist ein einzelner Stoss
-        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini, panik: f.panikBis > t || s.zwick > z.t, schwankt: s.schwips > z.t, huepf: hops, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso') || s.wach > z.t, neig: selbst || l || s.mini ? 0 : o?.neig || 0, ziel: nah(p.x, p.z, id, 3.2) }); if (l === 3) f.alles.position.y = 0.42; if (l < 10 && !p.hand) f.position.y = hoehe(p.x, p.z);
+        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini || s.tut?.bis > z.t, panik: f.panikBis > t || s.zwick > z.t, schwankt: s.schwips > z.t, huepf: hops, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso') || s.wach > z.t, neig: selbst || l || s.mini ? 0 : o?.neig || 0, ziel: nah(p.x, p.z, id, 3.2) }); if (l === 3) f.alles.position.y = 0.42; if (l < 10 && !p.hand) f.position.y = hoehe(p.x, p.z);
         if (g === 2 && this.teilchen.rate('s' + id, 14, dt)) this.teilchen.puff(p.x, 0.06, p.z, 1, FARBE.HELL, 0.5);
       }
       for (const [id, f] of this.gaeste) {
@@ -330,7 +333,7 @@ export class Welt {
       const h = stand.orte.h; this.hummer.visible = !!h && h.raum === this.raum; if (this.hummer.visible) this.hummer.schritt(dt, { ...stand.ort(h), g: h.g });
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
       this.ichHand(this.ichSicht && ich && !this.mini && !this.titel && !this.fremd ? z.sp[ich.id] : null, dt, ich);
-      if (this.raum === 'k') this.herd(z, dt, t);
+      this.flink.schritt(dt, z); if (this.raum === 'k') this.herd(z, dt, t);
       this.buehne?.schritt?.(this, echt, z, t, stand, ich);
     }
     if (this.raum === 's') { if (this.pianist) { const { x, z: fz, dreh, hocker } = FLUEGEL; this.pianist.schritt(dt, { x: x + Math.sin(dreh) * hocker, y: 0.08, z: fz + Math.cos(dreh) * hocker, w: dreh + Math.PI, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } } else this.beckenHummer?.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
@@ -401,7 +404,7 @@ export class Welt {
     const H = this.handHalter, ding = selbst?.hand;
     const art = FEST_HAND[ding?.art] || (ding?.art === 'teller' && aufTabletts() ? 'tablett' : ding?.art === 'geraet' ? ding.was : ding?.art);
     const breit = BEIDE.has(art);
-    const s = ding && !['koch', 'gast'].includes(ding.art) ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; H.clear(); if (s) { const g = dingBild(ding), a = art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(GROSS[a] || 0.62); if (a === 'wein') flaschenlage(g); if (a === 'kaffee') g.rotation.y = Math.PI * 0.86; if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } }
+    const s = ding && !['koch', 'gast'].includes(ding.art) ? (ding.art === 'wein' ? 'wein' : JSON.stringify(ding)) : ''; this.handAn = !!selbst; if (this.handStand !== s) { this.handStand = s; if (!nachgefuehrt(H.children[0], s && ding)) { for (const g of H.children) freigeben(g, this.einzug); H.clear(); if (s) { const g = dingBild(ding), a = art; g.userData.ort = HAND[a] || HAND.stuecke; g.position.set(...g.userData.ort); g.scale.setScalar(GROSS[a] || 0.62); if (a === 'wein') flaschenlage(g); if (a === 'kaffee') g.rotation.y = Math.PI * 0.86; if (a === 'teller') g.rotation.x = ding.dreckig ? 0.3 : 0.5; if (a === 'mopp') g.rotation.z = -0.25; H.add(g); } } }
     if (!selbst) { this.stoss = 0; return; } const g = H.children[0], hu = g?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 2.6, g: 1 }); if (g) { g.position.x = Math.min(g.userData.ort[0], 0.4877 * -g.userData.ort[2] * this.seite * 0.56); const a = this.stoss > 0 ? Math.sin((1 - this.stoss) * Math.PI) : 0, wein = g.userData.art === 'wein'; g.position.y = g.userData.ort[1] + a * (wein ? 0.1 : 0.06) - (wein ? (1 - Math.min(1, this.seite * 1.25)) * 0.12 : 0); g.position.z = g.userData.ort[2] - a * (wein ? 0.12 : 0.22); this.handKipp = wein ? a * 1.45 : 0; if (wein) flaschenlage(g, this.handKipp); if (this.stoss > 0) this.stoss -= dt / (wein ? 0.6 : 0.42); } else this.handKipp = this.stoss = 0;      // im Hochformat rückt es zur Mitte, sonst wäre es nicht im Bild
     // Die eigenen Hände, in der Hautfarbe des eigenen Kochs. Im Hochformat rücken sie zusammen
     if (this.haende?.farbe !== FARBEN[selbst.farbe]) { if (this.haende) this.handSzene.remove(this.haende); this.haende = new Haende(FARBEN[selbst.farbe] || FARBEN[0]); this.handSzene.add(this.haende); }
@@ -432,7 +435,7 @@ export class Welt {
   figur(m) { return m.wer ? this.figuren.get(m.wer) : m.g ? this.gaeste.get(m.g) : null; }
   ereignis(m, stand) {
     const t = this.zeit, T = this.teilchen, f = this.figur(m), q = STATIONEN[m.z], hier = q && q.raum === this.raum, y = q ? q.h + 0.05 : 0, p = f?.visible && !f.imHand ? f.position : null;
-    this.buehne?.ereignis?.(this, m, stand);
+    this.buehne?.ereignis?.(this, m, stand); this.flink.ereignis(m, stand);
     switch (m.e) {
       case 'tuer': for (const r in this.tuer) this.tuer[r].v += (m.raum === r ? 7.5 : -7.5) * (m.wucht || 1); break;
       case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = hinlegen(m.f.ding, true); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t, raum: m.f.raum, v: new Vector3(m.f.vx, m.f.vy, m.f.vz), wein: m.f.ding.art === 'wein' && m.f.ding.rest > 0, kaffee: m.f.ding.art === 'kaffee' && m.f.ding.voll > 0.1 }); } break;

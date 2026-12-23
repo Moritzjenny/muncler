@@ -65,7 +65,7 @@ export function festAktionen(z, sp, id, hier) {
     case 'blech': if (!h) return [A('nehmen', 'Goldtablett mit Böden nehmen')]; if (h.art !== 'gold' || tortig(h)) return []; return [...(h.teile.length < F.boeden ? [A('fuellen', 'Böden nachlegen')] : []), A('zurueck', h.teile.length ? 'Tablett samt Häppchen zurückstellen' : 'Tablett zurückstellen')];
     case 'beleg': {
       if (besetzt) return []; if (sp.tut?.art === 'belegen') return [A('belegen', 'Schneller!')]; if (!g.da) return h?.art === 'gold' && !tortig(h) ? [...(h.teile.some((p) => p.s == null) ? [A('belegen', 'Häppchen belegen')] : []), A('abstellen', 'Tablett abstellen')] : [];
-      const nackt = g.happen.some((p) => p.s == null), l = []; if (nackt) l.push(...(h ? [] : [A('belegen', 'Häppchen belegen')]), A('mini', 'Von Hand belegen')); if (!h) l.push(A('nehmen', nackt && g.happen.some((p) => p.s != null) ? 'Tablett halb belegt nehmen' : 'Tablett nehmen')); return l;
+      const nackt = g.happen.some((p) => p.s == null), l = []; if (nackt) l.push(A('belegen', 'Häppchen belegen'), A('mini', 'Von Hand belegen')); if (!h) l.push(A('nehmen', nackt && g.happen.some((p) => p.s != null) ? 'Tablett halb belegt nehmen' : 'Tablett nehmen')); return l;
     }
     case 'kiste': return !h && T.stoecke.length === hier.gr && T.wo === 'k' && !stockDa(z, hier.gr) ? [A('nehmen', `Den ${STOCK[hier.gr]} Tortenstock nehmen`)] : [];
     case 'torte': {
@@ -102,7 +102,7 @@ export function festTun(k, s, id, was, fertig) {
     case 'blech:fuellen': h.teile = boeden(F, h.teile); fertig('legt'); return true;
     case 'blech:zurueck': s.hand = null; fertig('legt'); return true;
     case 'beleg:abstellen': g.da = true; g.happen = h.teile; s.hand = null; fertig('legt'); return true;
-    case 'beleg:belegen': if (s.tut?.je) { s.tut.bis = R3(z.t); return true; } if (h) { g.da = true; g.happen = h.teile; s.hand = null; } g.wer = s.id; beschaeftigt(k, s, 'belegen', id, F.rasch.je, F.rasch.je); fertig('legt'); return true;
+    case 'beleg:belegen': if (s.tut?.je) { s.tut.bis = R3(z.t); return true; } if (h && !g.da) { g.da = true; g.happen = h.teile; s.hand = null; } g.wer = s.id; beschaeftigt(k, s, 'belegen', id, F.rasch.je, F.rasch.je); fertig('legt'); return true;
     case 'beleg:nehmen': s.hand = { art: 'gold', teile: g.happen }; g.da = false; g.happen = []; g.klecks = 0; fertig('nimmt'); return true;
     case 'kiste:nehmen': s.hand = { art: 'stock', gr: st.gr }; fertig('nimmt'); return true;
     case 'torte:schieben': s.hand = { art: 'rolltisch' }; T.wo = 'hand'; k.neu('torte'); fertig('nimmt'); if (!torteFertig(z)) k.melden('Die Torte ist nicht fertig. Das wird die Braut merken.', 'warnung'); return true;
@@ -119,11 +119,11 @@ export function festTun(k, s, id, was, fertig) {
   return false;
 }
 
-/** Für flink.js: Belegen mit einem Druck, ein Boden nach dem andern, ungefähr in die Mitte. true: Es geht weiter. Sind alle belegt, hat man das Tablett wieder in der Hand */
+/** Für flink.js: Belegen mit einem Druck, ein Boden nach dem andern, ungefähr in die Mitte. true: Es geht weiter. Sind alle belegt, hat man das Tablett wieder in der Hand, ausser die Hände sind voll: Dann bleibt es stehen */
 export function festBelegt(k, s, id) {
   const g = k.z.gef[id], F = datenVon(k.z.ort).FEST, p = g.happen.find((x) => x.s == null), w = k.r() * TAU, d = k.r() * F.rasch.weit; k.neu('gef/' + id);
   if (p) { Object.assign(p, { s: p.i % 3, dx: R3(Math.cos(w) * d), dz: R3(Math.sin(w) * d), gut: d <= F.genau }); k.zaehle(s.id, 'belegt'); k.ereignis('belegt', { z: id, wer: s.id, i: p.i, gut: p.gut }); if (g.happen.some((x) => x.s == null)) return true; }
-  s.hand = { art: 'gold', teile: g.happen }; Object.assign(g, { da: false, happen: [], klecks: 0 }); return false;
+  if (!s.hand) { s.hand = { art: 'gold', teile: g.happen }; Object.assign(g, { da: false, happen: [], klecks: 0 }); } return false;
 }
 
 /** Ein Gast nimmt das vorderste Stück vom Tablett: Häppchen oder Torte */

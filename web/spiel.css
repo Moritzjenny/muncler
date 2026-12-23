@@ -126,6 +126,7 @@ body.imMini #tasten { display: none; } #tasten { position: absolute; left: calc(
 
 #knoepfe { position: absolute; left: 0; top: 0; display: grid; gap: 4px; justify-items: center; will-change: transform; opacity: 0; }
 #knoepfe.da { opacity: 1; }
+#knoepfe.da.fk-blass { opacity: .1; transition: opacity .05s; }
 #knoepfe:not(.da) button { pointer-events: none; }      /* unsichtbar heisst auch: nicht anklickbar. Sonst schluckt der Knopf von vorhin im Minispiel die Klicks */
 #knoepfe button { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 9px; background: linear-gradient(#1e4d33, #102b1c); border: 2px solid var(--gold); box-shadow: 0 3px 8px #0007; white-space: nowrap; pointer-events: auto; font-size: 16px; }
 #knoepfe button:nth-child(n+2) { font-size: 13px; padding: 2px 9px 2px 4px; border-color: #e3ac3588; }
@@ -143,6 +144,8 @@ body.imMini #tasten { display: none; } #tasten { position: absolute; left: calc(
 
 #rufe { display: grid; place-content: center; justify-items: center; } #rufe div { grid-area: 1 / 1; font-size: clamp(34px, 8vmin, 74px); color: #ffe089; -webkit-text-stroke: 3px #3a1a06; paint-order: stroke fill; text-shadow: 0 5px 0 #0007; animation: ruf .95s forwards; white-space: nowrap; } #rufe .schlecht { color: #ff8a70; }
 @keyframes ruf { 0% { transform: scale(.2) rotate(-9deg); opacity: 0; } 18% { transform: scale(1.15) rotate(3deg); opacity: 1; } 30% { transform: scale(1) rotate(0); } 70% { opacity: 1; } 100% { transform: translateY(-60px) scale(1.05); opacity: 0; } }
+/* Der Zuruf zu einem schnellen Handgriff (flink.js): kleiner und kürzer, denn er kommt oft */
+#rufe .fk { position: absolute; grid-area: auto; translate: -50% -50%; font-size: clamp(26px, 6.2vmin, 56px); animation: fkruf .62s forwards; } @keyframes fkruf { 0% { transform: scale(1.7) rotate(-7deg); opacity: 0; } 14% { transform: scale(.94) rotate(-5deg); opacity: 1; } 26% { transform: scale(1) rotate(-5deg); } 68% { opacity: 1; } 100% { transform: translateY(-26px) rotate(-5deg); opacity: 0; } }
 
 /* ---------- Minispiel ---------- */
 #info { position: absolute; left: 50%; top: calc(12px + var(--oben)); transform: translateX(-50%); width: max-content; max-width: min(52vw, 620px); padding: 7px 16px; border-radius: 12px; background: #12301fe8; border: 2px solid var(--gold); text-align: center; font-size: 15px; } #info:empty { display: none; }

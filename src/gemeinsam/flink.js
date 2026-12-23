@@ -31,11 +31,13 @@ export function teilung(z, v) {
   }
   if (!W) { teilungen.set(name, null); return null; }
   const l = [], grenzen = W.map((f, a) => [null, ...f.map((x) => Math.round((k.min[a] + weit[a] * x) * D_TEILER)), null]), ebene = (a, s, d) => [0, 1, 2].map((i) => (i === a ? s * N_TEILER : 0)).concat(s * d || 0);
-  for (let x = 0; x <= W[0].length; x++) for (let y = 0; y <= W[1].length; y++) for (let u = 0; u <= W[2].length; u++) { const s = []; [x, y, u].forEach((i, a) => { const [d, e] = [grenzen[a][i], grenzen[a][i + 1]]; if (d !== null) s.push(...ebene(a, -1, d)); if (e !== null) s.push(...ebene(a, 1, e)); }); if (koerper({ z, v, s }).anteil > 0.02) l.push(s); }
+  for (let x = 0; x <= W[0].length; x++) for (let y = 0; y <= W[1].length; y++) for (let u = 0; u <= W[2].length; u++) { const s = []; [x, y, u].forEach((i, a) => { const [d, e] = [grenzen[a][i], grenzen[a][i + 1]]; if (d !== null) s.push(...ebene(a, -1, d)); if (e !== null) s.push(...ebene(a, 1, e)); }); const K = koerper({ z, v, s }); if (K.anteil > 0.02) { K.oft = true; l.push(s); } }
   teilungen.set(name, l); return l;
 }
 /** Quer zur längsten Seite mitten entzwei: die Schnitte beider Hälften */
 function haelften(t) { const k = koerper(t), weit = [0, 1, 2].map((a) => k.max[a] - k.min[a]), a = weit.indexOf(Math.max(...weit)), d = Math.round(k.mitte[a] * D_TEILER); return [1, -1].map((s) => [...t.s, ...[0, 1, 2].map((i) => (i === a ? s * N_TEILER : 0)), s * d || 0]); }
+/** Was ein Hieb hier braucht, im Voraus gerechnet: je Zutat und Sorte ein Stück Arbeit (es kostet beim ersten Mal mehrere Millisekunden, und mitten im Spiel stünde so lange das Bild). fn(z, v, teile): was man damit gleich noch vorbereitet */
+export const vorrechnen = (fn = () => {}) => Object.keys(ZACK).flatMap((z) => Array.from({ length: SORTEN[z] || 1 }, (_, v) => () => fn(z, v, teilung(z, v))));
 const hackbar = (t) => (ZACK[t.z] || ZUTATEN[t.z].kram ? (heil(t) ? !!teilung(t.z, t.v) : koerper(t).anteil >= 0.06 && t.s.length / 4 < MAX_SCHNITTE) : false);
 /**
  * Ein Hieb: Alles Ganze zerfällt in passende Stücke. Ist nichts Ganzes mehr dabei, halbiert er jedes Stück, die grössten zuerst. Mehr als MAX_TEILE
@@ -135,12 +137,14 @@ const kehrseite = (q) => drehMal(drehungUm([1, 0, 0], Math.PI), q).map(R4), verk
 export const vollstaendig = (t, r) => r.teile.every((teil) => hat(t, teil));
 /** Der letzte Schliff für einen Gast. was: ['sauce', 'salz' …] geht mit einem Druck. hand: Dieser Wunsch braucht die Hände, oder etwas Peinliches will versteckt werden */
 export function fehlt(t, g) {
-  const r = rezept(g), w = g.wunsch, was = [], zwei = t.sauce.filter((x) => x[4]).length, eins = t.sauce.length - zwei;
+  const r = rezept(g); if (!r) return { was: [], hand: false }; const w = g.wunsch, was = [], zwei = t.sauce.filter((x) => x[4]).length, eins = t.sauce.length - zwei;
   if ((w === 'hell' || w === 'dunkel') && !pruefe(t, g).ok && pruefe(verkehrt(t), g).ok) was.push('drehen');
   if (w === 'beides') { if (eins < WUNSCH.beides) was.push('sauce'); if (zwei < WUNSCH.beides) was.push('sauce2'); } else if (r.sauce && w !== 'ohnesauce' && !t.sauce.length) was.push(r.tunke === 2 ? 'sauce2' : 'sauce');
   if (r.salz && t.salz < 4) was.push('salz'); if (r.kaese && w !== 'ohnekaese' && t.gruen.length < r.kaese) was.push('kaese');
   return { was, hand: !t.fertig && (HANDWERK.includes(w) || ((w === 'drauf' || w === 'daneben') && !pruefe(t, g).ok) || t.teile.some((x) => braunst(x) > GAR.verbrannt || x.d > 0.1)) };
 }
+/** Eine Bestellung, wie sie zu diesem Teller passt, wenn ihn noch niemand bestellt hat: das Gericht des Abends, von dem schon alles drauf ist */
+const nachKarte = (z, t) => ({ gericht: z.karte.filter((x) => vollstaendig(t, GERICHTE[x])).sort((a, b) => GERICHTE[b].teile.length - GERICHTE[a].teile.length)[0] });
 /** Heisst wie die Flasche am Ort: «Ketchup und Salz drauf» */
 export function draufText(t, was) { const n = { sauce: PLAN.TUNKE?.name || (hatDressing(t.teile) ? 'Dressing' : PLAN.SAUCE || 'Sauce'), sauce2: PLAN.TUNKE2?.name, salz: 'Salz', kaese: PLAN.STREU?.name || 'Käse' }, l = was.map((x) => n[x]).filter(Boolean), text = l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l.at(-1)}` : l[0]; return was.includes('drehen') ? (text ? `Umdrehen, ${text} drauf` : 'Rösti umdrehen') : `${text} drauf`; }
 /** Will jemand, der wartet, Salz an dem, was in diesem Topf ist, und es ist noch keines drin? */
@@ -231,7 +235,8 @@ export function flinkPass(z, sp, id, l, plan) {
   }
   const t = h ? (h.art === 'teller' && !h.dreckig ? h : null) : g.teller; if (!t?.teile.length) return l;
   const m = l.map((a) => (a.a === 'mini' ? A('mini', 'Von Hand anrichten') : a)), zuerst = (...x) => [...x.flatMap((y) => m.filter((a) => a.a === y)), ...m.filter((a) => !x.includes(a.a))], b = plan().best.find((x) => x.teller?.t === t);
-  if (!b || !vollstaendig(t, b.r)) return h ? m : zuerst('nehmen', 'mini'); const f = fehlt(t, b.g);      // Fehlt noch etwas, holt man es am schnellsten mit dem Teller in der Hand
+  if (!b || !vollstaendig(t, b.r)) { const l = h ? m : zuerst('nehmen', 'mini'), v = !b && l.length ? fehlt(t, nachKarte(z, t)).was : []; return v.length ? [l[0], A('drauf', draufText(t, v)), ...l.slice(1)] : l; }      // Fehlt noch etwas, holt man es am schnellsten mit dem Teller in der Hand. Hat ihn noch niemand bestellt, darf man ihn auf Vorrat fertig machen
+  const f = fehlt(t, b.g);
   return f.hand ? zuerst('mini', 'abstellen', 'nehmen') : [...(f.was.length ? [A('drauf', draufText(t, f.was))] : []), ...zuerst('reichen', 'nehmen', 'abstellen').map((a) => (a.a === 'abstellen' && !f.was.length && R.ausgabe === 'glocke' ? A('abstellen', 'Auf die Ausgabe stellen') : a))];
 }
 
@@ -410,7 +415,7 @@ export function flinkTun(k, s, id, was, nur, fertig) {
       if (s.tut?.je) { s.tut.bis = R3(z.t); return true; } const l = h ? h.teile : g.teile; if (!l.length) { waescht(k, s, id); return true; }
       for (const t of l) t.d = 0; if (!h) { s.hand = { art: 'stuecke', teile: l }; g.teile = []; } beschaeftigt(k, s, 'abspuelen', id, FLINK.hieb); fertig('abwasch', { n: 0 }); return true;      // Essen vom Boden: einmal unters Wasser halten
     }
-    case 'drauf': { const t = h || g.teller, b = plan().best.find((x) => x.teller?.t === t); if (!b) return true; const f = fehlt(t, b.g).was; schliffDran(k, s, t, f, id); beschaeftigt(k, s, 'drauf', id, FLINK.drauf); fertig('drauf', { was: f }); return true; }
+    case 'drauf': { const t = h || g.teller, b = plan().best.find((x) => x.teller?.t === t), f = fehlt(t, b?.g || nachKarte(z, t)).was; if (!f.length) return true; schliffDran(k, s, t, f, id); beschaeftigt(k, s, 'drauf', id, FLINK.drauf); fertig('drauf', { was: f }); return true; }
     case 'schoepfen': if (s.tut?.je) { s.tut.bis = R3(z.t); return true; } g.wer = s.id; beschaeftigt(k, s, 'schoepfen', id, 0, FLINK.kelle); schoepft(k, s, id); return true;
     case 'hinueber': g.wer = s.id; beschaeftigt(k, s, 'schoepfen', id, 0, FLINK.kelle); schoepft(k, s, id, true); return true;
   }
@@ -430,7 +435,7 @@ export function flinkSchritt(k, dt) {
   const z = k.z;
   for (const s of Object.values(z.sp)) {
     const t = s.tut; if (t?.je) {
-      const g = z.gef[t.z]; if (!g || !s.da || s.mini || s.hand || s.liegt > 0 || s.traeger || s.fliegt || s.raum !== STATIONEN[t.z].raum || Math.hypot(s.x - t.fleck[0], s.z - t.fleck[1]) > FLINK.waschen.schritt) hoertAuf(k, s);      // Ein Schritt weg, und es ist genug: Der Rest bleibt stehen
+      const g = z.gef[t.z]; if (!g || !s.da || s.mini || (s.hand && t.art !== 'belegen') || s.liegt > 0 || s.traeger || s.fliegt || s.raum !== STATIONEN[t.z].raum || Math.hypot(s.x - t.fleck[0], s.z - t.fleck[1]) > FLINK.waschen.schritt) hoertAuf(k, s);      // Ein Schritt weg, und es ist genug: Der Rest bleibt stehen
       else if (z.t >= t.bis) { if (t.art === 'schoepfen') schoepft(k, s, t.z); else if (t.art === 'belegen') { if (festBelegt(k, s, t.z)) beschaeftigt(k, s, 'belegen', t.z, t.je, t.je); else hoertAuf(k, s); } else { g.schmutzig--; z.stapel++; k.zaehle(s.id, 'abwasch'); k.neu('stapel'); k.neu('gef/' + t.z); k.ereignis('sauber', { wer: s.id, n: g.schmutzig }); if (g.schmutzig > 0) beschaeftigt(k, s, 'waschen', t.z, t.je, t.je); else hoertAuf(k, s); } }
       if (z.phase !== 'abend') return;
     }

@@ -159,6 +159,12 @@ test('Sauce: Der Saucenspender macht es weiterhin ganz von allein', () => {
   const m = mitGast(STUFE.cuisine, 'steak_nature'); m.k.ausstatten({ besitz: ['spender'] }); m.z.dabei = ['spender']; if (!(m.z.dabei || []).includes('spender')) return; m.s.hand = teller([stueck('steak')]); hin(m.k, 'pass1'); laufe(m.k, 0.6); assert.ok(m.s.hand.sauce.length > 0, 'am Pass'); assert.equal(m.s.hand.fertig, true); assert.equal(m.e('drauf').at(-1).spender, true);
 });
 
+test('Sauce: Auch wenn noch niemand bestellt hat, geht es auf Vorrat, aber erst als zweiter Knopf. Wo keine hingehört, wird keine angeboten', () => {
+  const { k, z, s } = abend(1); still(k); s.hand = teller(zerhackt('kartoffel', 1, gar)); assert.deepEqual(bietet(k, 'pass1').slice(0, 2), ['abstellen', 'drauf']); assert.equal(text(k, 'pass1', 'drauf'), 'Ketchup drauf');
+  tu(k, 'pass1', 'drauf'); assert.equal(s.hand.sauce.length, FLINK.kleckse); assert.ok(!bietet(k, 'pass1').includes('drauf'), 'einmal genügt'); s.hand = null; z.gef.pass2.teller = teller(zerhackt('kartoffel', 1, gar)); assert.deepEqual(bietet(k, 'pass2'), ['nehmen', 'drauf', 'mini']);
+  s.hand = teller([stueck('schnitzel'), ...zerhackt('kartoffel', 1, gar), stueck('zitrone')]); assert.ok(!bietet(k, 'pass1').includes('drauf'), 'Schnitzel mit Pommes: ohne Ketchup'); s.hand = teller(zerhackt('kartoffel', 1, gar).slice(0, 2)); assert.ok(!bietet(k, 'pass1').includes('drauf'), 'zwei Pommes sind noch keine Portion');
+});
+
 // ---------- Abwasch ----------
 test('Abwasch: Ein Druck, und der ganze Stapel wird sauber, höchstens zweieinhalb Sekunden; ein Schritt weg, und der Rest bleibt', () => {
   const { k, z, s, e } = abend(1); still(k); const g = z.gef.spuele; g.schmutzig = 6; z.stapel = 0; const l = knoepfe(k, 'spuele'); assert.equal(l[0].a, 'waschen'); assert.match(l[0].text, /6 Teller abwaschen/); assert.ok(l.some((x) => x.a === 'mini')); const t0 = z.t; druecke(k, 'spuele', 'waschen'); assert.equal(g.wer, 'p0'); laufe(k, 5, () => g.schmutzig === 0); assert.ok(z.t - t0 <= FLINK.waschen.hoechst + 0.15, `${(z.t - t0).toFixed(1)} s`); assert.equal(z.stapel, 6); assert.equal(e('sauber').length, 6, 'einer nach dem andern'); laufe(k, 0.2); assert.equal(s.tut, null); assert.equal(g.wer, null);
