@@ -43,7 +43,7 @@ export function zumHaufen(k, raum, p, ding) {
   for (const t of ding.teile) { const n = l.length, w = n * 2.4, r = 0.07 + 0.014 * n, q = mitte(t); t.p = [R3(cx + Math.cos(w) * r - q[0]), R3(unten + tiefe(t)), R3(cz + Math.sin(w) * r - q[2])]; t.d = 1; delete t.salz; l.push(t); } k.neu('boden/' + h.id); return true;
 }
 
-/** Jemand wird vom Brett weggerissen (gepackt, umgehauen, Verbindung weg), und seine Stücke hängen noch in der Luft: Sein Browser lässt sie fallen, oder der eines andern (setzen) */
+/** Jemand wird vom Brett weggerissen (gepackt, umgehauen, Verbindung weg), und seine Stücke hängen noch in der Luft: Der Browser eines Kollegen lässt sie fallen (setzen). Sein eigener nur, wenn sonst niemand da ist: Von dem sind noch Meldungen unterwegs, die von eben erzählen */
 export function nochOben(k, s, id) {
-  const g = k.z.gef[id]; if (STATIONEN[id]?.art !== 'brett' || !g.teile.some((t) => t.p[1] > 0.2)) return; const o = s.da ? s : k.koeche.find((x) => x.da && x.id !== s.id); if (o) g.setzen = o.id; else for (const t of g.teile) t.p[1] = Math.min(t.p[1], tiefe(t));
+  const g = k.z.gef[id]; if (STATIONEN[id]?.art !== 'brett' || k.uhr - (s.warf ?? -99) > 10 || !g.teile.some((t) => t.p[1] - tiefe(t) > 0.03)) return; const o = k.koeche.find((x) => x.id !== s.id) || (s.da ? s : null); if (o) g.setzen = o.id; else for (const t of g.teile) t.p[1] = Math.min(t.p[1], tiefe(t));
 }
