@@ -78,7 +78,7 @@ const geht = (z, sp, l, plan) => l.flatMap((x) => { const a = aktionen(z, { ...s
 export function aufgaben(z, sp, plan = planen(z)) {
   const l = [], h = sp.hand, dazu = (ziel, a, text, was) => l.push({ ziel, a, text, was }), frei = (id) => !z.gef[id].wer || z.gef[id].wer === sp.id;
   if (z.phase !== 'abend') return l; if (h?.art === 'koch' || h?.art === 'gast') return l;
-  if (h?.art === 'haube') { dazu('luxus', 'haubeheim', 'Silberhaube zurück auf den Wagen', 'haube'); return geht(z, sp, l, plan); }      // sich selber servieren schlägt niemand vor (haube.js)
+  if (h?.art === 'haube') { dazu('luxus', 'haubeheim', 'Selber servieren oder zurück auf den Wagen', 'haube'); return geht(z, sp, l, plan); }      // Der Pfeil zeigt immer zum Wagen: Ob und wo man sich serviert, entscheidet man selbst (haube.js)
   if (regeln(z.ort).ausgabe === 'fest') { festAufgaben(z, sp, dazu, frei); return geht(z, sp, l, plan); }      // Hochzeit am See (fest.js)
   if (regeln(z.ort).ausgabe === 'schoepftisch') { mensa(z, sp, dazu, frei); return geht(z, sp, l, plan); }
   huetteAufgaben(z, sp, dazu, frei, false);      // Berghütte: was drängt (das Feuer, das Fondue)

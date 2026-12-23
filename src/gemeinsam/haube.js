@@ -11,7 +11,7 @@
 //   heim  { von, t, bis }                     sie ist auf dem Weg zurück. von: [Raum, x, z, Höhe]
 // g.gafft: Er gehört gerade zur Traube, und seine Geduld steht still. 1: Er schaut von seinem Platz aus, 2: Er ist aufgestanden oder dazugekommen. g.kennt: Er ist schon einmal erschrocken.
 // Wann die Hand kommt, weiss nur die Küche (k.unter.greift). In z steht es nie: Sonst könnte man es im Browser nachlesen. Zahlen und Sprüche: HAUBE in daten.js
-import { STATIONEN, PLAN, freihalten, heraus, wegweiser } from './grundriss.js';
+import { STATIONEN, PLAN, RAUM, freihalten, heraus, wegweiser } from './grundriss.js';
 import { regeln, datenVon, gerichteVon } from './orte/index.js';
 import { hatGeraet, REICHWEITE } from './aktionen.js';
 import { istKind, panik } from './feilschen.js';
@@ -26,8 +26,13 @@ export const hatHaube = (z) => hatGeraet(z, 'haube') && !!STATIONEN.luxus;
 export const unterHaube = (z, id) => besetzt(z.haube) && z.haube.s === id;
 /** Wo sie steht, in den Massen des Gästebereichs: Mitte, Höhe, und a: die Richtung, aus der die Gäste schauen */
 export function haubenOrt(id) {
-  const st = STATIONEN[id], l = st?.art === 'pass' && Object.values(STATIONEN).find((q) => q.art === 'luke' && q.pass === id); if (!st) return null;
+  const st = STATIONEN[id], l = st?.art === 'pass' && Object.values(STATIONEN).find((q) => q.art === 'luke' && q.pass === id); if (!st || (l && !PLAN.SCHIENE)) return null;
   return l ? { pass: true, x: l.x, z: l.z, h: l.h, a: [R3(-Math.sin(PLAN.SCHIENE.blick)), R3(-Math.cos(PLAN.SCHIENE.blick))] } : { pass: false, x: st.x, z: st.z, h: st.h || 0.6, a: [0, -1] };
+}
+/** Von dieser Seite schaut man im Bild zu (quer zu a, 1 oder -1). An der Durchreiche dort, wo die Nachbarn stehen: Sie bleiben an ihrem Platz, und man sieht an ihnen vorbei. Im Ochsen so, dass man dahinter den Stammtisch sieht. Wer dazukommt, stellt sich auf die andere Seite: So sieht man alle Gesichter und die Augen im Spalt */
+export function haubenSeite(id) {
+  const o = haubenOrt(id), R = RAUM.s, q = [-o.a[1], o.a[0]]; if (o.pass && PLAN.SCHIENE.schau) return PLAN.SCHIENE.schau; const plaetze = o.pass ? PLAN.PASS.filter((p) => p !== id).map((p) => PLAN.SCHIENE.platz[p]) : Object.keys(STATIONEN).filter((t) => t !== id && STATIONEN[t].art === 'tisch' && !STATIONEN[t].stamm).map((t) => [STATIONEN[t].x, STATIONEN[t].z - 0.74]), stamm = Object.values(STATIONEN).filter((t) => t.stamm);
+  if (!o.pass && PLAN.SCHIRM) plaetze.push(PLAN.SCHIRM, PLAN.SCHIRM); const gut = (s) => { const x = o.x + q[0] * s * 2, z = o.z + q[1] * s * 2; return plaetze.reduce((n, [a, b]) => { const l = ((a - o.x) * q[0] + (b - o.z) * q[1]) * s, v = (a - o.x) * o.a[0] + (b - o.z) * o.a[1]; return n + (l > 0.2 && l < 2.4 && Math.abs(v - 0.5) < 0.9 ? (o.pass ? 0.6 : -0.6) : 0); }, -1.5 * Math.max(0, R.x0 - x, x - R.x1, R.z0 - z, z - R.z1)) + (o.pass ? 0 : stamm.filter((t) => ((t.x - o.x) * q[0] + (t.z - o.z) * q[1]) * s < 0).length * 0.2); }; return gut(1) >= gut(-1) ? 1 : -1;
 }
 const leer = (t) => !t || (t.tablett && !t.teile.length && !t.sauce.length && !t.gruen.length);      // in der Mensa liegt sein leeres Tablett schon da: Darauf sitzt es sich gut
 /** Steht er an der Durchreiche, an seinem Platz? */
@@ -95,10 +100,10 @@ function gaffen(k, g, vorne) {
 /** Ein freier Fleck in der Traube: nah an der Haube, neben dem Gast davor statt hinter seinem Rücken, links und rechts etwa gleich viele, und niemand steht in einem andern */
 function fleck(k, g) {
   const z = k.z, H = zahlen(z), o = k.unter.ort, vorne = Math.atan2(o.a[0], o.a[1]), seite = (x, y) => Math.sign((x - o.x) * o.a[1] - (y - o.z) * o.a[0]), voll = [...(o.pass ? Object.values(PLAN.SCHIENE.platz) : []), ...Object.values(z.gaeste).filter((x) => x !== g && x.raum === 's').map((x) => k.gaffer[x.id]?.ziel || [x.x, x.z])];
-  const links = Object.values(k.gaffer).reduce((a, q) => a + (q.ziel ? seite(...q.ziel) : 0), 0); let best = null, wert = 1e9;
+  const frei = haubenSeite(z.haube.z), links = Object.values(k.gaffer).reduce((a, q) => a + (q.ziel ? seite(...q.ziel) : 0), 0); let best = null, wert = 1e9;
   for (const r of H.reihen) for (let i = -7; i <= 7; i++) {
     const w = vorne + i * 0.21, x = o.x + Math.sin(w) * r, y = o.z + Math.cos(w) * r, f = freihalten('s', { x, z: y }, 0.24); if (Math.hypot(f.x - x, f.z - y) > 0.03 || voll.some(([a, b]) => Math.hypot(a - x, b - y) < H.abstand)) continue;
-    const n = r * 1.3 + Math.abs(Math.abs(i) - 2.4) * 0.16 + seite(x, y) * links * 0.3 + Math.hypot(g.x - x, g.z - y) * 0.2; if (n < wert) { wert = n; best = [R3(x), R3(y)]; }
+    const n = r * 1.3 + Math.abs(Math.abs(i) - 2.4) * 0.16 + seite(x, y) * links * 0.3 + Math.hypot(g.x - x, g.z - y) * 0.2 + (Math.abs(i) > 1 && seite(x, y) === -frei ? 1.1 : 0); if (n < wert) { wert = n; best = [R3(x), R3(y)]; }
   }
   return best;
 }

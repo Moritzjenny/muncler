@@ -166,6 +166,7 @@ export const HAUBE = {
   aufSagt: ['Oh. Nur Personal.', 'Zurück in die Küche damit.', 'Ist der überhaupt durch?', 'Den habe ich nicht bestellt.', 'Gibt es den auch ohne Schürze?', 'Auf dem Bild war er grösser.'],
   kenntVorher: ['Ach. Der schon wieder.', 'Ich weiss, was da drin ist.', 'Soll ich so tun, als wäre ich überrascht?'], kenntSagt: ['Den kenne ich schon.', 'Den kenne ich schon. Trotzdem schön.', 'Buh, ja. Und mein Essen?'],
   kindSagt: ['NOCHMAL!', 'Nochmal! Nochmal!', 'Noch höher!', 'Darf ich auch drunter?'], wieder: ['Genau das nehme ich.', 'Mein Herz! … Nochmal.', 'Einpacken, bitte.', 'So frisch bekommt man das sonst nirgends.', 'Fünf Sterne. Und einen Stuhl.', 'Ich hatte die Suppe.'],
+  rufe: ['Die kennen dich schon.', 'Einer.', 'Zwei auf einen Schreck!', 'Drei auf einen Schreck!', 'Vier auf einen Schreck!', 'Fünf auf einen Schreck!', 'Alle sechs auf einen Schreck!'],      // so viele liegen
   // Schlagzeile, wenn so viele auf einmal umgefallen sind. T: { koch, gast, n, geld }
   zeileAb: 5, zeilen: [(T) => `Überraschungsgang: ${T.koch} serviert sich selber, ${T.n} Gäste gehen zu Boden.`, (T) => `«Das Beste an der Karte war der Koch»: ${T.gast} und ${T.n - 1} andere wieder bei Bewusstsein.`, (T) => `${T.n} Gäste fallen um, ${T.geld} Franken Kleingeld bleiben liegen. Bestellt hatte das niemand.`],
 };

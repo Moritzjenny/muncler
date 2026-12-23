@@ -61,6 +61,7 @@ const PLAN = {
     // jeden Gast, von draussen jeden Koch, der im Gang steht (fürs Bild)
     durch: { dz: KZ - GZ, gast: -99, koch: 0.5, x: [-1.9, 1.1], y: [0.9, 1.95] },
     schlange: (i) => [-0.85 - i * 0.7, STEH - 0.05],
+    schau: -1,                                              // Silberhaube: Von links schaut man zu, rechts steht die Kasse im Bild
     herein: [EIN[1], EIN[2], [-4.3, STEH - 0.05]],
     stehplatz: (x, z) => [x, z - 0.62],                      // hinter dem Stehtisch: So schaut er beim Essen zum Wagen
     zumSitz: (x, z) => [[0.4, 0.55], [neben(x), 0.55], [neben(x), z], [x, z]],

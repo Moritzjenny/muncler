@@ -1,7 +1,7 @@
 // Ich-Sicht: die eigenen Hände. Zwei schwebende Hände mit Ärmelansatz, ohne Arme. Sie halten, was man trägt, greifen zu,
 // stossen die Schwingtür auf, werfen und schlenkern beim Gehen. Bewegt wird nur mit Rechnung: Jede Hand hat ein Ziel
 // (Ort, Drehung, wie weit die Finger gekrümmt sind) und gleitet dorthin.
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Euler, Group, Matrix4, Mesh, MeshLambertMaterial, Quaternion, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Euler, Group, Matrix4, Mesh, MeshLambertMaterial, Quaternion, Vector3 } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
 import { messer, wender, kelle, schwamm } from './geraete.js';
@@ -136,6 +136,11 @@ function hand(haut, schuerze) {
   return { g, biegen: handform(g, haut) };
 }
 
+/** Die linke Hand eines Gasts, der nach dem Knauf der Silberhaube greift (haubenbild.js). aermel: seine Farbe als [r, g, b] */
+export function greifhand(haut, aermel) {
+  const g = new Group(), innen = new Group(), S = bauen((b) => { b.in(() => { b.drehX(P2); b.mass(0.86, 1, 1); b.mit(aermel ? stoff(new Color(...aermel).getHex()) : WEISS).dreh([[0.034, 0.006], [0.052, 0.012], [0.056, 0.022], [0.054, 0.05], [0.07, 0.6]], 14, { boden: true }); }); }); innen.scale.x = -1; innen.add(S); g.add(innen); const biegen = handform(innen, haut); return { g, biegen };
+}
+
 // Haltungen der rechten Hand: [x, y, z, rx, ry, rz, Finger 0–1, Daumen 0–1, Daumenspitze]. Die linke spiegelt x, ry und rz.
 // Daumenspitze (darf fehlen): um so viel ist das vordere Daumenglied weiter oder weniger weit gebeugt. Mit einem weit herübergelegten Daumen (über 1)
 // und gestreckter Spitze (negativ) liegt er quer über dem, was die Finger von der anderen Seite umfassen.
@@ -162,7 +167,7 @@ export const HALTEN = {
   scheit: { r: [0.2, -0.07, 0.06, 0.2, 0.5, -1.2, 0.2, 0.9, -1.2], l: 'spiegel' },
   // Lagerhalle: die Geräte. Alle trägt man mit beiden Händen an den Seiten, die Hände weiter unten als die Mitte
   wecker: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spender: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
-  schneider: { r: [0.205, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, kiste: { r: [0.15, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, fritteuse: { r: [0.18, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spueler: { r: [0.21, 0.2, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
+  schneider: { r: [0.205, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, kiste: { r: [0.15, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, haube: { r: [0.335, -0.155, 0, 0.6, 0.4, 0.2, 0.35, 0.6], l: 'spiegel' }, buh: { r: [0.41, 0.03, -0.56, 1.25, -0.2, 1.0, 0, 0], l: 'spiegel' }, fritteuse: { r: [0.18, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spueler: { r: [0.21, 0.2, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
 };
 
 // Die schnellen Handgriffe (flink.js): Werkzeug und Weg. Das Werkzeug steckt nur so lange in der rechten Faust. achsen: wohin x, y und z des Werkzeugs in der Hand zeigen, ort: wo es in ihr sitzt.
@@ -227,6 +232,7 @@ export class Haende extends Group {
         else if (G.art === 'wurf') z = [m(z[0], 0.2), m(z[1], 0.0), m(z[2], -0.7), m(z[3], 0.95), z[4], m(z[5], 1.2), 0.02, 0];
         else if (!H) z = [m(z[0], 0.17), m(z[1], -0.06), m(z[2], -0.64), m(z[3], 1.2), m(z[4], 0.15), m(z[5], 1.4), 0.05, 0];      // stossen: Handflächen nach vorne, Daumen zueinander
       }
+      if (o.ding === 'buh') { z[5] += Math.sin(t * 33 + i * 1.4) * 0.26; z[1] += Math.sin(t * 27 + i) * 0.012; }      // aus der Silberhaube gesprungen: Die Hände flattern vor Freude
       const weg = flink?.[i ? 'r' : 'l'], Z = this.ziel || MITTE; if (weg) { z = unterwegs(weg, this.griff.t); z[0] += Z[0] * k; z[1] += Z[1]; z[2] += Z[2]; }
       if (schrubbt) { const w = t * 15 + i * 2.2; z = [0.085 + Math.cos(w) * 0.05 + Z[0] * k, Z[1] + Math.sin(w * 2) * 0.008, Z[2] + 0.05 + Math.sin(w) * 0.045, 0.2, 0.35, 1.35, i ? 0.6 : 0.25, 0.4]; }
       const ist = this.ist[i], u = weg ? Math.min(1, dt * 45) : o.straff && H ? 1 : Math.min(1, dt * (a > 0 ? 26 : 13)); ist[0] += (z[0] * k - ist[0]) * u; for (let n = 1; n < 8; n++) ist[n] += (z[n] - ist[n]) * u; ist[8] = (ist[8] || 0) + ((z[8] || 0) - (ist[8] || 0)) * u;

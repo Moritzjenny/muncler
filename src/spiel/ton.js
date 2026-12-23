@@ -48,6 +48,9 @@ export class Ton {
   /** ZACK: in welchem Raum stehen die Ohren? */
   raum(r, sofort) { this.wo = r; if (!this.c) return; const z = sofort ? 0.001 : 0.035, k = this.kanal; for (const q of ['k', 's']) { const hier = q === r, [voll, rest, f] = DURCH[q]; this.hin(k[q].aus.gain, hier ? voll : rest, z); this.hin(k[q].tief.frequency, hier ? 18000 : f, z); } }
 
+  /** Unter der Silberhaube: Alles klingt wie durch Metall. Nah ist nur noch das eigene Herz */
+  dumpf(an) { if (!this.c || !!this.gedaempft === an) return; this.gedaempft = an; if (!an) { this.raum(this.wo); return; } for (const q of ['k', 's']) { this.hin(this.kanal[q].aus.gain, q === this.wo ? 0.5 : 0.08, 0.05); this.hin(this.kanal[q].tief.frequency, 330, 0.05); } }
+
   /** Die Schwingtür ist kurz offen: Der andere Raum schwappt herein */
   tuerOffen() { if (!this.c) return; const q = this.wo === 'k' ? 's' : 'k', k = this.kanal[q], t = this.c.currentTime, [, l, zu] = DURCH[q]; for (const [p, a, b] of [[k.tief.frequency, 3800, zu], [k.aus.gain, 0.75, l]]) { p.cancelScheduledValues(t); p.setTargetAtTime(a, t, 0.02); p.setTargetAtTime(b, t + 0.3, 0.12); } }
 
@@ -219,6 +222,11 @@ export class Ton {
       case 'klatsch': W(0, 1, 950, 0.09, 0.8); W(0.02, 0.5, 2700, 0.07, 0.8); this.ton_(t, 230, 70, 0.13, 0.7 * k, 'sine', z); break;
       case 'schluck': for (let i = 0; i < 3; i++) { const f = 210 + i * 40; this.ton_(t + i * 0.13, f, f * 2, 0.07, 0.45 * k, 'sine', z); } break;
       case 'buh': this.ton_(t, 210, 95, 0.42, 0.75 * k, 'sawtooth', z); this.ton_(t, 105, 60, 0.42, 0.6 * k, 'sine', z); W(0, 0.5, 500, 0.3, 0.6); break;
+      // Silberhaube: Silber, das lange nachschwebt (n: 0 aufnehmen und abstellen, 1 sie sitzt oder fliegt, 2 «DONG!», auf einen Kopf); wie sie auf dem Rand rollt, wie sie auf dem Wagen austrudelt, und ein Stück Trommelwirbel (n: Je mehr zuschauen, desto höher)
+      case 'haube': { const [f, d, l] = [[1290, 0.9, 0.1], [840, 2.3, 0.2], [370, 2.9, 0.36]][n] || [1290, 0.9, 0.1]; for (const m of [1, 1.007]) this.glocke(t, f * m, d, l * k, z, [1, 1.51, 2.43, 3.77]); W(0, n ? 0.5 : 0.2, 3600, 0.04); if (n > 1) this.ton_(t, 190, 72, 0.22, 0.9 * k, 'sine', z); break; }
+      case 'haubeRollt': for (let i = 0; i < 17; i++) { const h = 0.5 + 0.5 * Math.sin(i * 1.9); this.glocke(t + i * 0.115, 960 + h * 140, 0.16, (0.04 + 0.05 * h) * k, z, [1, 1.51, 2.43]); W(i * 0.115, 0.1 + 0.12 * h, 1500, 0.1, 1.4); } break;
+      case 'haubeAus': { let a = 0; for (let i = 0; i < 13; i++) { this.glocke(t + a, 1180 + i * 22, 0.2, 0.12 * k * (1 - i * 0.045), z, [1, 1.51, 2.43]); a += 0.1 * 0.8 ** i + 0.01; } this.glocke(t + a, 1290, 1.2, 0.12 * k, z, [1, 1.51, 2.43]); break; }
+      case 'wirbel': for (let i = 0; i < 9; i++) W(i * 0.055 + Z(0, 0.012), 0.34 + 0.12 * (i % 2), 230 + n * 90, 0.06, 1.1); break;
       case 'muell': W(0, 0.5, 420, 0.14, 0.8); this.glocke(t + 0.06, 330, 0.3, 0.2 * k, z, [1, 1.6, 2.3]); break;
       case 'geld': this.glocke(t, 1568, 0.5, 0.2 * k, z, [1, 2]); this.glocke(t + 0.09, 2093, 0.7, 0.24 * k, z, [1, 2]); W(0, 0.2, 6000, 0.05); break;
       case 'sternplus': [76, 79, 83, 88].forEach((n, i) => this.glocke(t + i * 0.07, hz(n), 0.5, 0.2 * k, z, [1, 2])); break;
