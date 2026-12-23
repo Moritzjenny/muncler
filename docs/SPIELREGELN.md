@@ -415,7 +415,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 | Mopp | die Füsse wegwischen | fällt um, rutscht weg und lässt alles fallen |
 | Weinflasche | Wein einflössen (kostet ein Glas) | 14 s Schwips: Das Bild schwankt, man läuft Bögen, hat Schluckauf, und im Minispiel zittert die Flasche |
 | Hummer | den Hummer ansetzen | er hängt 4 s am Hintern: Man rennt im Zickzack, das Minispiel geht zu. Danach lässt er los und ist frei |
-| Flambierbrenner | anzünden | seine Mütze brennt: Er rennt und kann nicht stehen bleiben, bis er Wasser findet (siehe «Feilschen und Luxus»). Brennt er schon, hilft nur noch der Löscher |
+| Flambierbrenner | anzünden | seine Mütze brennt: Er rennt und kann nicht stehen bleiben, bis er Wasser findet (siehe «Feilschen und Luxus»). Brennt er schon, hilft nur noch der Löscher, und solange lässt sich im selben Raum auch kein Brenner vom Wagen nehmen |
 | nichts nötig | «BUH!» rufen (`T`, dann `7`) | wer näher als 1.9 m steht, erschrickt: Ein Stück hüpft aus der Hand oder vom Teller; im Minispiel hüpft alles, und die Flasche kippt |
 | etwas werfen | treffen | wer keine Hand frei hat, fängt nicht: Essen und Wein geben 40 s einen Fleck auf der Jacke, Teller, Löscher und Mopp hauen um, der Hummer beisst sich fest, der Flambierbrenner zündet an |
 

@@ -33,9 +33,11 @@ const faengt = (z, s) => !(s.liegt > 0) && !s.traeger && !s.fliegt && !brennt(s,
 export function flammbar(z, id) { const t = tellerBei(z, id), st = STATIONEN[id]; return t?.art === 'teller' && !t.dreckig && t.teile?.length && (feilGast(z, id) || (t.fertig && !z.gef[st.pass || id].wer)) ? t : null; }
 
 // ---------- Knöpfe ----------
+/** Brennt neben einem ein Kollege, greift man nach dem Löscher und nicht nach dem Brenner (an der Chilbi hängen beide am selben Fleck) */
+const kollegeBrennt = (z, sp) => Object.values(z.sp).some((o) => o.id !== sp.id && o.raum === sp.raum && brennt(o, z.t));
 export function brennerAktionen(z, sp, id, l) {
   if (!hatBrenner(z) || sp.mini) return l; const h = sp.hand;
-  if (STATIONEN[id]?.art === 'luxus') return h?.art === 'brenner' ? [A('zurueck', 'Zurückhängen')] : !h && z.geraete.brenner ? [...l, A('brenner', 'Brenner nehmen')] : l;
+  if (STATIONEN[id]?.art === 'luxus') return h?.art === 'brenner' ? [A('zurueck', 'Zurückhängen')] : !h && z.geraete.brenner && !kollegeBrennt(z, sp) ? [...l, A('brenner', 'Brenner nehmen')] : l;
   if (h?.art !== 'brenner') return l; const t = flammbar(z, id), g = z.gaeste[z.gef[id]?.gast]; if (!t) return l;
   return [A('flammen', t.flamme >= zahlen(z).dauer ? 'Flambieren (teurer wird es nicht)' : 'Flambieren (gedrückt halten)'), ...(g?.zustand === 'wartet' && t === z.gef[id].teller ? [A('reichen', `Teller für ${g.name} hinüberschieben`)] : []), ...l];      // Tablettschiene: schieben geht auch mit einer Hand
 }

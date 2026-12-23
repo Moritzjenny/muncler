@@ -5,8 +5,8 @@ import { Kueche } from '../src/gemeinsam/kueche.js';
 import { BRENNER as B, FEILSCHEN as F, GERICHTE, GERAETE, STREICHE } from '../src/gemeinsam/daten.js';
 import { LEITER, FINALE, ORTE, regeln } from '../src/gemeinsam/orte/index.js';
 import { PROBEN } from '../src/gemeinsam/proben/index.js';
-import { amOrt, PLAN, STATIONEN, freihalten, vorTuer } from '../src/gemeinsam/grundriss.js';
-import { aktionen, abstand, steht, plagbar, packbar } from '../src/gemeinsam/aktionen.js';
+import { amOrt, PLAN, RAUM, STATIONEN, freihalten, vorTuer } from '../src/gemeinsam/grundriss.js';
+import { aktionen, abstand, steht, plagbar, packbar, bestesZiel, REICHWEITE } from '../src/gemeinsam/aktionen.js';
 import { hinweis } from '../src/gemeinsam/hinweis.js';
 import { griff, schreck } from '../src/gemeinsam/feilschen.js';
 import { hummerDaheim, luxusMal, zusatz, lockt } from '../src/gemeinsam/luxus.js';
@@ -104,6 +104,10 @@ test('Zisch! Die Spüle, eine Pfütze oder der Löscher machen es sofort aus', (
   { const x = kueche(), { k, z, s } = x, q = STATIONEN.spuele; zuendeAn(x); Object.assign(s, { hand: teller('portion'), x: q.x, z: q.z + 0.8 }); assert.ok(abstand(z, s, 'spuele') < B.spuele[0]); laufe(k, B.merkt + 0.3); assert.equal(x.e('brandAus').length, 0, 'mit einem Teller kommt er an der Spüle vorbei'); s.z = q.z + 0.5; laufe(k, 0.1); assert.equal(x.e('brandAus')[0].wie, 'spuele', 'ausser er will wirklich hin'); }
   { const x = kueche(), { k, z, s } = x; zuendeAn(x); Object.assign(s, { x: 0, z: 2.2 }); laufe(k, B.merkt + 0.1); k.pfuetze('k', 0.1, 2.2, 'sauce'); const n = Object.keys(z.pfuetzen).length; laufe(k, 0.1); assert.equal(x.e('brandAus')[0].wie, 'pfuetze'); assert.equal(Object.keys(z.pfuetzen).length, n - 1, 'der Boden ist wieder trocken'); assert.equal(s.liegt, 0, 'und er steht noch'); laufe(k, 1); assert.equal(s.liegt, 0); }
   { const x = kueche({ n: 2 }), { k, z, s, o } = x; zuendeAn(x, x.s); Object.assign(s, { x: 0, z: 2.2 }); laufe(k, 1.2); s.schonung.schaum = z.t + 99; o.hand = { art: 'loescher' }; z.geraete.loescher = false; Object.assign(o, { raum: 'k', x: 0, z: 1.3, w: 0 }); assert.deepEqual([plagbar(z, o)?.wen, plagbar(z, o)?.art], ['p0', 'schaum'], 'wer brennt, darf immer eingeschäumt werden'); k.befehl('p1', { t: 'plagen', wen: 'p0' }); laufe(k, 0.1); assert.equal(x.e('brandAus')[0].wie, 'schaum'); assert.ok(s.schaum <= z.t + B.schaum); }
+});
+test('Brennt ein Kollege, greift man nach dem Löscher und nicht nach dem Brenner, auch an der Chilbi, wo beide am selben Fleck hängen', () => {
+  const x = kueche({ ort: 'chilbi', n: 2 }), { z, s, o } = x, q = STATIONEN.loescher, R = RAUM.k, was = () => { const l = {}; for (let u = R.x0 + 0.3; u < R.x1 - 0.2; u += 0.15) for (let v = R.z0 + 0.3; v < R.z1 - 0.2; v += 0.15) { const p = { ...s, raum: 'k', x: u, z: v, w: Math.atan2(q.x - u, q.z - v) }, f = freihalten('k', { x: u, z: v }, 0.27); if (Math.hypot(f.x - u, f.z - v) > 0.03 || abstand(z, p, 'loescher') > REICHWEITE) continue; const b = bestesZiel(z, p, true); l[b?.id] = (l[b?.id] || 0) + 1; } return l; };
+  s.hand = null; Object.assign(o, { raum: 'k', x: q.x - 1.5, z: q.z }); assert.ok(was().luxus > 0, 'sonst nimmt man von hier den Brenner'); o.brennt = z.t + 5; const l = was(); assert.ok(l.loescher > 20, JSON.stringify(l)); assert.equal(l.luxus, undefined); o.raum = 's'; assert.ok(was().luxus > 0, 'brennt er nebenan, darf man ihn nehmen');
 });
 test('Fangis: Wen er berührt, dem gehört das Feuer', () => {
   const x = kueche({ n: 2 }), { k, z, s, o } = x; Object.assign(o, { raum: 'k', x: -3, z: 2.2 }); zuendeAn(x); Object.assign(s, { x: 0, z: 2.2 }); Object.assign(o, { x: 0.5, z: 2.2 }); laufe(k, B.weiterAb - 0.2); assert.ok(brennt(s, z.t) && !brennt(o, z.t), 'zuerst rennt er ein Stück: Sonst ginge das Feuer gleich an den zurück, der ihn angezündet hat'); laufe(k, 0.4); assert.ok(!brennt(s, z.t) && brennt(o, z.t)); assert.deepEqual([x.e('brandAus')[0].wie, x.e('brand')[1].wen, x.e('brand')[1].wer, x.e('brand')[1].wie], ['weiter', 'p1', 'p0', 'weiter']); laufe(k, 2); assert.equal(x.e('brand').length, 2, 'zurückgeben kann er es nicht: Der andere hat eben erst gebrannt');
