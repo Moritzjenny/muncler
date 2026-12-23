@@ -170,7 +170,7 @@ export class Ton {
   giessen(x) { if (this.c && this.giesst !== x) { this.giesst = x; this.hin(this.dauer.giessen.gain, x * 0.3, 0.03); } }
   /** Der Flambierbrenner zischt, und je länger er schon brennt (heiss, 0 bis 1), desto tiefer röhrt er. brand: Irgendwo brennt eine Mütze */
   brenner(x, heiss) { const s = x.toFixed(1) + heiss.toFixed(1); if (!this.c || s === this.brennSig) return; this.brennSig = s; this.hin(this.dauer.duese.gain, x * (0.12 + 0.1 * heiss), 0.03); this.hin(this.dauer.roehrt.gain, x * (0.12 + 1.1 * heiss), 0.04); }
-  brand(x) { const s = x.toFixed(1); if (!this.c || s === this.brandSig) return; this.brandSig = s; this.hin(this.dauer.muetze.gain, x * 1.5, 0.08); }
+  brand(x) { const s = x.toFixed(1); if (!this.c || s === this.brandSig) return; this.brandSig = s; this.hin(this.dauer.muetze.gain, x * 1.1, 0.08); }
   herd(pfannen, feuer, qualm = 0) { if (!this.c) return; const warnt = feuer ? 2 : qualm ? 1 : 0; if (warnt > (this.brennt || 0)) this.piep = this.c.currentTime + (feuer ? 1.6 : 0.3); this.brennt = warnt; const s = pfannen + '/' + feuer; if (s === this.herdSig) return; this.herdSig = s; this.hin(this.dauer.herd.gain, Math.min(0.34, pfannen * 0.13)); this.hin(this.dauer.feuer.gain, Math.min(1.4, feuer * 0.8)); }
 
   // ---------- einzelne Klänge ----------
@@ -195,8 +195,8 @@ export class Ton {
       case 'zuendet': W(0, 0.7, 4200, 0.02, 2); W(0.08, 0.7, 4600, 0.02, 2); W(0.11, 0.8, 480, 0.3, 0.6); this.ton_(t + 0.11, 135, 58, 0.24, 0.5 * k, 'sine', z); break;
       case 'hust': for (const d of [0, 0.12, 0.2]) { W(d, 0.9, 760, 0.06, 0.9); this.ton_(t + d, 190 - d * 200, 80, 0.07, 0.4 * k, 'square', z); } W(0.26, 0.5, 2600, 0.24, 0.6); break;
       case 'wuff': W(0, 1, 420, 0.45, 0.5); W(0.02, 0.7, 1500, 0.36, 0.6); this.ton_(t, 210, 46, 0.4, 0.9 * k, 'sine', z); break;
-      case 'pff': W(0, 0.45, 2300, 0.2, 0.6); W(0.06, 0.2, 900, 0.16, 0.8); break;
-      case 'applaus': for (let i = 0, l = 16 + Math.min(4, n) * 8; i < l; i++) { const u = i / l; W(u * 2.1 + Z(0, 0.06), Z(0.2, 0.42) * (u < 0.7 ? 1 : (1 - u) * 3.3), Z(900, 1900), 0.03, 1.1); } break;
+      case 'pff': W(0, 0.6, 2300, 0.22, 0.6); W(0.06, 0.35, 900, 0.18, 0.8); break;
+      case 'applaus': for (let i = 0, l = 16 + Math.min(4, n) * 8; i < l; i++) { const u = i / l; W(u * 2.1 + Z(0, 0.06), Z(1, 1.9) * (u < 0.7 ? 1 : (1 - u) * 3.3), Z(900, 1900), 0.036, 0.9); } break;
       case 'platsch': W(0, 0.8, 620, 0.16, 0.9); W(0.03, 0.35, 1900, 0.12, 0.8); this.ton_(t, 340, 90, 0.16, 0.5 * k, 'sine', z); break;
       case 'wusch': W(0, 0.5, 900, 0.22, 1.1); W(0.05, 0.3, 1800, 0.18, 1.1); break;
       case 'schrubb': W(0, 0.35, Z(2200, 3400), 0.09, 1.4); break;
