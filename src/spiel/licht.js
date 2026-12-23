@@ -68,7 +68,13 @@ const FS_LICHT = `#include <lights_fragment_begin>
     irradiance = mix(irradiance, raumlichtAus(nR) * sondenHell, da);
     float hier = mix(1.0, clamp(dot(vec3(vProbeR.x, vProbeG.x, vProbeB.x), vec3(0.3, 0.55, 0.15)), 0.5, 1.4), da); reflectedLight.directDiffuse *= hier; reflectedLight.directSpecular *= hier;
     // Fällt hier die Sonne durchs Fenster? Das ist die teuerste Frage von allen: nur stellen, wo die Antwort zählt, also im Raum und auf Seiten, die zur Sonne schauen. Die Landschaft vor dem Speisewagen kostete sonst die halbe Bildzeit
-    float zur = dot(nR, sonneZur); if (fensterZahl > 0.0 && da > 0.0 && zur > 0.0) reflectedLight.directDiffuse += BRDF_Lambert(material.diffuseColor) * sonneFarbe * (2.2 * zur * sonnenfleck(vRaumort.xyz)); }
+    // (Metall wirft kein mattes Licht zurück, es spiegelt nur: diffuseContribution. Mit diffuseColor sah Silber in der Sonne aus wie Porzellan)
+    #ifdef STANDARD
+      vec3 matt = material.diffuseContribution;
+    #else
+      vec3 matt = material.diffuseColor;
+    #endif
+    float zur = dot(nR, sonneZur); if (fensterZahl > 0.0 && da > 0.0 && zur > 0.0) reflectedLight.directDiffuse += BRDF_Lambert(matt) * sonneFarbe * (2.2 * zur * sonnenfleck(vRaumort.xyz)); }
 #endif`;
 const FS_SPIEGEL = `#include <lights_fragment_maps>
 #if defined( RE_IndirectSpecular )
