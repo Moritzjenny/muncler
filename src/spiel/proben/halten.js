@@ -62,8 +62,8 @@ const bald = (was, ms) => setTimeout(() => { if (tisch) was(); }, ms);
 const eng = () => innerWidth <= 640 || innerHeight <= 520, schrift = (n, welt) => (15 + Math.min(10, n) * 2.1) * (welt.ichSicht ? 1 : 0.72) * (eng() ? 0.82 : 1);
 
 // ---------- Platz auf dem Bildschirm ----------
-// Wer Hunger hat und was jemand sagt, soll man immer lesen können: «Hunger!» weicht allem aus, was fest am Rand steht, die Sprechblasen auch noch dem, und der Knopf beim Gast der Tastenhilfe, dem eigenen Preis und den eigenen Worten. Auf dem Handy gibt es ihn nicht: Dort steht dasselbe gross unter dem Daumen, und er läge nur auf Gesichtern und Kartoffeln
-let oben = [], unten = [], messUhr = 0, knopfBreit = 170, knopfDy = 0, hungerDy = {}, duDy = 0;
+// Wer Hunger hat und was jemand sagt, soll man immer lesen können: «Hunger!» weicht allem aus, was fest am Rand steht, die Sprechblasen auch noch dem, und der Knopf beim Gast der Tastenhilfe, allen Preisen und den eigenen Worten. Auf dem Handy gibt es ihn nicht: Dort steht dasselbe gross unter dem Daumen, und er läge nur auf Gesichtern und Kartoffeln
+let oben = [], unten = [], messUhr = 0, knopfBreit = 170, knopfDy = 0, knopfIst = 0, knopfBei = '', hungerDy = {}, duDy = 0;
 const kiste = (e) => { const r = e && !e.hidden && e.getBoundingClientRect(); return r && r.width ? [[r.left, r.top, r.right, r.bottom]] : []; };
 /** Misst, was fest steht. Das kostet, darum nur ein paar Mal in der Sekunde */
 function messen(dt) {
@@ -191,7 +191,7 @@ export const HALTEN = {
   /** Wo der Knopf beim Gast steht: vor seinem Bauch, von oben gesehen unter seinen Füssen und denen des Kochs. Gesicht, Kartoffel und Preis bleiben frei */
   knopf(welt, id) {
     const f = id.startsWith('g:') && welt.gaeste.get(id.slice(2)); if (!f) return null; const { ich } = welt.draht, { x, z } = f.position, p = welt.ichSicht ? welt.schirm(x + Math.sin(f.w) * 0.35, 0.36, z + Math.cos(f.w) * 0.35) : welt.schirm(x, 0, z); if (!p) return [x, 0.36, z]; let X = Math.max(90, Math.min(welt.b - 90, p.x)), Y = p.y;
-    if (welt.ichSicht) { Y = Math.min(welt.h - 60, Y); Y += knopfDy = ausweichen([X - knopfBreit / 2, Y - 40, X + knopfBreit / 2, Y + 4], unten, knopfDy, welt.h - 56); } else { const q = welt.schirm(ich.x, 0, ich.z); Y = Math.max(Y, q && Math.abs(q.x - X) < 130 && q.y > Y - 70 ? q.y : 0) + 46; }
+    if (welt.ichSicht) { Y = Math.min(welt.h - 60, Y); knopfDy = ausweichen([X - knopfBreit / 2, Y - 40, X + knopfBreit / 2, Y + 4], unten.concat([...marken].flatMap(([k, r]) => (k[0] === 'k' ? [r.wo] : []))), knopfBei === id ? knopfDy : 0, welt.h - 56); Y += knopfIst = knopfBei === id ? knopfIst + (knopfDy - knopfIst) * 0.4 : knopfDy; knopfBei = id; } else { const q = welt.schirm(ich.x, 0, ich.z); Y = Math.max(Y, q && Math.abs(q.x - X) < 130 && q.y > Y - 70 ? q.y : 0) + 46; }
     ORT.set((X / welt.b) * 2 - 1, 1 - (Y / welt.h) * 2, 0.5).unproject(welt.kamera); return [ORT.x, ORT.y, ORT.z];
   },
   haltung(g) {
@@ -248,7 +248,7 @@ export const HALTEN = {
       case 'klappert': if (tisch) { tisch.userData.wackelt = zeit; laut('topfdeckel', 0.5 * nah(0, -0.4) + 0.12); bald(() => laut('topfdeckel', 0.4 * nah(0, -0.4) + 0.1), 210); } break;
       case 'topfwurf': if (tisch) { tisch.userData.springt = zeit; laut('boing', 0.8); T.puff(0, 1.25, -0.4, 9, FARBE.HELL, 0.8); } break;
       case 'magenknurrt': laut('frage', 0.9); if (erstmals('hunger')) stempeln('Jemand hat Hunger!', 'Nur er zahlt. Je mehr Hände, desto mehr.', 2300); break;
-      case 'verkauft': if (f) { const v = ich.id === m.wer; D.mampf = { n: m.n, v: m.g * 1 || 0 }; zahl(welt, f.position.x, 1.35, f.position.z, `+${m.geld} Fr.`, 22 + m.n * 5, 'halt-plus'); laut('kasse', 0.9); laut('knabber', 0.8); if (m.n >= 5) { laut('gut', 0.7); T.sterne(f.position.x, 1.3, f.position.z, 6 + m.n * 2); } if (m.n >= 8) stempeln(`${m.geld} Franken!`, `${m.n} Hände, eine Kartoffel.${m.wer ? ` Verkauft von ${v ? 'dir' : z.sp[m.wer]?.name}.` : ''}`, 1500); } break;
+      case 'abgekauft': if (f) { const v = ich.id === m.wer; D.mampf = { n: m.n, v: m.g * 1 || 0 }; zahl(welt, f.position.x, 1.35, f.position.z, `+${m.geld} Fr.`, 22 + m.n * 5, 'halt-plus'); laut('kasse', 0.9); laut('knabber', 0.8); if (m.n >= 5) { laut('gut', 0.7); T.sterne(f.position.x, 1.3, f.position.z, 6 + m.n * 2); } if (m.n >= 8) stempeln(`${m.geld} Franken!`, `${m.n} Hände, eine Kartoffel.${m.wer ? ` Verkauft von ${v ? 'dir' : z.sp[m.wer]?.name}.` : ''}`, 1500); } break;
       case 'abgenommen': laut('schnapp', 0.6); break; case 'gedrueckt': laut('nimmt', 1); if (m.wer === ich.id) { laut('huch', 0.4); if (erstmals('gedrueckt')) stempeln('Halten Sie mal!', 'Auch deine Hände sind frei. Kochhände zählen aber nicht.', 2100); } break;
       case 'zugesperrt': if (m.wer === ich.id) stempeln('Geschlossen!', 'Dahinter suchen sie noch die Torte.', 1900); break;
       case 'verbrannt': laut('zisch', 1); if (m.wer === ich.id) { stempeln('AU!', '', 750, true); welt.wackel = Math.max(welt.wackel, 0.4); } { const s = welt.figuren.get(m.wer); if (s) { s.panikBis = zeit + 0.7; s.hopsBis = zeit + 0.2; } } break;

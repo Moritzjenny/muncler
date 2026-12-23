@@ -123,7 +123,7 @@ export function nimmt(k, g, d, von, wie = 'gegeben') {
   const z = k.z, t = z.t, n = haende(d), S = z.halten, koch = z.sp[von];
   if (g.hunger) {
     const fr = preis(n); z.geld += fr; k.neu('geld'); g.hunger = 0; g.tut = 'isst'; g.seit = R3(t); g.bis = R3(t + H.isst); k.zurueck.push(t + H.wieder); S.satt++; if (n > S.teuerste) S.teuerste = n; k.neu('halten'); neu(k, g);
-    k.ereignis('verkauft', { g: g.id, n, geld: fr, wer: koch?.id || null, wie }); if (koch) sprich(k, koch, 'verkaufen'); spaeter(k, 0.9, () => { if (!(g.liegt > 0)) sprich(k, g, n >= H.pfeift ? 'heiss' : n > 2 ? 'gut' : 'billig', { muss: true, n, zeit: 2.6 }); }); return;      // zuerst klingelt die Kasse, dann kaut er, dann urteilt er
+    k.ereignis('abgekauft', { g: g.id, n, geld: fr, wer: koch?.id || null, wie }); if (koch) sprich(k, koch, 'verkaufen'); spaeter(k, 0.9, () => { if (!(g.liegt > 0)) sprich(k, g, n >= H.pfeift ? 'heiss' : n > 2 ? 'gut' : 'billig', { muss: true, n, zeit: 2.6 }); }); return;      // zuerst klingelt die Kasse, dann kaut er, dann urteilt er. Nicht «verkauft»: So heisst es schon beim Feilschen (feilschen.js), und das Hauptspiel suchte dann ein Gericht dazu
   }
   g.haelt = d; g.von = von; schneiden(k, g, t); if (wie === 'anfang') return; k.ereignis('gehalten', { g: g.id, n, von, wie });
   if (wie === 'boden') sprich(k, g, 'hebt'); else if (g.eigen !== 'toni' && n < H.pfeift) sprich(k, g, koch || k.r() < 0.6 ? 'nimmt' : 'schneidet');
