@@ -22,9 +22,9 @@ export const STURZ = {
   // Steif wie ein Brett: Bis zuletzt rührt sich gar nichts
   brett: { tu() {} },
   // Ein gefällter Baum: erst kaum, dann immer schneller, und es knarrt
-  baum: { ton: ['knarr', 0.8], tu(f, s, u) { steif(f, s, u); f.alles.rotation.x = -0.62 * u ** 2.6; f.kopf.rotation.set(0.1 * u, 0, 0); f.pupillen.position.set(0, 0, 0); f.glanz.position.set(0, 0, 0); } },
+  baum: { ton: ['knarr', 1.8], tu(f, s, u) { steif(f, s, u); f.alles.rotation.x = -0.62 * u ** 2.6; f.kopf.rotation.set(0.1 * u, 0, 0); f.pupillen.position.set(0, 0, 0); f.glanz.position.set(0, 0, 0); } },
   // Eine Münze, die ausläuft: Er kreiselt auf den Absätzen, immer weiter, und zuletzt zeigt er nach hinten
-  kreisel: { ton: ['kreisel', 0.8], tu(f, s, u) { steif(f, s, u); const a = 0.3 * u ** 0.6, w = 2 * PI * Math.max(2, Math.round(s.dauer * 3)) * u ** 1.3; f.alles.rotation.set(-a * Math.cos(w), 0, a * Math.sin(w)); f.kopf.rotation.set(0, 0, 0); } },
+  kreisel: { ton: ['kreisel', 2], tu(f, s, u) { steif(f, s, u); const a = 0.3 * u ** 0.6, w = 2 * PI * Math.max(2, Math.round(s.dauer * 3)) * u ** 1.3; f.alles.rotation.set(-a * Math.cos(w), 0, a * Math.sin(w)); f.kopf.rotation.set(0, 0, 0); } },
   // Ein Ballon, den jemand loslässt: Er bläht sich auf, saust durch die Luft, überschlägt sich zweimal und wird immer dünner. Er fliegt hinter sich, vor ihm ist die Theke. Am Boden liegt er flach wie ein Teppich, bis ihn jemand weckt (platt)
   ballon: { ton: ['luftraus', 0.9], tu(f, s, u, t, welt) {
     const G = s.gross, prall = weich(0, 0.13, u), e = eng((u - 0.13) / 0.87), auf = weich(0, 0.2, e) * (1 - weich(0.72, 1, e)), w = 2 * PI * 1.6 * e, dreh = -(4 * PI + 1.25) * weich(0.02, 0.94, e), dick = 1 - weich(0, 0.92, e), mitte = 0.62 * G, landet = weich(0.86, 1, e); f.platt = 0;
