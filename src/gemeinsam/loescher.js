@@ -32,7 +32,7 @@ export function tank(z) { const T = z.tank; return !T ? 1 : T.an === null ? T.n 
 export const kannSpritzen = (z, s) => s?.hand?.art === 'loescher' && unfug(z) && !s.mini && !(s.liegt > 0) && !s.traeger && !s.fliegt && !(s.zwick > z.t);
 /** Für den Browser: «Schaum marsch!» zuvorderst, solange nichts Dringenderes an der Reihe ist (ein Feuer, der Haken an der Wand). ziel: was er sonst vor der Nase hätte (bestesZiel) */
 export function spritzKnopf(z, sp, ziel) {
-  if (!kannSpritzen(z, sp) || ['loeschen', 'zurueck'].includes(ziel?.aktionen[0]?.a)) return ziel; return { id: ziel?.id ?? null, aktionen: [A('spritzen', zahlen(z).knopf), ...(ziel?.aktionen || [])] };
+  if (!kannSpritzen(z, sp) || ['loeschen', 'zurueck'].includes(ziel?.aktionen[0]?.a)) return ziel; return { id: ziel?.id ?? '', aktionen: [A('spritzen', zahlen(z).knopf), ...(ziel?.aktionen || [])] };
 }
 /** Der Löscher, der gleich neben einem am Boden steht */
 const amBoden = (z, sp) => Object.values(z.boden).filter((b) => b.ding.art === 'loescher' && b.raum === sp.raum && weit(b, sp) < 1.5).sort((a, b) => weit(a, sp) - weit(b, sp))[0];
