@@ -384,6 +384,9 @@ export const TITEL = {
   geloescht: { titel: 'Feuerwehr mit Schürze', text: (n) => (n > 1 ? `${n} Brände gelöscht` : 'Das Haus steht noch'), mal: 0.8 },
   gelogen: { titel: 'Oberlügner', text: (n) => `${n}× gelogen, ${n}× geglaubt`, mal: 1.8 },
   ertappt: { titel: 'Schlechteste Ausrede', text: (n) => `${n}× gelogen, niemand hat es geglaubt`, mal: 1.8 },
+  petzt: { titel: 'Die Petze', text: (n) => `${n}× auf andere gezeigt`, mal: 0.8 },
+  schuld: { titel: 'Sündenbock vom Dienst', text: (n) => `${n}× schuld gewesen, ${n}× nichts gewusst`, mal: 0.8 },
+  geduckt: { titel: 'Aalglatt', text: (n) => `${n}× ausgewichen`, mal: 0.8 },
   erfuellt: { titel: 'Wunschfee', text: (n) => `${n} ${n > 1 ? 'Sonderwünsche' : 'Sonderwunsch'} erfüllt`, mal: 1.8 },
   abwasch: { titel: 'Tellerwäscher, bald Millionär', text: (n) => `${n} Teller geschrubbt`, mal: 5 },
   serviert: { titel: 'Oberkellner', text: (n) => `${n} Teller serviert`, mal: 4.5 },
@@ -402,6 +405,16 @@ export const TITEL = {
 export const KAFFEE = {
   dauer: 6, nehmen: 0.3, gut: [0.75, 1.15], ueber: 1.6, chance: [0, 0.3, 0.4, 0.45, 0.5], preis: 4, trinkgeld: 3, geduld: 25, durstig: 3, wach: 20, tempo: 1.3, zittern: 0.55,      // tempo, zittern: so viel schneller geht, wer selbst einen trinkt, und so stark zittert die Hand (1 = wie bei «Fünf Espresso»)
   sagt: { bestellt: ['Und einen Kaffee!', 'Dazu einen Kaffee, schwarz.', 'Und Kaffee. Viel Kaffee.'], gut: ['Der weckt Tote!', 'So muss Kaffee!', 'Merci, den brauch ich.'], knapp: ['Ist das ein Espresso?', 'Halb leer. Oder halb voll?'], voll: ['Randvoll! Den trag ich wie ein rohes Ei.', 'Hoppla, der schwappt.'], durstig: ['Und mein Kaffee?', 'Ohne Kaffee fahr ich in den Graben.'] },
+};
+
+// ---------- «Das war Ada!» (schuld.js) ----------
+// holt: so lange holt der Gast aus, tempo: so schnell fliegt es (m/s), mindestens: so lange mindestens, vor: so genau hält er vor, trifft, streift: so nah muss es an der Beschuldigten und an allen andern vorbeifliegen,
+// ruhe: danach greift er wieder nach dem Teller, geduld: so viel davon hat er wieder, wenn er sein Essen noch einmal will
+export const SCHULD = {
+  holt: 0.9, tempo: 6.5, mindestens: 0.5, vor: 0.85, trifft: 0.45, streift: 0.3, hoch: 1.25, ruhe: 1.6, geduld: 0.6,
+  sagt: ['{name}!!', 'Na warte, {name}!', '{name}? FANG!', 'So, {name}. Das gibt es zurück!', 'Immer {name}!'], eigene: ['Dafür habe ich immer eine Kartoffel dabei.', 'Die trage ich seit Tagen mit mir herum.'],
+  treffer: ['Das tat gut. Wo waren wir?', 'Volltreffer. Was kostet das?', 'So. Und jetzt: Mahlzeit!'], daneben: ['Flink, eure Küche.', 'Beim nächsten Teller treffe ich!', 'Daneben. Es tat trotzdem gut.'],
+  imWeg: ['Wer petzt, soll nicht im Weg stehen.', 'Oh. Auch recht.', 'Den Richtigen trifft es immer.'], falsch: ['Hoppla. Wer war das?', 'Falsche Schürze. Entschuldigung!', 'Einer wird es schon gewesen sein.'],
 };
 
 // ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------

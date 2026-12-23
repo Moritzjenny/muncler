@@ -20,7 +20,7 @@ const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a)
 /** Ein Preis, den man feiert: mindestens 60 Franken, und mindestens das Doppelte von dem, was auf der Karte steht */
 const gross = (m) => (m.rechnung ? m.viel : m.n >= Math.max(60, 2 * GERICHTE[m.gericht].preis));
 /** So lang ist sein Arm von der Schulter bis zur Hand (im Mass der Figur) */
-const armLang = (f) => (f.armLang ||= (() => { const g = f.arme[0].children[0].geometry; if (!g.boundingBox) g.computeBoundingBox(); return -g.boundingBox.min.y * 0.86; })());
+export const armLang = (f) => (f.armLang ||= (() => { const g = f.arme[0].children[0].geometry; if (!g.boundingBox) g.computeBoundingBox(); return -g.boundingBox.min.y * 0.86; })());
 
 /** An der Durchreiche und an der Theke ist der Sims höher als seine Schultern: Wer nach dem Teller greift, zieht sich daran hoch. So weit (in Metern) */
 const simsHoch = (f) => { if (!f) return 0; f.schulter ||= f.arme[0].getWorldPosition(v).y - f.alles.position.y; return Math.max(0, (PLAN.SCHIENE?.durch?.y?.[0] ?? 0) + 0.17 - f.schulter); };
@@ -80,7 +80,8 @@ export class Feilbild {
   schilder(z, weg, ziel, touch, taste) {      // taste: die Taste für «Teurer!» (mit dem Hummer in der Hand ist es F)
     this.kasten ||= document.getElementById('feil'); this.vor = ziel; const da = new Set(), welt = this.welt, breit = innerWidth;
     if (!weg) for (const [id, k] of this.l) {
-      const g = z.gaeste[id], F = g?.feil, f = welt.gaeste.get(id); if (!F || !f?.visible || F.liegt || F.auf || f.imHand) continue;
+      const g = z.gaeste[id], F = g?.feil, f = welt.gaeste.get(id); if (!F || !f?.visible || F.liegt || F.auf || F.frage || f.imHand) continue;      // solange er fragt, was das sein soll, geht es noch nicht ums Geld
+     
       f.kopf.getWorldPosition(w); w.y += 0.14; const p = welt.schirm(w.x, w.y, w.z); if (!p) continue; da.add(id); const weit = welt.kamera.position.distanceTo(w), r = (welt.h * 0.3 * (f.d?.gross ?? 1)) / (Math.tan((welt.kamera.fov * Math.PI) / 360) * 2 * weit), nah = welt.ichSicht ? Math.max(0.72, Math.min(1.3, 2.3 / Math.max(0.6, weit))) : 0.86;
       if (!k.e) { k.e = E('div', 'feil-ort'); k.z = E('div', 'feil-zettel'); k.n = E('b'); k.g = E('small'); k.b = E('i'); k.w = E('span'); k.x = E('em'); k.z.append(k.g, k.x, k.n, k.w, k.b); if (g.wirt) k.w.before(E('small', 'feil-dabei', `hat ${franken(g.wirt)} dabei`)); k.e.append(k.z); this.kasten.append(k.e); k.g.textContent = F.rechnung ? 'Die Rechnung' : datenVon(z.ort).GERICHTE[g.gericht].name; k.preis = k.noch = k.st = k.dazu = null; k.ort = null; }
       const dazu = zusatz(z, g.teller); if (k.dazu !== dazu) { k.dazu = dazu; k.x.textContent = dazu; k.breit = 0; }

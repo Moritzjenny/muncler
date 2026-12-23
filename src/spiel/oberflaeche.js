@@ -81,7 +81,7 @@ export class Oberflaeche {
   }
   sternAendert(gut) { const u = $('uhr'); u.classList.remove('gut', 'schlecht'); void u.offsetWidth; u.classList.add(gut ? 'gut' : 'schlecht'); }
   meldung(text, art = '') { const e = E('div', 'meldung ' + art, text), m = $('meldungen'); m.append(e); while (m.children.length > 3) m.firstChild.remove(); const mass = () => { this.meldUnten = m.children.length ? m.offsetTop + m.offsetHeight : 0; }; mass(); setTimeout(() => { e.remove(); mass(); }, ['gut', 'schlecht', 'warnung'].includes(art) ? 5200 : 3700); }      // meldUnten: So weit hinunter reichen die Meldungen. Steht man dicht vor jemandem, rutscht seine Sprechblase darunter
-  ruf(text, art = '') { const e = E('div', art, text); $('rufe').append(e); setTimeout(() => e.remove(), 950); }
+  ruf(text, art = '') { const e = E('div', art, text), eben = performance.now(), dicht = eben - (this.rufZeit || 0) < 260 ? (this.rufReihe = (this.rufReihe || 0) + 1) : (this.rufReihe = 0); this.rufZeit = eben; if (dicht) e.style.marginTop = `${(dicht % 3) * 1.9}em`; $('rufe').append(e); setTimeout(() => e.remove(), 950); }
   alarm(b, text) { const a = $('alarm'); if (!b) { a.hidden = true; this.alarmSig = ''; return; } if (this.alarmSig === b + text) return; this.alarmSig = b + text; a.hidden = false; a.replaceChildren(E('b', '', b), E('span', '', text)); }
   /** Grosse Ansage in der Mitte: was heute gilt, oder dass gleich der Zug kommt */
   ansage(bild, titel, text, zeit = 3.6) { this.ansageText(titel, text, zeit, 'm-' + bild); }
@@ -138,7 +138,7 @@ export class Oberflaeche {
 
   frage(m, gast, antwort) {
     const k = E('div', 'karte papier frage'), b = E('div', 'balken'), i = E('i'), a = E('div', 'antworten'), nimm = (n) => { if (this.frageBis === null) return; this.fensterZu(); this.frageTaste = null; antwort(n); }; b.append(i);
-    k.append(E('h2', '', `${gast}: «${m.text || 'Was ist denn DAS?'}»`), E('p', 'klein', m.entsetzt ? `${m.was}. ${gast} ist entsetzt: Der richtige Name rettet das nur noch mit viel Glück.` : `${m.zutat ? m.zutat + ': ' : ''}${m.was}. Welcher feine Name rettet das?`), a, b); m.namen.forEach((n, j) => { const q = E('button', 'creme'); q.append(E('kbd', '', String(j + 1)), E('span', '', n)); q.onclick = () => nimm(j); a.append(q); });
+    k.append(E('h2', '', `${gast}: «${m.text || 'Was ist denn DAS?'}»`), E('p', 'klein', m.entsetzt ? `${m.was}. ${gast} ist entsetzt: Der richtige Name rettet das nur noch mit viel Glück.` : `${m.zutat ? m.zutat + ': ' : ''}${m.was}. Welcher feine Name rettet das?`), a, b); m.namen.forEach((n, j) => { const q = E('button', 'creme'); q.append(E('kbd', '', String(j + 1)), E('span', '', n)); q.onclick = () => nimm(j); a.append(q); }); if (m.bock) { const q = E('button', 'creme petze'); q.append(E('kbd', '', '4'), E('span', '', `Das war ${m.bock}!`)); q.onclick = () => nimm(3); a.append(q); }      // zu zweit: einem Kollegen die Schuld geben (schuld.js)
     this.fenster(k, true); this.frageBis = performance.now() + m.zeit * 1000; this.frageTaste = nimm; i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: m.zeit * 1000, fill: 'forwards' });
   }
   schritt() { if (this.frageBis && performance.now() > this.frageBis) { this.fensterZu(); this.frageTaste = null; } }
