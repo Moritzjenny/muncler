@@ -10,9 +10,10 @@
 //   auf   { s, z, g, t, bis, da }             er wurde aufgedeckt
 //   heim  { von, t, bis }                     sie ist auf dem Weg zurück. von: [Raum, x, z, Höhe]
 // g.gafft: Er gehört gerade zur Traube, und seine Geduld steht still. 1: Er schaut von seinem Platz aus, 2: Er ist aufgestanden oder dazugekommen. g.kennt: Er ist schon einmal erschrocken.
+// g.vorbei: Er kommt von draussen und will nichts essen, nur schauen: Schaut drinnen schon jeder, rennen Leute von der Strasse herein. So gibt es auch dort eine Traube, wo gerade nur zwei anstehen
 // Wann die Hand kommt, weiss nur die Küche (k.unter.greift). In z steht es nie: Sonst könnte man es im Browser nachlesen. Zahlen und Sprüche: HAUBE in daten.js
-import { STATIONEN, PLAN, RAUM, freihalten, heraus, wegweiser } from './grundriss.js';
-import { regeln, datenVon, gerichteVon } from './orte/index.js';
+import { STATIONEN, PLAN, RAUM, EINGANG, freihalten, heraus, wegweiser } from './grundriss.js';
+import { regeln, datenVon, gerichteVon, gaesteVon } from './orte/index.js';
 import { hatGeraet, REICHWEITE } from './aktionen.js';
 import { istKind, panik } from './feilschen.js';
 
@@ -74,7 +75,7 @@ export function haubeTun(k, s, id, was) {
 }
 function hinauf(k, s, id, g) {
   const z = k.z, H = zahlen(z), st = STATIONEN[id], gef = z.gef[id], ab = z.t + H.steigt; s.hand = null; s.mini = id; (gef || z.tische[id]).wer = s.id;
-  k.unter = { ort: haubenOrt(id), fuss: { x: s.x, z: s.z, w: R3(Math.atan2(st.x - s.x, st.z - s.z)) }, greift: ab + zwischen(H.greift, k.r()) * (g.kennt ? H.kennt : 1), naechster: ab + H.zuerst, dabei: false, dann: [], liegt: 0, bleibt: {} };      // fuss: Hier steht er nachher wieder
+  k.unter = { ort: haubenOrt(id), fuss: { x: s.x, z: s.z, w: R3(Math.atan2(st.x - s.x, st.z - s.z)) }, greift: ab + zwischen(H.greift, k.r()) * (g.kennt ? H.kennt : 1), naechster: ab + H.zuerst, dabei: false, dann: [], liegt: 0, bleibt: {}, gesagt: k.unter.gesagt };      // fuss: Hier steht er nachher wieder
   setze(k, { wo: 'drauf', s: s.id, z: id, g: g.id, t: R3(z.t), da: [], hand: 0 }); gaffen(k, g, true); k.neu('sp/' + s.id); k.neu((gef ? 'gef/' : 'tische/') + id); k.zaehle(s.id, 'selber'); k.ereignis('selber', { wer: s.id, z: id, g: g.id });
 }
 /** Das Minispiel ist zu, warum auch immer (gesprungen, aufgedeckt, umgerannt, gepackt, Verbindung weg): Die Haube macht sich auf den Heimweg, und alle gehen an ihren Platz. miniZu in kueche.js ruft es */
@@ -92,11 +93,15 @@ export function haubeBefehl(k, s, m) {
 }
 
 // ---------- Die Traube ----------
-/** Der gehört ab jetzt dazu. Wer nichts zu verlieren hat (er steht an, geht gerade heim oder hat noch kein Essen vor sich), kommt näher. Die andern recken den Hals */
+/** Einer sagt etwas. Zwei sagen nie kurz nacheinander dasselbe */
+function rede(k, g, saetze, dauer) { const U = k.unter, eben = U.gesagt.slice(1 - Math.min(9, saetze.length)), neu = saetze.filter((s) => !eben.includes(s)), s = k.wahl(neu.length ? neu : saetze); U.gesagt = [...U.gesagt.slice(-7), s]; k.sagt(g, s, dauer); }
+/** Der gehört ab jetzt dazu. Wer nichts zu verlieren hat (er steht an, geht gerade heim oder hat noch kein Essen vor sich), kommt näher, sogar der Stammtisch steht auf. Die andern recken den Hals */
 function gaffen(k, g, vorne) {
-  const z = k.z, pass = amPass(z, g), kommt = !vorne && !pass && !g.fest && ['ansteht', 'geht', 'wartet', 'bestellen'].includes(g.zustand), ziel = kommt ? fleck(k, g) : null;
-  k.gaffer[g.id] = { zustand: g.zustand, ziel, platz: ['ansteht', 'geht'].includes(g.zustand) ? null : pass ? [...PLAN.SCHIENE.platz[g.platz], PLAN.SCHIENE.blick] : [g.x, g.z, g.w], uhr: 0 }; g.gafft = ziel ? 2 : 1; k.neu('gaeste/' + g.id);
+  const z = k.z, pass = amPass(z, g), kommt = !vorne && !pass && ['ansteht', 'geht', 'wartet', 'bestellen', 'stamm'].includes(g.zustand), ziel = kommt ? fleck(k, g) : null;
+  k.gaffer[g.id] = { zustand: g.zustand, ziel, platz: ['ansteht', 'geht'].includes(g.zustand) ? null : pass ? [...PLAN.SCHIENE.platz[g.platz], PLAN.SCHIENE.blick] : [g.x, g.z, g.w], bank: ziel && g.fest ? ausDerBank(g) : null, uhr: 0 }; g.gafft = ziel ? 2 : 1; k.neu('gaeste/' + g.id);
 }
+/** Wer auf der Bank hinter dem Stammtisch sitzt, rutscht zuerst ihr entlang hinaus: bis hierher. null: Er sitzt vorne und steht einfach auf */
+function ausDerBank(g) { const frei = (x) => { const p = freihalten('s', { x, z: g.z }, 0.2); return Math.hypot(p.x - x, p.z - g.z) < 0.02; }; if (frei(g.x)) return null; for (let d = 0.1; d < 5; d += 0.1) for (const s of [1, -1]) if (frei(g.x + s * d)) return [R3(g.x + s * d), g.z]; return null; }
 /** Ein freier Fleck in der Traube: nah an der Haube, neben dem Gast davor statt hinter seinem Rücken, links und rechts etwa gleich viele, und niemand steht in einem andern */
 function fleck(k, g) {
   const z = k.z, H = zahlen(z), o = k.unter.ort, vorne = Math.atan2(o.a[0], o.a[1]), seite = (x, y) => Math.sign((x - o.x) * o.a[1] - (y - o.z) * o.a[0]), voll = [...(o.pass ? Object.values(PLAN.SCHIENE.platz) : []), ...Object.values(z.gaeste).filter((x) => x !== g && x.raum === 's').map((x) => k.gaffer[x.id]?.ziel || [x.x, x.z])];
@@ -109,18 +114,31 @@ function fleck(k, g) {
 }
 /** Kommt er in Frage? Wer schon einmal erschrocken ist, bleibt, wo er ist */
 const neugierig = (g) => g.raum === 's' && !g.gafft && !g.kennt && !g.feil && !(g.liegt > 0) && !g.traeger && !g.fliegt && !g.dienst && !g.lauf && !g.gerufen && ['ansteht', 'wartet', 'bestellen', 'stamm', 'mit', 'isst', 'geht'].includes(g.zustand) && (g.zustand !== 'geht' || (!g.mit && !g.entsetzt));
-function einerMehr(k) {
-  const z = k.z, H = zahlen(z), h = z.haube, U = k.unter, o = U.ort, erster = z.gaeste[h.g]; U.naechster = z.t + zwischen(H.kommt, k.r());
-  if (!U.dabei) { U.dabei = true; if (!erster.kennt) { h.da.push(erster.id); k.neu('haube'); } k.sagt(erster, k.wahl(erster.kennt ? H.kenntVorher : H.vorne), 3); k.ereignis('gafft', { g: erster.id, n: h.da.length }); return; }
-  if (h.da.length >= H.hoechstens) return; const weit = (x) => Math.hypot(x.x - o.x, x.z - o.z) + (x.zustand === 'isst' ? 3 : x.zustand === 'geht' ? 2 : 0);
-  const g = Object.values(z.gaeste).filter(neugierig).map((x) => [weit(x), x]).filter(([d]) => d < 10).sort((a, b) => a[0] - b[0])[0]?.[1]; if (!g) { U.naechster = z.t + 0.4; return; }
-  gaffen(k, g); h.da.push(g.id); k.neu('haube'); if (h.da.length % 2 === 0) k.sagt(g, k.wahl(H.kommtSagt), 2.4); k.ereignis('gafft', { g: g.id, n: h.da.length });
+/** Er steht davor und schaut: Ab jetzt zählt er */
+function dabei(k, g) { const h = k.z.haube, H = zahlen(k.z); h.da.push(g.id); k.neu('haube'); if (h.da.length % 2 === 0 && !g.vorbei && !g.fest) rede(k, g, H.kommtSagt, 2.4); k.ereignis('gafft', { g: g.id, n: h.da.length }); }
+const unterwegs = (k) => Object.values(k.gaffer).filter((q) => q.fern).length;
+/** Drinnen schaut schon jeder: Da kommt einer von draussen hereingerannt. Jeder nur, bis er einmal erschrocken ist. true: Es kommt einer */
+function vonDraussen(k) {
+  const z = k.z, V = zahlen(z).vorbei, l = gaesteVon(z.ort).filter((w) => !w.stamm && !istKind(z, w) && !k.gesehen.has(w.figur) && !Object.values(z.gaeste).some((g) => g.figur === w.figur)), n = unterwegs(k); if (!l.length || z.haube.da.length + n >= V.bis) return false;
+  const wer = k.wahl(l), [[x, y], [a, b]] = EINGANG, id = k.id(), g = z.gaeste[id] = { id, name: wer.name, figur: wer.figur, zeichen: wer.zeichen || 'A', gericht: z.karte[0], vorbei: true, zustand: 'geht', raum: 's', x, z: y, w: R3(Math.atan2(a - x, b - y)), geduld: 1, geduldMax: 1, weg: [], tempo: 1.7 };
+  gaffen(k, g); if (!k.gaffer[id].ziel) { delete k.gaffer[id]; delete z.gaeste[id]; return false; } k.gaffer[id].fern = EINGANG.slice(1).map((p) => [...p]); if (!n || k.r() < 0.4) rede(k, g, V.sagt, 2.6); k.ereignis('vorbei', { g: id }); return true;
 }
-function loslassen(k, id) { const g = k.z.gaeste[id]; delete k.gaffer[id]; if (g?.gafft) { delete g.gafft; g.g = 0; k.neu('gaeste/' + id); } }
+/** Wer drinnen als Nächster schauen kommt: der, der es am wenigsten weit hat und nichts Besseres vorhat */
+function drinnen(k) { const o = k.unter.ort, weit = (x) => Math.hypot(x.x - o.x, x.z - o.z) + (x.zustand === 'isst' ? 3 : x.zustand === 'geht' ? 2 : 0); return Object.values(k.z.gaeste).filter(neugierig).map((x) => [weit(x), x]).filter(([d]) => d < 10).sort((a, b) => a[0] - b[0])[0]?.[1]; }
+function einerMehr(k) {
+  const z = k.z, H = zahlen(z), h = z.haube, U = k.unter, erster = z.gaeste[h.g]; U.naechster = z.t + zwischen(H.kommt, k.r());
+  if (!U.dabei) { U.dabei = true; if (!drinnen(k)) U.naechster = z.t + H.kommt[0] / 2; if (!erster.kennt) { h.da.push(erster.id); k.neu('haube'); } rede(k, erster, erster.kennt ? H.kenntVorher : H.vorne, 3); k.ereignis('gafft', { g: erster.id, n: h.da.length }); return; }
+  if (h.da.length + unterwegs(k) >= H.hoechstens) return; const g = drinnen(k);
+  if (g) { gaffen(k, g); const q = k.gaffer[g.id]; if (g.fest && q.ziel) { q.fern = q.bank ? [[...q.bank]] : []; rede(k, g, H.stammSagt, 2.6); } else dabei(k, g); } else if (!vonDraussen(k)) U.naechster = z.t + 0.4;
+}
+const hinaus = (g) => PLAN.hinaus(g.x, g.z).map((p) => [...p]);
+/** Sofort an seinen Platz, ohne den Weg dorthin: wenn die Schicht aus ist, oder wenn er dort jetzt etwas anderes zu tun hat */
+function hinsetzen(k, id) { const g = k.z.gaeste[id], p = k.gaffer[id].platz; if (g && p && g.raum === 's' && !g.traeger && !g.fliegt && g.zustand !== 'geht') Object.assign(g, { x: R3(p[0]), z: R3(p[1]), w: R3(p[2]), g: 0 }); }
+function loslassen(k, id) { const g = k.z.gaeste[id]; delete k.gaffer[id]; if (g?.vorbei && !g.weg.length && g.raum === 's') g.weg = hinaus(g); if (g?.gafft) { delete g.gafft; g.g = 0; k.neu('gaeste/' + id); } }
 /** Berghütte: Wer an der Ausgabe bestellt hat, setzt sich gleich auf die Terrasse. Ausser es steht einer mit einer riesigen Silberhaube vor ihm, da bleibt er noch einen Augenblick. true: Er bleibt */
 export function haubeHaelt(k, g, dt) {
   const z = k.z; if (g.gafft) return true; if (!z.haube || g.kennt || !g.platz || g.gerufen || g.lauf || !haubenGast(z, g.platz)) return false; const st = STATIONEN[g.platz], B = k.unter.bleibt, H = zahlen(z);
-  if (!k.koeche.some((s) => s.hand?.art === 'haube' && s.raum === 'k' && Math.hypot(s.x - st.x, s.z - st.z) < 2.2)) return false; if (!B[g.id]) k.sagt(g, k.wahl(H.bleibtSagt), 2.5); return (B[g.id] = (B[g.id] || 0) + dt) < H.bleibt;
+  if (!k.koeche.some((s) => s.hand?.art === 'haube' && s.raum === 'k' && Math.hypot(s.x - st.x, s.z - st.z) < 2.2)) return false; if (!B[g.id]) rede(k, g, H.bleibtSagt, 2.5); return (B[g.id] = (B[g.id] || 0) + dt) < H.bleibt;
 }
 
 // ---------- Hin und zurück ----------
@@ -134,16 +152,22 @@ function geh(g, q, [x, z], um, dt, tempo) {
 }
 /** Wohin er gehört, wenn es vorbei ist: an seinen Platz, in die Schlange oder weiter auf seinen Heimweg. null: Das findet er selbst */
 function heimweg(k, g, q) {
-  if (q.platz) return q.platz; if (g.zustand !== 'ansteht') return g.weg?.[0] || null; const z = k.z, i = Object.values(z.gaeste).filter((x) => x.zustand === 'ansteht').indexOf(g);
+  if (q.platz) return q.platz; if (g.vorbei && !g.weg.length) g.weg = hinaus(g); if (g.zustand !== 'ansteht') return g.weg?.[0] || null; const z = k.z, i = Object.values(z.gaeste).filter((x) => x.zustand === 'ansteht').indexOf(g);
   return !i && PLAN.PASS.some((p) => !z.gef[p].gast) ? null : PLAN.SCHIENE.schlange(i);      // ist vorne frei, geht er gleich dorthin
+}
+/** Wer von weiter her kommt: von draussen durch die Tür, und dann rennt er, oder vom Stammtisch. Dazu zählt er erst, wenn er davorsteht. true: Er ist noch unterwegs */
+function rennt(k, g, q, o, dt) {
+  const H = zahlen(k.z), T = g.vorbei ? H.vorbei.tempo : H.tempo, p = q.fern[0]; q.uhr += dt;
+  if (p) { const dx = p[0] - g.x, dz = p[1] - g.z, d = Math.hypot(dx, dz), s = T * dt; g.g = 1; if (d <= s) q.fern.shift(); else { g.x = R3(g.x + (dx / d) * s); g.z = R3(g.z + (dz / d) * s); dreh(g, Math.atan2(dx, dz), dt); } return true; }
+  if (q.uhr < 9 && !geh(g, q, q.ziel, [o.x + o.a[0], o.z + o.a[1]], dt, T) && Math.hypot(q.ziel[0] - g.x, q.ziel[1] - g.z) > 0.5) return true; q.fern = null; q.uhr = 0; if (k.z.haube.wo === 'drauf') dabei(k, g); return true;
 }
 /** Ein Gast, der zur Traube gehört, jedes Bild. true: Die Kueche soll mit ihm nichts anderes tun */
 export function haubeGast(k, g, dt) {
   const q = k.gaffer[g.id]; if (!q) return false; const z = k.z, H = zahlen(z), o = k.unter.ort;
-  if (!q.heim) { if (q.ziel && (q.uhr += dt) < 4 && !geh(g, q, q.ziel, [o.x + o.a[0], o.z + o.a[1]], dt, H.tempo)) return true; g.g = 0; dreh(g, Math.atan2(o.x - g.x, o.z - g.z), dt); return true; }
-  if (q.um) { q.um = false; if (q.erster || k.r() < 0.3) k.sagt(g, k.wahl(H.wieder), 2.8); }      // eben wieder aufgestanden
-  const ziel = heimweg(k, g, q); if (!ziel) { loslassen(k, g.id); return false; } if (q.zurueck === undefined) { q.zurueck = 0; q.gerade = false; }
-  if ((q.zurueck += dt) < 7 && (!geh(g, q, ziel, ziel, dt, H.tempo) || (q.platz && !dreh(g, ziel[2], dt)))) return true;
+  if (!q.heim) { if (q.fern && rennt(k, g, q, o, dt)) return true; if (q.ziel && (q.uhr += dt) < 4 && !geh(g, q, q.ziel, [o.x + o.a[0], o.z + o.a[1]], dt, H.tempo)) return true; g.g = 0; dreh(g, Math.atan2(o.x - g.x, o.z - g.z), dt); return true; }
+  if (q.um) { q.um = false; if (q.erster || k.r() < 0.3) rede(k, g, g.vorbei ? H.vorbei.geht : H.wieder, 2.8); }      // eben wieder aufgestanden
+  const ziel = heimweg(k, g, q); if (!ziel) { loslassen(k, g.id); return false; } if (q.zurueck === undefined) { q.zurueck = 0; q.gerade = false; } if (q.bank) { if ((q.zurueck += dt) >= 10 || geh(g, q, q.bank, q.bank, dt, H.tempo)) { q.bank = null; q.gerade = true; } return true; }
+  if ((q.zurueck += dt) < 10 && (!geh(g, q, ziel, ziel, dt, H.tempo) || (q.platz && !dreh(g, ziel[2], dt)))) return true;
   if (q.platz) Object.assign(g, { x: R3(ziel[0]), z: R3(ziel[1]), w: R3(ziel[2]) }); loslassen(k, g.id); return true;
 }
 
@@ -152,18 +176,18 @@ function buh(k, s) {
   const z = k.z, H = zahlen(z), h = z.haube, U = k.unter, o = U.ort, erster = z.gaeste[h.g]; if (h.wo !== 'drauf' || z.t < h.t + H.steigt * 0.8) return;
   const wer = !U.dabei && !erster?.kennt ? [h.g, ...h.da] : h.da, da = wer.map((id) => z.gaeste[id]).filter((g) => g && k.gaffer[g.id] && !(g.liegt > 0)), um = da.filter((g) => !istKind(z, g)), je = kleingeld(z, da.length);      // Wer sofort springt, erschreckt den, der davorsteht
   um.forEach((g, i) => {
-    const l = Math.hypot(g.x - o.x, g.z - o.z) || 1; g.kennt = true; Object.assign(k.gaffer[g.id], { um: true, erster: !i });
+    const l = Math.hypot(g.x - o.x, g.z - o.z) || 1; g.kennt = true; if (g.vorbei) k.gesehen.add(g.figur); Object.assign(k.gaffer[g.id], { um: true, erster: !i });
     k.kegel.push({ g: g.id, ab: z.t + H.faellt + i * H.reihe, dx: (g.x - o.x) / l, dz: (g.z - o.z) / l, nr: i, liegt: H.liegt, wirft: H.wirft, dann: () => { z.geld += je; k.neu('geld'); k.ereignis('kleingeld', { g: g.id, n: je, nr: i }); } });
   });
   for (const g of da) { if (g.geduldMax > 1) g.geduld = g.geduldMax; k.neu('gaeste/' + g.id); }      // Unterhaltung: So kurz war das Warten noch nie
-  const spaeter = (ab, g, l) => U.dann.push({ ab: z.t + ab, tu: () => z.gaeste[g.id] === g && k.sagt(g, k.wahl(l), 2.6) }); da.filter((g) => !um.includes(g)).forEach((g, i) => spaeter(0.9 + i * 0.35, g, H.kindSagt)); if (erster?.kennt && !um.includes(erster)) spaeter(1.1, erster, H.kenntSagt);
+  const spaeter = (ab, g, l) => U.dann.push({ ab: z.t + ab, tu: () => z.gaeste[g.id] === g && rede(k, g, l, 2.6) }); da.filter((g) => !um.includes(g)).forEach((g, i) => spaeter(0.9 + i * 0.35, g, H.kindSagt)); if (erster?.kennt && !um.includes(erster)) spaeter(1.1, erster, H.kenntSagt); Object.keys(k.gaffer).filter((id) => k.gaffer[id].fern && z.gaeste[id].vorbei).forEach((id, i) => spaeter(1.4 + i * 0.5, z.gaeste[id], H.vorbei.verpasst));
   setze(k, { wo: 'buh', s: s.id, z: h.z, g: h.g, t: R3(z.t), bis: R3(z.t + H.steht), da: da.map((g) => g.id), um: um.map((g) => g.id) }); k.zahlen.umgefallen = (k.zahlen.umgefallen || 0) + um.length;
   if (um.length >= H.zeileAb && um.length > (k.schreck?.n || 0)) k.schreck = { n: um.length, geld: je * um.length, koch: s.name, gast: um[0].name };
-  k.ereignis('buh', { wer: s.id, z: h.z, g: h.g, um: um.length, kinder: da.length - um.length, geld: je * um.length }); k.notiz('selber', { wie: 'buh', um: um.length, geld: je * um.length, sek: Math.round((z.t - h.t) * 10) / 10, name: s.name }); panik(k);
+  k.ereignis('buh', { wer: s.id, z: h.z, g: h.g, um: um.length, kinder: da.length - um.length, geld: je * um.length }); k.notiz('selber', { wie: 'buh', um: um.length, geld: je * um.length, sek: Math.round((z.t - h.t) * 10) / 10, name: s.name }); if (um.length) panik(k);      // Fällt niemand um, erschrickt auch der Nachbar nicht
 }
 /** Die Hand ist am Knauf. Zuerst schauen ihn alle nur an */
 function aufgedeckt(k) {
-  const z = k.z, H = zahlen(z), h = z.haube, g = z.gaeste[h.g], s = z.sp[h.s]; g.geduld = Math.max(1, g.geduld - g.geduldMax * H.weniger); k.neu('gaeste/' + g.id); k.unter.dann.push({ ab: z.t + H.starrt * 0.42, tu: () => z.gaeste[g.id] === g && k.sagt(g, k.wahl(H.aufSagt), 3.4) });
+  const z = k.z, H = zahlen(z), h = z.haube, g = z.gaeste[h.g], s = z.sp[h.s]; g.geduld = Math.max(1, g.geduld - g.geduldMax * H.weniger); k.neu('gaeste/' + g.id); k.unter.dann.push({ ab: z.t + H.starrt * 0.42, tu: () => z.gaeste[g.id] === g && rede(k, g, H.aufSagt, 3.4) });
   setze(k, { wo: 'auf', s: s.id, z: h.z, g: g.id, t: R3(z.t), bis: R3(z.t + H.starrt), da: h.da }); k.ereignis('aufgedeckt', { wer: s.id, z: h.z, g: g.id, name: g.name }); k.notiz('selber', { wie: 'auf', um: 0, geld: 0, sek: Math.round((z.t - h.t) * 10) / 10, name: s.name });
 }
 /** Etwas Geworfenes trifft den, der darunter sitzt: Es klingt nur, und das macht erst recht neugierig. true: Damit ist es erledigt */
@@ -177,13 +201,13 @@ export function haubeTrifft(k, f, o) {
 export function haubeSchritt(k, dt) {
   const z = k.z, U = k.unter, t = z.t; if (!z.haube) return; const H = zahlen(z);
   for (const x of U.dann.filter((x) => t >= x.ab)) x.tu(); U.dann = U.dann.filter((x) => t < x.ab);
-  for (const id in k.gaffer) { const g = z.gaeste[id]; if (g && !g.feil && g.zustand === k.gaffer[id].zustand && g.raum === 's' && !g.traeger && !g.fliegt) continue; loslassen(k, id); if (z.haube.wo === 'drauf' && z.haube.da.includes(id)) { z.haube.da = z.haube.da.filter((x) => x !== id); k.neu('haube'); } }      // Er hat jetzt etwas anderes vor: Sein Teller ist da, oder er ist fort
+  for (const id in k.gaffer) { const g = z.gaeste[id]; if (g && !g.feil && g.zustand === k.gaffer[id].zustand && g.raum === 's' && !g.traeger && !g.fliegt) continue; hinsetzen(k, id); loslassen(k, id); if (z.haube.wo === 'drauf' && z.haube.da.includes(id)) { z.haube.da = z.haube.da.filter((x) => x !== id); k.neu('haube'); } }      // Er hat jetzt etwas anderes vor: Sein Teller ist da, oder er ist fort
   const h = z.haube; if (h.wo === 'heim') { if (t >= h.bis) { setze(k, { wo: 'wagen' }); k.ereignis('haubeDa', { z: 'luxus' }); } return; } if (h.wo === 'weg') return suchen(k, dt); if (h.wo === 'wagen') return;
   const s = z.sp[h.s], g = z.gaeste[h.g]; if (!s || s.mini !== h.z) return rollt(k, STATIONEN[h.z].raum, STATIONEN[h.z].x, STATIONEN[h.z].z, U.ort.h); Object.assign(s, U.fuss, { g: 0 }); if (h.wo === 'buh') { if (t >= h.bis) k.miniZu(s); return; }
   if (h.wo === 'auf') { if (t < h.bis) return; const w = U.fuss.w; k.ereignis('ausgelacht', { wer: s.id, g: h.g, n: h.da.length }); k.hinfallen(s, 'plumps', -Math.sin(w) * 2.4, -Math.cos(w) * 2.4, H.purzelt); return; }      // rückwärts vom Tresen
   if (!g || !k.gaffer[g.id] || g.teller) return k.miniZu(s);      // Vor der Haube steht niemand mehr, oder er hat jetzt etwas Richtiges zu essen
   if (t >= U.naechster) einerMehr(k); if (g.liegt > 0) { U.greift = Math.max(U.greift, t + 1.5); if (h.hand) { h.hand = 0; k.neu('haube'); } return; }
-  if (h.hand) { if (t >= h.hand + H.hand + H.gnade) aufgedeckt(k); } else if (t >= U.greift) { h.hand = R3(t); k.neu('haube'); if (k.r() < 0.5) k.sagt(g, k.wahl(H.greiftSagt), 1.6); k.ereignis('haubeHand', { g: g.id, z: h.z, wer: s.id }); }
+  if (h.hand) { if (t >= h.hand + H.hand + H.gnade) aufgedeckt(k); } else if (t >= U.greift) { h.hand = R3(t); k.neu('haube'); if (k.r() < 0.5) rede(k, g, H.greiftSagt, 1.6); k.ereignis('haubeHand', { g: g.id, z: h.z, wer: s.id }); }
 }
 /** Jemand hat sie dabei, oder sie liegt herum: dann nicht ewig, und nie dort, wo man nicht hinkommt */
 function suchen(k, dt) {
@@ -192,8 +216,8 @@ function suchen(k, dt) {
   if (!U.liegt) { const p = heraus(b.raum, { x: b.x, z: b.z }); if (Math.hypot(p.x - b.x, p.z - b.z) > REICHWEITE - 0.2) U.liegt = 1e9; } U.liegt += dt; if (U.liegt < zahlen(z).boden) return; delete z.boden[b.id]; k.neu('boden/' + b.id); rollt(k, b.raum, b.x, b.z, 0);
 }
 /** Vor der Schicht: Sie steht auf dem Wagen, und niemand schaut */
-export function haubeAufraeumen(k) { k.z.haube = hatHaube(k.z) ? { wo: 'wagen' } : null; k.gaffer = {}; k.unter = { ort: null, dann: [], liegt: 0, bleibt: {} }; k.schreck = null; }
+export function haubeAufraeumen(k) { k.z.haube = hatHaube(k.z) ? { wo: 'wagen' } : null; k.gaffer = {}; k.gesehen = new Set(); k.unter = { ort: null, dann: [], liegt: 0, bleibt: {}, gesagt: [] }; k.schreck = null; }
 /** Die Schicht ist aus: Ab jetzt steht die Spielzeit still, von selbst käme sie nie mehr heim */
-export function haubeSchluss(k) { const z = k.z; if (!z.haube) return; for (const id in k.gaffer) loslassen(k, id); for (const b of Object.values(z.boden)) if (b.ding.art === 'haube') { delete z.boden[b.id]; k.neu('boden/' + b.id); } k.fluege = k.fluege.filter((f) => f.ding.art !== 'haube'); k.unter.dann = []; setze(k, { wo: 'wagen' }); }
+export function haubeSchluss(k) { const z = k.z; if (!z.haube) return; for (const id in k.gaffer) { hinsetzen(k, id); loslassen(k, id); } for (const b of Object.values(z.boden)) if (b.ding.art === 'haube') { delete z.boden[b.id]; k.neu('boden/' + b.id); } k.fluege = k.fluege.filter((f) => f.ding.art !== 'haube'); k.unter.dann = []; setze(k, { wo: 'wagen' }); }
 /** Was die Zeitung dazu schreibt, wenn viele auf einmal umgefallen sind */
 export const haubeZeile = (k) => k.wahl(zahlen(k.z).zeilen)(k.schreck);

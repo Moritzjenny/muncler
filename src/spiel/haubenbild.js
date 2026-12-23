@@ -132,7 +132,7 @@ export class Haubenbild {
   gast(id) { let k = this.l.get(id); if (!k) this.l.set(id, (k = { hals: 0, vor: 0, ab: 0, quer: 0, tief: 0, platz: 0, weit: 0.8, lehnt: 0, arm: 0, seit: this.welt.zeit, eigen: Math.random() * 6, hops: this.welt.zeit + Math.random() * 2 })); return k; }
   /** Was ein Gast in der Traube tut, zusätzlich zu dem, was er als Gast ohnehin täte (figuren.js: schritt) */
   haltung(g, p, sitzt, z) {
-    if (!g.gafft) return null; const h = z.haube, t = this.welt.zeit, k = this.gast(g.id), S = oben(h) && this.sicht(h.z), steht = g.gafft === 2 ? { sitzt: false, y: p.y || 0 } : { sitzt }; k.vorn = h?.g === g.id; if (g.liegt > 0) return { sitzt: false };
+    if (!g.gafft) return null; const h = z.haube, t = this.welt.zeit, k = this.gast(g.id), S = oben(h) && this.sicht(h.z), steht = g.gafft === 2 ? { sitzt: false, y: p.y || 0, rennt: !!g.vorbei } : { sitzt }; k.vorn = h?.g === g.id; if (g.liegt > 0) return { sitzt: false };
     const L = this.lacht, lacht = L && t > L.ab && t < L.bis && L.wer.has(g.id) ? 1 : 0; k.lacht = lacht; if (!S) return { ...steht, ansteht: false, isst: false, schaut: false, sauer: false, redet: !!lacht || (this.welt.gaeste.get(g.id)?.redetBis > t) };
     const o = S.o, T = this.welt.feil.t - h.t, da = h.da.includes(g.id), kind = istKind(z, g), still = { ...steht, ansteht: false, isst: false, schaut: false, sauer: false, kopfMit: true, freut: false, ziel: this.innen_ ? this.welt.kamIst.von.toArray() : [o.x + o.a[0] * 0.5, o.h + (h.wo === 'drauf' ? 0.1 : 0.75), o.z + o.a[1] * 0.5] };
     if (h.wo === 'buh') return kind ? { ...still, redet: T > 0.5, staunt: T < 0.4, huepf: T > 0.4 && this.hops(k, 0.55) } : g.kennt && !h.um.includes(g.id) ? { ...still, blick: Math.sin(T * 2.4) * 0.35 } : { ...still, panik: true, staunt: true };
@@ -216,7 +216,7 @@ export class Haubenbild {
       case 'haubeNimmt': ton.klang('haube', mich ? 0.5 : 0.3); { const F = FARBEN[sp?.farbe]?.haut; if (F) je('finger' + F, () => finger(F)); } break; case 'haubeDa': if (m.wer) ton.klang('haube', mich ? 0.6 : 0.35); break;
       case 'selber': this.gedongt = this.gehopst = false; this.lacht = null; ton.klang('hui', nah * 0.7); setTimeout(() => { ton.klang('haube', nah * 0.9, null, 1); ton.klang('plumps', nah * 0.5); if (S && !W.mini?.haube) { T.puff(S.x, S.h + 0.05, S.z, 14, FARBE.HELL, 1); W.wackel = Math.max(W.wackel, 0.3); } }, 560); if (!mich) ui.meldung(`${sp?.name || 'Jemand'} serviert sich selber. Nicht hinschauen.`, 'gut'); break;
       case 'gafft': ton.klang('huch', nah * 0.28); if (m.n === 2) this.imEck(stand, 0); break;
-      case 'haubeHand': if (!mich) this.imEck(stand, 0); break;
+      case 'vorbei': ton.klang('tuer', 0.5); break; case 'haubeHand': if (!mich) this.imEck(stand, 0); break;
       case 'buh': this.buh(m, stand, S, mich, nah); break;
       case 'kleingeld': this.muenzen(m, stand); break;
       case 'aufgedeckt': { const L = this.H(z).starrt * 0.42; this.lacht = { ab: t + L, bis: t + L + 2.2, wer: new Set([...(z.haube?.da || []), m.g]) }; ton.klang('haube', nah * 0.7, null, 1); for (const r of ['k', 's']) if (ton.c) ton.hin(ton.kanal[r].musik.gain, 0, 0.012); W.feil.musikIn(L * 1000 + 500); for (let i = 0; i < 3; i++) setTimeout(() => ton.klang('lacher', nah * (0.9 - i * 0.2)), L * 1000 + 60 + i * 420); this.imEck(stand, 2.6, `${m.name}: «Nur Personal»`); if (!mich) setTimeout(() => ui.meldung(`${m.name} schaut nach. Darunter: ${sp?.name || 'ein Koch'}.`), L * 1000); break; }
@@ -287,7 +287,7 @@ export class Haubenmini {
   schritt(dt) {
     this.zeit += dt; const w = this.welt, h = this.h, wo = this.wo, T = this.T, ton = this.ton, ich = w.ichSicht; if (!wo) return; const z = this.stand.z, H = datenVon(z.ort).HAUBE, B = w.haube.beute(z), hand = wo === 'drauf' && h.hand ? w.feil.t - h.hand : 0;
     { const [x, y] = this.maus, zx = x ? (x / innerWidth) * 2 - 1 : 0, zy = y ? 1 - (y / innerHeight) * 2 : 0; this.sieht[0] += (klemm(zx, -1, 1) - this.sieht[0]) * Math.min(1, dt * 5); this.sieht[1] += (klemm(zy, -1, 1) - this.sieht[1]) * Math.min(1, dt * 5); } if (!this.draussen && T > 0.6) this.hinaus(); if (!this.voll) { this.voll = true; w.sichtAn(); }
-    this.ui.fertigKnopf('BUH!', wo !== 'drauf' ? '' : B.geld ? `${schauen(B.schauen)}: ${B.geld} Franken` : B.schauen ? schauen(B.schauen) : 'noch schaut niemand', hand > 0); if (this.wo_ !== wo) { this.wo_ = wo; document.body.classList.toggle('hb-frei', wo !== 'drauf'); document.getElementById('zurueck').hidden = wo !== 'drauf'; if (wo !== 'drauf' && ich) ton.dumpf(false); if (wo !== 'drauf') document.body.classList.remove('hb-dunkel'); }
+    this.ui.fertigKnopf('BUH!', wo !== 'drauf' ? '' : B.geld ? `${schauen(B.schauen)}: ${B.geld} Franken` : B.schauen ? schauen(B.schauen) : 'noch schaut niemand', hand > 0); if (this.wo_ !== wo) { this.wo_ = wo; document.body.classList.toggle('hb-frei', wo !== 'drauf'); document.getElementById('zurueck').hidden = wo !== 'drauf'; if (wo !== 'drauf' && ich) ton.dumpf(false); if (wo !== 'drauf') { document.body.classList.remove('hb-dunkel'); this.karteZu(); } }
     if (wo === 'buh') { const u = 1 - Math.exp(-T * 13) * Math.cos(T * 15); this.steht = T < LANDET ? u : 1 - Math.exp(-(T - LANDET) * 9) * Math.cos((T - LANDET) * 24) * 0.12; }
     // Der Trommelwirbel: Mit jedem, der dazukommt, setzt er eine Stufe höher an. Dazu das eigene Herz
     if (wo === 'drauf' && T > 0.9) { if ((this.wirbel -= dt) < 0) { this.wirbel = 0.5; if (B.schauen) ton.klang('wirbel', (0.22 + B.schauen * 0.07) * (hand > 0 ? 1.5 : 1), null, B.schauen); } if ((this.herz -= dt) < 0) { this.herz = hand > 0 ? 0.3 : 1 - B.schauen * 0.075; ton.klang('herz', 0.5 + B.schauen * 0.06); this.puls = 1; } }
@@ -301,8 +301,10 @@ export class Haubenmini {
     else { const f = weich(0, 0.36, T); o = lerp(halb, hoch * 1.5, f); u = lerp(halb, hoch * 1.4, weich(0.05, 0.3, T)); do_ = -9 * f; hell = 0.55 * weich(0, 0.12, T) * (1 - weich(0.12, 0.55, T)); }
     this.e1.style.transform = `translateY(${(hoch * 0.15 - o).toFixed(1)}px) rotate(${do_.toFixed(2)}deg)`; this.e2.style.transform = `translateY(${u.toFixed(1)}px) rotate(${du.toFixed(2)}deg)`; this.e5.style.opacity = hell.toFixed(3); this.e4.classList.toggle('hb-gross', hand > 0);
   }
+  /** Wer springt, braucht die Erklärung («Pst!») nicht mehr */
+  karteZu() { const a = document.getElementById('ansage'); if (a?.textContent.trim().startsWith('Pst!')) a.hidden = true; }
   ende() {
-    this.haube = this.ganz = false; document.body.classList.remove('hb-unter', 'hb-frei', 'hb-dunkel'); const e = this.e; if (e) { e.classList.add('hb-aus'); setTimeout(() => e.remove(), 260); } this.ton.dumpf(false); this.heim(); this.welt.ichNah = 0; this.welt.sichtAn();
+    this.haube = this.ganz = false; if (this.wo_ === 'drauf') this.karteZu(); document.body.classList.remove('hb-unter', 'hb-frei', 'hb-dunkel'); const e = this.e; if (e) { e.classList.add('hb-aus'); setTimeout(() => e.remove(), 260); } this.ton.dumpf(false); this.heim(); this.welt.ichNah = 0; this.welt.sichtAn();
   }
   /** Zurück auf die eigene Seite der Durchreiche. Der Blick rückt mit, die Öffnung gehört ja zu beiden */
   heim() {

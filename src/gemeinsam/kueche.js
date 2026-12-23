@@ -757,7 +757,7 @@ export class Kueche {
       if (g.geduld <= 0) { g.geduld = g.geduldMax; this.sagt(g, this.wahl(S.sagt.warten), 4); this.ereignis('sauer', { g: g.id }); this.stammLaune(S.warten); }
     }
     if (!offen) { if (!P.zu && Object.values(z.gaeste).every((g) => g.fest && g.zustand === 'stamm')) this.stammZahlt(); else if (P.zu && z.t >= P.zu) for (const g of this.stammtisch()) g.heim = true; return; }      // heim: Sie bleiben sitzen und jassen weiter, aber der Abend ist für die Küche vorbei
-    const e = P.essen[0]; if (e && z.t >= e.t) { const g = this.stammtisch().find((x) => STATIONEN[x.tisch].stamm === e.platz); if (g?.zustand === 'stamm' && !z.tische[g.tisch].dreckig) { P.essen.shift(); this.stammHunger(g); } else if (z.t > e.t + 90) P.essen.shift(); }      // ist er noch nicht da oder gerade beschäftigt, wartet der Hunger eine Weile
+    const e = P.essen[0]; if (e && z.t >= e.t) { const g = this.stammtisch().find((x) => STATIONEN[x.tisch].stamm === e.platz); if (g?.zustand === 'stamm' && !g.gafft && !z.tische[g.tisch].dreckig) { P.essen.shift(); this.stammHunger(g); } else if (z.t > e.t + 90) P.essen.shift(); }      // ist er noch nicht da oder gerade beschäftigt, wartet der Hunger eine Weile
     if (P.runden.length && !P.rundeAn && z.t >= P.runden[0] - R.vor) { P.rundeAn = true; this.ereignis('rundeKommt'); this.melden('Am Stammtisch geht eine Partie zu Ende: Gleich zahlt der Verlierer eine Runde. Stangen für alle!', 'warnung'); }
     if (P.runden.length && z.t >= P.runden[0]) {
       P.runden.shift(); P.rundeAn = false; P.rundeBis = z.t + S.geduld[n] * R.geduld; const l = this.stammtisch().filter((g) => g.zustand !== 'kommt' && g.zustand !== 'geht');

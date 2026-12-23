@@ -71,6 +71,7 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 |---|---|---|---|
 | **Hummerkiste** | 240 | bringt den Hummer: Er macht aus jedem Teller «… mit Hummer», und der Preis steigt, solange er frisst (siehe «Feilschen und Luxus») | leerer Teller: Dann zahlt keiner mehr. Und er zwickt |
 | **Trüffelhobel** | 180 | hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
+| **Silberhaube** | 160 | steht auf dem goldenen Wagen, und darunter passt genau ein Koch: Er serviert sich selber und springt heraus, wenn alle schauen (siehe «Feilschen und Luxus») | früher oder später schaut einer nach |
 | Küchenwecker | 120 | klingelt, wenn in einer Pfanne etwas gewendet werden muss, fertig ist oder gleich schwarz wird (nur wenn niemand daran arbeitet) | er klingelt jedes Mal, und man hört ihn bis in den Saal |
 | Saucenspender | 220 | fünftes Werkzeug beim Anrichten: ein Druck, eine saubere Portion Sauce | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
 | Schneidemaschine | 380 | hineinlegen, 2.2 s später liegen acht Scheiben da. Schon Geschnittenes (bis drei Stücke) wird halbiert. Bringt Carpaccio Vert | sie schneidet alles, auch das Steak |
@@ -140,6 +141,26 @@ Küche zurück. Ist der Teller leer, zahlt keiner mehr, ausser er hält es für 
 **Der Trüffelhobel:** Sind mindestens 40 % eines Tellers schwarz, heisst er «mit Trüffel» und kostet das 1,4- bis 2,6-Fache, je schwärzer, desto mehr. Mit dem Hobel über dem
 Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
 
+**Die Silberhaube** («Selber servieren», Regeln: `src/gemeinsam/haube.js`, Zahlen und Sprüche: `HAUBE` in `daten.js`, Bild: `src/spiel/haubenbild.js`): Man nimmt sie vom goldenen Wagen und trägt sie vor
+einen Gast, der wartet und noch nichts hat. E, und der Koch sitzt unter der Haube auf dem Tresen (oder auf dem Tisch) und schaut durch den Spalt hinaus. Nicht bei Kindern, beim Verpächter, bei Kritikern und
+am Stammtisch, und nicht, solange der Gast etwas fragt oder feilscht.
+
+- **Neugier:** Zuerst beugt sich der Gast davor. Dann kommt alle 0,8 bis 1,7 Sekunden noch jemand, höchstens sechs: Wer ansteht oder wartet, stellt sich dazu, wer isst, reckt den Hals, und im Ochsen steht
+  sogar der Stammtisch auf. Schaut drinnen schon jeder, rennen Leute von draussen herein, bis fünf davorstehen. Solange sie schauen, läuft ihre Geduld nicht.
+- **Die Hand:** Nach 4,5 bis 11 Sekunden greift der Gast nach dem Knauf, jedes Mal zu einer anderen Zeit, und 1,1 Sekunden später ist er dort. Das ist die einzige Warnung.
+- **«BUH!»** (E, Klick oder der grosse Knopf): Alle, die geschaut haben, fallen der Reihe nach um und lassen Kleingeld fallen. Schaut nur einer, ist es ein Viertel dessen, was ein Teller im Durchschnitt kostet,
+  und für jeden weiteren Zuschauer lässt **jeder** noch ein Viertel mehr fallen: Einer bringt an der Raststätte 3 Franken, fünf bringen 80. (In der Berghütte, wo ein Teller am meisten kostet, ist es ein Fünftel.) Wer gerade daneben vor seinem Teller steht, kauft vor Schreck sofort
+  zum doppelten Preis, wie beim Umfallen, ausser es ist gar niemand umgefallen. Einer treibt also nebenan den Preis hoch, der andere springt im richtigen Augenblick. Allein geht das auch: zwei Teller hinstellen,
+  hochtreiben, unter die Haube. Danach stehen alle von selbst wieder auf und warten mit voller Geduld weiter, und die Haube rollt zurück auf den Wagen.
+- **Aufgedeckt:** Ist die Hand am Knauf, hebt er die Haube ab («Oh. Nur Personal.»). Alle lachen, der Koch purzelt rückwärts in die Küche (1,6 Sekunden), und der Gast hat ein Fünftel weniger Geduld. Das
+  kostet keinen Stern und kein Geld.
+- **Jeden erwischt man nur einmal.** Beim nächsten Mal sagt er «Den kenne ich schon.», fällt nicht um und gibt nichts. Es braucht also neue Gäste. Kinder fallen nie um: Sie zählen als Zuschauer, klatschen und
+  rufen «Nochmal!».
+- **Leise wieder hinausklettern** (Esc) darf man jederzeit. Wer umgerannt oder gepackt wird, ist auch draussen. Bleibt die Haube irgendwo liegen, rollt sie nach 20 Sekunden von selbst heim.
+- **Was es bringt** (mit Blechköchen gemessen, die frech feilschen): Wer wartet, bis vier oder fünf schauen, nimmt in dieser Zeit das 1,1- bis 1,9-Fache dessen ein, was freches Feilschen in derselben Zeit bringt, und
+  die ganze Schicht bringt meistens 15 bis 35 % mehr. Wer immer sofort springt, verdient weniger als beim Feilschen. Wer bis zum letzten Augenblick wartet, wird jedes fünfte bis achte Mal aufgedeckt und hat am Schluss
+  etwa gleich viel wie jemand, der bei vieren springt.
+
 **Das Eckbild** (seit Version 21, `src/spiel/eckbild.js`): Kippt ein Gast um, während man am Herd steht, woanders hinschaut oder ein Minispiel spielt, sieht man es im selben Augenblick wie alle andern,
 in einem kleinen Bild unter der Uhr. Ebenso, wenn einer gleich etwas nach jemandem wirft. Um ein paar Franken (unter einem Zehntel des Teuersten, was dieser Ort hergibt) bleibt es weg, auf schwachen Geräten auch.
 
@@ -151,12 +172,12 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
 `src/gemeinsam/orte/lager.js`, Konzept: `docs/LAGERHALLE.md`). Man bewegt sich wie in der Küche: laufen, packen, werfen, plagen.
 
 - **Kaufen:** am Fach eines Geräts oder an der roten Theke, aus der gemeinsamen Kasse. Zwei Fächer liegen übereinander: Wer hinunterschaut,
-  meint das untere. Vierzehn Fächer haben einen Namen, sieben davon gibt es schon zu kaufen.
+  meint das untere. Fünfzehn Fächer haben einen Namen, acht davon gibt es schon zu kaufen.
 - **Laden:** ein Gerät nehmen und auf den gelben Wagen vor dem Tor stellen, **drei Plätze**, egal, wohin es geht. Ist der Platz besetzt, tauscht man.
   Geworfen gilt auch: Was auf dem Wagen oder im Lieferwagen landet, ist geladen. Ein Kollege mit freien Händen fängt es, den Geschirrspüler
   fängt niemand. Kaputt geht nichts, aber der Saucenspender spuckt, wenn er zu Boden fällt.
-- **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Hummerkiste und Trüffelhobel überall ausser an der Hochzeit und im Speisewagen (in der
-  Mensa nur die Kiste), an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle ausser der Kiste (dort wohnt der Hummer im Becken).
+- **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Hummerkiste, Silberhaube und Trüffelhobel überall ausser an der Hochzeit und im Speisewagen (in der
+  Mensa ohne den Hobel), an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle ausser Kiste und Haube (dort wohnt der Hummer im Becken, und der goldene Wagen fehlt).
 - **Vorgeladen:** Beim Ankommen steht auf dem Wagen, was zuletzt mitkam, soweit es in die nächste Küche passt.
 - **Zurückholen:** Was auf dem Wagen steht oder irgendwo am Boden liegt, holt man an seinem Fach zurück. Nur was ein Kollege in den Händen
   hat oder was gerade fliegt, bekommt man so nicht.
@@ -503,7 +524,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 105 Sekunden, zu zweit 92, zu
   dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 10 Leute
   (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Keine Karten, kein Wein, keine
-  Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passt nur die Hummerkiste. Vor der Durchreiche wartet man allein 100, zu viert 78 Sekunden, vor dem leeren Tablett 76 bis 58. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
+  Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passen nur Hummerkiste und Silberhaube. Vor der Durchreiche wartet man allein 100, zu viert 78 Sekunden, vor dem leeren Tablett 76 bis 58. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
 - **Kessel:** Einen Sack vom Vorrat in einen der drei Kippkessel leeren: Das gibt 16 Portionen. Gar nach 15 Sekunden (Erbsen), 20
   (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
   13, Erbsen nie; danach brennt es in 10 Sekunden an (die Lampe am Kessel blinkt orange). Ist es gar (Lampe grün), hält der Kessel
