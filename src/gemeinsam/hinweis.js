@@ -93,7 +93,7 @@ export function aufgaben(z, sp, plan = planen(z, sp)) {
   huetteAufgaben(z, sp, dazu, frei, false, (id, n) => schnittplatz(z, id, n), () => bretterRaeumen(z, plan, dazu, frei));      // Berghütte: was drängt (das Feuer, das Fondue)
   const brand = hitze(z).find((id) => z.gef[id].feuer > 0);
   if (z.fahrt) fahrtAufgaben(z, sp, plan, dazu, frei);      // Speisewagen: Kaffee und Torte (fahrt.js)
-  if (brand) { if (h?.art === 'loescher') dazu(brand, 'loeschen', 'Löschen! Knopf gedrückt halten', 'feuer'); else if (!h && z.geraete.loescher) dazu('loescher', 'nehmen', 'Feuerlöscher holen!', 'feuer'); }
+  if (brand) { if (h?.art === 'loescher') dazu(brand, 'loeschen', 'Löschen! Knopf gedrückt halten', 'feuer'); else if (!h && z.geraete.loescher) dazu('loescher', 'nehmen', 'Feuerlöscher holen!', 'feuer'); else if (!h) for (const id in z.boden) if (z.boden[id].ding.art === 'loescher') dazu('b:' + id, 'aufheben', 'Feuerlöscher holen!', 'feuer'); }      // vielleicht hat ihn jemand irgendwo hingestellt
   if (h?.art === 'loescher' && !brand) dazu('loescher', 'zurueck', 'Löscher zurückhängen', 'weg');
   if (!h) for (const id of brater(z)) { const g = z.gef[id], s = sorten(g.teile), heiss = s.filter((x) => von(g.teile, x).some((t) => Math.max(...t.b) > 1.4)), wo = istFritteuse(id) ? 'aus der Fritteuse' : STATIONEN[id].rost ? 'vom Rost' : 'aus der Pfanne'; if (frei(id) && !g.feuer && heiss.length) dazu(id, heiss.length < s.length ? 'nehmen:' + heiss[0] : 'nehmen', g.hitze ? `Schnell ${wo}, da raucht es!` : `Verkohltes ${wo} nehmen`, 'retten'); }
   // Kaffee (Raststätte): Die Maschine füllt die Tasse von selbst. Ist sie voll, muss sie weg, sonst läuft sie über. Bestellt hat ihn, wer an der Durchreiche steht

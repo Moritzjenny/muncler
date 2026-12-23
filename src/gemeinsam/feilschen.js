@@ -13,10 +13,12 @@
 // seit und dauer: ab wann und wie lange er greift, schreck: so erschrocken war er zur Zeit am (es verfliegt), faellt: Dann kippt er, liegt: So lange kann man ihn wecken, um: wie oft schon,
 // tasche: Mehr hat er nicht dabei, sprung: So viel teurer wird es bei ihm jedes Mal
 // gebannt: Seit dann steht seine Hand still, weil er ins Feuer schaut (brenner.js). So lange hört er nichts, er erschrickt nicht, und er greift nicht zu
+// Mit Schaum vom Feuerlöscher im Gesicht (g.blind) hört er alles, sieht aber den Zettel nicht: Dann gilt loescher.js. sieht: Er liest ihn gerade, und so lange hört auch er nichts
 import { STATIONEN, PLAN, STUHL, freihalten } from './grundriss.js';
 import { regeln, datenVon } from './orte/index.js';
 import { luxusVerkauft, hungrig, zusatz } from './luxus.js';
 import { muehleNiest, muehleVerkauft } from './muehle.js';
+import { blindKlack, schaumSchritt } from './loescher.js';
 import { franken } from './anzahlung.js';
 import { zahlerin, postenDazu, rechnungVergessen, rechnungBezahlt, rechnungVater } from './rechnung.js';
 
@@ -46,7 +48,7 @@ export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id?.[0
 /** Der Knopf dazu, zuvorderst an Pass und Tisch. null: Hier gibt es gerade nichts zu feilschen */
 export function feilKnopf(z, id) {
   const g = feilGast(z, id), f = g?.feil; if (!f || f.frage) return null; if (f.liegt) return A('wecken', zahlen(z).wecken);
-  return A('klack', f.gebannt !== undefined ? 'Er schaut ins Feuer …' : f.faellt ? 'Hoppla …' : f.auf || f.kind || f.niest ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
+  return A('klack', f.sieht ? 'Er sieht den Zettel …' : f.gebannt !== undefined ? 'Er schaut ins Feuer …' : f.faellt ? 'Hoppla …' : f.auf || f.kind || f.niest ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
 }
 
 /** Was der Teller diesem Gast jetzt wert ist, und danach der Preis auf dem Zettel. leise: Verschickt wird es anderswo */
@@ -72,6 +74,7 @@ export function feilAuf(k, g, frage = false) {
 export function feilTun(k, s, id, was) {
   if (was !== 'klack' && was !== 'wecken') return false; const z = k.z, g = feilGast(z, id), f = g?.feil; if (!f) return true;
   if (was === 'wecken') { if (f.liegt && z.t > f.liegt - zahlen(z).liegt + zahlen(z).ruht) { k.zaehle(s.id, 'geweckt'); wecken(k, g, f.rechnung ? 'rahm' : 'sauce', s.id); } return true; }
+  if (f.sieht) return true;
   if (f.frage || f.faellt || f.liegt || f.auf || f.niest || f.gebannt !== undefined) return true;
   k.zaehle(s.id, 'klack'); klack(k, g, s.id); return true;
 }
@@ -80,6 +83,7 @@ function klack(k, g, wer, umsonst) {
   if (istKind(z, g) && !umsonst) {      // Ein Kind hat sein Taschengeld dabei und keinen Rappen mehr. Es legt es hin und nimmt den Teller
     Object.assign(f, { kind: true, preis: P.taschengeld, seit: R3(t + P.zuckt), dauer: 1.4 }); k.neu('gaeste/' + g.id); k.ereignis('klack', { g: g.id, wer, n: 1, preis: f.preis, schreck: 0, kind: true }); return sagen(k, g, P.kindSagt, 3);
   }
+  if (g.blind > t) return blindKlack(k, g, wer, umsonst);
   const schluss = zaehlt(z, f), knapp = griff(f, t) >= P.abKnapp, vor = schreck(f, t, P), alt = f.preis; f.preis = teurer(z, f); f.mal *= (f.sprung || P.mal) ** schluss; f.n++;
   if (!umsonst) { f.schreck = R3(vor + ((P.schreck + P.je * Math.log2(f.tasche ? P.mal ** f.n : f.mal)) / f.nerven) * (knapp ? P.knapp : 1) * schluss); f.am = R3(t); }      // wer bis zum letzten Augenblick wartet, erschreckt ihn weniger
   f.dauer = R3(Math.max(P.kuerzest, f.dauer * P.schneller)); f.seit = R3(t + P.zuckt); if (f.halt) f.halt = 0; k.neu('gaeste/' + g.id); const posten = f.rechnung ? postenDazu(k, g, f.preis - alt) : null;
@@ -106,7 +110,7 @@ function umfallen(k, g) {
 }
 /** Es hat gekracht (ein Umfallen, oder ein Koch ist aus der Silberhaube gesprungen, haube.js): Wer gerade vor seinem Teller steht, kauft vor Schreck sofort, zum Doppelten. ausser: um den geht es gerade */
 export function panik(k, ausser = null) {
-  const z = k.z, P = zahlen(z); for (const o of Object.values(z.gaeste)) if (o !== ausser && o.feil && !o.entsetzt && !o.feil.faellt && !o.feil.liegt && !o.feil.auf && !o.feil.niest) { o.panisch = true; verkauft(k, o, P.panik); if (z.phase !== 'abend') return; sagen(k, o, P.panikSagt, 2.6); }      // wer gerade Luft holt, merkt nichts davon: Der niest zuerst
+  const z = k.z, P = zahlen(z); for (const o of Object.values(z.gaeste)) if (o !== ausser && o.feil && !o.entsetzt && !o.feil.faellt && !o.feil.liegt && !o.feil.auf && !o.feil.niest && !o.feil.sieht && !(o.blind > z.t)) { o.panisch = true; verkauft(k, o, P.panik); if (z.phase !== 'abend') return; sagen(k, o, P.panikSagt, 2.6); }      // wer gerade Luft holt, merkt nichts davon: Der niest zuerst
 }
 
 /** Er steht wieder auf, mit einem Fleck auf der Stirn, und weiss von nichts */
@@ -145,6 +149,7 @@ export function feilSchritt(k, g, dt) {
     k.neu('gaeste/' + g.id); sagen(k, g, vergisst ? P.vergessenSagt : P.wiederDa, 2.6); return true;
   }
   if (f.frage) { g.warten -= dt; if (g.warten > 0) return true; if (g.entsetzt) { delete g.feil; k.essen(g); return true; } f.frage = false; f.seit = R3(t); k.neu('gaeste/' + g.id); return true; }
+  if (g.blind > t || f.tastet || f.sieht) return schaumSchritt(k, g), true;
   if (f.gebannt === undefined && t >= f.seit + f.dauer) verkauft(k, g);
   return true;
 }

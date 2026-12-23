@@ -15,6 +15,7 @@ import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
 import { flammMal, hatBrenner, schwarzGilt } from './brenner.js';
 import { pfefferMal } from './muehle.js';
 import { haubeLockt } from './haube.js';
+import { schaumMal, schaumName } from './loescher.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
 const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - a) * u;
@@ -39,9 +40,9 @@ export function trueffelMal(z, teile) {
   for (const t of teile) { const a = koerper(t).anteil, b = Math.max(...t.b); ganz += a; if (b >= GAR.verbrannt) { schwarz += a; tief += a * b; } }
   return schwarz < ganz * L.ab ? 1 : R3(zwischen(L.mal, Math.max(0, Math.min(1, (tief / schwarz - GAR.verbrannt) / (L.bis - GAR.verbrannt)))));
 }
-export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.teile) * flammMal(z, t) * pfefferMal(t, zahlen(z));
+export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.teile) * flammMal(z, t) * pfefferMal(t, zahlen(z)) * schaumMal(z, t);
 /** Was auf dem Zettel unter dem Namen steht */
-export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); if (t?.pfeffer) l.push('Pfeffer'); return [l.length && 'mit ' + aufzaehlen(l), t?.flamme > 0.4 && 'flambiert'].filter(Boolean).join(', '); }
+export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); if (t?.pfeffer) l.push('Pfeffer'); if (t?.espuma) l.push(schaumName(z)); return [l.length && 'mit ' + aufzaehlen(l), t?.flamme > 0.4 && 'flambiert'].filter(Boolean).join(', '); }
 const aufzaehlen = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0] || '');
 /** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
 export function heuteAuch(z) { const l = [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer', hatGeraet(z, 'muehle') && 'frischem Pfeffer'].filter(Boolean); return !regeln(z.ort).feilschen ? '' : [l.length && 'mit ' + aufzaehlen(l), hatBrenner(z) && 'flambiert'].filter(Boolean).join(', '); }
@@ -57,7 +58,8 @@ export function luxusMakel(k, g, t) {
   if (trueffelMal(k.z, t.teile) > 1 || schwarzGilt(t)) { const m = g.makel; for (let i = m.length; i--;) if (m[i].art === 'verbrannt' || m[i].art === 'trocken') m.splice(i, 1); }
   if (t.krebs) abgelenkt(k, g);
 }
-function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); } }
+/** Er sieht nichts anderes mehr (oder gar nichts, loescher.js): Alle Fragen sind vergessen */
+export function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); } }
 
 // ---------- Wo er sitzt ----------
 /** Alle Teller, auf denen er sitzen könnte: am Pass, in einer Hand, vor einem Gast. ort: in der Küche oder im Saal */
@@ -115,8 +117,8 @@ function happen(k, o) {
   K.n++; K.rest = o.t.teile.length ? R3(Math.min(1, menge(o.t.teile) / k.krebsGanz)) : 0; K.ab = R3(z.t + zwischen(L.pause, k.r())); k.neu(o.neu); if (o.g) feilRechnen(k, o.g);
   k.ereignis('happs', { wo: o.neu, g: o.g?.id, n: K.n, rest: K.rest, was, gross }); if (!o.t.teile.length) leer(k, o);
 }
-/** Auf diesem Teller ist nichts mehr, auch kein Salz, keine Brühe und kein Pfeffer: Sonst wäre die nächste Portion darauf versalzen oder schon fertig gepfeffert */
-export function abgeleckt(t) { Object.assign(t, { teile: [], sauce: [], gruen: [], salz: 0 }); delete t.bruehe; delete t.pfeffer; delete t.flamme; if (t.fertig) t.fertig = false; }
+/** Auf diesem Teller ist nichts mehr, auch kein Salz, keine Brühe, kein Pfeffer und kein Schaum: Sonst wäre die nächste Portion darauf versalzen oder schon fertig gepfeffert */
+export function abgeleckt(t) { Object.assign(t, { teile: [], sauce: [], gruen: [], salz: 0 }); delete t.bruehe; delete t.pfeffer; delete t.flamme; delete t.schaum; delete t.espuma; if (t.fertig) t.fertig = false; }
 /** Leer gefressen und sauber geleckt: Auch vom Flambieren ist nichts mehr da, was als Nächstes daraufkommt, fängt vorne an */
 function leer(k, o) {
   const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; abgeleckt(t); k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);

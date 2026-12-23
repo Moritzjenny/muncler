@@ -91,7 +91,7 @@ function gesichtVon(g) {
 /** Die Station, an der sein Teller steht */
 const st_ = (g) => (g.schiene && !g.sitzt ? g.platz : g.tisch);
 function hatschi(k, g, N) {
-  const z = k.z, L = zahlen(z), D = datenVon(z.ort), f = g.feil, t = g.teller, u = wucht(f.preis, D.FEILSCHEN), G = gesichtVon(g), zutat = t.teile[0]?.z || 'sauce', teile = t.teile.map((x) => x.z), st = STATIONEN[st_(g)];
+  const z = k.z, L = zahlen(z), D = datenVon(z.ort), f = g.feil, t = g.teller, u = wucht(f.preis, D.FEILSCHEN), G = gesichtVon(g), zutat = t.teile[0]?.z || 'sauce', teile = t.teile.map((x) => x.z), st = STATIONEN[st_(g)]; if (g.bart > z.t) g.blind = g.bart = 0;      // den Schaum aus dem Feuerlöscher pustet es ihm vom Gesicht
   // Er niest dorthin, wo der steht, der gemahlen hat: Den trifft es auch für wenig Geld, wenn er nicht davongelaufen ist. Wer davorsteht, hat das Essen im Gesicht, rutscht zurück und sitzt erst einmal da, und die Mühle fliegt hinterher
   const sieht = k.koeche.filter((s) => s.raum === G.raum && steht(s)).map((s) => { const x = s.x - G.x, y = s.z - G.z, d = Math.hypot(x, y) || 0.01; return { s, d, x: x / d, z: y / d }; }).filter((o) => o.d < (o.s.id === N.wer ? L.trifft[1] : zwischen(L.trifft, u))), m = sieht.find((o) => o.s.id === N.wer && (G.raum === 's' || o.x * G.dx + o.z * G.dz > 0.5)); if (m) { G.dx = m.x; G.dz = m.z; }
   const davor = sieht.filter((o) => o.x * G.dx + o.z * G.dz > 0.8).map((o) => ({ ...o, ab: 0.08 + o.d * 0.11 }));      // ab: So lange fliegt es bis zu ihm

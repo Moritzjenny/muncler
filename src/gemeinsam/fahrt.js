@@ -93,7 +93,7 @@ function reisende(k) {
     if (sucht) {
       k.sagt(g, k.wahl(F.sagt.raus).replace('{halt}', name), 4); k.zahlen.gegangen++; k.notiz('gegangen', { gericht: g.gericht, bestellt: g.zustand === 'wartet', halt: true }); const warum = g.zustand === 'wartet' ? 'das Essen kam nicht' : 'niemand nahm die Bestellung auf', tisch = wo(g);
       k.gehen(g); k.ereignis('sauer', { g: g.id }); k.stern(F.verpasst, `${tisch} ist in ${name} hungrig ausgestiegen, ${warum}`); if (z.phase !== 'abend') return;
-    } else if (g.feil && !g.feil.frage && !g.feil.faellt && !g.feil.liegt && !g.feil.auf) { k.sagt(g, k.wahl(F.sagt.schnell).replace('{halt}', name), 2.5); verkauft(k, g); if (z.phase !== 'abend') return;      // zum Feilschen bleibt keine Zeit mehr
+    } else if (g.feil && !g.feil.frage && !g.feil.faellt && !g.feil.liegt && !g.feil.auf && !g.feil.sieht && !(g.blind > z.t)) { k.sagt(g, k.wahl(F.sagt.schnell).replace('{halt}', name), 2.5); verkauft(k, g); if (z.phase !== 'abend') return;      // zum Feilschen bleibt keine Zeit mehr
     } else if (g.zustand === 'isst' && g.warten > F.schnell) { g.warten = F.schnell; k.sagt(g, k.wahl(F.sagt.schnell).replace('{halt}', name), 2.5); }
   }
 }

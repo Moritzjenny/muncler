@@ -47,7 +47,7 @@ const VORGABE = { ausgabe: 'tisch', wein: true, getraenk: null, hummer: true, ko
 const REGELN = Object.fromEntries(ALLE.map((o) => [o.id, { ...VORGABE, ...(o.probe ? { feilschen: false, schuld: false } : {}), ...o.regeln, haken: o.haken }]));      // haken: Regeln der Kueche, die in einem Versuch anders laufen
 export const regeln = (id) => REGELN[id] || REGELN[FINALE];
 // Zahlen und Texte: daten.js, und darüber das, was der Ort anders will. Tabellen mit Einträgen je Makel oder Lage werden Eintrag um Eintrag gemischt
-const TIEF = ['MAKEL', 'ENTSETZT', 'SAALWURF', 'ABSCHIED', 'UNGEDULD', 'ZEILEN', 'GERAET', 'FEILSCHEN', 'GRIFF', 'LETZTER', 'HAUBE'], DATEN = {};
+const TIEF = ['MAKEL', 'ENTSETZT', 'SAALWURF', 'ABSCHIED', 'UNGEDULD', 'ZEILEN', 'GERAET', 'FEILSCHEN', 'GRIFF', 'LETZTER', 'HAUBE', 'LOESCHER'], DATEN = {};
 function mische(a, b) { const aus = { ...a }; for (const k in b) aus[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a?.[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? mische(a[k], b[k]) : b[k]; return aus; }
 /** Alle Zahlen und Texte, wie sie an diesem Ort gelten */
 /** Dasselbe für den Ort, der gerade gilt (amOrt): für alles, was keinen Zustand zur Hand hat */

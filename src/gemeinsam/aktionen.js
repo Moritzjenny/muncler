@@ -14,6 +14,7 @@ import { flinkAktionen, flinkPass, handarbeit } from './flink.js';
 import { planen } from './hinweis.js';
 import { brennerAktionen, brennendAktionen, brennt } from './brenner.js';
 import { muehleAktionen } from './muehle.js';
+import { loescherAktionen } from './loescher.js';
 
 export const MAX_TEILE = 26;
 /** Auf einem Teller hat mehr Platz: drei Zutaten, jede so fein geschnitten, wie ein Brett es zulässt (eine Portion davon sind höchstens PORTION Stücke) */
@@ -47,7 +48,7 @@ export const zuteilung = (z, sp) => { let p = null; return () => (p ||= planen(z
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen. plan: wer nach mehreren Zielen fragt, gibt dieselbe zuteilung(z) mit */
 export function aktionen(z, sp, id, plan = zuteilung(z, sp)) {
   amOrt(z.ort); const l = handarbeit(z, id, flinkPass(z, sp, id, alle(z, sp, id, plan), plan)), f = feilKnopf(z, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; if (brennt(sp, z.t)) return brennendAktionen(sp, l, f, z);
-  const m = haubeAktionen(z, sp, id, muehleAktionen(z, sp, id, brennerAktionen(z, sp, id, luxusAktionen(z, sp, id, l)))); return !f ? m : ['krebs', 'flammen', 'mahlen', 'pfefferwecken'].includes(m[0]?.a) ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer, den Brenner oder die Mühle schon in der Hand hat, will zuerst damit etwas anstellen
+  const m = loescherAktionen(z, sp, id, haubeAktionen(z, sp, id, muehleAktionen(z, sp, id, brennerAktionen(z, sp, id, luxusAktionen(z, sp, id, l))))); return !f ? m : ['krebs', 'flammen', 'mahlen', 'pfefferwecken'].includes(m[0]?.a) ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer, den Brenner oder die Mühle schon in der Hand hat, will zuerst damit etwas anstellen
 }
 function alle(z, sp, id, plan) {
   const h = sp.hand, hier = STATIONEN[id];
@@ -156,7 +157,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
   const h = sp.hand, art = id[0], nr = id.slice(2);
   if (art === 'b') {
     const b = z.boden[nr]; if (!b || b.raum !== sp.raum) return [];
-    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : GERAETE[b.ding.was || b.ding.art] ? `${GERAETE[b.ding.was || b.ding.art].name} aufheben` : 'Aufheben')];
+    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : b.ding.art === 'loescher' ? 'Feuerlöscher nehmen' : GERAETE[b.ding.was || b.ding.art] ? `${GERAETE[b.ding.was || b.ding.art].name} aufheben` : 'Aufheben')];
     if (b.ding.art !== 'stuecke') return [];
     if (h.art === 'stuecke' && passt(h.teile, b.ding.teile)) return [A('aufheben', 'Auch aufheben')];
     return h.art === 'teller' && !h.dreckig && passtAuf(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
@@ -192,7 +193,7 @@ export function bestesZiel(z, sp, blick = false) {
     const a = aktionen(z, sp, id, plan); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
   for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, 0);
-  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben
+  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' || z.boden[id].ding.steht ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben. Beim Löscher, den jemand hingestellt hat (steht), ebenso
   for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
   for (const id in z.gaeste) pruefe('g:' + id, 0.8);
   if (z.hummer.los) pruefe('h', 0.5);
@@ -212,5 +213,5 @@ export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.
 /** Wem könnte man mit dem, was man trägt, einen Streich spielen? { wen | gast, name, art, text } oder null (STREICHE in daten.js) */
 export function plagbar(z, sp, blick = false) {
   const S = STREICHE[sp.hand?.art]; if (!S || !unfug(z) || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) || (S.art === 'schwips' && !(sp.hand.rest > 0)) || (S.art === 'zwick' && z.hummer.an)) return null;
-  const o = nebenan(z, sp, blick, (k) => (!(k.schonung?.[S.art] > z.t) || (S.art === 'schaum' && brennt(k, z.t))) && (!['wisch', 'brand'].includes(S.art) || !(k.liegt > 0)), S.art === 'schaum' ? (g) => !(g.blind > z.t) : null); return o && { ...o, art: S.art, text: S.text };
+  const o = nebenan(z, sp, blick, (k) => (!(k.schonung?.[S.art] > z.t) || (S.art === 'schaum' && brennt(k, z.t))) && (!['wisch', 'brand'].includes(S.art) || !(k.liegt > 0)), S.art === 'schaum' ? (g) => !(g.blind > z.t) && !(g.geschaeumt > 1) : null); return o && { ...o, art: S.art, text: S.text };
 }

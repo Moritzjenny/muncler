@@ -29,8 +29,8 @@ export const brennt = (s, t) => s?.brennt > t;
 export const ahnungslos = (s, t, B) => brennt(s, t) && t < s.brennt - B.brennt + B.merkt;
 /** Darf er Feuer fangen? Wer eben erst gebrannt hat, hat eine Weile Ruhe */
 const faengt = (z, s) => !(s.liegt > 0) && !s.traeger && !s.fliegt && !brennt(s, z.t) && !(s.schonung?.brand > z.t);
-/** Der Teller, den man an dieser Station flambieren kann: der vor dem Gast oder ein fertig angerichteter am Pass. Sonst null */
-export function flammbar(z, id) { const t = tellerBei(z, id), st = STATIONEN[id]; return t?.art === 'teller' && !t.dreckig && t.teile?.length && (feilGast(z, id) || (t.fertig && !z.gef[st.pass || id].wer)) ? t : null; }
+/** Der Teller, den man an dieser Station flambieren kann: der vor dem Gast oder ein fertig angerichteter am Pass. Sonst null. Schaum vom Feuerlöscher brennt nicht */
+export function flammbar(z, id) { const t = tellerBei(z, id), st = STATIONEN[id]; return t?.art === 'teller' && !t.dreckig && !(t.schaum > 0.1) && t.teile?.length && (feilGast(z, id) || (t.fertig && !z.gef[st.pass || id].wer)) ? t : null; }
 
 // ---------- Knöpfe ----------
 /** Brennt neben einem ein Kollege, greift man nach dem Löscher und nicht nach dem Brenner (an der Chilbi hängen beide am selben Fleck) */
@@ -64,14 +64,14 @@ function husten(k, B) { const w = zwischen(B.hustet, k.r()), kurz = zwischen(B.k
 function flamme(k, dt, B) {
   const z = k.z, F = k.flamme, s = z.sp[F.wer], t = s?.da && s.hand?.art === 'brenner' && k.uhr <= F.bis && !s.mini && !(s.liegt > 0) && !s.traeger && !s.fliegt && !brennt(s, z.t) && abstand(z, s, F.id) <= 2.2 ? flammbar(z, F.id) : null; if (!t) return flammeAus(k);
   const g = feilGast(z, F.id), f = g?.feil, st = STATIONEN[F.id], ganz = g ? 'gaeste/' + g.id : 'gef/' + (st.pass || F.id), hier = g ? STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch] : st;
-  t.flamme = R3((t.flamme || 0) + dt); F.lang += dt; k.glut += dt; if (f && f.gebannt === undefined && !f.frage && !f.liegt && !f.auf) { f.gebannt = R3(z.t); k.neu(ganz); }
+  t.flamme = R3((t.flamme || 0) + dt); F.lang += dt; k.glut += dt; if (f && f.gebannt === undefined && !f.frage && !f.liegt && !f.auf && !f.sieht && !(g.blind > z.t)) { f.gebannt = R3(z.t); k.neu(ganz); }
   if (t.krebs && (F.krebs += dt) > B.krebs) { if (g && hier.raum === 'k') krebsFliegt(k, g, hier); else { delete t.krebs; hinunter(k, { raum: hier.raum, x: hier.x, z: hier.z }); } k.neu(ganz); k.ereignis('krebsHeiss', { g: g?.id, wo: ganz }); if (g) feilRechnen(k, g); }
   if (z.t - F.gemeldet > 0.11) { F.gemeldet = z.t; if (g) { feilRechnen(k, g, true); nurDas(k, ganz, '/feil', '/teller/flamme'); } else nurDas(k, ganz, '/teller/flamme'); }
   k.lunte -= dt; if ((k.hustet -= dt) <= 0) { husten(k, B); k.ereignis('hustet', { wer: s.id }); } if (k.lunte > 0) return;
   const o = k.koeche.filter((x) => x !== s && x.raum === s.raum && faengt(z, x) && weit(x, s) < B.springt).sort((a, b) => weit(a, s) - weit(b, s))[0] || s; flammeAus(k); k.lunte = null; k.glut = 0; kochAnzuenden(k, o, s, 'springt');
 }
 /** Losgelassen, weggegangen oder übergesprungen: Der Gast kommt wieder zu sich und greift nach einem Augenblick weiter zu */
-function flammeAus(k) {
+export function flammeAus(k) {
   const z = k.z, F = k.flamme; if (!F) return; k.flamme = null; z.flamme = null; k.neu('flamme'); k.ereignis('flammeAus', { wer: F.wer, lang: R3(F.lang) });
   for (const g of Object.values(z.gaeste)) if (g.feil?.gebannt !== undefined) { const f = g.feil; f.seit = R3(f.seit + z.t - f.gebannt + zahlen(z).nach); delete f.gebannt; feilRechnen(k, g); }
 }
