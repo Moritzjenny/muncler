@@ -5,7 +5,7 @@
 // ---------- Fächer ----------
 const OBEN = 1.04, UNTEN = 0.26, BODEN = 0.14, SEITE = 4.35;      // so hoch liegen die beiden Bretter im Regal und die Palette am Boden
 const F = (nr, seite, z, y, name, mehr) => ({ nr, x: seite * SEITE, z, y, name, ...mehr });
-/** Jedes Gerät hat für immer sein Fach. geraet: Name in GERAETE (gebaut, zu kaufen). text und macke ohne geraet: geplant. Nichts davon: Dort hängt nur ein Umriss */
+/** Jedes Gerät hat für immer sein Fach. geraet: Name in GERAETE (gebaut, zu kaufen). lehnt: Es passt nicht hinein und lehnt vom Boden bis zum oberen Brett davor, im Fach steht immer nur die Tafel. text und macke ohne geraet: geplant. Nichts davon: Dort hängt nur ein Umriss */
 export const FAECHER = [
   F('01', -1, -0.4, OBEN, 'Küchenwecker', { geraet: 'wecker' }),
   F('02', -1, -1.2, OBEN, 'Saucenspender', { geraet: 'spender' }),
@@ -19,15 +19,15 @@ export const FAECHER = [
   F('10', 1, 1.5, BODEN, 'Servierwagen', { text: 'Bringt mehrere Teller auf einmal hinaus.', macke: 'Nach dem Loslassen rollt er allein weiter.' }),
   F('11', -1, 2.5, BODEN, 'Sprinkler', { text: 'Löscht jedes Feuer von der Decke aus.', macke: 'Er duscht die angerichteten Teller gleich mit.' }),
   F('12', 1, -2.0, UNTEN, 'Wischroboter', { text: 'Wischt Pfützen selbständig auf.', macke: 'Fährt den Köchen zwischen die Füsse.' }),
-  F('13', 1, -2.0, OBEN, 'Pfeffermühle', { geraet: 'muehle' }), F('14', 1, -1.2, OBEN, 'Trüffelhobel', { geraet: 'hobel' }), F('15', 1, -1.2, UNTEN, 'Dampfgarer'), F('16', 1, -0.4, OBEN, 'Hummerkiste', { geraet: 'kiste' }),
+  F('13', 1, -2.0, OBEN, 'Pfeffermühle', { geraet: 'muehle', lehnt: true }), F('14', 1, -1.2, OBEN, 'Trüffelhobel', { geraet: 'hobel' }), F('15', 1, -1.2, UNTEN, 'Dampfgarer'), F('16', 1, -0.4, OBEN, 'Hummerkiste', { geraet: 'kiste' }),
   F('R1', 1, -0.4, UNTEN, 'Reserve'), F('R2', 1, 2.5, BODEN, 'Reserve'),
 ];
 export const FACH = Object.fromEntries(FAECHER.map((f) => [f.nr, f]));
 /** Wo die Tafel eines Fachs steht: im Regal vorne auf dem Brett, am Boden auf der Palette. Sie schaut zur Mitte und ein wenig zur Spielkamera und lehnt nach hinten.
  *  { x, y, z, dreh, neig }. Raum und Bühne brauchen dasselbe: Tafeln von Geräten, die man nicht kaufen kann, sind im Raum gebacken */
 export const tafelOrt = (f) => { const s = Math.sign(f.x), regal = f.y !== BODEN; return { x: s * (regal ? 4.12 : 4.24), y: f.y, z: f.z, dreh: -s * (Math.PI / 2 - (regal ? 0.52 : 0.55)), neig: regal ? 0.34 : 0.42 }; };
-/** Wo ein Gerät in seinem Fach steht (Mitte der Standfläche): vorne am Rand */
-export const geraetOrt = (f) => ({ x: Math.sign(f.x) * (f.y === BODEN ? 4.35 : 4.16), y: f.y, z: f.z, dreh: -Math.sign(f.x) * Math.PI / 2 });
+/** Wo ein Gerät in seinem Fach steht (Mitte der Standfläche): vorne am Rand. Was nicht hineinpasst, lehnt in der Ecke davor (neig: so schräg) */
+export const geraetOrt = (f) => (f.lehnt ? { x: Math.sign(f.x) * 3.66, y: 0, z: f.z - 0.27, dreh: 0.9, neig: 0.125 } : { x: Math.sign(f.x) * (f.y === BODEN ? 4.35 : 4.16), y: f.y, z: f.z, dreh: -Math.sign(f.x) * Math.PI / 2 });
 /** In welchem Fach dieses Gerät wohnt */
 export const FACH_VON = Object.fromEntries(FAECHER.filter((f) => f.geraet).map((f) => [f.geraet, f]));
 
