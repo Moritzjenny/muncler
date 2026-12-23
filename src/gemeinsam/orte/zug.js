@@ -119,7 +119,7 @@ const DATEN = {
     // pfuetze: ab so viel tropft es auf den Boden. malheur: so viel zieht er dann von der Rechnung ab. wartet: Wer die Torte hat und noch keinen Kaffee, isst so viel länger.
     // fluss: so schnell füllt sich die Tasse. stoss: so stark schlägt ein Schienenstoss die Kanne aus (m/s), takt: alle so viele Sekunden
     kaffee: {
-      tassen: 4, gut: [0.6, 0.92], knapp: 0.3, fleck: 0.18, pfuetze: 0.6, preis: 9, trinkgeld: 5, malheur: 6, wartet: 10, fluss: 0.42, stoss: 0.5, takt: 1.25,
+      tassen: 4, gut: [0.6, 0.92], knapp: 0.3, fleck: 0.18, pfuetze: 0.6, preis: 18, trinkgeld: 9, malheur: 12, wartet: 10, fluss: 0.42, stoss: 0.5, takt: 1.25,
       sagt: {
         gut: ['Heiss und voll. Wie es sich gehört!', 'Kein Tropfen daneben, bei dem Gerüttel. Respekt!', 'So schenkt man in der ersten Klasse ein.'], recht: ['Danke sehr.', 'Merci!'],
         knapp: ['Ist das ein Schluck oder ein Versehen?', 'Ein Fingerhut Kaffee. Für die Reiseapotheke?'], voll: ['Randvoll! Den trinke ich erst nach der nächsten Kurve.', 'Oh, Sie meinen es gut. Jetzt bloss keine Weiche!'],

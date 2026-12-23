@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { ANZAHLUNG, FEILSCHEN as F, WIRTE, GERICHTE } from '../src/gemeinsam/daten.js';
-import { LEITER, FINALE, regeln } from '../src/gemeinsam/orte/index.js';
+import { LEITER, FINALE, regeln, gerichteVon } from '../src/gemeinsam/orte/index.js';
 import { ersteStufe, wirtGeld } from '../src/gemeinsam/anzahlung.js';
 import { amOrt } from '../src/gemeinsam/grundriss.js';
-import { feilTun, teurer } from '../src/gemeinsam/feilschen.js';
+import { feilAuf, feilTun, teurer } from '../src/gemeinsam/feilschen.js';
 import { Anfaenger } from './hilfe/roboter.mjs';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 / 30;
@@ -34,6 +34,12 @@ test('Ohne Anzahlung kommt er nicht, auch nicht im freien Spiel oder am zweiten 
 test('Sechs Mal «Teurer!», und die ganze Anzahlung ist wieder da; mehr hat er nicht', () => {
   for (const ort of ['chilbi', 'ochsen']) {
     const x = los(bezahlt(ort)), g = bisTeller(x); assert.ok(g, ort); const f = g.feil, preise = [f.preis]; f.nerven = 99; f.seit = 1e9; const hat = wirtGeld(ort); assert.equal(f.tasche, hat); assert.ok(hat <= ANZAHLUNG[ort] && hat >= ANZAHLUNG[ort] * 0.25 && f.preis < hat / 4); for (let i = 0; i < 9 && g.feil; i++) { const sagt = teurer(x.z, f); f.seit = x.z.t - 0.1; klack(x, g); preise.push(f.preis); assert.equal(f.preis, sagt); assert.ok(f.preis <= hat); } assert.equal(g.gezahlt, hat, preise.join(' ')); assert.ok(preise.length - 1 >= F.wirt.stufen - 1 && preise.length - 1 <= F.wirt.stufen + 1, preise.join(' ')); const v = x.e('verkauft').at(-1); assert.deepEqual([v.n, v.wirt], [hat, hat]); assert.equal(x.k.teuerster.wirt, hat);
+  } amOrt(FINALE);
+});
+test('An keinem Ort und bei keinem Gericht braucht es ein Mal mehr: Nach dem sechsten fehlt kein Franken', () => {
+  for (const o of LEITER) {
+    if (!ANZAHLUNG[o.id] || !regeln(o.id).feilschen) continue; const k = new Kueche({ r: zufall(9), senden: () => {} }); k.beitreten('p0', 'Koch', 0); k.einstellen({ stufe: ersteStufe(o.id) }); k.anfangen(); if (k.z.phase === 'wahl') k.los([]); assert.equal(k.z.ort, o.id);
+    for (const gericht of gerichteVon(o.id)) for (const dazu of [-3, 0, 4, 9]) { k.wertVon = () => GERICHTE[gericht].preis + dazu; const g = { id: 'w', figur: WIRTE[o.id].figur, gericht, teller: { teile: [] }, wirt: wirtGeld(o.id) }; k.z.gaeste = { w: g }; feilAuf(k, g); const f = g.feil; let n = 0; while (f.preis < g.wirt && n < 20) { f.preis = teurer(k.z, f); f.mal *= f.sprung; n++; } assert.ok(n <= F.wirt.stufen && n >= 4, `${o.id}, ${gericht} für ${f.grund}: ${n} Mal`); }
   } amOrt(FINALE);
 });
 test('Fällt er um, weiss er von nichts mehr: Der Preis fängt unten an, und nach dem dritten Mal geht er heim, samt Geld', () => {

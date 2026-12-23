@@ -90,8 +90,8 @@ export const GERICHTE = {
   fondue: { ort: 'huette', name: 'Käsefondue', zusatz: 'für zwei, mit Brotwürfeln', preis: 92, ab: 2, sauce: false, caquelon: true, zeit: 1.2, teile: [{ z: 'kaese', art: 'gekocht', stuecke: 6, hoechst: 0.3 }, { z: 'brot', art: 'roh', stuecke: 4, hoechst: 0.4 }] },
   magronen: { ort: 'ochsen', name: 'Älplermagronen', zusatz: 'Magronen und Kartoffel aus einem Topf, mit Apfelmus', preis: 32, ab: 2, sauce: false, zeit: 1.15, teile: [{ z: 'hoernli', art: 'gekocht', stuecke: 1, mind: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 3 }, { z: 'apfelmus', art: 'roh', stuecke: 1 }] },
   // Speisewagen: Die Suppe kommt aus dem Topf in den Teller und muss voll am Tisch ankommen (pegel, fahrt.js). Zur Torte gehört ein Kaffee aus der Kanne
-  tomatensuppe: { ort: 'zug', name: 'Tomatensuppe', zusatz: 'mit Brötli', preis: 48, ab: 1, sauce: false, salz: true, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'broetli', art: 'roh', stuecke: 1 }] },
-  schoggitorte: { ort: 'zug', name: 'Schokoladentorte', zusatz: 'ein Stück, mit Kaffee', preis: 42, ab: 2, sauce: false, teile: [{ z: 'torte', art: 'roh', stuecke: 1 }] },
+  tomatensuppe: { ort: 'zug', name: 'Tomatensuppe', zusatz: 'mit Brötli', preis: 98, ab: 1, sauce: false, salz: true, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'broetli', art: 'roh', stuecke: 1 }] },
+  schoggitorte: { ort: 'zug', name: 'Schokoladentorte', zusatz: 'ein Stück, mit Kaffee', preis: 84, ab: 2, sauce: false, teile: [{ z: 'torte', art: 'roh', stuecke: 1 }] },
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 110, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 

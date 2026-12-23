@@ -58,7 +58,7 @@ function nervenVon(k, g, P) {
 export function feilAuf(k, g, frage = false) {
   const z = k.z, P = zahlen(z); if (!regeln(z.ort).feilschen || g.fest || g.dienst) return;
   g.feil = { grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (ersterMal(k) ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0 }; feilRechnen(k, g);
-  if (g.wirt) { const f = g.feil; Object.assign(f, { tasche: g.wirt, sprung: R3(Math.max(P.mal, (g.wirt / f.grund) ** (1 / P.wirt.stufen))), nerven: R3(zwischen(P.wirt.nerven, k.r())), dauer: R3(P.griff * P.wirt.griff) }); }
+  if (g.wirt) { const f = g.feil; Object.assign(f, { tasche: g.wirt, sprung: Math.ceil(Math.max(P.mal, (g.wirt / f.grund) ** (1 / P.wirt.stufen)) * 1000) / 1000, nerven: R3(zwischen(P.wirt.nerven, k.r())), dauer: R3(P.griff * P.wirt.griff) }); }      // aufgerundet: Sonst fehlte nach dem letzten Druck ein Franken, und er zögerte noch einmal
   k.gefeilscht = true;
 }
 
