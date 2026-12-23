@@ -231,6 +231,25 @@ War etwas verbrannt, gilt es nun als flambiert. Dem Hummer wird es nach gut eine
 - **Das Publikum:** Wer einen brennenden Koch sieht, im selben Raum oder durch die Durchreiche, klatscht, hat wieder etwas mehr Geduld (14 Sekunden) und wirft beim ersten Mal einen Batzen (30 % von dem, was sein Gericht kostet).
 - Küche, Essen und Gäste fangen davon nie Feuer, und es kostet nie einen Stern.
 
+**Der Feuerlöscher spritzt** («Schaum marsch!», Regeln: `src/gemeinsam/loescher.js` und `schaum.js`, Zahlen und Sprüche: `LOESCHER` in `daten.js`, Bild: `src/spiel/loescherbild.js`). Er hängt an jedem Ort an der Wand und kostet nichts.
+Mit ihm in der Hand E gedrückt halten (am Handy den grossen Knopf): ein dicker Strahl, 2,6 m weit, in der Ich-Sicht dorthin, wo das Fadenkreuz hinzeigt, von oben dorthin, wohin der Koch schaut. Er schiebt einen langsam zurück.
+Der Tank reicht für 6 Sekunden (Zeiger am Löscher, weisser Balken am Knopf), an der Wand ist er nach 12 Sekunden wieder voll. Leer macht er nur noch «pfff», aber für ein Feuer und für jeden, der brennt, reicht er immer.
+
+- **Feuer** geht aus, auch aus der Entfernung. **Ein Kollege** hat nach einer Viertelsekunde Schaum vor den Augen (wie beim Streich mit `Q`) und wird weggeschoben. Am Schneidebrett bleibt er stehen und schneidet blind weiter. Danach hat er 14 Sekunden Ruhe: So lange schiebt ihn der Strahl nur noch.
+- **Ein Gast** sieht 6 Sekunden lang nichts und tastet in der Luft. Das kostet je Gast einmal einen halben Stern. Bekommt er so seinen Teller, nimmt er, was da ist («Fluffig.»): Kein Makel fällt ihm auf, nur einen leeren Teller merkt er.
+- **Steht er schon vor dem Teller,** tastet seine Hand daneben, und **er sieht den Zettel nicht:** Jedes «Teurer!» treibt den Preis hoch, ohne dass er erschrickt («Zum Glück betrifft es mich nicht.»). Dann rutscht der Schaum herunter, zwei Augen gehen auf, sie schauen
+  auf den Zettel, und der ganze Schreck kommt auf einmal, aber nur knapp halb so gross, wie wenn er jedes Mal zugehört hätte. Vier Mal «Teurer!» hält fast jeder aus («Fünfunddreissig?! … Na gut.»), fünf Mal gut jeder zweite, sieben Mal keiner. Wer es aushält, ist danach gefasst, und es
+  lässt sich weiter feilschen. Wer umfällt und geweckt wird, hält den Preis für einen bösen Traum, und es fängt unten wieder an. Wer am Herd oder in einem Minispiel steht, sieht den Augenblick im kleinen Bild unter der Uhr.
+- **Nur einmal:** Beim zweiten Mal hält er die Hände vors Gesicht («Ich bin schon rasiert!»), danach wirkt es nicht mehr. Kinder bekommen einen Bart, wollen es nochmal und kosten keinen Stern. Der Verpächter findet, die Pacht werde immer teurer, und hat auch blind nicht mehr dabei als eure Anzahlung.
+  Der Kondukteur sieht nichts, also ist alles in Ordnung. An der Hochzeit trifft es jeden Gast, im vierten Akt auch die Brautmutter: Dann rattert der Drucker, und sie liest danach den ganzen Streifen auf einmal.
+- **Schaum auf dem Teller** (am Pass, am Tisch, in der Hand des Kollegen): In knapp zwei Sekunden wächst ein Schaumberg, in 16 fällt er wieder zusammen. Er **verdeckt wirklich**, was darunter liegt: Der Gast sieht nur, was herausschaut. Kommt etwas Schwarzes zum Vorschein, während er noch davorsteht,
+  will er es doch noch wissen (je Gast einmal). Verschwindet unter dem Schaum, wonach er eben fragt, hat er es sich wohl eingebildet. Ein ordentlicher Klecks (0,3 bis 0,8 voll) macht den Teller 15 % teurer («mit Schaum»), im Finale 30 % («Espuma!»). Sieht er vor lauter Schaum kein Essen mehr,
+  ist das ein Makel für sich («Haben Sie mir eine Wolke serviert?»). Schaum ersetzt nichts: Ohne Ketchup fehlt der Ketchup. Auf Tablett, Goldtablett, Torte und ins Caquelon geht keiner.
+- **Welches Ziel?** In der Ich-Sicht entscheidet das Fadenkreuz: Gesicht oder Teller. Von oben und am Handy trifft es zuerst den Gast, der schon vor seinem Teller steht, und sobald er nichts mehr sieht, den Teller. Wartet nur ein Teller, trifft es den.
+- **Allein** steht «Teurer!» auf der Taste, die auf dem Preiszettel steht (F). Am Pass schiebt man den fertigen Teller mit dem Löscher in der Hand hinüber, und am Tisch lässt er sich abstellen («Löscher hier abstellen»).
+- Schaum löscht auch die Flamme auf dem Teller, der Hummer schüttelt sich darin, und wer umgefallen ist, wacht davon auf. Unter die Silberhaube kommt keiner. In den Versuchen bleibt es bei Feuer, Kollegen und dem Gast in der Küche.
+- **Was es bringt** (Blechköche, zehn Schichten je Ort): Wer jeden Gast einschäumt und vier Mal «Teurer!» sagt, bekommt je Gast 17 bis 34 % mehr als mit frechem Feilschen. Dafür kostet es Wege und Sterne: Über die ganze Schicht ist es etwa gleich viel. Wer sieben Mal sagt, bekommt weniger als ohne.
+
 In der Zeitung steht der **teuerste Teller** der Schicht mit Bild, und der Browser merkt sich den Rekord.
 
 ## Die Lagerhalle
@@ -384,7 +403,7 @@ hat ein Feuer. Allein hat man für alles am meisten Zeit:
 | Sekunden, bis das Feuer auf die Nachbarplatte springt | 32 | 20 | 15 | 13 |
 
 Ein vergessenes Steak brennt damit bei mittlerer Hitze nach rund 67 s (allein) bis 48 s (zu viert), bei grosser nach 38 bis 27 s.
-Löschen: Löscher neben der Schwingtür holen und Knopf halten. Wer gerade etwas trägt, kann am Löscher alles fallen lassen und ihn mit demselben Druck nehmen. Zurückhängen lässt er sich erst, wenn nichts mehr brennt. Oder einen Kollegen darüberwerfen, das geht auch.
+Löschen: Löscher neben der Schwingtür holen und Knopf halten, auch aus zwei Metern Entfernung. Dafür reicht sein Tank immer. Wer gerade etwas trägt, kann am Löscher alles fallen lassen und ihn mit demselben Druck nehmen. Zurückhängen lässt er sich erst, wenn nichts mehr brennt. Oder einen Kollegen darüberwerfen, das geht auch.
 **Gelöscht ist gelöscht:** Die Platte ist danach aus, und das Verkohlte fängt nicht von selbst wieder an. Sie geht wieder an, sobald man
 etwas Neues hineinlegt oder weiterbrät.
 
@@ -506,7 +525,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 | In der Hand | Streich | Was dem Opfer passiert |
 |---|---|---|
-| Löscher | einschäumen | 7 s Schaum vor den Augen (er rutscht langsam hinunter), die andern sehen eine Schaumhaube |
+| Löscher | einschäumen | 7 s Schaum vor den Augen (er rutscht langsam hinunter), die andern sehen eine Schaumhaube. Mit E spritzt er weiter und auf alles, auch auf Gäste und Teller (siehe «Feilschen und Luxus») |
 | Mopp | die Füsse wegwischen | fällt um, rutscht weg und lässt alles fallen |
 | Weinflasche | Wein einflössen (kostet ein Glas) | 14 s Schwips: Das Bild schwankt, man läuft Bögen, hat Schluckauf, und im Minispiel zittert die Flasche |
 | Hummer | den Hummer ansetzen | er hängt 4 s am Hintern: Man rennt im Zickzack, das Minispiel geht zu. Danach lässt er los und ist frei |

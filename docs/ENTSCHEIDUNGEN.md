@@ -477,6 +477,15 @@ Lustige kommt erst danach.
 | Steht in der Ich-Sicht ein Kollege zwischen einem und dem Gast, mit dem man feilscht, geht er in die Knie | das Gesicht des Gasts ist der ganze Witz, und davor stand eine Kochmütze |
 | Speisewagen und Muncler Cuisine kosten 9'000 und 12'000 statt 11'000 und 15'000 | die Schichten sind kürzer geworden. Mit Blechköchen nachgemessen: Wer frech feilscht, ist allein nach 16 bis 19 Schichten im Finale (gut anderthalb Stunden), zu zweit nach 14 bis 15, wer vorsichtig ist nach 28, mit nichts als Pommes nach 53 |
 
+## Der Feuerlöscher spritzt (Version 24)
+
+| Entscheidung | Warum |
+|---|---|
+| Der Löscher spritzt auf alles: Feuer, Kollegen, Gäste, Teller. Wer Schaum im Gesicht hat, sieht weder Teller noch Preis | er hängt an jedem Ort, kostet nichts, und jeder weiss ohne ein Wort, was er tut: Danach greift man in den ersten Minuten von selbst. Und er dreht den Grundsatz des Spiels um: Es zählt nur, was der Gast sieht, also sorgt man dafür, dass er nichts sieht |
+| Der Schreck kommt am Schluss auf einmal, 55 % kleiner als einzeln (geplant waren 30 %) | gemessen: Mit 30 % hielt nach vier Mal «Teurer!» nur jeder vierte durch. So lohnt es sich fast immer bis vier, und wer gierig wird, bekommt weniger als ohne Löscher |
+| Je Gast nur einmal, der Tank reicht 6 Sekunden, jeder Gast kostet einen halben Stern | sonst täte man den ganzen Abend nichts anderes. Über eine Schicht bringt es etwa gleich viel wie freches Feilschen: Man macht es, weil es lustig ist |
+| Der Schaum auf dem Teller sind sechzehn feste Kugeln (`schaum.js`), dieselben im Bild und in dem, was der Gast sieht | er soll wirklich verdecken und nicht nur so aussehen. Ausrede, nicht Abkürzung: Was fehlt, fehlt auch darunter |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.

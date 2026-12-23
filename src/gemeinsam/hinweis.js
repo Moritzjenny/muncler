@@ -212,7 +212,7 @@ function putzen(z, sp, dazu, nass) {
   if (nass) { wischen(); return; }
   const besuch = Object.values(z.gaeste).some((g) => ['zurKueche', 'inKueche'].includes(g.zustand)), egal = (b) => besuch || (!z.fahrt && b.ding.art === 'stuecke' && menge(b.ding.teile) < 0.3 && (!regeln(z.ort).kontrolle || Object.keys(z.boden).length < 4));      // Ein Stäbchen, das vom Brett gesprungen ist, stört erst, wenn jemand in die Küche schaut (dann gilt einsammeln)
   if (besuch) einsammeln(z, sp, dazu);
-  for (const b of Object.values(z.boden)) if (b.raum === sp.raum && !h && !egal(b) && b.ding.art !== 'muehle') dazu('b:' + b.id, 'aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben (5-Sekunden-Regel)', 'putzen');
+  for (const b of Object.values(z.boden)) if (b.raum === sp.raum && !h && !egal(b) && b.ding.art !== 'muehle' && !b.ding.steht) dazu('b:' + b.id, 'aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben (5-Sekunden-Regel)', 'putzen');
   if (z.hummer.los && !h && z.hummer.raum === sp.raum && regeln(z.ort).hummer && !z.hummer.heim) dazu('h', 'fangen', 'Hummer einfangen!', 'hummer'); wischen();
 }
 
