@@ -32,5 +32,5 @@ export class Streiche {
     return [nx, nz];
   }
   /** Mit dem Hummer am Hintern rennt man */
-  get tempo() { return this.zwick || this.welt.brenner.rennt ? 1.4 : 1; }
+  get tempo() { return this.welt.brenner.rennt ? this.welt.brenner.tempo : this.zwick ? 1.4 : 1; }
 }
