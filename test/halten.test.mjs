@@ -1,10 +1,11 @@
 // Versuch 3 «Halten Sie mal!» (src/gemeinsam/proben/halten.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { Kueche } from '../src/gemeinsam/kueche.js';
-import { RAUM, amOrt } from '../src/gemeinsam/grundriss.js';
+import { RAUM, amOrt, freihalten } from '../src/gemeinsam/grundriss.js';
 import { BUH } from '../src/gemeinsam/daten.js';
-import { H, SAGT, HALTEN, alle, frei, haende, preis, soll, stueck } from '../src/gemeinsam/proben/halten.js';
+import { H, SAGT, HALTEN, alle, frei, haende, herum, preis, soll, stueck } from '../src/gemeinsam/proben/halten.js';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, dt = 1 / 30;
 const neu = (leute = 2, samen = 7) => { const e = [], k = new Kueche({ r: zufall(samen * 7919 + 13), senden: (an, m) => { if (m.e) e.push({ ...m, bei: m.bei ?? null, um: k?.z.t }); } }); for (let i = 0; i < leute; i++) k.beitreten('p' + i, 'Koch ' + i, i); k.umziehen('probe-halten'); k.anfangen(); amOrt('probe-halten'); return { k, z: k.z, e: (n) => e.filter((m) => m.e === n), alles: e }; };
@@ -28,7 +29,7 @@ test('Halten: Jede Gästehand verdoppelt den Preis, eine Kochhand nicht, und nie
   tun(k, 'p0', g, 'geben'); z.sp.p0.x = -5; const vor = e('gehalten').length; assert.ok(laufe(k, 14, () => e('gehalten').length > vor + 1)); const l = e('gehalten').slice(vor - 1); for (let i = 1; i < l.length; i++) assert.notEqual(l[i].g, l[i - 1].von); assert.ok(l.length >= 2);
 });
 test('Halten: Verkaufen kann nur ein Koch, und nur dem, der Hunger hat', () => {
-  const { k, z, e } = ruhig(neu(2)), s = z.sp.p0, [g, h, w] = Object.values(z.gaeste).filter((x) => frei(x) && !x.eigen); g.hunger = z.t; stueck(s.hand).haende = 5; an(s, g); assert.match(HALTEN.haken.aktionen(z, s, 'g:' + g.id)[0].text, /Verkaufen \(32 Fr\.\)/); tun(k, 'p0', g, 'geben'); assert.equal(z.geld, 32); assert.equal(g.hunger, 0); assert.equal(g.tut, 'isst'); assert.equal(z.halten.teuerste, 5); assert.deepEqual([e('verkauft')[0].wer, e('verkauft')[0].geld], ['p0', 32]);
+  const { k, z, e } = ruhig(neu(2)), s = z.sp.p0, [g, h, w] = Object.values(z.gaeste).filter((x) => frei(x) && !x.eigen); g.hunger = z.t; stueck(s.hand).haende = 5; an(s, g); assert.match(HALTEN.haken.aktionen(z, s, 'g:' + g.id)[0].text, /Verkaufen \(32 Fr\.\)/); tun(k, 'p0', g, 'geben'); assert.equal(z.geld, 32); assert.equal(g.hunger, 0); assert.equal(g.tut, 'isst'); assert.equal(z.halten.teuerste, 5); assert.deepEqual([e('abgekauft')[0].wer, e('abgekauft')[0].geld], ['p0', 32]);
   const imTopf = z.halten.imTopf; laufe(k, H.wieder + 0.1); assert.equal(z.halten.imTopf, imTopf + 1, 'sie liegt bald wieder im Topf');
   h.hunger = z.t; Object.assign(w, { x: h.x + 0.8, z: h.z }); an(z.sp.p1, w); tun(k, 'p1', w, 'geben'); laufe(k, 6); assert.ok(h.hunger, 'kein Gast gibt ihm seine'); assert.equal(z.geld, 32);
 });
@@ -40,23 +41,33 @@ test('Halten: Platzt sie im Flug, ist sie weg, und niemand fängt sie noch', () 
   k.schritt(dt); assert.equal(e('geplatzt').at(-1).wo, 'flug'); assert.equal(k.fluege.length, 0); assert.ok(!g.haelt); laufe(k, 1); assert.equal(zahl(k), vor); assert.ok(g.stock > z.t, 'wer daneben stand, ist voll Kartoffelstock');
 });
 test('Halten: Durch die Schwingtür fliegt nichts und geht niemand', () => {
-  const { k, z } = ruhig(neu(2)); for (const g of Object.values(z.gaeste)) Object.assign(g, { x: -4, z: -2.6 }); const s = z.sp.p0, T = RAUM.s; Object.assign(s, { x: T.tuer, z: 2.4 }); k.befehl('p0', { t: 'wurf', w: 0 }); assert.equal(k.fluege.length, 1); laufe(k, 1.4, () => (assert.ok(k.fluege.every((f) => f.raum === 's')), false)); assert.ok(Object.values(z.boden).every((b) => b.raum === 's')); assert.equal(zahl(k), soll(k));
-  const o = z.sp.p1; s.hand = null; Object.assign(o, { x: T.tuer - 0.5, z: 2.4, hand: null }); k.befehl('p0', { t: 'packen', wen: 'p1' }); assert.equal(s.hand?.art, 'koch'); Object.assign(s, { x: T.tuer, z: 2.6 }); k.befehl('p0', { t: 'wurf', w: 0 }); laufe(k, 2); assert.equal(o.raum, 's'); assert.ok(o.z < T.z1); Object.assign(s, { x: T.tuer, z: 3.2 }); k.befehl('p0', { t: 'tuer' }); assert.equal(s.raum, 's');
+  const { k, z, e: alles } = ruhig(neu(2)); for (const g of Object.values(z.gaeste)) Object.assign(g, { x: -4, z: -2.6 }); const s = z.sp.p0, T = RAUM.s; Object.assign(s, { x: T.tuer, z: 2.4 }); k.befehl('p0', { t: 'wurf', w: 0 }); assert.equal(k.fluege.length, 1); laufe(k, 1.4, () => (assert.ok(k.fluege.every((f) => f.raum === 's')), false)); assert.ok(Object.values(z.boden).every((b) => b.raum === 's')); assert.equal(zahl(k), soll(k));
+  const o = z.sp.p1; s.hand = null; Object.assign(o, { x: T.tuer - 0.5, z: 2.4, hand: null }); k.befehl('p0', { t: 'packen', wen: 'p1' }); assert.equal(s.hand?.art, 'koch'); Object.assign(s, { x: T.tuer, z: 2.6 }); k.befehl('p0', { t: 'wurf', w: 0 }); laufe(k, 2); assert.equal(o.raum, 's'); assert.ok(o.z < T.z1); Object.assign(s, { x: T.tuer, z: 3.2 }); for (let i = 0; i < 20; i++) { k.befehl('p0', { t: 'tuer' }); laufe(k, 0.1); } assert.equal(s.raum, 's'); assert.equal(alles('zugesperrt').length, 1, 'sie sagt es einmal, nicht bei jedem Schritt');
 });
 test('Halten: Was hinter den Tischen landet, rollt hervor, und jemand hebt es auf', () => {
   const { k, z, e } = ruhig(neu(1)), s = z.sp.p0, ecke = { x: 5.08, z: -3.41 }, d = s.hand; s.hand = null; s.x = -4; k.aufBoden('s', ecke.x, ecke.z, d); assert.ok(weit(Object.values(z.boden)[0], ecke) > 0.2); assert.ok(laufe(k, 12, () => e('gehalten').some((m) => m.wie === 'boden'))); assert.equal(zahl(k), soll(k));
 });
+test('Halten: Wen ein Wurf hinter die Tische setzt, der rutscht hervor, und wer nur in einer Ecke steht, den wirft nichts um', () => {
+  const { k, z, e } = ruhig(neu(2)), [a, b] = k.koeche; a.hand = b.hand = null; Object.assign(a, { x: 5.2, z: -1.6, liegt: 1.2 }); Object.assign(b, { x: -5, z: 2.9 }); laufe(k, 0.1); assert.ok(b.liegt > 0, 'der Browser führt die eigene Figur erst nach, wenn sie liegt'); laufe(k, 2.4);
+  for (const s of [a, b]) { assert.ok(!s.liegt); const g = gast(z, (x) => frei(x) && !x.eigen), vor = e('gedrueckt').length; for (const o of Object.values(z.gaeste)) if (o !== g) o.liegt = 9; for (const o of k.koeche) if (o !== s) o.raum = 'weg'; g.haelt = { art: 'stuecke', teile: [{ i: 900 + vor, z: 'kartoffel', haende: 1 }] }; g.tut = 'sucht'; assert.ok(laufe(k, 12, () => (Object.values(z.gaeste).forEach((o) => o !== g && (o.liegt = 9)), e('gedrueckt').length > vor)), 'jetzt kommt man wieder zu ihm'); s.hand = null; for (const o of k.koeche) o.raum = 's'; Object.assign(s, { x: 0, z: 1.2 }); }
+  for (const [x, zz] of [[-1.978, 3.23], [0, 1.2], [3.5, 3.2], [-3, 3]]) { Object.assign(a, { x, z: zz, liegt: 0 }); laufe(k, 0.3); assert.ok(!a.liegt, `${x}/${zz}`); }
+});
+test('Halten: Einem Koch rückt kein Gast auf die Nase, und keiner kreist um ihn herum', () => {
+  const { k, z, e } = ruhig(neu(1)), s = z.sp.p0, l = Object.values(z.gaeste).filter((x) => !x.eigen); for (const g of Object.values(z.gaeste)) if (!l.slice(0, 2).includes(g)) Object.assign(g, { x: -4.6, z: -2.8, platz: [-4.6, -2.8], liegt: 99 }); Object.assign(s, { x: 0, z: 1.6, hand: null }); const [g, h] = l; Object.assign(h, { x: 2.2, z: 1.62, platz: [2.2, 1.62] }); Object.assign(g, { x: -2.2, z: 1.6, platz: [0.3, 1.6], von: 'p0', haelt: { art: 'stuecke', teile: [{ i: 901, z: 'kartoffel', haende: 1 }] }, tut: 'sucht' });
+  let nah = 9; assert.ok(laufe(k, 8, () => ((nah = Math.min(nah, weit(g, s))), !!h.haelt)), 'er kommt an ihm vorbei'); assert.ok(nah > 0.45, `${nah} m`); assert.ok(e('gedrueckt').length === 0); h.haelt = null; h.liegt = 99; laufe(k, 8); const [x, zz] = [g.x, g.z]; laufe(k, 2); assert.deepEqual([g.x, g.z], [x, zz], 'sein Platz ist besetzt, also steht er daneben'); assert.ok(weit(g, s) > 0.45);
+  Object.assign(g, { von: null, haelt: { art: 'stuecke', teile: [{ i: 902, z: 'kartoffel', haende: 1 }] }, tut: 'sucht' }); Object.assign(g, { x: -2.2, z: 1.6 }); assert.ok(laufe(k, 6, () => e('gedrueckt').length > 0)); assert.ok(weit(g, s) > H.nah && weit(g, s) < H.nahKoch + 0.05);
+});
 test('Halten: Ein Wurf findet freie Hände in Blickrichtung, Hungrige zuerst, auch wenn sich der Blick schon ein paar Mal gedreht hat', () => {
   const { k, z, e } = ruhig(neu(1)), s = z.sp.p0, l = Object.values(z.gaeste).filter((x) => !x.eigen); for (const g of Object.values(z.gaeste)) Object.assign(g, { x: -4.5, z: -2.8, platz: [-4.5, -2.8] }); Object.assign(s, { x: 0, z: 1.2 }); Object.assign(l[0], { x: -0.5, z: -1.6 }); Object.assign(l[1], { x: 0.9, z: -1.4, hunger: z.t }); stueck(s.hand).haende = 4;
-  k.befehl('p0', { t: 'wurf', w: Math.PI + 12 * Math.PI }); assert.ok(laufe(k, 1.5, () => z.geld > 0)); assert.equal(e('verkauft')[0].g, l[1].id); assert.equal(e('verkauft')[0].wer, 'p0');
+  k.befehl('p0', { t: 'wurf', w: Math.PI + 12 * Math.PI }); assert.ok(laufe(k, 1.5, () => z.geld > 0)); assert.equal(e('abgekauft')[0].g, l[1].id); assert.equal(e('abgekauft')[0].wer, 'p0');
 });
 test('Halten: Wer dazukommt, steht im Zelt, und wer geht, lässt seine Kartoffel da', () => {
-  const { k, z } = neu(2); laufe(k, 12); k.beitreten('spaet', 'Spaet', 2); k.schritt(dt); assert.equal(z.sp.spaet.raum, 's'); assert.ok(weit(z.sp.spaet, { x: 0, z: 0 }) < 4); const s = z.sp.p0; if (!s.hand) { const g = gast(z, (x) => x.haelt && !x.eigen); an(s, g); tun(k, 'p0', g, 'abnehmen'); } assert.ok(s.hand); k.abwesend('p0'); laufe(k, 0.1); assert.ok(!s.hand); assert.equal(zahl(k), soll(k)); laufe(k, 5); assert.equal(zahl(k), soll(k)); k.verlassen('spaet'); laufe(k, 5); assert.equal(zahl(k), soll(k)); k.beitreten('p0', 'Koch 0', 0); laufe(k, 1); assert.equal(z.sp.p0.raum, 's');
+  const { k, z } = neu(2); laufe(k, 12); Object.assign(z.sp.p0, { x: -1.65, z: 1.35 }); k.beitreten('spaet', 'Spaet', 2); k.schritt(dt); assert.equal(z.sp.spaet.raum, 's'); assert.ok(weit(z.sp.spaet, { x: 0, z: 0 }) < 4); for (const id of ['p0', 'p1']) assert.ok(weit(z.sp.spaet, z.sp[id]) > 0.9, 'er steht niemandem auf den Füssen'); const s = z.sp.p0; if (!s.hand) { const g = gast(z, (x) => x.haelt && !x.eigen); an(s, g); tun(k, 'p0', g, 'abnehmen'); } assert.ok(s.hand); k.abwesend('p0'); laufe(k, 0.1); assert.ok(!s.hand); assert.equal(zahl(k), soll(k)); laufe(k, 5); assert.equal(zahl(k), soll(k)); k.verlassen('spaet'); laufe(k, 5); assert.equal(zahl(k), soll(k)); k.beitreten('p0', 'Koch 0', 0); laufe(k, 1); assert.equal(z.sp.p0.raum, 's');
 });
 test('Halten: Fürs Foto stellen sich alle auf, um 4:00 platzt alles, und die Zeitung kommt', () => {
   const { k, z, e } = neu(2, 3); laufe(k, H.toni + 1); assert.ok(gast(z, (g) => g.eigen === 'toni')); laufe(k, H.still - z.t - 0.2); const f = gast(z, (g) => g.eigen === 'foto'); assert.ok(f && weit(f, { x: 0, z: 2.9 }) < 0.3); assert.ok(!frei(f)); assert.ok(Object.values(z.gaeste).filter((g) => g !== f && !g.haelt && weit(g, { x: g.platz[0], z: g.platz[1] }) < 0.9).length >= 5, 'die meisten stehen, wo sie sollen');
   laufe(k, 0.4); const l = Object.values(z.gaeste), orte = l.map((g) => [g.x, g.z]), n = e('geplatzt').length; laufe(k, 2.5); assert.deepEqual(l.map((g) => [g.x, g.z]), orte, 'niemand bewegt sich'); assert.equal(e('geplatzt').length, n); laufe(k, 1); assert.equal(alle(k).length, 0); assert.equal(e('gruppenbild').length, 1); assert.equal(z.phase, 'abend'); laufe(k, 3); assert.equal(z.phase, 'ende');
-  const E = z.ende; assert.equal(E.halten.von, 12); assert.ok(E.halten.voll >= 6 && E.halten.voll <= 12); assert.ok(E.zeile.length > 20); assert.equal(E.halten.platzt, e('geplatzt').filter((p) => !p.foto).length, 'was fürs Foto platzt, zählt nicht'); assert.equal(HALTEN.haken.zahlen(E, (x) => x + ' Fr.').length, 4); k.befehl('p0', { t: 'start' }); assert.equal(z.phase, 'abend'); assert.equal(Object.keys(z.gaeste).length, 11); assert.equal(z.halten.platzt, 0);
+  const E = z.ende; assert.equal(E.halten.von, 12); assert.ok(E.halten.voll >= 6 && E.halten.voll <= 12); assert.ok(E.zeile.length > 20); assert.equal(E.halten.platzt, e('geplatzt').filter((p) => !p.foto).length, 'was fürs Foto platzt, zählt nicht'); assert.equal(HALTEN.haken.zahlen(E, (x) => x + ' Fr.').length, 4); k.abwesend('p1'); z.sp.p1.stock = 99; k.befehl('p0', { t: 'start' }); assert.equal(z.phase, 'abend'); assert.equal(Object.keys(z.gaeste).length, 11); assert.equal(z.halten.platzt, 0); assert.equal(z.sp.p1.stock, 0, 'auch wer gerade weg ist, fängt sauber an');
 });
 test('Halten: Zwei Blechköche verkaufen, und das Zelt bleibt lebendig', () => {
   for (const samen of [2]) {
@@ -66,10 +77,10 @@ test('Halten: Zwei Blechköche verkaufen, und das Zelt bleibt lebendig', () => {
       for (const b of B) {
         const s = b.s; if (s.liegt > 0 || z.t < b.ab) continue; const G = Object.values(z.gaeste), n = haende(s.hand), hungrig = G.filter((g) => g.hunger).sort((x, y) => weit(x, s) - weit(y, s))[0], nah = (l) => l.sort((x, y) => weit(x, s) - weit(y, s))[0], ziel = s.hand ? (hungrig && n >= 4 ? hungrig : nah(G.filter((g) => frei(g) && !g.hunger && !g.eigen))) : hungrig && nah(G.filter((g) => haende(g.haelt) >= 5 && g.tut !== 'schneidet')); if (!ziel) continue;
         const d = weit(ziel, s); if (s.hand && n >= H.pfeift && d > 1.3) { k.befehl(s.id, { t: 'wurf', w: Math.atan2(ziel.x - s.x, ziel.z - s.z) }); b.ab = z.t + 0.5; continue; }
-        if (d < 1.2) { tun(k, s.id, ziel, s.hand ? 'geben' : 'abnehmen'); b.ab = z.t + 0.4 + r() * 0.4; } else k.befehl(s.id, { t: 'o', r: 's', x: s.x + ((ziel.x - s.x) / d) * 3.2 * dt, z: s.z + ((ziel.z - s.z) / d) * 3.2 * dt, w: Math.atan2(ziel.x - s.x, ziel.z - s.z), g: 1 });
+        if (d < 1.2) { tun(k, s.id, ziel, s.hand ? 'geben' : 'abnehmen'); b.ab = z.t + 0.4 + r() * 0.4; } else { const [x, y] = herum(s, ziel), l = Math.hypot(x, y) || 1, p = freihalten('s', { x: s.x + (x / l) * 3.2 * dt, z: s.z + (y / l) * 3.2 * dt }); k.befehl(s.id, { t: 'o', r: 's', x: p.x, z: p.z, w: Math.atan2(x, y), g: 1 }); }
       }
     }
-    assert.equal(z.phase, 'ende'); assert.ok(z.geld > 200, `${z.geld} Fr.`); assert.ok(e('geplatzt').filter((p) => !p.foto).length >= 6); assert.ok(e('gedrueckt').length >= 8); assert.ok(e('verkauft').length >= 5); assert.ok(laengste < 6, `${laengste} s geschah nichts`); for (const m of e('sagt')) assert.ok(m.text && !/undefined|null|NaN/.test(m.text), m.text);
+    assert.equal(z.phase, 'ende'); assert.ok(z.geld > 200, `${z.geld} Fr.`); assert.ok(e('geplatzt').filter((p) => !p.foto).length >= 6); assert.ok(e('gedrueckt').length >= 8); assert.ok(e('abgekauft').length >= 5); assert.ok(z.ende.titel.some((x) => ['gelogen', 'geplagt', 'gasttreffer'].includes(x.id)), 'die Zeitung lobt, was man hier wirklich tat'); assert.ok(laengste < 6, `${laengste} s geschah nichts`); for (const m of e('sagt')) assert.ok(m.text && !/undefined|null|NaN/.test(m.text), m.text);
   }
 });
 test('Halten: Was auch geschieht, es geht keine Kartoffel verloren und keine kommt dazu', () => {
@@ -82,4 +93,8 @@ test('Halten: Was auch geschieht, es geht keine Kartoffel verloren und keine kom
     }
     assert.equal(z.phase, 'ende'); assert.ok(Math.abs(z.t - H.ende - H.bild) < 0.1); JSON.stringify(z);
   }
+});
+test('Halten: Kein Ereignis heisst wie eines im Hauptspiel, das etwas anderes meint', () => {      // sonst hört auch das Hauptspiel darauf: «verkauft» gab es beim Feilschen schon, und bei jedem Verkauf brach die Seite ab
+  const wo = new URL('../src/gemeinsam/', import.meta.url), namen = (d) => [...readFileSync(new URL(d, wo), 'utf8').matchAll(/ereignis\('(\w+)'/g)].map((m) => m[1]), haupt = new Set(readdirSync(wo).filter((d) => d.endsWith('.js')).flatMap(namen));
+  assert.deepEqual([...new Set(namen('proben/halten.js'))].filter((e) => haupt.has(e)).sort(), ['tuer', 'wurf']);      // diese zwei sind mit Absicht dieselben
 });
