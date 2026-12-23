@@ -12,10 +12,10 @@ const M4 = new Matrix4(), VX = new Vector3(), VY = new Vector3(), VZ = new Vecto
 
 export const LUFTSCHNITT = {
   luftAnfang() {
-    const z = this.stand.z; Object.assign(this, { luft: null, holt: 0, sicht: 0, gipfel: 0, mittel: 0, geteilte: 0, offen: false, schwung: 0 }); if (!regeln(z.ort).luft) return;
+    const z = this.stand.z; Object.assign(this, { luft: null, holt: 0, sicht: 0, gipfel: 0, mittel: 0, geteilte: 0, offen: false, schwung: 0, zeigt: [1, 0], klick: 0 }); if (!regeln(z.ort).luft) return;
     const L = (this.L = datenVon(z.ort).LUFT), leute = Object.values(z.sp).filter((s) => s.da).length;
     this.luft = new Luft({ P: this.welten, teile: this.teile, rahmen: this.rahmen, L, hoechstens: L.weg[leute > 1 ? 1 : 0], neueNr, strahlVon: (x, y) => this.strahlVon(x, y), geteilt: (...a) => this.luftGeteilt(...a), prallt: (st, voll) => this.luftPrallt(voll), gleich: () => this.offen && this.meldeSchnitt(), davon: (...a) => this.luftDavon(...a), gelandet: () => this.luftGelandet() });
-    this.ui.knopf('Hochwerfen', { halten: (an) => this.ausholen(an) });
+    this.gelernt = this.welt.draht.ladenLassen('luftGelernt', 0); this.luft.geduld = this.gelernt < 2 ? 2.4 : 1; this.ui.knopf('Hochwerfen', { halten: (an) => this.ausholen(an) });
   },
 
   // ---------- Hinauf ----------
@@ -28,12 +28,15 @@ export const LUFTSCHNITT = {
   /** k: 0 bis 1. von: [x, z], dort ist die Klinge aufs Holz geknallt. absicht: Er wollte das */
   hochwerfen(k, von = null, absicht = false) {
     if (!this.luft?.hoch(k, von)) return false; if (this.werkzeug === 'hand') this.ui.werkzeugSetzen('messer'); this.hand = null; if (this.gedrueckt) { this.gedrueckt = false; this.luft.zeiger('runter', ...this.maus); }
-    this.bewegt = true; this.ton.dumpf(true); this.ton.klang('klopf', 0.7 + k * 0.3); this.ton.klang('wusch', 0.5 + k * 0.5); this.welt.wackel = Math.max(this.welt.wackel, 0.25 + k * 0.4); this.sende({ t: 'hoch', k: R4(k), ...(absicht ? { absicht: 1 } : {}) }); return true;
+    if (this.gelernt < 2) { this.ui.ruf('Jetzt schneiden!', 'lu'); this.rief = this.zeit + 0.6; } this.bewegt = true; this.ton.dumpf(true); this.ton.klang('klopf', 0.7 + k * 0.3); this.ton.klang('wusch', 0.5 + k * 0.5); this.welt.wackel = Math.max(this.welt.wackel, 0.25 + k * 0.4); this.sende({ t: 'hoch', k: R4(k), ...(absicht ? { absicht: 1 } : {}) }); return true;
   },
 
   // ---------- Schneiden ----------
-  luftZeiger(art, px, py, e) { this.maus = [px, py]; const finger = (this.luft.finger = e?.pointerType === 'touch'); this.luft.zeiger(art, px, py, this.L.breit[finger ? 1 : 0]); },
-  luftGeteilt(st, ort, n) { this.geteilte++; this.offen = this.zeigen = true; this.ton.klang('hack', 0.9, null, n - 1); const g = this.g.position; this.welt.teilchen.spritzer(g.x + ort[0], g.y + ort[1], g.z + ort[2], ZUTATEN[st.z].schnitt ?? 0xf3e3a4, 6, 0.6, g.y); },
+  luftZeiger(art, px, py, e) {
+    const finger = (this.luft.finger = e?.pointerType === 'touch'), breit = this.L.breit[finger ? 1 : 0], dx = px - this.maus[0], dy = py - this.maus[1], l = Math.hypot(dx, dy), S = this.luft.zug; if (l > 3) { const x = this.zeigt[0] * 0.5 + dx / l, y = this.zeigt[1] * 0.5 + dy / l, q = Math.hypot(x, y); if (q > 0.1) this.zeigt = [x / q, y / q]; } this.maus = [px, py];
+    if (art === 'hoch' && S && S.weit + l < 8) { this.klick = 0.0001; this.luft.hieb(px, py, this.zeigt, breit); return; } this.luft.zeiger(art, px, py, breit);      // nur geklickt: Auf dem Brett schneidet das ja auch
+  },
+  luftGeteilt(st, ort, n) { if (n === 1 && this.gelernt < 2) this.welt.draht.merken('luftGelernt', ++this.gelernt); this.geteilte++; this.offen = this.zeigen = true; this.ton.klang('hack', 0.9, null, n - 1); const g = this.g.position; this.welt.teilchen.spritzer(g.x + ort[0], g.y + ort[1], g.z + ort[2], ZUTATEN[st.z].schnitt ?? 0xf3e3a4, 6, 0.6, g.y); },
   luftPrallt(voll) { this.ton.klang('klopf', 0.6); if (voll && this.luft.an && !this.luft.an.voll) { this.luft.an.voll = true; this.ui.ruf('Das Brett ist voll!', 'schlecht lu'); } },
   luftDavon(st, ort, v) { if (this.hand?.st === st) this.hand = null; this.bild.h.weg(st.i); this.sende({ t: 'weg', i: st.i, p: ort.map(R4), v: v.map(R4) }); this.ton.klang('hui', 0.6); if (this.zeit - (this.rief ?? -9) > 0.5) { this.rief = this.zeit; this.ui.ruf(eins(datenVon(this.stand.z.ort).SPRUNG.ruft), 'schlecht lu'); } },
   luftGelandet() { this.ton.dumpf(false); if (this.offen) this.meldeSchnitt(); this.bewegt = true; this.bild.h.zeige(this.teile); this.zeigen = false; this.ton.klang('legt', 0.4); this.zaehle(); },
@@ -49,13 +52,14 @@ export const LUFTSCHNITT = {
   },
   /** Solange etwas oben ist, geht das Bild mit: Es weicht zurück und schaut flacher */
   luftKamera(k, sonst) {
-    const u = this.sicht; if (!(u > 0.001)) { sonst(); return; } const n = this.neigung, m = this.mitte, w = this.weit; this.neigung = n - 0.42 * u; this.mitte = [m[0], m[1] + Math.max(0.14, this.mittel * 0.8) * u, m[2]]; this.weit = [w[0] + 0.12 * u, w[1] + (0.12 + Math.min(1.2, this.gipfel) * 0.55) * u]; sonst(); this.neigung = n; this.mitte = m; this.weit = w; k.hart = 12;
+    const u = this.sicht; if (!(u > 0.001)) { sonst(); return; } const n = this.neigung, m = this.mitte, w = this.weit; this.neigung = n - 0.42 * u; this.mitte = [m[0], m[1] + Math.max(0.14, this.mittel * 0.8) * u, m[2]]; this.weit = [w[0] + 0.12 * u, w[1] + (0.12 + Math.min(1.2, this.gipfel) * 0.55) * u]; sonst(); this.neigung = n; this.mitte = m; this.weit = w; k.hart = 12; k.nah = Math.max(0.1, k.nah - 0.25 * u);
   },
-  /** Das Messer schwingt mit dem Finger durch die Luft, auf der Höhe der Stücke: Schneide voraus, Spitze vom Gesicht weg */
+  /** Das Messer schwingt mit dem Finger durch die Luft, so weit weg wie die Stücke, die gerade unter ihm sind: Schneide voraus, Spitze vom Gesicht weg */
   luftMesser(dt) {
-    let n = 0, h = 0; for (const { b } of this.welten.koerper.values()) { h += b.worldCom().y; n++; } h = klemm(n ? h / n : 0.1, 0.1, 0.5); const S = this.luft.zug;
-    const tief = (px, py) => { const [o, r] = this.strahlVon(px, py), t = klemm((h - o[1]) / (r[1] || -1e-3), 0.35, 1.1); return [[o[0] + r[0] * t, o[1] + r[1] * t, o[2] + r[2] * t], r]; };
+    const S = this.luft.zug, [o, r0] = this.strahlVon(...this.maus); let t = 0, n = 0; for (const { b } of this.welten.koerper.values()) { const c = b.worldCom(), d = [c.x - o[0], c.y - o[1], c.z - o[2]], l = d[0] * r0[0] + d[1] * r0[1] + d[2] * r0[2], g = 1 / (0.01 + Math.max(0, d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - l * l)); t += l * g; n += g; }
+    const ziel = Math.max(0.4, n ? t / n : 1); this.tief = this.tief ? this.tief + (ziel - this.tief) * Math.min(1, dt * 14) : ziel; const tief = (px, py) => { const [, r] = this.strahlVon(px, py); return [[o[0] + r[0] * this.tief, o[1] + r[1] * this.tief, o[2] + r[2] * this.tief], r]; };
     const [p, r] = tief(...this.maus), v = (this.zieht ||= [this.rechts[0], 0, this.rechts[1]]); if (S?.r) { const [q] = tief(this.maus[0] + S.r[0] * 12, this.maus[1] + S.r[1] * 12), d = einheit([q[0] - p[0], q[1] - p[1], q[2] - p[2]]), u = Math.min(1, dt * 30); for (let i = 0; i < 3; i++) v[i] += (d[i] - v[i]) * u; }
+    if (this.klick) { this.klick += dt * 7; const h = Math.sin(this.klick * Math.PI) * 0.09, [q] = tief(this.maus[0] + this.zeigt[0] * 12, this.maus[1] + this.zeigt[1] * 12), d = einheit([q[0] - p[0], q[1] - p[1], q[2] - p[2]]); for (let i = 0; i < 3; i++) { v[i] = d[i]; p[i] += d[i] * h; } if (this.klick >= 1) this.klick = 0; }      // ein kurzer Hieb
     const T = einheit([r[0] * 0.8 - v[0] * 0.35, r[1] * 0.8 - v[1] * 0.35 + 0.3, r[2] * 0.8 - v[2] * 0.35]), vt = v[0] * T[0] + v[1] * T[1] + v[2] * T[2], E = einheit([v[0] - vt * T[0], v[1] - vt * T[1], v[2] - vt * T[2]]), X = T.map((x) => -x), Y = E.map((x) => -x);      // T: zur Spitze, E: dorthin zeigt die Schneide
     M4.makeBasis(VX.fromArray(X), VY.fromArray(Y), VZ.fromArray(quer(X, Y))); this.mGruppe.quaternion.setFromRotationMatrix(M4); this.mGruppe.position.fromArray(p); this.messer.rotation.set(0, 0, 0);
   },

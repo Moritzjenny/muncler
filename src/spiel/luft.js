@@ -20,7 +20,7 @@ export class Luft {
    * P: die Physik des Bretts. teile: die Stücke, dieselbe Liste wie im Minispiel. rahmen: [[x0, x1], [z0, z1]], so weit sieht man. L: LUFT. hoechstens: so viele dürfen je Wurf davonsegeln. neueNr(): Nummer für ein neues Stück.
    * strahlVon(px, py): [Auge, Richtung] vom Brett aus gemessen. Gemeldet wird: geteilt(altes Stück, Ort, wie viele Treffer), prallt(Stück, voll), gleich() (gleich fliegt etwas davon), davon(Stück, Ort, Tempo), gelandet()
    */
-  constructor(o) { Object.assign(this, o); this.an = null; this.zug = null; this.zeit = 0; this.starr = 0; this.tempo = 1; this.oben = 0; this.schlange = []; this.finger = false; }
+  constructor(o) { Object.assign(this, o); this.an = null; this.zug = null; this.zeit = 0; this.starr = 0; this.tempo = 1; this.oben = 0; this.schlange = []; this.finger = false; this.geduld = 1; }      // geduld: Wer es zum ersten Mal macht, bekommt mehr Zeit
 
   /** Alles, was ruhig daliegt, springt hoch. k: 0 bis 1. von: [x, z], dort ist die Klinge aufs Holz geknallt (davon weg). Gibt zurück, wie viele es sind */
   hoch(k, von = null) {
@@ -29,17 +29,19 @@ export class Luft {
       const v = b.linvel(); if (Math.hypot(v.x, v.y, v.z) > L.ruht) continue; const p = b.worldCom(), dx = von ? p.x - von[0] : 0, dz = von ? p.z - von[1] : 0, d = Math.hypot(dx, dz) || 1; n++;
       b.setLinvel({ x: -p.x * L.mitte + (dx / d) * L.weicht * k + Z(-L.streut, L.streut), y: auf * Z(0.92, 1.08), z: -p.z * L.mitte + (dz / d) * L.weicht * k + Z(-L.streut, L.streut) }, true); b.setAngvel({ x: Z(-dreht, dreht), y: Z(-dreht, dreht) * 0.6, z: Z(-dreht, dreht) }, true);
     }
-    if (!n) return 0; this.an ||= { seit: 0, frist: 0, lupe: L.lupe, treffer: 0, schnitte: 0, weg: 0, letzter: -9, mal: new Map() }; this.an.frist = this.an.seit + L.frist[this.finger ? 1 : 0]; return n;
+    if (!n) return 0; this.an ||= { seit: 0, frist: 0, lupe: L.lupe, treffer: 0, schnitte: 0, weg: 0, letzter: -9, mal: new Map() }; this.an.frist = this.an.seit + L.frist[this.finger ? 1 : 0] * this.geduld; return n;
   }
 
   // ---------- Der Strich ----------
   /** art: runter, bewegt, hoch. Alle paar Bildpunkte wird geschaut, was unter dem Strich liegt: Ist er auf der andern Seite wieder draussen, ist es entzwei. breit: so genau muss man treffen (Bildpunkte) */
   zeiger(art, px, py, breit = this.L.breit[0]) {
-    if (art === 'runter') { this.zug = { alt: [px, py], drin: new Map(), r: null, breit, regt: this.zeit, strahl: null, hat: false }; return; } let S = this.zug; if (!S) return;
-    const [ax, ay] = S.alt, dx = px - ax, dy = py - ay, l = Math.hypot(dx, dy); if (l > 2) { const r = [dx / l, dy / l]; if (S.r && S.r[0] * r[0] + S.r[1] * r[1] < -0.2) S = this.zug = { ...S, hat: false }; S.r = r; S.regt = this.zeit; }      // hin und her sind zwei Striche
+    if (art === 'runter') { this.zug = { alt: [px, py], drin: new Map(), r: null, breit, regt: this.zeit, strahl: null, hat: false, weit: 0 }; return; } let S = this.zug; if (!S) return;
+    const [ax, ay] = S.alt, dx = px - ax, dy = py - ay, l = Math.hypot(dx, dy); S.weit += l; if (l > 2) { const r = [dx / l, dy / l]; if (S.r && S.r[0] * r[0] + S.r[1] * r[1] < -0.2) S = this.zug = { ...S, hat: false }; S.r = r; S.regt = this.zeit; }      // hin und her sind zwei Striche
     if (l > 0 && this.an) { const n = Math.ceil(l / 10); for (let i = 1; i <= n; i++) this.tasten(S, ax + (dx * i) / n, ay + (dy * i) / n); } S.alt = [px, py]; if (art !== 'hoch') return;
     for (const [i, d] of S.drin) { const st = this.teile.find((t) => t.i === i); if (st && this.gekreuzt(st, d) >= 0.4) this.schlange.push({ i, ...d, S }); } this.zug = null;      // mitten im Stück losgelassen: Es zählt, wenn der Strich weit genug hindurch ist (dieselbe Regel wie auf dem Brett)
   }
+  /** Nur geklickt, nicht gezogen: ein kurzer Hieb mitten durch diesen Punkt, dorthin, wohin die Klinge schaut (r) */
+  hieb(px, py, r, breit) { const h = this.L.klick; this.zeiger('runter', px - r[0] * h, py - r[1] * h, breit); this.zeiger('hoch', px + r[0] * h, py + r[1] * h); }
   tasten(S, x, y) {
     const R = [this.strahlVon(x, y)], [o, r] = R[0]; if (S.r) for (const s of [-1, 1]) R.push(this.strahlVon(x - S.r[1] * S.breit * s, y + S.r[0] * S.breit * s)); const w = S.strahl ? minus(r, S.strahl) : null; S.strahl = r;
     for (const st of this.teile) {

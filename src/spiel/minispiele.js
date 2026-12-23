@@ -499,7 +499,7 @@ class Einschenken extends Mini {
   zeiger(art, px, py) { this.maus = [px, py]; if (art === 'runter') this.gedrueckt = true; if (art === 'hoch') this.gedrueckt = false; const [x, y] = this.ebene(px, py); this.zx = klemm(x, -0.12, 0.38); this.zy = klemm(y + (tippen() ? 0.05 : 0), G.GLAS.rand + 0.025, 0.52); }
   taste(k, an) { if (k === 'Space') this.tasteAn = an; }
   /** Erschrocken oder getroffen: Die Flasche kippt einen Augenblick ganz */
-  ruck() { super.ruck(); this.ruckUhr = 0.4; this.zx = klemm(this.zx + Z(-0.08, 0.08), -0.12, 0.38); }
+  ruck(...a) { super.ruck(...a); this.ruckUhr = 0.4; this.zx = klemm(this.zx + Z(-0.08, 0.08), -0.12, 0.38); }
   /** Ort im Bild → Ort in der Welt */
   ort(x, y, z) { const [a, b] = this.lokal(x, z), o = this.g.position; return [o.x + a, o.y + y, o.z + b]; }
   /** Das ging daneben: aufs Tischtuch (dort bleibt ein Fleck) oder über den Rand hinunter auf den Boden */
@@ -562,7 +562,7 @@ class Zapfen extends Mini {
   hoehe() { return this.st.h + 0.008; }      // das Glas steht auf dem Gitter des Tropfblechs
   zeiger(art, px, py) { this.maus = [px, py]; if (art === 'runter') this.gedrueckt = true; if (art === 'hoch') this.gedrueckt = false; this.zielKipp = klemm(1.25 - (px / this.welt.b) * 1.9, 0, 1); }      // links im Bild: ganz schräg. Rechts: gerade
   taste(k, an) { if (k === 'Space') this.tasteAn = an; if (k === 'KeyA' || k === 'ArrowLeft') this.links = an; if (k === 'KeyD' || k === 'ArrowRight') this.rechtsAn = an; }
-  ruck() { super.ruck(); this.zielKipp = Math.random(); this.neben += 0.1; }
+  ruck(...a) { super.ruck(...a); this.zielKipp = Math.random(); this.neben += 0.1; }
   /** So viel passt ins Glas, wenn es so schräg steht (1 = aufrecht) */
   fasst() { return 1 - (G.STANGE.r / G.STANGE.h) * 1.6 * Math.tan(this.kipp * ZAPF.schraeg); }
   schritt(dt) {

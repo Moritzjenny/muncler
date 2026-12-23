@@ -48,7 +48,7 @@ export function zugMinis(Mini) {
       this.ziel = klemm(g, T.mind, Math.min(TORTE_GRAD + 14, this.rest)); if (art === (tippen() ? 'hoch' : 'runter')) this.schnitt();
     }
     taste(k, an) { if (an && k === 'Space') this.schnitt(); }
-    ruck() { super.ruck(); this.ow += Z(-1, 1) * 260; }
+    ruck(...a) { super.ruck(...a); this.ow += Z(-1, 1) * 260; }
     schnitt() { if (this.geschnitten || this.zeit < 0.35) return; this.geschnitten = true; this.hieb = 0.25; const grad = klemm(this.grad, this.F.torte.mind, Math.min(TORTE_GRAD, this.rest)); this.ton.klang('hack', 0.8); this.sende({ t: 'fahrt', a: 'schnitt', grad: R4(grad) }); }
     schritt(dt) {
       super.schritt(dt); const T = this.F.torte, ende = this.rest >= 359.5 ? 360 : this.rest; this.rufUhr -= dt; this.hieb = Math.max(0, this.hieb - dt);
@@ -84,7 +84,7 @@ export function zugMinis(Mini) {
     ebene(px, py) { const [o, r] = this.strahlVon(px, py), oz = o[0] * this.vorn[0] + o[2] * this.vorn[1], rz = r[0] * this.vorn[0] + r[2] * this.vorn[1], t = Math.abs(rz) > 1e-5 ? -oz / rz : 0; return [(o[0] + r[0] * t) * this.rechts[0] + (o[2] + r[2] * t) * this.rechts[1], o[1] + r[1] * t]; }
     zeiger(art, px, py) { this.maus = [px, py]; if (art === 'runter') this.gedrueckt = true; if (art === 'hoch') this.gedrueckt = false; const [x, y] = this.ebene(px, py); this.zx = klemm(x, -0.1, 0.3); this.zy = klemm(y + (tippen() ? 0.05 : 0), TASSE.rand + 0.03, 0.4); }
     taste(k, an) { if (k === 'Space') this.tasteAn = an; }
-    ruck() { super.ruck(); this.ruckUhr = 0.4; this.jx += Z(-0.5, 0.5); }
+    ruck(...a) { super.ruck(...a); this.ruckUhr = 0.4; this.jx += Z(-0.5, 0.5); }
     ort(x, y, z) { const [a, b] = this.lokal(x, z), o = this.g.position; return [o.x + a, o.y + y, o.z + b]; }
     daneben(t) {
       this.neben += t.v; const T = this.welt.teilchen; if (T.rate('kn', 22, 0.016)) T.spritzer(...this.ort(t.x, 0.012, t.z), 0x5a3420, 2, 0.4);

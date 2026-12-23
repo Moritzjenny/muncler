@@ -368,13 +368,13 @@ export const SPRUNG = { kraft: 0.75, chance: 0.22, ab: 5, kollege: 3, gefaess: 2
 // hieb: So schnell muss ein Strich sein, der nur Holz trifft, damit alles hochspringt, und ab dem zweiten Wert gibt er am meisten her. aus: so viel Kraft gibt das. holt: So lange holt man aus, bis der Balken voll ist. kurz: Kürzer gedrückt ist die Leertaste ein gewöhnlicher Schnitt.
 // hoch: So schnell geht es hinauf. mitte: zurück zur Brettmitte. weicht: weg von der Klinge. streut, dreht: wie wild. ruht: Nur was langsamer ist als das, springt.
 // lupe: So langsam vergeht die Zeit. eilt: mit jedem Strich, der trifft, etwas schneller, bis lupeMax. frist: So lange wartet sie auf den ersten Strich (Maus, Finger). danach: so lange nach einem Treffer. hoechstens: im ganzen Wurf. halt: Bei jedem Treffer steht alles einen Augenblick.
-// breit: So genau muss man treffen (Bildpunkte, Maus und Finger). stoss: So gehen die Hälften auseinander, und so viel mehr mit jedem weiteren Schnitt. hebt: hinauf. kippt: die obere mehr als die untere. wirbelt: wie sie sich drehen.
+// breit: So genau muss man treffen (Bildpunkte, Maus und Finger). klick: So weit reicht ein Hieb auf beide Seiten, wenn man nur klickt. stoss: So gehen die Hälften auseinander, und so viel mehr mit jedem weiteren Schnitt. hebt: hinauf. kippt: die obere mehr als die untere. wirbelt: wie sie sich drehen.
 // span: Kleiner wird kein Stück (Anteil an der ganzen Zutat). prallt: Dann schlägt die Klinge es nur weg. zaun: Ab dieser Höhe kann etwas davonsegeln. weg: höchstens so viele je Wurf (allein, zu mehreren).
 // meldet: So oft erfahren es die andern. haufen: So nahe beieinander kommt am Boden alles zusammen. hilfe: Wohin es fliegt. ich: in diesem Winkel ins eigene Gesicht. kollege, gefaess: Winkel und Chance. weit: höchstens so weit. frei: sonst so viel schneller, mindestens, höchstens
 export const LUFT = {
   hieb: [2.2, 6], aus: [0.3, 0.8], holt: 0.7, kurz: 0.18, hoch: [1.6, 3.2], mitte: 0.5, weicht: 0.2, streut: 0.1, dreht: [2, 6], ruht: 0.3,
   lupe: 0.28, eilt: 0.05, lupeMax: 0.7, frist: [0.55, 0.8], danach: 0.6, hoechstens: 6, halt: 0.04,
-  breit: [6, 16], stoss: [0.12, 0.07], hebt: 0.75, kippt: 0.25, wirbelt: [4, 9], span: 0.03, prallt: 0.6, zaun: 0.25, weg: [2, 3],
+  breit: [6, 16], klick: 80, stoss: [0.1, 0.1], hebt: 0.75, kippt: 0.25, wirbelt: [4, 9], span: 0.03, prallt: 0.6, zaun: 0.22, weg: [2, 3],
   meldet: 0.12, haufen: 0.7, hilfe: { ich: 0.7, kollege: [0.87, 0.67], gefaess: [0.61, 0.5], weit: 4, frei: [2.2, 1.2, 4.6] },
 };
 

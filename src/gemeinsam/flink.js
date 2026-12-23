@@ -373,8 +373,8 @@ export function abspringen(k, s, st, t) {
   for (const id in STATIONEN) { const q = STATIONEN[id], g = k.z.gef[id]; if (id !== s.mini && q.raum === st.raum && (q.art === 'muell' || (['pfanne', 'topf', 'brett'].includes(q.art) && !g.wer && !g.feuer && g.teile.length < MAX_TEILE && (k.leute > 1 || g.teile.every((x) => x.z === t.z))))) dazu(q.x, q.z, 0.95, 1, topf); }      // wer allein ist, findet nichts Fremdes in seiner Pfanne
   for (const q of topf) los.push({ ...q, n: S.gefaess / topf.length });
   const w = Math.atan2(s.x - st.x, s.z - st.z) + (k.r() < 0.5 ? -1 : 1) * (0.7 + k.r() * 0.7), v = 1.4 + k.r() * 0.6; dazu(st.x + Math.sin(w) * v, st.z + Math.cos(w) * v, 0, S.boden);
-  let n = k.r() * los.reduce((a, q) => a + q.n, 0); const ziel = los.find((q) => (n -= q.n) <= 0) || los.at(-1), hoch = 3.4, y = 1.05, zeit = (hoch + Math.sqrt(hoch * hoch + 19.6 * (y - ziel.y))) / 9.8;
-  const f = { id: k.id(), ding: { art: 'stuecke', teile: [t] }, raum: st.raum, x: st.x, y, z: st.z, vx: (ziel.x - st.x) / zeit, vy: hoch, vz: (ziel.z - st.z) / zeit, von: s.id, t: 0 }; k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, springt: true });
+  let n = k.r() * los.reduce((a, q) => a + q.n, 0); const ziel = los.find((q) => (n -= q.n) <= 0) || los.at(-1), hoch = 3.4, y = 1.05, zeit = (hoch + Math.sqrt(hoch * hoch + 19.6 * (y - ziel.y))) / 9.8, m = drehe(t.q, koerper(t).mitte), x = st.x + t.p[0] + m[0], z = st.z + t.p[2] + m[2]; haeufeln([t]);
+  const f = { id: k.id(), ding: { art: 'stuecke', teile: [t] }, raum: st.raum, x, y, z, vx: (ziel.x - x) / zeit, vy: hoch, vz: (ziel.z - z) / zeit, von: s.id, t: 0 }; k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, springt: true });
 }
 /** In der Pfanne wird aus klein geschnittener Kartoffel eine Rösti (reicht sie, zwei) und aus jedem Ei ein Spiegelei. Dieselben Regeln wie im Minispiel, mit ruhiger Hand */
 function formen(k, s, id) {
