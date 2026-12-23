@@ -12,6 +12,7 @@ import { koerper, zerteilen, punkt } from './form.js';
 import { GAR } from './daten.js';
 import { hatGeraet } from './aktionen.js';
 import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
+import { haengt, naseSchritt } from './nase.js';
 import { flammMal, hatBrenner, schwarzGilt } from './brenner.js';
 import { pfefferMal } from './muehle.js';
 import { haubeLockt } from './haube.js';
@@ -56,9 +57,10 @@ export function lockt(ort, geraet) {
 /** Was er beim Servieren sieht: Schwarz ist jetzt Trüffel oder flambiert, und wo ein Hummer sitzt, sieht niemand mehr etwas anderes */
 export function luxusMakel(k, g, t) {
   if (trueffelMal(k.z, t.teile) > 1 || schwarzGilt(t)) { const m = g.makel; for (let i = m.length; i--;) if (m[i].art === 'verbrannt' || m[i].art === 'trocken') m.splice(i, 1); }
-  if (t.krebs) abgelenkt(k, g);
+  if (t.krebs || (haengt(k.z, g) && t.teile?.length)) abgelenkt(k, g); if (haengt(k.z, g)) k.sagt(g, k.wahl(zahlen(k.z).hummer.nase.tellerSagt), 2.4);
 }
-function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); } }
+/** Er sieht nichts anderes mehr: Alle Fragen sind vergessen */
+export function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); } }
 
 // ---------- Wo er sitzt ----------
 /** Alle Teller, auf denen er sitzen könnte: am Pass, in einer Hand, vor einem Gast. ort: in der Küche oder im Saal */
@@ -141,7 +143,7 @@ function weiter(k, von) {
 /** Er springt vom Teller und läuft davon: heim in seine Kiste */
 export function hinunter(k, o) {
   const z = k.z, r = o.raum, m = [(RAUM[r].x0 + RAUM[r].x1) / 2, (RAUM[r].z0 + RAUM[r].z1) / 2], d = Math.hypot(m[0] - o.x, m[1] - o.z) || 1, p = freihalten(r, { x: o.x + ((m[0] - o.x) / d) * 0.75, z: o.z + ((m[1] - o.z) / d) * 0.75 }, 0.16);
-  Object.assign(z.hummer, { los: true, getragen: false, an: null, raum: r, x: R3(p.x), z: R3(p.z), seit: R3(z.t), ziel: null, heim: true }); k.neu('hummer');
+  Object.assign(z.hummer, { los: true, getragen: false, an: null, nase: null, raum: r, x: R3(p.x), z: R3(p.z), seit: R3(z.t), ziel: null, heim: true }); k.neu('hummer');
 }
 
 /** Er nimmt den Teller, und der Hummer sitzt noch darauf: Er wird gezwickt, und der Hummer fliegt im Bogen zurück in die Küche */
@@ -165,13 +167,13 @@ export function luxusFliegt(k, f) {
 // ---------- Jedes Bild ----------
 export function luxusSchritt(k, dt) {
   const z = k.z, h = z.hummer; if (!hatHummer(z)) return; const L = zahlen(z).hummer;
-  if (h.kiste > 0) return kiste(k, L);
+  if (h.kiste > 0) return kiste(k, L); if (h.nase) { naseSchritt(k); if (z.phase !== 'abend') return; }
   let da = false; if (h.getragen) for (const o of tellerliste(k)) if (o.t.krebs) { if (da) { delete o.t.krebs; k.neu(o.neu); continue; } da = true; if (z.t >= o.t.krebs.ab && !o.g?.feil?.niest) { happen(k, o); if (z.phase !== 'abend') return; break; } k.krebsOrt = o; }      // da: Es gibt nur einen
   for (const s of Object.values(z.sp)) if (!s.da && (s.hand?.art === 'hummer' || s.hand?.krebs)) { if (s.hand.krebs) delete s.hand.krebs; else s.hand = null; k.neu('sp/' + s.id); hinunter(k, s); }
   for (const g of Object.values(z.gaeste)) if (g.teller?.krebs && !g.feil) { const st = STATIONEN[g.tisch] || g; delete g.teller.krebs; k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(L.fremdSagt), 2.8); hinunter(k, { raum: g.raum, x: st.x, z: st.z }); }      // Am Stammtisch wird nicht gefeilscht, da hat er nichts verloren
   for (const f of k.fluege) if (f.ding.krebs) { delete f.ding.krebs; hinunter(k, f); }      // Wer nicht mehr da ist, hält ihn auch nicht mehr fest, und von einem Teller, der fliegt, fällt er hinunter: Sonst liefe er heim, und dort sässe noch einer
   // Aufpassen, dass er nie verloren geht: Der Teller ist hinuntergefallen oder weg, und niemand hat ihn
-  if (h.getragen && !h.an && !da && !k.koeche.some((s) => s.hand?.art === 'hummer') && !k.fluege.some((f) => f.ding.art === 'hummer')) hinunter(k, k.krebsOrt || { raum: 'k', x: 0, z: 0 });
+  if (h.getragen && !h.an && !h.nase && !da && !k.koeche.some((s) => s.hand?.art === 'hummer') && !k.fluege.some((f) => f.ding.art === 'hummer')) hinunter(k, k.krebsOrt || { raum: 'k', x: 0, z: 0 });
   if (!regeln(z.ort).hummer) laufen(k, L, dt);      // in der Muncler Cuisine macht das hummerSchritt (kueche.js)
 }
 const greifbar = (k) => k.koeche.filter((x) => x.raum === 'k' && !x.mini && !x.liegt && !x.traeger && !x.fliegt);

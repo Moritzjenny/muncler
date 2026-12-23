@@ -33,7 +33,7 @@ export function pfefferBild(n) {
 // ---------- Gesicht ----------
 const NASEN = new Map();
 /** Seine Nase, noch einmal darübergesetzt: Die eigene gehört fest zum Kopf (figuren.js) und kann nicht zucken. rot: 0 bis 3, so sehr hat der Pfeffer schon gewirkt */
-function nase(d, rot) {
+export function nase(d, rot) {
   const gr = d.gast && d.dame ? 0.78 : 1, s = `${d.haut}/${gr}/${rot}`; if (!NASEN.has(s)) { const [r, g, b] = stoff(d.haut).f, k = rot * 0.17; NASEN.set(s, geteilt(bauen((x) => x.mit(stoff([Math.min(1, r * (1.06 + k * 0.2)), g * 0.77 * (1 - k), b * 0.73 * (1 - k)])).mass(0.079 * gr, 0.064 * gr, 0.072 * gr).kugel(1, 2, 0), true, true))); }
   const n = new Group(); n.add(NASEN.get(s).clone()); n.position.set(0, 0.204, 0.248); n.stufe = rot; return n;
 }

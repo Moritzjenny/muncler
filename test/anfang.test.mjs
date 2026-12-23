@@ -2,15 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
-import { FEILSCHEN as F, GERICHTE } from '../src/gemeinsam/daten.js';
-import { regeln } from '../src/gemeinsam/orte/index.js';
+import { FEILSCHEN as F, GERICHTE, KINDERMUND } from '../src/gemeinsam/daten.js';
+import { regeln, datenVon, stunde } from '../src/gemeinsam/orte/index.js';
 import { STATIONEN, PLAN } from '../src/gemeinsam/grundriss.js';
 import { aktionen, bestesZiel, packbar } from '../src/gemeinsam/aktionen.js';
 import { hinweis, planen } from '../src/gemeinsam/hinweis.js';
 import { wurfziel } from '../src/gemeinsam/wurf.js';
-import { griff } from '../src/gemeinsam/feilschen.js';
+import { griff, leichterGast } from '../src/gemeinsam/feilschen.js';
+import { nochDran } from '../src/gemeinsam/letzter.js';
 import { teller } from './hilfe/teller.mjs';
 
+const { CAR, ABEND: ABEND_HIER } = datenVon('ausfahrt');
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 / 30;
 function kueche({ n = 1, stufe = 1, samen = 7, ort = null } = {}) {
   const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen(ort ? { ort, abend: 2, stufe: 0 } : { stufe }); k.los();
@@ -62,4 +64,48 @@ test('Der Reisecar hat gehupt: Der Pfeil lässt vorkochen und sagt nicht, das br
 test('Vor einem Gast, der feilscht, gehört die Taste ihm: nicht dem Löscher am Boden und nicht der Spüle daneben', () => {
   const x = kueche(), g = gast(x), { z, s, k } = x, id = g.platz, st = STATIONEN[id]; vor(s, id, 0.75); s.hand = teller(g.gericht); k.servieren(g, s); k.fragen = {}; g.feil.frage = false; z.boden.l1 = { id: 'l1', raum: 'k', x: st.x - 0.75, z: st.z + 0.25, ding: { art: 'loescher' } };
   for (const w of [0.85, 1.1, Math.PI / 2, 2.0, 2.5]) for (const n of [0, -0.2]) assert.equal(bestesZiel(z, { ...s, w, n }, true)?.id, id, `Blick ${w}, ${n}`); assert.equal(bestesZiel(z, { ...s, w: 0.3, n: -0.9 }, true)?.aktionen[0].a === undefined, false, 'und wer auf den Boden schaut, kann ihn aufheben');
+});
+
+// ---------- Wer zuerst kommt, was er will, und wann Schluss ist ----------
+test('Die ersten zwei Gäste der ersten Schicht sind Erwachsene, denen man ansieht, wie es ihnen geht, und der erste will eine Portion Pommes', () => {
+  for (let samen = 1; samen < 15; samen++) {
+    const x = kueche({ samen: samen ** 3 * 97 + 5 }), da = new Map(); laufe(x, 120, () => { for (const g of Object.values(x.z.gaeste)) if (!g.gafft && !da.has(g.id)) da.set(g.id, g); return da.size > 1; }); const zwei = [...da.values()]; assert.equal(zwei.length, 2, `Samen ${samen}`);
+    for (const g of zwei) assert.ok(leichterGast(x.z, g), `Samen ${samen}: ${g.name}`); assert.equal(zwei[0].gericht, 'portion', `Samen ${samen}`);
+  }
+});
+test('Kurz vor Feierabend hupt kein Reisecar mehr, sonst schon', () => {
+  { const x = kueche(); x.k.plan.gast = 1e9; laufe(x, 200, () => x.z.car); assert.ok(x.z.car && x.z.t > 110 && x.z.t < 150, `gehupt nach ${x.z.t} s`); }
+  { const x = kueche(); x.k.plan.gast = 1e9; const spaet = ABEND_HIER.dauer - 40; x.k.plan.car = [spaet]; x.z.t = spaet - 1; laufe(x, 30); assert.equal(x.e('car').length, 0); assert.equal(x.k.plan.car.length, 0, 'er kommt auch später nicht'); }
+});
+test('Nach Feierabend läuft die Uhr weiter, und es zählt nur, wer noch etwas will', () => {
+  const x = kueche(), g = gast(x); assert.equal(stunde({ ...x.z, t: ABEND_HIER.dauer + 30 }), stunde({ ...x.z, t: ABEND_HIER.dauer })); assert.ok(stunde({ ...x.z, t: ABEND_HIER.dauer + 30 }, true) > stunde({ ...x.z, t: ABEND_HIER.dauer }, true)); assert.deepEqual(nochDran(x.z).map((o) => o.id), [g.id]); x.k.gehen(g); assert.equal(nochDran(x.z).length, 0);
+});
+test('Die Zeitung bringt nicht zweimal hintereinander dieselbe Art Schlagzeile, solange es etwas anderes zu berichten gibt', () => {
+  const x = kueche(), { k } = x, war = []; for (let i = 0; i < 6; i++) { if (i) { k.phase = 'warten'; k.einstellen({ stufe: 1 }); k.los(); } k.zahlen.vertuscht = 5; k.zahlen.braende = 3; k.album = [{ gericht: 'portion', note: 8, makel: [], gast: 'Dragan', teller: teller('portion') }]; k.z.gaeste = {}; k.beenden(false); war.push(k.zeileWar); }
+  for (let i = 1; i < war.length; i++) assert.notEqual(war[i], war[i - 1], war.join(' ')); assert.ok(war.includes('vertuscht') && war.includes('braende'));
+});
+test('«Dekoration» wird, wer wirklich nichts tut: nicht, wer kurz stehenbleibt, und nicht, wer vor einem Gast um den Preis feilscht', () => {
+  const x = kueche(), g = gast(x), { k, s } = x, faul = () => k.werke.p0?.faul || 0; s.regt = k.uhr; Object.assign(s, { raum: 'k', x: 0, z: 1.4, g: 0 }); k.werke.p0 = {}; laufe(x, 7); assert.equal(faul(), 0, 'nach sieben Sekunden noch nicht'); laufe(x, 6); assert.ok(faul() > 3 && faul() < 6, `${faul()} s`);
+  k.geuebt.add('p0'); vor(s, g.platz); s.hand = teller(g.gericht); k.servieren(g, s); k.fragen = {}; g.feil.frage = false; g.feil.dauer = 60; s.regt = -99; k.werke.p0 = {}; laufe(x, 5); assert.ok(g.feil); assert.equal(faul(), 0, 'er arbeitet am Preis');
+});
+
+// ---------- Männerriege und Kinder ----------
+test('Jeder von der Männerriege hält verschieden viel aus und hat beim Umfallen seine eigene Nummer', () => {
+  const nerven = new Map(), sagt = new Map(); for (const [i, name] of CAR.namen.entries()) {
+    const x = kueche({ stufe: 2 }), g = gast(x); x.k.geuebt.add('p0'); x.k.r = () => 0.5; Object.assign(g, { name, figur: CAR.figur, car: true }); vor(x.s, g.platz); x.s.hand = teller(g.gericht); x.k.servieren(g, x.s); x.k.fragen = {}; const f = g.feil; f.frage = false; nerven.set(name, f.nerven); f.dauer = 60; f.schreck = 99; f.am = x.z.t; laufe(x, 0.7); x.aus.length = 0; x.k.befehl('p0', { t: 'tun', z: g.platz, a: 'klack' }); assert.ok(f.faellt > 0, `${name} kippt`);
+    laufe(x, 0.2); const wort = name.split(' ')[0], soll = CAR.hopp[wort]; assert.ok(soll, `${wort} hat keinen Spruch`); assert.ok(x.aus.some((m) => m.e === 'sagt' && m.text === soll), `${wort}: ${JSON.stringify(x.aus.filter((m) => m.e === 'sagt'))}`); sagt.set(soll, i);
+  }
+  assert.equal(sagt.size, CAR.namen.length, 'keiner sagt dasselbe'); assert.ok(new Set(nerven.values()).size >= 4, JSON.stringify([...nerven])); assert.ok(Math.max(...nerven.values()) - Math.min(...nerven.values()) > 0.12);
+});
+test('Kinder reden wie Kinder', () => { for (const [wo, l] of Object.entries(KINDERMUND)) { assert.ok(l.length >= 2, wo); assert.equal(new Set(l).size, l.length); } });
+
+// ---------- Tasten ----------
+test('Wer einen Kaffee oder einen feinen Teller trägt, dem drängt sich weder Abfluss noch Abfall vor', () => {
+  const x = kueche(), { z, s } = x; let geprueft = 0; for (const id in STATIONEN) {
+    const st = STATIONEN[id]; if (!['muell', 'spuele'].includes(st.art) || st.raum !== 'k') continue; for (let a = 0; a < 6.3; a += 0.3) for (const [hand, soll] of [[{ art: 'kaffee', voll: 1 }, true], [teller('portion'), true]]) {
+      Object.assign(s, { raum: 'k', x: st.x + Math.sin(a) * 0.8, z: st.z + Math.cos(a) * 0.8, w: a + Math.PI, hand }); const mit = bestesZiel(z, s)?.id; if (mit !== id) continue; geprueft++;
+      // Er bietet es weiter an, wenn sonst nichts in der Nähe ist. Ist noch etwas anderes fast so nah, gewinnt das andere
+      for (const o in STATIONEN) if (o !== id && STATIONEN[o].raum === 'k' && aktionen(z, s, o).length) { const d = (q) => Math.hypot(STATIONEN[q].x - s.x, STATIONEN[q].z - s.z); assert.ok(d(o) > d(id) + 0.1 || !soll, `${id} vor ${o}`); }
+    }
+  } assert.ok(geprueft > 0, 'ganz ohne Nachbarn geht Wegwerfen weiterhin');
 });

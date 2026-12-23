@@ -88,7 +88,8 @@ const DATEN = {
   // Der Reisecar: Er hupt, und vor Sekunden später steigen so viele Leute aus (je Anzahl Köche), einer alle abstand Sekunden, und wollen das Tagesmenü.
   // zeiten: wann er je Schicht hupt (± streuung), geduld: so viel länger warten seine Leute auf den Teller, schlange: so viel länger als andere
   // stehen sie an, dank: das legt der Chauffeur drauf, wenn alle satt wieder einsteigen. Sie essen im Car: Ihr Teller kommt durch die Rückgabe in die Spüle
-  CAR: { vor: 25, leute: [0, 3, 4, 5, 5], zeiten: [[], [130], [55, 140]], streuung: 12, geduld: 1.35, schlange: 1.7, abstand: 0.9, dank: 12, figur: 'reisegast', namen: ['Sepp von der Männerriege', 'Ruedi von der Männerriege', 'Hausi von der Männerriege', 'Fredi von der Männerriege', 'Walti von der Männerriege'] },
+  CAR: { vor: 25, leute: [0, 3, 4, 5, 5], zeiten: [[], [130], [55, 140]], streuung: 12, geduld: 1.35, schlange: 1.7, abstand: 0.9, dank: 12, figur: 'reisegast', namen: ['Sepp von der Männerriege', 'Ruedi von der Männerriege', 'Hausi von der Männerriege', 'Fredi von der Männerriege', 'Walti von der Männerriege'],
+    hopp: { Sepp: 'Und … hopp.', Ruedi: 'Rolle rückwärts.', Hausi: 'Abgang vom Barren!', Fredi: 'Bitte Haltungsnoten.', Walti: 'Pyramide! Wer fängt …' } },      // Turner fallen nicht einfach um
   BESTELLT: ['Einmal', 'Für mich', 'Ich nehm', 'Machen Sie mir', 'Wie immer:'],
   LOB: ['Wie bei Mutti!', 'Dafür fahr ich extra raus!', 'Ehrlich gut!', 'Das hält bis Chiasso!', 'Da lohnt sich der Stau!', 'Besser als im Car!'],
   TADEL: ['Dafür hab ich angehalten?', 'Da war der Automat besser!', 'Nächstes Mal fahr ich durch!', 'Und das nennt sich Raststätte!', 'Das melde ich dem Pannendienst!'],

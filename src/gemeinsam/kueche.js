@@ -13,6 +13,7 @@ import { HUETTE_REGELN, HUETTE_BEFEHLE } from './huette.js';
 import { festAufraeumen, festBefehl, festTun, festFallen, festSchritt } from './fest.js';
 import { fahrtAufraeumen, fahrtBefehl, fahrtTun, fahrtSchritt } from './fahrt.js';
 import { feilAuf, feilTun, feilSchritt, feilWelt, feilAntwort, feilAufraeumen, verkauft, buhGast, istKind, leichterGast } from './feilschen.js';
+import { anDieNase } from './nase.js';
 import { luxusTun, luxusSchritt, luxusMakel, luxusMal, luxusFliegt, luxusAufraeumen } from './luxus.js';
 import { haubeTun, haubeBefehl, haubeGast, haubeSchritt, haubeTrifft, haubeZu, haubeZeile, haubeAufraeumen, haubeSchluss } from './haube.js';
 import { hatLetzten, letzterKommt, letzterWer, letzterDa, letzterMal, letzterVorher, letzterFehlt, letzterAufraeumen, nochDa, schlingt, ausklang } from './letzter.js';
@@ -527,6 +528,7 @@ export class Kueche {
   gemuet(g) { const A = D.SAALWURF.anteil, x = this.r(); return (g.gemuet ||= g.kritiker ? 'streng' : x < A.froh ? 'froh' : x < A.froh + A.streng ? 'streng' : 'normal'); }
   /** Geworfenes trifft einen Gast: Es prallt an ihm ab und fliegt weiter (ein zweites Mal trifft es keinen). Essen und Wein geben einen Fleck. Was er davon hält, entscheidet sein Gemüt */
   gastGetroffen(f, g) {
+    if (anDieNase(this, f, g)) return;      // der Hummer hält sich fest (nase.js)
     const z = this.z, d = f.ding, art = d.art === 'hummer' ? 'hummer' : d.art === 'stuecke' ? 'stuecke' : d.art === 'wein' && d.rest > 0 ? 'wein' : 'hart';
     if (art === 'stuecke' || art === 'wein') g.fleck = { art: art === 'wein' ? 'wein' : d.teile[0]?.z || 'sauce', bis: R3(z.t + D.STREICH.fleck) }; this.neu('gaeste/' + g.id);
     if (art === 'hummer') this.flughummer = g.name; this.zaehle(f.von, 'gasttreffer'); this.ereignis('gasttreffer', { g: g.id, wer: f.von, ding: d.art, wein: art === 'wein', zutat: d.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
@@ -1233,7 +1235,7 @@ export class Kueche {
   beenden(zu) {
     const z = this.z, titel = this.titel(); z.phase = 'ende'; this.geschlossen = zu; for (const s of Object.values(z.sp)) { this.miniZu(s); Object.assign(s, { hand: null, schaum: 0, schwips: 0, zwick: 0, schonung: {} }); this.neu('sp/' + s.id); }
     brennerAufraeumen(this, true); haubeSchluss(this);
-    if (z.hummer.an) { Object.assign(z.hummer, { an: null, los: false, getragen: false }); this.neu('hummer'); }      // die Spielzeit steht ab jetzt still: Von selbst liefe nichts mehr ab
+    if (z.hummer.an || z.hummer.nase) { Object.assign(z.hummer, { an: null, nase: null, los: false, getragen: false }); this.neu('hummer'); }      // die Spielzeit steht ab jetzt still: Von selbst liefe nichts mehr ab
     if (!ORTE[z.ort].probe) z.kasse += z.geld; this.neu('kasse');      // was man in einem Versuch verdient, zählt nicht
     const dann = z.stufe && !zu ? danach(z).ort : null, weiter = dann !== z.ort ? dann : null;      // weiter: Nach diesem Abend zieht die Muncler AG an diesen Ort (er ist schon bezahlt)
     z.ende = { zu, ort: z.ort, stufe: z.stufe, weiter, abend: z.abend, sterne: z.sterne, geld: z.geld, kasse: z.kasse, ...this.zahlen, ...(z.stamm ? { stamm: { ...z.stamm } } : {}), teuerster: this.teuerster, album: this.album, titel, zeile: schlagzeile(this) }; this.neu('ende'); this.neu('phase');

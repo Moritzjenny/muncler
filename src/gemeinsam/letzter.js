@@ -38,11 +38,13 @@ export function letzterKommt(k) {
 }
 /** Hat er bezahlt, und will er nichts mehr? An der Schiene zahlt man vor dem Essen, am Tisch danach */
 const satt = (g) => g.heim || g.zustand === 'geht' || (!!g.schiene && ['zumPlatz', 'isst', 'zurueckgeben'].includes(g.zustand));
+/** Nach Feierabend: Wer noch etwas will oder noch nicht bezahlt hat. Der Stammtisch zählt nicht, der bleibt ohnehin */
+export const nochDran = (z) => Object.values(z.gaeste).filter((g) => !g.fest && !satt(g));
 /** Auf so viele muss die Küche noch warten: vor Feierabend auf jeden, der da ist, danach nur noch auf die, die noch nicht bezahlt haben */
 export const nochDa = (k, schluss) => Object.values(k.z.gaeste).filter((g) => (schluss ? !satt(g) : !g.heim)).length + (k.z.car ? 1 : 0);
 /** Feierabend, und alle, auf die man noch wartet, essen schon: So viel schneller essen sie dann. Wer noch etwas zu trinken will, bekommt seine Zeit */
 export const schlingt = (k, g) => (k.klingtAus && !(g.durst && !g.glas) ? zahlen(k.z).schlingt : 1);
 /** Jeden Schritt, sobald niemand mehr kommt. Liefert true, wenn die Schicht vorbei ist: ein paar Sekunden nachdem der Letzte bezahlt hat, damit man noch hört, was er sagt */
 export function ausklang(k) {
-  const z = k.z, da = nochDa(k, true); k.klingtAus = Object.values(z.gaeste).every((g) => satt(g) || g.zustand === 'isst'); if (da) { k.aus = null; return false; } k.aus ??= z.t + zahlen(z).aus; return z.t >= k.aus;
+  const z = k.z, da = nochDa(k, true); k.klingtAus = Object.values(z.gaeste).every((g) => satt(g) || g.zustand === 'isst'); if (da) { k.aus = null; return false; } k.aus ??= z.t + (datenVon(z.ort).STAMM ? 0 : zahlen(z).aus); return z.t >= k.aus;      // Am Stammtisch ist die Pause schon vorbei: Er zahlt als Letzter und bleibt danach noch einen Augenblick sitzen (STAMM.schluss)
 }

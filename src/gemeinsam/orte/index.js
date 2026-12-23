@@ -53,7 +53,7 @@ function mische(a, b) { const aus = { ...a }; for (const k in b) aus[k] = b[k] &
 /** Dasselbe für den Ort, der gerade gilt (amOrt): für alles, was keinen Zustand zur Hand hat */
 export const hier = () => datenVon(PLAN.id);
 /** Wie spät es am Ort ist, in Stunden. Ein Abend dauert vier Stunden; in der Mensa wird bis zwölf vorgekocht (z.zwoelf), dann läuft der Mittag bis eins */
-export function stunde(z) { const D = datenVon(z.ort), M = D.MITTAG; if (!M) return (ORTE[z.ort]?.uhr ?? 19) + Math.min(4, (z.t / D.ABEND.dauer) * 4); return z.t < z.zwoelf ? M.uhr[0] + (12 - M.uhr[0]) * (z.t / z.zwoelf) : 12 + (M.uhr[1] - 12) * Math.min(1, (z.t - z.zwoelf) / Math.max(1, D.ABEND.dauer - z.zwoelf)); }
+export function stunde(z, weiter) { const D = datenVon(z.ort), M = D.MITTAG; if (!M) return (ORTE[z.ort]?.uhr ?? 19) + Math.min(weiter ? Infinity : 4, (z.t / D.ABEND.dauer) * 4); return z.t < z.zwoelf ? M.uhr[0] + (12 - M.uhr[0]) * (z.t / z.zwoelf) : 12 + (M.uhr[1] - 12) * Math.min(1, (z.t - z.zwoelf) / Math.max(1, D.ABEND.dauer - z.zwoelf)); }
 export function datenVon(id) { const o = ort(id); return (DATEN[o.id] ||= { ...BASIS, ...Object.fromEntries(Object.entries(o.daten || {}).map(([k, v]) => [k, TIEF.includes(k) ? mische(BASIS[k], v) : v])) }); }
 /** Die Gerichte, die an diesem Ort auf der Karte stehen können */
 export const gerichteVon = (id) => { const von = (o) => Object.keys(BASIS.GERICHTE).filter((g) => (BASIS.GERICHTE[g].ort || FINALE) === o), l = ort(id).speisen || von(kulisse(ort(id).id)); return l.length ? l : von(FINALE); };      // speisen: was ein Versuch auf die Karte setzt; ein Ort, der noch keine eigenen hat, kocht die des Finales

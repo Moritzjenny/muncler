@@ -191,8 +191,9 @@ export function bestesZiel(z, sp, blick = false) {
     if (blick && vorne < 0.25 && l > 0.3) return; const w = d + (1 - vorne) * (blick ? 2.2 : 0.55) - bonus; if (w >= wert) return;
     const a = aktionen(z, sp, id, plan); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
-  for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, feilGast(z, id) ? 0.5 : 0);      // Steht einer vor seinem Teller, gehört die Taste ihm und nicht dem Löscher, der davor am Boden liegt
-  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' ? -0.4 : blick && sp.n > -0.32 ? -0.3 : 0.12);      // Wer geradeaus schaut, meint nicht, was vor seinen Füssen liegt.      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben
+  const h = sp.hand, gut = h && !h.dreckig && (h.art === 'kaffee' || h.art === 'wein' || (h.teile?.length > 0 && !h.teile.some((t) => t.d > 0.1 || Math.max(...t.b) > GAR.verbrannt)));      // Was noch jemand haben will, landet nicht aus Versehen im Abfall oder im Abfluss
+  for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, feilGast(z, id) ? 0.5 : gut && ['muell', 'spuele'].includes(STATIONEN[id].art) ? -0.4 : 0);      // Steht einer vor seinem Teller, gehört die Taste ihm und nicht dem Löscher, der davor am Boden liegt
+  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' ? -0.4 : blick && sp.n > -0.32 ? -0.3 : 0.12);      // Wer geradeaus schaut, meint nicht, was vor seinen Füssen liegt. Und die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten
   for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
   for (const id in z.gaeste) pruefe('g:' + id, 0.8);
   if (z.hummer.los) pruefe('h', 0.5);

@@ -19,6 +19,7 @@
 // weiss: So viel vom Aufschlag wusste er noch, als man ihn weckte
 // lehre: Vor ihm steht jemand, der noch nie gefeilscht hat. Seine Hand bleibt gleich einmal stehen (halt, arm)
 // gebannt: Seit dann steht seine Hand still, weil er ins Feuer schaut (brenner.js). So lange hört er nichts, er erschrickt nicht, und er greift nicht zu
+import { haengt, haeltInne } from './nase.js';
 import { STATIONEN, PLAN, STUHL, freihalten } from './grundriss.js';
 import { regeln, datenVon } from './orte/index.js';
 import { luxusVerkauft, hungrig, zusatz } from './luxus.js';
@@ -69,7 +70,7 @@ export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id?.[0
 /** Der Knopf dazu, zuvorderst an Pass und Tisch. null: Hier gibt es gerade nichts zu feilschen */
 export function feilKnopf(z, id) {
   const g = feilGast(z, id), f = g?.feil; if (!f || f.frage) return null; if (f.liegt) return A('wecken', zahlen(z).wecken);
-  return A('klack', f.gebannt !== undefined ? 'Er schaut ins Feuer …' : f.faellt ? 'Hoppla …' : f.auf || f.kind || f.niest ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
+  return A('klack', haengt(z, g) && !istKind(z, g) ? (f.ja ? 'Er hat gerade Besuch …' : `Er sagt zu allem Ja: ${franken(teurer(z, f))} Franken`) : f.gebannt !== undefined ? 'Er schaut ins Feuer …' : f.faellt ? 'Hoppla …' : f.auf || f.kind || f.niest ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
 }
 
 /** Was der Teller diesem Gast jetzt wert ist, und danach der Preis auf dem Zettel. leise: Verschickt wird es anderswo */
@@ -90,15 +91,15 @@ export function feilAuf(k, g, frage = false) {
   const z = k.z, P = zahlen(z); if (!regeln(z.ort).feilschen || g.fest || g.dienst) return;
   g.feil = { ...(g.letzter && { letzter: true }), grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (ersterMal(k) ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0, schritt: naechster(k, P) }; feilRechnen(k, g);
   if (g.wirt) { const f = g.feil; Object.assign(f, { tasche: g.wirt, sprung: Math.ceil(Math.max(P.mal, (g.wirt / f.grund) ** (1 / P.wirt.stufen)) * 1000) / 1000, nerven: R3(zwischen(P.wirt.nerven, k.r())), dauer: R3(P.griff * P.wirt.griff) }); }      // aufgerundet: Sonst fehlte nach dem letzten Druck ein Franken, und er zögerte noch einmal
-  if (lernt(k, g, P)) { g.feil.lehre = true; k.lehren[g.kellner] = (k.lehren[g.kellner] || 0) + 1; } k.gefeilscht = true;
+  if (lernt(k, g, P)) { g.feil.lehre = true; k.lehren[g.kellner] = (k.lehren[g.kellner] || 0) + 1; } k.gefeilscht = true; haeltInne(z, g);
 }
 
 /** Ein Knopf an diesem Gast. Liefert true, wenn es einer vom Feilschen war */
 export function feilTun(k, s, id, was) {
   if (was !== 'klack' && was !== 'wecken') return false; const z = k.z, g = feilGast(z, id), f = g?.feil; if (!f) return true;
   if (was === 'wecken') { const P = zahlen(z), seit = f.liegt ? z.t - (f.liegt - P.liegt) : 0; if (seit > P.ruht) { k.zaehle(s.id, 'geweckt'); wecken(k, g, f.rechnung ? 'rahm' : 'sauce', s.id); } else if (seit > P.ruht * 0.5) f.frueh = s.id; return true; }      // frueh: Einen Augenblick zu früh gedrückt zählt auch, er steht dann gleich auf
-  if (f.frage || f.faellt || f.liegt || f.auf || f.niest || f.gebannt !== undefined) return true;
-  k.zaehle(s.id, 'klack'); k.geuebt.add(s.id); klack(k, g, s.id); return true;
+  if (f.frage || f.faellt || f.liegt || f.auf || f.niest || f.gebannt !== undefined) return true; const besuch = haengt(z, g) && !istKind(z, g); if (besuch && f.ja) return true;
+  k.zaehle(s.id, 'klack'); k.geuebt.add(s.id); klack(k, g, s.id, besuch); if (besuch) { f.ja = true; haeltInne(z, g); k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(datenVon(z.ort).LUXUS.hummer.nase.jaSagt), 2.2); } return true;      // mit dem Hummer an der Nase sagt er zu allem Ja, einmal (nase.js)
 }
 /** umsonst: Es erschreckt ihn nicht (die Ausrede sass). laut: Es war ein «BUH!», das erschreckt mehr */
 function klack(k, g, wer, umsonst, laut = 0) {
@@ -116,7 +117,7 @@ function klack(k, g, wer, umsonst, laut = 0) {
 const sagen = (k, g, l, zeit = 2.2) => k.sagt(g, k.wahl(l).replaceAll('{n}', franken(g.feil?.preis ?? g.gezahlt)).replaceAll('{gericht}', datenVon(k.z.ort).GERICHTE[g.gericht].name), zeit);
 
 /** Zu viel: Einen Augenblick lang geschieht gar nichts. vorher: Der Druck, der ihn umhaut, zählt nicht. So teuer war es davor */
-function kippen(k, g, vorher) { const z = k.z, P = zahlen(z), f = g.feil; if (vorher && !f.tasche && !f.rechnung) f.mal = vorher; const u = wucht(f.preis, P), dauer = zwischen(P.still, u) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer), preis: f.preis }); }
+function kippen(k, g, vorher) { const z = k.z, P = zahlen(z), f = g.feil; if (vorher && !f.tasche && !f.rechnung) f.mal = vorher; const u = wucht(f.preis, P), dauer = zwischen(P.still, u) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer), preis: f.preis }); const hopp = g.car && datenVon(z.ort).CAR?.hopp?.[g.name.split(' ')[0]]; if (hopp) k.sagt(g, hopp, dauer + 1.4); }
 
 /** Er kippt nach hinten, dorthin, wo am ehesten jemand steht. Wer ihm im Weg ist, fällt mit, und der Nächste auch */
 function umfallen(k, g) {
@@ -179,10 +180,12 @@ export function feilSchritt(k, g, dt) {
 /** Wo er hingehört: an seinen Platz an der Durchreiche oder auf seinen Stuhl */
 const platzVon = (k, g) => (g.feil?.rechnung ? PLAN.FEST.polonaise.weg[PLAN.FEST.polonaise.kopf] : !g.schiene ? [STATIONEN[g.tisch].x, STATIONEN[g.tisch].z - STUHL + 0.06] : g.sitzt ? k.sitzOrt(g.tisch) : PLAN.SCHIENE.platz[g.platz]);
 
+/** Etwas anderes als der Preis erschreckt ihn: Er ist ertappt worden, oder der Hummer lässt seine Nase los. true: Es haut ihn um */
+export function erschreckt(k, g, wie) { const f = g.feil; f.schreck = R3(schreck(f, k.z.t, zahlen(k.z)) + wie / f.nerven); f.am = R3(k.z.t); if (f.schreck < 100) return false; kippen(k, g); return true; }
 /** Die Ausrede sass: Aus dem Fehler wird eine Spezialität, und die kostet. Sass sie nicht, erschrickt er */
 export function feilAntwort(k, g, gut) {
   const z = k.z, P = zahlen(z), f = g.feil; if (!f) return; f.frage = false; feilRechnen(k, g);
-  if (gut) klack(k, g, g.kellner, true); else { f.schreck = R3(schreck(f, z.t, P) + P.ertappt / f.nerven); f.am = R3(z.t); if (f.schreck >= 100) return kippen(k, g); } f.seit = R3(z.t + 1.1); k.neu('gaeste/' + g.id);
+  if (gut) klack(k, g, g.kellner, true); else if (erschreckt(k, g, P.ertappt)) return; f.seit = R3(z.t + 1.1); k.neu('gaeste/' + g.id);
 }
 
 /** «BUH!» in der Nähe eines Gasts: Wer gerade vor seinem Teller steht, sagt vor Schreck zu allem Ja. Alle andern hüpfen bloss. Es geht von hinten, und über die Durchreiche mitten ins Gesicht */

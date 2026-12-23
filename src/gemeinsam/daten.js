@@ -154,6 +154,13 @@ export const LUXUS = {
     zwicktSagt: ['AUA! Das lebt ja noch!', 'Frischer geht es nicht. AU!', 'Er hat mich angeschaut. Und dann gebissen!', 'Nehmen Sie den Kellner weg!'],
     leerSagt: ['Da ist ja gar nichts mehr drauf.', 'War das alles?', 'Hat der da eben mein Essen gegessen?', 'Ich nehme das Gleiche. Mit Essen.'],
     kunstSagt: ['Ein leerer Teller! Das ist KUNST!', 'Endlich einer, der weglassen kann!', 'So wenig habe ich noch nie bekommen. Grossartig!'],
+    // An der Nase (nase.js). So lange hängt er, so lange starrt der Gast zuerst nur, so viel Geduld gewinnt, wer zuschaut, und so sehr erschrickt, wer gerade feilscht, wenn der Hummer wieder loslässt (wie ein gewöhnliches «Teurer!»)
+    nase: {
+      dauer: 3.8, starrt: 0.7, schau: 6, schreck: 20,
+      sagt: ['Beide Dase! BEIDE DASE!', 'Dehbed Sie das Tier weg!', 'Es had bich ad der Dase!', 'Idh krieg keide Luft!'], kindSagt: ['Schau, Bami, ein Rüssel!', 'Er bag bich!', 'Idh bid ein Elefadt!'], kritikerSagt: ['Idh dotiere: Hubber, sehr adhädglidh.'],
+      jaSagt: ['Ja! JA! ALLES! Dur weg dabit!', 'Idh zahle! IDH ZAHLE!', 'Egal! EGAL! Debt das Geld!'], tellerSagt: ['Stelled Sie es irgeddwo hid!', 'Dadke. IDH HABE GERADE BESUCH.'], losSagt: ['Wo waren wir? Ach ja: AUA.', 'Der hat einen festen Händedruck.', 'Ist sie noch dran?', 'Jetzt rieche ich das Meer.'], kindLos: ['NOCHMAL!', 'Jetzt der andere!', 'Kommt er wieder?'],
+      nachbarSagt: ['Ist das der Gruss aus der Küche?', 'Steht Ihnen.', 'Bei mir lag er nur auf dem Teller.', 'Halten Sie still, ich mache ein Foto!', 'Darf ich den dann haben?'],
+    },
   },
   hobel: { mal: [1.4, 2.6], ab: 0.4, bis: 2.6, brand: [2.1, 2.9] },
   // Pfeffermühle (muehle.js). mal: So viel teurer macht jede Umdrehung (zusammen nie mehr als hoechstens), schaut: so lange ruht seine Hand danach, takt: schneller dreht niemand. nase: bei der wievielten Umdrehung einer niest
@@ -409,7 +416,7 @@ export const SAALWURF = {
   sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Bei uns zu Hause wirft man nicht mit Essen.', 'Ist das hier Selbstbedienung?'], wein: ['Der gute Wein!', 'Jahrgang … Fussboden.', 'War das der Bordeaux?'], teller: ['Polterabend?', 'Scherben bringen Glück. Sagt man.'], hummer: ['Es LEBT!', 'Das Tier schaut mich an.'], person: ['Flog da eben ein Koch?', 'Gehört das zum Programm?', 'War das der Küchenchef?'], sonst: ['Hä?', 'Was zum …?', 'Wie bitte?!'] },
   sagtStreng: ['Unerhört!', 'In was für ein Lokal bin ich hier geraten?', 'Das melde ich dem Gastroführer!'],
   sagtFroh: ['Bravo! Zugabe!', 'Ha! Wie im Zirkus!', 'Noch einmal, noch einmal!', 'Ein Erlebnis-Restaurant! Herrlich!'],
-  getroffen: { stuecke: ['IIIH!', 'Mein Hemd!', 'Das war {was}. In meinem Gesicht.'], wein: ['Mein Kleid!', 'Das geht nie wieder raus!', 'Ich bin ganz nass!'], hart: ['AUA!', 'Mein Kopf!', 'Ich sehe Sterne. Fünf Stück.'], hummer: ['Es hat mich BERÜHRT!', 'Nehmen Sie es weg! WEG!'] },
+  getroffen: { stuecke: ['IIIH!', 'Mein Hemd!', 'Das war {was}. In meinem Gesicht.'], wein: ['Mein Kleid!', 'Das geht nie wieder raus!', 'Ich bin ganz nass!'], hart: ['AUA!', 'Mein Kopf!', 'Ich sehe Sterne. Fünf Stück.'], hummer: ['Es hat mich BERÜHRT!', 'Ich rieche nie wieder etwas!', 'Das war ein Hummer. An MEINER Nase.'] },
   lacht: ['Volltreffer! Das erzähle ich im Club!', 'Ha! Wie früher im Internat!', 'Hahaha! Noch eins!'],
   genugSagt: ['Hier fliegt mir zu viel durch die Luft!', 'Ich esse lieber dort, wo das Essen liegen bleibt.', 'Genug gesehen. Und abbekommen.'],
   gehtSagt: ['Das ist ja wohl die Höhe! Ich gehe!', 'So lasse ich nicht mit mir umgehen!', 'Die Reinigung schicke ich Ihnen in Rechnung!'],
