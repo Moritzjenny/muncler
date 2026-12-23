@@ -106,8 +106,8 @@ test('Mit ihr auf der Schulter schiebt man den fertigen Teller hinüber, und wer
   Object.assign(g.feil, { liegt: x.z.t + F.liegt }); g.liegt = 9; assert.deepEqual(aktionen(x.z, x.s, id).map((a) => a.a), ['pfefferwecken', 'wecken']); x.k.befehl('p0', { t: 'tun', z: id, a: 'pfefferwecken' }); assert.equal(x.e('geweckt').length, 1); laufe(x.k, 1.5); assert.ok(x.e('hatschi')[0]?.spaet);
 });
 test('Den, der gemahlen hat, trifft es auch für wenig Geld und wenn er schräg davorsteht; und auf dem Teller bleibt auch kein Salz', () => {
-  const x = kueche(), g = gast(x), q = STATIONEN[wo(g)]; g.gericht = 'portion'; const T = teller('portion'); Object.assign(T, { salz: 12, bruehe: true }); serviert(x, g, T); tu(x, 'luxus', 'muehle'); hin(x, wo(g)); Object.assign(x.s, { x: q.x - 1.23, z: q.z + 0.16 }); const m = bisHatschi(x, g, 2); assert.ok(m.u < 0.1, 'das war ein teurer Teller'); assert.deepEqual(m.wen.map((w) => w[0]), ['p0']);
-  const p = x.z.gef[g.platz].teller; assert.deepEqual([p.teile.length, p.salz, p.bruehe, p.pfeffer, p.fertig], [0, 0, undefined, undefined, false]);
+  const x = kueche(), g = gast(x), q = STATIONEN[wo(g)]; g.gericht = 'portion'; const T = teller('portion'); Object.assign(T, { salz: 12, bruehe: true, flamme: 1 }); serviert(x, g, T); tu(x, 'luxus', 'muehle'); hin(x, wo(g)); Object.assign(x.s, { x: q.x - 1.23, z: q.z + 0.16 }); const m = bisHatschi(x, g, 2); assert.ok(m.u < 0.1, 'das war ein teurer Teller'); assert.deepEqual(m.wen.map((w) => w[0]), ['p0']);
+  const p = x.z.gef[g.platz].teller; assert.deepEqual([p.teile.length, p.salz, p.bruehe, p.pfeffer, p.flamme, p.fertig], [0, 0, undefined, undefined, undefined, false]);
 });
 test('Fällt nebenan einer um, während er Luft holt, kauft er nicht vor Schreck, sondern niest; und wer mit Pfeffer weckt, dem gehört der Nieser', () => {
   const x = kueche({ n: 2 }), g = gast(x); serviert(x, g).seit = 1e9; tu(x, 'luxus', 'muehle'); hin(x, wo(g)); dreh(x, g); Object.assign(x.k.nasen[g.id], { genug: 2, alarm: 0 }); dreh(x, g); assert.ok(g.feil.niest);
