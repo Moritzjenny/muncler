@@ -97,9 +97,9 @@ def _vermehren(s, **felder):
     return [np.concatenate(v) for v in aus.values()]
 
 
-def _spielmodell(bpy, bau, kachel):
+def _spielmodell(bpy, bau, kachel, dicht):
     """Verteilt die Flicken auf die Kachel und baut je Gruppe ein Netz mit eigenen Normalen. → (Netze, Felder je Ecke)"""
-    teile, uvs, dichte = abwicklung.verteilen(bau.teile, kachel)
+    teile, uvs, dichte = abwicklung.verteilen(bau.teile, kachel, dicht)
     sammel = {}
     for t, u in zip(teile, uvs):
         sammel.setdefault((t.gruppe, t.aus), []).append((t, u))
@@ -243,7 +243,7 @@ def backe(bpy, sammlung, name, bild=False):
     hoch = _hochmodell(bpy, fein)
     if bild:
         _bild(bpy, os.path.join(lager(sammlung.name), name + '-hoch.png'), [o for _, _, o in hoch])
-    spiel, dichte = _spielmodell(bpy, leicht, kachel)
+    spiel, dichte = _spielmodell(bpy, leicht, kachel, wie.get('dicht', False))
     falsch, erlaubt = _innen(spiel), wie.get('offen', 0.004)
     steht = _ueberstand(hoch, spiel)
     meldung = ''

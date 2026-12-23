@@ -228,8 +228,10 @@ def gummi(k, farbe=0x161515):
     return k.fertig(lin(farbe), 0.85, 0.0, k.r('MULTIPLY', k.rausch(600, 1), 0.00004))
 
 
-def messing(k, farbe='gold', rau=0.2, alt=0.35):
-    """Poliertes Messing. alt 0…1: wie dunkel es in den Fugen angelaufen ist."""
+def messing(k, farbe='gold', rau=0.2, alt=0.35, mal=1):
+    """Poliertes Messing. alt 0…1: wie dunkel es in den Fugen angelaufen ist. mal: siehe K.falten."""
+    if mal > 1:
+        k.falten(mal)
     f = lin(farbe)
     ritze, kante = k.ritzen(0.014), k.kanten(0.003)
     fleck = k.stufe(k.rausch(22, 3), 0.45, 0.8)

@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 import feder
-from formen import Flicken, Grob, Rechteck, Vieleck, Wechsel, einheit, ort, TAU
+from formen import Flicken, Grob, Rechteck, Vieleck, Wechsel, _laenge, einheit, ort, TAU
 from moebel import vorne
 from sammlung import Sammlung
 from schilder import bild, mit
@@ -34,46 +34,113 @@ def perlen(b, n, r, y, seg, dick):
             b.kugel(dick, 12, 8, nur='hoch')
 
 
+def raendel(b, profil, y, lang, zahl, **k):
+    """Ein gerändeltes Rad mit zwölf Seiten: ringsum «zahl» Rippen (durch zwölf teilbar), «lang» hoch, ihre Mitte bei y. Auf der Kachel liegt nur ein Viertel, dafür doppelt so fein."""
+    r = max(p[0] for p in profil)
+    for _ in b.an_orten(VIERTEL):
+        b.mit('messing', rau=0.13, alt=0.35, mal=4)
+        b.dreh(profil, 3, bogen=TAU / 4, art='wand', wichtig=2.0, **k)
+    if b.hoch:
+        b.mit('messing', rau=0.13, alt=0.35)
+        d = 0.4 * TAU * r / zahl
+        for _ in rundum(b, zahl, r, y, 12, math.pi / zahl):
+            b.mass(0.5, 1, 1).dreh([(0, -lang / 2), (d, -lang / 2 + 0.0007, 'g'), (d, lang / 2 - 0.0007, 'g'), (0, lang / 2)], 10, nur='hoch')
+
+
+# ---------- Was spiegelt ----------
+# Eine Normalmap hat acht Bit je Richtung: Schon eine halbe Stufe sieht man in einem Spiegelbild als Kante. Wo Metall poliert ist, sind Hochmodell und Spielmodell darum genau gleich,
+# und die Normalen kommen aus der Rechnung. Dann bleibt das Relief dort leer, und nur was wirklich vorsteht (Perlen, Wülste, Gravuren), braucht es.
+def profil(punkte, schritt=0.0005):
+    """Eine weiche Linie durch die Punkte (Halbmesser, Höhe) eines Drehkörpers. Ihre Richtung dreht überall stetig: Wo sie springt, bricht jede Spiegelung ab. → Orte und Normalen, dicht an dicht"""
+    k = feder.Mantel(punkte, 96)
+    d = einheit(np.gradient(k.D, k.l, axis=0))
+    s = np.linspace(0, k.lang, int(k.lang / schritt) + 1)
+    i = np.clip(np.searchsorted(k.l, s, side='right') - 1, 0, len(k.l) - 2)
+    h = (k.l[i + 1] - k.l[i])[:, None]
+    t = (s - k.l[i])[:, None] / h
+    D = (2 * t ** 3 - 3 * t ** 2 + 1) * k.D[i] + (t ** 3 - 2 * t ** 2 + t) * h * d[i] + (3 * t ** 2 - 2 * t ** 3) * k.D[i + 1] + (t ** 3 - t ** 2) * h * d[i + 1]
+    d = einheit(np.gradient(D, axis=0))
+    return D, np.stack([d[:, 1], -d[:, 0]], 1)
+
+
+def rundung(punkte, n):
+    """Dasselbe Profil mit n Ringen. Sie liegen dort auf der Linie, wo die Strecken dazwischen am wenigsten abkürzen. → Orte und Normalen"""
+    D, N = profil(punkte)
+    i = [0, len(D) - 1]
+    while len(i) < n:
+        s = np.array(sorted(i))
+        k = np.clip(np.searchsorted(s, np.arange(len(D)), side='right') - 1, 0, len(s) - 2)
+        a, e = D[s[k]], D[s[k + 1]]
+        q = np.clip(((D - a) * (e - a)).sum(1) / np.maximum(((e - a) ** 2).sum(1), 1e-12), 0, 1)[:, None]
+        i.append(int(np.argmax(np.linalg.norm((D - a - (e - a) * q) * [1, 0.6], axis=1))))
+    return D[sorted(i)], N[sorted(i)]
+
+
+def gedreht(b, ringe, seg, bogen=TAU, quer=1.0, **k):
+    """Ein Drehkörper aus Ringen mit ihren Normalen (rundung), als Band abgewickelt. quer: so viel Platz bekommt er rundherum, wo sich meistens nichts ändert."""
+    D, N = ringe
+    w = np.linspace(0, bogen, seg + 1)[:, None] + (0.0002 if b.hoch else 0)      # um ein Haar verdreht: Trifft ein Strahl beim Backen genau eine Ecke, geht er sonst mitten hindurch
+    rund = lambda r, h: np.stack([np.cos(w) * r, 0 * w + h, -np.sin(w) * r], -1)
+    UV = np.stack(np.broadcast_arrays(w * D[:, 0].max() * quer, _laenge(D)[None]), -1)
+    return b._dazu(Flicken(rund(D[:, 0], D[:, 1]), rund(N[:, 0], N[:, 1]), UV, art='wand'), k.get('wichtig', 1.0))
+
+
+def eben(b, umriss, y, rein=0.0, **k):
+    """Eine ebene Fläche im Umriss, um «rein» schmaler, schaut nach oben."""
+    U = umriss.punkte()
+    C = U['C'] - U['M'] * rein
+    mx, mz = C[:-1].mean(0) + (0.0001 if b.hoch else 0)
+    P = np.stack([np.stack([C[:, 0], 0 * C[:, 0] + y, C[:, 1]], 1), np.repeat([[mx, y, mz]], len(C), 0)], 1)
+    return b._dazu(Flicken(P, 0 * P + [0, 1, 0], P[..., [0, 2]], art='flach'), k.get('wichtig', 1.0))
+
+
 # ---------- Die Silberhaube ----------
-def halbe_ellipse(a, h, y0, n):
-    """Ringe einer Kuppel (Halbmesser a, Höhe h, ab y0): Halbmesser, Höhe und Normale. Sie liegen dort, wo die Richtung um gleich viel weiterdreht."""
-    w = np.linspace(0, P2, n + 1)
+def halbe_ellipse(a, h, y0, n, *dazu):
+    """Ringe einer Kuppel (Halbmesser a, Höhe h, ab y0): Halbmesser, Höhe und Normale. Sie liegen dort, wo die Richtung um gleich viel weiterdreht, und wo sie so steht wie bei «dazu»."""
+    w = np.sort(np.append(np.linspace(0, P2, n + 1), dazu))
     t = np.arctan2(h * np.sin(w), a * np.cos(w))
     return a * np.cos(t), y0 + h * np.sin(t), np.cos(w), np.sin(w)
 
 
-def spiegelglatt(b, ringe, seg, stufen, **k):
-    """Eine polierte Kuppel. Hochmodell und Spielmodell sind genau gleich: Dann bleibt das Relief leer, und nichts verbeult das Spiegelbild (acht Bit je Richtung sähe man darin)."""
+def spiegelglatt(b, ringe, seg, stufen=None, von=0.0, bis=TAU, **k):
+    """Eine polierte Kuppel oder ein Stück davon, von oben abgewickelt."""
     r, y, nr, ny = ringe
-    w = np.linspace(0, TAU, seg + 1)[:, None] + (0.0002 if b.hoch else 0)      # um ein Haar verdreht: Trifft ein Strahl beim Backen genau eine Ecke, geht er sonst mitten hindurch
-    weit = np.concatenate([np.cumsum(np.hypot(np.diff(r), np.diff(y))[::-1])[::-1], [0]])
+    w = np.linspace(von, bis, seg + 1)[:, None] + (0.0002 if b.hoch else 0)
+    weit = np.concatenate([np.cumsum(np.hypot(np.diff(r), np.diff(y))[::-1])[::-1], [0]]) + r[-1]
     rund = lambda q, h: np.stack([np.cos(w) * q, 0 * w + h, -np.sin(w) * q], -1)
     return b._dazu(Flicken(rund(r, y), rund(nr, ny), np.stack([np.cos(w) * weit, -np.sin(w) * weit], -1), art='flach', stufen=stufen, zu_u=True), k.get('wichtig', 1.0))
 
 
-KUPPEL = halbe_ellipse(0.2562, 0.1325, 0.0605, 7)
+KUPPEL = halbe_ellipse(0.2562, 0.1325, 0.0605, 8, 1.438)      # der zweitoberste Ring liegt rund um die Blüte
 
 
-@S.modell(kachel=768, aus=0.004)
+@S.modell(kachel=768, aus=0.004, dicht=True)
 def haube(b):
     """Die Silberhaube über einem Teller: unten Halbmesser 0.285, 0.24 hoch, die Mitte des goldenen Knaufs liegt bei y = 0.219. Das «M» im Lorbeerkranz schaut nach +z."""
     seg = 32
-    b.dreh([Wechsel('silber', farbe=0xa99e8e, rau=0.2, alt=0.7, wichtig=0.165), Grob(2), (0, 0.184), (0.128, 0.167), (0.22, 0.112), (0.249, 0.055), (0.2775, 0.0425), Grob(1), (0.2785, 0, 's'), Wechsel('silber', wichtig=0.7), (0.2845, 0, 's')], seg)
+    b.dreh([Wechsel('silber', farbe=0xa99e8e, rau=0.2, alt=0.7, wichtig=0.165), Grob(2), (0, 0.184), (0.15, 0.156), (0.243, 0.07), (0.2775, 0.0425), Grob(1), (0.2785, 0, 's'), Wechsel('silber', wichtig=0.7), (0.2845, 0, 's')], seg)
     for _ in b.an_orten(VIERTEL):
         b.mit('silber', putz=0.5)
         b.dreh([(0.2845, 0, 's'), (0.2838, 0.0405, 's'), (0.2795, 0.047, 's'), (0.2562, 0.0605, 's')], seg // 4, bogen=TAU / 4, art='wand')
+        gedreht(b, (np.stack(KUPPEL[:2], 1)[:2], np.stack(KUPPEL[2:], 1)[:2]), seg // 4, TAU / 4)      # der Fuss der Kuppel liegt beim Rand: Sonst franst die Kordel in das Spiegelbild darüber aus
     mit(b, SILBER)
-    spiegelglatt(b, KUPPEL, seg, [1, 1, 1, 1, 1, 2, 2, 4], wichtig=1.1)
+    spiegelglatt(b, [q[1:-1] for q in KUPPEL], seg, [1, 1, 1, 1, 1, 2, 2, 2], wichtig=1.1)
+    for i in range(4):      # die Blüte ist das Feinste an der Haube: Ihr Bild ist mehr als doppelt so dicht
+        spiegelglatt(b, [q[-2:] for q in KUPPEL], seg // 8, von=i * P2, bis=(i + 1) * P2, wichtig=2.3)
     mit(b, GOLD)
-    b.dreh([(0.0275, 0.1905, 's'), (0.0235, 0.197), (0.0098, 0.2005), (0.0102, 0.2055)], 12, wichtig=1.4)
-    with b.bei(0, 0.2192, 0):
-        b.kugel(0.0197, 12, 5, von=-0.3, wichtig=1.4)
+
+    def knauf():
+        r, y, d = 0.0245, 0.1962, 0.0012
+        b.dreh([(0.0265, 0.191, 's'), (0.0235, 0.197), (0.0098, 0.2005), (0.0102, 0.2055)], 14, wichtig=1.4, aus=0.0035)
+        b.dreh([(r - d, y - d, 's'), (r + d * 0.7, y - d * 0.6, 'g'), (r + d, y, 'g'), (r + d * 0.7, y + d * 0.6, 'g'), (r - d, y + d, 's')], 96, nur='hoch', aus=0.0035)
+        with b.bei(0, 0.2192, 0):
+            b.kugel(0.0197, 14, 6, von=-0.3, wichtig=1.2, aus=0.0035)
+    b.gruppe = 1      # der Knauf ist seine eigene Gruppe: Sonst ist sein Fuss dort, wo er in der Blüte steckt, schwarz
+    knauf()
+    b.gruppe = 0
     if not b.hoch:
         return
-    with b.bei(0, 0.2385, 0):
-        b.kugel(0.0032, 16, 8, nur='hoch')
-    for r, y, d in ((0.0245, 0.1962, 0.0012), (0.0104, 0.2036, 0.0014)):
-        b.dreh([(r - d, y - d, 's'), (r + d * 0.7, y - d * 0.6, 'g'), (r + d, y, 'g'), (r + d * 0.7, y + d * 0.6, 'g'), (r - d, y + d, 's')], 96, nur='hoch')
+    knauf()      # hier wirft er nur seinen Schatten auf die Blüte
     # Unter dem Knauf eine goldene Blüte
     k = feder.Mantel(list(zip(KUPPEL[0], KUPPEL[1])), seg)
     t = np.linspace(0, 1, 18)
@@ -112,16 +179,28 @@ def haube(b):
 
 
 # ---------- Die Tischglocke ----------
-@S.modell(kachel=192, aus=0.003)
+MANTEL = [(0.0254, 0), (0.0266, 0.0006), (0.0268, 0.0022), (0.0246, 0.0062), (0.0213, 0.0116), (0.0188, 0.0182), (0.0171, 0.025), (0.0142, 0.0306), (0.0098, 0.0339), (0.0044, 0.0352)]
+STIEL = [(0.005, 0.0338), (0.0046, 0.0354), (0.0058, 0.0373), (0.0062, 0.0391), (0.0057, 0.0409), (0.0041, 0.0424), (0.0036, 0.0444), (0.0043, 0.048), (0.0053, 0.0525), (0.0056, 0.056), (0.0049, 0.0601), (0.0036, 0.0628), (0.0044, 0.0643), (0.0053, 0.0664), (0.0044, 0.0686), (0.0022, 0.06985), (0, 0.07)]
+
+
+@S.modell(kachel=160, aus=0.003)
 def glocke(b):
     """Eine kleine Tischglocke aus Messing, 0.07 hoch: für den Moment, in dem ein Teller verkauft ist."""
-    mit(b, ('messing', dict(rau=0.1, alt=0.3)))
-    b.dreh([Wechsel(wichtig=0.35), Grob(2), (0, 0.031), (0.0135, 0.0265), (0.0225, 0.005), Wechsel(wichtig=1.0), Grob(1), (0.0252, 0, 's'), (0.0268, 0.0022), (0.0226, 0.009), (0.0188, 0.0165), (0.0168, 0.0255), (0.0118, 0.0325), (0.005, 0.0352, 's'), Grob(2),
-            (0.0036, 0.0382), (0.0061, 0.0422), (0.0038, 0.0464), (0.0056, 0.0548), (0.0036, 0.0606), (0.0053, 0.0645), (0.0043, 0.0682), (0, 0.07)], 20)
+    seg = 24
+    b.dreh([Wechsel('messing', rau=0.3, alt=0.6, wichtig=0.4), Grob(2), (0, 0.031), (0.0138, 0.0265), (0.0222, 0.0062), Grob(1), (0.0254, 0, 's')], seg)
+    aussen = rundung(MANTEL, 9)
+    for _ in b.an_orten(VIERTEL):
+        b.mit('messing', rau=0.085, alt=0.25, mal=4)
+        gedreht(b, aussen, seg // 4, TAU / 4, quer=0.5)
+    b.mit('messing', rau=0.085, alt=0.25)
+    b.aus, sonst = 0.0025, b.aus      # für sich gebacken, wie der Knauf der Haube
+    gedreht(b, rundung(STIEL, 17), 10, quer=0.6, wichtig=0.8)
+    b.aus = sonst
     b.dreh([Wechsel('messing', rau=0.25, alt=0.8, wichtig=0.4), Grob(2), (0, 0.0005), (0.0042, 0.004), (0.0018, 0.0095), (0.0012, 0.029)], 8)
-    if b.hoch:
-        for r, y, d in ((0.0205, 0.0126, 0.0006), (0.0199, 0.0143, 0.0006), (0.0172, 0.0238, 0.0007), (0.0255, 0.0049, 0.0006)):
-            b.dreh([(r - d, y - d, 's'), (r + d, y, 'g'), (r - d, y + d, 's')], 20)
+    if b.hoch:      # drei feine Reifen, einer davon doppelt
+        for y, d in ((0.0047, 0.0009), (0.0128, 0.0007), (0.0149, 0.0007), (0.0262, 0.0008)):
+            r = float(np.interp(y, aussen[0][:, 1], aussen[0][:, 0]))
+            b.dreh([(r - d * 0.3, y - d, 's'), (r + d * 0.7, y - d * 0.55, 'g'), (r + d, y, 'g'), (r + d * 0.7, y + d * 0.55, 'g'), (r - d * 0.3, y + d, 's')], seg)
 
 
 # ---------- Die Pfeffermühle ----------
@@ -135,25 +214,11 @@ def vieleck(w, ecken):
     return math.cos(k) / np.cos(np.mod(w, 2 * k) - k)
 
 
-def rundung(punkte, n):
-    """Dasselbe Profil, nur weich: Die n Punkte liegen dort auf der Kurve, wo die Strecken dazwischen am wenigsten abkürzen."""
-    D = feder.Mantel(punkte, 96).D
-    i = [0, len(D) - 1]
-    while len(i) < n:
-        s = np.array(sorted(i))
-        k = np.clip(np.searchsorted(s, np.arange(len(D)), side='right') - 1, 0, len(s) - 2)
-        a, e = D[s[k]], D[s[k + 1]]
-        q = np.clip(((D - a) * (e - a)).sum(1) / np.maximum(((e - a) ** 2).sum(1), 1e-12), 0, 1)[:, None]
-        i.append(int(np.argmax(np.linalg.norm((D - a - (e - a) * q) * [1, 0.6], axis=1))))
-    return [tuple(map(float, D[j])) for j in sorted(i)]
-
-
-def gedrechselt(b, punkte, ecken, wuelste, baender, gewunden=None, seg=144, schritt=0.0008):
+def gedrechselt(b, punkte, ecken, wuelste, baender, gewunden=None, seg=144):
     """Das Feine an einem gedrechselten Körper, nur im Relief. wuelste: (Höhe, halbe Breite, wie weit er vorsteht), baender: (ab dieser Höhe, Werkstoff).
     gewunden: (von, bis, Zahl der Stränge, Tiefe, Steigung je Umdrehung) macht aus einem Stück eine gedrehte Säule."""
-    k = feder.Mantel(punkte, 96)
-    s = np.linspace(0, k.lang, int(k.lang / schritt))
-    r, y = np.interp(s, k.l, k.D[:, 0]), np.interp(s, k.l, k.D[:, 1])
+    r, y = profil(punkte, 0.0008)[0].T
+    glatt = r
     for h, breit, vor in wuelste:
         r = r + vor * np.sqrt(np.maximum(0, 1 - ((y - h) / breit) ** 2))
     w = np.linspace(0, TAU, seg + 1)[:, None]
@@ -170,7 +235,7 @@ def gedrechselt(b, punkte, ecken, wuelste, baender, gewunden=None, seg=144, schr
     for (_, stoff), a, e in zip(baender, grenzen[:-1], grenzen[1:]):
         mit(b, stoff)
         b._dazu(Flicken(P[:, a:e + 1], N[:, a:e + 1], zu_u=True))
-    return k
+    return lambda h: np.interp(h, y, glatt)      # so dick ist er auf der Höhe h
 
 
 @S.modell(kachel=448, aus=0.006)
@@ -181,18 +246,19 @@ def muehle(b):
     mit(b, holz)
     b.dreh([(0, 0), (0.06, 0)], 12, nur='spiel', wichtig=0.3)
     for _ in b.an_orten(HAELFTEN):
-        b.dreh([(r, y, 'g') for r, y in rundung(MUEHLE, 34)], 6, bogen=math.pi, nur='spiel')
+        if not b.hoch:
+            gedreht(b, rundung(MUEHLE, 34), 6, math.pi)
     if b.hoch:
         b.dreh([(0, 0), (0.0603, 0)], 48, nur='hoch')
         schwarz = ('farbe', dict(farbe=0x120805, rau=0.4))
-        k = gedrechselt(b, MUEHLE, 12, [(0.031, 0.004, 0.0035), (0.052, 0.003, 0.002), (0.0925, 0.003, 0.002), (0.11, 0.005, 0.0042), (0.121, 0.003, 0.002), (0.466, 0.003, 0.002), (0.478, 0.006, 0.0045), (0.563, 0.0055, 0.0045), (0.5745, 0.003, 0.002),
+        dick = gedrechselt(b, MUEHLE, 12, [(0.031, 0.004, 0.0035), (0.052, 0.003, 0.002), (0.0925, 0.003, 0.002), (0.11, 0.005, 0.0042), (0.121, 0.003, 0.002), (0.466, 0.003, 0.002), (0.478, 0.006, 0.0045), (0.563, 0.0055, 0.0045), (0.5745, 0.003, 0.002),
                                    (0.9515, 0.003, 0.002), (0.963, 0.0055, 0.0045), (1.0395, 0.0045, 0.0035), (1.131, 0.0045, 0.0035), (1.1945, 0.0055, 0.0045), (1.206, 0.003, 0.002), (1.381, 0.0045, 0.0035)],
                         [(0, m), (0.027, holz), (0.106, m), (0.1145, holz)] + [q for y in (0.206, 0.216, 0.226) for q in ((y - 0.0018, schwarz), (y + 0.0018, holz))] + [(0.4725, m), (0.4835, holz), (0.5095, m), (0.5385, holz), (0.9865, m), (1.0155, holz)]
                         + [(1.0645, schwarz), (1.068, holz), (1.0735, schwarz), (1.077, holz), (1.1465, m), (1.1735, holz), (1.26, schwarz), (1.2635, holz), (1.27, schwarz), (1.2735, holz)], (0.582, 0.944, 6, 0.0062, 0.52))
         mit(b, m)
         for i in range(6):      # in jeder Furche der Säule liegt ein Messingdraht
             y = np.linspace(0.596, 0.93, 70)
-            w, r = TAU * y / 0.52 + (i + 0.5) / 6 * TAU, (np.interp(y, k.D[:, 1], k.D[:, 0]) - 0.0052)
+            w, r = TAU * y / 0.52 + (i + 0.5) / 6 * TAU, dick(y) - 0.0052
             r = r * vieleck(w, 12)
             b.rohr(np.stack([r * np.cos(w), y, -r * np.sin(w)], 1), 0.0029, 10, nur='hoch')
     # Die Krone: ein Reif, acht Zacken, innen roter Samt
@@ -227,16 +293,16 @@ def muehle(b):
     b.rohr([(0, 1.425, 0), (0, 1.505, 0)], 0.0068, 6, zu='keins')
     with b.bei(0, 1.5065, 0):
         b.kugel(0.0135, 8, 3, von=-0.3)
-    b.rohr([(0, 1.503, 0), (0.04, 1.511, 0), (0.08, 1.506, 0), (0.114, 1.498, 0)], [0.0055, 0.0062, 0.0055, 0.0068], 6, breit=1.5, zu='ende')
-    mit(b, holz)
+    b.rohr([(0, 1.503, 0), (0.04, 1.511, 0), (0.08, 1.506, 0), (0.108, 1.498, 0)], [0.0055, 0.0062, 0.0055, 0.0052], 6, breit=1.5, zu='keins')
     with b.bei(0.114, 0, 0):
-        b.dreh([Wechsel(wichtig=0.4), (0, 1.5005), (0.0075, 1.5005, 's'), Wechsel(wichtig=1.0), (0.0105, 1.514), (0.0165, 1.55), (0.0155, 1.578), (0.009, 1.595), (0, 1.6)], 8)
-        mit(b, MESSING)
-        b.dreh([(0.007, 1.5025, 's'), (0.0112, 1.5035, 'g'), (0.0116, 1.508, 'g'), (0.0095, 1.5105, 's')], 32, nur='hoch')
+        mit(b, MESSING)      # am Ende des Arms ein Auge, darin dreht der Griff
+        b.dreh([(0, 1.4904), (0.0112, 1.4932), (0.0122, 1.499), (0.0092, 1.5035, 's'), (0.0066, 1.5035)], 8, wichtig=0.9)
+        mit(b, holz)
+        b.dreh([(0.0062, 1.5025, 's'), (0.0082, 1.504), (0.0105, 1.514), (0.0165, 1.55), (0.0155, 1.578), (0.009, 1.595), (0, 1.6)], 8)
 
 
 # ---------- Der Luxuswagen ----------
-@S.modell(kachel=640, aus=0.005, offen=0.01)
+@S.modell(kachel=640, aus=0.005, offen=0.01, dicht=True)
 def wagen(b):
     """Der Luxuswagen: ein Servierwagen wie im Grandhotel, 0.90 × 0.46. Die obere Platte liegt bei y = 0.80, die untere bei 0.30, der geschwungene Griff rechts reicht bis x = 0.52. Vorne hängt das Schild «Haute Cuisine»."""
     m = ('messing', dict(rau=0.13, alt=0.3))
@@ -244,14 +310,14 @@ def wagen(b):
     schwarz = Wechsel('gummi')
     for y0, y1, u, w, furnier in ((0.776, 0.8, Rechteck(0.45, 0.23, 0.035, 3), 1.0, dict(blatt=1.0)), (0.286, 0.3, Rechteck(0.43, 0.21, 0.03, 2), 0.55, dict(blatt=0.0, bogen=0.1))):
         b.zug([unten, ('zu', y0), (0, y0, 's'), kante, (0, y1 - 0.0025, 'g'), (-0.007, y1, 's'), Wechsel('furnier', rau=0.13, wichtig=w, art='flach', **furnier), ('zu', y1)], u)
-    if b.hoch:      # eingelegt: ein Messingfaden, in der Mitte der Kranz
+    if b.hoch:      # eingelegt: ein Messingfaden, in der Mitte der Kranz. Beides liegt bündig im Lack, ohne Relief: Sonst sieht man seine Ränder als Flecken in der Spiegelung daneben
         mit(b, m)
         for d, w in ((0.03, 0.0038), (0.0375, 0.0016)):
-            b.zug([(-d, 0.7995, 's'), (-d, 0.80006, 's'), (-d - w, 0.80006, 's'), (-d - w, 0.7995, 's')], Rechteck(0.45, 0.23, 0.035, 8), nur='hoch')
+            b.zug([(-d, 0.80006, 's'), (-d - w, 0.80006, 's')], Rechteck(0.45, 0.23, 0.035, 8), nur='hoch')
         with b.lage():
             b.schieb(0, 0.80002, 0).drehX(-P2)
             stiele, blaetter = feder.kranz(0.085)
-            feder.auftragen(b, stiele + blaetter + feder.schreibe('M', hoch=0.086, schraeg=0.2, haar=0.08, dick=0.29), hoch=0.0002)
+            feder.gravieren(b, stiele + blaetter + feder.schreibe('M', hoch=0.086, schraeg=0.2, haar=0.08, dick=0.29), kipp=0.0)
     # Geländer hinten und an den Seiten, vorne offen
     mit(b, m)
     x, z, y = 0.4385, 0.2185, 0.8108
@@ -293,7 +359,8 @@ def wagen(b):
     with vorne(b, 0.709, 0.2105, 0):
         u = Rechteck(0.245, 0.0545, 0.03, 3)
         mit(b, GOLD)
-        b.zug([Wechsel(wichtig=0.2), ('zu', 0), (0, 0, 's'), Wechsel(wichtig=0.9), (-0.0012, 0.0078, 's'), (-0.0085, 0.0055, 's'), Wechsel('email', farbe=0x123f2b, rau=0.07, abrieb=0.0, wichtig=2.1, art='flach'), ('zu', 0.0098)], u)
+        rand = -0.008 if b.hoch else -0.0085      # das Email reicht ein wenig unter den Rahmen des Spielmodells: Sonst bekommt es an den Ecken goldene Zähne
+        b.zug([Wechsel(wichtig=0.2), ('zu', 0), (0, 0, 's'), Wechsel(wichtig=0.9), (-0.0012, 0.0078, 's'), (rand, 0.0055, 's'), Wechsel('email', farbe=0x123f2b, rau=0.07, abrieb=0.0, wichtig=2.1, art='flach'), ('zu', 0.0098)], u)
     mit(b, m)
     for _ in b.an_orten([ort(s * 0.17, 0, 0.2145) for s in (-1, 1)]):
         b.rohr([(0, 0.761, 0), (0, 0.778, 0)], 0.0035, 4, zu='keins', wichtig=0.5)
@@ -337,7 +404,7 @@ def spaene(b, n, wo, rand, breit=(0.0032, 0.005), lang=(0.05, 0.12), same=7):
         b._dazu(Flicken(P - hoch[:, None] * 0.0004, -np.repeat(hoch[:, None], 4, 1)))
 
 
-@S.modell(kachel=400, aus=0.008, ao=0.05, offen=0.03)
+@S.modell(kachel=480, aus=0.008, ao=0.05, offen=0.03)
 def kiste(b):
     """Eine zu kleine Kiste für einen lebenden Hummer, 0.42 × 0.30 × 0.17. Die Holzwolle liegt in der Mitte bei y = 0.11, darauf sitzt er. Der Pfeil «OBEN» zeigt nach unten."""
     fichte = (0xc99f68, 0xbd8f56, 0xd3ad78, 0xb58750)
@@ -364,7 +431,7 @@ def kiste(b):
     # Holzwolle: ein Kissen, am Rand höher, auch hinter den Fugen
     huegel = lambda x, z: 0.110 + 0.022 * np.clip(np.maximum(np.abs(x) / 0.1965, np.abs(z) / 0.1375) - 0.62, 0, 1) ** 1.2 / 0.31 ** 1.2 + 0.004 * np.sin(x * 31 + 1) * np.sin(z * 37 + 2) * (np.abs(x) > 0.08)
     b.mit('farbe', farbe=0x70491f, rau=0.9)
-    b.flaeche(lambda u, v: np.stack([(u - 0.5) * 0.3955, huegel((u - 0.5) * 0.3955, (0.5 - v) * 0.276) - (0.006 if b.hoch else 0), (0.5 - v) * 0.276], -1), 6, 4, fein=(40, 30), eben=((1, 0, 0), (0, 0, 1)), wichtig=0.95)
+    b.flaeche(lambda u, v: np.stack([(u - 0.5) * 0.3955, huegel((u - 0.5) * 0.3955, (0.5 - v) * 0.276) - (0.006 if b.hoch else 0), (0.5 - v) * 0.276], -1), 6, 4, fein=(40, 30), eben=((1, 0, 0), (0, 0, 1)), wichtig=0.76)      # so ein Gewirr kostet am meisten Platz und braucht am wenigsten Schärfe
     for s in (1, -1):
         for lang, tief, dreh in ((0.395, 0.1376, 0), (0.275, 0.1976, P2)):
             with b.lage():
@@ -440,20 +507,27 @@ def kiste(b):
 
 
 # ---------- Der Trüffelhobel ----------
-@S.modell(kachel=288, aus=0.004)
+@S.modell(kachel=288, aus=0.004, dicht=True)
 def hobel(b):
     """Der Trüffelhobel, 0.24 lang, liegt flach: poliertes Blatt (x von −0.12 bis 0.036) mit schrägem Messer über dem Schlitz (Schneide bei x = −0.066, y = 0.018), Stellschraube aus Messing, der Griff aus dunklem Holz zeigt nach +x."""
-    glanz, m = ('silber', dict(rau=0.21, alt=0.35, farbe=0xe9e8e6)), ('messing', dict(rau=0.13, alt=0.35))
-    mit(b, glanz)
+    m, ton = ('messing', dict(rau=0.13, alt=0.35)), 0xe9e8e6
     # Das Blatt: vorne rund, zum Griff hin schmaler, der Rand ist umgebogen
     umriss = Vieleck([(0.036, -0.0125), (0.012, -0.0405), (-0.12, -0.0425), (-0.12, 0.0425), (0.012, 0.0405), (0.036, 0.0125)], (0.004, 0.022, 0.031, 0.031, 0.022, 0.004), 4)
-    b.zug([Wechsel('stahl', rau=0.34, wichtig=0.3), ('zu', 0.0105), (0, 0.0105, 's'), Wechsel('silber', rau=0.13, alt=0.3, farbe=0xe9e8e6, wichtig=0.8), (0.0002, 0.0147, 'g'), (-0.0028, 0.0147, 's'), (-0.0038, 0.0128, 's'), Wechsel('silber', rau=0.21, alt=0.35, farbe=0xe9e8e6, wichtig=1.3, art='flach'), ('zu', 0.0128)], umriss, fase=0.0004)
+    b.zug([Wechsel('stahl', rau=0.34, wichtig=0.5), ('zu', 0.0105), (0, 0.0105, 's'), Wechsel('silber', rau=0.13, alt=0.3, farbe=ton, wichtig=0.8), (0.0002, 0.0147, 'g'), (-0.0028, 0.0147, 's'), (-0.0038, 0.0128)], umriss, fase=0.0004)
+    b.mit('silber', rau=0.17, alt=0.1, putz=0.0, farbe=ton)
+    eben(b, umriss, 0.0128, 0.0038, wichtig=1.3)
     b.rohr([(-0.104, 0.0054, -0.027), (-0.104, 0.0054, 0.027)], 0.0054, 6, wichtig=0.4)      # vorne steht es auf einem Steg
     # Das Messer: vorne hochgestellt, hinten verschraubt. Es wird für sich gebacken (eigenes «aus»), sonst färbt es auf das Blatt darunter ab, und dessen Spiegelbild bekommt Beulen
     b.aus, sonst = 0.003, b.aus
     with b.lage():
         b.schieb(-0.0665, 0.0182, 0).drehZ(-0.17)
-        b.zug([Wechsel(wichtig=0.3), ('zu', -0.0014), (0, -0.0014, 's'), Wechsel(wichtig=0.7), (0, 0, 's'), Wechsel(wichtig=1.3), ('zu', 0)], Vieleck([(0.037, -0.03), (0.0, -0.0322), (0.0, 0.0322), (0.037, 0.03)]), fase=0)
+        messer = Vieleck([(0.037, -0.03), (0.0, -0.0322), (0.0, 0.0322), (0.037, 0.03)])
+        b.mit('silber', rau=0.23, alt=0.1, putz=0.0, farbe=ton)
+        b.zug([Wechsel(wichtig=0.3), ('zu', -0.0014), (0, -0.0014, 's'), Wechsel(wichtig=0.7), (0, 0)], messer, fase=0)
+        eben(b, messer, 0, wichtig=1.3)
+        if b.hoch:      # die Schneide ist geschliffen
+            b.mit('silber', rau=0.14, alt=0.0, putz=0.4)
+            b._dazu(Flicken([[(x, 0.00005, z) for x in (0.0001, 0.0044)] for z in (-0.0321, 0.0321)], np.full((2, 2, 3), einheit(np.array([-0.24, 1.0, 0])))))
         b.aus = 0.0016
         for _ in b.an_orten([ort(0.0285, 0, s * 0.0185, s * 0.4) for s in (-1, 1)]):
             mit(b, m)
@@ -463,10 +537,10 @@ def hobel(b):
     # Die Stellschraube
     with b.bei(0.007, 0, 0):
         mit(b, m)
-        b.dreh([(0.0042, 0.0128, 's'), (0.0042, 0.0172, 's'), (0.0098, 0.0172, 's'), (0.0112, 0.0188), (0.0112, 0.0268), (0.0096, 0.0288), (0.0045, 0.0288), (0, 0.03)], 12, wichtig=1.1)
-        for _ in rundum(b, 26, 0.0112, 0.0228, 12):
-            b.mass(0.55, 1, 0.5)
-            b.dreh([(0, -0.0042), (0.0011, -0.0036, 'g'), (0.0011, 0.0036, 'g'), (0, 0.0042)], 8, nur='hoch')
+        fuss = 0.0036 if b.hoch else 0.0042      # im feinen Modell dünner: Sonst steht sein Rand als Kratzer auf der Platte
+        b.dreh([(fuss, 0.0128, 's'), (fuss, 0.0172, 's'), (0.0098, 0.0172, 's')], 12, wichtig=0.8)
+        spiegelglatt(b, halbe_ellipse(0.0098, 0.0014, 0.0286, 2), 12, [1, 1, 2], wichtig=1.2)
+        raendel(b, [(0.0098, 0.0172, 's'), (0.0112, 0.0188), (0.0112, 0.0268), (0.0098, 0.0286, 's')], 0.0228, 0.0084, 24)
     # Der Griff: gedrechselt, mit Zwinge und Kappe
     with b.lage():
         b.schieb(0, 0.0148, 0).drehZ(-P2)
@@ -483,8 +557,8 @@ def hobel(b):
             b.schieb(x, 0.0148, 0).drehZ(-P2)
             mit(b, m)
             b.dreh([(r - 0.0004, -0.0012, 's'), (r + 0.0008, 0, 'g'), (r - 0.0004, 0.0012, 's')], 10)
-    b.mit('farbe', farbe=0x0f0d0c, rau=0.55)      # der Schlitz, durch den die Späne fallen
-    b.kasten(-0.0785, 0.0122, -0.0315, -0.062, 0.01285, 0.0315, 0, ecken=0.0015, nur='hoch')
+    b.mit('farbe', farbe=0x0f0d0c, rau=0.55)      # der Schlitz, durch den die Späne fallen, auch von unten zu sehen
+    b.kasten(-0.0785, 0.01042, -0.0315, -0.062, 0.01285, 0.0315, 0, ecken=0.0015, nur='hoch')
 
 
 # ---------- Trüffel und Späne ----------
@@ -541,15 +615,13 @@ def trueffel(b):
     weg = np.array([(probe[..., i].min() + probe[..., i].max()) / 2 for i in range(3)]) - [0, np.ptp(probe[..., 1]) / 2, 0]
     ab = len(b.teile)
     b.mit('trueffelhaut')
-    if b.hoch:
-        w = np.linspace(-math.pi / 2, math.asin(h), 230)
-        b.dreh([(max(0.0, R * math.cos(a)), R * math.sin(a), 'g') for a in w], fein=420, nur='hoch')
-    else:
-        b.dreh([Grob(2)] + [(max(0.0, R * math.cos(a)), R * math.sin(a), 'g') for a in np.linspace(-math.pi / 2, math.asin(h), 7)][:2] + [Grob(1)] + [(R * math.cos(a), R * math.sin(a), 'g') for a in np.linspace(-math.pi / 2, math.asin(h), 7)][2:], 14)
+    ringe = [(max(0.0, R * math.cos(a)), R * math.sin(a), 'g') for a in np.linspace(-math.pi / 2, math.asin(h), 230 if b.hoch else 9)]
+    b.dreh(ringe, fein=420, nur='hoch')
+    b.dreh([Grob(2)] + ringe[:2] + [Grob(1), ringe[2], Wechsel(art='wand')] + ringe[3:], 18, nur='spiel')      # unten eine Kappe, oben ein Band: So sind die Warzen überall gleich fein
     verformt(b, ab, lambda P: haut(P, b.hoch) @ A.T - weg)
     ab = len(b.teile)
     b.mit('trueffelfleisch', mass=210.0)
-    b.dreh([(rand, oben), (0, oben)], 14, wichtig=1.3, **(dict(fein=420, nur='hoch') if b.hoch else {}))
+    b.dreh([(rand, oben), (0, oben)], 18, wichtig=1.3, aus=0.0034, **(dict(fein=420, nur='hoch') if b.hoch else {}))      # eigenes «aus»: Sonst färbt das Fleisch auf den Rand der Haut ab
     verformt(b, ab, lambda P: schnitt(P, b.hoch) @ A.T - weg)
 
 
@@ -578,7 +650,7 @@ RICHTUNG = (math.sin(NEIGUNG), math.cos(NEIGUNG), 0.0)
 DUESE = tuple(p + 0.032 * d for p, d in zip(BOGEN[-1], RICHTUNG))      # die Mitte der Öffnung: (0.0661, 0.2387, 0). Hier beginnt die Flamme, sie bläst nach RICHTUNG (0.903, −0.431, 0)
 
 
-@S.modell(kachel=336, aus=0.004)
+@S.modell(kachel=336, aus=0.004, dicht=True)
 def brenner(b):
     """Der Flambierbrenner: rote Gaskartusche, Messingkopf mit Drehregler (nach −x), kupfernes Rohr. 0.26 hoch, 0.10 breit. Die Öffnung der Düse liegt bei (0.066, 0.239, 0) und bläst nach (0.90, −0.43, 0)."""
     rot, m, seg = dict(farbe=0xa30d15, rau=0.1, abrieb=0.0), ('messing', dict(rau=0.12, alt=0.4)), 16
@@ -597,25 +669,29 @@ def brenner(b):
             bild(b, ton, flamme(f, h), z, 0.0003, rau=0.35)
     else:
         b.dreh(fuss + [Wechsel(wichtig=1.0), (0.0342, 0.0015, 'g'), (0.034, 0.006, 'n')] + schulter, seg)
-    # Der Kopf aus Messing: Mutter, Schaft, Kuppe
+    # Der Kopf aus Messing: Mutter, Schaft, Kuppe. Die Mutter und der Regler werden für sich gebacken, sonst färben sie auf Kartusche und Schaft daneben ab
+    b.aus, sonst = 0.003, b.aus
+    raendel(b, [(0.0186, 0.1395, 's'), (0.0192, 0.1408), (0.0192, 0.1512), (0.0186, 0.1525, 's')], 0.146, 0.0104, 36)      # die Mutter, damit man sie von Hand löst
+    b.aus = sonst
     mit(b, m)
-    b.dreh([(0.0186, 0.1395, 's'), (0.0192, 0.1408), (0.0192, 0.1512), (0.0186, 0.1525, 's'), (0.013, 0.1535, 's'), (0.0122, 0.156), (0.0122, 0.1785), (0.0142, 0.1808), (0.0142, 0.1845), (0.0078, 0.1905), (0.0068, 0.1945, 's'), Wechsel(wichtig=0.4), (0.0044, 0.1945)], 12, wichtig=0.9)
+    b.dreh([(0.0186, 0.1525, 's'), (0.013, 0.1535, 's'), (0.0122, 0.156), (0.0122, 0.1785), (0.0142, 0.1808), (0.0142, 0.1845), (0.0078, 0.1905), (0.0068, 0.1945, 's'), Wechsel(wichtig=0.4), (0.0044, 0.1945)], 12, wichtig=0.9)
     # Der Regler zeigt nach −x
+    b.aus = 0.0025
     with b.lage():
         b.schieb(-0.0105, 0.1675, 0).drehZ(P2)
-        b.dreh([(0.0052, 0, 's'), (0.0052, 0.006, 's'), (0.0115, 0.006, 's'), (0.0132, 0.0078), (0.0132, 0.0172), (0.0114, 0.0192), (0.0062, 0.0192, 's'), (0.0052, 0.0212), (0, 0.022)], 12, wichtig=0.9)
-        for _ in rundum(b, 22, 0.0132, 0.0125, 12):
-            b.mass(0.6, 1, 0.55)
-            b.dreh([(0, -0.005), (0.0014, -0.0042, 'g'), (0.0014, 0.0042, 'g'), (0, 0.005)], 8, nur='hoch')
+        b.dreh([(0.0052, 0, 's'), (0.0052, 0.006, 's'), (0.0115, 0.006, 's')], 12, wichtig=0.9)
+        b.dreh([(0.0118, 0.019, 's'), (0.0062, 0.0192, 's'), (0.0052, 0.0212), (0, 0.022)], 12, wichtig=0.9)
+        raendel(b, [(0.0115, 0.006, 's'), (0.0132, 0.0078), (0.0132, 0.0172), (0.0118, 0.019, 's')], 0.0125, 0.0098, 24)
         b.mit('email', farbe=0xa30d15, rau=0.08, abrieb=0.0)
         b.dreh([(0.0048, 0.0205, 's'), (0.0042, 0.0222, 'g'), (0, 0.0228)], 32, nur='hoch')
+    b.aus = sonst
     # Das Rohr aus Kupfer, vorne die Düse: Der Stahl ist in allen Farben angelaufen
     b.mit('kupfer', hammer=0, rau=0.12)
     b.rohr([(0, 0.188, 0)] + BOGEN, 0.0052, 7, zu='keins', wichtig=0.9)
     with b.lage():
         b.schieb(*BOGEN[-1]).drehZ(-NEIGUNG)
         mit(b, m)
-        b.dreh([(0.0042, -0.0055, 's'), (0.0086, -0.0045, 's'), (0.0086, 0.0035, 's'), (0.0066, 0.0045, 's')], 6, wichtig=0.9)
+        b.zug([(-0.0038, -0.0054, 's'), (0, -0.0044, 's'), (0, 0.0036, 's'), (-0.0024, 0.0045, 's')], Vieleck([(0.0088 * math.cos(w), -0.0088 * math.sin(w)) for w in np.arange(6) / 6 * TAU]), wichtig=0.9, fase=0.0005)      # eine Mutter, sechs ebene Seiten. Sie reicht auch an den Ecken bis unter Rohr und Düse
         stahl = ('angelassen', dict(von=BOGEN[-1], bis=DUESE))
         mit(b, stahl)
         b.dreh([(0.0066, 0.004, 's'), (0.0068, 0.0145), (0.0112, 0.0305), (0.0116, 0.032, 's'), (0.0102, 0.032, 's'), Wechsel('farbe', farbe=0x1a1310, rau=0.75, wichtig=0.5), Grob(2), (0.0062, 0.0185), (0, 0.0165)], 12, wichtig=1.1)
@@ -629,8 +705,5 @@ def brenner(b):
             b.dreh([(0.0107, 0.0291, 's'), (0.0118, 0.0305, 'g'), (0.0117, 0.0319, 's')], 12)
     if b.hoch:
         mit(b, m)
-        for _ in rundum(b, 34, 0.0192, 0.146, 12):      # gerändelt, damit man sie von Hand löst
-            b.mass(0.6, 1, 0.6)
-            b.dreh([(0, -0.0052), (0.0013, -0.0043, 'g'), (0.0013, 0.0043, 'g'), (0, 0.0052)], 8, nur='hoch')
         for r, y, d, n in ((0.0122, 0.1585, 0.0011, 12), (0.0122, 0.1764, 0.0011, 12), (0.0052, 0.196, 0.0012, 48), (0.0052, 0.2, 0.0007, 48)):
             b.dreh([(r - 0.0004, y - d, 's'), (r + d, y, 'g'), (r - 0.0004, y + d, 's')], n)

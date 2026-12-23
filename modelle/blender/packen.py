@@ -110,6 +110,7 @@ def packe(sammlung, lager, web, vorschau=True):
         re = fuellen(d['relief'][..., :3], da, rest=(0.5, 0.5, 1.0))
         n = re * 2 - 1
         re = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6) * 0.5 + 0.5
+        re[..., :2] = np.where(np.abs(re[..., :2] - 0.5) < 0.6 / 255, 0.5, re[..., :2])      # Leeres Relief liegt genau zwischen zwei Stufen: Sonst flackert es zwischen beiden, und in poliertem Metall und Lack sieht man das als Blöcke
         farbe[y:y + k, x:x + k], relief[y:y + k, x:x + k], stoff[y:y + k, x:x + k] = srgb(fa), re, st
         linear[y:y + k, x:x + k], belegt[y:y + k, x:x + k] = fa, da + 1e-4      # auch leere Stellen haben eine Farbe, sie zählen nur kaum
         # Netze: Ecken zusammenlegen, die nach dem Runden gleich sind

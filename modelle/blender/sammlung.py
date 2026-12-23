@@ -7,7 +7,8 @@ class Sammlung:
     def modell(self, kachel=256, **wie):
         """Meldet eine Bauanleitung an: eine Funktion, die einen Bau (formen.py) füllt. kachel: Kantenlänge ihres Platzes im Atlas (Bildpunkte);
         was im Bild gross ist, bekommt mehr. aus: so weit vor dem Spielmodell beginnt der Strahl beim Backen. ao: Reichweite der Schatten in Fugen.
-        offen: so viel Blick auf Rückseiten ist erlaubt (0…1), etwa bei Kettengliedern, die an den Enden offen sind."""
+        offen: so viel Blick auf Rückseiten ist erlaubt (0…1), etwa bei Kettengliedern, die an den Enden offen sind.
+        dicht: füllt auf der Kachel auch die Lücken neben grossen Flächen."""
         def anmelden(fn):
             self.modelle[fn.__name__] = (fn, dict(kachel=kachel, **wie))
             return fn

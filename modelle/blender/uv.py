@@ -96,10 +96,10 @@ def _teilen(t, grenze):
     return aus
 
 
-def verteilen(teile, kachel):
-    """Legt die Flicken auf die Kachel (kachel Bildpunkte im Quadrat). → (Flicken, UV je Flicken von 0 bis 1, Dichte in Bildpunkten je Meter)"""
+def verteilen(teile, kachel, dicht=False):
+    """Legt die Flicken auf die Kachel (kachel Bildpunkte im Quadrat). dicht: füllt auch die Lücken neben grossen Flicken. → (Flicken, UV je Flicken von 0 bis 1, Dichte in Bildpunkten je Meter)"""
     flaeche = sum(max(np.ptp(t.UV[..., 0]), 1e-4) * max(np.ptp(t.UV[..., 1]), 1e-4) * t.wichtig ** 2 for t in teile)
-    dichte = kachel * (0.8 / flaeche) ** 0.5
+    dichte = kachel * ((1.0 if dicht else 0.8) / flaeche) ** 0.5
     for versuch in range(60):
         liste = [k for t in teile for k in _teilen(t, 0.62 * kachel / dichte)]
         masse = []
@@ -107,7 +107,7 @@ def verteilen(teile, kachel):
             b, h = np.ptp(t.UV[..., 0]) * t.wichtig * dichte, np.ptp(t.UV[..., 1]) * t.wichtig * dichte
             masse.append((max(2.0, b), max(2.0, h)))
         reihe = sorted(range(len(liste)), key=lambda i: -max(masse[i]))
-        dach, platz, gut = Dach(kachel, kachel), {}, True
+        dach, platz, gut = (Luecken if dicht else Dach)(kachel, kachel), {}, True
         for i in reihe:
             b, h = masse[i]
             quer = h > b      # alle liegend: so füllen sich die Reihen besser
@@ -119,7 +119,7 @@ def verteilen(teile, kachel):
             platz[i] = (p[0] + RAND, p[1] + RAND, quer)
         if gut:
             break
-        dichte *= 0.95
+        dichte *= 0.98 if dicht else 0.95
     else:
         raise RuntimeError('Die Flicken passen nicht auf die Kachel.')
     uvs = []
