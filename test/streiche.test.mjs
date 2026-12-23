@@ -10,7 +10,7 @@ import { neuesStueck } from '../src/gemeinsam/form.js';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, lauf = (k, sek) => { for (let i = 0; i < sek * 30; i++) k.schritt(1 / 30); };
 function kueche(n = 2, abend = 2) {
-  const aus = [], k = new Kueche({ r: zufall(7), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.z.abend = abend; k.los([]); k.plan.kontrolle = k.plan.hummer = k.plan.gast = 1e9; aus.length = 0;
+  const aus = [], k = new Kueche({ r: zufall(7), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.z.abend = abend; k.los(); k.plan.kontrolle = k.plan.hummer = k.plan.gast = 1e9; aus.length = 0;
   return { k, z: k.z, a: k.z.sp.a, b: k.z.sp.b, aus, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
 }
 const hin = (s, x, z, w = 0, raum = 'k') => Object.assign(s, { raum, x, z, w });
@@ -112,7 +112,7 @@ test('Streich: Schonfrist. Niemand liegt dauernd am Boden oder sieht dauernd nic
 });
 test('Streich: Am Ende des Abends hört alles auf, und Unsinn in einer Nachricht wirft nicht', () => {
   const { k, z, a, b } = kueche(); hin(a, 2.2, 1.6); hin(b, 2.2, 2.3); a.hand = { art: 'loescher' }; k.befehl('a', { t: 'plagen', wen: 'b' }); b.schwips = z.t + 9; a.hand = null; k.zwicken(b); assert.equal(z.hummer.an, 'b');
-  const boese = { toString: null }; for (const m of [{ t: boese }, { t: 'plagen', wen: boese }, { t: 'plagen', gast: boese }, { t: 'packen', wen: boese }, { t: 'tun', z: boese, a: 'nehmen' }, { t: 'tun', z: 'brett1', a: boese }, { t: 'hitze', z: boese, s: 2 }, { t: 'mini', an: true }, { t: 'mini', an: true, z: boese }, { t: 'stand', z: boese, teile: [] }, { t: 'ruf', i: boese }, { t: 'stimme', k: boese }]) assert.doesNotThrow(() => k.befehl('a', m), JSON.stringify(m));
+  const boese = { toString: null }; for (const m of [{ t: boese }, { t: 'plagen', wen: boese }, { t: 'plagen', gast: boese }, { t: 'packen', wen: boese }, { t: 'tun', z: boese, a: 'nehmen' }, { t: 'tun', z: 'brett1', a: boese }, { t: 'hitze', z: boese, s: 2 }, { t: 'mini', an: true }, { t: 'mini', an: true, z: boese }, { t: 'stand', z: boese, teile: [] }, { t: 'ruf', i: boese }]) assert.doesNotThrow(() => k.befehl('a', m), JSON.stringify(m));
   k.beenden(false); assert.deepEqual([b.schaum, b.schwips, b.zwick, z.hummer.an], [0, 0, 0, null]);
 });
 test('Streich: Der Hummer beisst sich fest und lässt nach ein paar Sekunden wieder los', () => {

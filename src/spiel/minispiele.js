@@ -127,9 +127,9 @@ class Braten extends Mini {
     this.roesti = !!regeln(PLAN.id).roesti; this.knopfArt = 'schwenk'; this.druckUhr = 0; if (this.roesti) this.leiste = tippen() ? [['finger', 'Tippen = wenden'], ['hand', 'Ziehen = schieben']] : [['klick', 'Wenden'], ['maus', 'Ziehen: schieben'], ['taste', 'Leertaste: schwenken'], ['taste', 'R: Rösti drücken']];
   }
   // ---------- Goldener Ochsen: die Rösti ----------
-  /** Die rohe Kartoffel, aus der hier eine Rösti werden kann, und die Rösti, wenn sie schon eine ist */
+  /** Die rohe Kartoffel, aus der hier eine Rösti werden kann, und die Rösti, die es schon sind */
   roh() { return this.roesti ? this.teile.filter((t) => t.z === ZUTATEN.roesti.aus.z) : []; }
-  kuchen() { return this.roesti ? this.teile.find((t) => t.z === 'roesti') : null; }
+  kuchen() { return this.roesti ? this.teile.filter((t) => t.z === 'roesti') : []; }
   /** Liegt klein geschnittene Kartoffel in der Pfanne, drückt der Knopf sie zusammen; sonst schwenkt er */
   knopfWahl() { const art = this.roh().length ? 'druck' : this.eier().length ? 'ei' : 'schwenk'; if (art === this.knopfArt) return; this.knopfArt = art; if (art === 'druck') this.ui.knopf('Zusammendrücken', { halten: (an) => { if (an) this.druecken(); } }); else if (art === 'ei') this.ui.knopf('Ei aufschlagen', { halten: (an) => this.schlagen(an) }); else this.ui.knopf('Schwenken', { halten: (an) => this.schwenken(an) }); }
   // ---------- Berghütte: das Ei ----------
@@ -142,15 +142,15 @@ class Braten extends Mini {
   }
   /** Zusammendrücken: Ob es hält, entscheidet die Küche (zu grobe Stücke oder zu wenig: ROESTI_NEIN). Der Wender klopft dazu auf die Pfanne */
   druecken() { if (this.druckUhr > 0 || !this.roh().length) return; this.druckUhr = 0.7; this.melden(); this.sende({ t: 'roesti' }); this.ton.klang('klopf', 0.8); this.wendeUhr = 0.28; this.wOrt = [this.pf.x, this.pf.z]; }
-  /** Die Küche hat aus den Stücken einen Kuchen gemacht: Die Stücke verschwinden, die Rösti liegt in der Mitte der Pfanne */
+  /** Die Küche hat aus den Stücken einen Kuchen gemacht (aus zwei Kartoffeln zwei): Die Stücke verschwinden, die Rösti liegt in der Pfanne */
   neuerStand(g) {
-    const neu = this.roesti && g.teile.find((t) => t.z === 'roesti' && !this.teile.some((x) => x.i === t.i));
+    const neue = this.roesti ? g.teile.filter((t) => t.z === 'roesti' && !this.teile.some((x) => x.i === t.i)) : [];
     for (const ei of this.holz ? g.teile.filter((t) => t.z === 'spiegelei' && !this.teile.some((x) => x.i === t.i)) : []) {      // Berghütte: Aus dem Ei ist ein Spiegelei geworden
       const alt = this.teile.find((x) => x.z === 'ei' && !g.teile.some((y) => y.i === x.i)); if (alt) { this.welten.weg(alt.i); this.teile.splice(this.teile.indexOf(alt), 1); } const st = { ...ei, s: [...ei.s], b: [...ei.b], p: [this.pf.x + ei.p[0], ei.p[1] + 0.012, this.pf.z + ei.p[2]], q: [...ei.q] }; this.teile.push(st); this.welten.dazu(st, { reibung: 0.5, sprung: 0.02 }); this.bild.h.zeige(this.teile); this.hand = null; this.bewegt = true; this.ton.klang('zisch', 0.8);
     }
-    if (neu) {
-      for (const t of this.teile.filter((x) => !g.teile.some((y) => y.i === x.i))) { this.welten.weg(t.i); this.teile.splice(this.teile.indexOf(t), 1); } const st = { ...neu, s: [...neu.s], b: [...neu.b], p: [this.pf.x, neu.p[1] + 0.012, this.pf.z], q: [...neu.q] }; this.teile.push(st); this.welten.dazu(st, { reibung: 0.5, sprung: 0.02 }); this.bild.h.zeige(this.teile); this.hand = null; this.bewegt = true;
-      const o = this.g.position; this.welt.teilchen.spritzer(o.x + this.pf.x, o.y + 0.03, o.z + this.pf.z, 0xf3dc8c, 14, 0.8, o.y + 0.005); this.ton.klang('zisch', 0.9); this.ton.klang('legt', 0.9); this.ui.ruf('Rösti!', 'gut'); this.welt.wackel = Math.max(this.welt.wackel, 0.25);
+    if (neue.length) {
+      for (const t of this.teile.filter((x) => !g.teile.some((y) => y.i === x.i))) { this.welten.weg(t.i); this.teile.splice(this.teile.indexOf(t), 1); } for (const neu of neue) { const st = { ...neu, s: [...neu.s], b: [...neu.b], p: [this.pf.x + neu.p[0], neu.p[1] + 0.012, this.pf.z + neu.p[2]], q: [...neu.q] }; this.teile.push(st); this.welten.dazu(st, { reibung: 0.5, sprung: 0.02 }); } this.bild.h.zeige(this.teile); this.hand = null; this.bewegt = true;
+      const o = this.g.position; this.welt.teilchen.spritzer(o.x + this.pf.x, o.y + 0.03, o.z + this.pf.z, 0xf3dc8c, 14, 0.8, o.y + 0.005); this.ton.klang('zisch', 0.9); this.ton.klang('legt', 0.9); this.ui.ruf(neue.length > 1 ? 'Zwei Rösti!' : 'Rösti!', 'gut'); this.welt.wackel = Math.max(this.welt.wackel, 0.25);
     }
     super.neuerStand(g);
   }
@@ -169,8 +169,8 @@ class Braten extends Mini {
     if (roh) { this.ui.info('Kartoffel in der Pfanne: <b class="achtung">zusammendrücken</b>, dann wird es eine Rösti.', true); this.ui.hitzeRat(false); return; }
     if (eier) { this.ui.info('<b class="achtung">Ei aufschlagen:</b> halten und <b>in der Mitte</b> loslassen. Zu zaghaft hält die Schale, zu fest platzt das Gelbe.', true); this.ui.hitzeRat(false); return; }
     if (this.holz && !this.hitze && this.teile.length) { this.ui.info('<b class="schlecht">Das Feuer ist aus!</b> Ein Scheit nachlegen, sonst bleibt alles roh.', true); return; }
-    if (this.holz && !gar && !zahl.eilt && !zahl.wenden && this.teile.some((t) => t.z === 'spiegelei') && !kuchen) { this.ui.info('Das Spiegelei brät … <b>nicht wenden</b>. Fertig ist es, wenn das Eiweiss fest ist.', true); return; }
-    if (kuchen && !zahl.eilt && !gar) { const s = this.staende.get(kuchen.i); this.ui.info(s === 'wenden' ? '<b class="achtung">Unten goldbraun: schwenken!</b> Halten, loslassen: halbe Kraft wendet sie genau einmal.' : 'Die Rösti brät … Gewendet wird mit Schwung, als Ganzes.', true); this.ui.hitzeRat(false); return; }
+    if (this.holz && !gar && !zahl.eilt && !zahl.wenden && this.teile.some((t) => t.z === 'spiegelei') && !kuchen.length) { this.ui.info('Das Spiegelei brät … <b>nicht wenden</b>. Fertig ist es, wenn das Eiweiss fest ist.', true); return; }
+    if (kuchen.length && !zahl.eilt && !gar) { const dran = kuchen.some((x) => this.staende.get(x.i) === 'wenden'); this.ui.info(dran ? '<b class="achtung">Unten goldbraun: schwenken!</b> Halten, loslassen: halbe Kraft wendet sie genau einmal.' : 'Die Rösti brät … Gewendet wird mit Schwung, als Ganzes.', true); this.ui.hitzeRat(false); return; }
     this.ui.info(!this.teile.length ? (this.rost ? 'Der Rost ist leer.' : 'Die Pfanne ist leer.') : zahl.eilt ? `<b class="schlecht">Gleich schwarz! ${gar ? 'Raus damit!' : this.holz ? (this.hitze > 2 ? 'Der Ofen glüht: raus damit oder wenden!' : 'Schnell wenden!') : this.hitze > 1 ? 'Wenden oder Hitze kleiner' : 'Schnell wenden!'}</b>` : gar ? `<b class="gut">Alles gar: ${this.rost ? 'runter vom Rost' : 'raus aus der Pfanne'}!</b>` : zahl.wenden ? '<b class="achtung">Unten goldbraun: jetzt wenden!</b>' : 'Brutzelt … Sobald es golden leuchtet: wenden', true); this.ui.hitzeRat(zahl.eilt && !gar && this.hitze > 1 && !this.holz);
   }
   imBild(st) { const o = this.g.position, c = drehe(st.q, koerper(st).mitte); return this.welt.schirm(o.x + st.p[0] + c[0], o.y + st.p[1] + c[1], o.z + st.p[2] + c[2]); }
@@ -195,7 +195,7 @@ class Braten extends Mini {
   schwenken(an) { if (an && this.wurf < 0 && !this.laden) { this.laden = 0.001; } else if (!an && this.laden) { this.kraft = this.laden; this.laden = 0; this.wurf = 0; } }
   werfen() {
     const k = this.kraft, o = this.g.position, kuchen = this.kuchen(); for (const [i, e] of this.welten.koerper) { const p = e.b.translation(), r = 0.05 + k * k * 0.75, l = WELT.lang;
-      if (kuchen?.i === i) { const vy = (1.5 + k * 2.0) * WELT.hoch, flug = (2 * vy) / WELT.g, om = (Math.PI * (k / 0.62) * Z(0.95, 1.05)) / flug, weit = k > 0.9 ? (k - 0.9) * 6 : 0; e.b.setLinvel({ x: (-p.x * 0.8 + Z(-1, 1) * (0.03 + weit)) / l, y: vy, z: (-p.z * 0.8 + Z(-1, 1) * (0.03 + weit)) / l }, true); e.b.setAngvel({ x: -om, y: Z(-0.4, 0.4), z: Z(-0.25, 0.25) }, true); continue; }      // die Rösti dreht sich um so weiter, je mehr Schwung: halbe Kraft ist eine halbe Drehung, volle Kraft dreht sie wieder auf die alte Seite, und sie fliegt weit
+      if (kuchen.some((x) => x.i === i)) { const zu = kuchen.length > 1 ? 0 : 0.8, vy = (1.5 + k * 2.0) * WELT.hoch, flug = (2 * vy) / WELT.g, om = (Math.PI * (k / 0.62) * Z(0.95, 1.05)) / flug, weit = k > 0.9 ? (k - 0.9) * 6 : 0; e.b.setLinvel({ x: (-p.x * zu + Z(-1, 1) * (0.03 + weit)) / l, y: vy, z: (-p.z * 0.8 + Z(-1, 1) * (0.03 + weit)) / l }, true); e.b.setAngvel({ x: -om, y: Z(-0.4, 0.4), z: Z(-0.25, 0.25) }, true); continue; }      // die Rösti dreht sich um so weiter, je mehr Schwung: halbe Kraft ist eine halbe Drehung, volle Kraft dreht sie wieder auf die alte Seite, und sie fliegt weit. Eine allein kommt zur Mitte zurück, zwei bleiben nebeneinander
       e.b.setLinvel({ x: (-p.x * 0.7 + Z(-r, r)) / l, y: (1.35 + k * 2.1 + Z(-0.2, 0.2)) * WELT.hoch, z: (-p.z * 0.7 + Z(-r, r) * 0.8) / l }, true); const w = Z(-0.6, 0.6), om = ((5 + k * 9) * Z(0.7, 1.2)) / l; e.b.setAngvel({ x: -Math.cos(w) * om, y: Z(-2, 2), z: Math.sin(w) * om }, true); }
     this.bewegt = true; this.ton.klang('zisch', 1); this.ton.klang('wusch', k); this.welt.teilchen.spritzer(o.x, o.y + 0.05, o.z, this.rost ? 0xff9a2a : 0xe8c46a, this.rost ? 9 : 16, 1 + k, o.y); if (k > 0.8) this.ui.ruf('HUI!'); this.welt.wackel = Math.max(this.welt.wackel, k * 0.5);
   }
@@ -301,7 +301,7 @@ class Anrichten extends Mini {
     this.punkte.count = Math.min(90, v.length); v.slice(0, 90).forEach(([x, z, da], i) => { hilf.position.set(x, this.oben(x, z).h + 0.0035, z); hilf.rotation.set(0, 0, 0); hilf.scale.setScalar(da ? 0.62 : 1); hilf.updateMatrix(); this.punkte.setMatrixAt(i, hilf.matrix); this.punkte.setColorAt(i, da ? PUNKT_DA : PUNKT); }); this.punkte.instanceMatrix.needsUpdate = true; if (this.punkte.instanceColor) this.punkte.instanceColor.needsUpdate = true;
   }
   urteil() {
-    const g = passend(this.stand.z, this.teile), t = { teile: this.teile, sauce: this.sauce, gruen: this.gruen, salz: this.salz, dreh: this.malDreh }; this.fuer = g?.id; if (!g) { this.zeigeVorlage(null); this.ui.info('Keine Bestellung wartet auf diesen Teller.'); return; } const l = makel(t, g, this.stand.z.motto.includes('dunkel')), offen = l.filter((m) => m.sichtbar && !m.wunsch), zu = l.filter((m) => !m.sichtbar), rat = offen.some((m) => ['verbrannt', 'dreck', 'falsch'].includes(m.art)) ? 'Umdrehen oder etwas drüber!' : offen.some((m) => m.art === 'trockenteller' || m.art === 'falschetunke') ? `${PLAN.TUNKE2 && GERICHTE[g.gericht]?.tunke === 2 ? PLAN.TUNKE2.name : this.tunke} drüber!` : '';
+    const g = passend(this.stand.z, this.teile), t = { teile: this.teile, sauce: this.sauce, gruen: this.gruen, salz: this.salz, dreh: this.malDreh }; this.fuer = g?.id; if (!g) { this.zeigeVorlage(null); this.ui.info('Keine Bestellung wartet auf diesen Teller.'); return; } const l = makel(t, g), offen = l.filter((m) => m.sichtbar && !m.wunsch), zu = l.filter((m) => !m.sichtbar), rat = offen.some((m) => ['verbrannt', 'dreck', 'falsch'].includes(m.art)) ? 'Umdrehen oder etwas drüber!' : offen.some((m) => m.art === 'trockenteller' || m.art === 'falschetunke') ? `${PLAN.TUNKE2 && GERICHTE[g.gericht]?.tunke === 2 ? PLAN.TUNKE2.name : this.tunke} drüber!` : '';
     const w = l.wunsch, W = hier().WUENSCHE[g.wunsch]; this.zeigeVorlage(g, w?.punkte); if (w?.ok && !this.warOk && this.zeit > 1) this.ton.klang('ding', 0.7); this.warOk = !!w?.ok;
     // Noch ist nichts passiert: Es zählt erst, wenn der Teller vor dem Gast steht
     this.ui.info(`${woGast(g) || g.name}: ` + (w ? `<span class="wunsch${w.ok ? ' ok' : ''}">${W.kurz}${g.wunsch === 'monogramm' ? ` «${g.zeichen}»` : ''}${w.text ? ` · ${w.text}` : ''}</span>` : '') + (offen.length ? `<b class="achtung">Das fällt noch auf: ${offen.map(nenne).join(', ')}.</b> ${rat}` : w && !w.ok ? '<b class="achtung">Jetzt fehlt nur noch der Wunsch.</b>' : '<b class="gut">Der Gast wird nichts merken!</b>') + (zu.length ? ` <i>Vertuscht: ${zu.map(nenne).join(', ')}</i>` : ''), true);

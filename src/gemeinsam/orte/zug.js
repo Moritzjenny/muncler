@@ -73,7 +73,7 @@ const PLAN = {
 
 // ---------- Was hier anders gilt ----------
 const REGELN = {
-  ausgabe: 'tisch', karten: false, wein: false, hummer: false, kontrolle: false, kritiker: false, wuensche: false,
+  ausgabe: 'tisch', wein: false, hummer: false, kontrolle: false, kritiker: false, wuensche: false,
   getraenk: 'kaffee',         // zur Torte gehört ein Kaffee: Er kommt aus der Kanne und wird am Tisch eingeschenkt (fahrt.js), eine Maschine gibt es nicht
   laden: [],
   tagesmenue: null,

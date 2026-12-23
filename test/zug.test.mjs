@@ -21,7 +21,7 @@ const D = datenVon('zug'), F = D.FAHRT, K = F.kaffee;
 /** Der Speisewagen mit n Köchen, Fahrt 1 oder 2. aus: alle Nachrichten. fest.r: steht dort eine Zahl, würfelt die Küche nur noch diese */
 function zug(n = 1, fahrt = 1, samen = 7) {
   const aus = [], fest = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fest.r ?? zf(), senden: (an, m) => aus.push(m) });
-  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: ERSTE - 1 + fahrt }); k.los([]); return { k, z: k.z, aus, fest, s: k.z.sp.p0, e: (name) => aus.filter((m) => m.e === name) };
+  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: ERSTE - 1 + fahrt }); k.los(); return { k, z: k.z, aus, fest, s: k.z.sp.p0, e: (name) => aus.filter((m) => m.e === name) };
 }
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(1 / 30); };
 const frei = (raum, x, z, r) => { const p = freihalten(raum, { x, z }, r); return Math.hypot(p.x - x, p.z - z) < 0.03; };
@@ -60,7 +60,7 @@ function mitGast(fahrt = 1, gericht = 'tomatensuppe', n = 1, samen = 7) {
 test('Speisewagen: Er ist gebaut, kommt nach der Hochzeit und hat seine eigenen Regeln, Gerichte und Gäste', () => {
   assert.equal(ORTE.zug.gebaut, true); assert.equal(LEITER[6].id, 'zug'); assert.equal(ORTE.zug.abende, 2); assert.equal(ORTE.zug.abendHeisst, 'Fahrt');
   assert.deepEqual([13, 14].map((n) => stufe(n)), [1, 2].map((abend) => ({ ort: 'zug', abend, von: 2, letzter: abend === 2 }))); assert.equal(naechsteStufe(12), 13); assert.equal(naechsteStufe(13), 14);
-  const R = regeln('zug'); assert.equal(R.ausgabe, 'tisch'); assert.equal(R.getraenk, 'kaffee'); for (const x of ['wein', 'karten', 'hummer', 'kritiker', 'kontrolle', 'wuensche']) assert.equal(R[x], false, x);
+  const R = regeln('zug'); assert.equal(R.ausgabe, 'tisch'); assert.equal(R.getraenk, 'kaffee'); for (const x of ['wein', 'hummer', 'kritiker', 'kontrolle', 'wuensche']) assert.equal(R[x], false, x);
   assert.deepEqual(gerichteVon('zug').sort(), ['schoggitorte', 'tomatensuppe']); for (const g of gerichteVon('zug')) for (const t of GERICHTE[g].teile) assert.ok(ZUTATEN[t.z], `${g}: ${t.z}`);
   const gaeste = gaesteVon('zug'); assert.equal(gaeste.length, 11); assert.deepEqual(gaeste.filter((g) => g.stamm).map((g) => g.figur).sort(), ['kondukteur', 'reisende'], 'der Kondukteur und Amalie Muncler setzen sich nie von selbst an einen Tisch');
   // Auf der ersten Fahrt gibt es nur Suppe; Torte, Kanne und Tassen kommen auf der zweiten dazu
@@ -171,10 +171,10 @@ test('Suppe: Wer sie randvoll an den Tisch bringt, wird dafür gezählt, und der
 });
 
 test('Torte: Es gibt sie nur auf der zweiten Fahrt; wie breit das Stück ist, sieht man ihm an, und ein hauchdünnes lässt sich mit einem zweiten retten', () => {
-  const { k, z, s, gast, e } = mitGast(2, 'schoggitorte'), T = F.torte; assert.equal(z.gef.kuchen.rest, T.grad); assert.deepEqual(bietet(k, 'kuchen'), ['abschneiden'], 'mit leeren Händen kommt der Teller gleich mit'); { const n = z.stapel; z.stapel = 0; assert.deepEqual(bietet(k, 'kuchen'), [], 'ohne Teller gibt es nichts zu schneiden'); z.stapel = n; }
+  const { k, z, s, gast, e } = mitGast(2, 'schoggitorte'), T = F.torte; assert.equal(z.gef.kuchen.rest, T.grad); assert.deepEqual(bietet(k, 'kuchen'), ['hand'], 'mit leeren Händen kommt der Teller gleich mit'); { const n = z.stapel; z.stapel = 0; assert.deepEqual(bietet(k, 'kuchen'), [], 'ohne Teller gibt es nichts zu schneiden'); z.stapel = n; }
   for (const [grad, anteil] of [[72, 1], [36, 0.5], [18, 0.25]]) assert.ok(Math.abs(koerper(tortenstueck(1, grad)).anteil - anteil) < 0.02, `${grad}°`);
   assert.deepEqual([10, 25, 26, 40, T.dick, T.dick + 1, 72].map((g) => tortenArt(g, T)), ['duenn', 'duenn', 'gut', 'gut', 'gut', 'dick', 'dick']); assert.ok(T.gut[0] > TORTE_GRAD * 0.35 && T.gut[1] <= T.dick);
-  s.hand = leer(); assert.deepEqual(bietet(k, 'kuchen'), ['abschneiden', 'mini']); tu(k, 'kuchen', 'mini'); assert.equal(s.mini, 'kuchen'); k.befehl('p0', { t: 'fahrt', a: 'schnitt', grad: 12 }); assert.equal(s.mini, null, 'nach dem Schnitt ist das Minispiel zu'); assert.equal(s.hand.teile.length, 1); assert.equal(s.hand.teile[0].z, 'torte'); assert.ok(Math.abs(z.gef.kuchen.rest - (T.grad - 12)) < 0.01);
+  s.hand = leer(); assert.deepEqual(bietet(k, 'kuchen'), ['mini'], 'geschnitten wird von Hand'); tu(k, 'kuchen', 'mini'); assert.equal(s.mini, 'kuchen'); k.befehl('p0', { t: 'fahrt', a: 'schnitt', grad: 12 }); assert.equal(s.mini, null, 'nach dem Schnitt ist das Minispiel zu'); assert.equal(s.hand.teile.length, 1); assert.equal(s.hand.teile[0].z, 'torte'); assert.ok(Math.abs(z.gef.kuchen.rest - (T.grad - 12)) < 0.01);
   assert.deepEqual(e('tortenstueck').map((x) => [x.grad, x.art]), [[12, 'duenn']]); assert.deepEqual(makel(s.hand, gast).map((x) => x.art), ['fehlt'], 'ein hauchdünnes Stück sieht der Gast');
   tu(k, 'kuchen', 'mini'); k.befehl('p0', { t: 'fahrt', a: 'schnitt', grad: 30 }); assert.equal(s.hand.teile.length, 2); assert.deepEqual(makel(s.hand, gast).map((x) => x.art), [], 'mit einem zweiten Stück stimmt die Portion'); assert.deepEqual(bietet(k, 'kuchen'), [], 'mehr braucht es nicht');
   // Unsinn schneidet nichts, und ohne das Minispiel geht es nicht
@@ -183,8 +183,13 @@ test('Torte: Es gibt sie nur auf der zweiten Fahrt; wie breit das Stück ist, si
   tu(k, gast.tisch, 'servieren'); assert.deepEqual(gast.makel.filter((x) => x.sichtbar), []); assert.ok(F.sagt.dick.includes(sagte({ aus: e('sagt') }, gast)), 'über ein Riesenstück staunt er');
 });
 
-test('Torte: Mit einem Druck gibt es Teller und Stück zugleich, und die Portion stimmt immer, auch wenn sie nicht immer gleich breit ist', () => {
-  const { k, z, s, gast, e } = mitGast(2, 'schoggitorte'), T = F.torte, n = z.stapel; tu(k, 'kuchen', 'abschneiden'); assert.equal(z.stapel, n - 1); assert.equal(s.hand.teile.length, 1); assert.equal(s.mini, null); assert.deepEqual(makel(s.hand, gast).map((x) => x.art), []); laufe(k, 0.5);
+test('Torte: Mit leeren Händen nimmt man den Teller im selben Griff und schneidet dann von Hand', () => {
+  const { k, z, s, gast } = mitGast(2, 'schoggitorte'), n = z.stapel; tu(k, 'kuchen', 'hand'); assert.equal(z.stapel, n - 1); assert.equal(s.hand.art, 'teller'); assert.equal(s.hand.teile.length, 0, 'noch ist nichts geschnitten'); assert.equal(s.mini, 'kuchen');
+  k.befehl('p0', { t: 'fahrt', a: 'schnitt', grad: 34 }); assert.equal(s.mini, null); assert.deepEqual(s.hand.teile.map((t) => t.z), ['torte']); assert.deepEqual(makel(s.hand, gast).map((x) => x.art), []);
+});
+
+test('Torte (flinke Küche, sonst aus): Mit einem Druck gibt es Teller und Stück zugleich, und die Portion stimmt immer, auch wenn sie nicht immer gleich breit ist', (t) => {
+  regeln('zug').flink = true; t.after(() => { regeln('zug').flink = false; }); const { k, z, s, gast, e } = mitGast(2, 'schoggitorte'), T = F.torte, n = z.stapel; tu(k, 'kuchen', 'abschneiden'); assert.equal(z.stapel, n - 1); assert.equal(s.hand.teile.length, 1); assert.equal(s.mini, null); assert.deepEqual(makel(s.hand, gast).map((x) => x.art), []); laufe(k, 0.5);
   for (let i = 0; i < 40; i++) { s.hand = leer(); tu(k, 'kuchen', 'abschneiden'); laufe(k, 0.5); assert.equal(s.hand.teile.length, 1); } const l = e('tortenstueck').map((x) => x.grad); assert.equal(l.length, 41); assert.ok(Math.min(...l) >= T.rasch[0] && Math.max(...l) <= T.rasch[1]); assert.ok(l.every((x) => tortenArt(x, T) !== 'duenn')); assert.ok(l.some((x) => tortenArt(x, T) === 'dick'), 'manchmal wird es zu dick, das kostet Torte: Von Hand geht es genauer');
 });
 
@@ -218,7 +223,7 @@ test('Kaffee: Fällt die Kanne, ist der Kaffee am Boden; steigt der Gast aus, st
 
 test('Tunnel: Er kündigt sich an und dauert sechs Sekunden; wer im Dunkeln serviert, dem schaut der Gast weniger genau auf den Teller', () => {
   const { k, z, s, gast, e } = mitGast(2, 'tomatensuppe'); unterwegs(k); k.fahrt.los.push({ t: z.t, art: 'tunnel' }); laufe(k, 0.1); assert.ok(z.fahrt.tunnel && !imTunnel(z)); assert.deepEqual(e('tunnel').map((x) => [x.vor, x.dauer]), [[F.tunnel.vor, F.tunnel.dauer]]);
-  laufe(k, F.tunnel.vor + 0.1); assert.ok(imTunnel(z)); assert.ok(!z.motto.includes('dunkel')); s.hand = suppe(0.4); tu(k, gast.tisch, 'servieren'); assert.deepEqual(gast.makel.map((x) => [x.art, x.sichtbar]), [['halbleer', false]], 'im Dunkeln sieht er nicht, dass die Hälfte fehlt'); assert.ok(!z.motto.includes('dunkel'), 'das Dunkel gilt nur für diesen Blick');
+  laufe(k, F.tunnel.vor + 0.1); assert.ok(imTunnel(z)); s.hand = suppe(0.4); tu(k, gast.tisch, 'servieren'); assert.deepEqual(gast.makel.map((x) => [x.art, x.sichtbar]), [['halbleer', false]], 'im Dunkeln sieht er nicht, dass die Hälfte fehlt');
   laufe(k, F.tunnel.dauer); assert.equal(z.fahrt.tunnel, null); assert.ok(!imTunnel(z)); assert.equal(e('tunnelAus').length, 1); assert.equal(F.tunnel.dauer, 6);
 });
 
@@ -236,7 +241,7 @@ test('Kondukteur: Er kommt nach Fahrplan durch den Gang, schaut sich in der Küc
 
 test('Speisewagen: Der Hinweis führt zur Torte, dann an den Tisch, zur Kanne und zurück auf die Wärmeplatte', () => {
   const { k, z, s, gast } = mitGast(2, 'schoggitorte'), tisch = gast.tisch, tasse = 'tasse' + STATIONEN[tisch].nr, h = () => { const x = hinweis(z, s); return x && [x.ziel, x.a]; }; laufe(k, 0.1);
-  assert.deepEqual(h(), ['kuchen', 'abschneiden'], 'der Teller kommt gleich mit'); s.hand = leer(); assert.deepEqual(h(), ['kuchen', 'abschneiden']); s.hand = null; tu(k, 'kuchen', 'abschneiden'); laufe(k, 0.5);
+  assert.deepEqual(h(), ['kuchen', 'hand'], 'der Teller kommt gleich mit'); s.hand = leer(); assert.deepEqual(h(), ['kuchen', 'mini']); s.hand = null; tu(k, 'kuchen', 'hand'); assert.equal(s.mini, 'kuchen'); k.befehl('p0', { t: 'fahrt', a: 'schnitt', grad: 34 }); laufe(k, 0.5);
   assert.deepEqual(h(), [tisch, 'servieren'], 'die Torte braucht kein Anrichten'); tu(k, tisch, 'servieren'); assert.deepEqual(h(), ['kanne', 'nehmen']); tu(k, 'kanne', 'nehmen'); assert.deepEqual(h(), [tasse, 'mini']);
   tu(k, tasse, 'mini'); k.befehl('p0', { t: 'fahrt', a: 'giessen', voll: 0.8, daneben: 0 }); k.befehl('p0', { t: 'mini', an: false }); laufe(k, 0.1); assert.deepEqual(h(), ['kanne', 'zurueck']);
   // Die Suppe: schneiden, kochen, in den Teller, Brötli dazu

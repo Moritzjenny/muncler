@@ -85,7 +85,7 @@ export const dingNamen = (name) => [...(SAMMLUNGEN[name].roh?.keys() || [])];
 /** Was sich im Metall spiegelt: braucht den Zeichner, darum erst hier */
 export function dingeAnziehen(r) { const u = umgebung(r); for (const S of Object.values(SAMMLUNGEN)) if (!S.stoff.envMap) { S.stoff.envMap = u; S.stoff.needsUpdate = true; } }
 /** Bei Stromausfall spiegelt sich fast nichts mehr. hell: 0…1 */
-export function spiegelnDinge(hell) { for (const S of Object.values(SAMMLUNGEN)) S.stoff.envMapIntensity = GLANZ * (0.2 + 0.8 * hell); }
+
 /** Die Bilder einer Sammlung als Uniforms, für die Möbel, die fest in einem gebackenen Raum stehen (raum.js). Sie füllen sich, sobald die Sammlung da ist */
 export const bilderVon = (name) => SAMMLUNGEN[name].bild;
 /** Ist die Sammlung dieses Namens geladen? Ein Ort ohne eigene Dinge hat immer alles */

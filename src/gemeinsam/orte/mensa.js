@@ -77,7 +77,7 @@ const PLAN = {
 
 // ---------- Was hier anders gilt ----------
 const REGELN = {
-  ausgabe: 'schoepftisch', karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
+  ausgabe: 'schoepftisch', wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   laden: ['kiste'],          // hier hat noch kein gekauftes Gerät einen Platz
   tagesmenue: null,
 };

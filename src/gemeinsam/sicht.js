@@ -56,7 +56,7 @@ export const nenne = (m) => { const D = hier(); return m.wunsch ? D.WUENSCHE[m.w
 /**
  * Alle Makel eines Tellers für einen Gast: [{ art, z, sichtbar }]. sichtbar = der Gast merkt es.
  * Unsichtbare Makel sind vertuscht, dafür gibt es Trinkgeld. gast: { gericht, teile, wunsch, zeichen } oder nur der Name des Gerichts.
- * dunkel: Bei Kerzenlicht fällt ihm nur auf, was gross genug ist. Was beim Wunsch fehlt, steht in liste.wunsch (siehe wuensche.js).
+ * dunkel: Im Tunnel fällt ihm nur auf, was gross genug ist. Was beim Wunsch fehlt, steht in liste.wunsch (siehe wuensche.js).
  */
 export function makel(teller, gast, dunkel = false) {
   const wer = typeof gast === 'string' ? { gericht: gast } : gast, w = wer.wunsch, g = rezept(wer), s = sicht(teller), liste = [], teile = teller.teile, ab = dunkel ? [9, 22, 14] : [5, 5, 2]; let nichts = 0;

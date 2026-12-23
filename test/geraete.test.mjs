@@ -12,13 +12,13 @@ const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, lauf = 
 /** Eine Küche vor dem Abend. besitz: was schon gekauft ist, kasse: was in der Kasse liegt */
 function vorher(besitz = [], kasse = 0, samen = 11, n = 1) { const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.ausstatten({ kasse, besitz }); return { k, z: k.z, a: k.z.sp.a, b: k.z.sp.b, aus, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) }; }
 /** Dieselbe Küche mitten im Abend, ohne Gäste, Hummer und Besuch */
-function kueche(besitz, abend = 2, samen = 11, n = 1) { const x = vorher(besitz, 0, samen, n), k = x.k; k.z.abend = abend; k.los([]); k.plan.gast = k.plan.kontrolle = k.plan.hummer = 1e9; x.aus.length = 0; return x; }
+function kueche(besitz, abend = 2, samen = 11, n = 1) { const x = vorher(besitz, 0, samen, n), k = x.k; k.z.abend = abend; k.los(); k.plan.gast = k.plan.kontrolle = k.plan.hummer = 1e9; x.aus.length = 0; return x; }
 const ALLE = Object.keys(GERAETE), hin = (k, s, id) => { const q = STATIONEN[id]; Object.assign(s, { raum: 'k', x: q.x, z: q.z + 0.8, w: Math.PI, g: 0 }); }, tu = (k, s, id, a) => { hin(k, s, id); k.befehl(s.id, { t: 'tun', z: id, a }); };
-const karteVon = (abend, samen, besitz = []) => { const { k } = vorher(besitz, 0, samen); k.z.abend = abend; k.los([]); return k.z.karte; };
+const karteVon = (abend, samen, besitz = []) => { const { k } = vorher(besitz, 0, samen); k.z.abend = abend; k.los(); return k.z.karte; };
 
 // ---------- Kasse und Laden ----------
 test('Kasse: Was ein Abend einbringt, bleibt in der Kasse; gekauft wird zwischen den Abenden, jedes Gerät einmal und nur mit genug Geld', () => {
-  const { k, z, e } = vorher([], 0); z.abend = 1; k.los([]); z.geld = 500; k.befehl('a', { t: 'kaufen', was: 'wecker' }); assert.deepEqual(z.besitz, [], 'während des Abends ist der Laden zu');
+  const { k, z, e } = vorher([], 0); z.abend = 1; k.los(); z.geld = 500; k.befehl('a', { t: 'kaufen', was: 'wecker' }); assert.deepEqual(z.besitz, [], 'während des Abends ist der Laden zu');
   k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.kasse, 500); assert.equal(z.ende.kasse, 500);
   for (const was of ['wecker', 'wecker', 'unsinn', '__proto__', 'spueler']) k.befehl('a', { t: 'kaufen', was });
   assert.deepEqual(z.besitz, ['wecker'], 'doppelt, erfunden und zu teuer geht nicht'); assert.equal(z.kasse, 500 - GERAETE.wecker.preis); assert.equal(e('gekauft').length, 1);
@@ -27,7 +27,7 @@ test('Kasse: Was ein Abend einbringt, bleibt in der Kasse; gekauft wird zwischen
 test('Die Küche gehört dem, der sie aufmacht: Er bringt Kasse und Geräte mit, wer dazukommt nur seine Geräte, und nicht mitten im Abend', () => {
   const { k, z, e } = vorher(['fritteuse', 'erfunden'], 340); assert.equal(z.kasse, 340); assert.deepEqual(z.besitz, ['fritteuse']);
   k.ausstatten({ kasse: 9000, besitz: ['wecker', 'fritteuse'] }, true); assert.equal(z.kasse, 340, 'die Kasse des Gastes zählt nicht'); assert.deepEqual(z.besitz, ['wecker', 'fritteuse']); assert.deepEqual(e('mitgebracht')[0].was, ['wecker']);
-  z.abend = 2; k.los([]); k.ausstatten({ besitz: ['spueler'] }, true); assert.ok(!z.besitz.includes('spueler'), 'mitten im Abend wird nichts aufgestellt');
+  z.abend = 2; k.los(); k.ausstatten({ besitz: ['spueler'] }, true); assert.ok(!z.besitz.includes('spueler'), 'mitten im Abend wird nichts aufgestellt');
   for (const unsinn of [null, 7, 'x', { besitz: 'wecker' }, { kasse: 'viel' }, { kasse: -5, besitz: new Array(99).fill('wecker') }]) k.ausstatten(unsinn); assert.ok(z.kasse >= 0); assert.deepEqual(z.besitz, ['wecker', 'fritteuse']);
 });
 test('Ein Gerät steht nur in der Küche, wenn es gekauft ist', () => {
@@ -52,7 +52,7 @@ test('Karte: Später wächst sie, höchstens zwei einfache Gerichte bleiben, und
 });
 test('Karte: Was ein neu gekauftes Gerät bringt, steht am nächsten Abend sicher darauf und wird gleich bestellt; nie dreimal dasselbe hintereinander', () => {
   for (let s = 1; s <= 12; s++) {
-    const { k, z } = vorher([], 2000, s * 211); z.abend = 3; k.befehl('a', { t: 'kaufen', was: 'fritteuse' }); k.los([]); assert.ok(z.karte.includes('frites'), 'Pommes Frites stehen auf der Karte');
+    const { k, z } = vorher([], 2000, s * 211); z.abend = 3; k.befehl('a', { t: 'kaufen', was: 'fritteuse' }); k.los(); assert.ok(z.karte.includes('frites'), 'Pommes Frites stehen auf der Karte');
     const bestellt = []; k.plan.kontrolle = k.plan.hummer = 1e9; for (let i = 0; i < 9; i++) { k.plan.gast = 0; k.schritt(1 / 30); const g = Object.values(z.gaeste).at(-1); bestellt.push(g.gericht); z.tische[g.tisch].gast = null; delete z.gaeste[g.id]; }
     assert.ok(bestellt.slice(0, 3).includes('frites'), 'einer der ersten drei bestellt das Neue: ' + bestellt.join(' ')); assert.ok(bestellt.every((g) => z.karte.includes(g)));
     for (let i = 2; i < bestellt.length; i++) assert.ok(!(bestellt[i] === bestellt[i - 1] && bestellt[i] === bestellt[i - 2]), 'dreimal hintereinander: ' + bestellt.join(' '));
@@ -94,9 +94,9 @@ test('Geschirrspüler: schmutzige Teller hinein, nach zwanzig Sekunden sauber, a
   hin(k, a, 'spuele'); assert.ok(aktionen(z, a, 'spuele').some((x) => x.a === 'ausraeumen')); k.befehl('a', { t: 'tun', z: 'spuele', a: 'ausraeumen' }); assert.equal(z.stapel, vor + 3); assert.equal(sp.sauber, 0);
 });
 test('Geschirrspüler: Ohne ihn kommen die Teller wie bisher ins Becken; er fasst sechs', () => {
-  const ohne = kueche([]); ohne.a.hand = { art: 'teller', dreckig: true, anzahl: 2, teile: [], sauce: [] }; hin(ohne.k, ohne.a, 'spuele'); assert.deepEqual(aktionen(ohne.z, ohne.a, 'spuele').map((x) => x.text), ['In die Spüle und abwaschen']);
+  const ohne = kueche([]); ohne.a.hand = { art: 'teller', dreckig: true, anzahl: 2, teile: [], sauce: [] }; hin(ohne.k, ohne.a, 'spuele'); assert.deepEqual(aktionen(ohne.z, ohne.a, 'spuele').map((x) => x.text), ['In die Spüle']);
   const { k, z, a } = kueche(['spueler']); a.hand = { art: 'teller', dreckig: true, anzahl: GERAET.spueler.platz, teile: [], sauce: [] }; tu(k, a, 'spuele', 'abstellen'); assert.equal(z.gef.spuele.drin, GERAET.spueler.platz);
-  a.hand = { art: 'teller', dreckig: true, anzahl: 1, teile: [], sauce: [] }; hin(k, a, 'spuele'); assert.deepEqual(aktionen(z, a, 'spuele').map((x) => x.text), ['In die Spüle und abwaschen'], 'voll: der nächste Teller kommt ins Becken');
+  a.hand = { art: 'teller', dreckig: true, anzahl: 1, teile: [], sauce: [] }; hin(k, a, 'spuele'); assert.deepEqual(aktionen(z, a, 'spuele').map((x) => x.text), ['In die Spüle'], 'voll: der nächste Teller kommt ins Becken');
 });
 test('Geschirrspüler: Über die offene Klappe stolpert, wer rennt', () => {
   const { k, z, a, e } = kueche(['spueler']), q = STATIONEN.spuele; a.hand = { art: 'teller', dreckig: true, anzahl: 2, teile: [], sauce: [] }; tu(k, a, 'spuele', 'abstellen'); lauf(k, 21); assert.equal(z.gef.spuele.sauber, 2);

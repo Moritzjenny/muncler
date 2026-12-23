@@ -20,7 +20,7 @@ const D = datenVon('ochsen'), S = D.STAMM, B = D.BIER;
 /** Der Ochsen mit n Köchen, Abend 1 bis 3. aus: alle Nachrichten. fest.r: steht dort eine Zahl, würfelt die Küche nur noch diese */
 function ochsen(n = 1, abend = 1, samen = 7) {
   const aus = [], fest = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fest.r ?? zf(), senden: (an, m) => aus.push(m) });
-  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: ERSTE - 1 + abend }); k.los([]); return { k, z: k.z, aus, fest, s: k.z.sp.p0, e: (name) => aus.filter((m) => m.e === name) };
+  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: ERSTE - 1 + abend }); k.los(); return { k, z: k.z, aus, fest, s: k.z.sp.p0, e: (name) => aus.filter((m) => m.e === name) };
 }
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(1 / 30); };
 const frei = (raum, x, z, r) => { const p = freihalten(raum, { x, z }, r); return Math.hypot(p.x - x, p.z - z) < 0.03; };
@@ -57,7 +57,7 @@ function mitGast(abend = 1, gericht = 'roestiwurst', wunsch = null, durst = fals
 test('Ochsen: Er ist gebaut, kommt nach der Mensa und hat seine eigenen Regeln, Gerichte und Gäste', () => {
   assert.equal(ORTE.ochsen.gebaut, true); assert.equal(LEITER[3].id, 'ochsen'); assert.equal(ORTE.ochsen.abende, 3);
   assert.deepEqual([7, 8, 9].map((n) => stufe(n)), [1, 2, 3].map((abend) => ({ ort: 'ochsen', abend, von: 3, letzter: abend === 3 }))); assert.equal(naechsteStufe(6), 7); assert.equal(naechsteStufe(7), 8);
-  const R = regeln('ochsen'); assert.equal(R.ausgabe, 'tisch'); assert.equal(R.getraenk, 'zapf'); assert.equal(R.roesti, true); assert.equal(R.wein, false); assert.equal(R.karten, false); assert.equal(R.hummer, false); assert.equal(R.kritiker, false);
+  const R = regeln('ochsen'); assert.equal(R.ausgabe, 'tisch'); assert.equal(R.getraenk, 'zapf'); assert.equal(R.roesti, true); assert.equal(R.wein, false); assert.equal(R.hummer, false); assert.equal(R.kritiker, false);
   assert.equal(regeln(FINALE).roesti, false); assert.equal(regeln('ausfahrt').roesti, false);
   assert.deepEqual(gerichteVon('ochsen').sort(), ['magronen', 'roestinature', 'roestiwurst']); for (const g of gerichteVon('ochsen')) for (const t of GERICHTE[g].teile) assert.ok(ZUTATEN[t.z], `${g}: ${t.z}`);
   const gaeste = gaesteVon('ochsen'); assert.equal(gaeste.length, 8); assert.deepEqual(gaeste.filter((g) => g.stamm).map((g) => g.stamm).sort(), [1, 2, 3, 4]); assert.equal(S.will.length, 4);
@@ -113,7 +113,7 @@ test('Rösti: Klein geschnittene Kartoffel wird in der Pfanne zu einem Kuchen; z
   assert.equal(e('roesti').length, 1); assert.equal(koerper(r).anteil, 1); assert.ok(koerper(r).dicke < 0.04);
   // Nur wer an dieser Pfanne steht, und nur dort, wo es Rösti gibt
   k.befehl('p0', { t: 'mini', an: false }); g.teile = klein(6); k.befehl('p0', { t: 'roesti' }); assert.equal(g.teile.length, 6, 'ohne an der Pfanne zu stehen geht nichts'); tu(k, 'pfanne1', 'mini'); g.feuer = 3; k.befehl('p0', { t: 'roesti' }); assert.equal(g.teile.length, 6, 'nicht, solange es brennt');
-  const f = new Kueche({ senden() {} }); f.beitreten('p0', 'Koch', 0); f.los([]); amOrt(FINALE); f.z.gef.pfanne1.teile = klein(6); f.z.sp.p0.mini = 'pfanne1'; f.befehl('p0', { t: 'roesti' }); assert.equal(f.z.gef.pfanne1.teile.length, 6, 'im Finale bleibt Kartoffel Kartoffel'); assert.ok(aus.length);
+  const f = new Kueche({ senden() {} }); f.beitreten('p0', 'Koch', 0); f.los(); amOrt(FINALE); f.z.gef.pfanne1.teile = klein(6); f.z.sp.p0.mini = 'pfanne1'; f.befehl('p0', { t: 'roesti' }); assert.equal(f.z.gef.pfanne1.teile.length, 6, 'im Finale bleibt Kartoffel Kartoffel'); assert.ok(aus.length);
 });
 
 test('Rösti: Sie brät als Ganzes von unten; erst gewendet wird die andere Seite braun, und roh serviert merkt es der Gast', () => {
@@ -235,7 +235,7 @@ test('Stammtisch: Am dritten Abend gibt der Verlierer eine Runde aus; sie wird a
 
 test('Stammtisch: Am Feierabend zahlt er die Zeche nach Laune, dann gehen alle heim, und die Zeitung weiss es', () => {
   for (const [laune, stufeSoll] of [[90, 0], [60, 1], [40, 2], [10, 3]]) {
-    const { k, z, e, aus } = ochsen(2, 1, 5); k.plan.gast = 1e9; laufe(k, 100); assert.equal(Object.values(z.gaeste).length, 4, 'nur der Stammtisch ist da'); Object.assign(z.stamm, { laune, zeche: 100 }); z.sterne = 6; z.t = D.ABEND.dauer - 1; aus.length = 0;
+    const { k, z, e, aus } = ochsen(2, 1, 5); k.plan.gast = 1e9; k.letzterAb = Infinity; laufe(k, 100); assert.equal(Object.values(z.gaeste).length, 4, 'nur der Stammtisch ist da'); Object.assign(z.stamm, { laune, zeche: 100 }); z.sterne = 6; z.t = D.ABEND.dauer - 1; aus.length = 0;
     laufe(k, 3); const [, anteil, sterne] = S.zahlt[stufeSoll]; assert.equal(z.geld, Math.round(100 * anteil), `Laune ${laune}`); assert.deepEqual([z.stamm.bezahlt, z.stamm.stufe], [Math.round(100 * anteil), stufeSoll]); assert.equal(z.sterne, 6 + sterne);
     assert.deepEqual(e('zahlt').map((m) => [m.n, m.stamm, m.stufe]), [[Math.round(100 * anteil), true, stufeSoll]]); const sprecher = Object.values(z.gaeste).find((g) => S.sagt.zahlt[stufeSoll].includes(sagte({ aus }, g))); assert.ok(sprecher, 'einer sagt, wie es war');
     assert.equal(z.phase, 'abend', 'die Meldung hat noch einen Augenblick'); laufe(k, S.schluss + 1); assert.equal(z.phase, 'ende'); assert.ok(Object.values(z.gaeste).every((g) => g.zustand === 'stamm' && g.heim), 'sie bleiben sitzen und jassen weiter'); assert.ok([1, 2, 3, 4].every((i) => z.tische['stamm' + i].gast)); assert.deepEqual(z.ende.stamm, { laune, zeche: 100, bezahlt: Math.round(100 * anteil), stufe: stufeSoll });
@@ -245,8 +245,11 @@ test('Stammtisch: Am Feierabend zahlt er die Zeche nach Laune, dann gehen alle h
   // Wer um Feierabend noch isst oder auf sein Essen wartet, wird nicht hinausgeworfen: Gezahlt wird, wenn alle fertig sind
   const { k, z, e } = ochsen(1, 2); k.plan.gast = 1e9; k.letzterAb = Infinity; ruhe(k); k.stammPlan.essen = [{ platz: 1, t: 1 }]; laufe(k, 2); tu(k, 'stamm1', 'bestellung'); z.t = D.ABEND.dauer + 1; laufe(k, 5); assert.equal(e('zahlt').length, 0); assert.equal(z.phase, 'abend');
   z.sp.p0.hand = teller([roesti()]); tu(k, 'stamm1', 'servieren'); laufe(k, 30, () => z.stamm.bezahlt !== undefined); assert.ok(z.stamm.bezahlt > 0); assert.ok(z.stamm.zeche >= GERICHTE.roestinature.preis); laufe(k, S.schluss + 1); assert.equal(z.phase, 'ende');
+  // Kommt der letzte Gast noch, zahlt der Stammtisch erst, wenn auch der fertig ist
+  const l = ochsen(2, 1, 5); l.k.plan.gast = 1e9; laufe(l.k, 100); l.z.t = D.ABEND.dauer - 1; let letzter = null; laufe(l.k, 30, () => (letzter = Object.values(l.z.gaeste).find((g) => g.letzter))); assert.ok(letzter, 'er kommt'); laufe(l.k, 20); assert.equal(l.e('zahlt').length, 0, 'sie bleiben sitzen'); l.k.gehen(letzter); laufe(l.k, 30, () => l.e('zahlt').length > 0); assert.ok(!Object.values(l.z.gaeste).some((g) => g.letzter), 'er ist weg'); assert.equal(l.e('zahlt').length, 1); laufe(l.k, S.schluss + 1); assert.equal(l.z.phase, 'ende');
+  const v = ochsen(2, 1, 5); v.k.plan.gast = 1e9; laufe(v.k, 100); for (const t of Object.values(v.z.tische)) t.dreckig = true; v.z.t = D.ABEND.dauer; laufe(v.k, 20); assert.equal(v.z.phase, 'ende', 'findet er keinen Platz, warten sie nicht ewig auf ihn');
   // Nach Feierabend hebt niemand mehr das Glas
-  const m = ochsen(1, 1); m.k.plan.gast = 1e9; Object.assign(m.k.stammPlan, { vreni: null }); m.z.t = D.ABEND.dauer + 1; for (let i = 1; i <= 3; i++) m.z.tische['stamm' + i].glas = 0.001; m.aus.length = 0; laufe(m.k, 2); assert.equal(m.e('stammdurst').length, 0); assert.equal(m.e('zahlt').length, 1);
+  const m = ochsen(1, 1); m.k.plan.gast = 1e9; m.k.letzterAb = Infinity; Object.assign(m.k.stammPlan, { vreni: null }); m.z.t = D.ABEND.dauer + 1; for (let i = 1; i <= 3; i++) m.z.tische['stamm' + i].glas = 0.001; m.aus.length = 0; laufe(m.k, 2); assert.equal(m.e('stammdurst').length, 0); assert.equal(m.e('zahlt').length, 1);
 });
 
 test('Glocke: Man hört sie in beiden Räumen; steht ein frischer Teller am Pass, warten die Gäste länger, und wer nur bimmelt, nervt den Stammtisch', () => {
@@ -267,13 +270,14 @@ test('Ochsen: Der Hinweis führt zum Zapfhahn und an den Stammtisch, und aus der
   // Aus der Küche holt man das Bier erst, wenn dort nichts drängt; wird der Stammtisch unruhig, geht es vor
   const m = mitGast(1, 'roestinature'); Object.assign(m.s, { raum: 'k', x: 0, z: 1.6 }); m.z.tische.stamm1.glas = 0.0001; laufe(m.k, 0.1); const roesli = stamm(m.z, 1); assert.ok(roesli.durst); h = hinweis(m.z, m.s); assert.deepEqual([h.ziel, h.a], ['kartoffel', 'nehmen'], 'erst die Rösti'); assert.match(h.text, /Kartoffel/);
   roesli.geduld = roesli.geduldMax * 0.3; h = hinweis(m.z, m.s); assert.deepEqual([h.ziel, h.a], ['zapf', 'mini'], 'jetzt drängt das Bier'); roesli.geduld = roesli.geduldMax; m.z.tische.stamm1.glas = 1; roesli.durst = false;
-  // Der schnelle Weg: ein Hieb, als Kuchen in die Pfanne, wenden, auf den Teller
+  // Zwei Kartoffeln holen, von Hand schneiden, in der Pfanne zu zwei Kuchen drücken, schwenken, auf den Teller
   const weiter = (ziel, a, text, sagt) => { h = hinweis(m.z, m.s); assert.deepEqual([STATIONEN[h.ziel].art, h.a], [ziel, a], sagt || h.text); if (text) assert.match(h.text, text); const wo = h.ziel; tu(m.k, wo, a); laufe(m.k, 0.5); return wo; };
-  weiter('vorrat', 'nehmen', /Kartoffel/); weiter('brett', 'zack', /ZACK/); assert.ok(m.s.hand.teile.length >= 12, 'geschnitten liegen sie wieder in der Hand'); const pfanne = weiter('pfanne', 'ablegen', /Kartoffel/), g = m.z.gef[pfanne]; assert.deepEqual(g.teile.map((t) => t.z), ['roesti', 'roesti'], 'es reicht für zwei');
-  if (m.s.hand) weiter('brett', 'ablegen', /reicht für den Nächsten/); assert.equal(m.s.hand, null); for (const t of g.teile) Object.assign(t, { k: 0.5, b: [0.3, 0.3, 0, 1, 0.3, 0.3] }); weiter('pfanne', 'wenden', /golden/); assert.ok(g.teile.every((t) => braunVon(t.b, dreheZurueck(t.q, [0, 1, 0])) > 0.9), 'das Goldene liegt jetzt oben');
-  for (const t of g.teile) Object.assign(t, { k: 0.95, b: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7] }); weiter('pfanne', 'tellern', /Teller/, 'ist sie gar, kommt sie auf einen Teller'); assert.deepEqual(m.s.hand.teile.map((t) => t.z), ['roesti']); assert.equal(g.teile.length, 1, 'die zweite wartet'); weiter('pass', 'drauf', /sauce/i); h = hinweis(m.z, m.s); assert.deepEqual([h.ziel, h.a], [m.gast.tisch, 'servieren']);
-  // Zu grob Geschnittenes gibt keine Rösti: noch einmal. Und von Hand geht alles auch
-  const n = mitGast(1, 'roestinature'); Object.assign(n.s, { raum: 'k', x: 0, z: 1.6 }); n.z.gef.brett1.teile = klein(3); h = hinweis(n.z, n.s); assert.deepEqual([h.ziel, h.a], ['brett1', 'zack'], 'eine Hälfte am Stück ist noch zu grob'); assert.ok(bietet(n.k, 'brett1').includes('mini')); n.z.gef.brett1.teile = klein(6); h = hinweis(n.z, n.s); assert.deepEqual([h.ziel, STATIONEN[h.ziel].art], ['brett1', 'brett']); assert.match(h.a, /^(nehmen|holen)/); tu(n.k, 'brett1', h.a);
+  weiter('vorrat', 'nehmen', /Kartoffel/); assert.equal(m.s.hand.teile.length, 2, 'zwei auf einmal'); const brett = weiter('brett', 'hand', /Kartoffel/); assert.equal(m.s.mini, brett); m.z.gef[brett].teile = [...klein(6), ...klein(6)].map((t, i) => ({ ...t, i: 900 + i, p: [i < 6 ? -0.08 : 0.08, 0.02, 0] })); m.k.befehl('p0', { t: 'mini', an: false }); weiter('brett', 'nehmen', /Kartoffel/); assert.equal(m.s.hand.teile.length, 12);
+  const pfanne = weiter('pfanne', 'hand', /Kartoffel/), g = m.z.gef[pfanne]; assert.equal(m.s.mini, pfanne); m.k.befehl('p0', { t: 'roesti' }); m.k.befehl('p0', { t: 'mini', an: false }); assert.deepEqual(g.teile.map((t) => t.z), ['roesti', 'roesti'], 'es reicht für zwei'); assert.ok(Math.abs(g.teile[0].p[0] - g.teile[1].p[0]) > 0.2, 'sie liegen nebeneinander');
+  if (m.s.hand) weiter('brett', 'ablegen', /reicht für den Nächsten/); assert.equal(m.s.hand, null); for (const t of g.teile) Object.assign(t, { k: 0.5, b: [0.3, 0.3, 0, 1, 0.3, 0.3] }); weiter('pfanne', 'mini', /wenden/); assert.equal(m.s.mini, pfanne); m.k.befehl('p0', { t: 'mini', an: false });
+  for (const t of g.teile) Object.assign(t, { k: 0.95, b: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7] }); weiter('pfanne', 'tellern', /Teller/, 'ist sie gar, kommt sie auf einen Teller'); assert.deepEqual(m.s.hand.teile.map((t) => t.z), ['roesti']); assert.equal(g.teile.length, 1, 'die zweite wartet'); { const pass = weiter('pass', 'hand', /sauce|anrichten/i), t = m.z.gef[pass].teller; assert.equal(m.s.mini, pass); m.k.befehl('p0', { t: 'stand', z: pass, teile: [], sauce: sauce(), salz: 0, gruen: [] }); m.k.befehl('p0', { t: 'mini', an: false, fertig: true, fuer: m.gast.id }); assert.ok(t.sauce.length); weiter('pass', 'nehmen'); } h = hinweis(m.z, m.s); assert.deepEqual([h.ziel, h.a], [m.gast.tisch, 'servieren']);
+  // Zu grob Geschnittenes gibt keine Rösti: noch einmal
+  const n = mitGast(1, 'roestinature'); Object.assign(n.s, { raum: 'k', x: 0, z: 1.6 }); n.z.gef.brett1.teile = klein(3); h = hinweis(n.z, n.s); assert.deepEqual([h.ziel, h.a], ['brett1', 'mini'], 'eine Hälfte am Stück ist noch zu grob'); n.z.gef.brett1.teile = klein(6); h = hinweis(n.z, n.s); assert.deepEqual([h.ziel, STATIONEN[h.ziel].art], ['brett1', 'brett']); assert.match(h.a, /^(nehmen|holen)/); tu(n.k, 'brett1', h.a);
   h = hinweis(n.z, n.s); assert.equal(STATIONEN[h.ziel].art, 'pfanne'); tu(n.k, h.ziel, 'hand'); assert.equal(n.s.mini, h.ziel, 'zusammendrücken wie bisher'); assert.ok(n.z.gef[h.ziel].teile.every((t) => t.z === 'kartoffel')); n.k.befehl('p0', { t: 'roesti' }); n.k.befehl('p0', { t: 'mini', an: false }); assert.deepEqual(n.z.gef[h.ziel].teile.map((t) => t.z), ['roesti']);
 });
 

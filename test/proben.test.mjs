@@ -9,7 +9,7 @@ import { planVon } from '../src/gemeinsam/grundriss.js';
 
 const NUR_HIER = ['aktionen', 'hinweis', 'zettel', 'zahlen'];      // diese Haken fragen aktionen.js, hinweis.js, der Bestellzettel und die Zeitung, die andern sind Regeln der Kueche
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const beginnen = (id, leute = 1, samen = 5) => { const k = new Kueche({ r: zufall(samen), senden() {} }); for (let i = 0; i < leute; i++) k.beitreten('k' + i, 'Koch ' + i, i); k.umziehen(id); k.anfangen(); return k; };
+const beginnen = (id, leute = 1, samen = 5) => { const k = new Kueche({ r: zufall(samen), senden() {} }); for (let i = 0; i < leute; i++) k.beitreten('k' + i, 'Koch ' + i, i); k.umziehen(id); k.los(); return k; };
 
 test('Versuche stehen nicht in der Laufbahn und leihen sich die Räume eines gebauten Orts', () => {
   for (const o of PROBEN) {

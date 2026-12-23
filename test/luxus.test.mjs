@@ -17,7 +17,7 @@ const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 
 /** Eine Küche mit diesen Geräten. fest.r: Steht dort eine Zahl, würfelt die Küche nur noch diese */
 function kueche({ ort = 'ausfahrt', stufe = 0, abend = 2, geraete = ['kiste'], n = 1, samen = 7 } = {}) {
   const aus = [], fest = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fest.r ?? zf(), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i);
-  k.z.besitz = geraete.slice(); k.z.dabei = geraete.slice(); k.einstellen(stufe ? { stufe } : { ort, abend, stufe: 0 }); k.los([]); return { k, z: k.z, s: k.z.sp.p0, aus, fest, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
+  k.z.besitz = geraete.slice(); k.z.dabei = geraete.slice(); k.einstellen(stufe ? { stufe } : { ort, abend, stufe: 0 }); k.los(); return { k, z: k.z, s: k.z.sp.p0, aus, fest, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
 }
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(DT); };
 function gast(x, figur = 'x') { const { k, z } = x; let g; laufe(k, 90, () => (g = Object.values(z.gaeste).find((o) => o.zustand === 'wartet' && !o.feil))); assert.ok(g, 'niemand wartet'); k.plan.gast = 1e9; Object.assign(g, { figur, durst: false }); delete g.wunsch; g.geduld = g.geduldMax = 1e4; return g; }

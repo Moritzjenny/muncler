@@ -77,7 +77,7 @@ const PLAN = {
 
 // ---------- Was hier anders gilt ----------
 const REGELN = {
-  ausgabe: 'klappe', karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
+  ausgabe: 'klappe', wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   karton: true,          // Kartonteller: Der Stapel geht nie aus, nichts zerbricht, und was schmutzig ist, kommt in den Kübel statt in die Spüle
   laden: ['kiste', 'hobel', 'wecker'],          // dieses gekaufte Gerät hat hier einen Platz (neben dem Rost)
   tagesmenue: null,
@@ -86,12 +86,12 @@ const REGELN = {
 const DATEN = {
   // tische: so viele stehen höchstens an der Klappe und in der Schlange. liegenlassen: So oft bleibt der Kartonteller auf dem Stehtisch liegen (je Anzahl
   // Köche): Allein räumen die Gäste selbst ab, zu dritt und zu viert muss einer hinaus
-  ABEND: { dauer: 220, tische: [0, 3, 4, 5, 6], pause: [0, 21, 14, 11, 9], zweiter: [0, 24, 16, 12, 9], atem: 0.4, geduldBestellen: [0, 130, 112, 98, 88], geduldEssen: [0, 175, 150, 135, 125], ungeduldig: 0.35, essen: 12, teller: [0, 9, 9, 9, 9], liegenlassen: [0, 0, 0.3, 0.85, 1], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
+  ABEND: { dauer: 240, tische: [0, 3, 4, 5, 6], pause: [0, 30, 20, 15, 12], zweiter: [0, 45, 32, 24, 16], atem: 0.4, geduldBestellen: [0, 130, 112, 98, 88], geduldEssen: [0, 175, 150, 135, 125], ungeduldig: 0.35, essen: 12, teller: [0, 9, 9, 9, 9], liegenlassen: [0, 0, 0.3, 0.85, 1], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
-  GERAET: { fritteuse: { braun: 16 } },
+  GERAET: { fritteuse: { braun: 18 } },
   // Der Tusch der Blasmusik: wann er je Abend kommt (± streuung), vor: So viele Sekunden vorher zählt der Dirigent an. huepft: So oft springt dabei
   // ein Stück vom Rost, wenn niemand davorsteht
-  TUSCH: { zeiten: [[], [75, 160], [48, 112, 176]], streuung: 10, vor: 3.2, huepft: 0.4, sagt: ['Tätärää!', 'Bravo, Musik!', 'Zugabe!', 'Das ist mein Lied!'] },
+  TUSCH: { zeiten: [[], [82, 175], [52, 122, 192]], streuung: 10, vor: 3.2, huepft: 0.4, sagt: ['Tätärää!', 'Bravo, Musik!', 'Zugabe!', 'Das ist mein Lied!'] },
   // Wer an der Klappe steht, sieht in den Wagen: Brennt es und steht kein Koch davor (breit: so nah an der Sichtlinie), hat er es nach «zeit» Sekunden gesehen.
   // Das kostet einen halben Stern, Geduld (Anteil) und Trinkgeld. ohneTisch: Jeder so vielte, der vor lauter liegengebliebenen Tellern keinen Stehtisch findet, kostet auch einen
   KLAPPE: { zeit: 0.7, breit: 0.56, sterne: 1, geduld: 0.2, abzug: 3, ohneTisch: 2, sagt: ['Bei Ihnen BRENNTS!', 'Ist das Feuer da bestellt?', 'Soll das so qualmen?', 'Ich seh Flammen. Ist das normal?'], vollSagt: ['Kein Stehtisch frei! Dann ess ich im Gehen.', 'Überall Kartonteller. Räumt hier keiner ab?'] },

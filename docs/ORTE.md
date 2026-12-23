@@ -37,11 +37,10 @@ Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma 
 - **Nicht mühsam:** Jeder Kniff kündigt sich an (Hupe, Gondel am Geländer, Quietschen vor der Kurve), und wer aufpasst, kann sich
   darauf einrichten. Wie beim Reisecar: Wer die Fritteuse vorher füllt, gewinnt.
 - **Gelerntes kommt wieder, schwerer:** Schöpfen (Raststätte → Mensa → Zug), Rösti (Ochsen → Hütte auf Holz), Einschenken (Bier →
-  Kaffee im Zug → Wein). Auch die Überraschungskarten kommen als Eigenheit eines Orts zurück: das Beben des Nachtzugs als Tusch der
-  Blasmusik und als Kurve, der Stromausfall als Tunnel, die fünf Espresso als Kaffee an der Raststätte.
+  Kaffee im Zug → Wein). Was früher Überraschungskarten im Finale waren, ist heute die Eigenheit eines Orts: das Beben als Tusch der
+  Blasmusik und als Kurve, das Dunkel als Tunnel, der Espresso als Kaffee an der Raststätte.
 - **Die Sprüche hängen am Ort.** Was der Gast sagt, wenn er entsetzt ist, getroffen wird, lobt oder schimpft, und womit man sich
   herausredet, klingt an der Raststätte anders als im Finale («Das ist die Trucker-Kruste, Chef» statt «Röstung Vésuve»).
-- **Die Karten «Was heute anders ist»** gibt es erst wieder im Finale. Vorher ist der Ort die Überraschung.
 - **Noldi (7)** kommt an fast jedem Ort vor: Er verschüttet an der Raststätte Pommes, hat an der Chilbi Zuckerwatte und nascht an der
   Hochzeit von der Torte. An der Hochzeit sitzen Leute von früher (Tuba-Toni, Bauer Chrigel) neben denen von später (der Baron).
 
@@ -266,7 +265,7 @@ unter «Chilbi».
 
 ### 8 · Muncler Cuisine — das Finale
 
-Das Spiel bis Version 15, vollständig: 13 Gerichte, Sonderwünsche, Wein, Kritiker, Hummer, Küchenbesichtigung, Überraschungskarten,
+Das Spiel bis Version 15, vollständig: 13 Gerichte, Sonderwünsche, Wein, Kritiker, Hummer, Küchenbesichtigung,
 alle Geräte. Ab hier endlos.
 
 ## Was über alle Orte läuft

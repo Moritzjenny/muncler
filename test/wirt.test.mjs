@@ -15,7 +15,7 @@ function bezahlt(ort, { samen = 5, n = 1 } = {}) {
   const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push(m) }), z = k.z; for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); z.kasse = ANZAHLUNG[ort]; k.inDieHalle({ stufe: 1 }); k.befehl('p0', { t: 'anzahlen', ort });
   return { k, z, aus, s: z.sp.p0, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
 }
-const los = (x) => { x.k.befehl('p0', { t: 'start' }); if (x.z.phase === 'wahl') x.k.los([]); return x; };
+const los = (x) => { x.k.befehl('p0', { t: 'start' }); return x; };
 /** Bis der Verpächter seinen Teller vor sich hat: gekocht wird vom Blechkoch, gegessen erst, wenn wir es sagen */
 function bisTeller(x) { const R = Object.keys(x.z.sp).map((id) => new Anfaenger(x.k, id)); let g; for (let i = 0; i < 30 * 400 && x.z.phase === 'abend'; i++) { for (const r of R) r.schritt(DT); x.k.schritt(DT); g = Object.values(x.z.gaeste).find((o) => o.wirt); if (g?.feil && !g.feil.frage) return g; } return null; }
 const wo = (g) => (g.schiene && !g.sitzt ? g.platz : g.tisch), klack = (x, g) => feilTun(x.k, x.s, wo(g), 'klack');
@@ -38,7 +38,7 @@ test('Sechs Mal «Teurer!», und die ganze Anzahlung ist wieder da; mehr hat er 
 });
 test('An keinem Ort und bei keinem Gericht braucht es ein Mal mehr: Nach dem sechsten fehlt kein Franken', () => {
   for (const o of LEITER) {
-    if (!ANZAHLUNG[o.id] || !regeln(o.id).feilschen) continue; const k = new Kueche({ r: zufall(9), senden: () => {} }); k.beitreten('p0', 'Koch', 0); k.einstellen({ stufe: ersteStufe(o.id) }); k.anfangen(); if (k.z.phase === 'wahl') k.los([]); assert.equal(k.z.ort, o.id);
+    if (!ANZAHLUNG[o.id] || !regeln(o.id).feilschen) continue; const k = new Kueche({ r: zufall(9), senden: () => {} }); k.beitreten('p0', 'Koch', 0); k.einstellen({ stufe: ersteStufe(o.id) }); k.los(); assert.equal(k.z.ort, o.id);
     for (const gericht of gerichteVon(o.id)) for (const dazu of [-3, 0, 4, 9]) { k.wertVon = () => GERICHTE[gericht].preis + dazu; const g = { id: 'w', figur: WIRTE[o.id].figur, gericht, teller: { teile: [] }, wirt: wirtGeld(o.id) }; k.z.gaeste = { w: g }; feilAuf(k, g); const f = g.feil; let n = 0; while (f.preis < g.wirt && n < 20) { f.preis = teurer(k.z, f); f.mal *= f.sprung; n++; } assert.ok(n <= F.wirt.stufen && n >= 4, `${o.id}, ${gericht} für ${f.grund}: ${n} Mal`); }
   } amOrt(FINALE);
 });

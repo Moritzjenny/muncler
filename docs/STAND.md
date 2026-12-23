@@ -14,13 +14,13 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 21.
 | **Anzahlungen** (Version 20): Jeder Ort kostet Geld aus der Kasse | fertig, von Moritz noch nicht gespielt |
 | **Lagerhalle** (Version 17): Lobby zum Herumlaufen, sieben Küchengeräte kaufen, drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
 | **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19), Versuch 3 «Halten Sie mal!» und Versuch 4 «Das war nur der Zug» (Version 21) | spielbar, von Moritz noch nicht gespielt |
-| **Flinke Küche** (Version 21): Ein Druck ist ein ganzer Handgriff, die Minispiele sind freiwillig | fertig, von Moritz noch nicht gespielt |
+| **Gekocht wird von Hand** (Version 22): alle Minispiele, immer. Abgekürzt sind nur die Wege | fertig |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
 | Packen, werfen, rempeln, losstrampeln | fertig |
 | Wein einschenken, sechs Streiche unter Kollegen (Version 14) | fertig, von Moritz noch nicht gespielt |
-| Acht Überraschungen zur Wahl, Sonderwünsche, Titel, Rekord | fertig, von Moritz noch nicht gespielt |
+| Sonderwünsche, Titel, Rekord | fertig |
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
@@ -29,14 +29,19 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 21.
 
 Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
 
+- [x] **Gekocht wird wieder von Hand:** Schneiden, braten, rühren, schöpfen, anrichten und abwaschen sind überall Minispiele, und kein Knopf überspringt sie. Man nimmt zwei Kartoffeln
+      auf einmal und schneidet beide mit denselben Zügen, und eine Portion kommt samt Teller vom Herd. An den ersten zwei Orten lassen die Gäste wieder mehr Zeit
+- [x] **Die Überraschungskarten im Finale sind weg**, samt Abstimmung, Statistik und Texten. Vollmond, Seife, Nachtzug, Espresso, Riesengemüse und Gummiband gibt es nur noch in Versuch 4
 - [x] **Der letzte Gast:** Nach Feierabend geht die Tür noch einmal auf. Er zahlt das Doppelte, und die ganze Küche schaut zu. So hört jede Schicht mit dem teuersten Teller auf statt mit Warten
 - [x] Das kleine Bild unter der Uhr geht vor jemandem her, der hereinkommt; lange Namen haben darin auf zwei Zeilen Platz
+- [x] Behoben: Im Ochsen, in der Berghütte und im Speisewagen ging die Zeitung nicht auf, wenn jemand einen Titel bekam, den es nur dort gibt. «Halten Sie mal!» blieb beim ersten Verkauf stehen
+- [x] Behoben: Volle Töpfe, volle Bretter, Reste in Pfannen und Gemüse in der Spüle konnten eine Küche blockieren, ohne dass der goldene Pfeil half
 
 ## Neu in Version 21: ZACK! (23.12.2026)
 
 Weniger Handarbeit, mehr Unfug: Bis zum Teller geht es jetzt schnell, und was danach kommt, hat mehr Platz. Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
 
-- [x] **Flinke Küche:** Ein Druck auf `E` ist ein ganzer Handgriff. Ein Hieb («ZACK!») schneidet alles auf einmal, ein Griff in die Kiste reicht für zwei bis drei Teller, ein Druck wendet
+- [x] **Flinke Küche** (seit Version 22 zurückgenommen: gekocht wird wieder von Hand): Ein Druck auf `E` ist ein ganzer Handgriff. Ein Hieb («ZACK!») schneidet alles auf einmal, ein Griff in die Kiste reicht für zwei bis drei Teller, ein Druck wendet
       die ganze Pfanne, und auf den Teller kommt genau eine Portion. Von Hand geht alles weiterhin, als zweiter Knopf. Dazu Klang, Splitter und Spritzer zu jedem Handgriff
 - [x] **Dichtere Schichten:** An der Raststätte und an der Chilbi sind sie kürzer, die Gäste kommen schneller, und warten mehr, als ihr Köche seid, lassen sich die nächsten Zeit
 - [x] **«Das war Ada!»:** Fragt der Gast, was das auf dem Teller soll, kann man es zu zweit einem Kollegen in die Schuhe schieben. Der Gast wirft ihm das Stück an den Kopf, und wer im Weg steht, bekommt es ab
@@ -620,7 +625,7 @@ Telefone, und ob es Spass macht.
 
 Antwort auf «Wiederholt sich dann aber immer ein bisschen». Warum genau so, steht in `ENTSCHEIDUNGEN.md`.
 
-- **Drei Karten vor jedem Abend**, alle stimmen ab: Vollmond, Frisch gebohnert, Riesengemüse, Zwillingstreffen, Nachtzug, Fünf Espresso,
+- **Drei Karten vor jedem Abend** (seit Version 22 weg), alle stimmen ab: Vollmond, Frisch gebohnert, Riesengemüse, Zwillingstreffen, Nachtzug, Fünf Espresso,
   Verknotete Schürzen (ab zwei Köchen), Stromausfall. Ab Abend 8 zwei davon gleichzeitig.
 - **Sonderwünsche** der Gäste, neun Stück, und **vier neue Gerichte** an den Abenden 4 bis 7.
 - **Zeitung:** ein Titel für jeden Koch, Rekord, Titelsammlung, was morgen neu ist.
@@ -683,7 +688,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Was geprüft ist
 
-- `npm test`: 233 Prüfungen (7 davon für die Gliederung der Orte, 34 für Raststätte und Laufbahn, 33 für die Mensa), darunter 51 ganze Abende mit 1 bis 4 Blechköchen und jede Überraschung einen Abend lang. Keiner darf festhängen, kein Hinweis darf den vorigen
+- `npm test`: 233 Prüfungen (7 davon für die Gliederung der Orte, 34 für Raststätte und Laufbahn, 33 für die Mensa), darunter 51 ganze Abende mit 1 bis 4 Blechköchen. Keiner darf festhängen, kein Hinweis darf den vorigen
   aufheben. `pannen.test.mjs` und `anfaenger.test.mjs` halten fest, was Moritz gestört hat (Tür, Feuer, Hummer, Sterne, Kartoffeln).
   Der `Anfaenger` in `hilfe/roboter.mjs` spielt langsam und umständlich wie ein Mensch: Allein muss er den ersten Abend mit mindestens
   3½ Sternen schaffen. `physik.test.mjs` prüft mit der echten Physik, dass Wenden wendet, nichts durch den Pfannenboden fällt und nichts darin steckenbleibt. Schneller geht es, wenn man die Dateien in `test/` gleichzeitig startet.

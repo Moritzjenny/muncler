@@ -165,7 +165,7 @@ function kaffeeUrteil(k, id, s) {
   if (!g || g.glas || !['wartet', 'schaut', 'isst'].includes(g.zustand) || (neu < 0.05 && !sauerei)) return;
   let art = 'fleck';
   if (neu >= 0.05) {
-    g.glas = true; art = c.voll < K.knapp ? 'knapp' : c.voll < K.gut[0] ? 'recht' : c.voll <= K.gut[1] ? 'gut' : 'voll'; const fein = art === 'gut' && !sauerei, geld = Math.round(((g.durst ? K.preis * (art === 'knapp' ? 0.5 : 1) : 0) + (fein ? K.trinkgeld : 0)) * k.mal('lohn'));
+    g.glas = true; art = c.voll < K.knapp ? 'knapp' : c.voll < K.gut[0] ? 'recht' : c.voll <= K.gut[1] ? 'gut' : 'voll'; const fein = art === 'gut' && !sauerei, geld = Math.round(((g.durst ? K.preis * (art === 'knapp' ? 0.5 : 1) : 0) + (fein ? K.trinkgeld : 0)));
     g.weingeld = geld; if (g.zustand === 'isst') g.zahlt += geld; if (g.durst) k.zahlen.wein++; if (fein && s) k.zaehle(s.id, 'wein');
   }
   if (sauerei) g.abzug = (g.abzug || 0) + K.malheur;
@@ -207,8 +207,8 @@ function schnitt(k, s, breit) {
 /** Was an einer Station des Speisewagens anders geht. true: erledigt */
 export function fahrtTun(k, s, id, was, fertig) {
   const z = k.z, st = STATIONEN[id], F = datenVon(z.ort).FAHRT; if (!z.fahrt) return false;
-  if (was === 'servieren') {      // im Tunnel sieht der Gast weniger genau hin (wie bei Kerzenlicht)
-    const g = z.gaeste[z.tische[id].gast], t = s.hand, dunkel = imTunnel(z); if (dunkel) z.motto.push('dunkel'); try { k.servieren(g, s); } finally { if (dunkel) z.motto.splice(z.motto.lastIndexOf('dunkel'), 1); }
+  if (was === 'servieren') {      // im Tunnel sieht der Gast weniger genau hin
+    const g = z.gaeste[z.tische[id].gast], t = s.hand, dunkel = imTunnel(z); k.servieren(g, s, dunkel);
     if (t.pegel !== undefined && t.pegel >= F.suppe.randvoll) k.zaehle(s.id, 'suppe'); if (g.makel.some((m) => m.sichtbar)) return true;      // er fragt schon nach dem, was er sieht
     const stueck = t.teile.find((x) => x.z === 'torte'); if (stueck && koerper(stueck).anteil * TORTE_GRAD > F.torte.dick) k.sagt(g, k.wahl(F.sagt.dick), 3.5); else if (dunkel) k.sagt(g, k.wahl(F.sagt.dunkel), 3);
     return true;

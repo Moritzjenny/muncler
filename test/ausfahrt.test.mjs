@@ -14,7 +14,7 @@ const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 /** Eine Küche an der Raststätte mit n Köchen, Schicht 1 oder 2. aus: alle Nachrichten */
 function rast(n = 1, schicht = 1, samen = 7) {
   const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push(m) });
-  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: schicht }); k.los([]); return { k, aus, e: (name) => aus.filter((m) => m.e === name) };
+  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: schicht }); k.los(); return { k, aus, e: (name) => aus.filter((m) => m.e === name) };
 }
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(1 / 30); };
 const frei = (raum, x, z, r) => { const p = freihalten(raum, { x, z }, r); return Math.hypot(p.x - x, p.z - z) < 0.03; };
@@ -74,7 +74,7 @@ test('Jeder Ort kocht seine eigenen Gerichte, und was er dafür braucht, kennt d
   assert.deepEqual(rast.filter((g) => GERICHTE[g].ab === 1), ['schnipo', 'portion'], 'in der ersten Schicht gibt es zwei Gerichte');
   for (const l of regeln('ausfahrt').tagesmenue) for (const g of l) assert.ok(rast.includes(g), `Tagesmenü ${g}`);
   const { k } = rast1(); assert.deepEqual([...k.z.karte].sort(), ['portion', 'schnipo']);
-  function rast1() { return rast_(1); } function rast_(s) { return { k: (() => { const x = new Kueche({ r: zufall(3), senden() {} }); x.beitreten('a', 'A', 0); x.einstellen({ stufe: s }); x.los([]); return x; })() }; }
+  function rast1() { return rast_(1); } function rast_(s) { return { k: (() => { const x = new Kueche({ r: zufall(3), senden() {} }); x.beitreten('a', 'A', 0); x.einstellen({ stufe: s }); x.los(); return x; })() }; }
   assert.deepEqual([...rast_(2).k.z.karte].sort(), ['portion', 'schnipo', 'wurstpommes', 'wurstsalat']);
 });
 
@@ -110,12 +110,12 @@ test('Raststätte: Was man durch die Durchreiche wirft, fliegt im Gästebereich 
   a = flug({ raum: 'k', x: 3.3, y: (L.y[0] + L.y[1]) / 2, z: -0.15, vx: 4 }); assert.equal(a.e('durchreiche').length, 1, 'dazwischen geht es hindurch'); assert.equal(a.liegt[0].raum, 's');
   a = wirf(1.2, -1.2, -NACH_RECHTS, 's'); assert.equal(a.e('durchreiche').length, 0, 'und von der anderen Seite des Gästebereichs reicht es auch nicht'); assert.equal(a.liegt[0].raum, 's');
   a = wirf(-2.9, -0.15, -NACH_RECHTS, 's'); assert.equal(a.e('durchreiche').length, 1, 'aus dem Gästebereich geht es auch zurück in die Küche'); assert.equal(a.e('durchreiche')[0].raum, 'k'); assert.equal(a.liegt[0].raum, 'k'); assert.ok(a.spur.every((f) => f.raum === 's' || (f.x < K.x1 && f.vx < 0.5)), 'und prallt dort nicht an der eigenen Wand zurück');
-  amOrt(FINALE); const f = new Kueche({ r: zufall(3), senden: () => {} }); f.beitreten('p0', 'A', 0); f.einstellen({ stufe: 0 }); f.los([]); amOrt(f.z.ort); Object.assign(f.z.sp.p0, { raum: 'k', x: RAUM.k.x1 - 1.2, z: 0, hand: pommes() }); f.befehl('p0', { t: 'wurf', w: NACH_RECHTS }); for (let i = 0; i < 90; i++) f.schritt(1 / 30); assert.ok(Object.values(f.z.boden).every((b) => b.raum === 'k'), 'im Finale ist die Wand zu');
+  amOrt(FINALE); const f = new Kueche({ r: zufall(3), senden: () => {} }); f.beitreten('p0', 'A', 0); f.einstellen({ stufe: 0 }); f.los(); amOrt(f.z.ort); Object.assign(f.z.sp.p0, { raum: 'k', x: RAUM.k.x1 - 1.2, z: 0, hand: pommes() }); f.befehl('p0', { t: 'wurf', w: NACH_RECHTS }); for (let i = 0; i < 90; i++) f.schritt(1 / 30); assert.ok(Object.values(f.z.boden).every((b) => b.raum === 'k'), 'im Finale ist die Wand zu');
 });
 
 test('Raststätte: Wen es trifft, an dem prallt es ab, und der ist wütend. Der Strenge geht, der Frohe lacht', () => {
   let a = mitGastAnDurchreiche('streng'); a.k.befehl('p0', { t: 'wurf', w: NACH_RECHTS }); laufe(a.k, 0.5, () => a.e('gasttreffer').length > 0);
-  assert.equal(a.e('gasttreffer').length, 1); assert.equal(a.e('gasttreffer')[0].g, a.gast.id); assert.equal(a.gast.fleck.art, 'kartoffel'); assert.equal(a.gast.zustand, 'geht', 'der Strenge geht'); assert.match(a.e('stern').at(-1).warum, new RegExp(`${a.gast.name} ist gegangen: von einer Kartoffel getroffen`)); assert.equal(a.z.gef[a.gast.platz].gast, null, 'sein Platz an der Durchreiche ist frei');
+  assert.equal(a.e('gasttreffer').length, 1); assert.equal(a.e('gasttreffer')[0].g, a.gast.id); assert.equal(a.gast.fleck.art, 'kartoffel'); assert.equal(a.gast.zustand, 'geht', 'der Strenge geht'); assert.equal(a.e('stern').at(-1).warum, `${a.gast.name} ist gegangen: von einer Kartoffel getroffen`); assert.equal(a.z.gef[a.gast.platz].gast, null, 'sein Platz an der Durchreiche ist frei');
   const f = a.k.fluege[0]; assert.ok(f && f.traf === a.gast.id && f.vx < 0 && f.vy > 1, 'die Kartoffel prallt ab: zurück, woher sie kam'); laufe(a.k, 2, () => !a.k.fluege.length); assert.equal(a.e('gasttreffer').length, 1); const liegt = Object.values(a.z.boden).find((b) => b.ding.art === 'stuecke'); assert.ok(a.s.hand?.art === 'stuecke' || liegt.raum === 'k' || liegt.x < a.gast.x, `sie liegt auf der Seite der Küche, oder der Koch hat sie wieder gefangen (${liegt?.raum} ${liegt?.x})`);
   a = mitGastAnDurchreiche('froh'); a.k.befehl('p0', { t: 'wurf', w: NACH_RECHTS }); laufe(a.k, 0.5, () => a.e('gasttreffer').length > 0); assert.equal(a.gast.zustand, 'wartet'); assert.equal(a.gast.bonus, datenVon('ausfahrt').SAALWURF.bonus); assert.equal(a.e('saalschreck')[0].lacht, true); assert.ok(datenVon('ausfahrt').SAALWURF.lacht.includes(a.aus.filter((m) => m.e === 'sagt').at(-1).text));
   a = mitGastAnDurchreiche('streng'); a.k.zurKasse(a.gast); Object.assign(a.gast, { teller: { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] }, tablett: true, zahlt: 20, warten: 5 }); a.k.befehl('p0', { t: 'wurf', w: NACH_RECHTS }); laufe(a.k, 0.5, () => a.e('gasttreffer').length > 0);
@@ -153,7 +153,7 @@ test('Raststätte: Einen leeren Teller nimmt der Gast nicht an. Der Teller bleib
 
 test('Raststätte: Der Reisecar hupt, dann steigen alle aus und wollen das Tagesmenü; wer keinen Platz findet, steht an', () => {
   let sam = 31; const r = () => ((sam = (sam * 16807) % 2147483647) / 2147483647), aus = [], k = new Kueche({ r, senden: (an, m) => aus.push(m) }), R = {}, z = k.z;
-  for (let i = 0; i < 4; i++) { k.beitreten('p' + i, 'K' + i, i); R['p' + i] = new Roboter(k, 'p' + i, { kennt: true }); } k.einstellen({ stufe: 1 }); k.los([]);
+  for (let i = 0; i < 4; i++) { k.beitreten('p' + i, 'K' + i, i); R['p' + i] = new Roboter(k, 'p' + i, { kennt: true }); } k.einstellen({ stufe: 1 }); k.los();
   let hupt = -1, erster = -1, schlange = 0, nebenher = 0; const leute = new Set(), D = datenVon('ausfahrt');
   for (let i = 0; i < 30 * 600 && z.phase === 'abend'; i++) {
     k.schritt(1 / 30); for (const x of Object.values(R)) x.schritt(1 / 30); for (const m of aus.splice(0)) { if (m.t === 'frage') R[Object.keys(R).find((id) => k.fragen[id])]?.frage(m); if (m.e === 'car') { hupt = z.t; assert.equal(m.gericht, 'portion'); assert.equal(m.n, 5); } if (m.e === 'carWeg') assert.ok(m.alle, 'vier Blechköche machen den ganzen Car satt'); if (m.e === 'gast' && z.car && !z.gaeste[m.g].car && z.t > hupt + 1) nebenher++; }
@@ -227,7 +227,7 @@ test('Wer dazukommt, steht nie auf einem Kollegen, egal welche Farben gewählt s
 });
 
 test('Zwei Küchen an verschiedenen Orten stören sich nicht', () => {
-  const a = new Kueche({ r: zufall(5), senden() {} }), b = new Kueche({ r: zufall(5), senden() {} }); a.beitreten('x', 'X', 0); b.beitreten('y', 'Y', 0); a.einstellen({ stufe: 1 }); a.los([]); b.z.abend = 2; b.los([]); b.plan.kontrolle = b.plan.hummer = 1e9;
+  const a = new Kueche({ r: zufall(5), senden() {} }), b = new Kueche({ r: zufall(5), senden() {} }); a.beitreten('x', 'X', 0); b.beitreten('y', 'Y', 0); a.einstellen({ stufe: 1 }); a.los(); b.z.abend = 2; b.los(); b.plan.kontrolle = b.plan.hummer = 1e9;
   for (let i = 0; i < 30 * 120; i++) { a.schritt(1 / 30); b.schritt(1 / 30); }
   for (const g of Object.values(a.z.gaeste)) assert.equal(GERICHTE[g.gericht].ort, 'ausfahrt'); for (const g of Object.values(b.z.gaeste)) { assert.equal(GERICHTE[g.gericht].ort, undefined); assert.ok(g.tisch); }
   assert.ok(Object.keys(a.z.gaeste).length + Object.keys(b.z.gaeste).length >= 2); assert.ok(a.z.gef.fritteuse2 && !b.z.gef.fritteuse2 && b.z.gef.topf && !a.z.gef.topf);

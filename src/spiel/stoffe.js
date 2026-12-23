@@ -19,21 +19,20 @@ function metallBild() {
 }
 
 /** Glasur und Lack: Fenster und Decke spiegeln sich, am Rand stärker als in der Mitte (wie bei Porzellan). Kostet keine Textur und kein zusätzliches Licht */
-const spiegelung = { value: 1 };
-const lackiert = (m) => { m.onBeforeCompile = (s) => { s.uniforms.spiegelung = spiegelung; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float spiegelung;').replace('#include <opaque_fragment>', `{
+const lackiert = (m) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{
     vec3 zu = normalize(vViewPosition), sp = reflect(-zu, normal); float rand = 1.0 - clamp(dot(normal, zu), 0.0, 1.0); rand = rand * rand * rand;
     float fenster = smoothstep(0.16, 0.24, sp.y) * smoothstep(0.86, 0.78, sp.y) * smoothstep(-0.8, -0.72, sp.x) * smoothstep(-0.1, -0.18, sp.x) * step(0.0, sp.z);
-    outgoingLight += vec3(1.0, 0.88, 0.7) * spiegelung * ((0.035 + 0.3 * rand) * smoothstep(-0.35, 0.9, sp.y) + 0.13 * fenster);
+    outgoingLight += vec3(1.0, 0.88, 0.7) * ((0.035 + 0.3 * rand) * smoothstep(-0.35, 0.9, sp.y) + 0.13 * fenster);
   }
   #include <opaque_fragment>`); raumlicht(s); }; m.customProgramCacheKey = () => 'lackiert'; return m; };
 /** Glas: in der Mitte klar, am Rand hell, dazu Fenster und Lampen als Spiegelung. farbe tönt es, dicht: wie viel man in der Mitte davon sieht. eig: was der Werkstoff sonst noch wissen soll */
 export function glas(farbe = 0xf4fbff, dicht = 0.08, eig = {}) {
   const m = new MeshPhongMaterial({ color: farbe, transparent: true, shininess: 160, specular: 0xffffff, depthWrite: false, ...eig });
-  m.onBeforeCompile = (s) => { s.uniforms.spiegelung = spiegelung; s.uniforms.dicht = { value: dicht }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float spiegelung; uniform float dicht;').replace('#include <opaque_fragment>', `{
+  m.onBeforeCompile = (s) => { s.uniforms.dicht = { value: dicht }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float dicht;').replace('#include <opaque_fragment>', `{
     vec3 zu = normalize(vViewPosition), sp = reflect(-zu, normal); float rand = 1.0 - abs(dot(normal, zu)); rand *= rand; rand *= rand;
     float fenster = smoothstep(0.1, 0.2, sp.y) * smoothstep(0.92, 0.84, sp.y) * smoothstep(-0.84, -0.74, sp.x) * smoothstep(-0.12, -0.22, sp.x) * step(0.0, sp.z), oben = smoothstep(-0.2, 0.9, sp.y);
-    float hell = spiegelung * (0.42 * rand * (0.45 + 0.55 * oben) + 0.34 * fenster + 0.05 * oben) + min(1.0, reflectedLight.directSpecular.g);
-    diffuseColor.a = clamp(dicht + hell + 0.25 * rand, 0.0, 0.96); outgoingLight = mix(outgoingLight, vec3(1.0, 0.95, 0.86) * (0.35 + 0.65 * spiegelung), clamp(hell / max(diffuseColor.a, 0.01), 0.0, 1.0));
+    float hell = 0.42 * rand * (0.45 + 0.55 * oben) + 0.34 * fenster + 0.05 * oben + min(1.0, reflectedLight.directSpecular.g);
+    diffuseColor.a = clamp(dicht + hell + 0.25 * rand, 0.0, 0.96); outgoingLight = mix(outgoingLight, vec3(1.0, 0.95, 0.86), clamp(hell / max(diffuseColor.a, 0.01), 0.0, 1.0));
   }
   #include <opaque_fragment>`); raumlicht(s); }; m.customProgramCacheKey = () => 'glas'; return m;
 }
@@ -53,9 +52,6 @@ export const STOFF = {
   metall: gedreht(new MeshMatcapMaterial({ vertexColors: true, matcap: metallBild() })),
   leucht: new MeshBasicMaterial({ vertexColors: true }),
 };
-
-/** Bei Stromausfall spiegelt sich fast nichts mehr. hell: 0…1 */
-export function spiegeln(hell) { spiegelung.value = hell; STOFF.metall.color.setScalar(0.35 + 0.65 * hell); }
 
 /** Weiche Rundungen, saubere Kanten: Flächen, die flacher als 62 Grad aneinanderstossen, teilen sich eine Normale (grosse Flächen zählen mehr), alles andere bleibt scharf.
  *  So wird aus einem zwölfeckigen Topf ein runder, und eine gebrochene Kante fängt das Licht wie eine gerundete. Kein einziges Dreieck mehr. */

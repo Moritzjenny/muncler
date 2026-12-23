@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 21;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
+export const VERSION = 22;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -37,7 +37,7 @@ export const ZUTATEN = {
   // (z). stuecke: In so viele Stücke schneidet man sie dafür (das sagt der Hinweis). hoechst: Grösser darf keines sein (in ganzen Kartoffeln; ein Viertel
   // geht durch, eine halbe hält nicht zusammen). menge: So viel braucht es zusammen mindestens.
   // portion: so viele Stücke gehören auf einen Teller (Magronen zählt man). topf: so viel länger braucht es im Topf (so Kleines wäre sonst sofort verkocht)
-  roesti: { name: 'Rösti', mehr: 'Rösti', ein: 'eine Rösti', braun: 0.6, kern: 3, haut: 0xf3dc8c, schnitt: 0xf6e6a8, gar: 0xeab84c, farbe: '#e0a83c', aus: { z: 'kartoffel', stuecke: 6, hoechst: 0.3, menge: 0.6 } },
+  roesti: { name: 'Rösti', mehr: 'Rösti', ein: 'eine Rösti', braun: 0.6, kern: 3, haut: 0xf3dc8c, schnitt: 0xf6e6a8, gar: 0xeab84c, farbe: '#e0a83c', aus: { z: 'kartoffel', stuecke: 6, hoechst: 0.3, menge: 0.6, zwei: 1.5 } },
   // Berghütte: Das Spiegelei entsteht in der Pfanne aus dem Ei, das man am Rand aufschlägt (aus.schlag: wie fest, misst das Minispiel; EI in orte/huette.js).
   // Käse und Brot werden gewürfelt: Der Käse schmilzt im Caquelon, das Brot kommt ins Körbchen daneben
   ei: { hand: 2, name: 'Ei', mehr: 'Eier', ein: 'ein Ei', braun: 0.2, kern: 6, haut: 0xe6c79c, schnitt: 0xf6d75a, gar: 0xe6c79c, farbe: '#e6c79c' },
@@ -216,11 +216,12 @@ export const GERAETE = {
 // spueler: so lange läuft er, so viele Teller passen hinein, so nah an der offenen Klappe stolpert man
 export const GERAET = { fritteuse: { braun: 15, kern: 1.3, brand: 2.6, feuer: 0.8, platz: 26 }, schneider: { scheiben: 8, dauer: 2.2, platz: 3 }, spueler: { dauer: 20, platz: 6, klappe: 0.5 } };
 
-// ---------- Die flinke Küche (flink.js) ----------
-// Ein Druck, ein Handgriff, und jeder knallt. Die Handarbeit (die Minispiele) bleibt überall als zweiter Knopf.
+// ---------- Handgriffe in der Küche (flink.js) ----------
+// Gekocht wird von Hand, in den Minispielen. Abgekürzt ist nur, was sonst Lauferei wäre: zwei Stück auf einmal, eine Portion samt Teller, die Beilage im Vorbeigehen.
+// Was mit einem Druck auch noch ginge (hieb, wenden, drauf, kelle, waschen: regeln.flink), ist überall abgeschaltet.
 // GRIFF: Hier kann ein Ort oder ein Versuch sagen, dass man bei ihm mehr oder weniger auf einmal aus dem Vorrat greift als üblich (ZUTATEN.hand)
 export const GRIFF = {};
-// ZACK: Ein Hieb am Brett teilt jedes ganze Stück auf einmal. Je Achse des Stücks (x ist seine Länge) die Stellen, an denen die Klinge durchgeht, von 0 bis 1.
+// ZACK (nur mit regeln.flink): Ein Hieb am Brett teilt jedes ganze Stück auf einmal. Je Achse des Stücks (x ist seine Länge) die Stellen, an denen die Klinge durchgeht, von 0 bis 1.
 // Sie liegen so, dass alle Teile etwa gleich schwer werden (die Karotte ist vorne dünn), und so eng, dass sie für jedes Gericht klein genug sind.
 // Noch ein Hieb halbiert jedes Stück. Was hier nicht steht und in keinem Vorrat liegt, wird der Länge nach in Streifen geteilt
 export const ZACK = {
@@ -250,26 +251,12 @@ export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schon
 export const STREICH = { weit: 1.5, pause: 1.2, schaum: 7, schwips: 14, zwick: 4, fleck: 40, schreck: 1.9, ruhe: 7, blind: 6 };
 export const SCHAUMGAST = ['ICH SEHE NICHTS!', 'Ist das SAHNE?', 'Mein Monokel!'];
 
-// ---------- Kein Abend wie der andere ----------
-// Ab dem zweiten Abend liegen drei Karten auf dem Tisch, und alle Köche stimmen ab. ab: frühester Abend, koeche: so viele braucht es
-// mindestens, lohn: so viel mehr zahlen die Gäste, geduld: so viel länger warten sie. Ab KARTEN.doppelt hat jede Karte zwei davon.
-export const MOTTOS = {
-  mond: { name: 'Vollmond', text: 'Alles ist federleicht. Auch Kartoffeln, Steaks und Köche.', zeile: 'Schwerelos gut: «Mein Steak schwebte. Ich auch.»', ab: 2, lohn: 1.2, geduld: 1.1 },
-  seife: { name: 'Frisch gebohnert', text: 'Der Boden glänzt, und nichts bleibt, wo es ist. Bremsen sind ausverkauft.', zeile: 'Glanzleistung! So sauber war der Boden noch nie. So nah sah ihn die Mannschaft auch noch nie.', ab: 2, lohn: 1.3, geduld: 1.15 },
-  riesen: { name: 'Riesengemüse', text: 'Der Bauer hat es dieses Jahr übertrieben.', zeile: 'Gast von Karotte eingeklemmt. «Es war mir eine Ehre.»', ab: 2, lohn: 1.2, geduld: 1.4 },
-  zwillinge: { name: 'Zwillingstreffen', text: 'Sie kommen zusammen, sehen gleich aus und bestellen dasselbe. Gleichzeitig.', zeile: 'Reporter sieht doppelt: «Und beide waren zufrieden. Glaube ich.»', ab: 3, lohn: 1.2, geduld: 1.35 },
-  zug: { name: 'Der Nachtzug', text: 'Er fährt direkt unter der Küche durch. Wenn es läutet: stehen bleiben!', zeile: 'Der Nachtzug hatte keine Verspätung. Das Essen schon.', ab: 3, lohn: 1.3, geduld: 1.15 },
-  espresso: { name: 'Fünf Espresso', text: 'Alle sind hellwach, auch die Gäste. Nur die Hände zittern ein wenig.', zeile: 'Schnellster Service der Stadt! Der Koch war schon wieder weg, bevor er da war.', ab: 3, lohn: 1.3, geduld: 0.85, pause: 0.78 },
-  band: { name: 'Verknotete Schürzen', text: 'Jemand hat euch zusammengebunden. Mit Gummiband.', zeile: 'Selten sah man eine Küche, die so zusammenhält. Es blieb ihr nichts anderes übrig.', ab: 3, koeche: 2, lohn: 1.5, geduld: 1.4, pause: 1.2 },
-  dunkel: { name: 'Stromausfall', text: 'Heute nur Kerzenlicht. Ihr seht fast nichts. Die Gäste zum Glück auch nicht.', zeile: 'Dinner im Dunkeln: «Ich weiss nicht, was ich gegessen habe, aber es war köstlich.»', ab: 4, lohn: 1.3, geduld: 1.15 },
-};
-export const KARTEN = { ab: 2, doppelt: 8, frist: 20, pause: 2.6, pauseEinig: 1.1, gespielt: 6 };      // frist: so lange wartet die Wahl nach der ersten Stimme auf die anderen, gespielt: so viel mehr zählt gespielt als nur ausgelegt
+// ---------- Verrückte Welt ----------
+// Das gibt es nur in der Versuchsküche: In «Das war nur der Zug» wird wahr, was der Koch dem Gast erzählt (z.verrueckt, src/spiel/abend.js). Die Überraschungskarten, die daraus
+// im Finale ganze Abende machten, sind seit Version 22 weg (Moritz: Das brauchen wir nicht mehr).
 export const MOND = 3.3;                       // Fallbeschleunigung bei Vollmond (sonst 9.8)
-// Nachtzug: erste Fahrt nach ab bis ab + dazu Sekunden, danach alle pause bis pause + dazu. Es läutet vorwarnung Sekunden vorher und bebt dauer Sekunden.
-// Wer dann läuft, stolpert im Schnitt nach stolpern Sekunden.
-export const ZUG = { ab: 22, dazu: 16, pause: 42, vorwarnung: 3.4, dauer: 5.5, stolpern: 1.1 };
-export const ESPRESSO = { tempo: 1.6, essen: 0.6 };      // Gehtempo, Essenszeit
-export const RIESIG = { mal: 1.5, stuecke: 1.5, hoechst: 0.3 };       // so viel grösser ist das Gemüse, so viel mehr Stücke stehen auf dem Zettel
+export const ESPRESSO = { tempo: 1.6 };        // Gehtempo
+export const RIESIG = { mal: 1.5 };            // so viel grösser ist das Gemüse
 export const BAND = { lang: 5, zug: 24, reisst: 1.4 };                // so lang ist das Gummiband ohne zu ziehen, so stark zieht es, ab so viel Dehnung reisst es jemanden aus der Arbeit
 
 // ---------- Sonderwünsche ----------
@@ -286,7 +273,7 @@ export const WUENSCHE = {
   ohnesauce: { kurz: 'OHNE Sauce', tu: 'Keine Sauce nehmen!', leicht: true, sagt: ['Aber OHNE Sauce, ich bin misstrauisch!', 'Und keine Sauce! Ich will sehen, was ich esse!'], danke: ['Endlich sieht man, was man isst!', 'Ehrliche Küche!'], was: 'doch mit Sauce', frage: ['Ich sagte OHNE Sauce!', 'Was ist das Braune?'], namen: ['Luft, stark eingekocht', 'Schatten vom Steak', 'Tau der Provence'] },
   fein: { kurz: 'Alles ganz klein', tu: 'Nur ganz kleine Stücke!', sagt: ['Und bitte ganz klein geschnitten!', 'Aber fein, ich habe einen kleinen Mund!'], danke: ['So fein! Haben Sie eine Lupe benutzt?', 'Wie für ein Vögelchen!'], was: 'zu grob', frage: ['Das soll klein sein?', 'Wie gross ist denn Ihr Mund?'], namen: ['Fein, in der Grossfassung', 'Mikro-Küche, vergrössert', 'Miniatur «Elefant»'] },
 };
-export const WUNSCH = { chance: [0, 0, 0.45, 0.55, 0.6], turmRiesen: 1.35, gruen: 9, see: 0.42, deckt: 0.75, luft: 0.003, trinkgeld: 14, beides: 3, hell: [0.3, 0.85], dunkel: [1, 1.65], drauf: 0.012 };      // chance je Abend; turmRiesen: So viel höher muss der Turm aus Riesengemüse sein, see: Anteil Sauce, deckt: so viel der Vorlage muss gemalt sein
+export const WUNSCH = { chance: [0, 0, 0.45, 0.55, 0.6], gruen: 9, see: 0.42, deckt: 0.75, luft: 0.003, trinkgeld: 14, beides: 3, hell: [0.3, 0.85], dunkel: [1, 1.65], drauf: 0.012 };      // chance je Abend; see: Anteil Sauce, deckt: so viel der Vorlage muss gemalt sein
 
 // ---------- Makel und ihre feinen Namen ----------
 // Wer den Namen zum richtigen Makel sagt, hat die Panne in eine Spezialität verwandelt.
@@ -367,7 +354,6 @@ export const UNORDNUNG = {
   feuer: { text: 'ES BRENNT!', sterne: 2, sieht: 'Feuer' }, hummer: { text: 'Ist das ein HUMMER?', sterne: 2, sieht: 'einen Hummer' }, boden: { text: 'Das Essen liegt am Boden!', sterne: 1, sieht: 'Essen am Boden' },
   pfuetze: { text: 'Hier ist alles nass!', sterne: 1, sieht: 'eine Pfütze' }, kohle: { text: 'Was war das einmal?', sterne: 1, sieht: 'Kohle in der Pfanne' }, scherben: { text: 'Scherben!', sterne: 1, sieht: 'Scherben' },
 };
-export const IMZUG = ['Ah, der 19 Uhr 42. Pünktlich.', 'Halten Sie Ihr Glas fest, Teuerste.', 'Das Haus hat eben Temperament.', 'Man gewöhnt sich daran.'];
 
 // ---------- Titel am Ende des Abends ----------
 // Jeder Koch bekommt den Titel, der am besten zu seinem Abend passt. mal: so viel davon ist an einem Abend normal; je weiter darüber, desto eher.
@@ -419,9 +405,10 @@ export const SCHULD = {
 };
 
 // ---------- Der Letzte des Abends (letzter.js) ----------
-// mal: so viel mehr zahlt er, hungrig: er kommt erst, wenn höchstens so viele noch auf ihr Essen warten, geduld, nerven: so viel mehr davon hat er
+// mal: so viel mehr zahlt er, hungrig: er kommt erst, wenn höchstens so viele noch auf ihr Essen warten, spaet: aber spätestens so viele Sekunden nach Feierabend, geduld, nerven: so viel mehr davon hat er
+// vorher: So lange vor Feierabend kommt sonst niemand mehr, gerechnet in Pausen zwischen zwei Gästen: Sein Platz ist schon vergeben, und der Abend wird durch ihn kaum länger
 export const LETZTER = {
-  mal: 2, hungrig: 1, geduld: 1.4, nerven: 1.25,
+  mal: 2, hungrig: 1, spaet: 40, vorher: 0.6, geduld: 1.4, nerven: 1.25,
   sagt: ['Haben Sie noch offen? Ich zahle das Doppelte!', 'Überall ist schon zu. Ich zahle das Doppelte!', 'Ich habe noch Licht gesehen. Ich zahle das Doppelte!', 'Bitte! Irgendetwas! Ich zahle das Doppelte!'],
 };
 

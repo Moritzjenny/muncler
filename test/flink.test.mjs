@@ -1,4 +1,5 @@
 // Die flinke Küche (flink.js): Ein Druck ist ein ganzer Handgriff. Griff, ZACK, Portion, Wenden, der letzte Schliff, Abwasch, und dass alles auch von Hand geht.
+// Im Spiel ist sie seit Version 22 abgeschaltet (regeln.flink): Moritz will, dass man die Minispiele spielt. Geprüft wird das in vonhand.test.mjs, hier ist sie an.
 // Am Schluss die Zielzahlen: So viele Handgriffe braucht ein Anfänger je Teller.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,42 +7,17 @@ import { Kueche } from '../src/gemeinsam/kueche.js';
 import { GERICHTE, ZUTATEN, GAR, ZACK, FLINK, WUNSCH } from '../src/gemeinsam/daten.js';
 import { amOrt, STATIONEN, PLAN, PFANNEN, freihalten } from '../src/gemeinsam/grundriss.js';
 import { aktionen, MAX_TEILE, passt } from '../src/gemeinsam/aktionen.js';
-import { LEITER, FINALE, datenVon, gerichteVon } from '../src/gemeinsam/orte/index.js';
+import { LEITER, FINALE, datenVon, gerichteVon, regeln } from '../src/gemeinsam/orte/index.js';
 import { neuesStueck, koerper, zuGross, tiefe, braunVon, dreheZurueck, SORTEN } from '../src/gemeinsam/form.js';
 import { griff, teilung, hieb, eine, reicht, hat, portionFuer, gewendet, fehlt, draufText } from '../src/gemeinsam/flink.js';
 import { hinweis, planen, vorstufe } from '../src/gemeinsam/hinweis.js';
 import { rezept, pruefe } from '../src/gemeinsam/wuensche.js';
 import { makel } from '../src/gemeinsam/sicht.js';
 import { spiele, hinUndHer } from './hilfe/abende.mjs';
-import { Roboter, Anfaenger } from './hilfe/roboter.mjs';
+import { Anfaenger } from './hilfe/roboter.mjs';
+import { STUFE, laufe, hin, knoepfe, bietet, text, druecke, tu, stueck, zerhackt, gar, teller, abend, still, mitGast, neueNr } from './hilfe/handgriff.mjs';
 
-const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const STUFE = { ausfahrt: 1, chilbi: 3, mensa: 5, ochsen: 7, huette: 10, hochzeit: 12, zug: 13, cuisine: 15 };      // die Stufe der Laufbahn, auf der jeder Ort beginnt
-let nr = 7e6;
-const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(1 / 30); };
-const frei = (raum, x, z, r) => { const p = freihalten(raum, { x, z }, r); return Math.hypot(p.x - x, p.z - z) < 0.03; };
-/** Den Koch vor eine Station stellen */
-const hin = (k, id, wer = 'p0') => { amOrt(k.z.ort); const st = STATIONEN[id], s = k.z.sp[wer]; for (let a = 0; a < 6.3; a += 0.2) for (const d of [0.6, 0.8, 1.0]) { const x = st.x + Math.sin(a) * d, z = st.z + Math.cos(a) * d; if (frei(st.raum, x, z, 0.27)) return Object.assign(s, { raum: st.raum, x, z }); } throw new Error('kein Platz vor ' + id); };
-const knoepfe = (k, id, wer = 'p0') => { hin(k, id, wer); return aktionen(k.z, k.z.sp[wer], id); }, bietet = (k, id, wer) => knoepfe(k, id, wer).map((x) => x.a), text = (k, id, a) => knoepfe(k, id).find((x) => x.a === a)?.text;
-const druecke = (k, id, a, wer = 'p0') => { const l = bietet(k, id, wer); assert.ok(l.includes(a), `${id}: «${a}» wird nicht angeboten (${l})`); k.befehl(wer, { t: 'tun', z: id, a }); };
-/** Drücken und abwarten, bis der Handgriff vorbei ist */
-const tu = (k, id, a, wer = 'p0') => { druecke(k, id, a, wer); laufe(k, 0.5); };
-const stueck = (zutat, o = {}) => { const t = { ...neuesStueck(nr++, zutat, 0), k: 0.95, b: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7], ...o }; if (!o.p) t.p = [0, tiefe(t) + 0.001, 0]; return t; };
-/** n ganze Stücke, mit einem Hieb geteilt */
-const zerhackt = (zutat, n, o = {}) => hieb(Array.from({ length: n }, () => ({ ...neuesStueck(nr++, zutat, 0), ...o })), () => nr++).teile;
-const gar = { k: 0.95, b: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7] }, teller = (teile = []) => ({ art: 'teller', teile, sauce: [], salz: 0, gruen: [] });
-/** Ein Abend an diesem Ort ohne neue Gäste. aus: alle Nachrichten. fest.r: steht dort eine Zahl, würfelt die Küche nur noch diese */
-function abend(stufe, n = 1, samen = 7) {
-  const aus = [], fest = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fest.r ?? zf(), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i);
-  k.einstellen({ stufe }); k.los([]); amOrt(k.z.ort); return { k, z: k.z, s: k.z.sp.p0, aus, fest, e: (name) => aus.filter((m) => m.e === name) };
-}
-const still = (k) => { k.z.hummer.kiste = 0; k.plan.gast = 1e9; k.plan.car = 1e9; if (k.z.car) k.z.car = null; if (k.stammPlan) Object.assign(k.stammPlan, { vreni: null, essen: [], runden: [] }); };
-/** … und ein Gast, der auf dieses Gericht wartet */
-function mitGast(stufe, gericht, wunsch = null, n = 1) {
-  const m = abend(stufe, n), { k, z } = m, da = () => Object.values(z.gaeste).find((g) => !g.fest && (g.zustand === 'wartet' || (g.zustand === 'bestellen' && g.tisch))); laufe(k, 200, da); const gast = da(); assert.ok(gast, 'ein Gast ist da'); still(k);
-  for (const g of Object.values(z.gaeste)) if (g !== gast && !g.fest) { if (g.platz) z.gef[g.platz].gast = null; if (g.tisch) z.tische[g.tisch].gast = null; delete z.gaeste[g.id]; } if (gast.zustand === 'bestellen') druecke(k, gast.tisch, 'bestellung'); assert.equal(gast.zustand, 'wartet');
-  Object.assign(gast, { gericht, wunsch, geduld: 900, geduldMax: 900 }); delete gast.teile; m.aus.length = 0; return { ...m, gast };
-}
+for (const o of LEITER) regeln(o.id).flink = true;
 
 // ---------- Der Griff in den Vorrat ----------
 test('Griff: Einmal greifen bringt genug für zwei, drei Teller; ein einzelnes geht auch, und zurücklegen kann man, solange nichts geschnitten ist', () => {
@@ -64,7 +40,7 @@ test('ZACK: An jedem Ort reichen ein Griff und ein Hieb für jedes Gericht, das 
   for (const o of LEITER) for (const g of gerichteVon(o.id)) for (const t0 of GERICHTE[g].teile) {
     const teil = vorstufe(t0) || t0; if (!(teil.stuecke > 1) || !ZACK[teil.z]) continue; const n = griff({ ort: o.id }, teil.z);
     for (let v = 0; v < SORTEN[teil.z]; v++) {
-      const { teile, schnitte } = hieb(Array.from({ length: n }, () => neuesStueck(nr++, teil.z, v)), () => nr++), was = `${o.id}, ${g}: ${n} ${teil.z} (Sorte ${v}) → ${teile.length}`; geprueft.add(g + teil.z);
+      const { teile, schnitte } = hieb(Array.from({ length: n }, () => neuesStueck(neueNr(), teil.z, v)), () => neueNr()), was = `${o.id}, ${g}: ${n} ${teil.z} (Sorte ${v}) → ${teile.length}`; geprueft.add(g + teil.z);
       assert.ok(teile.length <= MAX_TEILE, was); assert.ok(schnitte > 0); assert.ok(!zuGross(teile, teil), was + ': zu grob'); assert.ok(Math.abs(teile.reduce((a, t) => a + koerper(t).anteil, 0) - n) < 0.03 * n, was + ': es fehlt etwas'); assert.equal(new Set(teile.map((t) => t.i)).size, teile.length);
       let rest = teile, portionen = 0; while (rest.length && reicht(rest, teil)) { const p = eine(rest, teil); assert.ok(p.length >= teil.stuecke || p.reduce((a, t) => a + koerper(t).anteil, 0) >= FLINK.menge, was + `: Portion von ${p.length}`); rest = rest.filter((t) => !p.includes(t)); portionen++; }
       assert.ok(portionen >= (knapp[g] || 2), `${was}: ${portionen} Portionen`);
@@ -78,16 +54,16 @@ test('ZACK: Alle Stücke einer Sorte haben dieselben Schnitte, und ein Hieb ist 
   assert.notEqual(l[0].s, l[8].s, 'jedes Stück hat seine eigene Liste: Wer eines weiterschneidet, ändert die anderen nicht');
 });
 test('ZACK: Der zweite Hieb halbiert, die grössten zuerst, und nie werden es mehr als 26; so klein will es «fein geschnitten» und das Tatar', () => {
-  const eins = zerhackt('kartoffel', 1), zwei = hieb(eins, () => nr++).teile; assert.equal(eins.length, 8); assert.equal(zwei.length, 16); assert.ok(Math.max(...zwei.map((t) => koerper(t).anteil)) < 0.075);
-  const drei = hieb(zerhackt('kartoffel', 3), () => nr++).teile; assert.equal(drei.length, MAX_TEILE); assert.equal(hieb(drei, () => nr++).teile.length, MAX_TEILE, 'mehr passt nicht aufs Brett');
+  const eins = zerhackt('kartoffel', 1), zwei = hieb(eins, () => neueNr()).teile; assert.equal(eins.length, 8); assert.equal(zwei.length, 16); assert.ok(Math.max(...zwei.map((t) => koerper(t).anteil)) < 0.075);
+  const drei = hieb(zerhackt('kartoffel', 3), () => neueNr()).teile; assert.equal(drei.length, MAX_TEILE); assert.equal(hieb(drei, () => neueNr()).teile.length, MAX_TEILE, 'mehr passt nicht aufs Brett');
   const tatar = GERICHTE.tatar.teile.find((t) => t.z === 'steak'); assert.ok(!zuGross(zerhackt('steak', 1), tatar)); let n = 0;
-  for (const g in GERICHTE) { const r = rezept({ gericht: g, wunsch: 'fein' }); for (const t of r.teile) if (t.stuecke > 1 && ZACK[t.z] && !vorstufe(t)) { let l = zerhackt(t.z, 1), male = 1; while (zuGross(l, t) && male < 4) { l = hieb(l, () => nr++).teile; male++; } assert.ok(male <= 3, `${g}: ${t.z} braucht ${male} Hiebe`); n++; } } assert.ok(n > 8);
+  for (const g in GERICHTE) { const r = rezept({ gericht: g, wunsch: 'fein' }); for (const t of r.teile) if (t.stuecke > 1 && ZACK[t.z] && !vorstufe(t)) { let l = zerhackt(t.z, 1), male = 1; while (zuGross(l, t) && male < 4) { l = hieb(l, () => neueNr()).teile; male++; } assert.ok(male <= 3, `${g}: ${t.z} braucht ${male} Hiebe`); n++; } } assert.ok(n > 8);
 });
 test('ZACK am Brett: aus der Hand oder vom Brett, danach hat man alles in der Hand; Fleisch bleibt ganz, ausser jemand will es klein; von Hand geht es weiterhin', () => {
   const { k, z, s, fest, e } = mitGast(1, 'portion'); fest.r = 0.9; tu(k, 'kartoffel', 'nehmen'); let l = knoepfe(k, 'brett1'); assert.equal(l[0].a, 'zack'); assert.match(l[0].text, /ZACK! Kartoffeln/); assert.equal(l[1].a, 'hand'); assert.match(l[1].text, /Von Hand/);
   druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 24); assert.equal(z.gef.brett1.teile.length, 0); assert.equal(e('zack').length, 1); assert.equal(e('zack')[0].n, 24); assert.deepEqual(e('zack')[0].zutaten, ['kartoffel']); assert.equal(s.tut.art, 'zack'); assert.ok(k.werke.p0.schnitte > 0);
   laufe(k, 0.5); tu(k, 'brett1', 'ablegen'); assert.equal(s.hand, null); l = bietet(k, 'brett1'); assert.equal(l[0], 'holen', 'vom Haufen nimmt man, was gebraucht wird'); assert.ok(l.includes('nehmen') && l.includes('zack') && l.includes('mini'));
-  z.gef.brett2.teile = [{ ...neuesStueck(nr++, 'kartoffel', 0) }]; assert.equal(bietet(k, 'brett2')[0], 'zack', 'mit leeren Händen hackt man, was dort liegt'); tu(k, 'brett2', 'zack'); assert.equal(s.hand.teile.length, 8); assert.equal(z.gef.brett2.teile.length, 0);
+  z.gef.brett2.teile = [{ ...neuesStueck(neueNr(), 'kartoffel', 0) }]; assert.equal(bietet(k, 'brett2')[0], 'zack', 'mit leeren Händen hackt man, was dort liegt'); tu(k, 'brett2', 'zack'); assert.equal(s.hand.teile.length, 8); assert.equal(z.gef.brett2.teile.length, 0);
   s.hand = null; tu(k, 'schnitzel', 'nehmen'); assert.notEqual(bietet(k, 'brett2')[0], 'zack', 'Schnitzel hackt man nur, wenn man will'); s.hand = null; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett2', 'hand'); assert.equal(s.mini, 'brett2'); assert.equal(z.gef.brett2.teile.length, 3); assert.equal(s.hand, null);
 });
 test('Beschäftigt: Ein Doppelklick zählt nur einmal, und wer früh weiterdrückt, kommt gleich danach dran', () => {
@@ -97,7 +73,7 @@ test('Beschäftigt: Ein Doppelklick zählt nur einmal, und wer früh weiterdrüc
 test('ZACK: Manchmal springt ein Stück davon, trifft vielleicht einen Kollegen und liegt dann am Boden; den Koch hält das nicht auf', () => {
   const { k, z, s, fest, e } = abend(1, 2); still(k); fest.r = 0.1; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 23); const w = e('wurf').at(-1); assert.equal(w.springt, true); assert.equal(k.fluege.length, 1); laufe(k, 2); assert.equal(k.fluege.length, 0);
   assert.equal(Object.values(z.boden).filter((b) => b.ding.art === 'stuecke' && b.ding.teile.length === 1).length, 1); assert.deepEqual(bietet(k, 'fritteuse')[0], 'ablegen'); fest.r = 0.9; s.hand = null; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 24, 'meistens bleibt alles beisammen');
-  fest.r = 0.1; s.hand = null; tu(k, 'kartoffel', 'nehmen:1'); s.hand = { art: 'stuecke', teile: [neuesStueck(nr++, 'zwiebel', 0)] }; druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 4, 'von vier Vierteln springt keines');
+  fest.r = 0.1; s.hand = null; tu(k, 'kartoffel', 'nehmen:1'); s.hand = { art: 'stuecke', teile: [neuesStueck(neueNr(), 'zwiebel', 0)] }; druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 4, 'von vier Vierteln springt keines');
 });
 
 // ---------- Portionen ----------
@@ -221,11 +197,6 @@ test('Der goldene Pfeil geht den schnellen Weg: eine Portion Pommes in höchsten
 });
 
 // ---------- Ganze Abende ----------
-const VON_HAND = [[1, 1], [2, 2], [3, 1], [4, 2], [5, 2], [7, 1], [8, 2], [10, 1], [11, 2], [12, 2], [13, 1], [14, 2], [15, 2]];
-for (const [stufe, n] of VON_HAND) test(`Von Hand: Stufe ${stufe}, ${n} Koch/Köche spielen überall das Minispiel statt des einen Drucks, und der Abend geht auf`, () => {
-  const { k, hang, ende } = spiele(n, 1, 4711, Roboter, { stufe, vonHand: true }); assert.deepEqual(hang, [], 'niemand hängt fest'); assert.equal(k.z.phase, 'ende'); assert.equal(ende.zu, false); assert.ok(ende.bedient >= 3 && ende.bedient > ende.gegangen, `bedient ${ende.bedient}, gegangen ${ende.gegangen}`);
-});
-
 /**
  * Handgriffe je Teller, ein Anfänger allein (jeder Druck auf einen Knopf zählt). vorher: gemessen vor der flinken Küche. hoechst: dieser Anteil davon darf es jetzt sein.
  * Die Hälfte ist das Ziel. Drei Orte liegen darüber, weil dort etwas mitzählt, das ein Minispiel bleibt: in der Mensa das Kippen (gehalten, zählt fünfmal je Schale: hier
@@ -238,7 +209,7 @@ for (const [stufe, [vorher, hoechst]] of Object.entries(ZIEL)) test(`Handgriffe:
 });
 test('Handgriffe: Die ersten sechs Teller an der Raststätte gehen einem Anfänger in höchstens dreissig von der Hand (vorher waren es 76)', () => {
   const zahlen = [988, 1965, 2942, 3919].map((samen) => {
-    let sam = samen; const k = new Kueche({ r: () => (sam = (sam * 16807) % 2147483647) / 2147483647, senden: () => {} }); k.beitreten('r0', 'Robo', 0); const x = new Anfaenger(k, 'r0', { kennt: true }); k.einstellen({ stufe: 1 }); k.los([]); for (let i = 0; i < 30 * 600 && k.z.phase === 'abend' && k.zahlen.bedient < 6; i++) { k.schritt(1 / 30); x.schritt(1 / 30); } assert.equal(k.zahlen.bedient, 6); return x.log.length;
+    let sam = samen; const k = new Kueche({ r: () => (sam = (sam * 16807) % 2147483647) / 2147483647, senden: () => {} }); k.beitreten('r0', 'Robo', 0); const x = new Anfaenger(k, 'r0', { kennt: true }); k.einstellen({ stufe: 1 }); k.los(); for (let i = 0; i < 30 * 600 && k.z.phase === 'abend' && k.zahlen.bedient < 6; i++) { k.schritt(1 / 30); x.schritt(1 / 30); } assert.equal(k.zahlen.bedient, 6); return x.log.length;
   });
   assert.ok(zahlen.reduce((a, x) => a + x, 0) / zahlen.length <= 30, zahlen.join(', ')); amOrt(FINALE);
 });

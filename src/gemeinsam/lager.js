@@ -153,7 +153,7 @@ function abfahren(k) {
   const z = k.z, ort = z.ziel;
   for (const s of k.koeche) if (s.hand?.art === 'geraet' && eingestiegen(s) && passtHin(z, s.hand.was)) { const i = freierPlatz(z); if (i >= 0) z.lager[s.hand.was] = i; }
   const dabei = geladen(z); z.vorliebe = [...dabei, ...z.vorliebe.filter((g) => !dabei.includes(g) && !passtHin(z, g))]; z.dabei = dabei;      // was hier nicht hineinpasst, ist nicht abgewählt: Beim übernächsten Ort steht es wieder auf dem Wagen
-  Object.assign(z, { bereit: {}, laedt: {}, ab: 0, ziel: null }); k.abBis = 0; k.umziehen(ort); k.anfangen();
+  Object.assign(z, { bereit: {}, laedt: {}, ab: 0, ziel: null }); k.abBis = 0; k.umziehen(ort); k.los();
 }
 
 // ---------- Fliegen ----------

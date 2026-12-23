@@ -90,7 +90,7 @@ const PLAN = {
 
 // ---------- Was hier anders gilt ----------
 const REGELN = {
-  ausgabe: 'glocke', karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
+  ausgabe: 'glocke', wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   roesti: true,               // wie im Ochsen: klein geschnittene Kartoffel in der Pfanne zusammendrücken
   laden: ['kiste', 'hobel', 'wecker'],          // der Küchenwecker steht auf dem Tellerbord
   tagesmenue: null,

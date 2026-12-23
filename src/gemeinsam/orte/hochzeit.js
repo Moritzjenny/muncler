@@ -59,7 +59,7 @@ const PLAN = {
 // ---------- Regeln ----------
 const REGELN = {
   ausgabe: 'fest',       // kein Pass, keine Tische: Häppchen und Torte gehen auf dem Goldtablett zu den Gästen
-  karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: false,
+  wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: false,
   laden: [],             // im Zelt steht nur, was der Partyservice mitgebracht hat
   tagesmenue: null,
 };

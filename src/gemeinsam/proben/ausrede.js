@@ -40,17 +40,17 @@ const TRAUBE = [[-3.05, -1], [-3.05, -0.15], [-3.05, 0.7], [-2.35, -1.2], [-2.35
 
 // ---------- Die Ausreden ----------
 /**
- * welt: Sie macht die Welt verrückt. karte: Im Hauptspiel ist das eine Überraschung (MOTTOS in daten.js), die Blasmusik gibt es nur hier. Sonst schafft sie einen Handgriff ab (tafel: durchgestrichen). leute: ab so vielen Köchen.
+ * welt: Sie macht die Welt verrückt. effekt: Was dann mit Köchen, Physik, Licht und Ton geschieht, steht in src/spiel/abend.js (z.verrueckt); die Blasmusik macht alles hier. Sonst schafft sie einen Handgriff ab (tafel: durchgestrichen). leute: ab so vielen Köchen.
  * sagt: der Koch. dann: der Gast, sobald es wahr ist. fragt: der Gast, wenn wirklich etwas nicht stimmt, und sonst: wenn eigentlich nichts fehlt. zeile: So steht es in der Zeitung
  */
 export const AUSREDEN = {
-  zug: { welt: true, karte: true, tafel: 'Der Zug', sagt: 'Das war nur der Zug.', dann: 'Pünktlich, das muss man sagen.', zeile: 'Neuer Halt: Der Nachtzug fährt ab sofort durch die Raststätte. Mitten hindurch.' },
-  seife: { welt: true, karte: true, tafel: 'Frisch gebohnert', sagt: 'Hier wurde frisch gebohnert.', dann: 'Man könnte vom Boden essen.', zeile: 'Raststätte bohnert weiter. Vier Gäste sind noch unterwegs zur Tür.' },
-  mond: { welt: true, karte: true, tafel: 'Vollmond', sagt: 'Bei Vollmond ist das so.', dann: 'Romantisch.', zeile: 'Vollmond: Erste Pommes ist wieder gelandet.' },
-  espresso: { welt: true, karte: true, tafel: 'Starker Kaffee', sagt: 'Der Kaffee ist heute etwas stark.', dann: 'Für mich bitte auch einen.', zeile: 'Kaffee zu stark: Koch war fertig, bevor er anfing.' },
-  band: { welt: true, karte: true, leute: 2, tafel: 'Unzertrennlich', sagt: 'Wir sind unzertrennlich.', dann: 'Das ist schön zu sehen.', zeile: 'Köche unzertrennlich. Feuerwehr gibt auf.' },
+  zug: { welt: true, effekt: true, tafel: 'Der Zug', sagt: 'Das war nur der Zug.', dann: 'Pünktlich, das muss man sagen.', zeile: 'Neuer Halt: Der Nachtzug fährt ab sofort durch die Raststätte. Mitten hindurch.' },
+  seife: { welt: true, effekt: true, tafel: 'Frisch gebohnert', sagt: 'Hier wurde frisch gebohnert.', dann: 'Man könnte vom Boden essen.', zeile: 'Raststätte bohnert weiter. Vier Gäste sind noch unterwegs zur Tür.' },
+  mond: { welt: true, effekt: true, tafel: 'Vollmond', sagt: 'Bei Vollmond ist das so.', dann: 'Romantisch.', zeile: 'Vollmond: Erste Pommes ist wieder gelandet.' },
+  espresso: { welt: true, effekt: true, tafel: 'Starker Kaffee', sagt: 'Der Kaffee ist heute etwas stark.', dann: 'Für mich bitte auch einen.', zeile: 'Kaffee zu stark: Koch war fertig, bevor er anfing.' },
+  band: { welt: true, effekt: true, leute: 2, tafel: 'Unzertrennlich', sagt: 'Wir sind unzertrennlich.', dann: 'Das ist schön zu sehen.', zeile: 'Köche unzertrennlich. Feuerwehr gibt auf.' },
   blas: { welt: true, tafel: 'Blasmusik', sagt: 'Das ist die Blasmusik.', dann: 'Und so schön laut.', zeile: 'Blasmusik in der Küche: Nur die Fritteuse kam aus dem Takt.' },
-  riesen: { welt: true, karte: true, tafel: 'Grosse Kartoffeln', sagt: 'Die Kartoffeln sind dieses Jahr sehr gross.', dann: 'Ein guter Jahrgang.', zeile: 'Kartoffel des Jahres: Drei Gäste konnten befreit werden.' },
+  riesen: { welt: true, effekt: true, tafel: 'Grosse Kartoffeln', sagt: 'Die Kartoffeln sind dieses Jahr sehr gross.', dann: 'Ein guter Jahrgang.', zeile: 'Kartoffel des Jahres: Drei Gäste konnten befreit werden.' },
   roh: { tafel: 'Frittieren', fragt: ['Das ist ja roh!', 'Die lebt noch.', 'Knackig. Ist das Absicht?'], sonst: ['Haben Sie auch etwas Gesundes?', 'Gibt es das auch als Diät?'], sagt: 'Rohkost. Sehr gesund.', dann: 'Das spürt man sofort.', zeile: 'Frittieren abgeschafft. Man spricht von Rohkost.' },
   teller: { tafel: 'Teller', fragt: ['Und wo ist der Teller?', 'Einfach so? In die Hand?', 'Gibt es dazu ein Geschirr?'], sonst: ['Muss ich den Teller zurückbringen?', 'Ist der Teller im Preis dabei?'], sagt: 'Teller sind von gestern.', dann: 'Endlich sagt es jemand.', zeile: 'Teller abgeschafft: Sie waren von gestern.' },
   boden: { tafel: 'Sauberkeit', fragt: ['Das lag doch eben noch am Boden.', 'Da ist etwas dran.', 'Es knirscht.'], sonst: ['Ist da Salz dran?', 'Womit würzen Sie das?'], sagt: 'Das ist Meersalz.', dann: 'Vom Meer. An der Autobahn. Grossartig.', zeile: 'Meersalz auf dem Küchenboden entdeckt.' },
@@ -166,8 +166,8 @@ function wahrWerden(k) {
   gelten(k); A.naechste = z.t + W.ruhe; k.ereignis('arWahr', { was: q.id, wer: q.wer, name: q.name, farbe: q.farbe, vorbei });
   const g = z.gaeste[id] || wartende(z)[0]; A.redet = z.t + W.dann + 0.1; spaeter(k, W.dann, () => sag(k, z.gaeste[g?.id] || wartende(z)[0], a.dann, 2.8, true)); if (g?.beiseite) { geht(k, g); g.warten = W.dann + 1.2; }      // er sagt es noch, dann rennt er
 }
-/** Was jetzt gilt: für alle an der Tafel (z.wahr), und was davon eine Überraschung aus dem Hauptspiel ist, läuft mit deren Regeln (z.motto). Dort darf nur stehen, was es dort gibt */
-function gelten(k) { const z = k.z, m = z.welt.filter((x) => AUSREDEN[x].karte); z.wahr = [...z.gesagt.filter((x) => !AUSREDEN[x].welt), ...z.welt.filter((x) => z.gesagt.includes(x))].map((x) => k.ar.quelle[x]); k.neu('wahr'); k.neu('welt'); if (m.join() !== z.motto.join()) { z.motto = m; k.neu('motto'); } }
+/** Was jetzt gilt: für alle an der Tafel (z.wahr), und was davon die Welt verrückt macht, steht auch in z.verrueckt (Kueche.hat, abend.js). Dort darf nur stehen, was es dort gibt */
+function gelten(k) { const z = k.z, m = z.welt.filter((x) => AUSREDEN[x].effekt); z.wahr = [...z.gesagt.filter((x) => !AUSREDEN[x].welt), ...z.welt.filter((x) => z.gesagt.includes(x))].map((x) => k.ar.quelle[x]); k.neu('wahr'); k.neu('welt'); if (m.join() !== z.verrueckt.join()) { z.verrueckt = m; k.neu('verrueckt'); } }
 
 // ---------- Bedienen ----------
 /** Einer mehr ist bedient. n: So viel zählt es */
@@ -247,6 +247,12 @@ function schlussfrage(k) {
 function schlussSchritt(k, dt) { const z = k.z; k.uhr += dt; z.t += dt; k.ortUhr += dt; if (k.ortUhr >= 0.075) { k.ortUhr = 0; k.verschicken(); } if (k.ar.aus) { if (z.t >= k.ar.aus) k.beenden(false); } else if (z.t > z.frage.bis) antworten(k, null, null); }
 
 const ZUG = { ab: 0, dazu: 2, pause: 15, vorwarnung: 2, dauer: 3, stolpern: 0.8 }, FELDER = ['wahr', 'welt', 'gesagt', 'frage', 'finale', 'stuerze'];
+/** Der Zug: Es läutet, dann bebt alles, und wer läuft, stolpert */
+function zugSchritt(k, dt) {
+  const z = k.z, P = k.plan; if (z.t >= P.zug) { P.bebt = z.t + ZUG.vorwarnung; P.zug = z.t + ZUG.pause + k.r() * ZUG.dazu; k.ereignis('zug', { in: ZUG.vorwarnung, dauer: ZUG.dauer }); }
+  const bebt = P.bebt > 0 && z.t >= P.bebt && z.t < P.bebt + ZUG.dauer; if (bebt && !k.bebt) { const l = Object.values(z.gaeste).filter((g) => ['bestellen', 'wartet', 'isst'].includes(g.zustand)); if (l.length && k.r() < 0.6) k.sagt(k.wahl(l), k.wahl(SAGT.beben), 3.5); }
+  k.bebt = bebt; if (bebt) for (const s of k.koeche) if (s.g && !s.mini && !s.liegt && !s.traeger && !s.fliegt && k.uhr - (s.steht ?? -9) > 1.2 && k.r() < dt / ZUG.stolpern) k.hinfallen(s, 'rutsch', Math.sin(s.w) * 2, Math.cos(s.w) * 2);
+}
 /** Gibt es gleich hier etwas zu tun? Dann geht es darum, nicht um das eine Stäbchen vor den Füssen */
 const zuTun = (z, sp) => sp.raum === 'k' && ['kartoffel', 'teller', ...PLAN.FRITTEUSEN, ...PLAN.PASS].some((id) => weit(STATIONEN[id], sp) < W.griff && HAKEN.aktionen(z, sp, id, STATIONEN[id]).length);
 const HAKEN = {
@@ -260,7 +266,7 @@ const HAKEN = {
   hinweis: () => null, neuerGast: () => false,
   stapeln: LEER, geduldig: LEER, saalSieht: LEER, saalUrteil: LEER, stern: LEER, umsehen: LEER, weiter: LEER, staunen: LEER,
   aufraeumen(alt) {
-    alt(); const z = this.z; Object.assign(z, { wahr: [], welt: [], gesagt: [], frage: null, finale: 0, stuerze: 0, car: null, stapel: 9 }); this.plan.zug = 1e9;      // es fährt erst einer, wenn ihn jemand erfunden hat
+    alt(); const z = this.z; Object.assign(z, { wahr: [], welt: [], gesagt: [], frage: null, finale: 0, stuerze: 0, car: null, stapel: 9 }); Object.assign(this.plan, { zug: 1e9, bebt: 0 }); this.bebt = false;      // es fährt erst einer, wenn ihn jemand erfunden hat
     this.ar = { quelle: {}, schuld: {}, beutel: this.ar?.beutel || {}, gefragt: {}, spaeter: [], n: 0, dran: 'krach', naechste: W.erste, erste: true, krach: null, gemerkt: null, folge: null, redet: 0, blas: 0, blasAn: false, tuschAm: -99, einlass: 0, einwurf: 0, riege: 0, klatsch: 0, schlusswort: null, aus: 0, schlittert: false, wahrAm: -9, pointe: 0, ruckt: 0 };
     this.koeche.forEach((s, i) => { const [x, zz, w] = STAND[i % 4]; Object.assign(s, { raum: 'k', x, z: zz, w }); }); const l = [KOEBI, ROEBI, HURTIG, ...LEUTE.slice(3)]; for (let i = 0; i < W.gaeste; i++) { const p = VORN[i], [x, zz] = p ? PLATZ[p] : schlange(i - VORN.length), g = gast(this, l[i], { x, z: zz, weg: [], zustand: p ? 'wartet' : 'ansteht' }); if (p) vorn(this, g, p); }
   },
@@ -331,7 +337,7 @@ const HAKEN = {
     const z = this.z; this.arDt = dt; if (z.phase !== 'abend') return alt(dt); if (z.frage?.art === 'schluss') return schlussSchritt(this, dt);
     const A = this.ar; this.plan.ersatz.length = 0; if (!z.finale && (z.frage || A.folge || z.t > W.dauer - ZUG.vorwarnung - ZUG.dauer)) this.plan.zug = Math.max(this.plan.zug, z.t + 0.6);      // solange etwas offen ist, läutet kein neuer Zug: Sonst müsste die nächste Wahrheit auf ihn warten
     if (z.finale) { const aus = z.finale + W.finale; if (z.t > aus - ZUG.vorwarnung - ZUG.dauer) this.plan.zug = 1e9; if (A.blas > aus - 1) A.blas = 1e9; }      // wenn Röbi fragt, ist es ganz still: kein Beben mehr und keine Pauke
-    alt(dt); if (z.phase !== 'abend') return;
+    alt(dt); if (z.phase !== 'abend') return; if (this.hat('zug')) zugSchritt(this, dt); else this.bebt = false;
     if (A.spaeter.length) { const l = A.spaeter.filter((x) => z.t >= x.ab); A.spaeter = A.spaeter.filter((x) => z.t < x.ab); for (const x of l) x.tu(); }
     if (z.frage && z.t > z.frage.bis) antworten(this, null, null); if (A.folge && z.t >= A.folge.ab && (A.folge.q.id === 'zug' || bahnfrei(this))) wahrWerden(this);
     if (this.bebt && z.t < A.ruckt) for (const s of this.koeche) if (s.g && !(s.liegt > 0) && !s.traeger && !s.fliegt) this.hinfallen(s, 'rutsch', Math.sin(s.w) * 2, Math.cos(s.w) * 2);      // der erste Ruck kommt mitten in den Satz: Wer da läuft, liegt
@@ -358,9 +364,9 @@ export const AUSREDE = versuch(AUSFAHRT, {
   id: ID, name: 'Das war nur der Zug', art: 'Versuch 4', kurz: 'Es kracht, ein Gast fragt, ihr schwindelt. Und zwei Sekunden später ist die Ausrede wahr.', licht: 'Mittag, durchgehend geöffnet', kniff: 'Jede Ausrede wird wahr: der Zug, der Bohnerwachs, der Vollmond.',
   ankunft: 'Bringt den Leuten Pommes. Geht etwas schief, fragt ein Gast, und eure Ausrede wird wahr!',
   speisen: [SPEISE], haken: HAKEN, gaeste: LEUTE, umbau: { START: (i) => STAND[i % 4], STATIONEN: PLAETZE, HINDERNISSE: { k: { ...FEST.k, eckig: [...frei, WINKEL] }, s: { ...FEST.s, eckig: [...FEST.s.eckig, ...NISCHEN] } } },
-  regeln: { ausgabe: 'schiene', sterne: false, karten: false, wuensche: false, kontrolle: false, kritiker: false, hummer: false, wein: false, getraenk: null, laden: [], tagesmenue: null, blosseZahl: true },      // blosseZahl: Der Rekord in der Zeitung sind Gäste, keine Franken
+  regeln: { ausgabe: 'schiene', sterne: false, wuensche: false, kontrolle: false, kritiker: false, hummer: false, wein: false, getraenk: null, laden: [], tagesmenue: null, blosseZahl: true },      // blosseZahl: Der Rekord in der Zeitung sind Gäste, keine Franken
   daten: {
     ABEND: { dauer: W.dauer + W.finale, tische: fuenf(W.gaeste), pause: fuenf(NIE), zweiter: fuenf(NIE), geduldBestellen: fuenf(NIE), geduldEssen: fuenf(NIE), ungeduldig: 0, essen: 5, teller: fuenf(9), kontrolleNach: NIE, kontrollePause: NIE, hummer: { mal: fuenf(0), ab: NIE, dazu: 0, pause: NIE, bummelt: fuenf(NIE), imSaal: NIE } },
-    CAR: null, KARTE: { gross: [0, 1], einfach: 1 }, GERAET: { fritteuse: { braun: W.braun, brand: 99, platz: W.korb } }, ZUG, IMZUG: SAGT.beben, GETRAGEN: SAGT.getragen, ZEILEN: { zeitung: 'Rastplatz-Bote', leer: RUHIG },
+    CAR: null, KARTE: { gross: [0, 1], einfach: 1 }, GERAET: { fritteuse: { braun: W.braun, brand: 99, platz: W.korb } }, GETRAGEN: SAGT.getragen, ZEILEN: { zeitung: 'Rastplatz-Bote', leer: RUHIG },
   },
 });

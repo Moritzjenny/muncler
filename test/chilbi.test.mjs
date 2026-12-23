@@ -18,7 +18,7 @@ const ERSTE = 3;      // die Stufe der Laufbahn, auf der die Chilbi beginnt (Ras
 /** Ein Imbisswagen mit n Köchen, Abend 1 oder 2. aus: alle Nachrichten. fest.r: steht dort eine Zahl, würfelt die Küche nur noch diese */
 function chilbi(n = 1, abend = 1, samen = 7) {
   const aus = [], fest = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fest.r ?? zf(), senden: (an, m) => aus.push(m) });
-  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: ERSTE - 1 + abend }); k.los([]); k.plan.tusch = []; return { k, z: k.z, aus, fest, e: (name) => aus.filter((m) => m.e === name) };      // ohne Tusch: Den prüft eine eigene Prüfung
+  for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: ERSTE - 1 + abend }); k.los(); k.plan.tusch = []; return { k, z: k.z, aus, fest, e: (name) => aus.filter((m) => m.e === name) };      // ohne Tusch: Den prüft eine eigene Prüfung
 }
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(1 / 30); };
 const frei = (raum, x, z, r) => { const p = freihalten(raum, { x, z }, r); return Math.hypot(p.x - x, p.z - z) < 0.03; };
@@ -39,7 +39,7 @@ const NACH_HINTEN = Math.PI, NACH_VORN = 0;      // im Wagen liegt die Klappe hi
 
 test('Chilbi: Sie ist gebaut, kommt nach der Raststätte und hat ihre eigenen Regeln, Gerichte und Gäste', () => {
   const o = stufe(ERSTE); assert.deepEqual([o.ort, o.abend], ['chilbi', 1]); assert.equal(naechsteStufe(2), ERSTE, 'nach der zweiten Schicht an der Raststätte geht es an die Chilbi'); assert.equal(stufe(naechsteStufe(ERSTE)).ort, 'chilbi'); assert.equal(stufe(naechsteStufe(ERSTE + 1)).ort, 'mensa');
-  const R = regeln('chilbi'), D = datenVon('chilbi'); assert.equal(R.ausgabe, 'klappe'); assert.ok(R.karton && R.wuensche && !R.karten && !R.wein && !R.hummer && !R.kontrolle && !R.kritiker);
+  const R = regeln('chilbi'), D = datenVon('chilbi'); assert.equal(R.ausgabe, 'klappe'); assert.ok(R.karton && R.wuensche && !R.wein && !R.hummer && !R.kontrolle && !R.kritiker);
   assert.deepEqual(gerichteVon('chilbi'), ['bratwurst', 'chilbipommes', 'zwiebelwurst']); assert.ok(gaesteVon('chilbi').length >= 8);
   for (const g of gerichteVon('chilbi')) { assert.ok(GERICHTE[g].sauce && GERICHTE[g].preis < 20); for (const t of GERICHTE[g].teile) assert.ok(ZUTATEN[t.z], t.z); } assert.equal(GERICHTE.chilbipommes.tunke, 2, 'zu den Pommes gehört Ketchup'); assert.ok(ZUTATEN.buerli.fertig, 'das Bürli kommt fertig aus dem Korb');
   for (const [id, w] of Object.entries(D.WUENSCHE)) { assert.ok(w.leicht && w.was && w.tu && w.namen?.length >= 2, id); for (const g of [].concat(w.nur)) assert.ok(gerichteVon('chilbi').includes(g), `${id}: ${g}`); }
@@ -156,7 +156,7 @@ test('Chilbi: Wer an der Klappe steht, sieht das Feuer im Wagen, ausser ein Koch
 });
 
 test('Chilbi: Die Blasmusik zählt an, dann kommt der Tusch. Was auf dem Rost liegt und keiner festhält, dreht sich, und manchmal hüpft ein Stück herunter', () => {
-  const T = datenVon('chilbi').TUSCH, roh = new Kueche({ r: zufall(4), senden() {} }); roh.beitreten('a', 'A', 0); roh.einstellen({ stufe: ERSTE + 1 }); roh.los([]);
+  const T = datenVon('chilbi').TUSCH, roh = new Kueche({ r: zufall(4), senden() {} }); roh.beitreten('a', 'A', 0); roh.einstellen({ stufe: ERSTE + 1 }); roh.los();
   assert.equal(roh.plan.tusch.length, T.zeiten[2].length, 'am zweiten Abend spielt die Musik öfter'); roh.plan.tusch.forEach((t, i) => assert.ok(Math.abs(t - T.zeiten[2][i]) <= T.streuung && t > T.vor + 5, `Tusch ${i + 1} kommt ungefähr zur geplanten Zeit`)); assert.ok(T.zeiten[1].length < T.zeiten[2].length);
   const { k, z, e, fest } = chilbi(1), rost = z.gef.rost, liegt = () => Object.values(z.boden).filter((b) => b.ding.art === 'stuecke'); k.plan.gast = 1e9; Object.assign(z.sp.p0, { raum: 'k', x: 1.5, z: 0 });
   rost.teile = [stueck('wurst', { p: [-0.05, 0.02, 0] }), stueck('wurst', { p: [0.05, 0.02, 0] })]; k.plan.tusch = [z.t + T.vor + 1]; laufe(k, 1.5); assert.deepEqual(e('tusch').map((x) => x.in), [T.vor], 'erst wird angezählt'); assert.deepEqual(rost.teile.map((t) => t.q), [[0, 0, 0, 1], [0, 0, 0, 1]], 'noch liegt alles ruhig');
@@ -178,7 +178,7 @@ test('Chilbi: Senf zur Wurst, Ketchup zu den Pommes. Die falsche Flasche fällt 
   const { k, z, s, pass } = mitGast(1, 7); z.gef[pass].teller = wurst([]); hin(k, pass); k.befehl('p0', { t: 'mini', z: pass, an: true }); assert.equal(s.mini, pass);
   k.befehl('p0', { t: 'stand', z: pass, teile: [], sauce: [[0, 30, 0, 20], [10, 30, 0, 20, 1], [20, 30, 0, 20, 0], [30, 30, 0, 20, 7], [1, 2, 3], [1, 2, 3, 4, 5, 6]], gruen: [], salz: 0 });
   assert.deepEqual(z.gef[pass].teller.sauce, [[0, 30, 0, 20], [10, 30, 0, 20, 1], [20, 30, 0, 20], [30, 30, 0, 20, 1]], 'der Server merkt sich je Klecks, aus welcher Flasche er kam, und sonst nichts'); amOrt(FINALE);
-  const r = new Kueche({ r: zufall(5), senden() {} }); r.beitreten('p0', 'A', 0); r.einstellen({ stufe: 1 }); r.los([]); amOrt('ausfahrt'); r.z.gef.pass1.teller = karton([stueck('wurst')]); const st = STATIONEN.pass1; Object.assign(r.z.sp.p0, { raum: 'k', x: st.x - 0.7, z: st.z }); r.befehl('p0', { t: 'mini', z: 'pass1', an: true }); assert.equal(r.z.sp.p0.mini, 'pass1');
+  const r = new Kueche({ r: zufall(5), senden() {} }); r.beitreten('p0', 'A', 0); r.einstellen({ stufe: 1 }); r.los(); amOrt('ausfahrt'); r.z.gef.pass1.teller = karton([stueck('wurst')]); const st = STATIONEN.pass1; Object.assign(r.z.sp.p0, { raum: 'k', x: st.x - 0.7, z: st.z }); r.befehl('p0', { t: 'mini', z: 'pass1', an: true }); assert.equal(r.z.sp.p0.mini, 'pass1');
   r.befehl('p0', { t: 'stand', z: 'pass1', teile: [], sauce: [[0, 30, 0, 20], [10, 30, 0, 20, 1]], gruen: [], salz: 0 }); assert.deepEqual(r.z.gef.pass1.teller.sauce, [[0, 30, 0, 20]], 'an der Raststätte gibt es nur eine Flasche'); amOrt(FINALE);
 });
 
@@ -193,7 +193,7 @@ test('Chilbi: Auch Anfänger bringen beide Abende zu Ende, und der Wagen bleibt 
 });
 
 test('Laufbahn: Von der Raststätte geht es an die Chilbi; die Küche zieht um, und statt Pfannen steht dort der Rost', () => {
-  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.ausstatten({ bezahlt: ['chilbi', 'mensa'] }); k.einstellen({ stufe: 2 }); k.los([]); assert.equal(z.ort, 'ausfahrt'); k.beenden(false); assert.equal(z.ende.weiter, 'chilbi');
+  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.ausstatten({ bezahlt: ['chilbi', 'mensa'] }); k.einstellen({ stufe: 2 }); k.los(); assert.equal(z.ort, 'ausfahrt'); k.beenden(false); assert.equal(z.ende.weiter, 'chilbi');
   aus.length = 0; k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe, z.phase], ['chilbi', 1, ERSTE, 'abend']); assert.ok(aus.some((m) => m.t === 'alles' && m.z.ort === 'chilbi'), 'alle erfahren vom Umzug'); assert.ok(z.gef.rost && !z.gef.pfanne1 && !z.gef.kasse && !z.car, 'an der Chilbi gibt es weder Pfannen noch Kasse noch Reisecar');
   k.beenden(false); assert.equal(z.ende.weiter, null); k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['chilbi', 2, ERSTE + 1]); k.beenden(false); assert.equal(z.ende.weiter, 'mensa'); k.befehl('a', { t: 'start' }); assert.equal(z.ort, 'mensa'); assert.ok(!z.gef.rost && z.gef.kessel1, 'in der Mensa ist der Rost weg');
 });

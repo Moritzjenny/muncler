@@ -8,7 +8,7 @@ import { BUH } from '../src/gemeinsam/daten.js';
 import { H, SAGT, HALTEN, alle, frei, haende, herum, preis, soll, stueck } from '../src/gemeinsam/proben/halten.js';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, dt = 1 / 30;
-const neu = (leute = 2, samen = 7) => { const e = [], k = new Kueche({ r: zufall(samen * 7919 + 13), senden: (an, m) => { if (m.e) e.push({ ...m, bei: m.bei ?? null, um: k?.z.t }); } }); for (let i = 0; i < leute; i++) k.beitreten('p' + i, 'Koch ' + i, i); k.umziehen('probe-halten'); k.anfangen(); amOrt('probe-halten'); return { k, z: k.z, e: (n) => e.filter((m) => m.e === n), alles: e }; };
+const neu = (leute = 2, samen = 7) => { const e = [], k = new Kueche({ r: zufall(samen * 7919 + 13), senden: (an, m) => { if (m.e) e.push({ ...m, bei: m.bei ?? null, um: k?.z.t }); } }); for (let i = 0; i < leute; i++) k.beitreten('p' + i, 'Koch ' + i, i); k.umziehen('probe-halten'); k.los(); amOrt('probe-halten'); return { k, z: k.z, e: (n) => e.filter((m) => m.e === n), alles: e }; };
 const laufe = (k, s, bis = () => false) => { for (let i = 0; i < s * 30 && !bis(); i++) k.schritt(dt); return bis(); }, gast = (z, f) => Object.values(z.gaeste).find(f), weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), an = (s, g, d = 0.9) => Object.assign(s, { raum: 's', x: g.x, z: g.z + d, w: Math.PI }), tun = (k, id, g, a) => k.befehl(id, { t: 'tun', z: 'g:' + g.id, a });
 /** Alle Kartoffeln: unterwegs, im Topf und auf dem Weg dorthin */
 const zahl = (k) => alle(k).length + k.zurueck.length + k.z.halten.imTopf;

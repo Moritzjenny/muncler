@@ -94,11 +94,6 @@ button:hover { filter: brightness(1.12); }
   </section>
 
   <section class="card">
-    <h2>Welche Überraschung gewählt wird</h2>
-    <table id="mottos"></table>
-  </section>
-
-  <section class="card">
     <h2>Geräte (zusammen gespielt)</h2>
     <table id="platforms"></table>
   </section>
@@ -141,8 +136,6 @@ const pad = n => String(n).padStart(2, "0");
 const dur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${pad(m)} min` : m ? `${m} min ${pad(s % 60)} s` : `${s} s`; };
 const day = t => { const d = new Date(t * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
 const clock = t => { const d = new Date(t * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const MOTTOS = { mond: "Vollmond", seife: "Frisch gebohnert", riesen: "Riesengemüse", zwillinge: "Zwillingstreffen", zug: "Der Nachtzug", espresso: "Fünf Espresso", band: "Verknotete Schürzen", dunkel: "Stromausfall", normal: "ganz normal" };
-const motto = m => m == null ? "–" : (m || "normal").split("+").map(x => MOTTOS[x] || x).join(" + ");
 const pannen = n => n === 1 ? "1 Panne" : `${n} Pannen`;
 const sterne = n => (n / 2).toLocaleString("de-CH") + " ★";
 const when = t => `${day(t)} ${clock(t)}`;
@@ -176,7 +169,7 @@ function describe(e) {
     case "server_start": return `Server gestartet (Version ${e.version})`;
     case "join": return `${e.name} kommt in die Küche ${e.raum}` + (e.platform ? ` (${e.platform})` : "");
     case "leave": return `${e.name} geht nach Hause (${dur(e.seconds)})`;
-    case "abend": return `Küche ${e.raum}: Abend ${e.abend} beginnt mit ${e.koeche} ${e.koeche === 1 ? "Koch" : "Köchen"}` + (e.motto ? ` (${motto(e.motto)})` : "");
+    case "abend": return `Küche ${e.raum}: Abend ${e.abend} beginnt mit ${e.koeche} ${e.koeche === 1 ? "Koch" : "Köchen"}`;
     case "abendEnde": return `Küche ${e.raum}: Abend ${e.abend} vorbei, ${sterne(e.sterne)}, Fr. ${e.geld}, ${e.bedient} Gäste satt, ${pannen(e.vertuscht)} vertuscht` + (e.zu ? " · GESCHLOSSEN" : "");
     case "allein": return `${e.name} kocht allein (Abend ${e.abend})`;
     case "alleinEnde": return `${e.name} hat Abend ${e.abend} allein geschafft: ${sterne(e.sterne)}, ${e.bedient} Gäste satt, ${pannen(e.vertuscht)} vertuscht`;
@@ -211,10 +204,8 @@ function render(d) {
 
   table("flaws", [{ label: "Makel (zusammen gespielt)" }, { label: "Gast sah es", num: true }, { label: "vertuscht", num: true }], d.flaws.map(r => [r.art, r.offen, r.vertuscht]));
 
-  table("evenings", [{ label: "Wann" }, { label: "Küche" }, { label: "Abend", num: true }, { label: "Sterne", num: true }, { label: "Kasse", num: true }, { label: "satt", num: true }, { label: "davongelaufen", num: true }, { label: "vertuscht", num: true }, { label: "Wünsche", num: true }, { label: "Überraschung" }],
-    d.evenings.map(r => [when(r.t), r.e === "alleinEnde" ? `${r.name} (allein)` : r.raum, r.abend, sterne(r.sterne), `Fr. ${r.geld}`, r.bedient, r.gegangen ?? "–", r.vertuscht, r.erfuellt ?? "–", motto(r.motto)]));
-
-  table("mottos", [{ label: "Überraschung" }, { label: "Abende", num: true }, { label: "Sterne im Schnitt", num: true }], (d.mottos || []).map(r => [motto(r.motto), r.n, sterne(Math.round(r.sterne / r.n * 10) / 10)]));
+  table("evenings", [{ label: "Wann" }, { label: "Küche" }, { label: "Abend", num: true }, { label: "Sterne", num: true }, { label: "Kasse", num: true }, { label: "satt", num: true }, { label: "davongelaufen", num: true }, { label: "vertuscht", num: true }, { label: "Wünsche", num: true }],
+    d.evenings.map(r => [when(r.t), r.e === "alleinEnde" ? `${r.name} (allein)` : r.raum, r.abend, sterne(r.sterne), `Fr. ${r.geld}`, r.bedient, r.gegangen ?? "–", r.vertuscht, r.erfuellt ?? "–"]));
 
   table("platforms", [{ label: "Gerät" }, { label: "Besuche", num: true }], d.platforms.map(r => [r.platform || "unbekannt", r.n]));
 

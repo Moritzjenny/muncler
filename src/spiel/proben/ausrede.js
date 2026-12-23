@@ -2,7 +2,7 @@
 // abgeschafft ist, die Schilder an den Stationen, wie viele bedient sind, und am Schluss die Stille mit Röbis letzter Frage. Regeln: ../../gemeinsam/proben/ausrede.js
 import { Group } from 'three';
 import { AUSREDEN, ANTWORTEN, W, hungrig, pommes } from '../../gemeinsam/proben/ausrede.js';
-import { FARBEN, MOTTOS } from '../../gemeinsam/daten.js';
+import { FARBEN } from '../../gemeinsam/daten.js';
 import { STATIONEN, PLAN } from '../../gemeinsam/grundriss.js';
 import { FARBE } from '../teilchen.js';
 import { foto } from '../bildchen.js';
@@ -39,7 +39,7 @@ body.ausr-still :is(.ausr-schilder,#sprache,#knoepfe,#tasten,#steuer,#hinweis,#m
 
 // ---------- Anzeige ----------
 let kasten = null, K = {}, welt = null, zeit = 0, spielzeit = 0, L = null, STELLEN = {}, drueben = null;
-const leer = () => ({ n: 0, seit: 0, verzug: 0, offen: false, zu: null, gewaehlt: false, krachUm: -9, schreckBis: -9, gehopst: new Set(), nicktBis: -9, bebtAb: 9e9, bebtBis: -9, zuege: 0, ansageWeg: false, tanztBis: -9, zeilen: new Map(), kommt: new Map(), naechste: 0, gelernt: false, geld: -1, rest: 0, zurueck: new Set(), plan: [], still: false, stillBis: 0, ichBis: 0, taste: null, fertig: 0, sperre: 1, frage: null, wen: null, motto: null });
+const leer = () => ({ n: 0, seit: 0, verzug: 0, offen: false, zu: null, gewaehlt: false, krachUm: -9, schreckBis: -9, gehopst: new Set(), nicktBis: -9, bebtAb: 9e9, bebtBis: -9, zuege: 0, ansageWeg: false, tanztBis: -9, zeilen: new Map(), kommt: new Map(), naechste: 0, gelernt: false, geld: -1, rest: 0, zurueck: new Set(), plan: [], still: false, stillBis: 0, ichBis: 0, taste: null, fertig: 0, sperre: 1, frage: null, wen: null });
 const farbe = (f) => (f === null || f === undefined ? '#7a6a4a' : '#' + (FARBEN[f]?.schuerze ?? 0x7a6a4a).toString(16).padStart(6, '0'));
 /** Dieselbe Farbe, aber heller: Auf der dunklen Tafel liest man das Blau sonst nicht */
 const hell = (f) => { if (f === null || f === undefined) return '#d8c9a4'; const n = FARBEN[f]?.schuerze ?? 0xd8c9a4, m = (s) => Math.round(((n >> s) & 255) * 0.55 + 255 * 0.45); return `rgb(${m(16)},${m(8)},${m(0)})`; };
@@ -131,14 +131,13 @@ function raeumen(w, bild) {
 }
 
 export const AUSREDE = {
-  einrichten(w, k, s) { welt = w; STELLEN = { ich: stellen(true), oben: stellen(false) }; drueben ??= PLAN.DURCH.gast; w.draht.ui.bild('m-zug');      // die Lokomotive auf der Ansage: jetzt fotografiert, nicht erst, wenn er kommt
+  einrichten(w, k, s) { welt = w; STELLEN = { ich: stellen(true), oben: stellen(false) }; drueben ??= PLAN.DURCH.gast; w.draht.ui.bild('nachtzug');      // die Lokomotive auf der Ansage: jetzt fotografiert, nicht erst, wenn er kommt
     BILD.ausrPommes ||= `<img src="${tuete(w)}" alt="">`; anzeigen(); leeren(); kasten.hidden = false; document.body.classList.add('ausrede'); },
-  weg(w) { leeren(); raeumen(null, -1); if (kasten) kasten.hidden = true; document.body.classList.remove('ausrede'); if (w?.draht) { document.getElementById('ansage').hidden = true; w.draht.ui.altesMotto = null; } },
+  weg(w) { leeren(); raeumen(null, -1); if (kasten) kasten.hidden = true; document.body.classList.remove('ausrede'); if (w?.draht) { document.getElementById('ansage').hidden = true; } },
   starr: (stand) => !!L?.still || (stand.z?.phase === 'abend' && stand.z.frage?.art === 'schluss'),
   schritt(w, dt, z, t) {
     welt = w; zeit = t; if (z.t < spielzeit - 1) leeren(); spielzeit = z.t; const ui = w.draht.ui;      // die Uhr springt zurück: Es ist eine neue Runde, auch wenn man den Anfang verpasst hat, weil die Verbindung weg war
     PLAN.DURCH.gast = w.ichSicht || L.still ? 9 : drueben;      // durch die Luke sieht man in der Ich-Sicht den ganzen Raum, von oben nur, wer davorsteht
-    if (L.motto !== z.motto) { L.motto = z.motto; ui.altesMotto = z.motto.map((x) => MOTTOS[x].name).join(' + '); }      // #motto ist hier verborgen: Sonst fotografierte die Oberfläche dafür mitten im Spiel ein Bild
     for (const x of L.plan.filter((p) => t >= p.ab)) { L.plan.splice(L.plan.indexOf(x), 1); x.tu(); } if (L.still) stille(z); if (L.still && z.phase !== 'abend' && t > (L.stillBis ||= t + 0.95)) laufen(); kasten.hidden = !(z.phase === 'abend' || L.still); if (z.phase !== 'abend') { if (L.taste && ui.frageTaste === L.taste) ui.frageTaste = null; return; }
     // Die Karte: Nach einem Krach bleibt es einen Augenblick still, dann fragt er
     const f = z.frage; if (f && f.n !== L.n) { L.n = f.n; L.seit = t; L.verzug = f.art === 'schluss' ? 0.5 : t - L.krachUm < 0.35 ? Math.min(0.55, (f.ab - z.t) * 0.45) : 0; if (f.art === 'schluss') erstarren(z); }

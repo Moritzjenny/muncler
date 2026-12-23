@@ -10,7 +10,7 @@ import { teller } from './hilfe/teller.mjs';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 / 30;
 function kueche(ort = 'ausfahrt', n = 2, samen = 7) {
-  const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push({ an, ...m }) }); ['Ada', 'Bea', 'Cem', 'Dea'].slice(0, n).forEach((name, i) => k.beitreten('p' + i, name, i)); k.einstellen({ ort, abend: 2, stufe: 0 }); k.los([]); if (k.z.hummer) k.z.hummer.kiste = 0; if (k.z.zwoelf) k.z.zwoelf = 0.1; k.z.lieferung = null;
+  const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push({ an, ...m }) }); ['Ada', 'Bea', 'Cem', 'Dea'].slice(0, n).forEach((name, i) => k.beitreten('p' + i, name, i)); k.einstellen({ ort, abend: 2, stufe: 0 }); k.los(); if (k.z.hummer) k.z.hummer.kiste = 0; if (k.z.zwoelf) k.z.zwoelf = 0.1; k.z.lieferung = null;
   return { k, z: k.z, ada: k.z.sp.p0, bea: k.z.sp.p1, aus, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
 }
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(i); i++) k.schritt(DT); };
@@ -22,7 +22,7 @@ const stelle = (s, raum, x, z) => { const p = freihalten(raum, { x, z }, 0.27); 
 
 test('Schuld: Es gilt an allen acht Orten, nicht in den Versuchen, und allein gibt es niemanden, auf den man zeigen kann', () => {
   for (const o of LEITER) assert.equal(regeln(o.id).schuld, true, o.id); for (const p of Object.values(PROBEN)) assert.equal(regeln(p.id).schuld, false, p.id);
-  const k = new Kueche({ r: zufall(3), senden: () => {} }); k.beitreten('p1', 'Bea', 0); k.einstellen({ ort: 'ausfahrt', abend: 2, stufe: 0 }); k.los([]); k.z.hummer.kiste = 0; const x = { k, z: k.z, bea: k.z.sp.p1, aus: [] }, g = gast(x), t = teller(g.gericht); t.teile.forEach((s) => { s.b = [3, 3, 3, 3, 3, 3]; }); t.sauce = []; x.bea.hand = t; k.servieren(g, x.bea); assert.ok(k.fragen.p1, 'gefragt wird trotzdem'); assert.equal(k.fragen.p1.bock, undefined);
+  const k = new Kueche({ r: zufall(3), senden: () => {} }); k.beitreten('p1', 'Bea', 0); k.einstellen({ ort: 'ausfahrt', abend: 2, stufe: 0 }); k.los(); k.z.hummer.kiste = 0; const x = { k, z: k.z, bea: k.z.sp.p1, aus: [] }, g = gast(x), t = teller(g.gericht); t.teile.forEach((s) => { s.b = [3, 3, 3, 3, 3, 3]; }); t.sauce = []; x.bea.hand = t; k.servieren(g, x.bea); assert.ok(k.fragen.p1, 'gefragt wird trotzdem'); assert.equal(k.fragen.p1.bock, undefined);
 });
 test('Schuld: «Das war Ada!», und Ada hat das Stück im Gesicht; dem Gast ist es danach egal, und er feilscht weiter', () => {
   const x = kueche(), { k, z, ada, bea } = x, g = gast(x), frage = serviert(x, g); assert.equal(frage.bock, 'Ada'); assert.equal(frage.namen.length, 3); const teile = g.teller.teile.length, sterne = z.sterne;

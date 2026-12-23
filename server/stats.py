@@ -185,7 +185,7 @@ def summary():
                  "json_extract(data, '$.sterne') AS sterne, json_extract(data, '$.geld') AS geld, "
                  "json_extract(data, '$.bedient') AS bedient, json_extract(data, '$.gegangen') AS gegangen, "
                  "json_extract(data, '$.vertuscht') AS vertuscht, json_extract(data, '$.erfuellt') AS erfuellt, "
-                 "json_extract(data, '$.motto') AS motto, json_extract(data, '$.zu') AS zu "
+                 "json_extract(data, '$.zu') AS zu "
                  "FROM events WHERE e IN ('abendEnde', 'alleinEnde') ORDER BY id DESC")
     flaws = {}
     for r in q("SELECT data FROM events WHERE e = 'teller'"):
@@ -194,13 +194,6 @@ def summary():
             for m in d.get(art) or []:
                 flaws.setdefault(m, {"art": m, "offen": 0, "vertuscht": 0})[art] += 1
     summe = lambda k: sum(x[k] or 0 for x in evenings)
-    # Was wählen die Köche, und wie gehen diese Abende aus? Vor Version 13 gab es noch keine Wahl (motto fehlt).
-    mottos = {}
-    for x in evenings:
-        for m in (x["motto"] or "normal").split("+") if x["motto"] is not None else []:
-            y = mottos.setdefault(m, {"motto": m, "n": 0, "sterne": 0})
-            y["n"] += 1
-            y["sterne"] += x["sterne"] or 0
 
     out = {
         "now": now,
@@ -219,7 +212,6 @@ def summary():
                      "SUM(e = 'allein') AS solo, SUM(e IN ('abendEnde', 'alleinEnde')) AS evenings FROM events "
                      "WHERE e IN ('join', 'allein', 'alleinEnde', 'abendEnde') GROUP BY d ORDER BY d DESC LIMIT 60"),
         "evenings": evenings[:40],
-        "mottos": sorted(mottos.values(), key=lambda x: -x["n"]),
         "flaws": sorted(flaws.values(), key=lambda x: -x["offen"] - x["vertuscht"]),
         "platforms": q("SELECT platform, COUNT(*) AS n FROM sessions GROUP BY platform ORDER BY n DESC"),
         "sessions": q("SELECT name, platform, start, end, seconds FROM sessions ORDER BY start DESC LIMIT 40"),

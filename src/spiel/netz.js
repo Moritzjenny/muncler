@@ -33,7 +33,7 @@ export class Stand {
 
 /** Allein: die Regeln laufen hier im Browser. */
 export class Allein {
-  constructor(stand, { name, farbe, stufe, abend, gehabt, kueche, ort }) { this.kueche = new Kueche({ senden: (an, m, ausser) => { if (ausser !== 'ich') stand.empfange(JSON.parse(JSON.stringify(m))); } }); this.kueche.inDieHalle({ stufe, ort, abend }); this.kueche.erinnere(gehabt); this.kueche.ausstatten(kueche); this.allein = true; this.rest = 0; this.pause = false; this.kueche.beitreten('ich', name, farbe); }
+  constructor(stand, { name, farbe, stufe, abend, kueche, ort }) { this.kueche = new Kueche({ senden: (an, m, ausser) => { if (ausser !== 'ich') stand.empfange(JSON.parse(JSON.stringify(m))); } }); this.kueche.inDieHalle({ stufe, ort, abend }); this.kueche.ausstatten(kueche); this.allein = true; this.rest = 0; this.pause = false; this.kueche.beitreten('ich', name, farbe); }
   sende(m) { this.kueche.befehl('ich', JSON.parse(JSON.stringify(m))); }
   schritt(dt) { if (this.pause) return; this.rest = Math.min(0.25, this.rest + dt); while (this.rest >= 1 / 30) { this.rest -= 1 / 30; this.kueche.schritt(1 / 30); } }
   ende() {}

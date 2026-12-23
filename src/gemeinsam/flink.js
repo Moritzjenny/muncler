@@ -6,7 +6,7 @@
 // und auf dem Server), und was dann geschieht (flinkTun, flinkSchritt; k ist die Küche). Die Zahlen dazu: GRIFF, ZACK und FLINK in daten.js.
 import { STATIONEN, PLAN } from './grundriss.js';
 import { ZUTATEN, GERICHTE, GAR, ZACK, FLINK, WUNSCH } from './daten.js';
-import { koerper, drehe, drehMal, drehungUm, dreheZurueck, braunVon, neuesStueck, strahl, tiefe, flach, zuGross, massstab, SORTEN, MAX_SCHNITTE, N_TEILER, D_TEILER, RIESE } from './form.js';
+import { koerper, drehe, drehMal, drehungUm, dreheZurueck, braunVon, neuesStueck, strahl, tiefe, flach, zuGross, massstab, SORTEN, MAX_SCHNITTE, N_TEILER, D_TEILER } from './form.js';
 import { MAX_TEILE, REICHWEITE, istGanz, passt, hatGeraet, spuelerFrei, steht, abstand, kelleDrin } from './aktionen.js';
 import { planen, bratStand, istGar, vorstufe, herdFrei } from './hinweis.js';
 import { rezept, pruefe } from './wuensche.js';
@@ -20,7 +20,7 @@ export const leererTeller = () => ({ art: 'teller', teile: [], sauce: [], salz: 
 
 // ---------- Der Griff in den Vorrat ----------
 /** So viele Stücke greift man hier auf einmal (ZUTATEN.hand, oder was der Ort will: GRIFF) */
-export const griff = (z, x) => { const n = datenVon(z.ort).GRIFF[x] ?? ZUTATEN[x].hand ?? 1; return regeln(z.ort).flink || ZUTATEN[x].portion ? n : Math.min(n, z.motto?.includes('riesen') && x !== 'steak' ? 1 : 2); };      // von Hand geschnitten haben mehr als zwei auf dem Brett keinen Platz (MAX_TEILE), vom Riesengemüse nur eines
+export const griff = (z, x) => { const n = datenVon(z.ort).GRIFF[x] ?? ZUTATEN[x].hand ?? 1; return regeln(z.ort).flink || ZUTATEN[x].portion ? n : Math.min(n, 2); };      // von Hand geschnitten haben mehr als zwei auf dem Brett keinen Platz (MAX_TEILE)
 
 // ---------- ZACK ----------
 const teilungen = new Map();
@@ -393,8 +393,8 @@ export function flinkTun(k, s, id, was, nur, fertig) {
   const z = k.z, st = STATIONEN[id], g = z.gef[id], h = s.hand, plan = () => planen(z); if (!st) return false;
   switch (was) {
     case 'nehmen': {
-      if (st.art !== 'vorrat' || ZUTATEN[st.zutat].sack) return false; const x = st.zutat, n = +nur || griff(z, x), riese = k.hat('riesen') && x !== 'steak' ? RIESE : 0;
-      s.hand = { art: 'stuecke', teile: Array.from({ length: n }, () => neuesStueck(k.nr++, x, k.sorte(x, SORTEN[x]) + riese)) }; if (n > 1) haeufeln(s.hand.teile, [], [0, 0], 0.06); fertig('nimmt', { n }); return true;
+      if (st.art !== 'vorrat' || ZUTATEN[st.zutat].sack) return false; const x = st.zutat, n = +nur || griff(z, x);
+      s.hand = { art: 'stuecke', teile: Array.from({ length: n }, () => neuesStueck(k.nr++, x, k.sorte(x, SORTEN[x]))) }; if (n > 1) haeufeln(s.hand.teile, [], [0, 0], 0.06); fertig('nimmt', { n }); return true;
     }
     case 'zack': {
       const hand = h?.art === 'stuecke', l = hand ? h.teile : g.teile, { teile, schnitte } = hieb(l, () => k.nr++), S = FLINK.springt, n = teile.length; if (!hand) g.teile = []; k.zaehle(s.id, 'schnitte', schnitte);
@@ -477,9 +477,9 @@ export function flinkSchritt(k, dt) {
   }
   if ((k.schliffUhr -= dt) < 0) { k.schliffUhr = 0.2; for (const id of PLAN.HEISS) if (!z.gef[id].feuer && warmHalten(z.gef[id])) k.neu('gef/' + id); for (const id of ['spuele', ...PLAN.PASS]) { const g = z.gef[id], s = z.sp[g?.wer]; if (g?.wer && s?.mini !== id && s?.tut?.z !== id) { g.wer = null; k.neu('gef/' + id); } } schliff(k); }      // wer gegangen ist, hält keinen Platz besetzt
 }
-/** Ein Teller, dem nichts mehr fehlt, gilt von selbst als angerichtet. Steht der Saucenspender da, gibt der die Sauce dazu, sobald ein voller Teller am Pass ist */
+/** Ein Teller, dem nichts mehr fehlt, gilt von selbst als angerichtet. Steht der Saucenspender da, gibt der mit regeln.flink auch die Sauce dazu, sobald ein voller Teller am Pass ist; sonst drückt man beim Anrichten auf seine Pumpe (Kueche.bSpender) */
 function schliff(k) {
-  const z = k.z; if (['schoepftisch', 'fest'].includes(regeln(z.ort).ausgabe) || !PLAN.PASS.length) return; const spender = hatGeraet(z, 'spender');
+  const z = k.z; if (['schoepftisch', 'fest'].includes(regeln(z.ort).ausgabe) || !PLAN.PASS.length) return; const spender = regeln(z.ort).flink && hatGeraet(z, 'spender');
   for (const b of planen(z).best) {
     const p = b.teller, t = p?.t; if (!t?.teile.length || t.fertig || !vollstaendig(t, b.r)) continue; const f = fehlt(t, b.g), hand = p.wo === 'hand', s = z.sp[p.wer]; if (f.hand || (!hand && p.wer)) continue;
     const sauce = f.was.filter((x) => x.startsWith('sauce')), id = hand ? PLAN.PASS.find((i) => abstand(z, s, i) < REICHWEITE) : p.wo; if (spender && sauce.length && id) { const wer = s || z.sp[t.von] || k.koeche[0]; if (!wer) continue; schliffDran(k, wer, t, sauce, id); t.fertig = false; k.ereignis('drauf', { z: id, wer: wer.id, was: sauce, spender: true }); f.was = f.was.filter((x) => !sauce.includes(x)); }

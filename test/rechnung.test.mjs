@@ -13,7 +13,7 @@ const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(1 / 30); };
 /** Die Torte ist verteilt, alle sind satt: Der vierte Akt fängt an. n Köche, der erste steht vor der Torte */
 function rechnung(n = 1, samen = 7, mehr = {}) {
-  const aus = [], fix = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fix.r ?? zf(), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: 12 }); k.los([]); const z = k.z, F = datenVon('hochzeit').FEST, R = F.rechnung;
+  const aus = [], fix = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fix.r ?? zf(), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i); k.einstellen({ stufe: 12 }); k.los(); const z = k.z, F = datenVon('hochzeit').FEST, R = F.rechnung;
   Object.assign(z.torte, { wo: 'platz', geschnitten: true, urteil: 'gut' }, mehr); z.fest.akt = 3; z.fest.stand = 1; for (const g of Object.values(z.gaeste)) if (g.torte) g.hat = true; const s = z.sp.p0; Object.assign(s, { raum: 's', x: PLAN.FEST.platz[0] + 0.35, z: PLAN.FEST.platz[1] + 0.85, w: Math.PI });
   assert.ok(rechnungAuf(k)); const g = z.gaeste[z.rechnung.wer], e = (name) => aus.filter((m) => m.e === name), drueck = (wer = 'p0', a = 'klack') => k.befehl(wer, { t: 'tun', z: 'tortenplatz', a }); return { k, z, s, g, F, R, B: z.rechnung, aus, fix, e, drueck, P: datenVon('hochzeit').FEILSCHEN, knopf: () => aktionen(z, s, 'tortenplatz')[0] };
 }

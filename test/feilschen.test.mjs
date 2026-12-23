@@ -15,7 +15,7 @@ const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 
 /** Die Raststätte in der zweiten Schicht (in der ersten sind alle Hasenfüsse, und der Hummer kommt). fest.r: Steht dort eine Zahl, würfelt die Küche nur noch diese */
 function kueche(ort = 'ausfahrt', { n = 1, samen = 7, abend = 2 } = {}) {
   const aus = [], fest = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fest.r ?? zf(), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i);
-  k.einstellen({ ort, abend, stufe: 0 }); k.los([]); return { k, z: k.z, s: k.z.sp.p0, aus, fest, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
+  k.einstellen({ ort, abend, stufe: 0 }); k.los(); return { k, z: k.z, s: k.z.sp.p0, aus, fest, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
 }
 const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(DT); };
 /** Ein Gast wartet auf sein Essen, und sonst kommt niemand mehr. figur: Wer er ist */
@@ -93,7 +93,7 @@ test('Am Tisch und mit der Glocke wird genauso gefeilscht', () => {
 test('Wer nie etwas sagt, verdient am wenigsten, wer es übertreibt, kaum mehr; frech lohnt sich, und es fällt öfter jemand um', () => {
   // Drei Köche mit denselben Händen. scheu: sagt nie «Teurer!». frech: bis es zittert. gierig: immer weiter
   const schicht = (art, samen) => {
-    const k = new Kueche({ r: zufall(samen * 977 + 11), senden: (an, m) => { if (m.t === 'e' && m.e === 'umgefallen') um++; } }); let um = 0, t = 0; k.beitreten('a', 'A', 0); k.einstellen({ stufe: 2 }); k.los([]); const R = new Anfaenger(k, 'a'), z = k.z;
+    const k = new Kueche({ r: zufall(samen * 977 + 11), senden: (an, m) => { if (m.t === 'e' && m.e === 'umgefallen') um++; } }); let um = 0, t = 0; k.beitreten('a', 'A', 0); k.einstellen({ stufe: 2 }); k.los(); const R = new Anfaenger(k, 'a'), z = k.z;
     while (z.phase === 'abend' && t < 700) { t += DT; R.schritt(DT); k.schritt(DT); if (art !== 'scheu') for (const g of Object.values(z.gaeste)) { const f = g.feil; if (!f || f.frage || f.faellt || f.auf) continue; const id = g.schiene && !g.sitzt ? g.platz : g.tisch; if (f.liegt) feilTun(k, z.sp.a, id, 'wecken'); else if (art === 'gierig' ? griff(f, z.t) > 0.05 : griff(f, z.t) > 0.55 && schreck(f, z.t, F) < 70 && !(f.um && f.n > 1)) feilTun(k, z.sp.a, id, 'klack'); } }
     return { geld: z.geld, um };
   }, summe = (art) => [1, 2, 3].map((s) => schicht(art, s)).reduce((a, b) => ({ geld: a.geld + b.geld, um: a.um + b.um })), scheu = summe('scheu'), frech = summe('frech'), gierig = summe('gierig');

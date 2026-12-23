@@ -17,7 +17,7 @@ schiefging) → servieren → der Gast schaut genau hin, vielleicht fragt er →
 2. **Physik.** Stücke kullern, rutschen, fliegen aus der Pfanne. Kollegen kann man packen und werfen.
 3. **Der Gegensatz.** Küche laut und hektisch, Saal ruhig und vornehm.
 4. **Die Küchenbesichtigung.** «Ich muss dem Küchenchef persönlich danken!» Dann haben alle Panik.
-5. **Jeder Abend ist anders verrückt.** Mal ist Vollmond und alles schwebt, mal seid ihr mit Gummiband zusammengebunden. Wer gut
+5. **Jeder Ort ist anders verrückt.** Mal hupt ein Reisecar, mal bläst die Blasmusik alles vom Rost, mal legt sich der Zug in die Kurve. Wer gut
    kocht, soll trotzdem in Schwierigkeiten kommen.
 6. **Schuldfragen.** «WER HAT DENN DIESE KARTOFFEL GESCHNITTEN?!» «Mach einfach Sauce drüber!»
 7. **Sich gegenseitig plagen.** Mit dem, was gerade in der Hand ist: Löscherschaum ins Gesicht, Mopp zwischen die Füsse, ein Schluck

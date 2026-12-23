@@ -8,7 +8,7 @@ import { STILLE, tableau } from '../src/gemeinsam/proben/stille.js';
 import { koerper, neuesStueck } from '../src/gemeinsam/form.js';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, dt = 1 / 30;
-const neu = (leute = 2, samen = 7) => { const e = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => { if (m.e) e.push(m); } }); for (let i = 0; i < leute; i++) k.beitreten('p' + i, 'Koch ' + i, i); k.umziehen('probe-schnitzel'); k.anfangen(); amOrt('probe-schnitzel'); return { k, z: k.z, e: (n) => e.filter((m) => m.e === n) }; };
+const neu = (leute = 2, samen = 7) => { const e = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => { if (m.e) e.push(m); } }); for (let i = 0; i < leute; i++) k.beitreten('p' + i, 'Koch ' + i, i); k.umziehen('probe-schnitzel'); k.los(); amOrt('probe-schnitzel'); return { k, z: k.z, e: (n) => e.filter((m) => m.e === n) }; };
 const laufe = (k, s, bis = () => false) => { for (let i = 0; i < s * 30 && !bis(); i++) k.schritt(dt); return bis(); }, gast = (z, f) => Object.values(z.gaeste).find(f), an = (z, id, g) => { const q = STATIONEN[g.tisch]; Object.assign(z.sp[id], { raum: 's', x: q.x + 0.9, z: q.z + 0.6 }); }, tun = (k, id, z, a) => k.befehl(id, { t: 'tun', z, a });
 const alle = (k) => { let n = 0; for (const s of Object.values(k.z.sp)) if (istEs(s.hand)) n += s.hand.teile.length; for (const g of Object.values(k.z.gaeste)) n += (g.hat ? 1 : 0) + (g.hut ? 1 : 0) + (g.teller?.teile?.length || 0); for (const f of k.fluege) if (istEs(f.ding)) n++; for (const b of Object.values(k.z.boden)) if (istEs(b.ding)) n++; return n; };
 /** Der erste Gast kaut, und der erste Koch hat ihm das Schnitzel weggezogen */

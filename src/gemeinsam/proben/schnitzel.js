@@ -240,7 +240,7 @@ const HAKEN = {
 export const SCHNITZEL = versuch(CUISINE, {
   id: 'probe-schnitzel', name: 'Das Wanderschnitzel', art: 'Versuch 2', kurz: 'Ein einziges Schnitzel, und alle wollen es. Wer kaut, hat die Augen zu: wegziehen, werfen, weiterverkaufen!', speisen: ['wa_schnitzel'], haken: HAKEN,
   ankunft: 'Es ist unser einziges Schnitzel. Wer kaut, hat die Augen zu.',
-  regeln: { sterne: false, karten: false, wuensche: false, kritiker: false, hummer: false, kontrolle: false, wein: false, laden: [] },
+  regeln: { sterne: false, wuensche: false, kritiker: false, hummer: false, kontrolle: false, wein: false, laden: [] },
   daten: { ABEND: { ...ABEND, dauer: 3600, tische: [0, 14, 14, 14, 14] } },
 });
 export const TELLERVOR = VOR;

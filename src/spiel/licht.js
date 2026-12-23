@@ -7,15 +7,15 @@ import { Data3DTexture, DataUtils, HalfFloatType, LinearFilter, Material, Matrix
 const vier = () => Array.from({ length: 4 }, () => new Vector4());
 /** Von allen Werkstoffen gemeinsam benutzt: einmal ändern, überall wirksam */
 export const LICHT = {
-  zeit: { value: 0 }, dunkel: { value: 0 }, luft: { value: 1 },      // luft: wie stark man Strahlen, Lichtkegel und Staub sieht (dunst.js)
-  duester: { value: 0 }, lampen: { value: Array.from({ length: 10 }, () => new Vector4()) },      // Stromausfall und Tunnel: wie dunkel es ist, und wo noch Kerzen und Lampen brennen (x, y, z, Kraft)
+  zeit: { value: 0 }, luft: { value: 1 },      // luft: wie stark man Strahlen, Lichtkegel und Staub sieht (dunst.js)
+  duester: { value: 0 }, lampen: { value: Array.from({ length: 10 }, () => new Vector4()) },      // Tunnel: wie dunkel es ist, und wo noch Lampen brennen (x, y, z, Kraft)
   sonneZur: { value: new Vector3(0, 1, 0) }, sonneFarbe: { value: new Vector3() }, fenster: { value: vier() }, fensterArt: { value: vier() }, fensterZahl: { value: 0 },
   sonden: { value: null }, sondenVon: { value: new Vector3() }, sondenBis: { value: new Vector3(1, 1, 1) }, sondenZahl: { value: new Vector3(2, 2, 2) }, sondenMittel: { value: 1 }, sondenKraft: { value: 0 }, sondenHell: { value: 1 }, zumRaum: { value: new Matrix4() },
 };
 const SONNE = ['sonneZur', 'sonneFarbe', 'fenster', 'fensterArt', 'fensterZahl'], SONDEN = ['sonden', 'sondenVon', 'sondenBis', 'sondenZahl', 'sondenMittel', 'sondenKraft', 'sondenHell', 'zumRaum', 'duester', 'lampen'];
 const nimm = (l) => Object.fromEntries(l.map((k) => [k, LICHT[k]]));
 /** Die Angaben zur Sonne als Uniforms, dazu die Uhr (für dunst.js) */
-export const sonnenUniforms = () => nimm([...SONNE, 'zeit', 'dunkel', 'luft']);
+export const sonnenUniforms = () => nimm([...SONNE, 'zeit', 'luft']);
 /** Was die gebackenen Räume selbst davon brauchen (raum.js) */
 export const raumUniforms = () => nimm([...SONNE, 'zeit', 'sonden', 'sondenVon', 'sondenBis', 'sondenZahl', 'sondenMittel']);
 

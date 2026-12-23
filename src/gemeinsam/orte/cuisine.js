@@ -1,5 +1,5 @@
 // Ort 8 von 8: die Muncler Cuisine, das Finale. Das ist das Spiel bis Version 15: Karte mit 13 Gerichten, Sonderwünsche, Wein, Kritiker,
-// Hummer, Küchenbesichtigung, Überraschungskarten, alle Geräte. Ab hier geht es endlos weiter. Bilder: docs/bilder/orte/08-Muncler-Cuisine/.
+// Hummer, Küchenbesichtigung, alle Geräte. Ab hier geht es endlos weiter. Bilder: docs/bilder/orte/08-Muncler-Cuisine/.
 import { GAESTE, GERAETE } from '../daten.js';
 
 export const CUISINE = {

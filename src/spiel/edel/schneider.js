@@ -11,7 +11,6 @@ function werkstoff(b, o = {}) {
   return new MeshStandardMaterial({ map: bild(b.farbe, true), normalMap: bild(b.normal), roughnessMap: orm, metalnessMap: orm, aoMap: orm, roughness: 1, metalness: 1, ...o });
 }
 const stoffe = {}, NACKT = new MeshStandardMaterial({ color: 0xb01c22, roughness: 0.4 });
-export function spiegelnEdel(hell) { for (const s of Object.values(stoffe)) s.envMapIntensity = 0.8 * (0.2 + 0.8 * hell); }
 const kleid = (look, b, r) => (stoffe[look] ||= werkstoff(b, { envMap: umgebung(r), envMapIntensity: 0.8 }));
 /** Rechnet Farbe, Relief und Spiegelung im Voraus, in einem eigenen Thread. Danach geht anziehen sofort */
 export const maschineVoraus = async (r, look = 'glanz') => { if (!stoffe[look]) kleid(look, await schneiderAuspacken(look), r); };

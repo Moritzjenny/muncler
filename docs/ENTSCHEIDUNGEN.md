@@ -86,12 +86,12 @@ erlebt *weniger*: Die Teller bekamen fast nur noch Note 10, also keine Pannen, k
 Darum gilt: **Können darf nie zur Routine werden.** Nicht mehr Gäste oder weniger Zeit machen es länger lustig, sondern Abende, an denen dieselben
 Handgriffe plötzlich anders gehen.
 
+Bis Version 21 gab es dafür Karten: Vor jedem Abend im Finale stimmte man ab, was heute verrückt spielt (Vollmond, Seife, Nachtzug, Gummiband …). **Seit Version 22 sind sie weg**,
+Moritz fand sie mässig und will sie nicht weiterentwickeln. Die Abwechslung kommt vom Ort, von den Gästen, vom Feilschen und von den Geräten. Was davon Versuch 4 «Das war nur der Zug»
+braucht, lebt nur noch dort (`z.verrueckt`, `src/spiel/abend.js`). Nicht wieder einführen, ohne ihn zu fragen.
+
 | Entscheid | Grund |
 |---|---|
-| Jeder Abend ab dem zweiten hat eine Überraschung, die **Physik oder Körper** verändert (Mond, Seife, Zug, Espresso, Gummiband, Dunkelheit, Riesengemüse) | die Physik ist das, was lustig ist. Ein neues Verhalten gilt für alle Minispiele und Gerichte auf einmal, ein neues Gericht nur für sich |
-| Die Köche **wählen aus drei Karten und stimmen ab**, bei Gleichstand das Los | schon das Aushandeln ist lustig, und man ist selber schuld. Eine Karte für einen normalen Abend liegt immer dabei |
-| Wer Schwieriges wählt, bekommt mehr Geld, und die Gäste haben mehr Geduld | es soll wilder werden, nicht strenger. Mit Blechköchen geprüft, einzeln und in allen 28 Paaren: geübte holen 5 Sterne, umständliche allein im Schnitt 4.7. Am schwierigsten sind Paare mit «Fünf Espresso» (3.7) |
-| Ab Abend 8 zwei auf einmal | aus 8 Überraschungen werden 28 verschiedene Abende (allein 21), ohne neuen Inhalt. Vorher lernt man sie einzeln kennen, und an jedem Abend von 2 bis 8 ist etwas neu |
 | **Sonderwünsche** der Gäste (Turm, Herz, Monogramm, Gesicht …) | dasselbe Gericht ist jedes Mal eine andere Aufgabe, und das Ergebnis sieht man auf dem Foto in der Zeitung |
 | Vier neue Gerichte, eines je Abend von 4 bis 7 | etwas, worauf man sich freut. Sie brauchen nur vorhandene Zutaten und Minispiele |
 | **Ein Titel für jeden Koch**, Rekord, Titelsammlung, Vorschau auf morgen | zu zweit redet man danach darüber, wer der «Saucenbaron» war. Und es gibt einen Grund, noch einen Abend zu beginnen |
@@ -100,11 +100,8 @@ Handgriffe plötzlich anders gehen.
 Was dabei gemessen wurde:
 
 - **Turm:** Ein hingeworfener Teller ist von selbst 12 bis 20 cm hoch. Darum hat jedes Gericht sein eigenes Ziel, das von selbst fast nie
-  erreicht wird und mit ruhiger Hand gut. Suppen, Frites und Carpaccio haben keines. Bei «Frisch gebohnert» wünscht sich niemand einen Turm.
+  erreicht wird und mit ruhiger Hand gut. Suppen, Frites und Carpaccio haben keines.
 - **«Alles in einem Kreis»** war als Wunsch geplant und ist gestrichen: Die Stücke brauchen mehr Platz, als ein hübscher Kreis hergibt.
-- **Nachtzug:** In der ersten Fassung flog über die Hälfte aus der Pfanne. Jetzt hüpft alles, verloren geht fast nichts.
-- **Gummiband:** Wer arbeitet, hält den anderen fest. Zieht der weiter, reisst es einen nach einer halben Sekunde aus der Arbeit. Anfangs
-  riss es nie, dann kam der Kollege gar nicht zu den hinteren Tischen.
 - **Hinweise:** Wollen zwei Gäste dieselbe Zutat verschieden klein, zählt nur die Bestellung, der das Stück gehört. Sonst schickte der Pfeil
   einen endlos zwischen «nehmen» und «aufs Brett» hin und her.
 
@@ -225,7 +222,7 @@ einen Schwips verpassen, und wer beim Einschenken erschreckt wird, giesst dem Ga
 | Ein ganzer Baum in der Ferne ist eine einzige Karte, die sich zur Kamera dreht | zwei Dreiecke statt vierzig, und er sieht trotzdem nach Baum aus |
 | Langsame Geräte bekommen zuerst weniger Bildpunkte, dann schlichte Räume (`guete.js`). Ohne Grafikkarte startet das Spiel gleich leicht | der Lauf auf GitHub zu `86a864f` war rot, weil dort ein Prozessor zeichnet: Nach 30 Sekunden stand die Mensa noch still |
 | Jedes Muster im Raum (Kacheln, Holz, Schnee …) hat sein eigenes kleines Shader-Programm, und nur Flächen, auf die je Sonne fällt, rechnen Sonnenflecken (`raum.js`: `raumStoff`, `ordne`, `sonnige`) | in EINEM Programm mit zwanzig «wenn … sonst» rechnete die Grafikkarte für jeden Bildpunkt fast alle Zweige. Gemessen auf einem M4 bei 2160 × 1215: Hüttenküche 84 ms je Bild, aufgeteilt 8 ms, Finale 44 und jetzt 6. **Nach jeder Änderung an diesem Shader messen:** `TEMPO=1 node test/browser/fotos.mjs build/fotos/tempo` |
-| Im Stromausfall und im Tunnel ist es auch für Köche, Teller und Pfannen nur bei Kerzen und Lampen hell (`licht.js`: `duester`, `lampen`), mit einem kleinen Rest überall | vorher leuchteten goldene Ränder im Dunkeln, und in der Ich-Sicht zählte die Kerze auf dem eigenen Hut nicht mit. Der Rest bleibt, weil man die Pfanne finden können muss |
+| Im Tunnel ist es auch für Köche, Teller und Pfannen nur bei den Lampen hell (`licht.js`: `duester`, `lampen`), mit einem kleinen Rest überall | vorher leuchteten goldene Ränder im Dunkeln, und in der Ich-Sicht zählte die Kerze auf dem eigenen Hut nicht mit. Der Rest bleibt, weil man die Pfanne finden können muss |
 | Blick schräg von oben, in beiden Räumen gleich. **Die Schwingtür ist in der Küche oben und im Saal unten im Bild** | Moritz: Der Saal war «wie auf dem Kopf», das dreht «auch die Steuerung». Jetzt liegt der Saal einfach oberhalb der Küche, und dieselbe Taste führt durch die Tür weiter |
 | Wand, Schwingtür und Durchreiche vorne im Saal sind auf Knie- bis Hüfthöhe abgeschnitten, davor liegt ein Streifen Küchenboden | sie stehen zwischen Kamera und Gästen; so sieht man darüber hinweg und weiss doch, wo es in die Küche geht |
 | Gäste kommen hinten in der Mitte herein: Windfang mit rotem Vorhang und Blick auf die Nacht | Schriftzug, Ente und goldener Rahmen wie im Konzeptbild bleiben; der Vorhang verhindert, dass man den Eingang für die Küchentür hält |
@@ -283,7 +280,7 @@ Die Instrumente und Geräusche entstehen im Browser (`ton.js`). Die Noten stehen
 | Kleine Aussetzer misst man in Safaris Browserkern, in der Ich-Sicht und immer abwechselnd mit der alten Seite (`ruckler.mjs`, `KERN=webkit SICHT=ich`) | Safari und Chrome stocken an verschiedenen Stellen, und in der Ich-Sicht sieht man es am ehesten. Ein einzelner Lauf sagt wenig: Was sonst noch läuft, macht mehr aus als jede Änderung. Darum zählt vor allem, was die Seite selbst gerechnet hat |
 | Fällt ab und zu ein Bild aus, wird das Bild höchstens 15 % gröber (scharfe Bildschirme: 25 %), und nur, wenn es danach wirklich seltener ausfällt | Flüssig und schön: Weniger Bildpunkte helfen nur, wenn die Grafikkarte die Bremse ist. Ist der Computer sonst beschäftigt, bliebe es sonst umsonst verschwommen |
 | Der Entwicklungsserver schaut jede Sekunde nach Änderungen | `fs.watch` ist nicht überall verlässlich |
-| Was ein Motto ändert, steht an zwei Orten: Regeln in `kueche.js` (`this.hat('mond')`, `this.mal('lohn')`), Figur, Bild und Ton in `abend.js` | so bleibt der Rest des Spiels frei von Sonderfällen. Ein neues Motto ist ein Eintrag in `MOTTOS`, ein Bild in `bildchen.js` und die Wirkung an einem der beiden Orte |
+| Was die verrückte Welt von Versuch 4 ändert, steht an zwei Orten: Regeln in `kueche.js` (`this.hat('mond')`), Figur, Bild und Ton in `abend.js` | so bleibt der Rest des Spiels frei von Sonderfällen |
 | Ob ein Wunsch erfüllt ist, rechnet `wuensche.js` aus der Lage der Stücke, im Browser (Anzeige) und auf dem Server (Wertung) gleich | es zählt genau das, was man beim Anrichten gesehen hat |
 | Hochladen: zuerst der Server, dann die Webseite. Die Skripte bauen selbst und vergleichen die Versionen | bei Version 12 lief einige Minuten die neue Seite mit dem alten Server, und zu zweit ging nichts |
 | Prüfungen mit Blechköchen, die den Hinweisen folgen | ein ganzer Abend ist in Sekunden durchgespielt; hängt einer fest, stimmt etwas mit Hinweis oder Regeln nicht |
@@ -305,7 +302,7 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Zweimal geht es wegen Umständen zurück (Raststätte → Wurstwagen, Hochzeit → Billette abkochen im Zug) | Moritz: «es kann auch sein, dass wir mal einen Schritt zurück müssen». Beide Male folgt gleich darauf das Glück |
 | Jeder Ort hat einen anderen Ablauf und eine andere Küche, höchstens ein neues Minispiel und einen Kniff, der sich ankündigt | Moritz: «nicht nur Skin Changes … wirklich andere Prozesse, andere Twists (nicht zu mühsame)» |
 | 2, 2, 2, 3, 2, 1, 2 Abende, dann endlos im Finale | Moritz liess es offen («so dass es Sinn macht»). Zwei Abende zeigen einen Ort und seinen Kniff; die Beiz braucht drei für den Stammtisch, das Fest ist ein einziger langer Abend |
-| Die Überraschungskarten gibt es erst im Finale; ihre Mechaniken kommen vorher als Eigenheit eines Orts wieder (Beben als Kurve, Stromausfall als Tunnel) | Moritz fand die Karten «mässig»; so ist der Ort die Abwechslung, und Gebautes wird wiederverwendet |
+| Was an den Überraschungskarten gut war, lebt als Eigenheit eines Orts weiter (das Beben als Kurve, der Stromausfall als Tunnel). Die Karten selbst gibt es seit Version 22 nicht mehr | Moritz fand sie «mässig»; der Ort ist die Abwechslung |
 | Die Überfahrt zwischen den Orten (Minivan, Helikopter, Boot) kommt später als eigenes Spiel | Moritz: «kommt dann in V17 oder so». Version 17 ist jetzt die Lagerhalle, siehe unten |
 | Es bleibt überall bei zwei Räumen `k` (Küche) und `s` (Gäste); der Grundriss wird eine Tabelle je Ort | `'k'` und `'s'` stehen an rund 170 Stellen; Tür, Klappe und Durchreiche sind dasselbe in anderer Form |
 | Zwei Agenten, getrennt nach Dateien: Der zweite baut die Figuren (`src/spiel/orte/<id>/figuren.js`, `figuren.js`, Stimmen), der erste alles andere. Abmachung ist der Schlüssel `figur` in `src/gemeinsam/orte/<id>.js` | Moritz: Der andere Agent soll «parallel schon die Charaktere» bauen, ohne Konflikte. Fehlt eine Figur noch, steht der Baron da |
@@ -383,7 +380,7 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Berghütte: Alle Regeln stehen in `src/gemeinsam/huette.js` und hängen sich als `HUETTE_REGELN` an die `Kueche`; `kueche.js`, `aktionen.js` und `hinweis.js` rufen sie an wenigen Stellen | Hütte und Hochzeit wurden gleichzeitig gebaut: So blieben die Änderungen an den gemeinsamen Dateien klein |
 | Berghütte: Das Schweizerkreuz steht nur auf der Gondel; Wimpel sind abwechselnd rot und weiss, Tassen und Caquelon schlicht rot | Moritz wünschte schon früher «etwas weniger Schweizer Krüzli»; an vier Stellen in einer Hütte war es zu viel |
 | Speisewagen: Die Regeln der Fahrt stehen in einer eigenen Datei (`src/gemeinsam/fahrt.js`), `kueche.js`, `aktionen.js` und `hinweis.js` rufen sie nur je mit einer Zeile, wenn der Ort `daten.FAHRT` hat | wie bei der Hochzeit (`fest.js`): Gleichzeitig entstand die Berghütte in denselben Dateien, und so kommen sich die Änderungen nicht in die Quere. Die `Kueche` bleibt lesbar |
-| Speisewagen: Der Wagen steht still, es fährt das Bühnenbild (Landschaft in Abschnitten, die nach 96 m wiederkommen, Perron, Tunnel). Dunkel wird es im Tunnel mit dem Schalter des Stromausfalls (`raum.js`: `dunkel` und `lampen`) | das gebackene Licht bleibt gültig, und es braucht keine zweite Fassung der Räume. Die Lichtinseln um Tisch- und Deckenlampen gab es für den Stromausfall schon |
+| Speisewagen: Der Wagen steht still, es fährt das Bühnenbild (Landschaft in Abschnitten, die nach 96 m wiederkommen, Perron, Tunnel). Dunkel wird es im Tunnel mit einem Schalter (`raum.js`: `dunkel` und `lampen`) | das gebackene Licht bleibt gültig, und es braucht keine zweite Fassung der Räume. |
 | Speisewagen: Die Geduld der Gäste ist der Fahrplan. Jeder hat ein Ziel, das über seinem Kopf steht, und oben rechts steht, wer am nächsten Halt aussteigt | «Nie strafen, was man nicht kommen sah»: Man weiss von der ersten Sekunde an, wann jeder geht. Aus der Reihenfolge wird eine Entscheidung (zuerst, wer als Nächster aussteigt), und das ist ein anderer Ablauf als an jedem Ort davor |
 | Speisewagen: Gäste steigen nur an den Halten zu, alle aufs Mal; für die Suppe braucht es noch zwei Halte, sonst wird es Torte | die Halte geben der Fahrt einen Takt aus Schub und Ruhe, und dazwischen liegen die Kurven. Niemand bestellt etwas, wofür die Strecke nicht mehr reicht |
 | Speisewagen: Kurven stehen im Fahrplan (Zufall sind nur die Seite und ± 3 Sekunden) und kündigen sich 3,2 Sekunden vorher an | die Zeit reicht, um stehen zu bleiben, das Brett zu bewachen oder etwas aufzuheben. So ist die Kurve ein Kniff, den man lernt, und keine Strafe |
@@ -421,25 +418,28 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 
 | Entscheidung | Warum |
 |---|---|
-| Ein Druck ist ein ganzer Handgriff: Ein Hieb schneidet alles, ein Griff in die Kiste reicht für mehrere Teller | der spannende Augenblick ist der Gast vor seinem Teller. Bis dahin waren es zu viele gleiche Handgriffe, und beim zehnten Teller war es Arbeit |
-| Die Minispiele bleiben, als zweiter Knopf («Von Hand …») | sie sind gut, solange man sie will. Für schöne Teller, Sonderwünsche und den Hobel braucht es sie weiterhin |
-| Jeder Handgriff knallt: Splitter, Spritzer, ein eigener Klang, und was man nimmt, fliegt einem in die Hand | was schnell geht, darf nicht nach nichts aussehen. Ein Hieb soll Spass machen, auch der hundertste |
-| Kürzere Schichten mit mehr Gästen an den ersten zwei Orten, und Aufschub, sobald mehr warten, als Köche da sind (`ABEND.atem`) | die schnelle Küche stand sonst die halbe Zeit herum. Der Aufschub hält es für Ungeübte spielbar, ohne dass Geübte etwas davon merken |
+| Ein Druck ist ein ganzer Handgriff, die Minispiele sind der zweite Knopf | **war falsch, seit Version 22 zurückgenommen** (siehe unten): Es nahm dem Spiel genau das weg, was daran lustig ist |
+| Jeder Handgriff hat seinen Klang, und was man nimmt, fliegt einem in die Hand | was schnell geht, darf nicht nach nichts aussehen |
+| Kürzere Schichten mit mehr Gästen an den ersten zwei Orten, und Aufschub, sobald mehr warten, als Köche da sind (`ABEND.atem`) | es soll etwas los sein. Der Aufschub hält es für Ungeübte spielbar, ohne dass Geübte etwas davon merken |
 | Die Anzahlungen steigen steiler (300 bis 15'000 Franken) | mit der schnellen Küche verdient man mehr. Gemessen wird immer dasselbe: Freche Köche sollen drei Mal so schnell oben sein wie jemand, der nur Pommes verkauft |
 | Dem Kollegen die Schuld geben ist eine Antwort wie die andern, aber sie kostet etwas, das man sieht: Der Gast wirft | zu zweit lacht man am meisten übereinander. Der Verrat ist klein, sofort sichtbar und hat eine Antwort (ausweichen), und die Rache ist eingebaut: Wieder petzen darf erst, wer selbst verpetzt worden ist |
 | Der Wurf fliegt eine feste Bahn und trifft den Ersten, der darin steht | so trifft es oft den, der gepetzt hat. Das versteht jeder ohne Erklärung, und beim zweiten Mal springen beide zur Seite |
 | Das Eckbild zeigt, was der andere gerade anrichtet, live und klein | gelacht wird nur über das, was beide im selben Augenblick sehen, und einer steht immer am Herd |
 | Wer umfällt, kommt mit Bild an die Wand (56 Leute), und am Preiszettel sieht man, wer noch fehlt | ein Ziel, das über die Schicht hinausgeht und nichts mit Fleiss zu tun hat: Man geht für einen neuen Gast ein Risiko ein, das man sonst liesse. Das Bild ist jedes Mal ein eigenes, und in der Halle lacht man noch einmal |
 | Die Wand bringt kein Geld und gehört jedem Browser für sich | sie soll niemanden zu etwas zwingen, und der Server muss nichts Neues speichern |
-| In den Versuchen gilt nichts davon ausser den schnellen Handgriffen | ein Versuch soll eine Frage beantworten, nicht drei |
+| In den Versuchen gilt nichts davon | ein Versuch soll eine Frage beantworten, nicht drei |
 
-## Der letzte Gast und drei neue Geräte (Version 22)
+## Von Hand, ohne Karten, und der letzte Gast (Version 22)
 
 | Entscheidung | Warum |
 |---|---|
 | Nach Feierabend kommt noch genau ein Gast, und er zahlt das Doppelte | Bisher endete eine Schicht damit, dass man wartete, bis alle aufgegessen hatten. Woran man sich nachher erinnert, ist der Schluss: Jetzt ist es ein Gast, ein Teller, und alle schauen zu |
 | Bei ihm zählt «Teurer!» wieder einfach, obwohl Ladenschluss ist | doppelter Preis und doppelte Schritte zusammen hiess: beim zweiten Druck liegt er schon. Mit kleinen Schritten sind es drei bis fünf Entscheidungen statt einer |
 | Er kommt erst, wenn höchstens noch einer auf sein Essen wartet | allein soll er kein Stress obendrauf sein, und warten soll auch niemand auf ihn |
+| **Schneiden, braten, rühren, schöpfen, anrichten und abwaschen macht man von Hand, immer. Es gibt keinen Knopf, der das überspringt, und keinen Schalter dafür** | Das war von Anfang an die Idee, und Moritz hat daran erinnert: «dass es eben lustig ist mit Physik zu schneiden und so, dass man das halt machen muss». Wer es überspringen kann, überspringt es, und dann bleibt nur Laufen und Drücken. **Solche Grundsätze nie ändern, ohne ihn zu fragen** |
+| Abgekürzt wird nur Laufen und Tragen: zwei Stück auf einmal, ein Schnitt trifft beide, eine Portion samt Teller, die Beilage im Vorbeigehen | gegen das Eintönige hilft, seltener hin und her zu gehen. Je Teller sind es noch sechs bis acht Druck auf `E` statt vierzehn bis sechzehn, und die Minispiele bleiben alle |
+| An Raststätte und Chilbi lassen die Gäste wieder mehr Zeit (vier Minuten, allein alle 30 Sekunden einer), und die Fritteusen dort bräunen langsamer | das Tempo von Version 21 war auf die schnelle Küche eingestellt |
+| Die Überraschungskarten im Finale sind ganz weg, samt Abstimmung, Statistik und Texten | Moritz: «kannst du komplett entfernen». Siehe «Kein Abend wie der andere» |
 
 ## Die Lagerhalle (Version 17)
 

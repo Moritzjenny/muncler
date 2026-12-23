@@ -13,10 +13,8 @@ import { Vorwaermer } from './vorwaermen.js';
 import { bildchenVoraus } from './bildchen.js';
 import { LICHT, scheinAn } from './licht.js';
 import { dunst } from './dunst.js';
-import { spiegeln } from './stoffe.js';
-import { spiegelnEdel } from './edel/schneider.js';
-import { dingeAnziehen, musterDing, spiegelnDinge } from './edel/dinge.js';
-import { Figur, Hummer, bodenschatten, kerze } from './figuren.js';
+import { dingeAnziehen, musterDing } from './edel/dinge.js';
+import { Figur, Hummer, bodenschatten } from './figuren.js';
 import { festDing, FEST_HAND } from './orte/hochzeit/dinge.js';
 import { zugDing } from './orte/zug/dinge.js';
 import { Haufen, TellerBild, tellerNetz, tablettNetz, aufTabletts, hatDressing, TELLERHOEHE } from './essen.js';
@@ -37,7 +35,7 @@ const hilf = new Object3D();
 const hoehe = (x, z) => PLAN.HOCH?.(x, z) || 0;
 const gr = (eltern, x = 0, y = 0, z = 0) => { const g = new Group(); g.position.set(x, y, z); eltern.add(g); return g; };
 export const PFANNE_H = 0.8;                       // Höhe des Pfannenbodens
-const HINTERGRUND = 0x24140e, NACHT = 0x12152a, DUNKEL = 0x080505;
+const HINTERGRUND = 0x24140e, NACHT = 0x12152a;
 // Ich-Sicht: Augenhöhe. Die Köche sind klein (Augen auf 1,1 m, darüber die Mütze): Von hier sieht man Kollegen und Gästen ins Gesicht und doch auf die Arbeitsfläche
 const AUGE = 1.36;
 /** Wo auf dem Tisch das Weinglas steht (vom Tisch aus: nach rechts, nach vorne) */
@@ -96,7 +94,7 @@ export class Welt {
     this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.raum = 'k'; this.ort = this.planOrt = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
     this.teilchen = new Teilchen(); this.szene.add(this.teilchen); this.feil = new Feilbild(this); this.eckbild = new Eckbild(this); this.kundschaft = new Kundschaft(this); this.schuld = new Schuldbild(this); this.luxus = new Luxusbild(this);
     this.figuren = new Map(); this.gaeste = new Map(); this.tabletts = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.hilfQ = new Quaternion(); this.angekommen = null; this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
-    this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.mottos = []; this.zuglicht = 0; this.sonnenschein = 1;
+    this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.verrueckt = []; this.zuglicht = 0; this.sonnenschein = 1;
     // Ich-Sicht: Blick aus den eigenen Augen. Was man trägt, wird über das fertige Bild gezeichnet (eigene kleine Bühne), damit es nie in einer Wand steckt
     this.ichSicht = false; this.ichNah = 0; this.ichHoch = AUGE; this.ichRoll = 0; this.nurIch = {}; this.handSzene = new Scene(); this.handKamera = new PerspectiveCamera(52, 1, 0.02, 6); this.handHalter = gr(this.handSzene); this.handLicht = [new HemisphereLight(0xffe6c8, 0x9a5c38, 2.2), new DirectionalLight(0xfff0d4, 2.1)]; this.handLicht[1].position.set(-1, 2, 1.4); this.handLicht[1].castShadow = true; this.handLicht[1].shadow.intensity = 0; this.handSzene.add(...this.handLicht);      // dieselben Lichter wie im Raum (der Schatten bleibt unsichtbar): Dann passen dieselben Grafikprogramme, und wer zum ersten Mal einen Teller nimmt, wartet nicht auf neue
     this.einrichten(); this.groesse(); addEventListener('resize', () => this.groesse());
@@ -201,28 +199,18 @@ export class Welt {
     this.teilchen.matt.l = []; this.teilchen.hell.l = []; this.teilchen.dampf.l = [];      // auch der Dampf bleibt im Raum, aus dem man kommt
   }
 
-  /** Was heute anders ist: Vollmond macht alles bläulich, beim Stromausfall leuchten nur noch Kerzen */
-  stimmung(mottos) { this.mottos = mottos; this.mond = mottos.includes('mond'); this.dunkel = mottos.includes('dunkel'); this.zuglicht = 0; this.licht(); for (const [, f] of this.figuren) this.kerzeAuf(f); }
+  /** In «Das war nur der Zug» (Versuch 4) spielt die Welt verrückt (abend.js): Vollmond macht alles bläulich, nach fünf Espresso zittern alle */
+  stimmung(verrueckt) { this.verrueckt = verrueckt; this.mond = verrueckt.includes('mond'); this.zuglicht = 0; this.licht(); }
   licht() {
     this.schein = this.bauten[this.ort]?.[this.raum]?.userData.schein; const proben = scheinAn(this.schein) && !this.guete.schlicht; if (this.guete.schlicht) LICHT.fensterZahl.value = 0;
-    { const hell = this.dunkel ? 0.7 : 1; spiegeln(hell); spiegelnEdel(hell); spiegelnDinge(hell); }
-    const k = this.raum === 'k', d = this.dunkel, m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = k ? 2.1 : 1.75; this.sonne.intensity = k ? 2.3 : 1.9; this.himmel.color.set(m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
-    // Köche, Gäste und lose Dinge nehmen das gebackene Licht ihres Standorts an (licht.js). Beim Stromausfall ist es, wie im Raum selbst, nur bei den Kerzen hell (duester)
-    { const f = (a) => 0.3 * a.r + 0.55 * a.g + 0.15 * a.b; LICHT.dunkel.value = LICHT.duester.value = d ? 1 : 0; this.probenKraft = !proben ? 0 : m ? 0.45 : 0.85; LICHT.sondenKraft.value = this.probenKraft * (this.mini ? 0.3 : 1); LICHT.sondenHell.value = this.himmel.intensity * (f(this.himmel.color) + f(this.himmel.groundColor)) * 0.5 * 1.12; this.sonneAn(); }
-    this.handLicht[0].intensity = d ? 1.5 : 2.2; this.handLicht[1].intensity = d ? 1.4 : 2.1; this.handLicht[0].color.copy(this.himmel.color); this.handLicht[1].color.copy(this.sonne.color);
-    const h = d ? DUNKEL : m ? NACHT : L.grund ?? HINTERGRUND; this.szene.background.set(d || m || !this.ichSicht || this.istTitel ? h : L.ferne ?? h); this.blende.material.color.set(h); for (const r of ['k', 's']) { const u = this.stoff[r].uniforms; u.dunkel.value = d ? 1 : 0; u.grund.value.set((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255); }      // ferne: Wer in der Ich-Sicht steil durchs Fenster hinaufschaut, sieht über die Kulisse hinaus: dort Himmel, nicht Schwarz
+    const k = this.raum === 'k', m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = k ? 2.1 : 1.75; this.sonne.intensity = k ? 2.3 : 1.9; this.himmel.color.set(m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
+    // Köche, Gäste und lose Dinge nehmen das gebackene Licht ihres Standorts an (licht.js). Dunkel wird es nur im Tunnel (orte/zug/buehne.js)
+    { const f = (a) => 0.3 * a.r + 0.55 * a.g + 0.15 * a.b; LICHT.duester.value = 0; this.probenKraft = !proben ? 0 : m ? 0.45 : 0.85; LICHT.sondenKraft.value = this.probenKraft * (this.mini ? 0.3 : 1); LICHT.sondenHell.value = this.himmel.intensity * (f(this.himmel.color) + f(this.himmel.groundColor)) * 0.5 * 1.12; this.sonneAn(); }
+    this.handLicht[0].intensity = 2.2; this.handLicht[1].intensity = 2.1; this.handLicht[0].color.copy(this.himmel.color); this.handLicht[1].color.copy(this.sonne.color);
+    const h = m ? NACHT : L.grund ?? HINTERGRUND; this.szene.background.set(m || !this.ichSicht || this.istTitel ? h : L.ferne ?? h); this.blende.material.color.set(h); for (const r of ['k', 's']) { const u = this.stoff[r].uniforms; u.dunkel.value = 0; u.grund.value.set((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255); }      // ferne: Wer in der Ich-Sicht steil durchs Fenster hinaufschaut, sieht über die Kulisse hinaus: dort Himmel, nicht Schwarz
   }
   /** Wie stark die Sonne gerade durchs Fenster scheint: 1 wie gebacken, 0 gar nicht (im Tunnel) */
-  sonneAn() { const so = this.schein?.sonne, k = so ? so.kraft * (this.sonnenschein ?? 1) * (this.dunkel ? 0.25 : this.mond ? 0.6 : 1) : 0; if (so) LICHT.sonneFarbe.value.fromArray(so.farbe).multiplyScalar(k); }
-  kerzeAuf(f) { if (!f.hut) return; if (this.dunkel && !f.kerze) { f.kerze = kerze(); f.kerze.position.y = 0.325; f.hut.add(f.kerze); } if (f.kerze) f.kerze.visible = !!this.dunkel; }
-  /** Wo es beim Stromausfall hell ist: Köche, Flammen, Tische, Klavier. Es flackert ein wenig. Im Minispiel folgt das Licht der Hand. */
-  lampen(z, t) {
-    const l = [], fl = (i) => 0.9 + 0.1 * Math.sin(t * 11 + i * 2.3) * Math.sin(t * 6.1 + i); let i = 0; const m = this.mini; if (m) { const o = m.g.position, [x, z] = m.maus[0] ? m.auf(...m.maus, 0.05) : [0, 0], k = (this.kerzenlicht ||= [0, 0]); k[0] += (Math.max(-0.42, Math.min(0.42, x)) - k[0]) * 0.12; k[1] += (Math.max(-0.28, Math.min(0.28, z)) - k[1]) * 0.12; l.push([o.x + k[0], o.y + 0.36, o.z + k[1], 0.46 * fl(i++)]); }
-    for (const f of this.figuren.values()) if (f.visible || (f.imRaum && !m)) l.push([f.position.x, 1.75, f.position.z, 1.05 * fl(i++)]);      // auch die eigene Kerze: In der Ich-Sicht sieht man sich selbst nicht, ihr Licht aber schon
-    if (this.raum === 'k') for (const id of [...PFANNEN, ...PLAN.TOEPFE]) { const g = z.gef[id], q = STATIONEN[id]; if (g.feuer > 0) l.push([q.x, 1.2, q.z + 0.3, (1 + g.feuer) * fl(i++)]); else if (g.hitze && g.teile.length) l.push([q.x, 0.85, q.z + 0.35, 0.22 * fl(i++)]); }
-    else { for (const id in this.tische) { const q = STATIONEN[id]; l.push([q.x, 0.95, q.z, 0.5 * fl(i++)]); } if (FLUEGEL) l.push([FLUEGEL.x + 0.2, 1.5, FLUEGEL.z + 0.3, 0.45 * fl(i++)]); }
-    if (this.raum === 'k') { const q = STATIONEN[PLAN.PASS[1] || PLAN.PASS[0]]; l.push([q.x - 0.2, 1.3, q.z, 0.3 * fl(i++)]); } const u = this.stoff[this.raum].uniforms.lampen.value; for (let n = 0; n < 10; n++) u[n].set(...(l[n] || [0, -9, 0, 0]));
-  }
+  sonneAn() { const so = this.schein?.sonne, k = so ? so.kraft * (this.sonnenschein ?? 1) * (this.mond ? 0.6 : 1) : 0; if (so) LICHT.sonneFarbe.value.fromArray(so.farbe).multiplyScalar(k); }
 
   // ---------- Zustand übernehmen ----------
   uebernehmen(stand) {
@@ -244,7 +232,7 @@ export class Welt {
     // Wer geht, hat ausgetrunken: Im Glas bleibt ein Rest, bis jemand abräumt. Wer gerade einschenkt, sieht sein eigenes Glas (das Minispiel zeichnet es)
     for (const id in this.glaeser) { const t = z.tische[id], G_ = this.glaeser[id], voll = t.dreckig && !t.gast ? Math.min(t.glas || 0, 0.07) : t.glas || 0, f = t.fleck || 0; if (G_.voll !== voll && this.mini?.z !== id) { G_.voll = voll; G_.glas.userData.setze(voll); } if (G_.f !== f) { G_.f = f; G_.fleck.visible = f > 0; G_.fleck.scale.setScalar(0.14 + 0.2 * Math.sqrt(f)); } }
     for (const [id, f] of this.figuren) if (!z.sp[id]) { f.removeFromParent(); this.figuren.delete(id); }
-    for (const id in z.sp) { const s = z.sp[id]; let f = this.figuren.get(id); if (f && f.farbe !== s.farbe) { f.removeFromParent(); f = null; } if (!f) { f = new Figur('koch' + s.farbe); f.farbe = s.farbe; this.figuren.set(id, f); this.szene.add(f); this.kerzeAuf(f); } if (alles || neu.has('sp/' + id)) this.inHand(f, s.hand); }
+    for (const id in z.sp) { const s = z.sp[id]; let f = this.figuren.get(id); if (f && f.farbe !== s.farbe) { f.removeFromParent(); f = null; } if (!f) { f = new Figur('koch' + s.farbe); f.farbe = s.farbe; this.figuren.set(id, f); this.szene.add(f); } if (alles || neu.has('sp/' + id)) this.inHand(f, s.hand); }
     for (const [id, f] of this.gaeste) if (!z.gaeste[id]) { f.removeFromParent(); this.gaeste.delete(id); }
     for (const [id, b] of this.tabletts) if (!z.gaeste[id]) { b.g.removeFromParent(); this.tabletts.delete(id); }
     for (const id in z.gaeste) if (!this.gaeste.has(id)) { const f = new Figur(z.gaeste[id].figur); this.buehne?.gast?.(f); this.gaeste.set(id, f); this.szene.add(f); }
@@ -314,7 +302,7 @@ export class Welt {
     this.zeit += dt; const z = stand.z, t = this.zeit, echt = dt; if (this.halt) dt = 0;      // halt: Alles steht still, Figuren, Geworfenes und Funken. Nur die Kamera und die Bühne laufen weiter
     LICHT.zeit.value = t; this.uebernehmen(stand);
     if (z) { this.feil.uhr(z, dt);
-      const brand = Object.values(z.gef).filter((g) => g.feuer > 0).length; this.panik += ((brand ? 1 : 0) - this.panik) * Math.min(1, dt * 2); const fl = 0.9 + 0.1 * Math.sin(t * 19) * Math.sin(t * 7.3); { const M = this.mond && !this.titel ? [0.66, 0.8, 1.2] : [1, 1, 1], L = 1 + this.zuglicht * 0.3; this.stoff.k.uniforms.toenung.value.setRGB(M[0] * L * (1 + this.panik * 0.12 * fl), M[1] * L * (1 - this.panik * 0.1 * fl), M[2] * L * (1 - this.panik * 0.2 * fl)); this.stoff.s.uniforms.toenung.value.setRGB(M[0] * L, M[1] * L, M[2] * L); } if (this.dunkel) this.lampen(z, t);
+      const brand = Object.values(z.gef).filter((g) => g.feuer > 0).length; this.panik += ((brand ? 1 : 0) - this.panik) * Math.min(1, dt * 2); const fl = 0.9 + 0.1 * Math.sin(t * 19) * Math.sin(t * 7.3); { const M = this.mond && !this.titel ? [0.66, 0.8, 1.2] : [1, 1, 1], L = 1 + this.zuglicht * 0.3; this.stoff.k.uniforms.toenung.value.setRGB(M[0] * L * (1 + this.panik * 0.12 * fl), M[1] * L * (1 - this.panik * 0.1 * fl), M[2] * L * (1 - this.panik * 0.2 * fl)); this.stoff.s.uniforms.toenung.value.setRGB(M[0] * L, M[1] * L, M[2] * L); }
       // Wohin die Augen schauen: zum nächsten Koch in der Nähe. In der Ich-Sicht schauen sie einem dabei wirklich ins Gesicht (Ort der Kamera)
       const leute = []; for (const [id, f] of this.figuren) { if (!f.imRaum || f.imHand) continue; const k = this.kamera.position; leute.push(id === ich?.id && this.ichSicht && !this.mini && !this.fremd ? [k.x, k.y, k.z, id] : [f.position.x, f.alles.position.y + f.huefte.position.y + 0.72, f.position.z, id]); }
       const nah = (x, zz, ausser, weit) => { let b = null; for (const q of leute) { if (q[3] === ausser) continue; const d = Math.hypot(q[0] - x, q[2] - zz); if (d < weit) { weit = d; b = q; } } return b; };
@@ -325,14 +313,14 @@ export class Welt {
         f.imRaum = (raum === this.raum || dx !== null) && s.da; f.visible = f.imRaum && !(this.mini && selbst) && !(this.ichSicht && selbst && !this.fremd) && !(this.mini?.imWeg && !selbst && this.mini.imWeg(raum, p)); f.imEck = raum !== this.raum && dx === null && this.nebenan === raum; if (!f.visible && raum !== this.raum && !f.imEck) continue;      // imEck: Man sieht ihn nur im kleinen Bild unter der Uhr (eckbild.js)
        
         this.zier(f, s.schaum > z.t, s.fleck?.bis > z.t ? s.fleck.art : null, z.hummer.an === id, dt); const hops = f.hopsBis > t; if (hops) f.hopsBis = 0;      // ein Hopser ist ein einzelner Stoss
-        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini || s.tut?.bis > z.t, panik: f.panikBis > t || s.zwick > z.t, schwankt: s.schwips > z.t, huepf: hops, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso') || s.wach > z.t, neig: selbst || l || s.mini ? 0 : o?.neig || 0, ziel: nah(p.x, p.z, id, 3.2) }); if (l === 3) f.alles.position.y = 0.42; if (l < 10 && !p.hand) f.position.y = hoehe(p.x, p.z);
+        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini || s.tut?.bis > z.t, panik: f.panikBis > t || s.zwick > z.t, schwankt: s.schwips > z.t, huepf: hops, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.verrueckt.includes('espresso') || s.wach > z.t, neig: selbst || l || s.mini ? 0 : o?.neig || 0, ziel: nah(p.x, p.z, id, 3.2) }); if (l === 3) f.alles.position.y = 0.42; if (l < 10 && !p.hand) f.position.y = hoehe(p.x, p.z);
         if (g === 2 && this.teilchen.rate('s' + id, 14, dt)) this.teilchen.puff(p.x, 0.06, p.z, 1, FARBE.HELL, 0.5);
       }
       for (const [id, f] of this.gaeste) {
         const g = z.gaeste[id], o = stand.orte.ga.get(id); if (!g) continue; let p = o ? stand.ort(o) : g, l = o?.l || 0, raum = o?.raum || g.raum; if (g.traeger) { const tr = this.figuren.get(g.traeger); if (tr) { p = this.getragen(tr, g.traeger, ich); l = 2; raum = z.sp[g.traeger]?.raum || raum; } } this.umhaengen(f, p.hand || 0);
         const dx = this.durch(raum, p, l === 1); p = this.versetzt(p, dx); f.visible = (raum === this.raum || dx !== null) && this.fremd?.gast !== id; if (PLAN.SCHIENE) this.tablettVon(id, g, p, f, dx); f.imEck = raum !== this.raum && dx === null && this.nebenan === raum;
         if (!f.visible && !f.imEck) { if (g.feil) this.feil.stand(id); continue; } const sitzt = g.schiene ? !!g.sitzt : ['bestellen', 'wartet', 'schaut', 'isst', 'stamm'].includes(g.zustand); this.zier(f, g.blind > z.t, g.fleck?.bis > z.t ? g.fleck.art : null, false, dt);
-        f.schritt(this.feil.still ? 0 : dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.mottos.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt, ...(g.feil && this.feil.haltung(g, z)), ...this.schuld.haltung(g, p, sitzt), ...this.buehne?.haltung?.(g) }); this.feil.nach(g, f, p, dx, this.feil.still ? 0 : dt, z); if (!this.feil.still) this.schuld.nach(g, f);      // feilbild.js: Er greift nach dem Teller
+        f.schritt(this.feil.still ? 0 : dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.verrueckt.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt, ...(g.feil && this.feil.haltung(g, z)), ...this.schuld.haltung(g, p, sitzt), ...this.buehne?.haltung?.(g) }); this.feil.nach(g, f, p, dx, this.feil.still ? 0 : dt, z); if (!this.feil.still) this.schuld.nach(g, f);      // feilbild.js: Er greift nach dem Teller
       }
       for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); freigeben(b.g, this.einzug); this.flugbilder.delete(id); } continue; } const dx = this.durchFlug(o.raum, stand.ort(o)), p = this.versetzt(stand.ort(o), dx || null); b.g.visible = dx !== null; if (dt > 0 && b.g.visible) b.v.set((p.x - b.g.position.x) / dt, (p.y - b.g.position.y) / dt, (p.z - b.g.position.z) / dt); b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; ueberBoden(b.g); if ((b.wein || b.kaffee) && b.g.visible && Math.random() < dt * 34) this.teilchen.spritzer(p.x, p.y, p.z, b.wein ? 0x8a1a34 : 0x4a2a14, 1, 0.4); }
       for (const o of this.boeden.values()) { if (o.flug) this.liegenBleiben(o, dt); const d = this.durch(o.raum, o); if (o.d !== d) { o.d = d; (d === null ? this.raeume[o.raum] : this.szene).add(o.h); o.h.position.set(0, 0, 0); if (d !== null) o.h.position[PLAN.DURCH.a] = d; } }      // was drüben vor der Durchreiche fliegt, sieht man durch sie hindurch (um dx verschoben); die offene Flasche verliert im Flug Wein

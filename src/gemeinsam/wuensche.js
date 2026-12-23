@@ -3,7 +3,7 @@
 import { koerper, drehe, strahl, zuGross, braunVon, dreheZurueck, tiefe } from './form.js';
 import { GERICHTE, WUNSCH } from './daten.js';
 
-/** Das Rezept für diesen Gast: sein Gericht samt Änderungen durch Wunsch oder Motto (dann stehen die Teile bei ihm) */
+/** Das Rezept für diesen Gast: sein Gericht samt Änderungen durch einen Wunsch (dann stehen die Teile bei ihm) */
 export const rezept = (g) => (g.teile ? { ...GERICHTE[g.gericht], teile: g.teile } : GERICHTE[g.gericht]);
 
 // ---------- Vorlagen zum Malen ----------
@@ -49,7 +49,7 @@ export const hoehe = (teile) => teile.reduce((m, st) => { for (const f of koerpe
 export function pruefe(teller, g, saucenAnteil = 0) {
   const teile = teller.teile, W = WUNSCH;
   switch (g.wunsch) {
-    case 'turm': { const h = hoehe(teile), soll = (GERICHTE[g.gericht].turm || 0.15) * (g.teile ? W.turmRiesen : 1); return { ok: h >= soll, text: `${Math.floor(h * 100)} von ${Math.ceil(soll * 100)} cm` }; }
+    case 'turm': { const h = hoehe(teile), soll = GERICHTE[g.gericht].turm || 0.15; return { ok: h >= soll, text: `${Math.floor(h * 100)} von ${Math.ceil(soll * 100)} cm` }; }
     case 'abstand': { const n = beruehren(teile).length; return { ok: !n, text: n ? `${n === 1 ? 'ein Paar berührt' : n + ' Paare berühren'} sich` : 'alle allein' }; }
     case 'gruen': return { ok: teller.gruen.length >= W.gruen, text: `${teller.gruen.length} von ${W.gruen} Zweigen` };
     case 'see': return { ok: saucenAnteil >= W.see, text: `${Math.min(100, Math.round((saucenAnteil / W.see) * 100))} %` };

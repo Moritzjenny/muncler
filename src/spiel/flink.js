@@ -6,14 +6,15 @@ import { STATIONEN, PLAN } from '../gemeinsam/grundriss.js';
 import { ZUTATEN, FLINK } from '../gemeinsam/daten.js';
 import { vorrechnen, hatDressing } from '../gemeinsam/flink.js';
 import { neuesStueck } from '../gemeinsam/form.js';
+import { LEITER, regeln } from '../gemeinsam/orte/index.js';
 import { stueckNetz, tellerNetz, tablettNetz, aufTabletts } from './essen.js';
 import { FARBE } from './teilchen.js';
 import * as G from './geraete.js';
 
 /** Der Klang dazu: Ereignis → [Klang, laut]. Was dabei noch klingt (das Zischen, wenn alles wieder in der Pfanne landet), kommt aus ereignis() */
 export const FLINKKLANG = { zack: ['zack', 0.8], wendet: ['wusch', 1.6], ruehrt: ['blubb'], portion: ['legt', 0.8], drauf: ['spritz', 1.3], abwasch: ['platsch', 0.6], belegt: ['legt', 0.35] };
-/** Was ein Hieb braucht, im Voraus gerechnet: je Zutat und Sorte ein Stück Arbeit für vorwaermen.js. Sonst stockte das Bild beim ersten ZACK mit jeder Kartoffelsorte */
-export const vorrat = () => vorrechnen((z, v, teile) => { stueckNetz(neuesStueck(0, z, v), true); for (const s of teile || []) stueckNetz({ ...neuesStueck(0, z, v), s: [...s] }, true); });
+/** Was ein Hieb braucht, im Voraus gerechnet: je Zutat und Sorte ein Stück Arbeit für vorwaermen.js. Sonst stockte das Bild beim ersten ZACK mit jeder Kartoffelsorte. Wird überall von Hand geschnitten, braucht es das nicht */
+export const vorrat = () => !LEITER.some((o) => regeln(o.id).flink) ? [] : vorrechnen((z, v, teile) => { stueckNetz(neuesStueck(0, z, v), true); for (const s of teile || []) stueckNetz({ ...neuesStueck(0, z, v), s: [...s] }, true); });
 
 /** So lange (Sekunden) sind die Knöpfe nach dem eigenen Handgriff blass: Genau dort, wo sie stehen, fliegt jetzt etwas */
 const FREI = { zack: 0.45, wendet: 0.55, ruehrt: 0.5, portion: 0.32, zisch: 0.3, platsch: 0.3, drauf: 0.42, schoepft: 0.3, belegt: 0.25, tortenstueck: 0.45, roesti: 0.3 };

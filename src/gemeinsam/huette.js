@@ -57,7 +57,7 @@ export const HUETTE_REGELN = {
     const andere = alle.filter((g) => !verliebt.includes(g.figur)), wer = () => { const neue = andere.filter((g) => !da(g.figur)); return this.wahl(neue.length ? neue : andere); };
     const antrag = paar && letzte && paarDa.length === 2, wirt = antrag ? paarDa[0] : (!paar && !gondel && this.wirtDran()) || wer(), karte = z.karte.filter((g) => !GERICHTE[g].caquelon), gericht = paar ? 'fondue' : karte.length ? this.wahl(karte) : 'roestiei';
     const halb = frei.filter((t) => !ganz.some((l) => l.includes(t))), sitze = paar ? this.wahl(ganz) : [this.wahl(halb.length ? halb : frei)], tisch = sitze[0],      // wer allein kommt, setzt sich lieber an einen Tisch, an dem schon jemand sitzt: So bleibt für ein Paar ein ganzer frei
-    id = this.id(), geduld = D.ABEND.geduldBestellen[n] * this.mal('geduld'); this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1;
+    id = this.id(), geduld = D.ABEND.geduldBestellen[n]; this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1;
     const g = z.gaeste[id] = { id, name: wirt.name, figur: wirt.figur, zeichen: wirt.zeichen || 'A', gericht, schiene: true, car: false, gondel: !!gondel, sitzt: false, tablett: false, platz: null, tisch, zustand: 'kommt', raum: 's', x: EINGANG[0][0], z: EINGANG[0][1], w: -Math.PI / 2, geduld, geduldMax: geduld, weg: S.herein.map((q) => [...q]), tempo: 1.6 };
     z.tische[tisch].gast = id; this.neu('tische/' + tisch);
     if (!paar) { g.wunsch = this.wuenschtSich(g); const t = this.rezeptFuer(g); if (t) g.teile = t; }

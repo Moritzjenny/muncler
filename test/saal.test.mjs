@@ -9,7 +9,7 @@ import { neuesStueck } from '../src/gemeinsam/form.js';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, lauf = (k, sek) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend'; i++) k.schritt(1 / 30); };
 function kueche(n = 1, abend = 2) {
-  const aus = [], k = new Kueche({ r: zufall(7), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.z.abend = abend; k.los([]); k.plan.kontrolle = k.plan.hummer = k.plan.gast = 1e9; k.z.sterne = 3; aus.length = 0;
+  const aus = [], k = new Kueche({ r: zufall(7), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.z.abend = abend; k.los(); k.plan.kontrolle = k.plan.hummer = k.plan.gast = 1e9; k.z.sterne = 3; aus.length = 0;
   return { k, z: k.z, a: k.z.sp.a, aus, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was), sagt: () => aus.filter((m) => m.t === 'e' && m.e === 'sagt').map((m) => m.text) };
 }
 /** Ein Gast sitzt und hat gericht bestellt, ohne Sonderwunsch und ohne Durst */

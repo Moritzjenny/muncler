@@ -14,7 +14,6 @@ Was an einem Ort anders ist, steht ganz unten unter «Die Laufbahn und ihre Orte
   höchste Tagesumsatz («Neuer Rekord!») und die eigene Titelsammlung.
 - Auf der Startseite wählt man unter «Wo geht es weiter?» den nächsten Einsatz, allein oder mit Freunden. Danach steht man in der
   **Lagerhalle** (siehe unten) und kann ihn dort noch ändern. Wer in eine andere Küche kommt, spielt deren Abend.
-- Ab Abend 2 wird vorher gewählt, was heute anders ist (siehe unten).
 
 | Köche | Gäste gleichzeitig | neuer Gast alle | Geduld beim Bestellen | Geduld aufs Essen | Teller im Haus |
 |---|---|---|---|---|---|
@@ -72,7 +71,7 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 | **Hummerkiste** | 240 | bringt den Hummer: Er macht aus jedem Teller «… mit Hummer», und der Preis steigt, solange er frisst (siehe «Feilschen und Luxus») | leerer Teller: Dann zahlt keiner mehr. Und er zwickt |
 | **Trüffelhobel** | 180 | hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
 | Küchenwecker | 120 | klingelt, wenn in einer Pfanne etwas gewendet werden muss, fertig ist oder gleich schwarz wird (nur wenn niemand daran arbeitet) | er klingelt jedes Mal, und man hört ihn bis in den Saal |
-| Saucenspender | 220 | die Sauce kommt von selbst: Sobald ein voller Teller am Pass ist, spritzt er die richtige Portion darauf. Beim Anrichten von Hand das fünfte Werkzeug: ein Druck, eine Portion | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
+| Saucenspender | 220 | beim Anrichten das fünfte Werkzeug: ein Druck auf die Pumpe, eine saubere Portion Sauce genau in die Mitte | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
 | Schneidemaschine | 380 | hineinlegen, 2.2 s später liegen acht Scheiben da. Schon Geschnittenes (bis drei Stücke) wird halbiert. Bringt Carpaccio Vert | sie schneidet alles, auch das Steak |
 | Fritteuse | 450 | bräunt alles rundum gleichmässig, ohne Wenden: golden nach rund 9 s, sie klingelt von selbst. Fasst 26 Stücke. Bringt Steak Frites | schwarz nach rund 25 s, nach rund 39 s brennt das Fett (löschen wie eine Pfanne; das Feuer springt nicht über) |
 | Geschirrspüler | 600 | bis sechs schmutzige Teller hinein, nach 20 s sauber, «ausräumen» legt sie auf den Stapel. Niemand steht mehr an der Spüle | solange saubere Teller drin sind, steht die Klappe offen: Wer daran vorbeirennt, liegt |
@@ -175,25 +174,6 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
   die Verbindung ab, wartet der Wagen **10 Sekunden** auf ihn, dann fährt er ohne ihn. Holt
   jemandes Browser den nächsten Ort noch, wartet er höchstens **20 Sekunden**. Allein geht es mit «Schicht starten» sofort los. Was jemand im Lieferwagen noch in den Händen hält, kommt mit, solange Platz ist. Was am Boden liegt, bleibt hier.
 
-## Was heute anders ist
-
-Ab Abend 2 liegen vor jedem Abend **drei Karten** auf dem Tisch, dazu «Ein ganz normaler Abend, bitte». Jeder Koch hat eine Stimme
-(Tippen oder Tasten 1 bis 4), umentscheiden geht. Haben alle gewählt, gewinnt die Karte mit den meisten Stimmen, bei Gleichstand lost
-das Spiel. Nach der ersten Stimme wartet es höchstens 20 s auf die anderen. Es liegen immer die Karten da, die man am längsten nicht
-hatte, die von gestern zuletzt. Was man schon gespielt hat, merkt sich der Browser, auch für das nächste Mal. **Ab Abend 8 hat jede Karte
-zwei Überraschungen.** Die Zuschläge multiplizieren sich.
-
-| Karte | ab | Gäste zahlen | Geduld | Was anders ist |
-|---|---|---|---|---|
-| Vollmond | 2 | +20 % | +10 % | Schwerkraft ein Drittel, in den Minispielen und beim Laufen und Werfen |
-| Frisch gebohnert | 2 | +30 % | +15 % | Man gleitet weiter (gut 1½ m) und prallt an Möbeln ab; wer mit Anlauf hineinrutscht, fällt um. Auch auf dem Brett und Teller rutscht alles |
-| Riesengemüse | 2 | +20 % | +40 % | Gemüse anderthalbmal so gross, anderthalbmal so viele Stücke auf dem Zettel |
-| Zwillingstreffen | 3 | +20 % | +35 % | Gäste kommen zusammen, sehen gleich aus und bestellen dasselbe |
-| Der Nachtzug | 3 | +30 % | +15 % | Erste Fahrt nach 22 bis 38 s, dann alle 42 bis 58 s. 3.4 s vorher läutet es, dann bebt es 5.5 s: Wer läuft, stolpert, und in Pfanne und Teller hüpft alles. Stehen und arbeiten ist sicher |
-| Fünf Espresso | 3 | +30 % | −15 % | Gehtempo ×1.6, Gäste kommen und essen schneller, die Hand zittert in den Minispielen |
-| Verknotete Schürzen | 3, ab 2 Köchen | +50 % | +40 % | Ein Gummiband verbindet die Köche, auch durch die Schwingtür. Frei sind 5 m, dann zieht es; ab 1.4 m Dehnung reisst es jemanden aus dem Minispiel (die Arbeit bleibt liegen) |
-| Stromausfall | 4 | +30 % | +15 % | Nur Kerzenlicht um den Koch und in den Minispielen um die eigene Hand. Der Gast sieht auch weniger |
-
 ## Sonderwünsche
 
 Ab Abend 2 will fast jeder zweite Gast etwas dazu (45 %, dann 55 %, ab Abend 4 60 %; der Kritiker nie). Der Wunsch steht rot auf dem Zettel,
@@ -235,39 +215,34 @@ schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von d
 
 Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasche Wein, den Hummer oder einen Kollegen.
 
-## Schnelle Handgriffe
+## Handgriffe
 
-**Ein Druck auf `E` ist ein ganzer Handgriff** (Regeln: `src/gemeinsam/flink.js`, Zahlen: `FLINK`, `ZACK`, `GRIFF` und `ZUTATEN.hand` in `daten.js`).
-Die Handarbeit, also die Minispiele weiter unten, bleibt überall der zweite Knopf («Von Hand …»). Von Hand wird es schöner und genauer, und
-ein paar Sonderwünsche gehen nur so.
+**Gekocht wird von Hand.** Schneiden, braten, rühren, schöpfen, anrichten und abwaschen sind Minispiele mit Physik, an jedem Ort und jedes Mal. Einen Knopf, der eines davon
+überspringt, gibt es nicht. Abgekürzt ist nur, was sonst Lauferei wäre (Regeln: `src/gemeinsam/flink.js`, Zahlen: `FLINK`, `GRIFF` und `ZUTATEN.hand` in `daten.js`).
 
 | Wo | Was `E` tut |
 |---|---|
-| Vorrat | ein Griff für zwei bis drei Teller: 3 Kartoffeln (im Finale, im Ochsen und in der Berghütte 2), je 2 Karotten, Tomaten, Gurken, Zwiebeln, Steaks, Schnitzel, Würste und Eier. `F` nimmt nur eines. «Zurücklegen» geht, solange alles ganz ist |
-| Brett | **ZACK!** Ein Hieb teilt alles auf einmal, und man hat es gleich wieder in der Hand (0.4 s). Es geht mit dem Ganzen in der Hand oder wenn es auf dem Brett liegt. Noch ein ZACK halbiert jedes Stück (Tatar, «alles ganz klein»), höchstens bis 26 Stücke |
-| Pfanne, Rost | «In die Pfanne», «Wenden» (alles dreht sich, die blasse Seite nach unten), «Herausnehmen», sobald beide Seiten braun sind. In die Pfanne kommt nur, was nebeneinander Platz hat |
-| Topf | «In den Topf», «Umrühren» (und salzen, wenn es das Gericht verlangt), «Herausnehmen» |
+| Vorrat | zwei Stück auf einmal, `F` nimmt nur eines. «Zurücklegen» geht, solange alles ganz ist |
+| Brett | hinlegen und gleich schneiden. Beide liegen nebeneinander, und ein Schnitt geht durch alles, was die Klinge kreuzt: So schneidet man einmal für zwei Teller. Danach nimmt man eine Portion, oder zwei, wenn sie im Korb oder Topf Platz haben |
+| Pfanne, Rost | «In die Pfanne», soweit es nebeneinander Platz hat. Eier und Rösti legt man hinein und ist gleich mit beiden Händen dabei. Gewendet wird von Hand |
+| Topf | «In den Topf». Umrühren und salzen macht man von Hand; ist er voll, sagt der Pfeil, was heraus muss |
 | Gerät oder Brett, mit einem Teller in der Hand | **genau eine Portion** für die Bestellung, zu der dieser Teller am besten passt, sonst für ein Gericht auf der Karte. `F`: alles auf den Teller. Mit leeren Händen kommt der Teller vom Stapel gleich mit |
-| Pass | «Ketchup drauf», «Dressing drauf», «Salz drauf» …: genau die richtige Menge (0.4 s), auch wenn man den Teller noch in der Hand hat. Danach kommt, was dort immer geht: hinüberreichen, abstellen |
-| Spüle | wäscht den ganzen Stapel: 0.8 s je Teller, zusammen höchstens 2.5 s. Wer einen Schritt weggeht, hört auf, und der Rest bleibt stehen. Was am Boden lag, wird ebenso sauber |
+| Pass | den Teller hinstellen und gleich anrichten. Fehlt nichts mehr, reicht `E` ihn hinüber |
+| Spüle | «In die Spüle», dann abwaschen, einen nach dem andern. Was am Boden lag, wäscht man ebenso und hat es danach wieder in der Hand |
 
-- **Was ein Hieb gibt:** Kartoffel acht Stäbe, Steak acht Würfel, Käse sechs, Gurke sechs Scheiben, Karotte, Tomate und Wurst fünf, Schnitzel vier Streifen, Zwiebel
-  und Brot vier Stücke. Das ist klein genug für jedes Gericht. Sind es mindestens acht Stücke, hüpft etwa jedes vierte Mal eines vom Brett: Es fliegt
-  wie geworfen und kann einen Kollegen treffen. Der goldene Pfeil kümmert sich erst darum, wenn sich jemand in der Küche umsehen will: Dann zeigt er auch aus dem Saal
-  dorthin, und man sammelt alles in einem Gang ein.
+Vom Vorrat bis zum Gast sind das sechs bis acht Druck auf `E` und zwei bis vier Minispiele.
+
 - **Was daneben steht, kommt mit:** Liegt die Beilage fertig im Gerät nebenan (bis 1.65 m), nimmt ein Druck beides auf den Teller («Schnitzel und Pommes auf den Teller»).
   Tische bis 2.2 m nebeneinander räumt man zusammen ab, und wer schon Geschirr trägt, nimmt jeden weiteren Tisch im Vorbeigehen mit (höchstens vier Teller).
   Zitronenschnitz, Bürli und Brötli hüpfen im Vorbeigehen auf den Teller, dem sie fehlen.
 - **Warm halten:** Nimmt jemand eine Portion heraus, geht die Platte aus, sobald der Rest gar ist. Kommt Neues dazu, rückt das Fertige an den Rand. Was noch niemand angerührt
   hat, brät weiter und wird schwarz.
 - **Doppelklick:** Zweimal schnell am selben Ort zählt einmal. Wer während eines Handgriffs schon am nächsten Ort drückt, kommt gleich danach dran.
-- **Nur von Hand** gehen: hoch gestapelt, Gesicht, Herz, Monogramm, Schlangenlinie, Petersilien-Wald, «Es muss schwimmen» und «Nichts darf sich berühren». Dann führt schon
-  der erste Knopf dorthin («Zum Anrichten abstellen», «Von Hand anrichten»). Ebenso, wenn etwas Verbranntes oder Dreckiges versteckt werden will.
-- **Was ein Minispiel bleibt:** Torte bauen und anschneiden (Hochzeit), Stange zapfen, Wein und Kaffee einschenken, Fondue rühren.
+- **Im Weg:** Reste in einer Pfanne, Gemüse in der Spüle, volle Bretter: Der goldene Pfeil zeigt darauf, bevor jemand davorsteht und nicht weiterkommt.
 
 ## Minispiele
 
-Die Handarbeit: überall der zweite Knopf («Von Hand …»).
+Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Knopf nimmt sie einem ab.
 
 - **Schneiden:** Das Messer folgt der Maus oder dem Finger. Ein Zug ist ein Schnitt, genau dort, wo man zieht. Stücke kullern
   weg und können vom Brett fallen. Die Klinge steht steil nach unten dicht über dem, was darunter liegt: Wo sie schwebt, wird
@@ -477,14 +452,14 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Auf der Startseite** («Wo geht es weiter?») und an der Einsatztafel lässt sich jede schon erreichte Stufe an einem bezahlten Ort wählen (solange gebaut
   wird: jeder gebaute Ort, auch unbezahlt, siehe `docs/ORTE.md`). Wer dazukommt, spielt dort mit.
 - **Kasse und Geräte** reisen mit. Ein gekauftes Gerät kommt aber nur an Orte mit, an denen es einen Platz hat (`regeln.laden`).
-- **Je Ort umschaltbar** (`regeln` in der Datei des Orts): wie das Essen zum Gast kommt (`ausgabe`), Überraschungskarten, Wein oder ein
+- **Je Ort umschaltbar** (`regeln` in der Datei des Orts): wie das Essen zum Gast kommt (`ausgabe`), Wein oder ein
   anderes Getränk, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche. Zahlen und Sprüche legt `daten` über die aus `daten.js`.
 
 ### Letzte Ausfahrt (Raststätte, Stufen 1 und 2)
 
-- **Eine Schicht** dauert gut 3 Minuten (6:00 bis 10:00 Uhr), dafür kommen die Gäste dicht (allein alle 20 s, zu viert alle 9 s). Warten mehr
-  Leute aufs Essen, als Köche da sind, lassen sich die nächsten Zeit (`ABEND.atem`: nur noch 40 % so schnell). So hat Tempo, wer flink ist, und
-  wer noch übt, wird nicht überrannt. Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung,
+- **Eine Schicht** dauert 4 Minuten (6:00 bis 10:00 Uhr), und die Gäste kommen dicht (allein alle 30 s, zu viert alle 12 s). Warten mehr
+  Leute aufs Essen, als Köche da sind, lassen sich die nächsten Zeit (`ABEND.atem`: nur noch 40 % so schnell). So hat Tempo, wer geübt ist, und
+  wer noch lernt, wird nicht überrannt. Es gibt keinen Wein, keinen Hummer, keine Küchenbesichtigung,
   keinen Kritiker und keine Sonderwünsche. Mit kommen Küchenwecker und Saucenspender (hier mit Ketchup).
 - **Tablettschiene:** Der Gast kommt herein, nimmt ein Tablett und stellt sich an einen der drei Plätze der Durchreiche. Dort sagt er
   selbst, was er will (niemand nimmt eine Bestellung auf). Der Koch stellt den Teller von der Küche aus vor ihn in die Durchreiche;
@@ -500,7 +475,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Pommes in eine der beiden Fritteusen (sie sind alt und verzeihen mehr), der Kartoffelsalat mit der Kelle aus der Schale, der
   Zitronenschnitz aus der Schale daneben. Statt Sauce gibt es Ketchup aus der Flasche.
 - **Erste Schicht:** Die Kaffeemaschine ist defekt, Wurst und Kartoffelsalat sind nicht geliefert (an allen dreien hängt ein Zettel).
-- **Der Reisecar** hupt in der ersten Schicht einmal (nach knapp anderthalb Minuten), in der zweiten zweimal. 25 Sekunden später steigen 3 Leute
+- **Der Reisecar** hupt in der ersten Schicht einmal (nach knapp zwei Minuten), in der zweiten zweimal. 25 Sekunden später steigen 3 Leute
   aus (zu zweit 4, ab drei Köchen 5) und wollen alle dasselbe Tagesmenü: in der ersten Schicht die Portion Pommes, in der zweiten erst
   Bratwurst mit Kartoffelsalat, dann Schnitzel mit Pommes. Sie warten geduldiger als andere und essen im Car. Sind alle satt, legt der
   Chauffeur 12 Franken drauf, und es gibt einen Stern.
@@ -508,12 +483,11 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Sie ist nach 6 Sekunden voll. Zwischen 75 % und 115 % ist sie gut (4 Franken und 3 Trinkgeld), darunter gibt es die Hälfte, darüber
   kein Trinkgeld. Wer sie vergisst: Bei 160 % läuft sie über, und vor der Maschine liegt eine Pfütze. Die Tasse reicht man dem Gast an
   der Durchreiche. Wer seinen Kaffee nicht bekommt, zahlt 3 Franken weniger.
-- **Selber trinken:** 20 Sekunden lang geht man 1.3-mal so schnell, und die Hand zittert in den Minispielen (halb so stark wie bei
-  «Fünf Espresso»).
+- **Selber trinken:** 20 Sekunden lang geht man 1.3-mal so schnell, und die Hand zittert in den Minispielen (ein wenig).
 
 ### Chilbi (Imbisswagen, Stufen 3 und 4)
 
-- **Ein Abend** dauert knapp 4 Minuten (ab 18 Uhr), und die Gäste kommen dicht wie an der Raststätte (auch hier gilt `atem`). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung und
+- **Ein Abend** dauert 4 Minuten (ab 18 Uhr), und die Gäste kommen dicht wie an der Raststätte (auch hier gilt `atem`). Es gibt keinen Wein, keinen Hummer, keine Küchenbesichtigung und
   keinen Kritiker, aber Sonderwünsche (am ersten Abend bei 30 %, am zweiten bei 50 % der Gäste). Mit kommt der Küchenwecker.
 - **Klappe:** Zwei Plätze. Der Gast stellt sich hin, bestellt selbst, der Kartonteller kommt vor ihn auf den Sims
   (`pass1`, `pass2`), er schaut ihn an, zahlt dort und isst zwölf Sekunden an einem der vier Stehtische. Sind beide Plätze
@@ -529,7 +503,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Der Gast schaut zu** (`KLAPPE`): Brennt der Rost oder die Fritteuse und steht kein Koch in der Sichtlinie (näher als 0.56 m
   daran, nicht am Boden), hat es jeder an der Klappe nach 0.7 Sekunden gesehen. Das kostet einen halben Stern (je Feuer nur
   einmal), ein Fünftel der Geduld und Fr. 3 Trinkgeld. Über dasselbe Feuer erschrickt ein Gast nur einmal.
-- **Der Tusch** (`TUSCH`): am ersten Abend nach etwa 75 und 160 Sekunden, am zweiten nach 48, 112 und 176 (je ± 10). Die Musik
+- **Der Tusch** (`TUSCH`): am ersten Abend nach etwa 82 und 175 Sekunden, am zweiten nach 52, 122 und 192 (je ± 10). Die Musik
   zählt 3.2 Sekunden vorher an. Was dann auf dem Rost liegt und niemand festhält (im Minispiel am Rost), dreht sich, und mit
   40 % hüpft ein Stück auf den Boden.
 - **Stehtische:** Allein räumen die Gäste selbst ab. Zu zweit bleiben 30 % der Kartonteller liegen, zu dritt 85 %, zu viert
@@ -542,7 +516,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 - **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 105 Sekunden, zu zweit 92, zu
   dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 10 Leute
-  (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Keine Karten, kein Wein, keine
+  (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Kein Wein, keine
   Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passt nur die Hummerkiste. Vor der Durchreiche wartet man allein 100, zu viert 78 Sekunden, vor dem leeren Tablett 76 bis 58. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
 - **Kessel:** Einen Sack vom Vorrat in einen der drei Kippkessel leeren: Das gibt 16 Portionen. Gar nach 15 Sekunden (Erbsen), 20
   (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
@@ -554,8 +528,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Schöpftisch:** vier Plätze für Schalen, unter jedem ein Fach für die Reserve. Ist die obere Schale leer, holt ein Griff die
   Reserve herauf; die leere wandert ins Fach darunter und will zurück unter den Kessel.
 - **Schöpfen:** Der Gast nimmt ein Tablett vom Stapel und stellt sich an einen der zwei Plätze der Durchreiche. Sein Tablett liegt
-  auf dem Pass. **Ein Druck genügt:** Kelle um Kelle (je 0.45 s) kommt darauf, was noch fehlt, auch Sauce und Käse, dann geht das Tablett von selbst hinüber. Wer
-  einen Schritt weggeht, hört auf; ist eine Schale leer, sagt es der Knopf. Von Hand (Minispiel) hat jede Zutat ihre Kelle: Eine Kelle gibt 3 Hackbällchen, 1 Kartoffelstock, 7 Erbsen oder 6 Penne und
+  auf dem Pass. Geschöpft wird von Hand (Minispiel), und jede Zutat hat ihre Kelle: Eine Kelle gibt 3 Hackbällchen, 1 Kartoffelstock, 7 Erbsen oder 6 Penne und
   braucht eine Portion aus der Schale. Was aus der Kelle fällt, fällt wirklich; was neben dem Tablett landet, liegt am Boden. «Tablett
   rüberschieben» (oder Enter) gibt es dem Gast: Er schaut es an wie einen Teller (Makel, Ausreden), hält die Karte ans Gerät und
   setzt sich. Esc, E oder «Zurück»: Man tritt zurück, das Tablett bleibt liegen, der Gast wartet weiter (etwa um eine Schale zu
@@ -574,7 +547,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 - **Ein Abend** dauert 300 Sekunden und läuft wie im Finale: Der Gast setzt sich an einen der vier kleinen Tische, man nimmt die
   Bestellung auf, kocht, richtet an, trägt den Teller durch die Schwingtür, serviert und redet sich heraus. Gleichzeitig besetzt
-  sind allein 2 Tische, zu zweit und zu dritt 3, zu viert 4; am dritten Abend (Jassturnier) einer mehr. Keine Karten, kein Wein,
+  sind allein 2 Tische, zu zweit und zu dritt 3, zu viert 4; am dritten Abend (Jassturnier) einer mehr. Kein Wein,
   kein Hummer, keine Küchenbesichtigung, kein Kritiker. Von den Geräten kommt nur der Wecker mit.
 - **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce (36 Franken), Rösti nature mit Zwiebelsauce (26); ab dem zweiten Abend
   Älplermagronen (32): Magronen (mindestens 4 auf dem Teller) und drei Stück Kartoffel aus dem Topf, dazu eine Kelle Apfelmus.
@@ -582,8 +555,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Was mit Magronen und Kartoffel zusammen aus dem Topf kommt, bringt wie im Finale Flüssigkeit auf den Teller: hier ist es heller Rahm
   (`PLAN.BRUEHE`), keine Brühe. Er zählt nicht als Makel.
 - **Rösti:** Kartoffel auf dem Brett klein schneiden (kein Stück grösser als 30 % einer Kartoffel, zusammen mindestens 60 %: sechs
-  Stücke aus einer Kartoffel reichen; ein ZACK genügt), alles in die Pfanne: Ein Druck legt sie hinein und presst sie gleich zusammen, zwei Kartoffeln geben zwei Rösti.
-  Gewendet wird mit «Wenden». Von Hand: alles hinein, dann «Zusammendrücken» (Taste R). Sind Stücke zu gross oder ist es zu
+  Stücke aus einer Kartoffel reichen; zwei Kartoffeln geben zwei Rösti), alles in die Pfanne
+  und «Zusammendrücken» (Taste R). Sind Stücke zu gross oder ist es zu
   wenig, sagt das Spiel es, und nichts geht verloren. Die Rösti brät wie ein Stück Fleisch, aber der Wender ist zu klein: Man
   schwenkt die Pfanne (Leertaste halten und loslassen). Mit etwa halber Kraft dreht sie sich einmal; mit zu wenig fällt sie
   zurück, mit voller überdreht sie und rutscht zur Seite. Welche Seite oben liegt, zählt für die Wünsche «hell» und «dunkel».
@@ -628,7 +601,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Ein Tag** dauert 300 Sekunden. Bestellt wird an der Ausgabe: Der Gast kommt aus der Bergstation, sagt, was er will, bleibt
   noch 2,2 Sekunden stehen und setzt sich an seinen Platz auf der Terrasse (acht Plätze an vier Tischen). Niemand nimmt die
   Bestellung auf. Er kommt nur, wenn ein Platz frei ist. Zu Fuss sind gleichzeitig da: allein 2 Gäste, zu zweit 3, sonst 4;
-  die aus der Gondel kommen dazu. Keine Karten, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker. Von den
+  die aus der Gondel kommen dazu. Kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker. Von den
   Geräten kommt nur der Wecker mit.
 - **Gerichte:** Rösti mit Spiegelei (38 Franken); ab dem zweiten Tag Käsefondue für zwei (92): sechs Käsewürfel (keiner
   grösser als 30 % des Keils) geschmolzen im Caquelon, vier Brotwürfel (keiner grösser als 40 %) im Körbchen daneben.
@@ -646,7 +619,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   7 Sekunden schwach. Der goldene Pfeil rät unter 1,25 zum nächsten Scheit.
 - **Holz:** Neben dem Ofen liegt eine Beige mit 5 Scheiten (Platz für 9). An der Ofentür legt ein Druck mit leeren Händen eines davon nach, sobald das Feuer eines verträgt.
   Ist die Beige leer, holt man draussen auf der Terrasse einen Arm voll (4 Scheite) und legt sie auf die Beige.
-- **Das Ei** schlägt ein Druck an der Pfanne sauber auf. Von Hand (Minispiel): Knopf (oder Leertaste) halten, loslassen. Die Kraft
+- **Das Ei** schlägt man am Pfannenrand auf (Minispiel): Knopf (oder Leertaste) halten, loslassen. Die Kraft
   steigt in 1,15 Sekunden von 0 auf 1. Unter 0,36 hält die Schale (nochmals), bis 0,74 gibt es ein sauberes Spiegelei, darüber
   platzt das Gelbe, und es liegt Schale im Ei: Das sieht der Gast als Dreck (0,3), wenn nichts darüber liegt. Das Spiegelei
   brät nur von unten und wird nicht gewendet. Die Rösti geht wie im Ochsen.
@@ -676,13 +649,12 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   (gerührte Achten), Eierflüsterer (Eier ohne Schale aufgeschlagen), Hüttenglöckner; dazu der Röstikönig aus dem Ochsen.
 ### Hochzeit am See (Festzelt, Stufe 12)
 
-- **Ein einziges Fest** von höchstens 420 Sekunden in drei Akten, und danach wird gezahlt (4. Akt). Keine Karte, keine Tische,
+- **Ein einziges Fest** von höchstens 420 Sekunden in drei Akten, und danach wird gezahlt (4. Akt). Keine Speisekarte, keine Tische,
   kein Herd, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker, keine Wünsche, keine gekauften Geräte. Im Zelt stehen das
   Brautpaar, Brautmutter Rosmarie, Noldi und 8 Gäste (ab zwei Köchen 9); dazu tanzt neben dem Brautpaar 1 Paar (zu dritt und zu
   viert 2). Der Akt und seine Zeit stehen oben rechts unter den Sternen.
 - **Akt 1, Apéro (bis Sekunde 150).** Auf dem Belegplatz steht ein Goldtablett mit 6 nackten Böden; neue gibt es am Blechwagen.
-  - **Belegen:** Ein Druck belegt einen Boden nach dem andern (0.4 s je Stück), und man hat das Tablett wieder in der Hand; gut die Hälfte sitzt schön.
-    Von Hand (Minispiel) geht es besser. Lachsrose, Käse mit Tomate, Cremetupfer wechseln sich ab. Der Belag pendelt unter dem Zeiger und
+  - **Belegen** (Minispiel): Lachsrose, Käse mit Tomate, Cremetupfer wechseln sich ab. Der Belag pendelt unter dem Zeiger und
     fällt mit dem Schwung, den er hat. Höchstens 2 cm neben der Mitte: schön. Bis 4,5 cm: schief. Weiter daneben: ein Klecks auf dem
     Tablett, und der Boden bleibt nackt.
   - **Wer will:** Höchstens 3 Gäste zugleich wollen ein Häppchen (zu zweit 4, zu dritt 5, zu viert 6), der erste nach 5 Sekunden,
@@ -786,8 +758,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   - Je 30 % Verschüttetes liegt eine Pfütze am Boden.
   - Wer mit mindestens 92 % am Tisch ankommt, sammelt für den Titel «Suppenkapitän».
   - Je Meldung nimmt die Küche höchstens 25 % an. Die Blechköche der Prüfungen verschütten nichts.
-- **Torte schneiden** (zweite Fahrt). Die Torte steht unter der Glasglocke auf der rechten Zeile, eine ganze hat 360°. Ein Druck schneidet ein Stück auf einen Teller,
-  ungefähr recht: 27° bis 62°. Von Hand (Minispiel), mit einem sauberen Teller in der Hand: Das Messer hinkt dem Zeiger nach und schwingt, jeder Schienenstoss (alle 1,25
+- **Torte schneiden** (zweite Fahrt). Die Torte steht unter der Glasglocke auf der rechten Zeile, eine ganze hat 360°.
+  Man stellt sich mit einem sauberen Teller davor (Minispiel): Das Messer hinkt dem Zeiger nach und schwingt, jeder Schienenstoss (alle 1,25
   Sekunden) schlägt es aus, und in der Kurve zieht es zur Seite. Ein Klick schneidet.
   - **Recht** ist ein Stück von 30° bis 52°: Das zeigt der goldene Bogen am Tortenrand.
   - **Hauchdünn** (unter 25°): Der Gast findet, es fehle etwas, ausser es kommt ein zweites Stück dazu.
@@ -805,7 +777,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   - Fällt die Kanne zu Boden, ist der Kaffee draussen (Pfütze). Steigt der Gast aus, steht für den nächsten eine frische Tasse da.
 - **Tunnel** (zweite Fahrt): auf der zweiten und der vierten Strecke, 26 Sekunden nach der Abfahrt. 3 Sekunden vorher steht es
   oben, dann ist es 6 Sekunden dunkel: Hell bleibt es nur um die Tischlampen und die Deckenlampen. Wer im Dunkeln serviert,
-  dem schaut der Gast weniger genau auf den Teller (wie bei Kerzenlicht), und einen halb leeren Suppenteller sieht er gar nicht.
+  dem schaut der Gast weniger genau auf den Teller, und einen halb leeren Suppenteller sieht er gar nicht.
 - **Kondukteur Pünktli** macht nach Fahrplan seinen Kontrollgang durch die Küche: auf der ersten Fahrt auf der vierten Strecke,
   auf der zweiten auf der dritten und der fünften, je 4 Sekunden nach der Abfahrt. Er meldet sich 4,5 Sekunden lang in der
   Wagentür an, geht durch den Gang in die Küche und schaut sich um. Was er sieht, kostet wie bei der Küchenbesichtigung:
