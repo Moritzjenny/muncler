@@ -44,7 +44,7 @@ export function muehleTun(k, s, id, was) {
   if (was === 'muehleweg') { stellt(true, null, 'legt'); return true; }
   if (was === 'anlehnen') { stellt(id, null, 'legt'); const g = z.gaeste[(st.art === 'tisch' ? z.tische : z.gef)[id]?.gast]; if (g && k.r() < 0.6) k.sagt(g, k.wahl(zahlen(z).lehntSagt), 2.8); return true; }
   if (was === 'mahlen') { mahlen(k, s, feilGast(z, id)); return true; }
-  if (was === 'pfefferwecken') { const g = feilGast(z, id); if (g?.feil.liegt) { k.zaehle(s.id, 'geweckt'); wecken(k, g, 'pfeffer', s.id); spaeter(k, 0.9, () => spaetNiesen(k, g)); } return true; }
+  if (was === 'pfefferwecken') { const g = feilGast(z, id); if (g?.feil.liegt) { k.zaehle(s.id, 'geweckt'); wecken(k, g, 'pfeffer', s.id); spaetHolen(k, g); } return true; }
   if (was === 'reichen') { const p = z.gef[id], gast = z.gaeste[p.gast], m = s.hand; s.hand = p.teller; p.teller = null; k.neu('gef/' + id); k.servieren(gast, s); s.hand = m; k.neu('sp/' + s.id); return true; }
   return false;
 }
@@ -119,15 +119,17 @@ function rufen(k, g, um, nass) {
   for (const s of k.koeche) if (steht(s) && !nass.includes(s.id)) l.push(s.id);
   return [...l.map((id, i) => [id, R3(0.5 + (l.length > 2 && i === l.length - 1 ? 1 : i * 0.07 + k.r() * 0.12))]), ...(l.length < 2 ? um.slice(0, 2).map((id, i) => [id, R3(1.25 + i * 0.4), 1]) : [])];
 }
-/** Er hat schon bezahlt, und jetzt kommt es doch noch: Kosten kann es nichts mehr, umfallen tun sie trotzdem */
+/** Er hat schon bezahlt, und jetzt kommt es doch noch: «Ha … haaa …», alle drehen sich nach ihm um. Kosten kann es nichts mehr, umfallen tun sie trotzdem */
+const kannNiesen = (k, g) => k.z.gaeste[g.id] === g && g.raum === 's' && !(g.liegt > 0 && !g.feil?.auf) && !g.traeger && !g.fliegt;
+function spaetHolen(k, g) { const L = zahlen(k.z); if (!kannNiesen(k, g)) return; k.ereignis('haaa', { g: g.id, dauer: L.spaetHolt, u: 0.2, stein: !!k.nasen[g.id]?.stein, spaet: true }); spaeter(k, L.spaetHolt, () => spaetNiesen(k, g)); }
 function spaetNiesen(k, g) {
-  const z = k.z, L = zahlen(z), N = k.nasen[g.id]; if (z.gaeste[g.id] !== g || g.raum !== 's' || (g.liegt > 0 && !g.feil?.auf) || g.traeger || g.fliegt) return; const u = wucht(g.gezahlt ?? g.feil?.preis ?? 20, datenVon(z.ort).FEILSCHEN), { kegel, stuhl } = druckwelle(k, g, u), chor = rufen(k, g, [...kegel, ...stuhl], []);
+  const z = k.z, L = zahlen(z), N = k.nasen[g.id]; if (!kannNiesen(k, g)) return; const u = wucht(g.gezahlt ?? g.feil?.preis ?? 20, datenVon(z.ort).FEILSCHEN), { kegel, stuhl } = druckwelle(k, g, u), chor = rufen(k, g, [...kegel, ...stuhl], []);
   k.zahlen.hatschi = (k.zahlen.hatschi || 0) + 1; k.zaehle(N?.wer, 'hatschi'); delete k.nasen[g.id]; k.ereignis('hatschi', { g: g.id, wer: N?.wer, name: g.name, u: R3(u), spaet: true, stein: !!N?.stein, wen: [], teile: [], kegel: kegel.length, chor }); pointe(k, g, chor.length ? L.spaetSagt : L.selbstSagt);
 }
 /** Er hat zugegriffen. Vielleicht findet er es fad, und vielleicht war die Nase schon weiter, als alle dachten */
 export function muehleVerkauft(k, g) {
   const L = zahlen(k.z), N = k.nasen[g.id]; if (!g.teller?.pfeffer || !N) return; if (k.r() < L.fad) spaeter(k, 1.1, () => k.z.gaeste[g.id] === g && steht(g) && k.sagt(g, k.wahl(L.fadSagt), 2.8));
-  if (k.r() < (L.spaet * N.n) / N.genug) spaeter(k, zwischen(L.spaetNach, k.r()), () => spaetNiesen(k, g));
+  if (k.r() < (L.spaet * N.n) / N.genug) spaeter(k, zwischen(L.spaetNach, k.r()), () => spaetHolen(k, g));
 }
 
 // ---------- Ansteckend ----------

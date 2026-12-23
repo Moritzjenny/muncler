@@ -149,11 +149,11 @@ export const LUXUS = {
   // (von … bis), kinder: bei ihnen früher. trug: Um so viele Umdrehungen zuckt die Nase zu früh oder zu spät, bei den Mimosen dazu um frueh zu früh. alarm: So oft geht es vorher einmal gut. holt: so lange dauert das «Haaa …»,
   // stein: bei denen, die sich nichts anmerken lassen. trifft: So weit fliegt das Essen, wirft: so heftig rutscht der Koch davor zurück, sitzt: so lange bleibt er sitzen. weit: So weit reicht die Druckwelle, stuhl: so lange liegt,
   // wer vom Stuhl plumpst (wie viele umfallen, steht in FEILSCHEN: kegelZahl). pointe: So viel später sagt er doch noch halt. steckt: So nah muss man stehen, um auch zu niesen, danach: so viel später, runden: über so viele Köche geht es weiter.
-  // spaet: So oft niest einer erst, wenn er schon bezahlt hat (je weiter die Nase war, desto eher), spaetNach: so viel später. fad: So oft findet er sein Essen fad. streich: Taste Q, so lange kitzelt es den Kollegen.
+  // spaet: So oft niest einer erst, wenn er schon bezahlt hat (je weiter die Nase war, desto eher), spaetNach: so viel später, spaetHolt: so lange holt er dann Luft. fad: So oft findet er sein Essen fad. streich: Taste Q, so lange kitzelt es den Kollegen.
   // leiter: Wer sich mit ihr umdreht, räumt ab, was höchstens so weit weg steht (weit), denselben erst nach schont Sekunden wieder; gast: So lange liegt ein Gast davon
   muehle: {
-    mal: 1.09, hoechstens: 2.5, schaut: 0.95, takt: 0.13, nase: [4, 16], kinder: [2, 6], trug: 2, frueh: 3, alarm: 0.4, holt: [1, 1.7], stein: 0.35, trifft: [1.9, 2.6], wirft: [2.9, 4], sitzt: 1.15, weit: [1.6, 4.4], stuhl: 1.7, pointe: 1.7,
-    steckt: 2.5, danach: [0.8, 2], runden: 3, spaet: 0.6, spaetNach: [1.6, 5], fad: 0.4, streich: 2, leiter: { weit: 1.55, pause: 0.3, schont: 5, gast: 1.9, wucht: 3.2 },
+    mal: 1.1, hoechstens: 2.5, schaut: 0.95, takt: 0.13, nase: [4, 16], kinder: [2, 6], trug: 2, frueh: 3, alarm: 0.4, holt: [1, 1.7], stein: 0.35, trifft: [1.9, 2.6], wirft: [2.9, 4], sitzt: 1.15, weit: [1.6, 4.4], stuhl: 1.7, pointe: 1.7,
+    steckt: 2.5, danach: [0.8, 2], runden: 3, spaet: 0.6, spaetNach: [1.6, 5], spaetHolt: 1, fad: 0.4, streich: 2, leiter: { weit: 1.55, pause: 0.3, schont: 5, gast: 1.9, wucht: 3.2 },
     erstSagt: ['Gern.', 'Nur zu.', 'Einen Hauch.', 'Ich sage dann halt.'],
     sagt: ['Mehr.', 'Noch.', 'Weiter.', 'Ich sage dann schon.', 'Hat das schon angefangen?', 'Ich spüre noch nichts.', 'Ist die überhaupt gefüllt?'],
     vielSagt: ['Ich sehe das Essen noch.', 'Da ist noch eine helle Stelle.', 'Nicht aufhören.', 'Weiter. Ich habe Zeit.', 'Langsam kommt es hin. Mehr.'],

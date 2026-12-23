@@ -1,7 +1,7 @@
 // Die Pfeffermühle im Bild (die Regeln stehen in gemeinsam/muehle.js): 1,60 Meter Nussbaum quer über der Schulter, senkrecht über dem Teller, und jede Umdrehung knirscht und rieselt.
 // Dazu die Nase, die zuckt, der Kopf im Nacken, die Stille, der Knall mit dem Essen im Gesicht, der Chor, der Pfeffer in der Luft, das Niesen der Köche und die Leiter-Nummer.
 // Die Bühne (welt.js) ruft einrichten, schritt, koch und gast (nach dem Bild jeder Figur), imBild (was man in der Ich-Sicht selbst trägt), blick (Kamera), ereignis und leeren; haupt.js ruft schwenk und schilder.
-import { Color, Group, Mesh, Quaternion, Vector3, Euler } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Quaternion, Vector3, Euler } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { PLAN, RAUM, STATIONEN } from '../gemeinsam/grundriss.js';
 import { ZUTATEN } from '../gemeinsam/daten.js';
@@ -21,10 +21,10 @@ const farbeVon = (z) => ZUTATEN[z]?.gar ?? ZUTATEN[z]?.schnitt ?? 0x8a4a1c, gete
 export function muehleBild() { const g = new Group(), d = new Group(), m = ding('luxus/muehle'); m.position.y = -LANG / 2; d.add(m); g.add(d); g.userData.muehle = d; return g; }
 
 // ---------- Pfeffer auf dem Teller ----------
-const HAUFEN = [], PFEFFER = [0x241f1b, 0x3a322b, 0x574b3e, 0x15120f];
+const HAUFEN = [], STUFEN = 5, PFEFFER = [0x241f1b, 0x3a322b, 0x574b3e, 0x15120f];
 /** Zuerst ein paar Körner, dann liegt da ein Berg. n: Umdrehungen. Gebaut wird jede Stufe nur einmal */
 export function pfefferBild(n) {
-  const s = Math.min(5, Math.ceil(n / 2.5)); HAUFEN[s] ||= geteilt(bauen((b) => {
+  const s = Math.min(STUFEN, Math.ceil(n / 2.5)); HAUFEN[s] ||= geteilt(bauen((b) => {
     for (let i = 0; i < 26 + s * 26; i++) { const r = Math.sqrt((i * 0.618034) % 1) * 0.125, u = i * 2.39996, k = 0.0022 + ((i * 7) % 5) * 0.0005; b.bei(Math.cos(u) * r, 0.004 + Math.max(0, 0.05 - r * 0.5) * (i % 3 ? 1 : 0.4), Math.sin(u) * r, () => { b.drehY(i); b.mit(stoff(PFEFFER[i % 4])).kasten(-k, -k, -k, k, k, k, 0); }); }
     if (s > 1) b.bei(0.012, 0.012, 0.018, () => { const r = 0.024 + s * 0.0105, h = 0.014 + s * 0.0115; b.mit(stoff(0x3d352d)).dreh([[r, 0], [r * 0.84, h * 0.3], [r * 0.5, h * 0.72], [r * 0.2, h * 0.95], [0.001, h]], 14); for (let i = 0; i < 40; i++) { const e = i / 40, u = i * 2.4, R = r * Math.sqrt(1 - e) * 1.02; b.bei(Math.cos(u) * R, h * e * 0.98, Math.sin(u) * R, () => { b.drehY(i); b.mit(stoff(PFEFFER[i % 4])).kasten(-0.0026, -0.0026, -0.0026, 0.0026, 0.0026, 0.0026, 0); }); } });
   }, false)); return HAUFEN[s].clone();
@@ -48,18 +48,22 @@ function armZu(f, i, ziel, an = 1) {
 }
 const armeLos = (f) => { if (!f.pfArm) return; f.pfArm = false; for (const x of f.arme) { x.scale.y = 1; eu.setFromQuaternion(x.quaternion); x.rotation.set(eu.x, 0, 0); } };
 // ---------- Was auf dem Teller lag ----------
-const KLECKSE = new Map(), SOSSE = 0x7a3512, kopfZ = (x, y) => 0.256 * Math.sqrt(Math.max(0.1, 1 - (x / 0.27) ** 2 - ((y - 0.16) / 0.25) ** 2));      // so weit vorne ist das Gesicht an dieser Stelle
-/** Ein Klecks an der Scheibe: flach, mit Spritzern rundherum und einem Tropfen, der schon läuft. Drei Formen je Farbe, jede nur einmal gebaut */
-function klecks(farbe, i) {
-  const s = `${farbe}/${i % 3}`; if (!KLECKSE.has(s)) KLECKSE.set(s, geteilt(bauen((b) => {
-    b.mit(stoff(farbe, { art: 'glanz' })); const Q = (j, m) => ((j * 7 + i * 5) % m) / (m - 1), zacken = [0, 1, 2, 3, 4, 5, 6].map((j) => [j * 0.898 + Q(j, 5) * 0.45, 0.18 + Q(j, 4) * 0.4, 0.17 + Q(j, 3) * 0.09]); zacken.push([4.71 + (i - 1) * 0.2, 1.15, 0.15]);      // [Richtung, wie weit, wie breit], zuletzt der Tropfen nach unten
-    const N = 72, rand = Array.from({ length: N }, (_, j) => { const u = (j / N) * Math.PI * 2; return 0.043 * (1 + 0.1 * Math.sin(u * 3 + i) + zacken.reduce((s, [z, l, br]) => s + l * Math.exp(-((drehung(u - z) / br) ** 2)), 0)); }), P = (j, r) => { const u = (j / N) * Math.PI * 2, R = rand[j % N] * r; return [Math.cos(u) * R, Math.sin(u) * R, 0.0075 * (1 - r ** 5)]; };
-    for (let j = 0; j < N; j++) { [1, 0.93, 0.8, 0.5].reduce((r, s) => { b.flaeche([P(j, r), P(j + 1, r), P(j + 1, s), P(j, s)]); return s; }); b.flaeche([P(j, 0.5), P(j + 1, 0.5), [0, 0, 0.0075]]); }
-    zacken.forEach(([u, l, br], j) => { const n = (weit, r) => b.bei(Math.cos(u) * weit, Math.sin(u) * weit, 0, () => { b.mass(1, 1, 0.45); b.kugel(r, 2, 0); }); n(0.043 * (0.92 + l), 0.043 * br * (1 + l) * 0.95); if (j % 3) n(0.043 * (1.45 + l * 1.15), 0.003 + br * 0.018); });      // runde Enden, und davor noch ein paar Tropfen
-  }, false, true))); return KLECKSE.get(s).clone();
+const SOSSE = 0x7a3512, kopfZ = (x, y) => 0.256 * Math.sqrt(Math.max(0.1, 1 - (x / 0.27) ** 2 - ((y - 0.16) / 0.25) ** 2));      // so weit vorne ist das Gesicht an dieser Stelle
+/** Drei Kleckse für die Scheibe (flach, mit Spritzern rundherum und einem Tropfen, der schon läuft) und einer für das Gesicht eines Kochs. Rot, Grün und Blau sind Platzhalter: gefaerbt setzt dafür die Farben von heute ein */
+const klecksBau = (i) => (b) => {
+  b.mit(stoff([1, 0, 0], { art: 'glanz' })); const Q = (j, m) => ((j * 7 + i * 5) % m) / (m - 1), zacken = [0, 1, 2, 3, 4, 5, 6].map((j) => [j * 0.898 + Q(j, 5) * 0.45, 0.18 + Q(j, 4) * 0.4, 0.17 + Q(j, 3) * 0.09]); zacken.push([4.71 + (i - 1) * 0.2, 1.15, 0.15]);      // [Richtung, wie weit, wie breit], zuletzt der Tropfen nach unten
+  const N = 72, rand = Array.from({ length: N }, (_, j) => { const u = (j / N) * Math.PI * 2; return 0.043 * (1 + 0.1 * Math.sin(u * 3 + i) + zacken.reduce((s, [z, l, br]) => s + l * Math.exp(-((drehung(u - z) / br) ** 2)), 0)); }), P = (j, r) => { const u = (j / N) * Math.PI * 2, R = rand[j % N] * r; return [Math.cos(u) * R, Math.sin(u) * R, 0.0075 * (1 - r ** 5)]; };
+  for (let j = 0; j < N; j++) { [1, 0.93, 0.8, 0.5].reduce((r, s) => { b.flaeche([P(j, r), P(j + 1, r), P(j + 1, s), P(j, s)]); return s; }); b.flaeche([P(j, 0.5), P(j + 1, 0.5), [0, 0, 0.0075]]); }
+  zacken.forEach(([u, l, br], j) => { const n = (weit, r, fein) => b.bei(Math.cos(u) * weit, Math.sin(u) * weit, 0, () => { b.mass(1, 1, 0.45); b.kugel(r, fein, 0); }); n(0.043 * (0.92 + l), 0.043 * br * (1 + l) * 0.95, 2); if (j % 3) n(0.043 * (1.45 + l * 1.15), 0.003 + br * 0.018, 1); });      // runde Enden, und davor noch ein paar Tropfen
+};
+const breiBau = (b) => { [[-0.13, 0.27, 0.05], [0.12, 0.13, 0.054], [-0.09, 0.08, 0.036], [0.17, 0.29, 0.034], [0.03, 0.37, 0.046], [0.02, 0.05, 0.03]].forEach(([x, y, r], i) => { b.bei(x, y, kopfZ(x, y), () => b.mit(stoff([i % 3 === 0 ? 1 : 0, i % 3 === 1 ? 1 : 0, i % 3 === 2 ? 1 : 0], { art: 'glanz' })).mass(1, 1.15, 0.4).kugel(r, 2, 0.1, i + 3)); }); };
+const FORMEN = new Map(), GEFAERBT = new Map(), BAU = { klecks0: klecksBau(0), klecks1: klecksBau(1), klecks2: klecksBau(2), brei: breiBau };
+/** Die Form dazu: Gebaut wird sie nur einmal, und zwar vor der Schicht (vorbauen), denn im Augenblick des Knalls darf nichts stocken */
+const form = (was) => { if (!FORMEN.has(was)) FORMEN.set(was, geteilt(bauen(BAU[was], false, true))); return FORMEN.get(was); };
+function gefaerbt(was, farben) {
+  const s = `${was}/${farben}`; if (GEFAERBT.has(s)) return GEFAERBT.get(s).clone(); const { geometry: alt, material } = form(was), g = new BufferGeometry(), c = alt.attributes.color, f = new Float32Array(c.count * 3), F = farben.map((x) => new Color(x)); g.setIndex(alt.index); for (const a of ['position', 'normal']) g.setAttribute(a, alt.attributes[a]);
+  for (let i = 0; i < c.count; i++) F[c.getX(i) > 0.5 ? 0 : c.getY(i) > 0.5 ? 1 : 2].toArray(f, i * 3); g.setAttribute('color', new BufferAttribute(f, 3)); GEFAERBT.set(s, geteilt(new Mesh(g, material))); return GEFAERBT.get(s).clone();
 }
-/** Und was davon dem Koch im Gesicht klebt */
-const brei = (farben) => bauen((b) => { [[-0.13, 0.27, 0.05], [0.12, 0.13, 0.054], [-0.09, 0.08, 0.036], [0.17, 0.29, 0.034], [0.03, 0.37, 0.046], [0.02, 0.05, 0.03]].forEach(([x, y, r], i) => { b.bei(x, y, kopfZ(x, y), () => b.mit(stoff(farben[i % farben.length], { art: 'glanz' })).mass(1, 1.15, 0.4).kugel(r, 2, 0.1, i + 3)); }); }, false, true);
 const WO_GESICHT = [[0.02, 0.27], [-0.13, 0.15], [0.14, 0.2], [0.03, 0.08], [-0.08, 0.35]], CHOR = [[-78, 34], [92, 22], [-150, -14], [168, -26], [-60, -52], [70, -66], [0, 74]], WO_SCHEIBE = [[0.02, 0.05], [-0.5, 0.12], [0.55, 0.2], [-0.3, -0.35], [0.36, -0.22], [-0.68, -0.1], [0.75, -0.06]];      // Scheibe: Anteil des halben Bilds
 
 export class Muehlenbild {
@@ -82,12 +86,14 @@ export class Muehlenbild {
     const l = Math.hypot(zx, zz) || 1; H.position.set(x, 0, z); H.children[0].quaternion.setFromUnitVectors(OBEN, v.set((zx / l) * Math.sin(neig), Math.cos(neig), (zz / l) * Math.sin(neig)));
   }
   schritt(dt, z) {
-    const t = this.welt.zeit; if (this.uhren.length) { const jetzt = this.uhren.filter((u) => t >= u.ab); if (jetzt.length) { this.uhren = this.uhren.filter((u) => t < u.ab); for (const u of jetzt) u.tu(); } } if (this.heim) { const wo = muehleDa(z) ? muehleWo(z) : false; if (wo !== this.wo) { this.wo = wo; if (wo) this.hinstellen(wo); } this.heim.visible = !!wo; }
+    const t = this.welt.zeit; if (this.uhren.length) { const jetzt = this.uhren.filter((u) => t >= u.ab); if (jetzt.length) { this.uhren = this.uhren.filter((u) => t < u.ab); for (const u of jetzt) u.tu(); } } if (this.heim) { const wo = muehleDa(z) ? muehleWo(z) : false; if (wo !== this.wo) { if (wo) { this.hinstellen(wo); if (!this.wo) this.vorbauen(); } this.wo = wo; } this.heim.visible = !!wo; }
     for (const id of this.g.keys()) if (!z.gaeste[id]) this.g.delete(id); if (this.chor.length) this.chor = this.chor.filter((c) => t < c.bis);
     if (this.brocken.length && dt > 0) this.brocken = this.brocken.filter((o) => this.brockenSchritt(o, dt) || (this.weg(o), false));
     // Es bleibt in der Luft: eine feine graue Wolke über dem Teller
     if (this.wolken.length) { this.wolken = this.wolken.filter((o) => t < o.bis); for (const o of this.wolken) if (o.raum === this.welt.raum) for (let i = this.welt.teilchen.rate('pf' + o.id, 26, dt); i > 0; i--) this.welt.teilchen.matt.dazu({ x: o.x + Z(-0.2, 0.2), y: o.y + Z(-0.12, 0.24), z: o.z + Z(-0.2, 0.2), vx: Z(-0.05, 0.05), vy: Z(-0.05, 0.05), vz: Z(-0.05, 0.05), r: Z(0.0016, 0.004), ab: 0.7, zeit: Z(1.2, 2.4), f: i % 2 ? PFEFFERGRAU : FARBE.GRAU }); }
   }
+  /** Was beim Mahlen und beim Knall zum ersten Mal zu sehen ist, entsteht schon, wenn sie dasteht: eines je Bild */
+  vorbauen() { if (this.gebaut) return; this.gebaut = true; const W = this.welt.waermer; for (const was in BAU) W.nebenbei(() => form(was)); for (let i = 1; i <= STUFEN; i++) W.nebenbei(() => pfefferBild(i * 2.5)); }
   staub(x, y, z, n, k = 1) { for (let i = 0; i < n; i++) this.welt.teilchen.dampf.dazu({ x: x + Z(-0.05, 0.05), y: y + Z(-0.02, 0.05), z: z + Z(-0.05, 0.05), vx: Z(-0.09, 0.09) * k, vy: Z(0.01, 0.07) * k, vz: Z(-0.09, 0.09) * k, brems: 0.7, r: Z(0.012, 0.024), waechst: 1.9, ab: 0.35, zeit: Z(1.2, 2.2), f: GRAUB, f2: GRAUB }); }
   /** Der Teller, um den es geht: auf dem Tablett, auf dem Brett vor ihm oder auf dem Tisch. bild: was darauf liegt (TellerBild) */
   tellerVon(g, bild) { const W = this.welt, s = g?.schiene && !g.sitzt, t = s && PLAN.SCHIENE.tabletts ? W.tabletts.get(g.id) : null, k = s && !t ? W.feil.l.get(g.id) : null; return !g ? null : t ? (bild ? t.t : t.g) : s ? (bild ? k?.bild : k?.teller) : W.tische[g.tisch]; }
@@ -124,7 +130,7 @@ export class Muehlenbild {
   }
   /** Nach dem Bild eines Gasts (und nachdem feilbild.js seine Arme gestellt hat). dt ist null, solange alle den Atem anhalten: Dann zählt, wie er vorher stand */
   gast(id, g, f, dt) {
-    const k = this.g.get(id); if (!k) return; const t = this.welt.zeit, H = k.holt; if (dt > 0 || !k.basis) k.basis = [f.kopf.rotation.x, f.rumpf.rotation.x, f.kopf.rotation.z]; k.knall = Math.max(0, k.knall - this.dt * 1.9); if (g.liegt > 0 || g.fliegt) { this.zucken(f, k, 0, t); k.holt = null; f.kopf.scale.setScalar(1); armeLos(f); return; }
+    const k = this.g.get(id); if (!k) return; const t = this.welt.zeit, H = k.holt; if (dt > 0 || !k.basis) k.basis = [f.kopf.rotation.x, f.rumpf.rotation.x, f.kopf.rotation.z]; k.knall = Math.max(0, k.knall - this.dt * 1.9); if (g.liegt > 0 || g.fliegt) { this.zucken(f, k, 0, t); if (g.fliegt) k.holt = null; f.kopf.scale.setScalar(1); armeLos(f); return; }
     // «Ha …», «Haaa …»: in zwei Zügen und mit jedem weiter in den Nacken
     let auf = 0; if (H) { const x = (t - H.ab) / H.dauer; auf = H.stein ? 0 : 0.3 * weich(0, 0.16, x) + 0.3 * weich(0.36, 0.52, x) + 0.4 * weich(0.66, 0.9, x); if (x > 1.6) k.holt = null; }
     this.zucken(f, k, H && !H.stein ? 3 : g.feil ? k.rot : 0, t); if (!(auf > 0) && !(k.knall > 0)) { if (H?.stein) f.augen.scale.y = 0.13; if (f.kopf.scale.x !== 1) f.kopf.scale.setScalar(1); armeLos(f); return; }
@@ -170,7 +176,7 @@ export class Muehlenbild {
     Object.assign(o, { h: g, wo: 'scheibe', t: 0, gross: gross * Math.max(0.5, Math.min(1, W.seite * 0.9)), haelt: Z(0.5, 1.3), zieht: Z(0.05, 0.16), kipp: Z(-1.6, 1.6) }); o.v.set(0, 0, 0);
   }
   /** Man hat es selbst im Gesicht: Kleckse über dem halben Bild, davor die Stücke */
-  scheibe(farben) { [[-0.62, 0.42, 1.5], [0.5, 0.05, 1.8], [-0.12, -0.42, 1.25], [0.85, 0.5, 1], [-0.9, -0.3, 0.9], [0.16, 0.6, 0.8]].forEach(([x, y, gross], i) => { const o = { h: klecks(farben[i % farben.length], i), x: null, v: new Vector3(), nr: i }; this.anScheibe(o, [x, y], 0.47 + i * 0.008, gross * Z(0.85, 1.15)); o.haelt = Z(0.8, 1.7); this.brocken.push(o); }); }
+  scheibe(farben) { [[-0.62, 0.42, 1.5], [0.5, 0.05, 1.8], [-0.12, -0.42, 1.25], [0.85, 0.5, 1], [-0.9, -0.3, 0.9], [0.16, 0.6, 0.8]].forEach(([x, y, gross], i) => { const o = { h: gefaerbt('klecks' + (i % 3), [farben[i % farben.length]]), x: null, v: new Vector3(), nr: i }; this.anScheibe(o, [x, y], 0.47 + i * 0.008, gross * Z(0.85, 1.15)); o.haelt = Z(0.8, 1.7); this.brocken.push(o); }); }
   weg(o) { o.h.removeFromParent(); if (o.x) o.x.geometry.dispose(); }
 
   // ---------- Ich-Sicht ----------
@@ -207,8 +213,8 @@ export class Muehlenbild {
     const W = this.welt, t = W.zeit, S = W.ichSicht, ueber = (f, h) => { if (!f?.visible || f.imHand) return null; f.kopf.getWorldPosition(v); return W.schirm(v.x, v.y + h * f.d.gross, v.z); }, rein = (x, breit) => (W.b < breit * 2 ? W.b / 2 : Math.max(breit, Math.min(W.b - breit, x))), eng = W.b < 700 || W.h < 520 ? 0.64 : 1,
       ha = (id, p, x, klein) => { if (!p) return; const s = x < 0.36 ? 1 : x < 0.68 ? 2 : 3; l.push({ id, p: { x: rein(p.x, klein ? 100 : 236 * eng), y: Math.max(90, p.y) }, klasse: `pf-ha pf-ha${s}${klein}`, text: ['', 'Ha …', 'Haaa …', 'HAAAAA …'][s] }); };
     for (const [id, k] of this.g) { const f = W.gaeste.get(id), H = k.holt, F = W.feil.l.get(id); if (H && !H.stein && t < H.ab + H.dauer) { const p = ueber(f, 0.56); if (p && F?.e && F.ort && !F.seite) p.y = Math.min(p.y, F.ort.y - F.hoch * F.nah * 0.5 - 8); ha('pfh' + id, p, (t - H.ab) / H.dauer, ''); } for (const b of W.draht.ui.blasen) if (b.wer === 'g:' + id) b.e.style.visibility = t < k.wort ? 'hidden' : ''; if (t < k.wort) { const p = k.wo && W.schirm(k.wo.x, k.wo.y, k.wo.z), i = l.findIndex((x) => x.id === 'g' + id); if (i >= 0) l.splice(i, 1); if (p) l.push({ id: 'pfk' + id, p: { x: rein(p.x, (S ? 270 : 175) * eng), y: Math.max((S ? 212 : 140) * eng, p.y) }, klasse: 'pf-hatschi' + (S ? '' : ' pf-oben'), text: 'HATSCHI!' }); } }
-    const ich = W.draht.ich; for (const [id, k] of this.k) { const f = W.figuren.get(id), K = k.kitzel, mich = id === ich.id && S, p = mich ? { x: W.b / 2, y: W.h * 0.62 } : ueber(f, 0.6); if (K && t < K.bis && t > K.bis - 1) ha('pfh' + id, p, t - K.bis + 1, mich ? '' : ' pf-klein'); if (t < k.wort && p) l.push({ id: 'pfk' + id, p, klasse: 'pf-hatschi' + (mich ? '' : ' pf-klein'), text: 'HATSCHI!' }); }
-    for (const c of this.chor) if (t > c.ab) { const f = c.gast ? W.gaeste.get(c.id) : W.figuren.get(c.id), q = f?.visible || !c.wo ? null : W.schirm(c.wo.x, c.wo.y, c.wo.z), [x, y] = CHOR[c.nr % CHOR.length], p = c.id === ich.id && S ? { x: W.b / 2, y: W.h - 96 } : q ? { x: Math.max(80, Math.min(W.b - 80, q.x + x * eng)), y: q.y + y * eng } : ueber(f, 0.52); if (p && p.x > 40 && p.x < W.b - 40) l.push({ id: 'pfc' + c.id, p: { x: p.x, y: Math.max(60, p.y) }, klasse: 'pf-wunsch' + (c.leise ? ' pf-spaet' : ''), text: c.leise ? '… Gesundheit.' : 'Gesundheit!' }); }
+    const ich = W.draht.ich; for (const [id, k] of this.k) { const f = W.figuren.get(id), K = k.kitzel, mich = id === ich.id && S, p = mich ? { x: W.b / 2, y: W.h * (W.b < W.h ? 0.6 : 0.75) } : ueber(f, 0.6); if (K && t < K.bis && t > K.bis - 1) ha('pfh' + id, p, t - K.bis + 1, mich ? '' : ' pf-klein'); if (t < k.wort && p) l.push({ id: 'pfk' + id, p, klasse: 'pf-hatschi' + (mich ? '' : ' pf-klein'), text: 'HATSCHI!' }); }
+    for (const c of this.chor) if (t > c.ab) { const f = c.gast ? W.gaeste.get(c.id) : W.figuren.get(c.id), q = f?.visible || !c.wo ? null : W.schirm(c.wo.x, c.wo.y, c.wo.z), [x, y] = CHOR[c.nr % CHOR.length], p = c.id === ich.id && S ? { x: W.b / 2, y: W.h - 96 } : q ? { x: Math.max(80, Math.min(W.b - 80, q.x + x * eng)), y: q.y + y * eng } : ueber(f, 0.52); if (p && p.x > 40 && p.x < W.b - 40) l.push({ id: 'pfc' + c.id, p: { x: Math.max(66, Math.min(W.b - 66, p.x)), y: Math.max(p.x < 210 ? 130 : 60, p.y - (q ? 0 : (c.nr % 3) * 24 * eng)) }, klasse: 'pf-wunsch' + (c.leise ? ' pf-spaet' : ''), text: c.leise ? '… Gesundheit.' : 'Gesundheit!' }); }
   }
   /** Sein Preiszettel fliegt mit: Das war einmal so viel Geld */
   zettel(id) {
@@ -232,12 +238,12 @@ export class Muehlenbild {
         { const c = this.wolken.find((c) => c.id === m.g); if (c) c.bis = t + 5 + m.n * 0.3; else this.wolken.push({ id: m.g, x, y: y + 0.2, z, raum: W.raum, bis: t + 5 }); } break;
       }
       case 'haaa': {      // Alle halten den Atem an, und die Musik hört auf
-        const k = this.gastVon(m.g); k.holt = { ab: t, dauer: m.dauer, stein: m.stein, u: m.u }; for (const b of D.ui.blasen) if (b.wer === 'g:' + m.g) b.bis = 0; if (m.stein) break; D.ton.klang('haaa', f?.visible ? 1 : 0.6, null, m.dauer); if (m.spaet) break;
-        for (const r of ['k', 's']) if (D.ton.c) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.03); W.feil.musikIn(m.dauer * 1000 + 2300); for (const [id, o] of W.gaeste) if (id !== m.g) o.staunBis = t + m.dauer + 0.6; W.feil.stillAb = t + 0.2; W.feil.stillBis = t + m.dauer + 0.35; break;
+        const k = this.gastVon(m.g); k.holt = { ab: t, dauer: m.dauer, stein: m.stein, u: m.u }; for (const b of D.ui.blasen) if (b.wer === 'g:' + m.g) b.bis = 0; if (m.stein) break; D.ton.klang('haaa', f?.visible ? 1 : 0.6, null, m.dauer); for (const [id, o] of W.gaeste) if (id !== m.g) o.staunBis = t + m.dauer + 0.6; if (m.spaet) break;      // er ist schon am Gehen: Dafür steht nichts still
+        for (const r of ['k', 's']) if (D.ton.c) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.03); W.feil.musikIn(m.dauer * 1000 + 2300); W.feil.stillAb = t + 0.2; W.feil.stillBis = t + m.dauer + 0.35; break;
       }
       case 'gehtwieder': { const k = this.gastVon(m.g); k.holt = null; k.rot = 0; W.feil.stillBis = 0; for (const o of W.gaeste.values()) o.staunBis = 0; W.feil.musikIn(120); D.ton.klang('puh', f?.visible ? 1 : 0.5); break; }
       case 'hatschi': {
-        const k = this.gastVon(m.g), hier = !!f?.visible; k.holt = null; k.rot = 0; k.knall = 1; k.wort = t + 1.05; if (f) { f.kopf.getWorldPosition((k.wo = new Vector3())); k.wo.y += (W.ichSicht ? 0.5 : 0.62) * f.d.gross; } if (!m.spaet) this.kochVon(m.wer).bis = t + 0.6; if (mich) { this.ruhe = t + 0.7; W.feil.sperre = Math.max(W.feil.sperre || 0, this.ruhe); if (this.selbst) this.selbst.bis = t + 0.6; } W.feil.stillBis = 0; for (const [id, o] of W.gaeste) if (id !== m.g) o.staunBis = t + 0.9; D.ton.klang('hatschi', hier ? 1 : 0.55, null, m.u); W.feil.musikIn(2100); D.ui.erklaert();
+        const k = this.gastVon(m.g), hier = !!f?.visible, nass = !m.spaet && (mich || m.wen.some(([id]) => id === D.ich.id)); k.holt = null; k.rot = 0; k.knall = 1; k.wort = t + 1.05; if (f) { f.kopf.getWorldPosition((k.wo = new Vector3())); k.wo.y += (W.ichSicht ? 0.5 : 0.62) * f.d.gross; } if (!m.spaet) this.kochVon(m.wer).bis = t + 0.6; if (nass) { this.ruhe = t + 0.7; W.feil.sperre = Math.max(W.feil.sperre || 0, this.ruhe); } if (mich && this.selbst) this.selbst.bis = t + 0.6; W.feil.stillBis = 0; for (const [id, o] of W.gaeste) if (id !== m.g) o.staunBis = t + 0.9; D.ton.klang('hatschi', hier ? 1 : 0.55, null, m.u); W.feil.musikIn(2100); D.ui.erklaert();
         if (hier) { if (m.spaet) { m = { ...m, dx: Math.sin(f.w), dz: Math.cos(f.w) }; } this.knall(f, m); W.wackel = Math.max(W.wackel, 0.75 + m.u * 0.6); this.stoss = 1; this.zoom = 0; if (m.teile.length) D.ton.klang('platsch', 0.9); } else D.ui.ruf('Hatschi!'); this.wolken = this.wolken.filter((c) => c.id !== m.g); if (hier) this.zettel(m.g);
         if (m.teile.length) { const farben = this.essen(m, stand.z.gaeste[m.g], D.ich); for (const [id, in_] of m.wen) this.spaeter(in_, () => { const c = W.figuren.get(id); D.ton.klang('klatsch', id === D.ich.id ? 1 : 0.6); if (id === D.ich.id && W.ichSicht && !W.mini) this.scheibe(farben); if (c) this.breiAuf(c, farben); }); } this.rufen(m.chor, stand, true, hier ? k.wo : null); break;
       }
@@ -253,6 +259,6 @@ export class Muehlenbild {
       case 'streich': if (m.art === 'pfeffer') { const o = W.figuren.get(m.wen); if (o?.visible) { this.staub(o.position.x, 1.05, o.position.z, 10, 2.5); T.spritzer(o.position.x, 1.1, o.position.z, 0x2b2622, 16, 0.5); } } break;
     }
   }
-  breiAuf(f, farben) { f.pfBrei?.removeFromParent(); const b = (f.pfBrei = brei(farben)); f.kopf.add(b); this.spaeter(4.5, () => { b.removeFromParent(); b.geometry?.dispose(); if (f.pfBrei === b) f.pfBrei = null; }); }
+  breiAuf(f, farben) { f.pfBrei?.removeFromParent(); const b = (f.pfBrei = gefaerbt('brei', farben)); f.kopf.add(b); this.spaeter(4.5, () => { b.removeFromParent(); if (f.pfBrei === b) f.pfBrei = null; }); }
 }
 const GRAUB = FARBE.GRAU.clone().lerp(FARBE.HELL, 0.35), PFEFFERGRAU = FARBE.GRAU.clone().lerp(FARBE.SCHWARZ, 0.6);
