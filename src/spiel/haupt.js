@@ -367,7 +367,7 @@ let langsam = 0, qualmt = [], brennt = [];
 const gerichtBild = (g) => { const t = GERICHTE[g]?.teile || []; return (t.find((x) => x.z === 'steak') || t[0])?.z || 'teller'; };
 const kopfOrt = (f, h = 1.62) => (!f?.visible ? null : f.imHand ? { x: welt.b * 0.6, y: welt.h * 0.56 } : welt.schirm(f.position.x, f.position.y + h, f.position.z));
 /** Beim ersten Feilschen steht da, was zu tun ist: sobald seine Hand kommt, nicht schon, während er noch fragt, was das sein soll */
-let feilTipp = null; function feilErklaeren(z) { const g = z.gaeste[feilTipp]; if (!g || !['wartet', 'schaut'].includes(g.zustand)) feilTipp = null; else if (!mini && g.feil && !g.feil.frage && z.t > g.feil.seit - 0.5) { feilTipp = null; ui.ansageText('Da kommt die Hand!', `${ui.touch ? 'Tipp auf «Teurer!»' : 'Drück E'}, bevor sie am Teller ist: Dann kostet es mehr. Aber übertreib es nicht …`, 5, null, true); } }
+let feilTipp = null; function feilErklaeren(z) { const g = z.gaeste[feilTipp]; if (!g || !['wartet', 'schaut'].includes(g.zustand)) feilTipp = null; else if (!mini && g.feil && !g.feil.frage && z.t > g.feil.seit - 0.5) { feilTipp = null; ui.ansageText('Da kommt die Hand!', `${ui.touch ? 'Tipp auf «Teurer!»' : `Drück ${['brenner', 'hummer', 'muehle'].includes(z.sp[ich.id]?.hand?.art) ? 'F' : 'E'}`}, bevor sie am Teller ist: Dann kostet es mehr. Aber übertreib es nicht …`, 5, null, true); } }
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); if (feilTipp) feilErklaeren(z); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
