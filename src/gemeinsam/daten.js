@@ -1,6 +1,6 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
 export const RUHT = 6;      // so viele Sekunden ohne Schritt und ohne Handgriff, dann zählt ein Koch beim Verteilen der Arbeit nicht mehr mit (hinweis.js)
-export const VERSION = 27;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
+export const VERSION = 28;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -485,21 +485,44 @@ export const ENTSETZT = {
   nein: ['Für wie dumm halten Sie mich?!', 'Ich bin vielleicht reich, aber nicht blöd!', 'Davon hört mein Anwalt!', 'Eine Frechheit mit Petersilie!', 'Schämen Sie sich. Draussen. Dort gehe ich jetzt nämlich hin.'],
   stumm: ['Dazu fällt Ihnen nichts ein? Mir auch nicht. Adieu!', 'Ihr Schweigen sagt alles.'],
 };
-// Im Saal fliegt etwas. Jeder Gast hat ein Gemüt (anteil): Der Frohe lacht, der Strenge geht schnell, die andern murren und gehen, wenn es ihnen reicht (genug: so oft erschrocken; ein Treffer zählt doppelt).
-// nah: so weit sieht einer, was landet. treff: so nah fliegt es ihm an den Kopf. spritz: so weit spritzt eine volle Flasche. geduld: so viel seiner Geduld kostet ein Schreck. geht: so oft geht ein Getroffener
+// Im Saal fliegt etwas. Jeder Gast hat ein Gemüt (anteil): Der Frohe lacht, der Strenge ist empört, die andern wundern sich. Deswegen geht niemand, und es kostet nichts: Wen es trifft, der wirft es zurück (SCHLACHT).
+// nah: so weit sieht einer, was landet. treff: so nah fliegt es ihm an den Kopf. spritz: so weit spritzt eine volle Flasche. zuviel: Das sagt, wer danebensitzt, wenn es immer mehr werden, danach: und das nach der Schlacht
 /** Ein Kind sagt es anders als einer, der seit dreissig Jahren fährt */
 export const KINDERMUND = { nein: ['Das ist gar nicht echt!', 'Ich bin sieben, nicht blöd!', 'Das ess ich nicht. Das schaut mich an.', 'Meine Kochecke daheim ist besser!'], geht: ['Das sage ich meinem Mami!', 'Ihr seid gemein! Und jetzt geh ich!', 'Ich zeichne euch! Mit Hörnern!'] };
 export const SAALWURF = {
-  nah: 1.7, treff: 0.36, spritz: 0.95, anteil: { froh: 0.25, streng: 0.25 }, geduld: { normal: 0.07, streng: 0.14 }, genug: { normal: 3, streng: 2 }, geht: { weich: 0.4, hart: 0.65 }, treffGeduld: 0.3, bonus: 4, abzug: 3,
+  nah: 1.7, treff: 0.36, spritz: 0.95, anteil: { froh: 0.25, streng: 0.25 },
   sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Bei uns zu Hause wirft man nicht mit Essen.', 'Ist das hier Selbstbedienung?'], wein: ['Der gute Wein!', 'Jahrgang … Fussboden.', 'War das der Bordeaux?'], teller: ['Polterabend?', 'Scherben bringen Glück. Sagt man.'], hummer: ['Es LEBT!', 'Das Tier schaut mich an.'], person: ['Flog da eben ein Koch?', 'Gehört das zum Programm?', 'War das der Küchenchef?'], sonst: ['Hä?', 'Was zum …?', 'Wie bitte?!'] },
   sagtStreng: ['Unerhört!', 'In was für ein Lokal bin ich hier geraten?', 'Das melde ich dem Gastroführer!'],
   sagtFroh: ['Bravo! Zugabe!', 'Ha! Wie im Zirkus!', 'Noch einmal, noch einmal!', 'Ein Erlebnis-Restaurant! Herrlich!'],
   getroffen: { stuecke: ['IIIH!', 'Mein Hemd!', 'Das war {was}. In meinem Gesicht.'], wein: ['Mein Kleid!', 'Das geht nie wieder raus!', 'Ich bin ganz nass!'], hart: ['AUA!', 'Mein Kopf!', 'Ich sehe Sterne. Fünf Stück.'], hummer: ['Es hat mich BERÜHRT!', 'Ich rieche nie wieder etwas!', 'Das war ein Hummer. An MEINER Nase.'] },
   lacht: ['Volltreffer! Das erzähle ich im Club!', 'Ha! Wie früher im Internat!', 'Hahaha! Noch eins!'],
-  genugSagt: ['Hier fliegt mir zu viel durch die Luft!', 'Ich esse lieber dort, wo das Essen liegen bleibt.', 'Genug gesehen. Und abbekommen.'],
-  gehtSagt: ['Das ist ja wohl die Höhe! Ich gehe!', 'So lasse ich nicht mit mir umgehen!', 'Die Reinigung schicke ich Ihnen in Rechnung!'],
-  bleibt: ['Ich bleibe nur, weil ich Hunger habe.', 'Das gibt Abzug beim Trinkgeld.', 'Ein Tuch, bitte. Sofort.'],
-  kritiker: ['Das kommt in die Zeitung. Wort für Wort.', 'Ich notiere: «Geschosse zum Hauptgang.»'],
+  zuviel: ['Hier fliegt mir zu viel durch die Luft!', 'Ich esse lieber dort, wo das Essen liegen bleibt.', 'Schatz, nimm die Brille ab.'],
+  danach: ['Ich bleibe nur, weil ich Hunger habe.', 'Ein Tuch, bitte. Sofort.', 'Die Reinigung schicke ich Ihnen in Rechnung.'],
+  kritiker: ['Ich lege kurz den Stift weg.', 'Ich notiere: «Geschosse zum Hauptgang.»', 'Das bleibt unter uns.'],
+};
+// ---------- Essensschlacht (schlacht.js) ----------
+// starrt, holt: So lange klebt es ihm im Gesicht, und so lange holt er aus (s). schneller: Mit jedem Mal hin und her um so viel schneller, aber beides dauert mindestens so lange (kurz). kindMal: Kinder zögern weniger. nachher: So lange zögert, wer zuerst noch fertig gefeilscht hat.
+// tempo, mindestens, vor, hoch: wie es fliegt (wie bei SCHULD). fang: So lange vor der Ankunft darf man schon zugreifen, gnade: so lange danach noch (der Tastendruck braucht seine Zeit bis zum Server).
+// wach: So lange ist auf der Hut, wen es erwischt hat. duckt: So oft duckt er sich dann, wenn hinter ihm jemand steht (hinten: höchstens so weit, winkel: so genau dahinter). gibtAuf: So oft wirft einer dem andern Gast etwas zurück, dann ist es ihm genug.
+// ab: Sind so viele auf der Hut (oder alle, die da sind), geht es los, frühestens so lange nach dem letzten Mal (pause). still: So lange ist es vorher still, dauer: so lange wird geworfen, schluss: so lange dauert es danach, bis wieder jemand etwas sagt (zuerst landet, was noch in der Luft war, dann putzen sich alle ab).
+// alle: So oft wirft jeder (sind es mehr oder weniger als zugleich, seltener oder öfter, höchstens um wenige mal so schnell: Es fliegt immer etwa gleich viel). vorbei: der Anteil, der danebengeht, rache: der Anteil, der dem gilt, der einen eben getroffen hat, koch: der Anteil, der sonst einem Koch gilt. kochPause, fern, amWerk: höchstens so oft trifft es denselben Koch, hinter der Schwingtür und mitten in der Arbeit seltener.
+// fenster, reicht: So viele Treffer in so kurzer Zeit, und ein Koch fällt um, ein Gast ergibt sich (so lange: ergibt). serviette: So lange lässt man ihn sie schwenken, dann bekommt er erst recht eine ab. boden: So viel bleibt höchstens als Nachschub liegen. geduld: So viel ihrer Geduld haben nachher alle wieder. laune: So viel hebt es die Laune am Stammtisch
+// hunger: So oft wirft einer von selbst, dem es zu lange dauert, höchstens alle hungerPause Sekunden, und danach wartet er noch ein wenig (hungerGibt)
+export const SCHLACHT = {
+  starrt: 0.8, holt: 0.8, schneller: 0.78, kurz: 0.24, kindMal: 0.45, nachher: 0.9,
+  tempo: 6.2, mindestens: 0.55, vor: 0.85, hoch: 1.25, fang: 0.42, gnade: 0.14,
+  wach: 14, duckt: 0.5, hinten: 4, winkel: 0.6, gibtAuf: 3,
+  ab: 3, pause: 45, still: 1.6, dauer: [12, 15], schluss: 2, alle: [0.9, 1.7], zugleich: 5, wenige: 0.45, vorbei: 0.25, rache: 0.5, koch: 0.2, kochPause: 1.4, fern: 3, amWerk: 4.5,
+  fenster: 6, reicht: 3, ergibt: 4, serviette: 1, boden: 6, geduld: 0.4, laune: 10, hunger: 0.35, hungerPause: 40, hungerGibt: 0.1,
+  // Was er sagt, während es noch klebt. Wer lacht, streng ist oder schreibt, hat seine eigenen Worte (SAALWURF)
+  aha: ['Aha.', 'So.', 'Soso.', 'Interessant.', 'Verstehe.', 'Ach, so eines ist das hier.'], kind: ['JAAA!', 'Endlich!', 'Ich darf auch!'], blind: ['Wer war das?!', 'Ich höre Sie atmen!'],
+  geduckt: ['Sie haben sich GEDUCKT!', 'Das war für SIE!', 'Können Sie nicht stillhalten?!'], nachherSagt: ['Und das ist von mir.', 'Ach ja. Da war noch etwas.', 'So. Das Geschäftliche ist erledigt.'],
+  gibt: ['Das ist Ihres.', 'Sie haben da etwas verloren.', 'Und zurück!', 'Bitte sehr!', 'Mit den besten Grüssen!'], kindGibt: ['FANG!', 'Nochmal!', 'HAHAHA!'], hungerSagt: ['HUNGER!', 'Damit ihr mich nicht vergesst!', 'Hallo?! HALLO!'],
+  treffer: ['Quitt.', 'Das tat gut.', 'Steht Ihnen.', 'So sieht das nämlich aus.'], daneben: ['Stillhalten!', 'Das war der Wind.', 'Beim nächsten Mal.'], gefangen: ['Oh.', 'Nicht schlecht.', 'Äh. Behalten Sie es.', 'So war das nicht gedacht.'],
+  ducktSagt: ['Daneben!', 'Zu langsam!', 'Gelernt ist gelernt.'], gibtAufSagt: ['Gut. Unentschieden.', 'Lassen wir das.', 'Mir ist nicht mehr danach.'], ergibtSagt: ['Ich ergebe mich!', 'Weisse Serviette!', 'Gnade! Das ist geliehen!'], dochNicht: ['NA WARTE!', 'Das war eine SERVIETTE!', 'Ich hatte mich ERGEBEN!', 'Jetzt erst recht!'],
+  ruft: 'ESSENSSCHLACHT!', vorbeiSagt: ['… Vorzüglich.', 'Wo waren wir?', 'Der Service ist heute sehr persönlich.', 'Noch etwas Brot, bitte. Diesmal zum Essen.'],
+  // Zeitung. was: im Wemfall («einer Wurst»). koch: Ein Koch hat angefangen, gast: Ein Gast war es selbst
+  zeilen: { koch: [({ name, was, gast }) => `Essensschlacht im Lokal! Angefangen hat ${name}, mit ${was}. ${gast} hat nur geantwortet.`, ({ name, was }) => `Ganzer Saal bewirft sich mit Essen. ${name}: «Es war nur eine Frage der Zeit.» Es war eine Frage von ${was}.`], gast: [({ name, was }) => `Weil das Essen auf sich warten liess, eröffnete ${name} das Feuer: mit ${was}. Der Saal schloss sich an.`] },
 };
 export const BESTELLT = ['Für mich bitte …', 'Ich nehme …', 'Man hat mir empfohlen: …', 'Bringen Sie mir …'];
 export const WILLKOCHDANKEN = ['Ich muss dem Küchenchef persönlich danken!', 'Ich möchte einen Blick in die Küche werfen!', 'So etwas! Wo ist der Koch? Ich gehe ihn umarmen!'];
@@ -562,6 +585,7 @@ export const TITEL = {
   geplagt: { titel: 'Blitzableiter', text: (n) => `${n}× etwas abbekommen`, mal: 2.4 },
   wein: { titel: 'Sommelier', text: (n) => `${n} ${n > 1 ? 'Gläser' : 'Glas'} genau richtig eingeschenkt`, mal: 1.6 },
   pfeffer: { titel: 'Der Pfefferfürst', text: (n) => `${n} Umdrehungen, und keiner sagte halt`, mal: 30 },
+  gefangen: { titel: 'Der Torhüter', text: (n) => (n > 1 ? `${n}× gefangen, was die Gäste warfen` : 'Gefangen, was ein Gast warf, mit einer Hand'), mal: 1.1 },
   hatschi: { titel: 'Gesundheit!', text: (n) => (n > 1 ? `${n} Gäste zum Niesen gebracht` : 'Einen Gast zum Niesen gebracht'), mal: 1.6 },
   leiter: { titel: 'Der Leitermann', text: (n) => `${n}× jemanden abgeräumt, ohne hinzusehen`, mal: 1.4 },
   klack: { titel: 'Der Halsabschneider', text: (n) => `${n}× «Teurer!» gesagt und nie rot geworden`, mal: 9 },

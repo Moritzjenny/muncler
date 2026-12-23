@@ -3,6 +3,7 @@
 import { spieleTakt, setzeTempo, TAKT } from './musik.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
 import { polka, SCHLAG, platzFrei, fanfare } from './orte/chilbi/eintracht.js';
+import { galoppTakt } from './galopp.js';
 import { ORTSFIGUREN } from './orte/figuren.js';
 import { GAESTE } from '../gemeinsam/daten.js';
 
@@ -19,7 +20,7 @@ const VOKAL = { a: [800, 1250], e: [420, 2000], i: [300, 2300], o: [450, 850], u
 const DURCH = { k: [1.5, 0.21, 520], s: [1, 0.15, 420] };
 
 export class Ton {
-  constructor() { this.c = null; this.werte = { musik: 0.55, effekte: 0.8 }; this.wo = 's'; this.hektik = 0; this.hoch = 1; this.an = true; this.spieler = { k: null, s: null }; }
+  constructor() { this.c = null; this.werte = { musik: 0.55, effekte: 0.8 }; this.wo = 's'; this.hektik = 0; this.hoch = 1; this.tempo = 1; this.eilt = 1; this.stumm = false; this.rennt = null; this.tubaZu = false; this.an = true; this.spieler = { k: null, s: null }; }
   /** Erst nach dem ersten Klick oder Tastendruck erlaubt der Browser Ton */
   /** Bei jedem Klick und jeder Taste: Vorher darf der Browser keinen Ton machen */
   start() { this.aufbauen(); if (this.c?.state === 'suspended' && this.an) this.c.resume(); }
@@ -43,7 +44,7 @@ export class Ton {
   async vorbereiten() { for (const n of ['rausch', 'knister', 'hallKueche', 'hallSaal']) { this.gewuerfelt(n); await new Promise((f) => setTimeout(f)); } this.aufbauen(); }
   schleife(puffer, art, f, q, ziel) { const c = this.c, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = puffer; s.loop = true; s.loopStart = Math.random(); b.type = art; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(ziel || this.nah); s.start(); return g; }
   hin(p, w, zeit = 0.06) { p.cancelScheduledValues(this.c.currentTime); p.setTargetAtTime(w, this.c.currentTime, zeit); }
-  setze(was, x) { if (was) this.werte[was] = x; if (!this.c) return; for (const k of ['k', 's']) { this.hin(this.kanal[k].musik.gain, this.werte.musik * (k === 'k' ? 0.5 : 0.85)); this.hin(this.kanal[k].effekt.gain, this.werte.effekte); } this.hin(this.nah.gain, this.werte.effekte); }
+  setze(was, x) { if (was) this.werte[was] = x; if (!this.c) return; for (const k of ['k', 's']) { this.hin(this.kanal[k].musik.gain, this.stumm ? 0 : this.werte.musik * (k === 'k' ? 0.5 : 0.85), this.stumm ? 0.012 : undefined); this.hin(this.kanal[k].effekt.gain, this.werte.effekte); } this.hin(this.nah.gain, this.werte.effekte); }
   pause(an) { this.an = !an; if (!this.c) return; if (an) this.c.suspend(); else this.c.resume(); }
   /** ZACK: in welchem Raum stehen die Ohren? */
   raum(r, sofort) { this.wo = r; if (!this.c) return; const z = sofort ? 0.001 : 0.035, k = this.kanal; for (const q of ['k', 's']) { const hier = q === r, [voll, rest, f] = DURCH[q]; this.hin(k[q].aus.gain, hier ? voll : rest, z); this.hin(k[q].tief.frequency, hier ? 18000 : f, z); } }
@@ -55,7 +56,16 @@ export class Ton {
   tuerOffen() { if (!this.c) return; const q = this.wo === 'k' ? 's' : 'k', k = this.kanal[q], t = this.c.currentTime, [, l, zu] = DURCH[q]; for (const [p, a, b] of [[k.tief.frequency, 3800, zu], [k.aus.gain, 0.75, l]]) { p.cancelScheduledValues(t); p.setTargetAtTime(a, t, 0.02); p.setTargetAtTime(b, t + 0.3, 0.12); } }
 
   /** Was der Abend am Ton ändert: wie schnell die Band spielt und wie hoch alle reden */
-  stimmung(tempo, hoch) { setzeTempo(tempo); this.hoch = hoch; }
+  stimmung(tempo, hoch) { this.tempo = tempo; setzeTempo(tempo * this.eilt); this.hoch = hoch; }
+  /** Wie eilig es die Band hat, ab dem nächsten Takt: Liegt eine Essensschlacht in der Luft, wird sie schneller (schlachtbild.js) */
+  eile(mal) { if (Math.abs(mal - this.eilt) < 0.008) return; this.eilt = mal; setzeTempo(this.tempo * mal); }
+  /** Mitten im Takt ist sie still, und sie bleibt es, auch wenn nebenbei jemand umfällt und danach die Musik wieder hereinliesse (setze) */
+  schweigt(an) { if (this.stumm === an) return; this.stumm = an; if (an) this.setze(); }
+  /** Essensschlacht: Alle spielen den Galopp (galopp.js), bis Schluss ist */
+  galopp(an) {
+    if (!this.c || !!this.rennt === an) return; const c = this.c; this.renner ||= Object.fromEntries(['k', 's'].map((q) => { const g = c.createGain(); g.gain.value = 0; g.connect(this.kanal[q].ein); return [q, g]; }));
+    this.rennt = an ? { n: 0 } : null; for (const q of ['k', 's']) this.hin(this.renner[q].gain, an ? this.werte.musik * (q === 'k' ? 0.62 : 1.05) : 0, an ? 0.004 : 0.012); if (an) this.takt.t = c.currentTime + 0.03;
+  }
   /** Nachtzug: zuerst läutet es, dann rumpelt er mit Pfiff unter dem Haus durch */
   zug(ab, dauer) {
     if (!this.c || this.c.state !== 'running') return; const c = this.c, t = c.currentTime + 0.02, z = this.nah, g = this.dauer.zug.gain, d = this.dauer.schiene.gain;
@@ -147,7 +157,8 @@ export class Ton {
     // Nach einer Pause im Hintergrund keine verpassten Takte auf einmal nachholen.
     if (this.takt.t < c.currentTime) this.takt.t = c.currentTime + 0.05;
     while (this.takt.t < bis) {
-      if (PLAN?.id === 'chilbi') {
+      if (this.rennt) this.takt.t += galoppTakt(this, this.rennt.n++, this.takt.t, this.renner, this.eilt);
+      else if (PLAN?.id === 'chilbi') {
         polka(this, this.takt.t, this.takt.chilbi ?? 0);
         this.takt.chilbi = (this.takt.chilbi ?? 0) + 1;
         this.takt.t += 4 * SCHLAG;

@@ -139,7 +139,7 @@ const DATEN = {
     sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Essensschlacht?!'], teller: ['Uuuh!', 'Das Tablett fliegt!'], person: ['Flog da eben der Koch?', 'Krass. Kann der das nochmal?'], sonst: ['Hä?', 'Was geht?'] },
     sagtStreng: ['Also bitte! Wir sind hier an einer Schule!', 'Das gibt einen Eintrag!', 'Ich hole den Rektor!'], sagtFroh: ['ESSENSSCHLACHT!', 'Nochmal!', 'Endlich läuft hier mal was!'],
     getroffen: { stuecke: ['IIIH!', 'Mein Hoodie!', 'Das war {was}. Im Gesicht.'], hart: ['AUA!', 'Mein Kopf!', 'Ich seh Sterne.'] },
-    lacht: ['Volltreffer! Das poste ich!', 'Hahaha! Nochmal!'], genugSagt: ['Hier fliegt mir zu viel rum!', 'Ich ess draussen.'], gehtSagt: ['Jetzt reichts! Kebab!', 'Den Hoodie zahlen Sie!'], bleibt: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.'],
+    lacht: ['Volltreffer! Das poste ich!', 'Hahaha! Nochmal!'], zuviel: ['Hier fliegt mir zu viel rum!', 'Ich ess draussen.'], danach: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.', 'Den Hoodie zahlen Sie.'],
   },
   GETRAGEN: ['LASS MICH RUNTER!', 'Ich hab gleich Berufskunde!', 'Das sag ich dem Rektor!'],
   UMGERANNT: ['HE!', 'Mein Tablett!', 'Pass doch auf!'],

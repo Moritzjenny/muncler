@@ -185,7 +185,7 @@ const DATEN = {
     sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'War das eine Weiche?'], teller: ['Notbremse?', 'Ui.'], person: ['Flog da eben der Koch?', 'Der hat die Kurve nicht gekriegt!'], sonst: ['Hä?', 'Was zum …?'] },
     sagtStreng: ['Also bitte!', 'Und das in der ersten Klasse!', 'Das melde ich dem Kondukteur!'], sagtFroh: ['Ha! Das nenne ich Bordunterhaltung!', 'Zugabe!', 'Endlich ist etwas los auf der Strecke!'],
     getroffen: { stuecke: ['IIIH!', 'Mein Reisekostüm!', 'Das war {was}. Im Gesicht.'], hart: ['AUA!', 'Mein Kopf!', 'Ich sehe Sternchen. Und einen Tunnel.'] },
-    lacht: ['Volltreffer! Das gibt Bonusmeilen!', 'Hahaha! Noch eins!'], genugSagt: ['Hier fliegt mir zu viel herum!', 'Ich setze mich in den Gepäckwagen, da ist es ruhiger.'], gehtSagt: ['Jetzt reichts! Ich steige aus!', 'Die Reinigung zahlt die Bahn!'], bleibt: ['Ich bleibe nur, weil der Zug fährt.', 'Eine Serviette. Sofort.'],
+    lacht: ['Volltreffer! Das gibt Bonusmeilen!', 'Hahaha! Noch eins!'], zuviel: ['Hier fliegt mir zu viel herum!', 'Im Gepäckwagen ist es ruhiger.'], danach: ['Ich bleibe nur, weil der Zug fährt.', 'Eine Serviette. Sofort.', 'Die Reinigung zahlt die Bahn.'],
   },
   GETRAGEN: ['LASS MICH RUNTER!', 'Ich bin doch kein Handgepäck!', 'Hilfe! Ich werde umgeladen!'],
   UMGERANNT: ['HE!', 'Mein Kaffee!', 'Im Gang wird nicht gerannt!'],

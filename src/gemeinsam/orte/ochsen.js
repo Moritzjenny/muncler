@@ -121,7 +121,7 @@ const DATEN = {
   STAMM: {
     laune: 55, trinkt: [0, 330, 230, 175, 140], durst: [1, 0.85, 1.15, 0.95], start: [0.5, 0.16, 0.8], vreni: 70, geduld: [0, 85, 70, 60, 52], fast: 0.3, preis: 5, trinkgeld: 2, warten: -8,
     bier: { gut: 5, recht: 2, knapp: -2, schaum: -4, schal: -3 },
-    essen: { ab: 2, zahl: [0, 2, 3, 4, 4], erste: 45, abstand: [0, 75, 55, 45, 38] }, note: [[8.5, 10], [6, 4], [3, -6], [0, -12]], wunsch: 5, absage: -10, getroffen: -8,
+    essen: { ab: 2, zahl: [0, 2, 3, 4, 4], erste: 45, abstand: [0, 75, 55, 45, 38] }, note: [[8.5, 10], [6, 4], [3, -6], [0, -12]], wunsch: 5, absage: -10,
     runde: { ab: 3, zeiten: [105, 215], vor: 12, geduld: 1.5, laune: 8 }, schluss: 4,
     zahlt: [[80, 1.3, 1], [55, 1, 0], [30, 0.6, 0], [0, 0.25, -1]], meint: 0.7,
     // Wer was bestellt und wie er es will (Platz 1 bis 4): Darüber streiten sie seit dreissig Jahren
@@ -134,7 +134,7 @@ const DATEN = {
       absage: ['Dann halt nicht. Ich ess daheim. Kalt.', 'Vergessen? Mich? Seit dreissig Jahren sitz ich hier!', 'Gut, dann trink ich mein Znacht.'],
       runde: ['Der Verlierer zahlt eine Runde!', 'Vier Bauern! Das gibt eine Runde!', 'Stöck, Wys, Stich: eine Runde!'],
       rundeDa: ['Auf die Küche! Prost!', 'So lob ich mir das Turnier!'],
-      getroffen: ['Das gibt Abzug!', 'Am Stammtisch wird gejasst, nicht geworfen!', 'Das schreib ich auf die Tafel!'],
+      getroffen: ['Am Stammtisch wird gejasst, nicht geworfen! … Meistens.', 'Das schreib ich auf die Tafel!', 'Trumpf ist Kartoffel!'],
       // Die Rösti am Nachbartisch: Rösli mag sie hell, Chrigel dunkel. gut und schlecht: was sie dazu sagen
       hell: { gut: ['Goldgelb. Endlich einer, der es kann.', 'Schau, Chrigel: SO sieht eine Rösti aus.'], schlecht: ['Verbrannt! Dafür gab es früher Nachsitzen.', 'Die ist ja schwarz wie der Sepp beim Zahlen!'] },
       dunkel: { gut: ['Schön dunkel. So gehört das.', 'Siehst du, Rösli: Eine Rösti braucht Farbe.'], schlecht: ['Bleich wie ein Zürcher im Februar!', 'Die hat die Pfanne nur von weitem gesehen.'] },
@@ -188,7 +188,7 @@ const DATEN = {
     sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Ist heute Hornussen?'], teller: ['Polterabend?', 'Ui.'], person: ['Flog da eben der Koch?', 'Die schwingen hier in der Stube!'], sonst: ['Hä?', 'Was zum …?'] },
     sagtStreng: ['Also bitte!', 'Wo bin ich hier gelandet?', 'Das kommt vor den Gemeinderat!'], sagtFroh: ['Ha! Wie am Schwingfest!', 'Zugabe!', 'Hier ist wenigstens etwas los!'],
     getroffen: { stuecke: ['IIIH!', 'Mein Sonntagshemd!', 'Das war {was}. Im Gesicht.'], hart: ['AUA!', 'Mein Kopf!', 'Ich seh Sternchen. Und einen Ochsen.'] },
-    lacht: ['Volltreffer! Das gibt einen Kranz!', 'Hahaha! Noch eins!'], genugSagt: ['Hier fliegt mir zu viel herum!', 'Ich ess daheim, da ist es ruhiger.'], gehtSagt: ['Jetzt reichts! Ich geh!', 'Die Reinigung zahlen Sie!'], bleibt: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.'],
+    lacht: ['Volltreffer! Das gibt einen Kranz!', 'Hahaha! Noch eins!'], zuviel: ['Hier fliegt mir zu viel herum!', 'Daheim ist es ruhiger.'], danach: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.', 'Die Reinigung zahlen Sie.'],
   },
   GETRAGEN: ['LASS MICH RUNTER!', 'Ich bin doch kein Heuballen!', 'Hilfe! Der Koch schwingt mit mir!'],
   UMGERANNT: ['HE!', 'Mein Bier!', 'Rechtsvortritt, auch in der Stube!'],

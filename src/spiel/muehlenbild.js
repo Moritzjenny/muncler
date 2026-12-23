@@ -48,7 +48,7 @@ function armZu(f, i, ziel, an = 1) {
 }
 const armeLos = (f) => { if (!f.pfArm) return; f.pfArm = false; for (const x of f.arme) { x.scale.y = 1; eu.setFromQuaternion(x.quaternion); x.rotation.set(eu.x, 0, 0); } };
 // ---------- Was auf dem Teller lag ----------
-const SOSSE = 0x7a3512, kopfZ = (x, y) => 0.256 * Math.sqrt(Math.max(0.1, 1 - (x / 0.27) ** 2 - ((y - 0.16) / 0.25) ** 2));      // so weit vorne ist das Gesicht an dieser Stelle
+const SOSSE = 0x7a3512; export const kopfZ = (x, y) => 0.256 * Math.sqrt(Math.max(0.1, 1 - (x / 0.27) ** 2 - ((y - 0.16) / 0.25) ** 2));      // so weit vorne ist das Gesicht an dieser Stelle
 /** Drei Kleckse für die Scheibe (flach, mit Spritzern rundherum und einem Tropfen, der schon läuft) und einer für das Gesicht eines Kochs. Rot, Grün und Blau sind Platzhalter: gefaerbt setzt dafür die Farben von heute ein */
 const klecksBau = (i) => (b) => {
   b.mit(stoff([1, 0, 0], { art: 'glanz' })); const Q = (j, m) => ((j * 7 + i * 5) % m) / (m - 1), zacken = [0, 1, 2, 3, 4, 5, 6].map((j) => [j * 0.898 + Q(j, 5) * 0.45, 0.18 + Q(j, 4) * 0.4, 0.17 + Q(j, 3) * 0.09]); zacken.push([4.71 + (i - 1) * 0.2, 1.15, 0.15]);      // [Richtung, wie weit, wie breit], zuletzt der Tropfen nach unten
@@ -60,7 +60,7 @@ const breiBau = (b) => { [[-0.13, 0.27, 0.05], [0.12, 0.13, 0.054], [-0.09, 0.08
 const FORMEN = new Map(), GEFAERBT = new Map(), BAU = { klecks0: klecksBau(0), klecks1: klecksBau(1), klecks2: klecksBau(2), brei: breiBau };
 /** Die Form dazu: Gebaut wird sie nur einmal, und zwar vor der Schicht (vorbauen), denn im Augenblick des Knalls darf nichts stocken */
 const form = (was) => { if (!FORMEN.has(was)) FORMEN.set(was, geteilt(bauen(BAU[was], false, true))); return FORMEN.get(was); };
-function gefaerbt(was, farben) {
+export function gefaerbt(was, farben) {
   const s = `${was}/${farben}`; if (GEFAERBT.has(s)) return GEFAERBT.get(s).clone(); const { geometry: alt, material } = form(was), g = new BufferGeometry(), c = alt.attributes.color, f = new Float32Array(c.count * 3), F = farben.map((x) => new Color(x)); g.setIndex(alt.index); for (const a of ['position', 'normal']) g.setAttribute(a, alt.attributes[a]);
   for (let i = 0; i < c.count; i++) F[c.getX(i) > 0.5 ? 0 : c.getY(i) > 0.5 ? 1 : 2].toArray(f, i * 3); g.setAttribute('color', new BufferAttribute(f, 3)); GEFAERBT.set(s, geteilt(new Mesh(g, material))); return GEFAERBT.get(s).clone();
 }
@@ -175,8 +175,8 @@ export class Muehlenbild {
     const W = this.welt, h = o.h, g = new Group(); W.handSzene.add(g); h.position.set(0, 0, 0); if (o.x) { h.quaternion.setFromAxisAngle(v.set(1, 0, 0), Math.PI / 2 + Z(-0.35, 0.35)); h.rotateOnAxis(OBEN, Z(0, 6)); } g.add(h); const H = 0.4877 * tief; g.position.set((x + Z(-0.06, 0.06)) * H * Math.max(0.75, W.seite * 0.86), (y + Z(-0.05, 0.05)) * H * 1.5, -tief); g.rotation.z = Z(-0.4, 0.4);
     Object.assign(o, { h: g, wo: 'scheibe', t: 0, gross: gross * Math.max(0.5, Math.min(1, W.seite * 0.9)), haelt: Z(0.5, 1.3), zieht: Z(0.05, 0.16), kipp: Z(-1.6, 1.6) }); o.v.set(0, 0, 0);
   }
-  /** Man hat es selbst im Gesicht: Kleckse über dem halben Bild, davor die Stücke */
-  scheibe(farben) { [[-0.62, 0.42, 1.5], [0.5, 0.05, 1.8], [-0.12, -0.42, 1.25], [0.85, 0.5, 1], [-0.9, -0.3, 0.9], [0.16, 0.6, 0.8]].forEach(([x, y, gross], i) => { const o = { h: gefaerbt('klecks' + (i % 3), [farben[i % farben.length]]), x: null, v: new Vector3(), nr: i }; this.anScheibe(o, [x, y], 0.47 + i * 0.008, gross * Z(0.85, 1.15)); o.haelt = Z(0.8, 1.7); this.brocken.push(o); }); }
+  /** Man hat es selbst im Gesicht: Kleckse über dem halben Bild, davor die Stücke. n: so viele, klein: so gross und so lange */
+  scheibe(farben, n = 6, klein = 1) { if (klein < 1) for (const o of this.brocken) if (o.wo === 'scheibe' && !o.x) { o.haelt = 0; o.zieht = Math.max(o.zieht, 0.5); } [[-0.62, 0.42, 1.5], [0.5, 0.05, 1.8], [-0.12, -0.42, 1.25], [0.85, 0.5, 1], [-0.9, -0.3, 0.9], [0.16, 0.6, 0.8]].slice(0, n).forEach(([x, y, gross], i) => { const o = { h: gefaerbt('klecks' + (i % 3), [farben[i % farben.length]]), x: null, v: new Vector3(), nr: i }; this.anScheibe(o, [x, y], 0.47 + i * 0.008, gross * klein * Z(0.85, 1.15)); o.haelt = Z(0.8, 1.7) * klein; o.zieht /= klein ** 5; this.brocken.push(o); }); }
   weg(o) { o.h.removeFromParent(); if (o.x) o.x.geometry.dispose(); }
 
   // ---------- Ich-Sicht ----------

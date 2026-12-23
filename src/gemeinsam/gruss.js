@@ -12,6 +12,7 @@ import { datenVon, regeln } from './orte/index.js';
 import { haeufeln } from './flink.js';
 import { istKind } from './feilschen.js';
 import { bahn, nachJemandem } from './schuld.js';
+import { reizen } from './schlacht.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, klemme = (x, a, b) => Math.max(a, Math.min(b, x)), zahlen = (z) => datenVon(z.ort).GRUSS, spanne = (k, [a, b]) => a + k.r() * (b - a);
 const SITZT = ['bestellen', 'wartet', 'schaut', 'isst', 'stamm'], RUHIG = ['ansteht', 'bestellen', 'wartet', 'isst'], ARG = ['gut', 'roh', 'schwarz'];
@@ -117,7 +118,7 @@ const wemfall = (z, t) => datenVon(z.ort).ZUTATEN[t.z].ein.replace(/^eine /, 'ei
 /** Annahme verweigert: Er wirft es dem zurück, der es losgeschickt hat, wo immer der gerade steht */
 function zurueckwerfen(k, g) {
   const z = k.z, G = zahlen(z), q = g.gruss, o = z.sp[q.von]; delete g.gruss; k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(G.retour), 1.6); haeufeln(q.teile); const ding = { art: 'stuecke', teile: q.teile };
-  if (o?.da && !o.traeger && !o.fliegt) nachJemandem(k, g, o, ding, null, [], { retour: true }); else { const p = freihalten('s', { x: g.x + 0.5, z: g.z + 0.3 }, 0.2); k.fallen({ raum: 's' }, ding, p.x, p.z); }
+  if (o?.da && !o.traeger && !o.fliegt) { reizen(k, g, 'k:' + o.id); nachJemandem(k, g, o, ding, null, [], { retour: true }); } else { const p = freihalten('s', { x: g.x + 0.5, z: g.z + 0.3 }, 0.2); k.fallen({ raum: 's' }, ding, p.x, p.z); }
 }
 /** Er liegt oder wird davongetragen: Es fällt ihm vom Kopf */
 function herunter(k, g) { const q = g.gruss, p = freihalten(g.raum, { x: g.x + Math.sin(g.w || 0) * 0.5, z: g.z + Math.cos(g.w || 0) * 0.5 }, 0.2); delete g.gruss; haeufeln(q.teile); k.fallen({ raum: g.raum }, { art: 'stuecke', teile: q.teile }, p.x, p.z); k.neu('gaeste/' + g.id); }

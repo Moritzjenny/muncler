@@ -174,7 +174,7 @@ const DATEN = {
     sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Schneeballschlacht?'], teller: ['Ui.', 'Lawine!'], person: ['Flog da eben der Koch?', 'Ohne Ski? Respekt!'], sonst: ['Hä?', 'Was zum …?'] },
     sagtStreng: ['Also bitte!', 'Wo bin ich hier gelandet?', 'Das melde ich der Bergbahn!'], sagtFroh: ['Ha! Wie beim Skispringen!', 'Zugabe!', 'Haltungsnote 18,5!'],
     getroffen: { stuecke: ['IIIH!', 'Meine neue Skijacke!', 'Das war {was}. Im Gesicht.'], hart: ['AUA!', 'Mein Helm! Zum Glück.', 'Ich seh Sternchen. Und ein Matterhorn.'] },
-    lacht: ['Volltreffer! Wie beim Biathlon!', 'Hahaha! Noch eins!'], genugSagt: ['Hier fliegt mir zu viel herum!', 'Auf der Piste ist es ruhiger.'], gehtSagt: ['Jetzt reichts! Ich fahr ab!', 'Die Reinigung zahlen Sie!'], bleibt: ['Ich bleib nur, weil die Gondel erst in einer Stunde fährt.', 'Eine Serviette. Sofort.'],
+    lacht: ['Volltreffer! Wie beim Biathlon!', 'Hahaha! Noch eins!'], zuviel: ['Hier fliegt mir zu viel herum!', 'Auf der Piste ist es ruhiger.'], danach: ['Ich bleib nur, weil die Gondel erst in einer Stunde fährt.', 'Eine Serviette. Sofort.', 'Die Reinigung zahlen Sie.'],
   },
   GETRAGEN: ['LASS MICH RUNTER!', 'Ich bin doch kein Rucksack!', 'Hilfe! Bergrettung!'],
   UMGERANNT: ['HE!', 'Vortritt hat, wer von oben kommt!', 'Pistenrowdy!'],

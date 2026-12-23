@@ -1,5 +1,5 @@
 // «Noch ein Bürli» in B-Dur. Der Tusch bleibt ein eigenes Warnsignal, auch ohne Hintergrundmusik.
-export const SCHLAG = 0.5, TUSCH = 0.35;
+export const TUSCH = 0.35; export let SCHLAG = 0.5;      // SCHLAG: Haben sie es eilig, wird er mit dem nächsten Takt kürzer (ton.eile)
 let uhr;
 export function musikzeit() { return uhr ? uhr.c.currentTime - uhr.start : 0; }
 
@@ -47,7 +47,11 @@ function instrumente(ton) {
   return { note, musik, trommel: stimmen[3] };
 }
 
+/** Die Instrumente der Eintracht, auch für andere Stücke (galopp.js) */
+export const blaeser = (ton) => (ton.eintracht ??= instrumente(ton));
+
 export function polka(ton, t, nr) {
+  SCHLAG = 0.5 / ton.eilt;
   if (!nr || !uhr || uhr.c !== ton.c || Math.abs(t - (uhr.start + nr * 4 * SCHLAG)) > 0.05)
     uhr = { c: ton.c, start: t - nr * 4 * SCHLAG };
   const { note, trommel } = ton.eintracht ??= instrumente(ton);
@@ -56,7 +60,7 @@ export function polka(ton, t, nr) {
   const solo = (Math.floor(nr / 8) + Math.floor(nr / 16)) % 2 ? 2 : 1;
   for (let i = 0; i < 4; i++) {
     const a = t + i * SCHLAG, schwer = !(i % 2);
-    note(0, schwer ? bass : wechsel, a, schwer ? 0.32 : 0.21, schwer ? 0.26 : 0.19);
+    if (ton.tubaZu) ton.wisch(a, 0.12, trommel, 260, 0.14, 1.4); else note(0, schwer ? bass : wechsel, a, schwer ? 0.32 : 0.21, schwer ? 0.26 : 0.19);      // steckt etwas in der Tuba, kommt nur noch Luft
     if (schwer) ton.ton_(a, 136, 57, 0.22, 0.16, 'sine', trommel);
     else ton.wisch(a, 0.145, trommel, 1950, 0.135, 0.85);
     ton.wisch(a + SCHLAG / 2, 0.081, trommel, 6100, 0.09, 0.55);

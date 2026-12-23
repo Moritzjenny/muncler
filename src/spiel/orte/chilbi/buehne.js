@@ -53,6 +53,8 @@ export const CHILBI = {
     // Die Musik: wiegt sich, hebt beim Anzählen die Instrumente und bläst beim Tusch die Backen auf. Der Trommler schlägt die vier Schläge vor
     const seit = t - c.zaehlt, zaehlt = seit >= 0 && seit < 3.2 && c.zaehlt > c.einsatz;
     const schlag = zaehlt ? seit / 0.8 : solo ? (t - c.einsatz) / TUSCH : zeit / SCHLAG;
+    // Etwas steckt in der Tuba (schlacht.js): Er bläst, die Backen werden dick und dicker, er zittert, und die andern drei schauen hinüber. Dann knallt es
+    const V = w.schlacht?.tuba; c.druck = V ? Math.max(0, Math.min(1, (w.zeit - V.ab - V.dauer) / Math.max(0.3, V.bis - V.dauer))) : Math.max(0, (c.druck || 0) - dt * 7); const druck = c.druck; if (druck > 0.25 && V && w.teilchen.rate('tuba', 7 * druck, dt)) w.teilchen.puff(PLAN.TUBA.x, PLAN.TUBA.y + 0.06, PLAN.TUBA.z + (w.raum === 'k' ? PLAN.SCHIENE.durch.dz : 0), 1, undefined, 0.5);
     c.leute.forEach((m, j) => {
       const i = j % 4, { arme, augen, backen } = m.userData, w = Math.PI * schlag;
       const takt = c.hoch * Math.cos(2 * w - i * 0.23), groesse = [0.99, 0.94, 0.91, 0.98][i];
@@ -62,6 +64,7 @@ export const CHILBI = {
       m.scale.set(i === 0 ? -groesse : groesse, groesse * (1 - takt * 0.017), groesse);
       augen.scale.y = (t + 1.55 * i) % (3.7 + i * 0.3) < 0.12 ? 0.12 : 1;
       backen.scale.z = i === 3 ? 1 : 1 + (zaehlt ? 0 : c.hoch * 0.15 + takt * 0.034);
+      m.rotation.y = i ? -0.62 * Math.min(1, druck * 4) * (1 - 0.18 * i) : 0; if (!i) { backen.scale.x = 1 + druck * 0.42; backen.scale.y = 1 + druck * 0.5; backen.scale.z += druck * 0.75; augen.scale.y *= 1 + druck * 0.3; const bebt = druck * druck; m.rotation.z += Math.sin(t * 49) * 0.035 * bebt; m.rotation.x -= 0.09 * druck; m.position.y += Math.abs(Math.sin(t * 33)) * 0.025 * bebt; }
       if (i === 3) {
         arme.forEach((a, k) => {
           const hub = spielt ? 0.5 - 0.5 * Math.cos(w + k * Math.PI) : 0.24;

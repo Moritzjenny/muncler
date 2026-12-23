@@ -10,24 +10,28 @@ import { abzugbild } from './abzugbild.js';
 import { armLang } from './feilbild.js';
 import { FARBE } from './teilchen.js';
 
+// Was hier ausgeführt wird (export), braucht auch die Essensschlacht (schlachtbild.js).
 const A = new Vector3(), B = new Vector3(), H = new Vector3(), q = new Quaternion(), UNTEN = new Vector3(0, -1, 0), KISTE = new Box3(), strahl = new Raycaster(), HALS = 0.47;      // HALS: so hoch sitzt der Kopf im Rumpf (figuren.js)
-const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, klemme = (x, a, b) => Math.max(a, Math.min(b, x)), dreh = (w) => Math.atan2(Math.sin(w), Math.cos(w)), Z = (a, b) => a + Math.random() * (b - a);
-const weg = (m) => { m.removeFromParent(); m.traverse((o) => { if (o.geometry && !o.geometry.userData.geteilt) o.geometry.dispose(); }); };
+export const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, klemme = (x, a, b) => Math.max(a, Math.min(b, x)), dreh = (w) => Math.atan2(Math.sin(w), Math.cos(w)), Z = (a, b) => a + Math.random() * (b - a);
+export const weg = (m) => { m.removeFromParent(); m.traverse((o) => { if (o.geometry && !o.geometry.userData.geteilt) o.geometry.dispose(); }); };
 /** Der Ort nach dem Anteil u des Wegs, den es durchs Rohr nimmt */
 function laengs(wege, u) { let s = klemme(u, 0, 1) * wege.reduce((a, w) => a + w.l, 0); for (const w of wege) { if (s <= w.l || w === wege.at(-1)) { const v = klemme(s / w.l, 0, 1); return { raum: w.raum, x: w.von[0] + (w.nach[0] - w.von[0]) * v, z: w.von[1] + (w.nach[1] - w.von[1]) * v }; } s -= w.l; } return null; }
 /** Derselbe Ort in den Massen des anderen Raums: durch die Durchreiche versetzt, sonst ist es die Tür */
-const drueben = (o, raum) => { if (o.raum === raum) return o; const D = PLAN.DURCH; if (!D) return { ...vorTuer(raum), raum }; const d = raum === 's' ? -D.d : D.d; return { raum, x: o.x + (D.a === 'x' ? d : 0), z: o.z + (D.a === 'z' ? d : 0) }; };
+export const drueben = (o, raum) => { if (o.raum === raum) return o; const D = PLAN.DURCH; if (!D) return { ...vorTuer(raum), raum }; const d = raum === 's' ? -D.d : D.d; return { raum, x: o.x + (D.a === 'x' ? d : 0), z: o.z + (D.a === 'z' ? d : 0) }; };
 /** So hoch ist sein Scheitel über dem Hals, mit Hut und Frisur (einmal gemessen) */
-function scheitel(f) {
+export function scheitel(f) {
   if (f.scheitel !== undefined) return f.scheitel; f.updateMatrixWorld(true); let y = 0.3; for (const [x, z] of [[0, 0], [0.07, 0], [-0.07, 0], [0, 0.07], [0, -0.07]]) { f.kopf.localToWorld(A.set(x, 1.6, z)); f.kopf.localToWorld(B.set(x, 0, z)); strahl.set(A, B.sub(A).normalize()); const da = strahl.intersectObject(f.kopf, true)[0]; if (da) y = Math.max(y, f.kopf.worldToLocal(H.copy(da.point)).y); } return (f.scheitel = y);
 }
 /** Auf der flachen Seite: Ein halber Erdapfel liegt auf der Schnittfläche, wie ein Hütchen */
 function liegend(t) { const q = flach(t), k = koerper(t), m = drehe(q, k.mitte)[1], [a, b] = [Infinity, -Infinity].map((s, i) => { let y = s; for (const f of k.flaechen) for (const p of f.p) y = Math[i ? 'max' : 'min'](y, drehe(q, p)[1]); return y; }); return m > (a + b) / 2 + 0.001 ? new Quaternion(1, 0, 0, 0).multiply(new Quaternion(...q)) : new Quaternion(...q); }
 /** Die Stücke aufeinandergelegt, zuunterst das erste. Ein Kind hat einen kleineren Kopf, das Schnitzel bleibt gleich gross */
-function stapel(teile, gross) {
+export function stapel(teile, gross) {
   const G = new Group(); let y = 0; for (const [i, t] of teile.entries()) { const m = stueckNetz(t, true), h = new Group(); m.quaternion.copy(liegend(t)); h.add(m); h.rotation.y = i * 1.9 + 0.4; KISTE.setFromObject(m); m.position.set(-(KISTE.min.x + KISTE.max.x) / 2, -KISTE.min.y, -(KISTE.min.z + KISTE.max.z) / 2); h.position.set((i % 2 ? -1 : 1) * 0.012 * i, y, 0); h.rotation.z = i ? Z(-0.12, 0.12) : 0; y += (KISTE.max.y - KISTE.min.y) * 0.92; G.add(h); }
   G.scale.setScalar(1 / gross); G.userData.hoch = y / gross; return G;
 }
+
+/** Der Arm i greift an einen Ort im Raum (wo), u: wie sehr. Reicht er nicht, wird er länger */
+export function greife(f, wo, u, i = 1) { const a = f.arme[i]; f.updateMatrixWorld(true); f.rumpf.worldToLocal(A.copy(wo)).sub(a.position); const d = A.length(); q.setFromUnitVectors(UNTEN, A.multiplyScalar(1 / d)); a.quaternion.slerp(q, u); a.scale.y = 1 + (klemme(d / armLang(f), 1, 2.4) - 1) * u; }
 
 export class Grussbild {
   constructor(welt) { this.welt = welt; this.laeufe = []; this.schluerft = []; this.faellt = []; this.koepfe = new Map(); this.starrt = null; this.hustet = null; this.naechstes = 0; }
@@ -106,8 +110,6 @@ export class Grussbild {
     if (g.raum !== 's' || g.feil || g.zustand === 'geht' || g.liegt > 0) return null; const S = this.schau('s'); if (!S || S.nicht === g.id) return null;
     const dx = S.x - g.x, dz = S.z - g.z, d = Math.hypot(dx, dz); return { ziel: null, kopfMit: false, schaut: false, freut: false, sauer: false, staunt: !!S.staunt, blick: klemme(dreh(Math.atan2(dx, dz) - g.w), -1.15, 1.15) || 0.001, nick: -klemme(Math.atan2(S.y - 1.3, d), 0, 0.8) };
   }
-  /** Der Arm greift an einen Ort im Raum (H), u: wie sehr */
-  greift(f, u) { const a = f.arme[1]; f.updateMatrixWorld(true); f.rumpf.worldToLocal(A.copy(H)).sub(a.position); const d = A.length(); q.setFromUnitVectors(UNTEN, A.multiplyScalar(1 / d)); a.quaternion.slerp(q, u); a.scale.y = 1 + (klemme(d / armLang(f), 1, 2.4) - 1) * u; }
   /** Nach dem Bild der Figur: was auf seinem Kopf liegt, wie es dort landet, und wie er es isst oder ausholt */
   nach(g, f, dt, z) {
     const s = g.gruss; if (!s) { if (f.gruss) this.ab(g.id, f); return; } let e = f.gruss; const w = this.welt, gross = f.d?.gross ?? 1;
@@ -118,9 +120,9 @@ export class Grussbild {
     const u = Math.max(0, w.feil.t - s.ab), hoch = weich(0, 0.32, u); ruht();
     if (s.tut === 'isst') {      // mit der Hand vom Kopf in den Mund, in drei Bissen
       const zu = weich(0.36, 0.78, u), biss = u < 0.95 ? 0 : u < 1.45 ? 1 : u < 1.95 ? 2 : 3; if (biss > e.biss) { e.biss = biss; if (f.visible) this.draht.ton.klang('knabber', f.drueben || w.raum === 's' ? 0.8 : 0.4); } o.position.lerp(B.set(0.05, 0.03 - e.g.userData.hoch * 0.2, 0.31), zu); o.rotation.x += zu * 1.25; const r = [1, 0.68, 0.36, 0.0001][biss]; o.scale.multiplyScalar(r);
-      f.kopf.localToWorld(H.copy(o.position)); this.greift(f, hoch * (1 - weich(2.1, 2.5, u))); return;
+      f.kopf.localToWorld(H.copy(o.position)); greife(f, H, hoch * (1 - weich(2.1, 2.5, u))); return;
     }
-    const los = weich(G.holt - 0.16, G.holt + 0.05, u), weit = weich(0.34, 0.56, u); f.rumpf.rotation.x += -0.2 * weit * (1 - los) + 0.3 * los; o.position.lerp(B.set(0.24, e.y + 0.1, -0.22), weit * (1 - los)); if (los) o.position.lerp(B.set(0.2, e.y - 0.05, 0.42), los); f.kopf.localToWorld(H.copy(o.position)); this.greift(f, hoch);
+    const los = weich(G.holt - 0.16, G.holt + 0.05, u), weit = weich(0.34, 0.56, u); f.rumpf.rotation.x += -0.2 * weit * (1 - los) + 0.3 * los; o.position.lerp(B.set(0.24, e.y + 0.1, -0.22), weit * (1 - los)); if (los) o.position.lerp(B.set(0.2, e.y - 0.05, 0.42), los); f.kopf.localToWorld(H.copy(o.position)); greife(f, H, hoch);
   }
   /** Ein Koch schaut auch hinauf, wenn es über ihm poltert */
   koch(id, f, z, dt) {

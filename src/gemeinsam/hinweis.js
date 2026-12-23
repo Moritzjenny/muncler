@@ -63,7 +63,7 @@ export function planen(z, fuer) {
   const hat = (t, teil) => menge(von(t.teile, teil.z)) >= 0.35, wert = (t, r) => { if (t.teile.some((x) => !r.teile.some((y) => y.z === x.z))) return -1; const da = r.teile.filter((x) => hat(t, x)), n = da.length; return (n === r.teile.length ? 9 : n) + (0.4 * da.filter((x) => bereit(von(t.teile, x.z), x)).length) / r.teile.length; };      // steht dieselbe Zutat in zwei Bestellungen (Steak Nature und Tatar), gehört der Teller zu der, für die sie richtig zubereitet ist
   const teller = [...PLAN.PASS.filter((id) => z.gef[id].teller).map((id) => ({ wo: id, wer: z.gef[id].wer, t: z.gef[id].teller })), ...koeche.filter((s) => sauber(s.hand)).map((s) => ({ wo: 'hand', wer: s.id, t: s.hand }))];
   const unterwegs = (p) => (p.wo === 'hand' ? (p.t.fertig ? 2 : 1) : 0), erstes = (t) => Math.min(Infinity, ...t.teile.map((x) => x.i)), aelter = (a, b) => (erstes(a.p.t) === erstes(b.p.t) ? 0 : erstes(a.p.t) - erstes(b.p.t));      // aelter: Zwei halbvolle Teller behalten ihre Bestellung, egal wer sie gerade aufnimmt oder abstellt
-  const paare = teller.flatMap((p, j) => best.map((b, i) => { const w = wert(p.t, b.r); return { p, b, i, j, w: w + (p.t.fuer === b.g.id ? 0.5 : 0) + (w >= 9 && p.t.fertig ? 0.2 : 0) }; })).filter((x) => x.w >= 0).sort((a, b) => b.w - a.w || a.i - b.i || (unterwegs(b.p) === 2) - (unterwegs(a.p) === 2) || aelter(a, b) || unterwegs(b.p) - unterwegs(a.p) || a.j - b.j);      // zwei gleiche Teller (Rösti nature und die Rösti, zu der noch die Wurst fehlt): Der angerichtete gehört zur Bestellung, die er erfüllt, und wer ihn schon trägt, behält sie
+  const paare = teller.flatMap((p, j) => best.map((b, i) => { const w = wert(p.t, b.r); return { p, b, i, j, w: w + (p.t.fuer === b.g.id ? 0.5 : 0) + (w >= 9 && p.t.fertig ? 0.2 : 0) }; })).filter((x) => x.w >= 0).sort((a, b) => b.w - a.w || a.i - b.i || (a.w >= 9 && (unterwegs(b.p) === 2) - (unterwegs(a.p) === 2)) || aelter(a, b) || unterwegs(b.p) - unterwegs(a.p) || a.j - b.j);      // zwei gleiche Teller (Rösti nature und die Rösti, zu der noch die Wurst fehlt): Der angerichtete gehört zur Bestellung, die er erfüllt, und wer ihn schon trägt, behält sie
   for (const { p, b } of paare) if (!p.b && !b.teller) { p.b = b; b.teller = p; }
   for (const b of best) if (b.g.egal) { const p = !voll(b) && teller.find((q) => !q.b && q.t.teile.length); if (p) { if (b.teller) b.teller.b = null; p.b = b; b.teller = p; } if (voll(b)) b.r = { ...b.r, teile: [] }; }      // er bekommt, was sonst niemand bestellt hat
   // Portionen: was auf Herd, Brett und in Händen ist. Jede Bestellung nimmt sich dort, wo es am weitesten ist, genau so viele Stücke, wie sie braucht (l). Was übrig bleibt, ist für die nächste
@@ -325,10 +325,16 @@ function kochen(z, sp, plan, dazu, frei) {
 // ---------- Wer macht was? ----------
 const weit = (z, s, ziel) => { const o = ortVon(z, ziel); return o ? Math.hypot(o.x - s.x, o.z - s.z) + (o.raum !== s.raum ? 6 : 0) : 2; };
 /** Die passende Aufgabe für diesen Spieler. Bei mehreren Köchen bekommt jede Aufgabe, wer am nächsten steht. bisher: sein letzter Hinweis (dann springt der Pfeil nicht hin und her). */
+/** Essensschlacht: An Arbeit ist nicht zu denken. Wer nichts zum Werfen hat, findet das Nächste am Boden oder in den Kisten */
+function nachschub(z, sp) {
+  if (z.schlacht.an !== 'los' || sp.hand) return null; const l = [...Object.values(z.boden).filter((b) => b.raum === sp.raum && b.ding.art === 'stuecke').map((b) => ({ ziel: 'b:' + b.id, a: 'aufheben', text: 'Nachschub! Aufheben und werfen' })), ...Object.entries(STATIONEN).filter(([, s]) => s.art === 'vorrat' && s.raum === sp.raum && !s.zu).map(([id]) => ({ ziel: id, a: 'nehmen', text: 'Nachschub holen und werfen' }))];
+  return l.map((x) => [weit(z, sp, x.ziel), x]).sort((a, b) => a[0] - b[0])[0]?.[1] || null;
+}
 export function hinweis(z, sp, bisher = null) {
   amOrt(z.ort);
   if (z.ort === HALLE) return lagerHinweis(z, sp);
   { const v = regeln(z.ort).haken?.hinweis; if (v) return v(z, sp); }      // ein Versuch (proben/)
+  if (z.schlacht?.an) return nachschub(z, sp);
   if (sp.tut?.je) return null;      // mitten im Abwasch oder beim Schöpfen: stehen bleiben, es geht von selbst weiter
   const plan = planen(z, sp), da = Object.values(z.sp).filter((s) => s.da && !s.traeger && (!s.ruht || s.id === sp.id)).map((s) => (s.id === sp.id ? sp : s)), weg = new Set(), frei = [];
   for (const s of da) { if (s.mini || s.tut?.je) { weg.add(s.mini || s.tut.z); continue; } if (!s.hand) { frei.push({ s, l: aufgaben(z, s, plan) }); continue; } const x = aufgaben(z, s, plan)[0]; if (s.id === sp.id) return x || null; if (x && !x.ziel.startsWith('pass')) weg.add(x.ziel); }

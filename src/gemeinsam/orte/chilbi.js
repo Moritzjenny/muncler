@@ -70,7 +70,7 @@ const PLAN = {
   START: (i) => [-1.2 + i * 0.8, 0.04],
   // Nur fürs Bild
   ABZUG: { luke: true, nacht: true, x: [-2.4, -1.76], z: [-0.04, 0.42], y: 2.45, ende: 0.42, zettel: [-2.455, 1.3, -0.12, 1] }, KANTE: { z: 0.83, y: 2.1 }, DECKE: 2.6,      // KANTE: vom vorderen Rand der Markise springt, was übers Dach rollt
-  STELLPLATZ: { wecker: [-2.37, -0.1] }, KAMERA: { k: 0.6, s: 0.9, vor: -0.25 }, DRAUSSEN: true, BLOCK, KAMIN: [1.2, 2.8, 0], BUEHNE: { x: 0, z: -5.1, h: 0.38 }, RIESENRAD: { x: 3.7, y: 6.7, z: -13.5, r: 5.4 },      // BUEHNE: Dort steht die Blasmusik. RIESENRAD: Nabe und Radius
+  STELLPLATZ: { wecker: [-2.37, -0.1] }, KAMERA: { k: 0.6, s: 0.9, vor: -0.25 }, DRAUSSEN: true, BLOCK, KAMIN: [1.2, 2.8, 0], BUEHNE: { x: 0, z: -5.1, h: 0.38 }, TUBA: { x: -1.49, y: 1.53, z: -4.62, breit: 1.8, steckt: [1.8, 3.2], gast: 0.6 }, RIESENRAD: { x: 3.7, y: 6.7, z: -13.5, r: 5.4 },      // BUEHNE: Dort steht die Blasmusik. TUBA: Was gegen die Bühne fliegt (so weit links und rechts der Mitte), verschwindet darin, steckt so lange fest und trifft danach so oft einen Gast (schlacht.js). RIESENRAD: Nabe und Radius
   TUER: { blatt: 0x11766f, glas: [0xffedc3, 0xf3d9a4] }, EIMER: 0xda4038,
   TUNKE: { art: 'senf', name: 'Senf', farbe: 0xd9a320 }, TUNKE2: { art: 'ketchup', name: 'Ketchup', farbe: 0xb3261e },      // zwei Flaschen: Was das Gericht verlangt, steht bei ihm (tunke: 2 = die zweite)
   LICHT: { himmel: 0x8794c8, boden: 0x6a5846, sonne: 0xffd29c, grund: 0x141a2c, ferne: 0x1f2742 },
@@ -139,7 +139,7 @@ const DATEN = {
     sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Ist das die neue Wurfbude?'], teller: ['Frisbee?', 'Ui.'], person: ['Flog da eben der Koch?', 'Ist das die neue Bahn?'], sonst: ['Hä?', 'Was zum …?'] },
     sagtStreng: ['Also bitte!', 'Wo bin ich hier gelandet?', 'Das melde ich dem Chilbi-Komitee!'], sagtFroh: ['Ha! Besser als die Schiessbude!', 'Zugabe!', 'Hier ist was los!'],
     getroffen: { stuecke: ['IIIH!', 'Mein Sonntagshemd!', 'Das war {was}. Im Gesicht.'], hart: ['AUA!', 'Mein Kopf!', 'Ich seh Sternchen. Und ein Riesenrad.'] },
-    lacht: ['Volltreffer! Was hab ich gewonnen?', 'Hahaha! Noch eins!'], genugSagt: ['Hier fliegt mir zu viel herum!', 'Ich geh zum Karussell, da ist es ruhiger.'], gehtSagt: ['Jetzt reichts! Ich geh!', 'Die Reinigung zahlen Sie!'], bleibt: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.'],
+    lacht: ['Volltreffer! Was hab ich gewonnen?', 'Hahaha! Noch eins!'], zuviel: ['Hier fliegt mir zu viel herum!', 'Beim Karussell ist es ruhiger.'], danach: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.', 'Die Reinigung zahlen Sie.'],
   },
   GETRAGEN: ['LASS MICH RUNTER!', 'Ich hab noch ein Los offen!', 'Hilfe! Der Wurststand entführt mich!'],
   UMGERANNT: ['HE!', 'Meine Zuckerwatte!', 'Autoscooter ist da drüben!'],

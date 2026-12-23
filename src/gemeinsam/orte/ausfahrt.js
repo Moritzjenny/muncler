@@ -124,7 +124,7 @@ const DATEN = {
     sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Selbstbedienung mit Zustellung?'], teller: ['Polterabend?', 'Ui.'], person: ['Flog da eben der Koch?', 'Die haben hier Temperament.'], sonst: ['Hä?', 'Was zum …?'] },
     sagtStreng: ['Also bitte!', 'Wo bin ich hier gelandet?', 'Das melde ich dem Pannendienst!'], sagtFroh: ['Ha! Wie am Turnfest!', 'Zugabe!', 'Hier ist wenigstens was los!'],
     getroffen: { stuecke: ['IIIH!', 'Mein Gilet!', 'Das war {was}. Im Gesicht.'], hart: ['AUA!', 'Mein Kopf!', 'Ich seh Sternchen.'] },
-    lacht: ['Volltreffer! Das erzähl ich im Car!', 'Hahaha! Noch eins!'], genugSagt: ['Hier fliegt mir zu viel herum!', 'Ich ess im Auto.'], gehtSagt: ['Jetzt reichts! Ich fahre!', 'Die Reinigung zahlen Sie!'], bleibt: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.'],
+    lacht: ['Volltreffer! Das erzähl ich im Car!', 'Hahaha! Noch eins!'], zuviel: ['Hier fliegt mir zu viel herum!', 'Ich ess im Auto.'], danach: ['Ich bleib nur, weil ich Hunger hab.', 'Eine Serviette. Sofort.', 'Die Reinigung zahlen Sie.'],
   },
   GETRAGEN: ['LASS MICH RUNTER!', 'Ich muss in zehn Minuten weiter!', 'Mein Car fährt ohne mich!'],
   UMGERANNT: ['HE!', 'Mein Tablett!', 'Rechtsvortritt!'],
