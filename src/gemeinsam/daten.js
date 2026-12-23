@@ -1,5 +1,5 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
-export const VERSION = 19;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
+export const VERSION = 20;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -384,7 +384,7 @@ export const KAFFEE = {
 
 // ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------
 // Jeder Ort der Laufbahn ausser der Raststätte gehört noch jemandem, und der will Geld sehen: Franken aus der gemeinsamen Kasse, bezahlt wird in der Lagerhalle (anzahlung.js)
-export const ANZAHLUNG = { chilbi: 300, mensa: 700, ochsen: 1400, huette: 2500, hochzeit: 4000, zug: 6000, cuisine: 10000 };
+export const ANZAHLUNG = { chilbi: 300, mensa: 700, ochsen: 1400, huette: 2500, hochzeit: 4000, zug: 6000, cuisine: 8000 };
 /** Wem der Ort bis dahin gehört. rest: So viel vom Geld hat er noch dabei, wenn er am ersten Abend selbst essen kommt, weg: wo der Rest ist (feilschen.js). figur: sein Gesicht (figuren.js), will: steht auf dem Zettel an der Postkarte, danke: sagt er, sobald bezahlt ist, der: der Ort mit Artikel, für ganze Sätze, kurz: wo der Platz knapp ist (in der Uhr) */
 export const WIRTE = {
   chilbi: { der: 'die Chilbi', name: 'Tuba-Toni', figur: 'tubist', will: 'Den Wurstwagen gibt es zum Preis einer neuen Tuba. In der alten steckt seit Samstag eine Bratwurst.', danke: 'Die neue Tuba ist bestellt! Die alte bekommt ihr dazu. Samt Wurst.' },

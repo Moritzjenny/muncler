@@ -34,19 +34,19 @@ Minispiel. Bei 35 % Restgeduld kommt für alle eine Meldung mit Ton: «Tisch 2 w
 
 | Gericht | Preis | ab Abend | Was drauf muss |
 |---|---|---|---|
-| Steak Muncler | 48 | 1, einfach | Steak gebraten, Kartoffel in 4 Stücken gebraten, Sauce |
-| Steak Nature | 34 | 1, einfach | nur das Steak, gebraten, Sauce |
-| Pommes Dorées | 24 | 1, einfach | Kartoffel in 5 Stücken gebraten, Sauce |
-| Tomates Simples | 20 | 1, einfach | Tomate in 5 Scheiben, roh, Dressing |
-| Crudités du Jardin | 26 | 1, einfach | Karotte in 4, Gurke in 4 Stücken, roh, Dressing |
-| Salade Élégante | 26 | 1, einfach | Tomate in 4, Gurke in 5 Stücken, roh, Dressing |
-| Steak Royal | 46 | 2 | Steak gebraten, Karotte in 5 Stücken gekocht, Sauce |
-| Pot-au-feu 1897 | 34 | 2 | Karotte 4, Kartoffel 4, Zwiebel 3, alles im Topf, salzen |
-| Poêlée Grand-mère | 36 | 3 | Kartoffel 4, Karotte 4, Zwiebel 3, alles gebraten |
-| Tartare 1897 | 52 | 4 | Steak roh in 8, Zwiebel roh in 4 Stücken |
-| Potage Rouge | 38 | 6 | Tomate 4, Karotte 3, Zwiebel 2, alles im Topf, salzen |
-| Steak Frites | 58 | 2, braucht die Fritteuse | Steak gebraten, Kartoffel in 10 Stücken gebraten, Sauce |
-| Carpaccio Vert | 44 | 2, braucht die Schneidemaschine | Gurke in 10 feinen Scheiben, Tomate in 4, roh, Dressing |
+| Steak Muncler | 120 | 1, einfach | Steak gebraten, Kartoffel in 4 Stücken gebraten, Sauce |
+| Steak Nature | 85 | 1, einfach | nur das Steak, gebraten, Sauce |
+| Pommes Dorées | 60 | 1, einfach | Kartoffel in 5 Stücken gebraten, Sauce |
+| Tomates Simples | 50 | 1, einfach | Tomate in 5 Scheiben, roh, Dressing |
+| Crudités du Jardin | 65 | 1, einfach | Karotte in 4, Gurke in 4 Stücken, roh, Dressing |
+| Salade Élégante | 65 | 1, einfach | Tomate in 4, Gurke in 5 Stücken, roh, Dressing |
+| Steak Royal | 115 | 2 | Steak gebraten, Karotte in 5 Stücken gekocht, Sauce |
+| Pot-au-feu 1897 | 85 | 2 | Karotte 4, Kartoffel 4, Zwiebel 3, alles im Topf, salzen |
+| Poêlée Grand-mère | 90 | 3 | Kartoffel 4, Karotte 4, Zwiebel 3, alles gebraten |
+| Tartare 1897 | 130 | 4 | Steak roh in 8, Zwiebel roh in 4 Stücken |
+| Potage Rouge | 95 | 6 | Tomate 4, Karotte 3, Zwiebel 2, alles im Topf, salzen |
+| Steak Frites | 145 | 2, braucht die Fritteuse | Steak gebraten, Kartoffel in 10 Stücken gebraten, Sauce |
+| Carpaccio Vert | 110 | 2, braucht die Schneidemaschine | Gurke in 10 feinen Scheiben, Tomate in 4, roh, Dressing |
 
 **Die Karte des Abends** (`karteZiehen` in `kueche.js`, `KARTE` in `daten.js`): Nicht alles steht jeden Abend zur Wahl. Am ersten Abend sind
 es drei der sechs einfachen Gerichte, zufällig gezogen; am zweiten vier Gerichte, ab dem dritten fünf, davon höchstens zwei einfache.
@@ -93,7 +93,7 @@ Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerich
 | Berghütte | 2'500 | Trumpf-Rösli |
 | Hochzeit am See | 4'000 | Brautmutter Rosmarie |
 | Speisewagen | 6'000 | Kondukteur Pünktli |
-| Muncler Cuisine | 10'000 | Amalie Muncler |
+| Muncler Cuisine | 8'000 | Amalie Muncler |
 
 - **Bezahlt wird in der Lagerhalle,** mit dem goldenen Knopf links oben (Taste `B`), an der Einsatztafel oder auf dem Zettel an der Postkarte.
   Danach hängt der erste Abend an diesem Ort als nächster Einsatz da. Jeder in der Halle darf zahlen, solange der Wagen nicht abfährt.
@@ -489,8 +489,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 - **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 105 Sekunden, zu zweit 92, zu
   dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 10 Leute
-  (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Keine Karten, kein Wein, kein Hummer, keine
-  Küchenbesichtigung, kein Kritiker, kein Platz für gekaufte Geräte. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
+  (zu zweit 15, zu dritt 19, zu viert 22; am zweiten Mittag je 2 mehr). Keine Karten, kein Wein, keine
+  Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passt nur die Hummerkiste. Vor der Durchreiche wartet man allein 100, zu viert 78 Sekunden, vor dem leeren Tablett 76 bis 58. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
 - **Kessel:** Einen Sack vom Vorrat in einen der drei Kippkessel leeren: Das gibt 16 Portionen. Gar nach 15 Sekunden (Erbsen), 20
   (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
   13, Erbsen nie; danach brennt es in 10 Sekunden an (die Lampe am Kessel blinkt orange). Ist es gar (Lampe grün), hält der Kessel
@@ -522,8 +522,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Bestellung auf, kocht, richtet an, trägt den Teller durch die Schwingtür, serviert und redet sich heraus. Gleichzeitig besetzt
   sind allein 2 Tische, zu zweit und zu dritt 3, zu viert 4; am dritten Abend (Jassturnier) einer mehr. Keine Karten, kein Wein,
   kein Hummer, keine Küchenbesichtigung, kein Kritiker. Von den Geräten kommt nur der Wecker mit.
-- **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce (22 Franken), Rösti nature mit Zwiebelsauce (14); ab dem zweiten Abend
-  Älplermagronen (19): Magronen (mindestens 4 auf dem Teller) und drei Stück Kartoffel aus dem Topf, dazu eine Kelle Apfelmus.
+- **Gerichte:** Rösti mit Bratwurst und Zwiebelsauce (36 Franken), Rösti nature mit Zwiebelsauce (26); ab dem zweiten Abend
+  Älplermagronen (32): Magronen (mindestens 4 auf dem Teller) und drei Stück Kartoffel aus dem Topf, dazu eine Kelle Apfelmus.
   Die Magronen kommen als Handvoll (6 Stück) aus der Blechdose, das Apfelmus fertig aus dem Steinguttopf.
   Was mit Magronen und Kartoffel zusammen aus dem Topf kommt, bringt wie im Finale Flüssigkeit auf den Teller: hier ist es heller Rahm
   (`PLAN.BRUEHE`), keine Brühe. Er zählt nicht als Makel.
@@ -575,7 +575,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Bestellung auf. Er kommt nur, wenn ein Platz frei ist. Zu Fuss sind gleichzeitig da: allein 2 Gäste, zu zweit 3, sonst 4;
   die aus der Gondel kommen dazu. Keine Karten, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker. Von den
   Geräten kommt nur der Wecker mit.
-- **Gerichte:** Rösti mit Spiegelei (21 Franken); ab dem zweiten Tag Käsefondue für zwei (58): sechs Käsewürfel (keiner
+- **Gerichte:** Rösti mit Spiegelei (38 Franken); ab dem zweiten Tag Käsefondue für zwei (92): sechs Käsewürfel (keiner
   grösser als 30 % des Keils) geschmolzen im Caquelon, vier Brotwürfel (keiner grösser als 40 %) im Körbchen daneben.
   Sonderwünsche gibt es nur zur Rösti: HELL oder DUNKEL (allein bei 30 % der Gäste, sonst 45 %).
 - **Die Glocke** hängt am Pfosten der Ausgabe. Für jeden fertig angerichteten Teller auf der Ausgabe steht ein Gast auf: der,
@@ -675,7 +675,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
     dazu; ist es kleiner als 55 %, nur 4. **Das erste Stück gehört der Braut:** ein halber Stern dazu. Wer vergeblich wartet, kostet
     einen halben Stern. Ein Stück, das am Boden lag, kommt zurück aufs Tablett: Die Gäste merken nichts, Braut und Brautmutter
     schon (ein halber Stern).
-- **Das Ende:** Haben alle ihre Torte, gibt es 60 Franken Pauschale, es wird angestossen, und nach 7 Sekunden erscheint der
+- **Das Ende:** Haben alle ihre Torte, zahlt die Brautmutter die Pauschale (1'800 Franken bei fünf Sternen, sonst entsprechend weniger), es wird angestossen, und nach 7 Sekunden erscheint der
   «Seebote». Sind die Stücke aus und es warten noch Gäste, gehen sie leer aus (je ein halber Stern, höchstens anderthalb), und das
   Fest ist ebenfalls aus. Spätestens nach 420 Sekunden ist Schluss: Wer dann keine Torte hat, zählt als leer ausgegangen.
 - **Wer mitten im Fest dazukommt,** steht im Küchenzelt und holt sich ein Tablett vom Blechwagen. Geht die Verbindung dessen weg, der
@@ -691,8 +691,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Schoggikon, Murmeliwil, Föhnlingen, Kuhglockingen, Doppelrahm, Nobligen. An der Endstation steigen alle aus, und der
   «Fahrplan-Bote» erscheint. Tischservice in sechs Nischen; keine Karten, kein Wein, kein Hummer, kein Kritiker, keine Wünsche,
   keine gekauften Geräte. Oben rechts steht immer der nächste Halt, die Zeit bis dorthin und welche Tische dort aussteigen («Tische 1, 2 steigen in Rüebligen aus»).
-- **Gerichte:** Tomatensuppe mit Brötli (16 Franken: Tomate in vier Stücken gekocht und gesalzen, dazu ein Brötli aus dem Korb).
-  Auf der zweiten Fahrt dazu Schokoladentorte (14 Franken: ein Stück auf dem Teller) mit Kaffee (5 Franken).
+- **Gerichte:** Tomatensuppe mit Brötli (98 Franken, es ist schliesslich ein Zug: Tomate in vier Stücken gekocht und gesalzen, dazu ein Brötli aus dem Korb).
+  Auf der zweiten Fahrt dazu Schokoladentorte (84 Franken: ein Stück auf dem Teller) mit Kaffee (18 Franken).
 - **Halte.** Gäste steigen nur an Halten zu, auch am Abfahrtsort: je Halt höchstens 2 (zu zweit und zu dritt 3, zu viert 4),
   solange eine Nische frei ist (besetzt sind höchstens 2, zu zweit 3, zu dritt 4, zu viert 5). Erst steigt aus, wer angekommen
   ist, 2 Sekunden später wird zugestiegen.
@@ -732,9 +732,9 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Kaffee einschenken** (zweite Fahrt, Minispiel am Tisch). Wer Torte bestellt, will Kaffee dazu. Die Kanne steht auf der
   Wärmeplatte der linken Zeile und reicht für 4 Tassen; zurück auf der Platte wird sie aufgefüllt. Am Tisch folgt die Kanne dem
   Zeiger, halten giesst (in 2,4 Sekunden wäre die Tasse voll), und jeder Schienenstoss versetzt die Kanne.
-  - **Gut** ist die Tasse von 60 % bis 92 %: 5 Franken und 4 Franken Trinkgeld. Darunter gibt es nur den Preis, unter 30 % («ein
+  - **Gut** ist die Tasse von 60 % bis 92 %: 18 Franken und 9 Franken Trinkgeld. Darunter gibt es nur den Preis, unter 30 % («ein
     Schluck») die Hälfte, über 92 % («randvoll») den Preis ohne Trinkgeld.
-  - **Daneben:** Ab 18 % einer Tasse auf dem Tischtuch merkt es der Gast: 4 Franken Abzug und kein Trinkgeld. Ab 60 % tropft
+  - **Daneben:** Ab 18 % einer Tasse auf dem Tischtuch merkt es der Gast: 12 Franken Abzug und kein Trinkgeld. Ab 60 % tropft
     es auf den Boden (Pfütze).
   - Wer die Torte hat und noch keinen Kaffee, isst 10 Sekunden länger. Kommt der Kaffee nie, zahlt er 4 Franken weniger.
   - Fällt die Kanne zu Boden, ist der Kaffee draussen (Pfütze). Steigt der Gast aus, steht für den nächsten eine frische Tasse da.

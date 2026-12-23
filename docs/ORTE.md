@@ -24,7 +24,7 @@ nächste Ort bezahlt ist. Die Reihenfolge ist ein Vorschlag, überspringen darf 
 | 5 | **Berghütte**, Sonnenterrasse | 2'500 | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
 | 6 | **Hochzeit am See**, Festzelt | 4'000 | 1 langes Fest | Tablett durch die Tanzenden, Torte | drei Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
 | 7 | **Speisewagen**, Panoramazug | 6'000 | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
-| 8 | **Muncler Cuisine** | 10'000 | endlos | wie heute | alles auf einmal | — |
+| 8 | **Muncler Cuisine** | 8'000 | endlos | wie heute | alles auf einmal | — |
 
 Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma heisst zufällig auch so. Mehr braucht Amalie nicht.
 

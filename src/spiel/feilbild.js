@@ -74,14 +74,14 @@ export class Feilbild {
 
   // ---------- Was daneben steht ----------
   /** Die Preiszettel, jedes Bild: neben dem Gesicht, damit man es sieht. ziel: die Station, vor der man steht (dort steht auch, was der nächste Druck kostet). weg: Gerade läuft ein Minispiel */
-  schilder(z, weg, ziel, touch) {
+  schilder(z, weg, ziel, touch, taste) {      // taste: die Taste für «Teurer!» (mit dem Hummer in der Hand ist es F)
     this.kasten ||= document.getElementById('feil'); this.vor = ziel; const da = new Set(), welt = this.welt, breit = innerWidth;
     if (!weg) for (const [id, k] of this.l) {
       const g = z.gaeste[id], F = g?.feil, f = welt.gaeste.get(id); if (!F || !f?.visible || F.liegt || F.auf || f.imHand) continue;
       f.kopf.getWorldPosition(w); w.y += 0.14; const p = welt.schirm(w.x, w.y, w.z); if (!p) continue; da.add(id); const weit = welt.kamera.position.distanceTo(w), r = (welt.h * 0.3 * (f.d?.gross ?? 1)) / (Math.tan((welt.kamera.fov * Math.PI) / 360) * 2 * weit), nah = welt.ichSicht ? Math.max(0.72, Math.min(1.3, 2.3 / Math.max(0.6, weit))) : 0.86;
-      if (!k.e) { k.e = E('div', 'feil-ort'); k.z = E('div', 'feil-zettel'); k.n = E('b'); k.g = E('small'); k.b = E('i'); k.w = E('span'); k.x = E('em'); k.z.append(k.g, k.x, k.n, k.w, k.b); k.e.append(k.z); this.kasten.append(k.e); k.g.textContent = datenVon(z.ort).GERICHTE[g.gericht].name + (g.wirt ? ` · hat ${franken(g.wirt)} dabei` : ''); k.preis = k.noch = k.st = k.dazu = null; k.ort = null; }
+      if (!k.e) { k.e = E('div', 'feil-ort'); k.z = E('div', 'feil-zettel'); k.n = E('b'); k.g = E('small'); k.b = E('i'); k.w = E('span'); k.x = E('em'); k.z.append(k.g, k.x, k.n, k.w, k.b); if (g.wirt) k.w.before(E('small', 'feil-dabei', `hat ${franken(g.wirt)} dabei`)); k.e.append(k.z); this.kasten.append(k.e); k.g.textContent = datenVon(z.ort).GERICHTE[g.gericht].name; k.preis = k.noch = k.st = k.dazu = null; k.ort = null; }
       const dazu = zusatz(z, g.teller); if (k.dazu !== dazu) { k.dazu = dazu; k.x.textContent = dazu; k.breit = 0; }
-      const mein = !touch && ziel && (ziel === g.platz || ziel === g.tisch || STATIONEN[ziel]?.pass === g.platz) && !F.frage && !F.faellt && !F.kind ? teurer(z, F) : 0; if (k.noch !== mein) { k.noch = mein; k.w.replaceChildren(...(mein ? [E('kbd', '', 'E'), ` ${franken(mein)}.–`] : [])); k.breit = 0; }
+      const mein = !touch && taste && ziel && (ziel === g.platz || ziel === g.tisch || STATIONEN[ziel]?.pass === g.platz) && !F.frage && !F.faellt && !F.kind ? teurer(z, F) : 0; if (k.noch !== mein || k.taste !== taste) { k.noch = mein; k.taste = taste; k.w.replaceChildren(...(mein ? [E('kbd', '', taste), ` ${franken(mein)}.–`] : [])); k.breit = 0; }
       if (k.preis !== F.preis) { k.n.textContent = franken(F.preis); if (k.preis !== null) { k.z.classList.remove('feil-klack'); void k.z.offsetWidth; k.z.classList.add('feil-klack'); } k.preis = F.preis; k.breit = 0; } if (!k.breit) { k.breit = k.z.offsetWidth; k.hoch = k.z.offsetHeight; }
       const st = F.faellt ? 4 : k.s > 74 ? 3 : k.s > 50 ? 2 : k.s > 25 ? 1 : 0; if (k.st !== st) { k.st = st; k.z.dataset.st = st; } k.b.style.transform = `scaleX(${F.frage ? 0 : k.arm.toFixed(3)})`;
       // Neben das Gesicht, wo Platz ist (am Handy quer lieber links: rechts sind die Knöpfe). Ist es dafür zu schmal, über den Kopf

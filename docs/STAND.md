@@ -35,7 +35,7 @@ Nach einer Idee von Moritz: Geräte machen Gerichte möglich, die unverschämt v
       Am allerersten Abend wird er falsch geliefert
 - [x] **Trüffelhobel:** Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer, bis das Fett brennt
 - [x] **Der Verpächter:** Am ersten Abend an einem neuen Ort kommt essen, wem ihr eben das Geld gegeben habt. Es steckt noch in seiner Brusttasche
-- [x] **Anzahlungen:** Chilbi 300, Mensa 700 … Muncler Cuisine 10'000. Wer nicht zahlt, bleibt. Solange gebaut wird, lassen sich trotzdem alle Orte wählen
+- [x] **Anzahlungen:** Chilbi 300, Mensa 700 … Muncler Cuisine 8'000. Wer nicht zahlt, bleibt. Solange gebaut wird, lassen sich trotzdem alle Orte wählen
 - [x] Zeitung: der teuerste Teller der Schicht mit Bild und Rekord, was das Geld als Nächstes kann, und «Gleich noch eine Schicht!» ohne den Umweg über die Halle
 - [x] Startseite: «Von vorn anfangen» (fragt nach; Name, Titel und Rekorde bleiben)
 - [x] Preise weiter oben angehoben: Ein Teller im Finale kostet jetzt 50 bis 145 Franken, die Brautmutter zahlt eine richtige Pauschale

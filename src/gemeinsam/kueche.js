@@ -13,7 +13,7 @@ import { festAufraeumen, festBefehl, festTun, festFallen, festSchritt } from './
 import { fahrtAufraeumen, fahrtBefehl, fahrtTun, fahrtSchritt } from './fahrt.js';
 import { feilAuf, feilTun, feilSchritt, feilWelt, feilAntwort, feilAufraeumen, verkauft } from './feilschen.js';
 import { luxusTun, luxusSchritt, luxusMakel, luxusMal, luxusFliegt, luxusAufraeumen } from './luxus.js';
-import { danach, eigene, wirtGeld } from './anzahlung.js';
+import { danach, eigene, franken, wirtGeld } from './anzahlung.js';
 import { HALLE, einsatz, lagerAufraeumen, lagerBefehl, lagerTun, lagerSchritt, insLager, hallenwand, geraetFliegt, geraetFaellt } from './lager.js';
 
 // Zahlen, Texte und Regeln des Orts, an dem die Küche steht, die gerade rechnet (umgestellt wird ganz unten, vor jeder Methode)
@@ -1264,7 +1264,7 @@ function schlagzeile(k) {
   const Z = D.ZEILEN;      // jeder Ort hat sein eigenes Blatt (ZEILEN in daten.js)
   if (k.geschlossen) return Z.zu;
   if (!a.length) return Z.leer;
-  { const T = k.teuerster; if (T && T.preis >= Math.max(D.TEUER.ab, 2.5 * D.GERICHTE[T.gericht].preis) && k.r() < 0.75) return k.wahl(D.TEUER[T.wirt ? 'wirt' : T.kunst ? 'kunst' : T.panik ? 'panik' : T.teller.krebs ? 'hummer' : 'sonst'])({ ...T, was: D.GERICHTE[T.gericht].name + (T.zusatz ? ' ' + T.zusatz : '') }); }
+  { const T = k.teuerster; if (T && T.preis >= Math.max(D.TEUER.ab, 2.5 * D.GERICHTE[T.gericht].preis) && k.r() < 0.75) return k.wahl(D.TEUER[T.wirt ? 'wirt' : T.kunst ? 'kunst' : T.panik ? 'panik' : T.teller.krebs ? 'hummer' : 'sonst'])({ ...T, preis: franken(T.preis), was: D.GERICHTE[T.gericht].name + (T.zusatz ? ' ' + T.zusatz : '') }); }
   if (k.z.motto.length && k.r() < 0.5) return D.MOTTOS[k.wahl(k.z.motto)].zeile;
   if (z.vertuscht >= 4) return Z.vertuscht(z.vertuscht);
   if (Z.stammGut && k.z.stamm?.bezahlt !== undefined && k.r() < 0.5) { if (k.z.stamm.stufe === 0) return Z.stammGut(k.z.stamm.bezahlt); if (k.z.stamm.stufe === D.STAMM.zahlt.length - 1) return Z.stammSchlecht; }

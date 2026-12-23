@@ -84,7 +84,7 @@ const REGELN = {
 // Zahlen und Sprüche, die in der Mensa anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
   // geduldBestellen: so lange steht man hier in der Schlange, geduldEssen: so lange wartet man vor dem leeren Tablett. teller: so viele Tabletts gibt es
-  ABEND: { dauer: 205, tische: [0, 8, 8, 8, 8], pause: [0, 10, 7, 5.6, 5], zweiter: [0, 10, 7, 5.6, 5], geduldBestellen: [0, 80, 75, 70, 65], geduldEssen: [0, 62, 56, 52, 50], ungeduldig: 0.3, essen: 11, teller: [0, 8, 9, 10, 11], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
+  ABEND: { dauer: 205, tische: [0, 8, 8, 8, 8], pause: [0, 10, 7, 5.6, 5], zweiter: [0, 10, 7, 5.6, 5], geduldBestellen: [0, 100, 92, 84, 78], geduldEssen: [0, 76, 68, 62, 58], ungeduldig: 0.3, essen: 11, teller: [0, 8, 9, 10, 11], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
   HEIKEL: 0.7,          // die Lernenden sind nicht heikel: Ein Makel wiegt hier so viel weniger
   // Der Mittag: Bis «vor» Sekunden (je Anzahl Köche) wird vorgekocht, dann ist es zwölf. Danach kommen «gaeste» Leute (am zweiten Mittag «dazu» mehr),
