@@ -1,7 +1,8 @@
 # Eine Sammlung von Modellen, die sich einen Atlas teilen: «dinge» (was es überall gibt) und eine je Ort (orte/).
 class Sammlung:
-    def __init__(self, name):
-        self.name, self.modelle = name, {}
+    def __init__(self, name, guete=(86, 90, 82)):
+        """guete: wie sorgfältig die drei Bilder verpackt werden (Farbe, Relief, Stoff; WebP 0…100)."""
+        self.name, self.modelle, self.guete = name, {}, guete
 
     def modell(self, kachel=256, **wie):
         """Meldet eine Bauanleitung an: eine Funktion, die einen Bau (formen.py) füllt. kachel: Kantenlänge ihres Platzes im Atlas (Bildpunkte);

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { ding, ladeSammlung, sammlungDa } from '../src/spiel/edel/dinge.js';
 import { passend } from '../src/gemeinsam/bau.js';
@@ -73,9 +74,25 @@ const MASSE = {
   'hochzeit/stock1': [-223, 0, -223, 224, 157, 224],
   'hochzeit/stock2': [-148, 0, -148, 149, 157, 149],
   'zug/kanne': [-145, 0, -85, 150, 240, 86],
+  'luxus/wagen': [-450, 0, -230, 525, 911, 230],
+  'luxus/kiste': [-210, 0, -150, 210, 170, 161],
+  'luxus/hobel': [-120, 0, -42, 120, 30, 42],
+  'luxus/trueffel': [-27, 0, -27, 27, 53, 27],
+  'luxus/span': [-17, 0, -16, 18, 4, 16],
+  'luxus/brenner': [-34, 0, -34, 71, 262, 34],
+  'luxus/haube': [-285, 0, -285, 285, 239, 285],
+  'luxus/muehle': [-65, 0, -65, 131, 1600, 65],
+  'luxus/glocke': [-27, 0, -27, 27, 70, 27],
 };
 test('Dinge: Grösse und Lage stimmen mit dem überein, womit Hände, Minispiele und Regeln rechnen', () => {
   const soll = MASSE; for (const [n, m] of Object.entries(soll)) { const ist = mass(n).map((v) => Math.round(v * 1000)); m.forEach((v, i) => assert.ok(Math.abs(v - ist[i]) <= 8, `${n}: Rand ${'xyzxyz'[i]} liegt bei ${ist[i]} statt ${v} mm (${ist})`)); }
+});
+
+test('Luxus: Alles für den goldenen Wagen ist da, passt zusammen und bleibt leicht', () => {
+  assert.deepEqual([...LISTE.keys()].filter((n) => n.startsWith('luxus/')).sort(), ['brenner', 'glocke', 'haube', 'hobel', 'kiste', 'muehle', 'span', 'trueffel', 'wagen'].map((n) => 'luxus/' + n));
+  assert.ok(LISTE.get('luxus/span').i / 3 <= 40, 'Späne liegen zu Dutzenden auf den Tellern');
+  const teller = mass('teller'), haube = mass('luxus/haube'), wagen = mass('luxus/wagen'); assert.ok(haube[3] > teller[3] + 0.005 && haube[0] < teller[0] - 0.005, 'Die Haube reicht über den Tellerrand'); assert.ok(haube[4] < 0.45, 'und passt zwischen die beiden Platten des Wagens'); assert.ok(wagen[3] - wagen[0] < 1);
+  const kb = ['.bin', '-farbe.webp', '-relief.webp', '-stoff.webp'].reduce((s, e) => { const d = readFileSync(join(W, 'web', 'luxus' + e)); return s + (e === '.bin' ? gzipSync(d) : d).length / 1024; }, 0); assert.ok(kb < 460, `${kb.toFixed(0)} KB über die Leitung`);
 });
 
 test('Dinge: Farbe, Normalen und Tangenten sind brauchbar', () => {

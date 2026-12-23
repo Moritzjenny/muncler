@@ -85,6 +85,18 @@ def _ecken(feld, index):
     return aus
 
 
+def _vermehren(s, **felder):
+    """Was an mehreren Orten steht (Bau.an_orten), ist nur einmal gebacken. Hier kommen die übrigen dazu. felder: Name=(Art, Werte je Ecke), Art 'ort', 'richtung' oder None (bleibt, wie es ist)"""
+    aus = {n: [v] for n, (_, v) in felder.items()}
+    for lagen in {id(k): k for k in s['K'] if k}.values():
+        wahl = np.repeat([k is lagen for k in s['K']], 3)
+        for m in lagen:
+            for n, (art, v) in felder.items():
+                q = v[wahl]
+                aus[n].append(np.concatenate([q[:, :3] @ m[:3, :3].T + (m[:3, 3] if art == 'ort' else 0), q[:, 3:]], 1) if art else q)
+    return [np.concatenate(v) for v in aus.values()]
+
+
 def _spielmodell(bpy, bau, kachel):
     """Verteilt die Flicken auf die Kachel und baut je Gruppe ein Netz mit eigenen Normalen. → (Netze, Felder je Ecke)"""
     teile, uvs, dichte = abwicklung.verteilen(bau.teile, kachel)
@@ -93,11 +105,11 @@ def _spielmodell(bpy, bau, kachel):
         sammel.setdefault((t.gruppe, t.aus), []).append((t, u))
     aus = []
     for (gruppe, weit), l in sammel.items():
-        P, N, U, M, Z = [], [], [], [], []
+        P, N, U, M, Z, K = [], [], [], [], [], []
         for t, u in l:
             p, n, _, tri = dreiecke(t)
             q = tri.ravel()
-            P.append(p[q]); N.append(n[q]); U.append(u.reshape(-1, 2)[q]); M.append(np.full(len(q), t.maske)); Z += [t.netz] * len(q)
+            P.append(p[q]); N.append(n[q]); U.append(u.reshape(-1, 2)[q]); M.append(np.full(len(q), t.maske)); Z += [t.netz] * len(q); K += [t.kopien] * len(tri)
         P, N, U, M = np.concatenate(P), np.concatenate(N), np.concatenate(U), np.concatenate(M)
         # Ecken mit gleichem Ort, gleicher Normale und gleicher Abwicklung sind eine Ecke: Nur so rechnet Blender für alle Dreiecke
         # rundherum dieselbe Tangente (sonst hätte jedes Dreieck seine eigene, und das Relief bekäme an jeder Kante eine Naht)
@@ -105,11 +117,11 @@ def _spielmodell(bpy, bau, kachel):
         index = index.ravel().reshape(-1, 3)
         ganz = (index[:, 0] != index[:, 1]) & (index[:, 1] != index[:, 2]) & (index[:, 0] != index[:, 2])
         wahl = np.repeat(ganz, 3)
-        P, N, U, M, Z, index = P[wahl], N[wahl], U[wahl], M[wahl], [z for z, w in zip(Z, wahl) if w], index[ganz]
+        P, N, U, M, Z, K, index = P[wahl], N[wahl], U[wahl], M[wahl], [z for z, w in zip(Z, wahl) if w], [k for k, w in zip(K, ganz) if w], index[ganz]
         o = _netz(bpy, f"spiel{len(aus)}", B(_ecken(P, index)), index)
         o.data.uv_layers.new(name='uv').data.foreach_set('uv', U.ravel())
         o.data.normals_split_custom_set_from_vertices(B(_ecken(N, index)).tolist())
-        aus.append(dict(gruppe=gruppe, weit=weit, o=o, P=P, N=N, U=U, M=M, Z=Z))
+        aus.append(dict(gruppe=gruppe, weit=weit, o=o, P=P, N=N, U=U, M=M, Z=Z, K=K))
     return aus, dichte
 
 
@@ -117,7 +129,7 @@ def _innen(spiel):
     """Anteil der Strahlen von aussen, die zuerst eine Rückseite treffen: Solche Flächen zeigen nach innen, man sähe durch sie hindurch."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
-    P = np.concatenate([s['P'] for s in spiel])
+    P = np.concatenate([_vermehren(s, P=('ort', s['P']))[0] for s in spiel])
     baum = BVHTree.FromPolygons(P.tolist(), np.arange(len(P)).reshape(-1, 3).tolist())
     mi, r = (P.min(0) + P.max(0)) / 2, np.linalg.norm(np.ptp(P, 0)) / 2
     tri = P.reshape(-1, 3, 3)
@@ -146,7 +158,7 @@ def _ueberstand(hoch, spiel):
     from mathutils.bvhtree import BVHTree
     aus = {}
     for s in spiel:
-        P = s['P']
+        P = _vermehren(s, P=('ort', s['P']))[0]
         baum = BVHTree.FromPolygons(P.tolist(), np.arange(len(P)).reshape(-1, 3).tolist())
         for g, w, o in hoch:
             if (g, w) != (s['gruppe'], s['weit']):
@@ -294,14 +306,15 @@ def backe(bpy, sammlung, name, bild=False):
         t = np.zeros(len(me.loops) * 3, np.float32); me.loops.foreach_get('tangent', t)
         v = np.zeros(len(me.loops), np.float32); me.loops.foreach_get('bitangent_sign', v)
         nb = np.zeros(len(me.loops) * 3, np.float32); me.loops.foreach_get('normal', nb)
-        P.append(s['P']); N.append(S(nb.reshape(-1, 3))); U.append(s['U']); M.append(s['M']); Z += s['Z']
-        T.append(np.concatenate([S(t.reshape(-1, 3)), v[:, None]], 1))
-    netze = sorted(set(Z))
+        for l, w in zip((P, N, T, U, M, Z), _vermehren(s, P=('ort', s['P']), N=('richtung', S(nb.reshape(-1, 3))), T=('richtung', np.concatenate([S(t.reshape(-1, 3)), v[:, None]], 1)), U=(None, s['U']), M=(None, s['M']), Z=(None, np.array(s['Z'])))):
+            l.append(w)
+    P, N, T, U, M, Z = (np.concatenate(l) for l in (P, N, T, U, M, Z))
+    netze = sorted(set(Z.tolist()))
     datei = os.path.join(lager(sammlung.name), name)      # erst daneben schreiben, dann umbenennen: So liest niemand, der gerade packt, eine halbe Datei
-    np.savez_compressed(datei + '.neu.npz', P=np.concatenate(P), N=np.concatenate(N), U=np.concatenate(U), M=np.concatenate(M), T=np.concatenate(T),
-                        Z=np.array([netze.index(z) for z in Z], np.int32), netze=np.array(netze), relief=px['relief'], farbe=px['farbe'], stoff=px['stoff'], kachel=kachel)
+    np.savez_compressed(datei + '.neu.npz', P=P, N=N, U=U, M=M, T=T,
+                        Z=np.array([netze.index(z) for z in Z.tolist()], np.int32), netze=np.array(netze), relief=px['relief'], farbe=px['farbe'], stoff=px['stoff'], kachel=kachel)
     os.replace(datei + '.neu.npz', datei + '.npz')
-    n = sum(len(s['P']) for s in spiel) // 3
+    n = len(P) // 3
     print(f'{name:16s} {n:5d} Dreiecke  Kachel {kachel}  {dichte:5.0f} Punkte/m  bedeckt {100 * (px["farbe"][..., 3] > 0).mean():3.0f} %  {time.time() - t0:4.1f} s' + (f'  ACHTUNG: {100 * falsch:.1f} % der Flächen zeigen nach innen' if falsch > erlaubt else '') + meldung)
     return falsch > erlaubt
 

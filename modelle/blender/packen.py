@@ -138,7 +138,7 @@ def packe(sammlung, lager, web, vorschau=True):
     name = sammlung.name
     with open(os.path.join(web, name + '.bin'), 'wb') as f:
         f.write(b'MCD1' + np.uint32(len(liste)).tobytes() + liste + b''.join(daten))
-    for was, feld, guete in (('farbe', farbe, 86), ('relief', relief, 90), ('stoff', stoff, 82)):
+    for was, feld, guete in zip(('farbe', 'relief', 'stoff'), (farbe, relief, stoff), sammlung.guete):
         webp(feld[::-1], os.path.join(web, f'{name}-{was}.webp'), guete, was == 'relief')
         if vorschau:
             Image.fromarray((np.clip(feld[::-1], 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(lager, f'atlas-{was}.png'))
