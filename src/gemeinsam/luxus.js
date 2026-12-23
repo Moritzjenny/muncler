@@ -110,9 +110,9 @@ function happen(k, o) {
   K.n++; K.rest = o.t.teile.length ? R3(Math.min(1, menge(o.t.teile) / k.krebsGanz)) : 0; K.ab = R3(z.t + zwischen(L.pause, k.r())); k.neu(o.neu); if (o.g) feilRechnen(k, o.g);
   k.ereignis('happs', { wo: o.neu, g: o.g?.id, n: K.n, rest: K.rest, was, gross }); if (!o.t.teile.length) leer(k, o);
 }
-/** Auf diesem Teller ist nichts mehr, auch kein Salz, keine Brühe, kein Pfeffer und nichts vom Flambieren: Sonst wäre die nächste Portion darauf versalzen oder schon fertig veredelt */
+/** Auf diesem Teller ist nichts mehr, auch kein Salz, keine Brühe und kein Pfeffer: Sonst wäre die nächste Portion darauf versalzen oder schon fertig gepfeffert */
 export function abgeleckt(t) { Object.assign(t, { teile: [], sauce: [], gruen: [], salz: 0 }); delete t.bruehe; delete t.pfeffer; delete t.flamme; if (t.fertig) t.fertig = false; }
-/** Leer gefressen und sauber geleckt */
+/** Leer gefressen und sauber geleckt: Auch vom Flambieren ist nichts mehr da, was als Nächstes daraufkommt, fängt vorne an */
 function leer(k, o) {
   const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; abgeleckt(t); k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);
   const kunst = !!g && !g.feil.liegt && !g.feil.faellt && k.r() < L.kunst; k.ereignis('leer', { wo: o.neu, g: g?.id, kunst, wer: g?.kellner ?? o.s?.id, name: g?.name }); k.notiz('leergefressen', { kunst, gast: !!g });
