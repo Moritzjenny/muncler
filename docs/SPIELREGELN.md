@@ -258,7 +258,7 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 ## Zeitung und Titel
 
 Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
-mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier», «Der Brandstifter»). Es gibt 31, und jeder Browser sammelt
+mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier», «Der Brandstifter»). Es gibt über 30, und jeder Browser sammelt
 die eigenen. Dazu steht da, was morgen neu ist, was in der Kasse liegt und welches Gerät dafür zu haben
 ist. Dazu rechnet sie vor, was bis zum nächsten Ort noch fehlt. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
 
