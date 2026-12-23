@@ -7,6 +7,7 @@ import { STATIONEN, PLAN, TISCHE, PFANNEN, EINGANG, freihalten } from './grundri
 import { koerper, neuesStueck, tiefe, zuGross } from './form.js';
 import { GERICHTE } from './daten.js';
 import { makel } from './sicht.js';
+import { haubeHaelt } from './haube.js';
 import { regeln, datenVon, gaesteVon } from './orte/index.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, R4 = (x) => Math.round(x * 10000) / 10000, A = (a, text) => ({ a, text });
@@ -223,7 +224,7 @@ export const HUETTE_REGELN = {
     for (const g of Object.values(z.gaeste)) {
       if (g.antrag && z.t >= g.antrag) { delete g.antrag; const sie = z.gaeste[g.begleitung]; if (sie && g.note >= 6) { this.sagt(g, this.wahl(F.sagt.antrag), 4); sie.ja = R3(z.t + 3.4); this.ereignis('antrag', { g: g.id, mit: sie.id }); } else if (sie) this.sagt(g, this.wahl(F.sagt.spaeter), 4); }
       if (g.ja && z.t >= g.ja) { delete g.ja; this.sagt(g, this.wahl(F.sagt.ja), 4.5); z.geld += F.glueck; this.neu('geld'); this.ereignis('ja', { g: g.id, n: F.glueck }); this.melden(`${g.name} hat Ja gesagt! Vor lauter Glück gibt es ${F.glueck} Franken Trinkgeld.`, 'gut'); }
-      if (g.traeger || g.fliegt || g.liegt > 0) continue;
+      if (g.traeger || g.fliegt || g.liegt > 0 || haubeHaelt(this, g, dt)) continue;      // haubeHaelt: Er schaut, was unter der Silberhaube ist
       if (g.zustand === 'wartet') {
         if (g.bestelltUm === undefined) { g.bestelltUm = z.t; if (g.gondel) { g.geduld *= G.geduld; g.geduldMax *= G.geduld; } }
         if (g.platz && !g.gerufen && !g.lauf) { if (z.t - g.bestelltUm >= H.bestellt) { this.platzFrei(g); g.platz = null; this.huetteZumSitz(g); if (this.r() < 0.4) this.sagt(g, this.wahl(H.sagt.platz), 2.5); } }

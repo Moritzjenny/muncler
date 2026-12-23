@@ -20,7 +20,7 @@ export const FAECHER = [
   F('11', -1, 2.5, BODEN, 'Sprinkler', { text: 'Löscht jedes Feuer von der Decke aus.', macke: 'Er duscht die angerichteten Teller gleich mit.' }),
   F('12', 1, -2.0, UNTEN, 'Wischroboter', { text: 'Wischt Pfützen selbständig auf.', macke: 'Fährt den Köchen zwischen die Füsse.' }),
   F('13', 1, -2.0, OBEN, 'Wärmelampe'), F('14', 1, -1.2, OBEN, 'Trüffelhobel', { geraet: 'hobel' }), F('15', 1, -1.2, UNTEN, 'Dampfgarer'), F('16', 1, -0.4, OBEN, 'Hummerkiste', { geraet: 'kiste' }),
-  F('R1', 1, -0.4, UNTEN, 'Reserve'), F('R2', 1, 2.5, BODEN, 'Reserve'),
+  F('R1', 1, -0.4, UNTEN, 'Silberhaube', { geraet: 'haube' }), F('R2', 1, 2.5, BODEN, 'Reserve'),
 ];
 export const FACH = Object.fromEntries(FAECHER.map((f) => [f.nr, f]));
 /** Wo die Tafel eines Fachs steht: im Regal vorne auf dem Brett, am Boden auf der Palette. Sie schaut zur Mitte und ein wenig zur Spielkamera und lehnt nach hinten.
@@ -91,7 +91,7 @@ export const LAGER = {
     // abfahrt: so viele Sekunden zählt es herunter, wenn alle eingestiegen sind (nach Anzahl Köche). wartet: so lange auf jemanden, dem die Verbindung abgerissen ist. laedt: höchstens so lange auf jemanden, dessen Browser den nächsten Ort noch holt. schwer: 1 klein, 2 mittel, 3 fängt niemand auf.
     // wurf: so schnell fliegt es je nach Gewicht
     LAGER: {
-      abfahrt: [0, 1.4, 3, 3, 3], wartet: 10, laedt: 20, schwer: { wecker: 1, spender: 1, hobel: 1, kiste: 2, schneider: 2, fritteuse: 2, spueler: 3 }, wurf: [0, 4.6, 3.9, 3.2],
+      abfahrt: [0, 1.4, 3, 3, 3], wartet: 10, laedt: 20, schwer: { wecker: 1, spender: 1, hobel: 1, haube: 1, kiste: 2, schneider: 2, fritteuse: 2, spueler: 3 }, wurf: [0, 4.6, 3.9, 3.2],
       bleibt: (was) => `${was} bleibt hier: Am Boden fährt nichts mit.`, passtNicht: 'Heute kein Platz in dieser Küche', voll: 'Der Wagen ist voll',
     },
   },

@@ -12,6 +12,7 @@ import { koerper, zerteilen, punkt } from './form.js';
 import { GAR } from './daten.js';
 import { hatGeraet } from './aktionen.js';
 import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
+import { haubeLockt } from './haube.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
 const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - a) * u;
@@ -21,6 +22,8 @@ const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - 
 export const hatHummer = (z) => regeln(z.ort).feilschen && (!!z.leih || regeln(z.ort).hummer || hatGeraet(z, 'kiste'));      // ohne Feilschen (in den Versuchen) wüsste niemand, was er mit ihm soll
 /** Wo er wohnt: in seiner Kiste oder, in der Muncler Cuisine, im Becken */
 export const hummerHeim = () => (STATIONEN.becken ? 'becken' : 'luxus');
+/** Steht der goldene Wagen heute in der Küche? Er kommt mit, sobald etwas darauf gehört: der Hummer oder die Silberhaube (haube.js) */
+export const wagenSteht = (z) => hatHummer(z) || hatGeraet(z, 'haube');
 /** Sitzt er gerade daheim? */
 export const hummerDaheim = (z) => !z.hummer.los && !z.hummer.getragen && !z.hummer.an && !(z.hummer.kiste > 0);
 const menge = (l) => l.reduce((a, t) => a + koerper(t).anteil, 0);
@@ -39,8 +42,9 @@ export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.tei
 export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); return l.length ? 'mit ' + l.join(' und ') : ''; }
 /** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
 export const heuteAuch = (z) => (!regeln(z.ort).feilschen ? '' : [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer'].filter(Boolean).join(' und '));
-/** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, mit, bis }. null: Dort bringt es nichts */
+/** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, mit, bis }, oder als ganzer Satz: { sagt, bis }. null: Dort bringt es nichts */
 export function lockt(ort, geraet) {
+  if (geraet === 'haube') return haubeLockt(ort);
   const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;
   const g = gerichteVon(ort).filter((x) => D.GERICHTE[x].ab <= 1 && (geraet === 'kiste' || D.GERICHTE[x].teile.some((t) => t.z === 'kartoffel' || t.z === 'roesti'))).sort((a, b) => D.GERICHTE[a].preis - D.GERICHTE[b].preis)[0]; if (!g) return null;
   return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, mit: geraet === 'kiste' ? 'Hummer' : 'Trüffel', bis: Math.round(D.GERICHTE[g].preis * mal) };
