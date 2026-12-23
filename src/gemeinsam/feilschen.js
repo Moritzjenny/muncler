@@ -60,7 +60,7 @@ const zaehlt = (z, f) => (ladenschluss(z) && !f.letzter ? 2 : 1);
 function druck(z, f) {
   const P = zahlen(z), n = zaehlt(z, f), faktor = f.sprung || f.schritt || P.mal, mal = f.mal * faktor ** n; return { faktor, mal, stoss: (P.schreck + P.je * Math.log2(f.tasche ? P.mal ** (f.n + 1) : mal)) * (f.sprung ? 1 : Math.log(faktor) / Math.log(P.mal)) * n };
 }
-/** Wo sein Schreck nach dem nächsten Druck stünde, hätte er gewöhnliche Nerven. Danach färbt sich der Zettel: Rot heisst, er fällt wahrscheinlich um */
+/** Wo sein Schreck nach dem nächsten Druck stünde, hätte er gewöhnliche Nerven und einen gewöhnlichen Tag. Danach färbt sich der Zettel. Weiss und Gelb halten immer, Rot ist eine Wette (gemessen: zwei von drei fallen um), und genauer weiss es niemand */
 export const droht = (z, f, t) => schreck(f, t, zahlen(z)) + druck(z, f).stoss;
 /** Was auf dem Zettel stünde, wenn jetzt jemand «Teurer!» sagt */
 export const teurer = (z, f) => Math.min(f.tasche || Infinity, Math.max(f.preis + 1, Math.round(f.grund * f.mal * (f.sprung || f.schritt || zahlen(z).mal) ** zaehlt(z, f))));
@@ -108,7 +108,7 @@ function klack(k, g, wer, umsonst, laut = 0) {
     Object.assign(f, { kind: true, preis: P.taschengeld, seit: R3(t + P.zuckt), dauer: 1.4 }); k.neu('gaeste/' + g.id); k.ereignis('klack', { g: g.id, wer, n: 1, preis: f.preis, schreck: 0, kind: true }); return sagen(k, g, P.kindSagt, 3);
   }
   const D = druck(z, f), knapp = !laut && griff(f, t) >= P.abKnapp, vor = schreck(f, t, P), alt = f.preis, vorher = f.mal; f.preis = teurer(z, f); f.mal = D.mal; f.n++; if (!f.sprung) f.schritt = naechster(k, P);
-  if (!umsonst) { f.schreck = R3(vor + (D.stoss / f.nerven) * (knapp ? P.knapp : 1) * (laut || 1)); f.am = R3(t); }      // wer bis zum letzten Augenblick wartet, erschreckt ihn weniger
+  if (!umsonst) { f.schreck = R3(vor + (D.stoss / f.nerven) * (knapp ? P.knapp : 1) * (laut || 1) * (f.tasche || f.rechnung ? 1 : zwischen(P.launisch, k.r()))); f.am = R3(t); }      // wer bis zum letzten Augenblick wartet, erschreckt ihn weniger
   f.dauer = R3(Math.max(P.kuerzest, f.dauer * P.schneller)); f.seit = R3(t + P.zuckt); if (f.halt) f.halt = 0; delete f.lehre; k.neu('gaeste/' + g.id); const posten = f.rechnung ? postenDazu(k, g, f.preis - alt) : null;
   k.ereignis('klack', { g: g.id, wer, n: f.n, preis: f.preis, schreck: Math.round(f.schreck), knapp, umsonst: !!umsonst }); if (f.schreck >= 100) { if (wer) k.zaehle(wer, 'gekippt'); return kippen(k, g, vorher); } if (posten) return k.sagt(g, posten, 2.8);
   if (f.tasche) { if (f.preis >= f.tasche) { verkauft(k, g); return k.sagt(g, k.wahl(P.wirt.alles), 4); } return sagen(k, g, P.wirt.sagt[Math.min(P.wirt.sagt.length, f.n) - 1]); }

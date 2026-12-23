@@ -33,7 +33,7 @@ test('Sagt niemand etwas, greift der Gast zu und zahlt, was auf dem Zettel steht
   const vorher = x.z.geld; laufe(x.k, 60, () => x.e('zahlt').length); assert.ok(x.z.geld - vorher < 20, 'nur noch Trinkgeld, der Preis wird nicht zweimal bezahlt');
 });
 test('«Teurer!»: Der Preis steigt um zwei Fünftel, die Hand zuckt zurück, und der Gast erschrickt jedes Mal mehr', () => {
-  const x = kueche(), g = gast(x), f = serviert(x, g), id = g.platz; f.nerven = 9; Object.assign(x.s, { x: STATIONEN[id].x - 0.7, z: STATIONEN[id].z }); laufe(x.k, 2.2); const vor = griff(f, x.z.t); assert.ok(vor > 0.3);
+  const x = kueche(), g = gast(x), f = serviert(x, g), id = g.platz; f.nerven = 9; x.k.r = () => 0.5; Object.assign(x.s, { x: STATIONEN[id].x - 0.7, z: STATIONEN[id].z }); laufe(x.k, 2.2); const vor = griff(f, x.z.t); assert.ok(vor > 0.3);
   const soll = teurer(x.z, f), a = aktionen(x.z, x.s, id)[0]; assert.deepEqual([a.a, a.text], ['klack', `Teurer! ${soll} Franken`], 'der Knopf sagt, was es dann kostet'); x.k.befehl('p0', { t: 'tun', z: id, a: 'klack' });
   assert.equal(f.preis, soll); assert.equal(soll, Math.round(GERICHTE[g.gericht].preis * F.mal)); assert.equal(griff(f, x.z.t), 0); let letzter = schreck(f, x.z.t, F), stoss = letzter; assert.ok(letzter > 0);
   for (let i = 0; i < 3; i++) { klack(x, g); const s = schreck(f, x.z.t, F); assert.ok(s - letzter > stoss - 0.01, `${i}: ${s - letzter} nach ${stoss}`); stoss = s - letzter; letzter = s; } assert.equal(f.preis, Math.round(GERICHTE[g.gericht].preis * F.mal ** 4)); laufe(x.k, 2); assert.ok(schreck(f, x.z.t, F) < letzter, 'mit der Zeit beruhigt er sich'); assert.equal(x.z.geld, 0);
@@ -116,10 +116,17 @@ test('«BUH!» hinter einem Gast: Vor seinem Teller sagt er vor Schreck zu allem
   const y = kueche('ausfahrt', { n: 2 }), h = gast(y); Object.assign(y.z.sp.p1, { raum: 's', x: h.x + 1, z: h.z }); const sterne = y.z.sterne, geduld = h.geduld; y.k.erschrecken(y.z.sp.p1); assert.equal(y.e('buhGast').length, 1); assert.deepEqual([y.z.sterne, h.geduld, y.z.geld], [sterne, geduld, 0], 'es kostet nichts und bringt nichts, ausser einem Hüpfer');
 });
 test('Sprüche: Solange noch etwas anderes da ist, sagt niemand dasselbe zweimal', () => { const { k } = kueche(); for (const l of [F.sagt[0], F.sagt[4], F.vergessenSagt]) { for (let runde = 0; runde < 3; runde++) { const da = Array.from({ length: l.length - (runde ? 1 : 0) }, () => k.wahl(l)); assert.equal(new Set(da).size, da.length, da.join(' | ')); } } });
-test('Die Farbe des Zettels lügt nicht: Was droht, ist genau das, was der nächste Druck bei gewöhnlichen Nerven anrichtet', () => {
+test('Die Farbe des Zettels lügt nicht: Was droht, ist das, was der nächste Druck bei gewöhnlichen Nerven und an einem gewöhnlichen Tag anrichtet', () => {
   for (const spaet of [false, true]) for (const frei of [false, true]) {
-    const x = kueche(), g = gast(x); if (spaet) x.z.t = datenVon('ausfahrt').ABEND.dauer - 5; const f = serviert(x, g, undefined, frei); f.nerven = 1; f.seit = x.z.t + 99;
+    const x = kueche(), g = gast(x); if (spaet) x.z.t = datenVon('ausfahrt').ABEND.dauer - 5; const f = serviert(x, g, undefined, frei); f.nerven = 1; f.seit = x.z.t + 99; x.k.r = () => 0.5;
     for (let i = 0; i < 12 && !f.faellt; i++) { const vorher = droht(x.z, f, x.z.t); klack(x, g); assert.ok(Math.abs(f.schreck - vorher) < 0.02, `${i + 1}. Druck${spaet ? ', kurz vor Ladenschluss' : ''}: ${f.schreck} statt ${vorher}`); assert.equal(!!f.faellt, vorher >= 100); f.seit = x.z.t + 99; }
     assert.ok(f.faellt);
   }
+});
+test('Weiss und Gelb halten, Orange meistens, und Rot ist eine Wette: Sicher weiss es niemand', () => {
+  const um = [0, 0, 0, 0], mal = [0, 0, 0, 0]; for (let samen = 1; samen < 90; samen++) {
+    const x = kueche(), g = gast(x); let s = samen ** 3 * 97 + 5; x.k.r = () => (s = (s * 16807) % 2147483647) / 2147483647; const f = serviert(x, g, undefined, true); f.nerven = F.nerven[0] + (F.nerven[1] - F.nerven[0]) * x.k.r();
+    for (let i = 0; i < 14 && !f.faellt; i++) { f.seit = x.z.t + 99; laufe(x.k, 0.4 + 1.4 * x.k.r()); const d = droht(x.z, f, x.z.t), c = d > 94 ? 3 : d > 72 ? 2 : d > 48 ? 1 : 0; klack(x, g); mal[c]++; if (f.faellt) um[c]++; }
+  }
+  const wie = um.map((n, i) => n / Math.max(1, mal[i])); assert.equal(wie[0], 0); assert.ok(wie[1] < 0.03, `gelb ${wie[1]}`); assert.ok(wie[2] > 0.01 && wie[2] < 0.35, `orange ${wie[2]}`); assert.ok(wie[3] > 0.5 && wie[3] < 0.93, `rot ${wie[3]}`);
 });

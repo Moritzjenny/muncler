@@ -109,8 +109,9 @@ export const FEILSCHEN = {
   // lehre: Wer noch nie «Teurer!» gesagt hat, bekommt am ersten Abend Zeit dafür. Die Hand bleibt vor dem Teller stehen (arm: so weit ist sie schon), bis jemand drückt, höchstens wartet Sekunden lang. mal: so viele Gäste lang
   lehre: { arm: 0.6, wartet: 15, mal: 2, sagt: ['Nur {n} Franken?', '{n} Franken? Mehr nicht?', 'So wenig? Für {gericht}?'] },
   // vergisst: Von wann bis wann (Sekunden nach dem Aufprall) er am Boden den Preis vergisst, weg: Weiss er weniger als das, fängt alles von vorn an. wackelt: So erschrocken steht er wieder auf.
-  // streut: Der nächste Druck macht ihn mal ** (von … bis) teurer. vergessen: nur bei der Rechnung der Hochzeit
-  vergisst: [0.6, 6.5], weg: 0.12, wackelt: 42, streut: [0.62, 1.38],
+  // streut: Der nächste Druck macht ihn mal ** (von … bis) teurer. launisch: Derselbe Druck erschreckt einmal weniger und einmal mehr. Das weiss niemand vorher, auch der Browser nicht: Rot heisst «gefährlich», nicht «jetzt»
+  // vergessen: nur bei der Rechnung der Hochzeit
+  vergisst: [0.6, 6.5], weg: 0.12, wackelt: 42, streut: [0.62, 1.38], launisch: [0.65, 1.35],
   buh: { nah: 1.9, ruhe: 4, mal: 1.5, sagt: ['HUCH! Ja! JA! {n}!', 'Hinter mir ist auch jemand?!', 'Ist das hier eine Geisterbahn?', '{n}! Was auch immer! Hauptsache, das hört auf!', 'Machen Sie das beruflich?', 'Mein Herz! … {n}? Ja, von mir aus!'], huch: ['HUCH!', 'Jesses!', 'Lassen Sie das!', 'Steht das auch auf der Karte?', 'Mit mir nicht! … Doch.', 'Ich hab mich gar nicht erschrocken.'] },
   panik: 2, duenner: 0.85, genug: 3, satt: 0.16, vergessen: 0.2, schluss: 30, hasenfuss: 0.6, nerven: [0.8, 1.3], mut: { kritiker: 1.7, chauffeur: 1.25, mantelmutter: 0.85, reisende: 1.8, gemeinderat: 1.4, abwart: 1.4, schwinger: 0.7, baron: 0.8, diva: 0.9 },
   wucht: [14, 85], still: [0.35, 1.25], rutscht: [0.7, 4.2], weit: [1.3, 3.6], kegel: [0.95, 1.6], kegelZahl: [1, 7], schau: [9, 22],      // je teurer der Teller (von … bis Franken), desto länger die Stille, desto weiter fliegt er und desto mehr reisst er mit. schau: So viele Sekunden Geduld bekommt zurück, wer zusieht
