@@ -30,9 +30,10 @@ const taugt = (t) => t?.art === 'teller' && !t.dreckig && !t.tablett && t.teile?
 export function tank(z) { const T = z.tank; return !T ? 1 : T.an === null ? T.n : Math.min(1, T.n + Math.max(0, z.t - T.an) / zahlen(z).fuellt); }
 /** Hat er ihn in der Hand, und könnte er damit spritzen? */
 export const kannSpritzen = (z, s) => s?.hand?.art === 'loescher' && unfug(z) && !s.mini && !(s.liegt > 0) && !s.traeger && !s.fliegt && !(s.zwick > z.t);
-/** Für den Browser: «Schaum marsch!» zuvorderst, solange nichts Dringenderes an der Reihe ist (ein Feuer, der Haken an der Wand). ziel: was er sonst vor der Nase hätte (bestesZiel) */
+/** Für den Browser: «Schaum marsch!» zuvorderst, solange nichts Dringenderes an der Reihe ist: ein Feuer, oder der Haken, wenn er auch hinschaut (sonst hängt er ihn zurück, während neben der Tür der Kondukteur steht). ziel: was er sonst vor der Nase hätte (bestesZiel) */
 export function spritzKnopf(z, sp, ziel) {
-  if (!kannSpritzen(z, sp) || ['loeschen', 'zurueck'].includes(ziel?.aktionen[0]?.a)) return ziel; return { id: ziel?.id ?? '', aktionen: [A('spritzen', zahlen(z).knopf), ...(ziel?.aktionen || [])] };
+  const a = ziel?.aktionen[0]?.a, st = STATIONEN.loescher, vorHaken = () => (st.x - sp.x) * Math.sin(sp.w) + (st.z - sp.z) * Math.cos(sp.w) > 0.7 * weit(st, sp); if (!kannSpritzen(z, sp) || a === 'loeschen' || (a === 'zurueck' && vorHaken())) return ziel;
+  return { id: ziel?.id ?? '', aktionen: [A('spritzen', zahlen(z).knopf), ...(ziel?.aktionen || [])] };
 }
 /** Der Löscher, der gleich neben einem am Boden steht */
 const amBoden = (z, sp) => Object.values(z.boden).filter((b) => b.ding.art === 'loescher' && b.raum === sp.raum && weit(b, sp) < 1.5).sort((a, b) => weit(a, sp) - weit(b, sp))[0];
@@ -181,16 +182,17 @@ export function schaumSchritt(k, g) {
 function siehtPreis(k, g) {
   const z = k.z, D = datenVon(z.ort), P = D.FEILSCHEN, L = D.LOESCHER, f = g.feil, t = z.t, n = f.blinde, stau = f.stau; Object.assign(f, { sieht: 0, blinde: 0, stau: 0, halt: 0 }); k.neu('gaeste/' + g.id);
   if (!n) { f.seit = R3(t + 0.2 - f.arm * f.dauer); return k.sagt(g, k.wahl(L.harmlos), 2); }
-  const zahl = zahlwort(f.preis); f.schreck = R3(f.schreck + stau * (1 - L.abschlag)); f.am = R3(t);
+  const zahl = trenn(zahlwort(f.preis)); f.schreck = R3(f.schreck + stau * (1 - L.abschlag)); f.am = R3(t);
   if (f.schreck >= 100) { const u = wucht(f.preis, P); Object.assign(f, { traum: 1, faellt: R3(t + L.kippt) }); k.sagt(g, gross(zahl.slice(0, Math.max(3, Math.ceil(zahl.length * 0.56)))) + ' …', 1.3); k.ereignis('stille', { g: g.id, u: R3(u), dauer: L.kippt, preis: f.preis, schaum: true }); return; }
   k.ereignis('schaumpreis', { g: g.id, n, preis: f.preis, vorher: f.vorher }); if (f.preis >= f.tasche) { verkauft(k, g); return k.sagt(g, k.wahl(P.wirt.alles), 4); }
-  f.schreck = R3(f.schreck * L.gefasst); f.seit = R3(t + L.nochmal); k.sagt(g, k.wahl(gesicht(g.figur, P) === 'stein' ? L.steinGut : L.naGut).replace('{zahl}', gross(zahl)).replace('{vorher}', zahlwort(f.vorher)), 3);
+  f.schreck = R3(f.schreck * L.gefasst); f.seit = R3(t + L.nochmal); k.sagt(g, k.wahl(gesicht(g.figur, P) === 'stein' ? L.steinGut : L.naGut).replace('{zahl}', gross(zahl)).replace('{vorher}', trenn(zahlwort(f.vorher))), 3);
 }
 /** Wen der ganze Preis auf einmal umgehauen hat, der hat ihn danach vergessen: Er hält es für einen Traum. Sonst wäre einschäumen, umhauen und wecken das beste Geschäft im Haus */
 function traum(k, g) {
   const z = k.z, f = g.feil; if (f.traum === 1) { if (!f.auf) return; const n = f.preis; if (f.rechnung) rechnungVergessen(k, g); else { Object.assign(f, { mal: 1, n: 0, dauer: datenVon(z.ort).FEILSCHEN.griff }); feilRechnen(k, g, true); } Object.assign(f, { traum: 2, war: n }); k.neu('gaeste/' + g.id); return; }
   if (f.auf) return; k.ereignis('vergessen', { g: g.id }); k.sagt(g, k.wahl(zahlen(z).traum).replace('{n}', franken(f.war)), 3.2); delete f.traum; delete f.war; k.neu('gaeste/' + g.id);
 }
+const trenn = (w) => w.replace(/(hundert|tausend)(?=.{5})/g, '$1\u00AD');      // Hier darf die Zeile umbrechen: Dreihundertsiebenundzwanzig passt in keine Sprechblase
 const gross = (w) => w[0].toUpperCase() + w.slice(1), EINER = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'], ZEHNER = ['', '', 'zwanzig', 'dreissig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
 const kleiner = (n) => (n < 20 ? EINER[n] : (n % 10 ? EINER[n % 10] + 'und' : '') + ZEHNER[Math.floor(n / 10)]), hundert = (n) => (n < 100 ? '' : (n < 200 ? '' : EINER[Math.floor(n / 100)]) + 'hundert') + kleiner(n % 100);
 /** 45 → fünfundvierzig. Gelesen erschrickt man mehr als bei einer Ziffer */

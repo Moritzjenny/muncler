@@ -88,7 +88,7 @@ export class Loescherbild {
   einrichten() { const w = this.w; if (this.F) return; this.F = new Flocken(300); this.B = new Netz(GLATT, 240); this.H = new Netz(GLATT, 20); w.szene.add(this.F, this.B); w.handSzene.add(this.H); this.rohre = { ich: rohr(true), figur: rohr(false) }; this.blatt = anzeige(); this.auge = einAuge(); }
   leeren() { this.l.clear(); for (const K of this.g.values()) this.weg(K); this.g.clear(); this.F?.still(); this.aus(); }
   /** Zurück im Titel: nichts davon bleibt hängen */
-  aus() { this.lief = false; this.w.draht?.ton.sprueht(0); this.klasse(false, false); this.zoom = 0; }
+  aus() { this.still(false); this.lief = false; this.w.draht?.ton.sprueht(0); this.klasse(false, false); this.zoom = 0; }
   weg(K) { K.netz.removeFromParent(); K.netz.dispose(); for (const o of K.weiss) o.removeFromParent(); K.f.pupillen.visible = K.f.glanz.visible = true; this.schildWeg(K); }
 
   // ---------- Jedes Bild ----------
@@ -137,7 +137,8 @@ export class Loescherbild {
   /** Ein Koch, den man sieht: Er hält die Düse nach vorn, solange er spritzt */
   fremder(dt, z, s, an, f, neig) {
     const g = f.hand.children[0]; if (!g) return; let N = g.userData.rohr; if (!N) { if (!an) return; N = g.userData.rohr = this.rohre.figur.clone(); N.position.set(0, 0.21, 0); N.auf = 0; g.add(N); } N.auf += ((an ? 1 : 0) - N.auf) * Math.min(1, dt * 15); N.visible = N.auf > 0.04; N.rotation.x = (1 - N.auf) * 1.3; if (!an) return;
-    f.updateMatrixWorld(true); N.localToWorld(a.copy(MUND.figur)); const T = this.ziel(s.strahl, z, b); if (!T) { const k = Math.cos(neig) * 2.1; b.set(a.x + Math.sin(f.w) * k, a.y + Math.sin(neig) * 2.1 - 0.25, a.z + Math.cos(f.w) * k); this.insFreie(s.raum === this.w.raum ? s.raum : this.w.raum, a.x, a.z); } this.strahl(s.id, a, b, !!T, dt);
+    f.updateMatrixWorld(true); N.localToWorld(a.copy(MUND.figur)); const T = this.ziel(s.strahl, z, b); if (!T) { const k = Math.cos(neig) * 2.1; b.set(a.x + Math.sin(f.w) * k, a.y + Math.sin(neig) * 2.1 - 0.25, a.z + Math.cos(f.w) * k); this.insFreie(s.raum === this.w.raum ? s.raum : this.w.raum, a.x, a.z); } else if (this.w.ichSicht && s.strahl === 'k:' + this.w.draht.ich.id) b.lerp(a, Math.min(0.5, 0.45 / b.distanceTo(a)));      // Einem selbst klatscht es vor die Augen und nicht hinein
+    this.strahl(s.id, a, b, !!T, dt);
   }
   /** Ich-Sicht, der eigene: Er steht auf der kleinen Bühne der Hände. Die linke Hand hält die Düse, und es geht dorthin, wo das Fadenkreuz hinzeigt */
   eigener(dt, z, s, an) {
@@ -218,10 +219,10 @@ export class Loescherbild {
   }
   /** Blind tastet er neben den Teller, und wo keiner ist, in die Luft. Beim zweiten Mal hält er sich die Hände vors Gesicht */
   haende(g, f, K, dt, blind, wehrt, z) {
-    const F = g.feil, frei = !(F?.faellt || F?.liegt || F?.auf) && !(g.liegt > 0) && !g.traeger && !g.fliegt && !f.mitTablett, still = K.rut !== null && F?.sieht, soll = frei && (wehrt || (blind && g.zustand !== 'isst') || still) ? 1 : 0; K.tast += (soll - K.tast) * Math.min(1, dt * (soll ? 9 : 7)); if (!frei) K.tast = 0; if (K.tast < 0.02) { if (K.arme) this.loslassen(f, K); return; } if (!still) K.uhr = (K.uhr || 0) + dt; const t = (K.uhr || 0) + K.q, w = this.w, T = !wehrt && F ? this.tellerVon(g) : null; K.arme = true; f.updateMatrixWorld(true); const lang = armLang(f);
+    const F = g.feil, frei = !(F?.faellt || F?.liegt || F?.auf) && !(g.liegt > 0) && !g.traeger && !g.fliegt && !f.mitTablett, still = K.rut !== null && F?.sieht, soll = frei && (wehrt || (blind && g.zustand !== 'isst') || still) ? 1 : 0; K.tast += (soll - K.tast) * Math.min(1, dt * (soll ? 9 : 7)); if (!frei) K.tast = 0; if (K.tast < 0.02) { if (K.arme) this.loslassen(f, K); return; } if (!still) K.uhr = (K.uhr || 0) + dt; const t = (K.uhr || 0) + K.q, w = this.w, T = !wehrt && F ? this.tellerVon(g) : null; K.arme = true; f.updateMatrixWorld(true); const lang = armLang(f), steht = g.schiene && !g.sitzt;      // an der Durchreiche: über den Rahmen hinweg
     if (T) T.getWorldPosition(b); for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1, arm = f.arme[i]; if (wehrt) a.set(s * -0.03 + Math.sin(t * 31 + i) * 0.006, 0.66 - i * 0.05, 0.46 + i * 0.03); else if (T) { const vx = Math.sin(f.w), vz = Math.cos(f.w), zur = s * (0.36 + 0.09 * Math.sin(t * 2.3 + i * 2.2)), vor = -0.03 + 0.12 * Math.sin(t * 1.9 + i * 1.4), hoch = 0.03 + Math.max(0, Math.sin(t * 7.4 + i * PI)) * 0.075; a.set(b.x + vz * zur + vx * vor, b.y + hoch, b.z - vx * zur + vz * vor); f.rumpf.worldToLocal(a); }
-      else a.set(s * (0.2 + 0.12 * Math.sin(t * 2.1 + i * 2.4)), 0.3 + 0.13 * Math.sin(t * 2.7 + i * 1.3), 0.55 + 0.05 * Math.sin(t * 3.3 + i * 2)); a.sub(arm.position); const n = a.length(); q.setFromUnitVectors(UNTEN, a.multiplyScalar(1 / n)); arm.quaternion.slerp(q, K.tast); arm.scale.y += (Math.max(1, n / lang) - arm.scale.y) * K.tast;
+      else a.set(s * (steht ? 0.34 : 0.22) + s * 0.12 * Math.sin(t * 2.1 + i * 2.4), (steht ? 0.6 : 0.32) + 0.13 * Math.sin(t * 2.7 + i * 1.3), 0.52 + 0.05 * Math.sin(t * 3.3 + i * 2)); a.sub(arm.position); const n = a.length(); q.setFromUnitVectors(UNTEN, a.multiplyScalar(1 / n)); arm.quaternion.slerp(q, K.tast); arm.scale.y += (Math.max(1, n / lang) - arm.scale.y) * K.tast;
     }
   }
   loslassen(f, K) { if (!K.arme) return; K.arme = false; for (const x of f.arme) { x.scale.y = 1; eu.setFromQuaternion(x.quaternion); x.rotation.set(eu.x, 0, 0); } }
@@ -231,16 +232,23 @@ export class Loescherbild {
   uhren(z) {
     const w = this.w, D = w.draht; for (const [id, K] of this.g) {
       if (K.rut === null || K.takt > 3) continue; const u = this.t - K.rut, g = z.gaeste[id], nah = K.f.visible ? 1 : 0.5; if (K.takt < 2 && u >= K.zeiten[K.takt]) { D.ton.klang('plopp', nah * (K.n ? 1 : 0.5), null, K.takt); K.takt++; } if (K.takt !== 2 && K.takt !== 3) continue; if (!K.n || !g?.feil?.sieht) { if (!K.n) K.takt = 9; continue; }
-      if (K.takt === 2 && u >= K.zeiten[2]) { K.takt = 3; if (D.ton.c) for (const r of ['k', 's']) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.012); w.feil.musikIn((K.dauer - u) * 1000 + 650); D.ton.klang('blickt', nah); const k = w.feil.l.get(id), E = w.eckbild; if (k?.z) { k.z.style.transformOrigin = k.seite === 'l' ? '100% 50%' : '0 50%'; k.z.classList.toggle('ls-links', k.seite === 'l'); k.z.classList.add('ls-liest'); K.schild = k.z; } if (E.an?.g === id) { const e = (K.eck = document.createElement('div')); e.className = 'ls-eck' + (this.eckSeite(this.stehtZu(K.f, E.kamera).rechts) < 0 ? ' ls-links' : ''); e.textContent = franken(g.feil.preis); E.kasten.append(e); } }
+      if (K.takt === 2 && u >= K.zeiten[2]) { K.takt = 3; if (D.ton.c) for (const r of ['k', 's']) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.012); w.feil.musikIn((K.dauer - u) * 1000 + 650); D.ton.klang('blickt', nah); const k = w.feil.l.get(id), E = w.eckbild; if (k?.z && k.ort) this.vorhalten(K, k); if (E.an?.g === id) { const e = (K.eck = document.createElement('div')); e.className = 'ls-eck' + (this.eckSeite(this.stehtZu(K.f, E.kamera).rechts) < 0 ? ' ls-links' : ''); e.textContent = franken(g.feil.preis); E.kasten.append(e); } }
       if (K.takt === 3 && u >= K.zeiten[2] + 0.4) { K.takt = 4; D.ton.klang('schluckt', nah); }
     }
+  }
+  /** Der Zettel springt hervor, so gross, wie daneben Platz ist, und immer vom Gesicht weg. Hängt er über dem Kopf (Handy, hoch), wächst er nach oben */
+  vorhalten(K, k) {
+    const Z = (K.schild = k.z), B = k.breit * k.nah, x = k.ort.x, l = k.seite === 'l', frei = l ? x + B - 24 : k.seite ? innerWidth - 18 - x : 2 * Math.min(x + B / 2, innerWidth - x - B / 2) - 16; Z.style.transformOrigin = l ? '100% 50%' : k.seite ? '0 50%' : '50% 90%';
+    Z.style.setProperty('--ls-gross', eng(frei / B, 1.1, 1.5).toFixed(2)); Z.style.setProperty('--ls-weg', l ? '-16px' : k.seite ? '10px' : '0px'); Z.classList.add('ls-liest');
   }
   schildWeg(K) { K.schild?.classList.remove('ls-liest'); K.schild = null; if (K.umgehaengt) K.umgehaengt.seite = null; K.umgehaengt = null; K.eck?.remove(); K.eck = null; }
   /** Die Kamera rückt heran, sobald das erste Auge aufgeht: In der Ich-Sicht ein wenig, von oben so weit, dass man ihm ins Gesicht sieht. Nur bei dem, vor dem man steht */
   blick(k, dt) {
-    const w = this.w, i = w.draht?.ich; if (!i || w.mini || w.fremd || w.titel) { this.zoom = 0; return; } let da = null; for (const K of this.g.values()) if (K.rut !== null && K.n && this.t > K.rut + 0.2 && this.t < K.rut + K.dauer + 0.45 && K.f.visible && Math.hypot(K.f.position.x - i.x, K.f.position.z - i.z) < 2.6 && !w.eckbild.an) da = K.f; this.zoom += ((da ? 1 : 0) - this.zoom) * Math.min(1, dt * (da ? 5.5 : 7)); if (da) this.auf = da; if (this.zoom < 0.004 || !this.auf?.parent) return;
+    const w = this.w, i = w.draht?.ich; if (!i || w.mini || w.fremd || w.titel) { this.zoom = 0; this.still(false); return; } let da = null; for (const K of this.g.values()) if (K.rut !== null && K.n && this.t > K.rut + 0.2 && this.t < K.rut + K.dauer + 0.45 && K.f.visible && Math.hypot(K.f.position.x - i.x, K.f.position.z - i.z) < 2.6 && !w.eckbild.an) da = K.f; this.zoom += ((da ? 1 : 0) - this.zoom) * Math.min(1, dt * (da ? 5.5 : 7)); this.still(!!da); if (da) this.auf = da; if (this.zoom < 0.004 || !this.auf?.parent) return;
     const u = this.zoom; this.auf.kopf.getWorldPosition(a); a.y += 0.12; if (w.ichSicht) { k.fov *= 1 - 0.2 * u; k.nach.lerp(a, 0.35 * u); } else { k.fov *= 1 - 0.42 * u; k.nach.lerp(a, 0.86 * u); k.von.lerp(a, 0.28 * u); }
   }
+  /** So lange steht nichts vor seinem Gesicht: kein Name, kein Knopf, kein Hinweis */
+  still(an) { if (an !== !!this.ruhig) document.body.classList.toggle('ls-still', (this.ruhig = an)); }
   /** So rot ist der Zettel, solange er ihn nicht sieht (0 bis 3): Alle ahnen, wie das ausgeht, nur er nicht */
   stufe(f, z) { if (!f?.tastet && !f?.sieht) return 0; const s = f.schreck + (f.stau || 0) * (1 - datenVon(z.ort).LOESCHER.abschlag); return s > 92 ? 3 : s > 62 ? 2 : s > 28 ? 1 : 0; }
 
@@ -253,12 +261,12 @@ export class Loescherbild {
     const w = this.w, D = w.draht, z = stand.z; if (!D || !z?.sp) return; const { ton, ui, ich } = D, T = w.teilchen, f = m.g !== undefined ? w.gaeste.get(m.g) : null, K = m.g !== undefined ? this.g.get(m.g) : null, mich = m.wer === ich.id;
     switch (m.e) {
       case 'leerspritz': ton.klang('pfff', mich ? 1 : 0.5, z.sp[m.wer]?.raum !== w.raum ? z.sp[m.wer]?.raum : null); if (mich) ui.ruf(m.text, 'ls-pfff'); else ui.blase('s:' + m.wer, m.text, 1.6); break;
-      case 'schaumweg': { const g = z.gaeste[m.g]; if (!f || !g) break; const k = this.kopf(g, f); k.blind = false; k.vorbei = g.blind; this.rutscht(k, m.n, m.dauer); ton.klang('glitscht', f.visible ? 1 : 0.4); if (m.n) { const { zu, rechts } = this.stehtZu(f, w.kamera), q = w.feil.l.get(m.g); if (q && Math.abs(zu) < 0.62) { q.seite = rechts < 0 ? 'l' : 'r'; k.umgehaengt = q; } w.eckbild.zeigen(m.g, stand, `Gleich sieht ${g.name} den Preis`, m.dauer + 2.2, -17, false, { immer: zu < -0.3 || Math.hypot(f.position.x - ich.x, f.position.z - ich.z) > 2.6, vor: 1.3, quer: 0.62, hoch: 1.2, mitte: 0.98, platz: 0.19 }); } break; }
-      case 'schaumpreis': if (K) { this.schildWeg(K); K.bis = this.t + 0.8; } ton.klang('puh', 0.8); if (f?.visible) { f.kopf.localToWorld(a.set(0, 0.36, 0.1)); T.spritzer(a.x, a.y, a.z, 0xbfe6ff, 7, 0.8); } break;
+      case 'schaumweg': { const g = z.gaeste[m.g]; if (!f || !g) break; const k = this.kopf(g, f); k.blind = false; k.vorbei = g.blind; this.rutscht(k, m.n, m.dauer); ton.klang('glitscht', f.visible ? 1 : 0.4); if (m.n) { const { zu, rechts } = this.stehtZu(f, w.kamera), q = w.feil.l.get(m.g); if (q && Math.abs(zu) < 0.62) { q.seite = rechts < 0 ? 'l' : 'r'; k.umgehaengt = q; } w.eckbild.zeigen(m.g, stand, datenVon(z.ort).LOESCHER.ecke[0].replace('{name}', g.name), m.dauer + 2.2, -17, false, { immer: zu < -0.3 || Math.hypot(f.position.x - ich.x, f.position.z - ich.z) > 2.6, vor: 1.3, quer: 0.62, hoch: 1.2, mitte: 0.98, platz: 0.19 }); } break; }
+      case 'schaumpreis': if (K) { this.schildWeg(K); K.bis = this.t + 0.8; } if (w.eckbild.an?.g === m.g) w.eckbild.schrift.textContent = datenVon(z.ort).LOESCHER.ecke[1].replace('{name}', z.gaeste[m.g]?.name); ton.klang('puh', 0.8); if (f?.visible) { f.kopf.localToWorld(a.set(0, 0.36, 0.1)); T.spritzer(a.x, a.y, a.z, 0xbfe6ff, 7, 0.8); } break;
       case 'stille': if (m.schaum && K) { this.schildWeg(K); K.bis = this.t + 9; K.rut = null; } break;
       case 'umgefallen': case 'geht': if (K) K.bis = this.t; break;
       case 'klack': if (m.blind && K) { K.nickt = 0.55; const n = D.ladenLassen('schaumGelernt', 0); if (n < 3 && !K.gelernt && z.sp[ich.id]?.hand?.art === 'loescher') { K.gelernt = true; D.merken('schaumGelernt', n + 1); } } break;
-      case 'streich': if (m.art === 'schaum' && m.wen && w.figuren.get(m.wen)) w.figuren.get(m.wen).staunBis = w.zeit + 1.2; break;
+      case 'streich': if (m.art !== 'schaum') break; if (m.wen && w.figuren.get(m.wen)) w.figuren.get(m.wen).staunBis = w.zeit + 1.2; if (m.g !== undefined && mich && ui.touch) ui.erklaert(); break;      // Am Handy läge die Karte genau auf dem Zettel
       case 'wehrt': ton.klang('klatsch', 0.6); if (f?.visible) { f.kopf.localToWorld(a.set(0, 0.14, 0.42)); for (let i = 0; i < 16; i++) this.F.faellt(a, Z(-1.4, 1.4), Z(0.2, 1.8), Z(-1.4, 1.4), Z(0.02, 0.055), 0.02, Z(0.3, 0.6)); } break;
       case 'zischt': ton.klang('pff', 0.8); break;
       case 'krebsSchaum': ton.klang('pff', 0.5); { const g = m.g !== undefined && z.gaeste[m.g], o = g ? this.tellerVon(g) : m.wo ? w.gef[m.wo.slice(4)]?.[w.raum === 'k' ? 'teller' : 'spiegel'] : w.hummer.visible && m.raum === w.raum ? w.hummer : null; if (o && zuSehen(o, w.szene)) { o.getWorldPosition(a); a.y += 0.1; for (let i = 0; i < 12; i++) this.F.faellt(a, Z(-1.3, 1.3), Z(0.8, 2), Z(-1.3, 1.3), Z(0.012, 0.03), 0.02, Z(0.3, 0.5)); } } break;
