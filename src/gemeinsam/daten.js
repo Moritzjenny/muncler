@@ -213,7 +213,7 @@ export const ABEND = {
   tische: [0, 2, 3, 4, 4],                     // gleichzeitig besetzte Tische je Anzahl Köche
   pause: [0, 34, 22, 16, 12],                  // Sekunden zwischen zwei Gästen
   zweiter: [0, 65, 40, 24, 16],                // am ersten Abend lässt sich der zweite Gast länger Zeit: zuerst einmal ein Gericht kennenlernen
-  atem: 0.2,                                   // nur noch so schnell kommen neue Gäste, solange mehr aufs Essen warten, als Köche da sind: Wer flink ist, hat mehr zu tun, wer übt, wird nicht überrannt
+  atem: 0.2,                                   // nur noch so schnell kommen neue Gäste, solange mehr aufs Bestellen oder aufs Essen warten, als Köche da sind: Wer flink ist, hat mehr zu tun, wer übt, wird nicht überrannt
   geduldBestellen: [0, 140, 110, 95, 85], geduldEssen: [0, 200, 175, 160, 150],
   ungeduldig: 0.35,                            // bei so viel Restgeduld melden sie sich, und das hört man auch in der Küche
   essen: 9, teller: [0, 4, 5, 6, 6],

@@ -29,6 +29,9 @@ for (const o of LEITER.filter((x) => x.id !== 'hochzeit')) test(`${o.name}: Gena
 test('Mensa: Es ist der Letzte aus der Schlange, für ihn braucht es keinen Kessel mehr als angekündigt', () => {
   const x = schicht('mensa', { samen: 5 }); assert.equal(x.k.gekommen, x.k.mittagSoll()); assert.equal(x.e('gast').length, x.k.mittagSoll()); assert.equal(x.e('letzter')[0].g, x.e('gast').at(-1).g);
 });
+for (const st of [13, 14]) test(`Speisewagen, ${st === 13 ? 'erste' : 'zweite'} Fahrt: Auch hier kommt er, und hinter ihm steigt niemand mehr zu`, () => {
+  for (const [n, samen] of [[1, 3], [2, 8], [4, 21]]) { const da = new Set(), x = schicht('zug', { n, samen, st, schau: (k) => { for (const g of Object.values(k.z.gaeste)) if (!g.dienst) da.add(Number(g.id)); } }); assert.equal(x.z.phase, 'ende'); assert.equal(x.e('letzter').length, 1, `${n} Köche, Samen ${samen}`); assert.equal(Number(x.e('letzter')[0].g), Math.max(...da), 'er ist der Letzte, der zusteigt'); }
+});
 test('Ist kein Tisch frei, hört die Schicht trotzdem auf', () => {
   for (const ort of ['ochsen', 'cuisine']) { const k = new Kueche({ r: zufall(3), senden: () => {} }); k.beitreten('p0', 'Koch', 0); k.einstellen({ ort, abend: 2, stufe: 0 }); k.los(); k.plan.gast = 1e9; for (const t of Object.values(k.z.tische)) t.dreckig = true; if (k.stammPlan) Object.assign(k.stammPlan, { vreni: null, essen: [] }); k.z.t = datenVon(ort).ABEND.dauer + 1; for (let i = 0; i < 30 * 120 && k.z.phase === 'abend'; i++) k.schritt(DT); assert.equal(k.z.phase, 'ende', ort); assert.equal(k.letzter, null, ort); }
 });

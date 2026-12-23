@@ -233,7 +233,10 @@ export function flinkAktionen(z, sp, id, hier, g, besetzt, plan) {
  */
 export function flinkPass(z, sp, id, l, plan) {
   const hier = STATIONEN[id], g = z.gef[id], h = sp.hand; if (hier?.art !== 'pass' || !g || sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t || !steht(z, id) || (g.wer && g.wer !== sp.id)) return l;
-  const R = regeln(z.ort); if (R.haken?.aktionen?.(z, sp, id, hier)) return l; if (R.ausgabe === 'schoepftisch') return h || !g.teller ? l : [...schoepfKnopf(z, sp, id), ...(sp.tut?.art === 'schoepfen' ? [] : l.map((a) => (a.a === 'mini' ? A('mini', 'Von Hand schöpfen') : a)))];
+  const R = regeln(z.ort); if (R.haken?.aktionen?.(z, sp, id, hier)) return l; if (R.ausgabe === 'schoepftisch') {
+    if (h || !g.teller) return l; const kelle = schoepfKnopf(z, sp, id), hand = sp.tut?.art === 'schoepfen' ? [] : l.map((a) => (a.a === 'mini' ? A('mini', 'Von Hand schöpfen') : a));
+    return !R.flink && !tablettVoll(z, id) ? [...kelle.filter((a) => a.a !== 'hinueber'), ...hand, ...kelle.filter((a) => a.a === 'hinueber')] : [...kelle, ...hand];      // von Hand: Fehlt noch etwas, schiebt man es nicht aus Versehen hinüber
+  }
   if (h?.art === 'stuecke') {
     const p = (!istGanz(h) || ZUTATEN[h.teile[0].z].fertig) && portionFuer(z, plan(), g.teller, h.teile, id), teil = p && !p.roh && p.teile.length < h.teile.length;
     if (g.teller) return teil && passt(g.teller.teile, p.teile) ? [A('portion', 'Eine Portion auf den Teller'), ...l.map((a) => (a.a === 'auflegen' ? A('auflegen', 'Alles auf den Teller') : a))] : l; return p && !p.roh && z.stapel > 0 ? [A('tellern', teil ? 'Teller her, eine Portion drauf' : 'Teller her und drauf'), ...l] : l;
@@ -247,10 +250,10 @@ export function flinkPass(z, sp, id, l, plan) {
 
 // ---------- Kochen ist Handarbeit ----------
 /** Was mit einem Druck ginge, obwohl es dafür ein Minispiel gibt, je Art der Station */
-const EINDRUCK = { brett: ['zack'], pfanne: ['wenden', 'schlagen', 'druecken'], topf: ['ruehren'], spuele: ['waschen'], pass: ['drauf', 'schoepfen', 'hinueber'], beleg: ['belegen'], kuchen: ['abschneiden'] };
+const EINDRUCK = { brett: ['zack'], pfanne: ['wenden', 'schlagen', 'druecken'], topf: ['ruehren'], spuele: ['waschen'], pass: ['drauf', 'schoepfen'], beleg: ['belegen'], kuchen: ['abschneiden'] };
 const gross = (t) => t[0].toUpperCase() + t.slice(1), ohneHand = (t) => (t.startsWith('Von Hand ') ? gross(t.slice(9)) : t);
 /** So heisst der Knopf, der das Minispiel öffnet: nach dem, was dort zu tun ist */
-const handText = (hand, rasch) => (!rasch || ['wenden', 'hinueber'].includes(rasch.a) ? ohneHand(hand.text) : rasch.a === 'drauf' ? `Anrichten: ${rasch.text}` : rasch.text.replace('ZACK! ', ''));
+const handText = (hand, rasch) => (!rasch || rasch.a === 'wenden' ? ohneHand(hand.text) : rasch.a === 'drauf' ? `Anrichten: ${rasch.text}` : rasch.text.replace('ZACK! ', ''));
 /** Die Knöpfe einer Station, wo von Hand gekocht wird: An der Stelle des schnellen Handgriffs steht das Minispiel, und beides gibt es nur einmal. hinweis.js führt mit HANDWEG dorthin */
 export function handarbeit(z, id, l) {
   const weg = !regeln(z.ort).flink && EINDRUCK[STATIONEN[id]?.art]; if (!weg) return l;
@@ -345,9 +348,11 @@ export function naechsteKelle(z, id) {
   for (const teil of rezept(g).teile) { if (von(t.teile, teil.z).length >= teil.stuecke) continue; const s = PLAN.SCHALEN.find((i) => steht(z, i) && z.gef[i].schale?.zutat === teil.z && kelleDrin(z.gef[i].schale)); if (s) return { id: s, leer }; leer.push(teil.z); }
   const f = fehlt(t, g).was; return f.length && t.teile.length ? { drauf: f, leer } : { leer };
 }
+/** Alles drauf, was auf dieses Tablett gehört: Jetzt muss man es nur noch hinüberschieben */
+export const tablettVoll = (z, id) => { const n = naechsteKelle(z, id); return !!n && !n.id && !n.drauf && !n.leer.length; };
 function schoepfKnopf(z, sp, id) {
   const n = naechsteKelle(z, id); if (!n) return []; const g = z.gaeste[z.gef[id].gast], ohne = n.leer.map((x) => ZUTATEN[x].name).join(' und '), da = z.gef[id].teller.teile.length > 0; if (sp.tut?.art === 'schoepfen') return [A('schoepfen', 'Schneller!')];
-  return [...(n.id || n.drauf || !ohne ? [A('schoepfen', n.id || n.drauf ? `Schöpfen für ${g.name}${ohne ? ` (${ohne} fehlt!)` : ''}` : `Tablett für ${g.name} hinüberschieben`)] : []), ...(ohne && da && !n.id && !n.drauf ? [A('hinueber', `Ohne ${ohne} hinüberschieben`)] : [])];
+  return [...(n.id || n.drauf || !ohne ? [n.id || n.drauf ? A('schoepfen', `Schöpfen für ${g.name}${ohne ? ` (${ohne} fehlt!)` : ''}`) : A(regeln(z.ort).flink ? 'schoepfen' : 'hinueber', `Tablett für ${g.name} hinüberschieben`)] : []), ...(ohne && da && !n.id && !n.drauf ? [A('hinueber', `Ohne ${ohne} hinüberschieben`)] : [])];
 }
 
 // ---------- Was dann geschieht ----------

@@ -76,7 +76,8 @@ function einsteigen(k) {
     const weit = g.dame ? N : i === 0 ? Math.max(...F.weit[g.gericht]) : k.wahl(F.weit[g.gericht]); g.ziel = Math.min(N, i + weit); g.nach = f.halte[g.ziel]; g.fahrzeit = g.geduldMax = g.geduld = R3(f.an[g.ziel] - z.t); k.neu('gaeste/' + g.id);
     if (!g.dame) zuletzt = g; if (g.dame) k.sagt(g, k.wahl(F.sagt.amalie), 5); else if (k.r() < 0.5) k.sagt(g, k.wahl(F.sagt.einsteigen).replace('{halt}', g.nach), 3);
   }
-  if (i === N - 1 && zuletzt && hatLetzten(z)) letzterDa(k, zuletzt);      // nach ihm steigt niemand mehr zu
+  const nochEiner = (j) => j < N && (z.karte.some((g) => F.weit[g] && Math.min(...F.weit[g]) <= N - j) || nochEiner(j + 1));      // steigt später noch jemand zu? Auf der ersten Fahrt gibt es nur Suppe, und die braucht zwei Halte
+  if (zuletzt && !nochEiner(i + 1) && hatLetzten(z)) letzterDa(k, zuletzt);
 }
 
 /** Die Gäste und ihr Halt: Die Geduld ist die Zeit bis dorthin. Wer angekommen ist, steigt aus: hungrig (das kostet), oder er isst rasch fertig und zahlt */

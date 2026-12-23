@@ -8,12 +8,13 @@ import { aktionen, MAX_TEILE } from '../src/gemeinsam/aktionen.js';
 import { LEITER, regeln } from '../src/gemeinsam/orte/index.js';
 import { neuesStueck, zerteilen, koerper } from '../src/gemeinsam/form.js';
 import { griff } from '../src/gemeinsam/flink.js';
+import { fachMitte } from '../src/gemeinsam/tablett.js';
 import { aufgaben, hinweis } from '../src/gemeinsam/hinweis.js';
 import { spiele, hinUndHer } from './hilfe/abende.mjs';
 import { Roboter } from './hilfe/roboter.mjs';
 import { STUFE, laufe, hin, knoepfe, bietet, text, druecke, tu, stueck, zerhackt, gar, teller, abend, still, mitGast, neueNr } from './hilfe/handgriff.mjs';
 
-const SCHNELL = { brett: ['zack'], pfanne: ['wenden', 'schlagen', 'druecken'], topf: ['ruehren'], spuele: ['waschen'], pass: ['drauf', 'schoepfen', 'hinueber'], beleg: ['belegen'], kuchen: ['abschneiden'] };      // diese Knöpfe übersprangen das Minispiel
+const SCHNELL = { brett: ['zack'], pfanne: ['wenden', 'schlagen', 'druecken'], topf: ['ruehren'], spuele: ['waschen'], pass: ['drauf', 'schoepfen'], beleg: ['belegen'], kuchen: ['abschneiden'] };      // diese Knöpfe übersprangen das Minispiel
 const roh = (zutat, n) => zerhackt(zutat, n), zu = (k, m = {}) => k.befehl('p0', { t: 'mini', an: false, ...m });
 /** Wie im Minispiel: ein gerader Schnitt durch jedes Stück auf dem Brett */
 const schnitt = (k, id, w = 0) => { const g = k.z.gef[id], n = [Math.cos(w), 0, Math.sin(w)], teile = []; for (const st of g.teile) { const m = koerper(st).mitte, t = zerteilen(st, n, n[0] * (st.p[0] + m[0]) + n[2] * (st.p[2] + m[2])); if (t) t[1].i = neueNr(); for (const x of t || [st]) teile.push({ i: x.i, von: st.i, s: x.s, p: x.p, q: x.q }); } k.befehl('p0', { t: 'stand', z: id, schnitt: true, teile }); };
@@ -68,8 +69,22 @@ test('Pass: Mit dem Teller in der Hand stellt ein Druck ihn hin und öffnet das 
 test('Pass: Ein Teller, den man fertig gemeldet hat, geht hinaus, wie er ist: Der Pfeil will dann keine Sauce mehr', () => {
   const { k, z, s, gast } = mitGast(1, 'portion'), g = z.gef[gast.platz]; g.teller = { ...teller(zerhackt('kartoffel', 1, gar)), fuer: gast.id }; hin(k, gast.platz); assert.equal(hinweis(z, s).a, 'mini'); g.teller.fertig = true; assert.equal(hinweis(z, s).a, 'reichen'); druecke(k, gast.platz, 'reichen'); assert.notEqual(gast.zustand, 'wartet');
 });
+test('Pass: Ist er voll und dem Teller in der Hand fehlt noch etwas, sagt der Pfeil, woran es liegt', () => {
+  for (const [stufe, gericht] of [[STUFE.cuisine, 'pommes'], [STUFE.ausfahrt, 'portion']]) {
+    const { k, z, s, gast } = mitGast(stufe, gericht); for (const id of PLAN.PASS) z.gef[id].teller = teller([]); s.hand = teller(Array.from({ length: 8 }, () => stueck('kartoffel', { s: roh('kartoffel', 1)[0].s, k: 1, b: gar.b }))); hin(k, 'brett1'); const h = hinweis(z, s, null); assert.ok(h, gericht); assert.match(h.text, /Der Pass ist voll/, `${gericht}: ${h.text}`);
+    z.gef[PLAN.PASS.find((id) => id !== gast.platz)].teller = null; assert.match(hinweis(z, s, null).text, /Anrichten|abstellen/, 'ist Platz, wird angerichtet');
+  }
+});
 test('Mensa: Schöpfen ist der erste Knopf, mit der Kelle in der eigenen Hand', () => {
   const { k, z, s, gast } = mitGast(STUFE.mensa, 'menu1'), id = gast.platz; ['stock', 'erbse', 'hackball'].forEach((x, i) => { z.gef[PLAN.SCHALEN[i]].schale = { zutat: x, n: 9, k: 0.95, b: 0.3 }; }); z.gef[id].teller.teile = []; assert.deepEqual(bietet(k, id), ['mini']); druecke(k, id, 'mini'); assert.equal(s.mini, id); laufe(k, 3); assert.equal(z.gef[id].teller.teile.length, 0, 'von selbst schöpft nichts');
+});
+test('Mensa: Ist alles auf dem Tablett, schiebt ein Druck es hinüber; fehlt noch etwas, steht das Schöpfen zuerst', () => {
+  for (const [weg, erster] of [[null, 'hinueber'], ['erbse', 'mini']]) {
+    const { k, z, s, gast } = mitGast(STUFE.mensa, 'menu1'), id = gast.platz, F = { stock: 0, erbse: 1, hackball: 2 }; ['stock', 'erbse', 'hackball'].forEach((x, i) => { z.gef[PLAN.SCHALEN[i]].schale = { zutat: x, n: x === weg ? 0 : 9, k: 0.95, b: 0.3 }; });
+    z.gef[id].teller.teile = [['stock', 1], ['erbse', 7], ['hackball', 3]].filter(([x]) => x !== weg).flatMap(([x, n]) => Array.from({ length: n }, (_, i) => stueck(x, { p: [fachMitte(F[x])[0] + (i % 3) * 0.02, 0.02, fachMitte(F[x])[1] + Math.floor(i / 3) * 0.02] })));
+    assert.equal(bietet(k, id)[0], erster); if (weg) { assert.equal(bietet(k, id)[1], 'hinueber'); assert.match(text(k, id, 'hinueber'), /^Ohne Erbsen/); continue; }
+    hin(k, id); assert.deepEqual([hinweis(z, s, null).ziel, hinweis(z, s, null).a], [id, 'hinueber'], 'das sagt auch der Pfeil'); druecke(k, id, 'hinueber'); laufe(k, 0.5); assert.equal(s.mini, null); assert.equal(z.gef[id].teller, null); assert.equal(gast.zustand, 'schaut'); assert.deepEqual([...gast.makel], []);
+  }
 });
 
 // ---------- Abwaschen ----------
