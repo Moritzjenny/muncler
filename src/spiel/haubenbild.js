@@ -244,7 +244,8 @@ export class Haubenbild {
     const W = this.welt, z = stand.z, t = W.zeit, T = W.teilchen, D = W.draht; if (!D || !z) return; const { ton, ui, ich } = D, mich = m.wer === ich.id, S = m.z && haubenOrt(m.z) ? this.ort(m.z) : null, nah = S ? 1 : 0.45, sp = z.sp[m.wer];
     switch (m.e) {
       case 'lieferung': if (m.was === 'haube' && this.daheim) { this.kommt = { seit: 0 }; this.stellen(z); } break;
-      case 'haubeNimmt': this.kommt = null; ton.klang('haube', mich ? 0.5 : 0.3); { const F = FARBEN[sp?.farbe]?.haut; if (F) je('finger' + F, () => finger(F)); } break; case 'haubeDa': if (m.wer) ton.klang('haube', mich ? 0.6 : 0.35); break;
+      case 'haubeNimmt': if (this.kommt) { this.kommt = null; const H = this.daheim; H.position.y = DECK; H.rotation.x = H.rotation.z = 0; } ton.klang('haube', mich ? 0.5 : 0.3);      // Wer sie noch im Fallen erwischt: Nachher steht sie wieder auf dem Wagen, statt darüber zu schweben
+        { const F = FARBEN[sp?.farbe]?.haut; if (F) je('finger' + F, () => finger(F)); } break; case 'haubeDa': if (m.wer) ton.klang('haube', mich ? 0.6 : 0.35); break;
       case 'selber': this.gedongt = this.gehopst = false; this.lacht = null; ton.klang('hui', nah * 0.7); setTimeout(() => { ton.klang('haube', nah * 0.9, null, 1); ton.klang('plumps', nah * 0.5); if (S && !W.mini?.haube) { T.puff(S.x, S.h + 0.05, S.z, 14, FARBE.HELL, 1); W.wackel = Math.max(W.wackel, 0.3); } }, 560); if (!mich) ui.meldung(`${sp?.name || 'Jemand'} serviert sich selber. Nicht hinschauen.`, 'gut'); break;
       case 'gafft': ton.klang('huch', nah * 0.28); if (m.n === 2) this.imEck(stand, 0); break;
       case 'vorbei': ton.klang('tuer', 0.5); break; case 'haubeHand': if (!mich) this.imEck(stand, 0); break;
