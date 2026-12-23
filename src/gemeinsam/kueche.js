@@ -5,7 +5,7 @@ import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, PLAN, freihalt
 import { koerper, neuesStueck, dreheZurueck, braeunen, braunVon, SORTEN, MAX_SCHNITTE, tiefe, drehungUm, zerteilen, ecken } from './form.js';
 import * as BASIS from './daten.js';
 import { makel, nenne } from './sicht.js';
-import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierArt, unfug } from './aktionen.js';
+import { aktionen, abstand, ortVon, MAX_TEILE, TELLER_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierArt, unfug } from './aktionen.js';
 import { bratStand, istGar } from './hinweis.js';
 import { FINALE, ORTE, gaesteVon, regeln, datenVon, gerichteVon } from './orte/index.js';
 import { flinkWarte, flinkTun, flinkSchritt, legeAuf, wasWird, auslegen, anDenRand, haeufeln, abspringen } from './flink.js';
@@ -343,7 +343,7 @@ export class Kueche {
     const ziel = g.teller || g; if (!Array.isArray(ziel.teile)) { g.setzen = null; return; }      // nichts da, dessen Lage man melden könnte (ein Pass ohne Teller)
     if (st.art === 'brett' && m.schnitt) {
       const alt = new Map(ziel.teile.map((t) => [t.i, t])), neu = [], da = new Set();
-      for (const n of m.teile.slice(0, MAX_TEILE + 4)) {
+      for (const n of m.teile.slice(0, TELLER_TEILE + 4)) {
         if (!n || typeof n !== 'object') continue; const von = alt.get(n.von ?? n.i); if (!von || !Number.isInteger(n.i) || n.i > 2 ** 31 || da.has(n.i) || (!alt.has(n.i) && n.i < 1e6)) continue; da.add(n.i);      // neue Nummern würfelt der Browser, über einer Million
         if (!Array.isArray(n.s) || n.s.length % 4 || n.s.length > MAX_SCHNITTE * 4 || n.s.some((x) => !Number.isInteger(x) || Math.abs(x) > 20000)) continue;
         const t = { ...von, i: n.i, s: n.s.slice(), b: [...von.b] }; if (koerper(t).anteil < 0.004) continue; lage(t, n); neu.push(t);

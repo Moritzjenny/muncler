@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Kueche } from '../../src/gemeinsam/kueche.js';
 import { amOrt, STATIONEN, freihalten } from '../../src/gemeinsam/grundriss.js';
 import { aktionen } from '../../src/gemeinsam/aktionen.js';
-import { neuesStueck, tiefe } from '../../src/gemeinsam/form.js';
+import { neuesStueck, zerteilen, koerper, tiefe } from '../../src/gemeinsam/form.js';
 import { hieb } from '../../src/gemeinsam/flink.js';
 
 export const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -21,6 +21,12 @@ export const tu = (k, id, a, wer = 'p0') => { druecke(k, id, a, wer); laufe(k, 0
 export const stueck = (zutat, o = {}) => { const t = { ...neuesStueck(nr++, zutat, 0), k: 0.95, b: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7], ...o }; if (!o.p) t.p = [0, tiefe(t) + 0.001, 0]; return t; };
 /** n ganze Stücke, mit einem Hieb geteilt */
 export const zerhackt = (zutat, n, o = {}) => hieb(Array.from({ length: n }, () => ({ ...neuesStueck(nr++, zutat, 0), ...o })), () => nr++).teile;
+/** Ein Stück von Hand in n Teile geschnitten: immer das grösste noch einmal mitten durch */
+export function fein(zutat, n, o = {}) {
+  let l = [{ ...neuesStueck(nr++, zutat, 0), ...o, p: [0, 0.02, 0] }]; const r = zufall(77);
+  for (let v = 0; l.length < n && v < 400; v++) { l.sort((a, b) => koerper(b).anteil - koerper(a).anteil); const x = l[0], w = r() * 3.14, m = koerper(x).mitte, e = [Math.cos(w), 0, Math.sin(w)], t = zerteilen(x, e, e[0] * (x.p[0] + m[0]) + e[2] * (x.p[2] + m[2])); if (t) { t[1].i = nr++; l = [...t, ...l.slice(1)]; } }
+  return l;
+}
 export const gar = { k: 0.95, b: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7] }, teller = (teile = []) => ({ art: 'teller', teile, sauce: [], salz: 0, gruen: [] });
 /** Ein Abend an diesem Ort ohne neue Gäste. aus: alle Nachrichten. fest.r: steht dort eine Zahl, würfelt die Küche nur noch diese */
 export function abend(stufe, n = 1, samen = 7) {

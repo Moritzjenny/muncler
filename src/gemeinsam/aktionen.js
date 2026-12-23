@@ -13,6 +13,8 @@ import { flinkAktionen, flinkPass, handarbeit } from './flink.js';
 import { planen } from './hinweis.js';
 
 export const MAX_TEILE = 26;
+/** Auf einem Teller hat mehr Platz: drei Zutaten, jede so fein geschnitten, wie ein Brett es zulässt (eine Portion davon sind höchstens PORTION Stücke) */
+export const PORTION = 13, TELLER_TEILE = 3 * PORTION + 1;
 export const REICHWEITE = 1.15;
 
 const heil = (t) => t.s.length === 0;
@@ -34,7 +36,7 @@ export const kesselStand = (g, K) => { if (!(g?.n > 0)) return ''; const a = g.b
 export const kelleDrin = (b) => !!b && b.n >= 0.6;
 /** Lauter ganze, rohe, saubere Stücke derselben Zutat? Das darf zurück in den Vorrat */
 export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length > 0 && ding.teile.every((t) => t.z === ding.teile[0].z && heil(t) && t.k < 0.05 && t.d < 0.05 && Math.max(...t.b) < 0.05);
-export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
+export const passt = (a, b) => a.length + b.length <= MAX_TEILE, passtAuf = (teller, b) => teller.length + b.length <= TELLER_TEILE;
 const A = (a, text) => ({ a, text });
 
 /** Welcher Teller gehört zu wem, und was fehlt ihm noch? (planen in hinweis.js) Erst rechnen, wenn es jemand wissen will, und dann nur einmal */
@@ -97,7 +99,7 @@ function alle(z, sp, id, plan) {
       if (!g.teller) { if (!teller) return []; const ab = A('abstellen', hier.art === 'pass' ? 'Zum Anrichten abstellen' : 'Abstellen'); return !kunde ? [ab] : h.fertig ? [reichen, ab] : [ab, reichen]; }
       if (!h) { if (hier.art === 'luke') return [A('nehmen', 'Teller nehmen')]; const l = g.teller.fertig ? [A('nehmen', 'Teller nehmen'), A('mini', 'Anrichten')] : [A('mini', 'Anrichten'), A('nehmen', 'Teller nehmen')]; return !kunde ? l : g.teller.fertig ? [reichen, ...l] : [...l, reichen]; }
       if (teller && kunde) return [reichen];      // hier steht schon ein anderer Teller: den eigenen gleich aus der Hand hinüber
-      return stuecke && passt(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+      return stuecke && passtAuf(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
     }
     case 'zapf':      // der Zapfhahn in der Stube: Gezapft wird in einem Minispiel, heraus kommt eine Stange in der Hand
       if (h?.art === 'bier') return [A('weg', 'Ins Tropfblech leeren')];
@@ -153,7 +155,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
     if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : b.ding.art === 'geraet' ? `${GERAETE[b.ding.was].name} aufheben` : 'Aufheben')];
     if (b.ding.art !== 'stuecke') return [];
     if (h.art === 'stuecke' && passt(h.teile, b.ding.teile)) return [A('aufheben', 'Auch aufheben')];
-    return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
+    return h.art === 'teller' && !h.dreckig && passtAuf(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
   }
   if (art === 'p') return z.pfuetzen[nr]?.raum === sp.raum && h?.art === 'mopp' ? [A('wischen', 'Aufwischen')] : [];
   if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && !z.gaeste[nr].liegt && h?.art === 'wein' && h.rest > 0 && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];

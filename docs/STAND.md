@@ -44,6 +44,8 @@ Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
       warum kein Schnitt mehr geht. An der Raststätte sind drei Nischen zu, aus denen man kaum mehr herauskam
 - [x] Behoben: Zu zweit verdeckt der Kollege, der vor der Station steht, die Arbeit nicht mehr mit seiner Kochmütze. Wer beim Anrichten mit `E` nur kurz weggeht, hat den Teller nicht für fertig
       erklärt. Was beim Zumachen noch durch die Luft fliegt, fällt fertig hin. Grosse Ansagen stehen im Minispiel klein am oberen Rand
+- [x] Behoben: Wer sehr fein schneidet, steckt nicht mehr fest. Auf einen Teller passen jetzt 40 Stücke, gezählt wird beim Pfeil eine Portion statt der ganze
+      Haufen, und ist auf keinem Brett mehr ein Schnitt möglich, führt er zu dem, was weg kann. Auch Fertiges neben Rohem auf demselben Brett schickt niemanden mehr im Kreis
 
 ## Neu in Version 21: ZACK! (23.12.2026)
 
