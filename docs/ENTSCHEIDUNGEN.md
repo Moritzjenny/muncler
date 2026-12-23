@@ -433,6 +433,14 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Die Wand bringt kein Geld und gehört jedem Browser für sich | sie soll niemanden zu etwas zwingen, und der Server muss nichts Neues speichern |
 | In den Versuchen gilt nichts davon ausser den schnellen Handgriffen | ein Versuch soll eine Frage beantworten, nicht drei |
 
+## Der letzte Gast und drei neue Geräte (Version 22)
+
+| Entscheidung | Warum |
+|---|---|
+| Nach Feierabend kommt noch genau ein Gast, und er zahlt das Doppelte | Bisher endete eine Schicht damit, dass man wartete, bis alle aufgegessen hatten. Woran man sich nachher erinnert, ist der Schluss: Jetzt ist es ein Gast, ein Teller, und alle schauen zu |
+| Bei ihm zählt «Teurer!» wieder einfach, obwohl Ladenschluss ist | doppelter Preis und doppelte Schritte zusammen hiess: beim zweiten Druck liegt er schon. Mit kleinen Schritten sind es drei bis fünf Entscheidungen statt einer |
+| Er kommt erst, wenn höchstens noch einer auf sein Essen wartet | allein soll er kein Stress obendrauf sein, und warten soll auch niemand auf ihn |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.

@@ -1,0 +1,29 @@
+// Der Letzte des Abends: Ist Feierabend und fast alles gegessen, geht die Tür noch einmal auf. Überall sonst ist schon zu, darum zahlt er das Doppelte. Hinter ihm kommt niemand mehr: ein Gast, ein Teller, und die ganze Küche schaut zu.
+// So hört eine Schicht mit ihrem Höhepunkt auf statt mit dem Warten, bis alle aufgegessen haben: Er fängt doppelt so teuer an und hält etwas mehr aus, also wird seiner oft der teuerste Teller, und er fällt am weitesten.
+//
+// Die Kueche ruft: letzterKommt (nach Feierabend jeden Schritt), letzterWer (statt dass irgendwer kommt), letzterDa (sobald er in der Tür steht), letzterMal (so viel mehr zahlt er), letzterAufraeumen.
+// In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer am letzten Halt als Letzter zusteigt: Dort kommt niemand zusätzlich. An der Hochzeit und in den Versuchen gibt es ihn nicht.
+// Zustand: gast.letzter = true. Nur in der Küche: k.letzter: seine Nummer, k.letzterRuft: Der nächste neue Gast ist er, k.letzterAb: Wann es die Küche wieder versucht, wenn gerade kein Platz frei ist.
+import { regeln, datenVon, gaesteVon } from './orte/index.js';
+import { istKind } from './feilschen.js';
+
+const zahlen = (z) => datenVon(z.ort).LETZTER;
+/** Gibt es ihn hier? */
+export const hatLetzten = (z) => { const R = regeln(z.ort); return R.feilschen && R.ausgabe !== 'fest'; };
+/** So viel mehr zahlt er */
+export const letzterMal = (z, g) => (g?.letzter ? zahlen(z).mal : 1);
+export function letzterAufraeumen(k) { k.letzter = null; k.letzterRuft = false; k.letzterAb = 0; }
+/** Wer es ist: irgendjemand, der hier isst und gerade nicht da ist. Kein Kind, das hätte nur sein Taschengeld dabei */
+export function letzterWer(k) {
+  const z = k.z, alle = gaesteVon(z.gastOrt || z.ort).filter((g) => !g.stamm && !istKind(z, g)), neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)), wer = k.wahl(neue.length ? neue : alle);
+  return { name: wer.name, figur: wer.figur, zeichen: wer.zeichen || 'A', letzter: true };
+}
+/** Er steht in der Tür */
+export function letzterDa(k, g) {
+  const z = k.z, L = zahlen(z); k.letzter = g.id; g.letzter = true; if (!z.fahrt) { g.geduld *= L.geduld; g.geduldMax *= L.geduld; } k.neu('gaeste/' + g.id); k.ereignis('letzter', { g: g.id, name: g.name }); k.sagt(g, k.wahl(L.sagt), 4.5);
+}
+/** Neue Gäste kommen keine mehr. Warten höchstens noch «hungrig» auf ihr Essen, kommt er. Findet er keinen Platz, versucht er es gleich noch einmal; ist dann niemand mehr da, ist Schluss. Liefert true, wenn er eben gekommen ist */
+export function letzterKommt(k) {
+  const z = k.z; if (k.letzter || z.fahrt || k.uhr < k.letzterAb || !hatLetzten(z) || k.hungrige() > zahlen(z).hungrig) return false;
+  k.letzterAb = k.uhr + 1; k.letzterRuft = true; try { k.neuerGast(); } finally { k.letzterRuft = false; } return !!k.letzter;
+}

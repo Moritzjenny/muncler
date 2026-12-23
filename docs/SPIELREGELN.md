@@ -8,7 +8,7 @@ Was an einem Ort anders ist, steht ganz unten unter «Die Laufbahn und ihre Orte
 
 ## Ein Abend
 
-- 19:00 bis 23:00 Uhr dauert **5½ Minuten** (330 s), danach werden die letzten Gäste noch fertig bedient. Dann kommt die Zeitung.
+- 19:00 bis 23:00 Uhr dauert **5½ Minuten** (330 s), danach werden die letzten Gäste noch fertig bedient, und ganz am Schluss kommt noch der letzte Gast, der das Doppelte zahlt (siehe «Feilschen und Luxus»). Dann kommt die Zeitung.
 - Angefangen wird mit **5 Sternen** (gezählt in halben). Bei 0 Sternen ist sofort Schluss: «SKANDAL!», Abend nochmals versuchen.
 - Wer den Abend übersteht, hat beim nächsten Mal Abend 2, 3, … Der erreichte Abend bleibt im Browser gespeichert, ebenso der
   höchste Tagesumsatz («Neuer Rekord!») und die eigene Titelsammlung.
@@ -131,6 +131,9 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
   man nichts an, die Mimosen (Baron, Diva, Gräfin …) sterben schon beim ersten Mal und halten doch mehr aus als die anderen. Kinder haben 2 Franken und fallen nicht um.
 - **Die Ausrede:** Fragt ein Gast nach einem Makel und die Ausrede sitzt, wird es gleich teurer («Spezialität»). Sitzt sie nicht, erschrickt er.
 - **Die letzten 30 Sekunden** zählt jedes «Teurer!» doppelt, beim Preis und beim Schreck.
+- **Der letzte Gast** (seit Version 22, `src/gemeinsam/letzter.js`, Zahlen: `LETZTER`): Ist Feierabend und wartet höchstens noch einer auf sein Essen, geht die Tür noch einmal auf. Er zahlt
+  das Doppelte, wartet länger (mal 1,4) und hält etwas mehr aus (mal 1,25). Bei ihm geht es wieder in gewöhnlichen Schritten hinauf, damit es länger spannend bleibt. Nach ihm ist Schluss. Er ist nie ein Kind.
+  In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer am letzten Halt als Letzter zusteigt. An der Hochzeit und in den Versuchen gibt es ihn nicht.
 
 **Der Hummer** (Hummerkiste; in der Muncler Cuisine wohnt er im Becken; am allerersten Abend wird er falsch geliefert, und wer ihn noch nie hatte, bekommt ihn einmal geliehen):
 Er kommt von Hand oder geworfen auf irgendeinen Teller und frisst ihn in acht Happen leer, jeder nach einer anderen Pause (0,7 bis 3,6 Sekunden). Mit jedem Happen steigt

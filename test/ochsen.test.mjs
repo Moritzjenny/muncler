@@ -243,7 +243,7 @@ test('Stammtisch: Am Feierabend zahlt er die Zeche nach Laune, dann gehen alle h
   }
   assert.deepEqual(S.zahlt.map((x) => x[0]), [...S.zahlt.map((x) => x[0])].sort((a, b) => b - a)); assert.equal(S.zahlt.at(-1)[0], 0, 'für jede Laune steht etwas da');
   // Wer um Feierabend noch isst oder auf sein Essen wartet, wird nicht hinausgeworfen: Gezahlt wird, wenn alle fertig sind
-  const { k, z, e } = ochsen(1, 2); k.plan.gast = 1e9; ruhe(k); k.stammPlan.essen = [{ platz: 1, t: 1 }]; laufe(k, 2); tu(k, 'stamm1', 'bestellung'); z.t = D.ABEND.dauer + 1; laufe(k, 5); assert.equal(e('zahlt').length, 0); assert.equal(z.phase, 'abend');
+  const { k, z, e } = ochsen(1, 2); k.plan.gast = 1e9; k.letzterAb = Infinity; ruhe(k); k.stammPlan.essen = [{ platz: 1, t: 1 }]; laufe(k, 2); tu(k, 'stamm1', 'bestellung'); z.t = D.ABEND.dauer + 1; laufe(k, 5); assert.equal(e('zahlt').length, 0); assert.equal(z.phase, 'abend');
   z.sp.p0.hand = teller([roesti()]); tu(k, 'stamm1', 'servieren'); laufe(k, 30, () => z.stamm.bezahlt !== undefined); assert.ok(z.stamm.bezahlt > 0); assert.ok(z.stamm.zeche >= GERICHTE.roestinature.preis); laufe(k, S.schluss + 1); assert.equal(z.phase, 'ende');
   // Nach Feierabend hebt niemand mehr das Glas
   const m = ochsen(1, 1); m.k.plan.gast = 1e9; Object.assign(m.k.stammPlan, { vreni: null }); m.z.t = D.ABEND.dauer + 1; for (let i = 1; i <= 3; i++) m.z.tische['stamm' + i].glas = 0.001; m.aus.length = 0; laufe(m.k, 2); assert.equal(m.e('stammdurst').length, 0); assert.equal(m.e('zahlt').length, 1);

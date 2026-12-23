@@ -51,7 +51,7 @@ export const HUETTE_REGELN = {
     const hier = Object.values(z.gaeste).filter((g) => g.zustand !== 'geht'); if (!gondel && hier.filter((g) => !g.gondel && !g.bei).length >= D.ABEND.tische[n]) return 0;
     const frei = TISCHE.filter((t) => this.huetteSitzFrei(t)); if (!frei.length) return 0;
     const fondue = z.karte.includes('fondue'), ganz = PLAN.BAENKE.map((_, i) => frei.filter((t) => STATIONEN[t].bank === i)).filter((l) => l.length > 1), wartet = hier.some((g) => g.zustand !== 'isst' && GERICHTE[g.gericht].caquelon && !g.bei);
-    const letzte = gondel && !this.plan.gondel.length, paar = fondue && ganz.length > 0 && (gondel ? z.abend >= D.GONDEL.paar && c.da === 0 && c.n > 1 : !wartet && this.r() < F.chance[n]);
+    const letzte = gondel && !this.plan.gondel.length, paar = fondue && !this.letzterRuft && ganz.length > 0 && (gondel ? z.abend >= D.GONDEL.paar && c.da === 0 && c.n > 1 : !wartet && this.r() < F.chance[n]);
     // Der Skifahrer und die Skilehrerin kommen an Fondue-Tagen nur zusammen: mit der letzten Gondel (dort macht er ihr den Antrag)
     const alle = gaesteVon(z.ort), verliebt = fondue ? F.verliebt : [], da = (f) => Object.values(z.gaeste).some((x) => x.figur === f), paarDa = verliebt.map((f) => alle.find((g) => g.figur === f)).filter((g) => g && !da(g.figur));
     const andere = alle.filter((g) => !verliebt.includes(g.figur)), wer = () => { const neue = andere.filter((g) => !da(g.figur)); return this.wahl(neue.length ? neue : andere); };

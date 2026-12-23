@@ -25,6 +25,13 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 21.
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu in Version 22 (23.12.2026)
+
+Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
+
+- [x] **Der letzte Gast:** Nach Feierabend geht die Tür noch einmal auf. Er zahlt das Doppelte, und die ganze Küche schaut zu. So hört jede Schicht mit dem teuersten Teller auf statt mit Warten
+- [x] Das kleine Bild unter der Uhr geht vor jemandem her, der hereinkommt; lange Namen haben darin auf zwei Zeilen Platz
+
 ## Neu in Version 21: ZACK! (23.12.2026)
 
 Weniger Handarbeit, mehr Unfug: Bis zum Teller geht es jetzt schnell, und was danach kommt, hat mehr Platz. Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.

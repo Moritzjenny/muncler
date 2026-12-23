@@ -12,8 +12,8 @@ export class Eckbild {
   get raum() { return this.an?.fern || null; }
   /** Sieht man es ohnehin? In einem Minispiel schaut man aufs Brett */
   gesehen(id) { const w = this.welt, f = w.gaeste.get(id); if (!f?.visible || w.mini) return false; f.kopf.getWorldPosition(v); const p = w.schirm(v.x, v.y, v.z); return !!p && p.x > 60 && p.x < w.b - 60 && p.y > 10 && p.y < w.h - 40; }
-  /** Ein Gast tut gleich etwas, das alle sehen sollen. id: welcher, dauer: so lange (Sekunden), weit: so viele Grad mehr sieht man (wer ausholt, hat die Hand über dem Kopf) */
-  zeigen(id, stand, text, dauer, weit = 0) { const w = this.welt, g = stand.z?.gaeste[id]; if (!g || w.titel || w.guete.schlicht || w.fremdSicht || this.gesehen(id)) return; const f = w.gaeste.get(id); this.an = { g: id, seit: w.zeit, bis: w.zeit + dauer, u: 0, fern: g.raum !== w.raum && !f?.visible ? g.raum : null, w: null, um: 0, weit }; this.kamera.fov = 46 + weit; this.kamera.updateProjectionMatrix(); this.rahmen(text); }
+  /** Ein Gast tut gleich etwas, das alle sehen sollen. id: welcher, dauer: so lange (Sekunden), weit: so viele Grad mehr sieht man (wer ausholt, hat die Hand über dem Kopf), mit: Er geht, und die Kamera geht vor ihm her */
+  zeigen(id, stand, text, dauer, weit = 0, mit = false) { const w = this.welt, g = stand.z?.gaeste[id]; if (!g || w.titel || w.guete.schlicht || w.fremdSicht || this.gesehen(id)) return; const f = w.gaeste.get(id); this.an = { g: id, seit: w.zeit, bis: w.zeit + dauer, u: 0, fern: g.raum !== w.raum && !f?.visible ? g.raum : null, w: null, um: 0, weit, mit }; this.kamera.fov = 46 + weit; this.kamera.updateProjectionMatrix(); this.rahmen(text); }
   ereignis(m, stand) {
     const w = this.welt; if (m.e === 'stille') { if (m.u >= AB) this.zeigen(m.g, stand, `${stand.z?.gaeste[m.g]?.name}: ${franken(m.preis)} Franken`, m.dauer + 2.6); return; }
     if (m.e === 'umgefallen' && this.an?.g === m.g) { this.an.um = w.zeit; this.an.bis = w.zeit + 2.3 + m.n * 0.3; this.schrift.textContent = m.n ? `${m.name} und ${m.n === 1 ? 'noch jemand' : m.n + ' andere'}` : `${m.name} liegt`; this.kasten.classList.add('ek-um'); }
@@ -24,14 +24,14 @@ export class Eckbild {
     if (e.um && w.zeit > e.um + 0.3 && this.gesehen(e.g)) e.bis = Math.min(e.bis, w.zeit + 0.2); e.u = Math.min(1, e.u + dt * 7); this.kasten.style.transform = `scale(${(0.6 + 0.4 * weich(e.u)).toFixed(3)})`; this.kasten.style.opacity = e.u.toFixed(2);
     // Die Kamera steht schräg neben ihm: So sieht man ihn der Länge nach umfallen. An der Durchreiche schaut sie durch die Öffnung hinaus
     if (e.w === null) {
-      e.w = f.w; const p = f.position, o = this.standort(f, e.fern); this.kamera.position.set(o.x, 1.5, o.z); this.hin.set(p.x, 0.85 + e.weit * 0.017, p.z);
-    }
+      e.w = f.w; const p = f.position, o = this.standort(f, e.fern, e.mit ? 1.5 : undefined); e.s = o.s; this.kamera.position.set(o.x, 1.5, o.z); this.hin.set(p.x, 0.85 + e.weit * 0.017, p.z);
+    } else if (e.mit && dt > 0) { const o = this.standort(f, e.fern, 1.5, [e.s]), u = Math.min(1, dt * 3.5); this.kamera.position.x += (o.x - this.kamera.position.x) * u; this.kamera.position.z += (o.z - this.kamera.position.z) * u; }
     const vx = Math.sin(e.w), vz = Math.cos(e.w), liegt = e.um && w.zeit > e.um + 0.1; v.set(f.position.x - (liegt ? vx * 0.7 : 0), liegt ? 0.3 : 0.85 + e.weit * 0.017, f.position.z - (liegt ? vz * 0.7 : 0)); this.hin.lerp(v, Math.min(1, dt * 7)); const nah = liegt ? 36 : 46 + e.weit; if (Math.abs(this.kamera.fov - nah) > 0.1) { this.kamera.fov += (nah - this.kamera.fov) * Math.min(1, dt * 6); this.kamera.updateProjectionMatrix(); } this.kamera.lookAt(this.hin); this.kamera.updateMatrixWorld();
   }
-  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz und nie hinter einem grossen Möbel (im Finale steht dort der Flügel). vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen */
-  standort(f, fern, vor) {
+  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz und nie hinter einem grossen Möbel (im Finale steht dort der Flügel). vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen. seiten: welche in Frage kommen */
+  standort(f, fern, vor, seiten = [1, -1]) {
     const w = this.welt, vx = Math.sin(f.w), vz = Math.cos(f.w), p = f.position, D = PLAN.DURCH, luke = D && !fern && w.raum === 'k' && D.offen, R = RAUM[fern || w.raum], rein = (x, a, b) => Math.max(a + 0.35, Math.min(b - 0.35, x)), q = vor ?? (luke ? 0.5 : 0.9); let best = null;
-    for (const s of [1, -1]) { let x = p.x + vx * q + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * q - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z) - (HINDERNISSE[fern || w.raum].eckig.some(([a, b, c, e]) => (c - a) * (e - b) > 2 && x > a - 0.3 && x < c + 0.3 && z > b - 0.3 && z < e + 0.3) ? 5 : 0); if (!best || d > best.d) best = { d, x, z }; }
+    for (const s of seiten) { let x = p.x + vx * q + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * q - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z) - (HINDERNISSE[fern || w.raum].eckig.some(([a, b, c, e]) => (c - a) * (e - b) > 2 && x > a - 0.3 && x < c + 0.3 && z > b - 0.3 && z < e + 0.3) ? 5 : 0); if (!best || d > best.d) best = { d, x, z, s }; }
     return best;
   }
   weg() { this.an = null; if (this.kasten) this.kasten.hidden = true; }

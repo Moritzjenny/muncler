@@ -34,8 +34,10 @@ export const wucht = (preis, P) => Math.max(0, Math.min(1, (preis - P.wucht[0]) 
 const zwischen = ([a, b], u) => a + (b - a) * u;
 /** Kurz vor Ladenschluss zählt jedes «Teurer!» doppelt */
 export const ladenschluss = (z) => { const D = datenVon(z.ort); return D.FEILSCHEN.schluss > 0 && z.phase === 'abend' && z.t > D.ABEND.dauer - D.FEILSCHEN.schluss; };
+/** So oft zählt ein «Teurer!» jetzt. Beim letzten Gast nur einmal, obwohl Ladenschluss ist: Er zahlt ohnehin das Doppelte (letzter.js), und mit kleinen Schritten bleibt es länger spannend */
+const zaehlt = (z, f) => (ladenschluss(z) && !f.letzter ? 2 : 1);
 /** Was auf dem Zettel stünde, wenn jetzt jemand «Teurer!» sagt */
-export const teurer = (z, f) => Math.min(f.tasche || Infinity, Math.max(f.preis + 1, Math.round(f.grund * f.mal * (f.sprung || zahlen(z).mal) ** (ladenschluss(z) ? 2 : 1))));
+export const teurer = (z, f) => Math.min(f.tasche || Infinity, Math.max(f.preis + 1, Math.round(f.grund * f.mal * (f.sprung || zahlen(z).mal) ** zaehlt(z, f))));
 /** Mit wem man an dieser Station feilschen kann: wer am Pass oder an der Durchreiche davorsteht oder am Tisch sitzt, mit einem Teller vor sich */
 export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id?.[0] === 'g' && zahlerin(z)?.id === id.slice(2) ? zahlerin(z) : null) : st.art === 'pass' || st.art === 'luke' ? z.gaeste[z.gef[st.pass || id]?.gast] : st.art === 'tisch' ? z.gaeste[z.tische[id]?.gast] : st.art === 'tortenplatz' ? zahlerin(z) : null; return g?.feil && g.raum === 's' ? g : null; };
 
@@ -53,13 +55,13 @@ const ersterMal = (k) => !k.gefeilscht && (k.z.stufe === 1 || !!k.neuling);
 /** Jeder hat seine eigenen Nerven, und zwar jeden Tag etwa dieselben: Man lernt die Leute kennen. Wer das erste Mal in seiner Laufbahn feilscht, hat es mit einem Hasenfuss zu tun */
 function nervenVon(k, g, P) {
   let h = 7; for (const c of g.figur) h = (h * 31 + c.charCodeAt(0)) % 997; const n = P.mut[g.figur] ?? zwischen(P.nerven, h / 997) * (gesicht(g.figur, P) ? P.stand : 1);
-  return R3((n + (k.r() - 0.5) * 0.2) * (ersterMal(k) ? P.hasenfuss : 1));
+  return R3((n + (k.r() - 0.5) * 0.2) * (ersterMal(k) ? P.hasenfuss : 1) * (g.letzter ? datenVon(k.z.ort).LETZTER.nerven : 1));
 }
 
 /** Der Teller steht vor ihm: Zettel dran, und er greift zu. frage: Er will erst noch etwas wissen */
 export function feilAuf(k, g, frage = false) {
   const z = k.z, P = zahlen(z); if (!regeln(z.ort).feilschen || g.fest || g.dienst) return;
-  g.feil = { grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (ersterMal(k) ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0 }; feilRechnen(k, g);
+  g.feil = { ...(g.letzter && { letzter: true }), grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (ersterMal(k) ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0 }; feilRechnen(k, g);
   if (g.wirt) { const f = g.feil; Object.assign(f, { tasche: g.wirt, sprung: Math.ceil(Math.max(P.mal, (g.wirt / f.grund) ** (1 / P.wirt.stufen)) * 1000) / 1000, nerven: R3(zwischen(P.wirt.nerven, k.r())), dauer: R3(P.griff * P.wirt.griff) }); }      // aufgerundet: Sonst fehlte nach dem letzten Druck ein Franken, und er zögerte noch einmal
   k.gefeilscht = true;
 }
@@ -76,7 +78,7 @@ function klack(k, g, wer, umsonst) {
   if (istKind(z, g) && !umsonst) {      // Ein Kind hat sein Taschengeld dabei und keinen Rappen mehr. Es legt es hin und nimmt den Teller
     Object.assign(f, { kind: true, preis: P.taschengeld, seit: R3(t + P.zuckt), dauer: 1.4 }); k.neu('gaeste/' + g.id); k.ereignis('klack', { g: g.id, wer, n: 1, preis: f.preis, schreck: 0, kind: true }); return sagen(k, g, P.kindSagt, 3);
   }
-  const schluss = ladenschluss(z) ? 2 : 1, knapp = griff(f, t) >= P.abKnapp, vor = schreck(f, t, P), alt = f.preis; f.preis = teurer(z, f); f.mal *= (f.sprung || P.mal) ** schluss; f.n++;
+  const schluss = zaehlt(z, f), knapp = griff(f, t) >= P.abKnapp, vor = schreck(f, t, P), alt = f.preis; f.preis = teurer(z, f); f.mal *= (f.sprung || P.mal) ** schluss; f.n++;
   if (!umsonst) { f.schreck = R3(vor + ((P.schreck + P.je * Math.log2(f.tasche ? P.mal ** f.n : f.mal)) / f.nerven) * (knapp ? P.knapp : 1) * schluss); f.am = R3(t); }      // wer bis zum letzten Augenblick wartet, erschreckt ihn weniger
   f.dauer = R3(Math.max(P.kuerzest, f.dauer * P.schneller)); f.seit = R3(t + P.zuckt); k.neu('gaeste/' + g.id); const posten = f.rechnung ? postenDazu(k, g, f.preis - alt) : null;
   k.ereignis('klack', { g: g.id, wer, n: f.n, preis: f.preis, schreck: Math.round(f.schreck), knapp, umsonst: !!umsonst }); if (f.schreck >= 100) return kippen(k, g); if (posten) return k.sagt(g, posten, 2.8);

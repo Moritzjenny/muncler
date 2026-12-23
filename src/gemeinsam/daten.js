@@ -418,6 +418,13 @@ export const SCHULD = {
   imWeg: ['Wer petzt, soll nicht im Weg stehen.', 'Oh. Auch recht.', 'Den Richtigen trifft es immer.'], falsch: ['Hoppla. Wer war das?', 'Falsche Schürze. Entschuldigung!', 'Einer wird es schon gewesen sein.'],
 };
 
+// ---------- Der Letzte des Abends (letzter.js) ----------
+// mal: so viel mehr zahlt er, hungrig: er kommt erst, wenn höchstens so viele noch auf ihr Essen warten, geduld, nerven: so viel mehr davon hat er
+export const LETZTER = {
+  mal: 2, hungrig: 1, geduld: 1.4, nerven: 1.25,
+  sagt: ['Haben Sie noch offen? Ich zahle das Doppelte!', 'Überall ist schon zu. Ich zahle das Doppelte!', 'Ich habe noch Licht gesehen. Ich zahle das Doppelte!', 'Bitte! Irgendetwas! Ich zahle das Doppelte!'],
+};
+
 // ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------
 // Jeder Ort der Laufbahn ausser der Raststätte gehört noch jemandem, und der will Geld sehen: Franken aus der gemeinsamen Kasse, bezahlt wird in der Lagerhalle (anzahlung.js)
 export const ANZAHLUNG = { chilbi: 300, mensa: 900, ochsen: 2000, huette: 4000, hochzeit: 7000, zug: 11000, cuisine: 15000 };

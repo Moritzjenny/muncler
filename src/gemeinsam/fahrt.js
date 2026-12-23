@@ -18,6 +18,7 @@ import { FLINK } from './daten.js';
 import { tortenstueck, koerper, TORTE_GRAD } from './form.js';
 import { steht, MAX_TEILE } from './aktionen.js';
 import { verkauft } from './feilschen.js';
+import { hatLetzten, letzterDa } from './letzter.js';
 import { beschaeftigt, leererTeller } from './flink.js';
 
 ORTE.zug.plan.VORRAT.torte = 'kuchen';      // die Torte hat keinen Vorrat: Wer sie «holen» will, meint die Glasglocke (so stolpert kein Hinweis darüber, dass es sie nirgends zu nehmen gibt)
@@ -67,14 +68,15 @@ function ankunft(k) {
 /** An einem Halt steigen neue Gäste zu. Jeder sagt, wohin er fährt: So lange hat die Küche Zeit */
 function einsteigen(k) {
   const z = k.z, f = z.fahrt, P = k.fahrt, F = datenVon(z.ort).FAHRT, N = f.halte.length - 1, i = f.halt, karte = z.karte.filter((g) => F.weit[g] && Math.min(...F.weit[g]) <= N - i); if (!karte.length) return;
-  for (let n = F.einsteigen[k.leute]; n > 0; n--) {
+  let zuletzt = null; for (let n = F.einsteigen[k.leute]; n > 0; n--) {
     const vorher = new Set(Object.keys(z.gaeste)); if (!k.neuerGast()) break; const g = Object.values(z.gaeste).find((x) => !vorher.has(x.id)); if (!g) break;
     if (P.amalie && i >= F.amalie.halt && karte.includes(F.amalie.gericht)) { P.amalie = false; const W = gaesteVon(z.ort).find((x) => x.stamm === 'dame'); Object.assign(g, { name: W.name, figur: W.figur, zeichen: W.zeichen, gericht: F.amalie.gericht, dame: true }); }
     else if (!karte.includes(g.gericht)) g.gericht = k.wahl(karte);      // für die Suppe reicht die Strecke nicht mehr: Dann wird es Torte
     g.teile = k.rezeptFuer(g); g.wunsch = null;
     const weit = g.dame ? N : i === 0 ? Math.max(...F.weit[g.gericht]) : k.wahl(F.weit[g.gericht]); g.ziel = Math.min(N, i + weit); g.nach = f.halte[g.ziel]; g.fahrzeit = g.geduldMax = g.geduld = R3(f.an[g.ziel] - z.t); k.neu('gaeste/' + g.id);
-    if (g.dame) k.sagt(g, k.wahl(F.sagt.amalie), 5); else if (k.r() < 0.5) k.sagt(g, k.wahl(F.sagt.einsteigen).replace('{halt}', g.nach), 3);
+    if (!g.dame) zuletzt = g; if (g.dame) k.sagt(g, k.wahl(F.sagt.amalie), 5); else if (k.r() < 0.5) k.sagt(g, k.wahl(F.sagt.einsteigen).replace('{halt}', g.nach), 3);
   }
+  if (i === N - 1 && zuletzt && hatLetzten(z)) letzterDa(k, zuletzt);      // nach ihm steigt niemand mehr zu
 }
 
 /** Die Gäste und ihr Halt: Die Geduld ist die Zeit bis dorthin. Wer angekommen ist, steigt aus: hungrig (das kostet), oder er isst rasch fertig und zahlt */
