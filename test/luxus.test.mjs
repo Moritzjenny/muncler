@@ -40,6 +40,10 @@ test('Allererste Schicht: Eine falsch gelieferte Kiste kommt, geht von selbst au
   laufe(k, 40, () => hummerDaheim(z)); assert.deepEqual(wo(x), ['daheim']); assert.equal(x.e('hummerHeim').length, 1);
   const y = kueche({ stufe: 1, geraete: [] }); laufe(y.k, L.hummer.kommt + 1); tu(y, 'luxus', 'kiste'); assert.equal(y.z.hummer.an, 'p0', 'wer neugierig ist, bekommt ihn');
 });
+test('Sie reisst niemanden aus seinem ersten Schnitt: Er nimmt den, der die Hände frei hat, oder wartet, bis es so weit ist', () => {
+  const x = kueche({ stufe: 1, geraete: [], n: 2 }), { k, z } = x; Object.assign(z.sp.p0, { x: STATIONEN.luxus.x - 0.9, z: STATIONEN.luxus.z, mini: 'brett1' }); Object.assign(z.sp.p1, { x: -3, z: 2.4 }); laufe(k, L.hummer.geht + 1); assert.deepEqual([z.hummer.an, z.sp.p0.mini], ['p1', 'brett1']);
+  const y = kueche({ stufe: 1, geraete: [] }); y.s.mini = 'brett1'; laufe(y.k, L.hummer.geht + 15); assert.deepEqual([y.e('kisteAuf').length, y.s.mini], [0, 'brett1']); y.s.mini = null; laufe(y.k, 0.3); assert.deepEqual([y.e('kisteAuf').length, y.z.hummer.an], [1, 'p0']);
+});
 test('Ab der zweiten Schicht gehört er einem oder nicht', () => {
   const ohne = kueche({ stufe: 2, geraete: [] }); assert.equal(hatHummer(ohne.z), false); assert.equal(steht(ohne.z, 'luxus'), false); laufe(ohne.k, 20); assert.equal(ohne.e('lieferung').length, 0); const mit = kueche({ stufe: 2 }); assert.ok(hatHummer(mit.z) && hummerDaheim(mit.z) && steht(mit.z, 'luxus'));
   { const alt = kueche({ stufe: 4, geraete: [] }); assert.equal(alt.z.leih, false, 'später nicht mehr'); alt.k.ausstatten({ neuling: true }); alt.k.beenden(false); alt.k.befehl('p0', { t: 'start' }); assert.ok(alt.z.leih && alt.z.hummer.kiste > 0, 'wer ihn noch nie hatte, bekommt ihn einmal'); alt.k.beenden(false); alt.k.befehl('p0', { t: 'start' }); assert.equal(alt.z.leih, false, 'aber nur einmal'); }

@@ -172,13 +172,14 @@ export function luxusSchritt(k, dt) {
   if (h.getragen && !h.an && !da && !k.koeche.some((s) => s.hand?.art === 'hummer') && !k.fluege.some((f) => f.ding.art === 'hummer')) hinunter(k, k.krebsOrt || { raum: 'k', x: 0, z: 0 });
   if (!regeln(z.ort).hummer) laufen(k, L, dt);      // in der Muncler Cuisine macht das hummerSchritt (kueche.js)
 }
-/** Die falsch gelieferte Kiste: Sie wackelt, dann geht sie von selbst auf, und er hängt am Nächstbesten */
+const greifbar = (k) => k.koeche.filter((x) => x.raum === 'k' && !x.mini && !x.liegt && !x.traeger && !x.fliegt);
+/** Die falsch gelieferte Kiste: Sie wackelt, dann geht sie von selbst auf, und er hängt am Nächstbesten. Sie wartet, bis jemand die Hände frei hat: Wer eben zum ersten Mal schneidet oder feilscht, wüsste sonst nicht, was ihn da herausgerissen hat */
 function kiste(k, L) {
   const z = k.z, h = z.hummer; if (!h.da && z.t > L.kommt) { h.da = true; k.neu('hummer'); k.ereignis('lieferung', { z: hummerHeim() }); }
-  if (z.t >= h.kiste) kisteAuf(k);
+  if (z.t >= h.kiste && greifbar(k).length && !Object.values(z.gaeste).some((g) => g.feil)) kisteAuf(k);
 }
 function kisteAuf(k, s) {
-  const h = k.z.hummer, st = STATIONEN[hummerHeim()], o = s || k.koeche.filter((x) => x.raum === 'k' && !x.liegt && !x.traeger && !x.fliegt).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0]; h.kiste = 0; h.da = true; k.neu('hummer'); k.ereignis('kisteAuf', { z: hummerHeim(), wer: o?.id }); if (o) k.zwicken(o);
+  const h = k.z.hummer, st = STATIONEN[hummerHeim()], o = s || greifbar(k).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0]; h.kiste = 0; h.da = true; k.neu('hummer'); k.ereignis('kisteAuf', { z: hummerHeim(), wer: o?.id }); if (o) k.zwicken(o);
 }
 /** Lose am Boden: Er läuft heim. Hing er an jemandem, lässt er irgendwann los */
 function laufen(k, L, dt) {

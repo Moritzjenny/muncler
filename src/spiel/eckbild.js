@@ -5,6 +5,7 @@ import { franken } from '../gemeinsam/anzahlung.js';
 import { HINDERNISSE, PLAN, RAUM } from '../gemeinsam/grundriss.js';
 
 const v = new Vector3(), weich = (u) => u * u * (3 - 2 * u), E = (art, klasse = '', text = '') => { const e = document.createElement(art); e.className = klasse; e.textContent = text; return e; };
+const steht = (f) => f.kopf.getWorldPosition(v).y > 0.8;
 const VERHAELTNIS = 1.45, AB = 0.1;      // AB: so viel muss auf dem Spiel stehen (u, siehe wucht in feilschen.js). Für ein paar Franken Pommes braucht niemand ein zweites Bild
 export class Eckbild {
   constructor(welt) { this.welt = welt; this.an = null; this.kamera = new PerspectiveCamera(50, VERHAELTNIS, 0.05, 60); this.hin = new Vector3(); this.merke = []; }
@@ -27,7 +28,7 @@ export class Eckbild {
     if (m.e === 'umgefallen' && this.an?.g === m.g) { this.an.um = w.zeit; this.an.bis = w.zeit + 2.3 + m.n * 0.3; this.schrift.textContent = m.n ? `${m.name} und ${m.n === 1 ? 'noch jemand' : m.n + ' andere'}` : `${m.name} liegt`; this.kasten.classList.add('ek-um'); }
   }
   /** Am Handy: Quer steht es neben der Uhr, denn darunter sind die Knöpfe. Hochkant lässt es den Hinweis frei */
-  rahmen(text) { if (!this.kasten) { this.kasten = E('div'); this.kasten.id = 'eckbild'; this.kasten.append((this.schrift = E('b'))); document.getElementById('schirm').append(this.kasten); } this.schrift.textContent = text; this.kasten.classList.remove('ek-um'); const [eck, q] = ['eck', 'hinweis'].map((i) => document.getElementById(i).getBoundingClientRect()), flach = innerHeight <= 520 && innerWidth > innerHeight; this.kasten.style.right = flach ? `${Math.round(innerWidth - eck.left + 10)}px` : ''; this.kasten.style.top = `${Math.round(flach ? 52 : Math.max(eck.bottom + 10, q.height && q.top < eck.bottom + 40 ? q.bottom + 8 : 0))}px`; this.kasten.hidden = false; const r = this.kasten.getBoundingClientRect(), k = this.kasten.clientLeft; this.ort = { x: r.left + k, y: r.top + k, b: this.kasten.clientWidth, h: this.kasten.clientHeight - this.schrift.offsetHeight }; }
+  rahmen(text) { if (!this.kasten) { this.kasten = E('div'); this.kasten.id = 'eckbild'; this.kasten.append((this.schrift = E('b'))); document.getElementById('schirm').append(this.kasten); } this.schrift.textContent = text; this.kasten.classList.remove('ek-um'); const [eck, q] = ['eck', 'hinweis'].map((i) => document.getElementById(i).getBoundingClientRect()), flach = innerHeight <= 520 && innerWidth > innerHeight; this.kasten.style.right = flach ? `${Math.round(innerWidth - eck.left + 10)}px` : ''; this.kasten.style.top = `${Math.round(flach ? 52 : Math.max(eck.bottom + 10, q.height && q.top < eck.bottom + 40 ? q.bottom + 8 : 0))}px`; this.kasten.hidden = false; const r = this.kasten.getBoundingClientRect(), k = this.kasten.clientLeft; this.ort = { x: r.left + k, y: r.top + k, b: this.kasten.clientWidth, h: this.kasten.clientHeight - this.schrift.offsetHeight }; const ui = this.welt.draht?.ui; if (ui) ui.uhrEck = null; }
   schritt(dt) {
     const e = this.an; if (!e) return; const w = this.welt, f = (e.koch ? w.figuren : w.gaeste).get(e.g); if (!f || w.zeit > e.bis || w.raum === e.fern || w.fremdSicht) { this.weg(); return; }
     if (e.um && w.zeit > e.um + 0.3 && this.gesehen(e.g)) e.bis = Math.min(e.bis, w.zeit + 0.2); e.u = Math.min(1, e.u + dt * 7); this.kasten.style.transform = `scale(${(0.6 + 0.4 * weich(e.u)).toFixed(3)})`; this.kasten.style.opacity = e.u.toFixed(2); if (e.koch) { this.mitlaufen(f, e, dt); return; } if (e.blick) { e.w ??= f.w; e.blick(this.kamera); return; }      // blick: eine eigene Kamera (haubenbild.js)
@@ -45,16 +46,24 @@ export class Eckbild {
     eng(v.set(p.x + Math.sin(e.aus + da) * 2.3, 1.8, p.z + Math.cos(e.aus + da) * 2.3)); if (neu) { e.w = 0; e.war = e.fern; K.copy(v); this.hin.set(p.x, 1.26, p.z); } else { K.lerp(v, Math.min(1, dt * 3)); this.hin.lerp(v.set(p.x, 1.26, p.z), Math.min(1, dt * 11)); }
     const ax = K.x - p.x, az = K.z - p.z, a = Math.hypot(ax, az); if (a < 1.8 && a > 0.01) { K.x = p.x + (ax / a) * 1.8; K.z = p.z + (az / a) * 1.8; eng(K); } this.kamera.lookAt(this.hin); this.kamera.updateMatrixWorld();      // rennt er auf sie zu, weicht sie zurück
   }
-  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz und nie hinter einem grossen Möbel (im Finale steht dort der Flügel). vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen. seiten: welche in Frage kommen */
+  /** Wer zwischen der Kamera (x, z) und ihm steht: der Nachbar am Tresen, ein Koch. Wer selbst schon liegt, ist nie im Weg */
+  davor(f, x, z, hin, fern) {
+    const w = this.welt, ax = hin.x - x, az = hin.z - z, q = ax * ax + az * az || 1, l = [];
+    for (const schar of [w.gaeste, w.figuren]) for (const o of schar.values()) { if (o === f || !(o.imEck || (!fern && o.visible))) continue; const p = o.position, u = Math.max(0, Math.min(1, ((p.x - x) * ax + (p.z - z) * az) / q)); if (Math.hypot(p.x - x - ax * u, p.z - z - az * u) < (u < 0.1 ? 0.75 : 0.5) && steht(o)) l.push(o); }
+    return l;
+  }
+  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite, auf der niemand davorsteht und mehr Platz ist, und nie hinter einem grossen Möbel (im Finale steht dort der Flügel). vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen. seiten: welche in Frage kommen */
   standort(f, fern, vor, seiten = [1, -1]) {
     const w = this.welt, vx = Math.sin(f.w), vz = Math.cos(f.w), p = f.position, D = PLAN.DURCH, luke = D && !fern && w.raum === 'k' && D.offen, R = RAUM[fern || w.raum], rein = (x, a, b) => Math.max(a + 0.35, Math.min(b - 0.35, x)), q = vor ?? (luke ? 0.5 : 0.9); let best = null;
-    for (const s of seiten) { let x = p.x + vx * q + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * q - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z) - (HINDERNISSE[fern || w.raum].eckig.some(([a, b, c, e]) => (c - a) * (e - b) > 2 && x > a - 0.3 && x < c + 0.3 && z > b - 0.3 && z < e + 0.3) ? 5 : 0); if (!best || d > best.d) best = { d, x, z, s }; }
+    for (const s of seiten) { let x = p.x + vx * q + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * q - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z) - (HINDERNISSE[fern || w.raum].eckig.some(([a, b, c, e]) => (c - a) * (e - b) > 2 && x > a - 0.3 && x < c + 0.3 && z > b - 0.3 && z < e + 0.3) ? 5 : 0) - (seiten.length > 1 ? 2 * this.davor(f, x, z, { x: p.x - vx * 0.35, z: p.z - vz * 0.35 }, fern).length : 0); if (!best || d > best.d) best = { d, x, z, s }; }
     return best;
   }
-  weg() { this.an = null; if (this.kasten) this.kasten.hidden = true; }
+  weg() { this.an = null; if (this.kasten) this.kasten.hidden = true; const ui = this.welt.draht?.ui; if (ui) ui.uhrEck = null; }
   /** Nach dem grossen Bild: dieselbe Bühne noch einmal, nur in das kleine Fenster */
   zeichnen() {
-    const e = this.an; if (!e || e.w === null || e.u < 0.35) return; const o = this.ort, u = 0.6 + 0.4 * weich(e.u), b = o.b * u, h = o.h * u, x = o.x + (o.b - b) / 2, y = o.y + (o.h - h) / 2 + (1 - u) * 10; this.malen(this.kamera, e.fern, x, y, b, h);
+    const e = this.an; if (!e || e.w === null || e.u < 0.35) return; const o = this.ort, u = 0.6 + 0.4 * weich(e.u), b = o.b * u, h = o.h * u, x = o.x + (o.b - b) / 2, y = o.y + (o.h - h) / 2 + (1 - u) * 10, K = this.kamera.position, im = [];
+    if (!e.koch && !e.blick) { e.fort ||= new Set(); for (const f of this.davor(this.welt.gaeste.get(e.g), K.x, K.z, this.hin, e.fern)) e.fort.add(f); for (const f of e.fort) if ((f.visible || f.imEck) && steht(f)) { im.push([f, f.visible, f.imEck]); f.visible = f.imEck = false; } }      // Einmal davor, bleibt er weg, bis er selbst umfällt: Sonst blitzte er immer wieder auf
+    this.malen(this.kamera, e.fern, x, y, b, h); for (const [f, da, eck] of im) { f.visible = da; f.imEck = eck; }
   }
   /** Die Bühne mit einer anderen Kamera in ein Rechteck der Leinwand (Punkte von links oben). fern: ein anderer Raum als der, in dem man steht */
   malen(kamera, fern, x, y, b, h) {
