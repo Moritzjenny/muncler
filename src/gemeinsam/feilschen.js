@@ -2,7 +2,7 @@
 // zuckt zurück. Dafür erschrickt der Gast, jedes Mal mehr. Wird es ihm zu viel, setzt die Musik aus, und er fällt um wie ein Brett, am liebsten in die Schlange hinter sich. Wer gerade
 // daneben vor seinem Teller steht, kauft vor Schreck sofort, zum Doppelten. Wer umgefallen ist, steht wieder auf, wenn man ihn weckt: mit Ketchup oder mit irgendetwas an den Kopf.
 // Solange er liegt, vergisst er: Der Preis auf seinem Zettel sinkt mit jeder Sekunde (vergisst), und der letzte Druck, der ihn umgehauen hat, zählt gar nicht erst. Wer schnell weckt, rettet das meiste.
-// Danach steht er noch wackelig da (wackelt), und beim dritten Mal geht er heim. So ist Umfallen lustig, aber nie die beste Rechnung (gemessen: helfer feil-arten).
+// Danach steht er noch wackelig da (wackelt), und beim dritten Mal geht er heim. So ist Umfallen lustig, aber nie die beste Rechnung.
 // Jeder hält verschieden viel aus (nerven). Das steht nirgends, man sieht es ihm an. Ausser den Steinernen, denen sieht man gar nichts an, und den Mimosen, die sterben schon beim ersten Mal (gesicht).
 // Wie weit einer fliegt, sagt der Preis (wucht): Für zwanzig Franken sackt er zusammen, für hundert räumt er die Schlange ab.
 //

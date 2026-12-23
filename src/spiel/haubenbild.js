@@ -64,6 +64,8 @@ export class Haubenbild {
     const H = this.daheim, schmal = STATIONEN.luxus.breit, eng = hatHummer(z) && hummerHeim() === 'luxus', k = schmal ? 0.95 : eng ? 1.05 : KLEIN; if (H.scale.x === k && H.eng === eng) return; H.eng = eng; H.scale.setScalar(k);
     if (schmal && eng) { H.position.set(0.031, DECK + 0.265, 0); H.rotation.z = -1.37; this.kommt = null; } else { H.position.set(eng ? 0.19 : HAUBENSEITE, DECK, 0); H.rotation.z = 0; }
   }
+  /** Sie fällt noch: So lange gibt es nichts zu nehmen */
+  get inDerLuft() { return !!this.kommt && this.kommt.seit < 0.55; }
   /** Falsche Lieferung: Sie kommt von oben, scheppert auf den Wagen und dreht sich dort aus wie eine Münze (seit: ab wann) */
   fallen(dt) {
     const H = this.daheim, L = this.kommt; if (!L) return; const war = L.seit; L.seit += dt; const s = L.seit, hoch = Math.max(0, 1 - s / 0.42), aus = Math.max(0, s - 0.42), n = s > 0.42 ? 0.3 * Math.exp(-aus * 2.4) : 0; H.position.y = DECK + hoch * hoch * 1.9 + n * 0.12; H.rotation.x = Math.cos(aus * 16) * n; H.rotation.z = Math.sin(aus * 16) * n;

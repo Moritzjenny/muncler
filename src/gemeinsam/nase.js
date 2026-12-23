@@ -16,7 +16,7 @@ export function haeltInne(z, g) { const f = g.feil; if (!f || !haengt(z, g)) ret
 export function anDieNase(k, f, g) {
   const z = k.z, F = g.feil; if (f.ding.art !== 'hummer' || !regeln(z.ort).feilschen || g.nase !== undefined || g.dienst) return false;
   if (F && (F.faellt || F.liegt || F.auf || F.niest || F.kind || F.sieht || F.rechnung || F.gebannt !== undefined)) return false;      // den beschäftigt gerade etwas anderes
-  const N = zahlen(z), kind = istKind(z, g); g.nase = R3(z.t + N.dauer); haeltInne(z, g); if (F) delete F.lehre; if (g.teller?.teile?.length) abgelenkt(k, g); if (kind) g.gemuet = 'froh';
+  const N = zahlen(z), kind = istKind(z, g); g.nase = R3(z.t + N.dauer); if (g.blind > z.t) g.blind = Math.max(g.blind, R3(g.nase + 0.3)); haeltInne(z, g); if (F) delete F.lehre; if (g.teller?.teile?.length) abgelenkt(k, g); if (kind) g.gemuet = 'froh';
   Object.assign(z.hummer, { nase: g.id, getragen: true, los: false, an: null }); k.neu('hummer'); k.neu('gaeste/' + g.id); f.weg = true; k.haengt = { ort: { raum: g.raum, x: g.x, z: g.z }, wort: z.t + N.starrt, nachbar: z.t + N.starrt + 1.1 };
   for (const o of Object.values(z.gaeste)) if (o !== g && o.raum === g.raum && o.geduldMax > 1 && STEHT.includes(o.zustand)) o.geduld = Math.min(o.geduldMax, o.geduld + N.schau);      // wer zuschaut, vergisst die Zeit
   k.flughummer = g.name; if (f.von) k.zaehle(f.von, 'gasttreffer'); k.ereignis('nase', { g: g.id, wer: f.von, name: g.name, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) }); return true;

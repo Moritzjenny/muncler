@@ -217,7 +217,7 @@ export const BRENNER = {
 // vorbei: Schaut drinnen schon jeder, kommen Leute von draussen hereingerannt (tempo), bis so viele davorstehen (bis). Sie schauen, lassen Kleingeld fallen wie alle und gehen wieder
 // liefert: In der allerersten Schicht bringt sie zu dieser Zeit der Lieferwagen, geliehen (leihgabe.js), und beim ersten Mal wartet die Hand so lange (erstes): Da schauen schon vier oder fünf
 export const HAUBE = {
-  liefert: 4, erstes: 9.5, steigt: 0.7, zuerst: 0.5, kommt: [0.8, 1.7], hoechstens: 6, greift: [4.5, 11], kennt: 0.6, hand: 1.1, gnade: 0.15, geld: [0.25, 0.25], faellt: 0.1, reihe: 0.15, liegt: 2.4, wirft: 1.8, steht: 2.3,
+  liefert: 5.6, erstes: 9.5, steigt: 0.7, zuerst: 0.5, kommt: [0.8, 1.7], hoechstens: 6, greift: [4.5, 11], kennt: 0.6, hand: 1.1, gnade: 0.15, geld: [0.25, 0.25], faellt: 0.1, reihe: 0.15, liegt: 2.4, wirft: 1.8, steht: 2.3,
   starrt: 1.5, purzelt: 1.6, weniger: 0.2, heim: 2.8, boden: 20, reihen: [0.95, 1.3, 1.65, 2], abstand: 0.44, tempo: 2.1, bleibt: 6,
   vorbei: { bis: 5, tempo: 3.2, sagt: ['Da stehen Leute! Da muss etwas sein.', 'Ich wollte nur aufs WC. Was ist das?', 'Ich bin nur auf der Durchreise. Was gibt es?', 'Von draussen sah es gratis aus.', 'Lasst mich auch schauen!'], geht: ['Und ich wollte nur aufs WC.', 'Das glaubt mir daheim niemand.', 'Ich komme wieder. Mit Kissen.', 'Wo wollte ich eigentlich hin?'], verpasst: ['Habe ich etwas verpasst?', 'Warum liegen hier alle?', 'Falsche Tür. Entschuldigung.'] },
   vorne: ['Was ist denn da drin?', 'Das habe ich nicht bestellt. Aber ich will es.', 'Bewegt sich das?', 'Es hat geblinzelt.', 'Endlich. Eine anständige Portion.', 'Guten Tag. Sind Sie das Essen?'],
@@ -556,7 +556,7 @@ export const LETZTER = {
 
 // ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------
 // Jeder Ort der Laufbahn ausser der Raststätte gehört noch jemandem, und der will Geld sehen: Franken aus der gemeinsamen Kasse, bezahlt wird in der Lagerhalle (anzahlung.js)
-export const ANZAHLUNG = { chilbi: 300, mensa: 900, ochsen: 2000, huette: 4000, hochzeit: 7000, zug: 11000, cuisine: 15000 };
+export const ANZAHLUNG = { chilbi: 300, mensa: 900, ochsen: 2000, huette: 4000, hochzeit: 7000, zug: 9000, cuisine: 12000 };
 /** Wem der Ort bis dahin gehört. rest: So viel vom Geld hat er noch dabei, wenn er am ersten Abend selbst essen kommt, weg: wo der Rest ist (feilschen.js). figur: sein Gesicht (figuren.js), will: steht auf dem Zettel an der Postkarte, danke: sagt er, sobald bezahlt ist, der: der Ort mit Artikel, für ganze Sätze, kurz: wo der Platz knapp ist (in der Uhr) */
 export const WIRTE = {
   chilbi: { der: 'die Chilbi', name: 'Tuba-Toni', figur: 'tubist', will: 'Den Wurstwagen gibt es zum Preis einer neuen Tuba. In der alten steckt seit Samstag eine Bratwurst.', danke: 'Die neue Tuba ist bestellt! Die alte bekommt ihr dazu. Samt Wurst.' },

@@ -22,7 +22,7 @@ import { kochAnzuenden, brennt, brennerTun, brennerSchritt, brennerAufraeumen, b
 import { muehleTun, muehleBefehl, muehleSchritt, muehleAufraeumen, muehleZeile, pfeffern } from './muehle.js';
 import { loescherBefehl, loescherTun, loescherSchritt, loeschStrahl, schaumMakel, gastSchaeumen, loescherAufraeumen, schaumZeile } from './loescher.js';
 import { danach, eigene, franken, wirtGeld } from './anzahlung.js';
-import { leihen, kenntAus } from './leihgabe.js';
+import { leihen, kenntAus, hinschauen } from './leihgabe.js';
 import { wurfziel, anflug, streift } from './wurf.js';
 import { HALLE, einsatz, lagerAufraeumen, lagerBefehl, lagerTun, lagerSchritt, insLager, hallenwand, geraetFliegt, geraetFaellt } from './lager.js';
 
@@ -229,7 +229,7 @@ export class Kueche {
   }
   /** Der Abend beginnt */
   los() {
-    this.z.verrueckt = []; this.aufraeumen(); for (const g of this.z.leih) this.kennt?.add(g); this.z.karte = this.karteZiehen(); if (D.STAMM) this.stammEinrichten();
+    this.z.verrueckt = []; this.aufraeumen(); for (const g of this.z.leih) this.kennt?.add(g); this.z.karte = this.karteZiehen(); if (D.STAMM) this.stammEinrichten(); hinschauen(this);
     Object.assign(this.z, { phase: 'abend', t: 0, sterne: D.STERNE, geld: 0 }); this.geschlossen = false; delete this.z.ende;
     this.notiz('abend', { abend: this.z.abend, ort: this.z.ort, koeche: this.koeche.length });
     this.senden(null, { t: 'alles', v: D.VERSION, z: this.zustandFuer() }); this.offen.clear();

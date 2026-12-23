@@ -7,6 +7,7 @@ import { PLAN, STATIONEN } from '../src/gemeinsam/grundriss.js';
 import { haengt } from '../src/gemeinsam/nase.js';
 import { feilTun, feilKnopf, griff, schreck, teurer } from '../src/gemeinsam/feilschen.js';
 import { aktionen } from '../src/gemeinsam/aktionen.js';
+import { gastSchaeumen } from '../src/gemeinsam/loescher.js';
 import { teller } from './hilfe/teller.mjs';
 
 const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 / 30;
@@ -43,4 +44,10 @@ test('Wer schwache Nerven hat, geht danach, ein Kind will es noch einmal, und we
 test('Der Hummer geht nie verloren: Verschwindet der Gast oder ist Feierabend, ist er wieder da', () => {
   const a = kueche(); wirf(a); delete a.z.gaeste[a.g.id]; a.lauf(0.2); assert.deepEqual([a.z.hummer.nase, a.z.hummer.los], [null, true]); const b = kueche(); wirf(b); b.k.beenden(false); assert.deepEqual([b.z.hummer.nase, b.z.hummer.getragen], [null, false]);
   for (const ort of ['chilbi', 'mensa', 'ochsen', 'huette', 'cuisine']) { const c = kueche(ort, { figur: 'gibtsnicht' }); wirf(c); assert.equal(c.e('nase').length, 1, ort); c.lauf(4.3); assert.equal(c.z.hummer.nase ?? null, null, ort); assert.ok(c.z.hummer.los, ort + ': er läuft'); }
+});
+test('Hummer im Schaumbart: Solange er hängt, sieht der Gast den Zettel nicht. Erst danach liest er, was es unterdessen kostet', () => {
+  for (const zuerst of ['schaum', 'hummer']) {
+    const x = kueche(), { k, z, g, s, lauf } = x; s.hand = teller(g.gericht); k.servieren(g, s); g.feil.nerven = 3; const schaum = () => gastSchaeumen(k, s, g); if (zuerst === 'schaum') { schaum(); lauf(4.6); wirf(x); } else { wirf(x); lauf(0.4); schaum(); }
+    assert.ok(haengt(z, g) && g.blind >= g.nase, zuerst); feilTun(k, s, g.platz, 'klack'); feilTun(k, s, g.platz, 'klack'); let gelesen = 0; lauf(25, () => { if (g.feil?.sieht) { gelesen++; assert.ok(!haengt(z, g), zuerst + ': Er liest erst, wenn der Hummer weg ist'); } return !g.feil; }); assert.ok(gelesen > 0, zuerst); assert.equal(g.feil, undefined, zuerst + ': und danach geht es weiter'); assert.ok(!z.hummer.nase);
+  }
 });

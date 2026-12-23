@@ -9,6 +9,8 @@ Was an einem Ort anders ist, steht ganz unten unter «Die Laufbahn und ihre Orte
 ## Ein Abend
 
 - 19:00 bis 23:00 Uhr dauert **5½ Minuten** (330 s), danach werden die letzten Gäste noch fertig bedient, und ganz am Schluss kommt noch der letzte Gast, der das Doppelte zahlt (siehe «Feilschen und Luxus»). Dann kommt die Zeitung.
+- **Nach Feierabend** läuft die Uhr orange weiter und sagt, wer noch da ist («Feierabend. Noch 2 Gäste», «Nur noch Töff-Trudi»). Will niemand mehr etwas, essen die Letzten dreimal so schnell, und dreieinhalb Sekunden nachdem alle
+  bezahlt haben, ist die Zeitung da. (Am Stammtisch zahlt der Stammtisch zuletzt.)
 - Angefangen wird mit **5 Sternen** (gezählt in halben). Bei 0 Sternen ist sofort Schluss: «SKANDAL!», Abend nochmals versuchen.
 - Wer den Abend übersteht, hat beim nächsten Mal Abend 2, 3, … Der erreichte Abend bleibt im Browser gespeichert, ebenso der
   höchste Tagesumsatz («Neuer Rekord!») und die eigene Titelsammlung.
@@ -82,6 +84,11 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 | Fritteuse | 450 | bräunt alles rundum gleichmässig, ohne Wenden: golden nach rund 9 s, sie klingelt von selbst. Fasst 26 Stücke. Bringt Steak Frites | schwarz nach rund 25 s, nach rund 39 s brennt das Fett (löschen wie eine Pfanne; das Feuer springt nicht über) |
 | Geschirrspüler | 600 | bis sechs schmutzige Teller hinein, nach 20 s sauber, «ausräumen» legt sie auf den Stapel. Niemand steht mehr an der Spüle | solange saubere Teller drin sind, steht die Klappe offen: Wer daran vorbeirennt, liegt |
 
+**Zur Probe** (seit Version 24, `src/gemeinsam/leihgabe.js`): Was die Mannschaft noch nie hatte, bekommt sie für eine Schicht geliehen. In der allerersten Schicht vertut sich der Lieferwagen: Nach fünfeinhalb Sekunden scheppert die
+Silberhaube vom Grand Hotel auf den goldenen Wagen, und alle schauen zu. Ist der erste Teller verkauft (spätestens nach 140 Sekunden), steht daneben eine Kiste, die sich bewegt: Darin ist der Hummer, und er bleibt auch in der zweiten Schicht.
+Danach liegt in jeder Schicht das nächste unbekannte Gerät bei (Pfeffermühle, Flambierbrenner, Trüffelhobel), solange es am Ort Platz hat. Geliehenes braucht keinen Platz auf dem Wagen, und nach der Schicht geht es zurück: In der Zeitung steht,
+was der Besitzer dazu meint und was es kostet. Was einem gehört, wird nie geliehen. In den Versuchen gibt es nichts zur Probe.
+
 Fritteuse und Schneidemaschine stehen links neben dem Herd. In der Sicht von oben schwebt über ihnen ein Meldelicht (orange: läuft,
 grün: fertig, rot blinkend: gleich schwarz), und der Knopf der Fritteuse sagt, wie weit es ist. Zahlen: `GERAETE`, `GERAET` in `daten.js`.
 
@@ -98,8 +105,8 @@ Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerich
 | Goldener Ochsen | 2'000 | Mutter Brechbühl |
 | Berghütte | 4'000 | Trumpf-Rösli |
 | Hochzeit am See | 7'000 | Brautmutter Rosmarie |
-| Speisewagen | 11'000 | Kondukteur Pünktli |
-| Muncler Cuisine | 15'000 | Amalie Muncler |
+| Speisewagen | 9'000 | Kondukteur Pünktli |
+| Muncler Cuisine | 12'000 | Amalie Muncler |
 
 - **Bezahlt wird in der Lagerhalle,** mit dem goldenen Knopf links oben (Taste `B`), an der Einsatztafel oder auf dem Zettel an der Postkarte.
   Danach hängt der erste Abend an diesem Ort als nächster Einsatz da. Jeder in der Halle darf zahlen, solange der Wagen nicht abfährt. Wer im
@@ -126,11 +133,16 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
 (`regeln.feilschen`); an der Hochzeit geht es nur einmal um Geld, ganz am Schluss (4. Akt, die Rechnung). Regeln: `src/gemeinsam/feilschen.js` und `luxus.js`, Zahlen: `FEILSCHEN` und `LUXUS` in `daten.js`, Bild: `src/spiel/feilbild.js` und `luxusbild.js`.
 
 - **Der Griff:** Der Gast greift nach dem Teller, das dauert rund drei Sekunden. Ist die Hand dort, zahlt er, was auf dem Zettel steht, und isst.
-- **«Teurer!»** (E, bevor die Hand dort ist): Der Preis steigt auf das 1,4-Fache, die Hand zuckt zurück, und er greift danach etwas schneller. Jedes Mal erschrickt er
-  mehr. Wer bis zum letzten Augenblick wartet, erschreckt ihn um ein Drittel weniger. Der Schreck verfliegt langsam.
+- **«Teurer!»** (E, bevor die Hand dort ist): Der Preis steigt im Schnitt auf das 1,4-Fache, einmal weniger, einmal mehr (es steht auf dem Knopf), die Hand zuckt zurück, und er greift danach etwas schneller. Jedes Mal erschrickt er
+  mehr, über einen grossen Sprung mehr als über einen kleinen. Wer bis zum letzten Augenblick wartet, erschreckt ihn um ein Drittel weniger. Der Schreck verfliegt langsam.
+- **Die Farbe des Zettels** sagt, wie es um den nächsten Druck steht: Weiss und Gelb halten, Orange hält fast immer (in einem von zehn Fällen nicht), und **Rot ist eine Wette**: Zwei von drei fallen um. Genauer weiss es niemand, denn wie viel
+  einer erträgt, ist jedes Mal ein wenig anders. Den Steinernen sieht man nichts an, ihr Zettel ist grau («Pokergesicht»).
+- **Beim ersten Mal** wartet der Gast: Wer noch nie «Teurer!» gesagt hat, bekommt eine Karte dazu, und die Hand bleibt so lange stehen.
+- **«BUH!»** (`T`, dann `7`) neben einem Gast, der gerade nach dem Teller greift, ist ein anderthalbmal so grosser Schreck, und er sagt dazu Ja: Der Preis steigt, von hinten, von der Seite oder über die Durchreiche mitten ins Gesicht.
 - **Zu viel:** Die Musik setzt aus, und er fällt um wie ein Brett. Je teurer der Teller, desto weiter fliegt er und desto mehr Leute in der Schlange reisst er mit (bis sieben).
   Wer gerade daneben vor seinem Teller steht, kauft vor Schreck sofort zum doppelten Preis. Wer zuschaut, vergisst die Zeit (9 bis 22 Sekunden Geduld zurück).
-- **Wecken** (E, mit Sauce, oder etwas an den Kopf werfen): Er steht auf und will meistens weiterkaufen, zum alten Preis. Manchmal weiss er von nichts mehr und
+- **Wecken** (E, mit Sauce, oder etwas an den Kopf werfen): Solange er liegt, vergisst er den Preis. Man sieht ihn auf dem Zettel sinken, und nach sechseinhalb Sekunden ist vom ganzen Aufschlag nichts mehr übrig. Wer schnell ist, rettet das meiste.
+  Er steht auf, ist noch wacklig auf den Beinen und will meistens weiterkaufen, zu dem Preis, an den er sich erinnert. Manchmal weiss er von nichts mehr und
   fängt vorne an, manchmal meint er, er habe schon gegessen, zahlt und geht. Beim dritten Mal geht er heim. Wen acht Sekunden lang niemand weckt, der geht auch.
 - **Wie viel jemand aushält,** steht nirgends. Man sieht es ihm an: Schweiss, Zittern, Herzklopfen. Den Steinernen (Gemeinderat, Abwart, Chauffeur, Uhrmacher …) sieht
   man nichts an, die Mimosen (Baron, Diva, Gräfin …) sterben schon beim ersten Mal und halten doch mehr aus als die anderen. Kinder haben 2 Franken und fallen nicht um.
@@ -140,10 +152,18 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
   kommt in der letzten Pause vor Feierabend sonst niemand mehr. Er zahlt das Doppelte, wartet länger (mal 1,4) und hält etwas mehr aus (mal 1,25). Bei ihm geht es wieder in gewöhnlichen Schritten hinauf, damit es länger spannend bleibt. Nach ihm ist Schluss. Er ist nie ein Kind.
   In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer als Letzter zusteigt (auf der ersten Fahrt zwei Halte vor der Endstation). An der Hochzeit und in den Versuchen gibt es ihn nicht.
 
+  **Er nimmt wirklich irgendetwas** (seit Version 24, überall ausser in der Mensa und im Speisewagen, wo jedes Gericht sein eigenes Geschirr hat): Auf seinem Zettel steht kein Gericht, sondern drei Fragezeichen, und es zählt jeder Teller, auf dem etwas liegt. Eine rohe
+  Kartoffel, drei Zitronenschnitze, der Rest von vorhin: Bezahlt wird das Teuerste, was heute auf der Karte steht, und davon das Doppelte. Nur was verbrannt ist oder am Boden lag, fällt ihm noch auf.
+
 **Der Hummer** (Hummerkiste; in der Muncler Cuisine wohnt er im Becken; am allerersten Abend wird er falsch geliefert, und wer ihn noch nie hatte, bekommt ihn einmal geliehen):
 Er kommt von Hand oder geworfen auf irgendeinen Teller und frisst ihn in acht Happen leer, jeder nach einer anderen Pause (0,7 bis 3,6 Sekunden). Mit jedem Happen steigt
 der Preis, bis auf das Vierfache. Solange er da sitzt, fragt niemand nach Sauce oder Farbe. Greift der Gast zu, wird er gezwickt, und der Hummer fliegt im Bogen in die
 Küche zurück. Ist der Teller leer, zahlt keiner mehr, ausser er hält es für Kunst (15 %, dann das Doppelte). Danach steigt der Hummer auf den nächsten Teller um oder läuft heim.
+Trägt jemand einen vollen Teller an ihm vorbei, kann man ihn auch gleich dort daraufsetzen.
+
+**Der Hummer an der Nase** (seit Version 24, `src/gemeinsam/nase.js`): Wirft man ihn einem Gast ins Gesicht, hält er sich fest, dort, wo es am meisten absteht. Knapp vier Sekunden lang schielt der Gast auf die eigene Nase, redet wie bei
+Schnupfen und sieht nichts anderes mehr: Er nimmt jeden Teller, auf dem etwas liegt, und zu einem «Teurer!» sagt er Ja, ohne zu erschrecken. Dann lässt der Hummer los und krabbelt heim, und jetzt erschrickt der Gast. Wer schwache Nerven hat, geht.
+Kinder wollen es noch einmal. Das geschieht jedem nur einmal je Besuch, danach prallt er ab, und die Nase bleibt rot.
 
 **Der Trüffelhobel:** Sind mindestens 40 % eines Tellers schwarz, heisst er «mit Trüffel» und kostet das 1,4- bis 2,6-Fache, je schwärzer, desto mehr. Mit dem Hobel über dem
 Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
@@ -362,7 +382,7 @@ hat ein Feuer. Allein hat man für alles am meisten Zeit:
 | Sekunden, bis das Feuer auf die Nachbarplatte springt | 32 | 20 | 15 | 13 |
 
 Ein vergessenes Steak brennt damit bei mittlerer Hitze nach rund 67 s (allein) bis 48 s (zu viert), bei grosser nach 38 bis 27 s.
-Löschen: Löscher neben der Schwingtür holen und Knopf halten. Oder einen Kollegen darüberwerfen, das geht auch.
+Löschen: Löscher neben der Schwingtür holen und Knopf halten. Wer gerade etwas trägt, kann am Löscher alles fallen lassen und ihn mit demselben Druck nehmen. Oder einen Kollegen darüberwerfen, das geht auch.
 **Gelöscht ist gelöscht:** Die Platte ist danach aus, und das Verkohlte fängt nicht von selbst wieder an. Sie geht wieder an, sobald man
 etwas Neues hineinlegt oder weiterbrät.
 
@@ -438,6 +458,7 @@ aufräumen, ihm im Saal die Flasche Wein überlassen (9 s), sich davorstellen (K
 - Wurf in den Müll: steckt 2.6 s kopfüber drin. Ins Hummerbecken: Platsch, und der Hummer ist wach. Durch die Schwingtür: landet im Saal.
 - Anlauf in jemanden hinein: er fällt um und lässt alles fallen. Auf Seife, mit fünf Espresso oder am Gummiband reicht auch Schwung. Aus Versehen
   trifft es aber nie jemanden, der gerade arbeitet oder eben erst aufgestanden ist (2.5 s).
+- **Zielen auf Kollegen** hilft das Spiel ein wenig (`src/gemeinsam/wurf.js`): Wer ungefähr in ihre Richtung wirft, trifft dorthin, wo sie in dem Augenblick standen. Ein Schritt zur Seite genügt, und es fliegt vorbei. Auf Gäste hilft niemand zielen.
 - Auch Essen kann man werfen. Wer freie Hände hat, fängt es. Es landet auch in Pfanne, Topf, auf dem Brett oder im Müll.
 - Neugierige Gäste lassen sich packen und umrennen. Das kostet je −½ Stern.
 
@@ -476,7 +497,7 @@ Daneben und darüber ist Wand. Wer zu weit weg steht, trifft nur noch die Theke.
 
 ## Streiche
 
-Dieselbe Taste wie Packen und Werfen (`Q`, rechte Maustaste, am Handy «Plagen»): Steht ein Kollege nah genug (1.15 m, in der Ich-Sicht
+Dieselbe Taste wie Packen und Werfen (`Q`, rechte Maustaste, am Handy «Plagen»): Steht ein Kollege nah genug (1.4 m, in der Ich-Sicht
 muss man ihn ansehen), tut man ihm mit dem, was man trägt, etwas an. Der Knopf sagt, was. Zwischen zwei Streichen liegen 1.2 s.
 Denselben Streich kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s, Brenner 14 s, Pfeffer 8 s),
 ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
@@ -539,10 +560,11 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Kartoffelsalat (15) und Bratwurst mit Pommes und Ketchup (15). Schnitzel und Wurst kommen aus der Tiefkühltruhe und in die Pfanne,
   Pommes in eine der beiden Fritteusen (sie sind alt und verzeihen mehr), der Kartoffelsalat mit der Kelle aus der Schale, der
   Zitronenschnitz aus der Schale daneben. Statt Sauce gibt es Ketchup aus der Flasche.
-- **Erste Schicht:** Die Kaffeemaschine ist defekt, Wurst und Kartoffelsalat sind nicht geliefert (an allen dreien hängt ein Zettel).
+- **Erste Schicht:** Die Kaffeemaschine ist defekt, Wurst und Kartoffelsalat sind nicht geliefert (an allen dreien hängt ein Zettel). Dafür fällt die Silberhaube vom Himmel (siehe «Zur Probe»). Die ersten zwei Gäste sind Erwachsene, denen man ansieht,
+  wie es ihnen geht, und der allererste bestellt eine Portion Pommes.
 - **Der Reisecar** hupt in der ersten Schicht einmal (nach knapp zwei Minuten), in der zweiten zweimal. 25 Sekunden später steigen 3 Leute
   aus (zu zweit 4, ab drei Köchen 5) und wollen alle dasselbe Tagesmenü: in der ersten Schicht die Portion Pommes, in der zweiten erst
-  Bratwurst mit Kartoffelsalat, dann Schnitzel mit Pommes. Sie warten geduldiger als andere und essen im Car. Sind alle satt, legt der
+  Bratwurst mit Kartoffelsalat, dann Schnitzel mit Pommes. Hört man die Hupe, darf man schon vorkochen: Der Pfeil weiss, was sie wollen. Kurz vor Feierabend hupt es nie. Es ist die Männerriege, und jeder hat seine eigenen Nerven und seinen eigenen Abgang («Bitte Haltungsnoten.»). Sie warten geduldiger als andere und essen im Car. Sind alle satt, legt der
   Chauffeur 12 Franken drauf, und es gibt einen Stern.
 - **Kaffee** (ab der zweiten Schicht): Manche bestellen einen dazu (allein 30 %, zu viert 50 %). An der Maschine eine Tasse starten:
   Sie ist nach 6 Sekunden voll. Zwischen 75 % und 115 % ist sie gut (4 Franken und 3 Trinkgeld), darunter gibt es die Hälfte, darüber

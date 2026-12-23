@@ -23,8 +23,8 @@ nächste Ort bezahlt ist. Die Reihenfolge ist ein Vorschlag, überspringen darf 
 | 4 | **Goldener Ochsen**, Dorfbeiz | 2'000 | 3 Abende | erster Tischservice | der Stammtisch | Trumpf-Rösli gewinnt beim Jassen eine Berghütte und hat keine Zeit dafür |
 | 5 | **Berghütte**, Sonnenterrasse | 4'000 | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
 | 6 | **Hochzeit am See**, Festzelt | 7'000 | 1 langes Fest | Tablett durch die Tanzenden, Torte, Rechnung | vier Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
-| 7 | **Speisewagen**, Panoramazug | 11'000 | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
-| 8 | **Muncler Cuisine** | 15'000 | endlos | wie heute | alles auf einmal | — |
+| 7 | **Speisewagen**, Panoramazug | 9'000 | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
+| 8 | **Muncler Cuisine** | 12'000 | endlos | wie heute | alles auf einmal | — |
 
 Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma heisst zufällig auch so. Mehr braucht Amalie nicht.
 
