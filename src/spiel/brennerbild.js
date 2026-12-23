@@ -169,9 +169,13 @@ export class Brennerbild {
   }
   /** Solange er brennt, steht am Teller, den er trägt, was das Feuer schon ausmacht. Und flambiert jemand am Pass, wo noch kein Preis steht, wächst dasselbe Schild gross über der Flamme */
   schilder(l, z) {
-    this.wo(l, z); const w = this.welt; if (!hatBrenner(z)) return;
+    this.ansage(z); this.wo(l, z); const w = this.welt; if (!hatBrenner(z)) return;
     const an = z.flamme && !feilGast(z, z.flamme.z) && (STATIONEN[z.flamme.z]?.pass || z.flamme.z), M = an && l.find((x) => x.id === 'mal' + an), Q = STATIONEN[an], P = M && w.schirm(Q.x, Q.h + 0.44, Q.z); if (P && P.x > -60 && P.x < w.b + 60) Object.assign(M, { klasse: 'feil-mal fl-mal fl-gross', p: this.frei(P, an) }); else this.neben = null;      // Wer anderswohin schaut, dem klebt es nicht am Bildrand
     for (const [id, f] of w.figuren) { const s = z.sp[id], t = s?.hand; if (t?.art !== 'teller' || !(t.flamme > 0.3) || !brennt(s, z.t)) continue; let p = null; if (f.visible) { f.hand.getWorldPosition(a); p = w.schirm(a.x, a.y - 0.12, a.z); } else if (id === w.draht.ich.id && w.ichSicht) p = { x: w.b * 0.62, y: w.h * 0.66 }; l.push({ id: 'fl' + id, p, klasse: 'feil-mal fl-mal', text: `× ${flammMal(z, t).toFixed(1)}` }); }
+  }
+  /** Ein Reisecar biegt ein, und die Ansage läge mitten im Gesicht: Steht man gerade vor einem Gast, der feilscht, oder flambiert man, rückt sie neben ihn und bleibt dort */
+  ansage(z) {
+    const w = this.welt, e = (this.karte ||= document.getElementById('ansage')), an = !e.hidden && (this.rueckt || (w.ichSicht && (z.flamme?.wer === w.draht.ich.id || !!feilGast(z, w.feil.vor)))); if (an !== !!this.rueckt) e.classList.toggle('fl-neben', (this.rueckt = an));
   }
   /** Wohin das grosse Schild kommt (seine untere Mitte): über die Flamme, aber auf kein Gesicht und auf keinen Preiszettel. Es rückt nur so weit zur Seite wie nötig und bleibt dann dort, solange es geht */
   frei(P, an) {
