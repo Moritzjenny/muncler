@@ -24,8 +24,9 @@ anzahlen, einander herumwerfen, und wer bereit ist, steigt in den Lieferwagen.
 2. **Einkaufen.** Am Fach oder an der roten Theke, aus der gemeinsamen Kasse. Danach steht das Gerät an seinem festen Platz im Regal.
 3. **Laden.** Ein Gerät nehmen und auf den gelben Wagen stellen. Wer es wirft, darf auch treffen. Kaputt geht nichts. Was zuletzt auf
    dem Wagen stand, steht beim nächsten Mal wieder dort, wenn es in die neue Küche passt.
-4. **Anzahlen.** Reicht die Kasse für den nächsten Ort, wird aus dem Balken links oben ein goldener Knopf. Beim Zahlen geht die Tafel auf, der
-   Stempel knallt auf die Karte, der Verpächter bedankt sich, und der nächste Einsatz ist der erste Abend dort.
+4. **Anzahlen.** Reicht die Kasse für den nächsten Ort, wird aus dem Balken links oben ein goldener Knopf. Er pulsiert erst, wenn auch der
+   goldene Pfeil zum Zahlen rät. Beim Zahlen geht die Tafel auf, der Stempel knallt auf die Karte, der Verpächter bedankt sich, und der nächste
+   Einsatz ist der erste Abend dort. Wer gerade die Ladeliste oder das Menü offen hat, liest den Dank, sobald er es schliesst.
 5. **Einsteigen.** Wer auf der Rampe steht, ist bereit. Wer trödelt, wird hineingetragen oder hineingeworfen. Sind alle drin, zählt
    der Wagen von drei herunter und fährt ab. Dasselbe tut der Knopf «Ich bin bereit» (allein: «Schicht starten», Taste Enter).
 6. **Zurück.** Nach der Zeitung geht es wieder in die Halle, und an der Tafel hängt der nächste Einsatz.
