@@ -68,6 +68,8 @@ export class Physik {
     this.w.createCollider(form.setDensity(700).setFriction((o.reibung ?? 0.6) * WELT.reibung).setRestitution(o.sprung ?? 0.14), b); const gross = massstab(st.v); if (st.z === 'karotte' && !st.s.length) this.w.createCollider(R.ColliderDesc.cuboid(0.035 * gross, 0.016 * gross, 0.016 * gross).setTranslation((0.155 * [1, 0.9, 1.1][st.v % RIESE] + 0.035) * gross, 0, 0).setDensity(30).setFriction(0.4), b);      // das Kraut
     const e = { b, st, alter: 0 }; this.koerper.set(st.i, e); return e;
   }
+  /** Unsichtbare Wände: bis hierhin sieht man. l: [[x0, x1, z0, z1], …] */
+  zaun(l) { for (const [x0, x1, z0, z1] of l) this.w.createCollider(R.ColliderDesc.cuboid((x1 - x0) / 2, 0.4, (z1 - z0) / 2).setTranslation((x0 + x1) / 2, 0.2, (z0 + z1) / 2).setFriction(0.1).setRestitution(0.1), this.fest); }
   weg(i) { const e = this.koerper.get(i); if (e) { this.w.removeRigidBody(e.b); this.koerper.delete(i); } }
   lage(e) { const p = e.b.translation(), q = e.b.rotation(); e.st.p = [p.x, p.y, p.z]; e.st.q = [q.x, q.y, q.z, q.w]; return e.st; }
   /** So oft wird in einem Sechzigstel gerechnet. Was gedreht durch die Luft fliegt, schlägt mit einer Kante auf: Bei nur einem Schritt taucht es bis zu 4 cm in den Boden ein, bei vieren sieht man nichts mehr. Viele Stücke sind klein und tauchen kaum ein: dort wird gröber gerechnet, und ebenso, wenn das Gerät nicht nachkommt (grob). */

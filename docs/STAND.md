@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 22.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 23.
 
 | Teil | Stand |
 |---|---|
@@ -15,6 +15,7 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 22.
 | **Lagerhalle** (Version 17): Lobby zum Herumlaufen, sieben Küchengeräte kaufen, drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
 | **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19), Versuch 3 «Halten Sie mal!» und Versuch 4 «Das war nur der Zug» (Version 21) | spielbar, von Moritz noch nicht gespielt |
 | **Gekocht wird von Hand** (Version 22): alle Minispiele, immer. Abgekürzt sind nur die Wege | fertig |
+| **Flambierbrenner, Pfeffermühle und Silberhaube** (Version 23): drei neue Geräte, die Teller teurer machen, bis etwas schiefgeht | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -24,6 +25,18 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 22.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 23 (23.12.2026)
+
+Regeln: `docs/SPIELREGELN.md` («Feilschen und Luxus»), warum so: `docs/ENTSCHEIDUNGEN.md`.
+
+- [x] **Flambierbrenner** (520 Franken): Solange man die Flamme auf einen Teller hält, wird er fliessend teurer, bis zum Doppelten. Irgendwann springt sie über, und die Mütze des nächsten Kochs brennt. Wer
+      brennt, rennt; wer dabei noch einen Teller zum Gast bringt, serviert flambiert, und die Leute klatschen
+- [x] **Pfeffermühle** (320 Franken): 1,60 Meter hoch. «Sagen Sie halt.» Er sagt es nie, jede Umdrehung kostet mehr, und irgendwann niest er: Das Essen hat der Koch im Gesicht, die Schlange liegt am Boden,
+      und alle rufen «Gesundheit!». Quer über der Schulter getragen räumt sie ab, wer im Weg steht
+- [x] **Silberhaube** (160 Franken): Ein Koch setzt sich darunter und serviert sich selber. Einer nach dem andern kommt schauen, und mit «BUH!» fallen alle um. Wer zu lange wartet, wird aufgedeckt
+- [x] Alle drei stehen in der Lagerhalle im Regal, drei Geräte kommen mit. An einem Teller zählen alle zusammen (Hummer, Trüffel, Flamme, Pfeffer)
+- [x] Im Speisewagen hat ein abgeschnittenes Stück Torte jetzt Rahm, Kirsche und Creme wie die Torte selbst
 
 ## Neu in Version 22 (23.12.2026)
 
@@ -42,6 +55,12 @@ Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
 - [x] Behoben: Im Ochsen, in der Berghütte und im Speisewagen ging die Zeitung nicht auf, wenn jemand einen Titel bekam, den es nur dort gibt. «Halten Sie mal!» blieb beim ersten Verkauf stehen
 - [x] Behoben: Volle Töpfe, volle Bretter, Reste in Pfannen und Gemüse in der Spüle konnten eine Küche blockieren, ohne dass der goldene Pfeil half. Auf einem vollen Brett sagt das Spiel jetzt,
       warum kein Schnitt mehr geht. An der Raststätte sind drei Nischen zu, aus denen man kaum mehr herauskam
+- [x] Behoben: Zu zweit verdeckt der Kollege, der vor der Station steht, die Arbeit nicht mehr mit seiner Kochmütze. Wer beim Anrichten mit `E` nur kurz weggeht, hat den Teller nicht für fertig
+      erklärt. Was beim Zumachen noch durch die Luft fliegt, fällt fertig hin. Grosse Ansagen stehen im Minispiel klein am oberen Rand
+- [x] Nachtrag vom selben Tag: Beim Schneiden rutscht nichts mehr aus dem Bild. Von einem Stück lassen sich beliebig viele dünne Scheiben abschneiden (vorher war nach 14 Schnitten Schluss). Steht jemand
+      sechs Sekunden still, nimmt er dem Pfeil der anderen keine Arbeit mehr weg. Teller, die niemand mehr will, räumt der Pfeil vom vollen Pass. Geprüft in `test/pfeil.test.mjs`
+- [x] Behoben: Wer sehr fein schneidet, steckt nicht mehr fest. Auf einen Teller passen jetzt 40 Stücke, gezählt wird beim Pfeil eine Portion statt der ganze
+      Haufen, und ist auf keinem Brett mehr ein Schnitt möglich, führt er zu dem, was weg kann. Auch Fertiges neben Rohem auf demselben Brett schickt niemanden mehr im Kreis
 
 ## Neu in Version 21: ZACK! (23.12.2026)
 
@@ -78,8 +97,8 @@ Nach einer Idee von Moritz: Geräte machen Gerichte möglich, die unverschämt v
 - [x] Zeitung: der teuerste Teller der Schicht mit Bild und Rekord, was das Geld als Nächstes kann, und «Gleich noch eine Schicht!» ohne den Umweg über die Halle
 - [x] Startseite: «Von vorn anfangen» (fragt nach; Name, Titel und Rekorde bleiben)
 - [x] Preise weiter oben angehoben: Ein Teller im Finale kostet jetzt 50 bis 145 Franken, die Brautmutter zahlt eine richtige Pauschale
-- [x] Neue Sammlung `luxus` aus Blender: goldener Servierwagen, Hummerkiste, Trüffelhobel und Trüffel (Flambierbrenner, Silberhaube, Pfeffermühle und Tischglocke
-      sind auch schon gebaut, haben aber noch keine Aufgabe)
+- [x] Neue Sammlung `luxus` aus Blender: goldener Servierwagen, Hummerkiste, Trüffelhobel und Trüffel (Flambierbrenner, Silberhaube und Pfeffermühle
+      haben ihre Aufgabe seit Version 23, die Tischglocke noch keine)
 
 ## Neu in Version 19: Das Wanderschnitzel (22.12.2026)
 

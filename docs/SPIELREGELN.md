@@ -265,6 +265,7 @@ ist. Dazu rechnet sie vor, was bis zum nächsten Ort noch fehlt. Von der Zeitung
 
 Laufen (WASD, Pfeile oder Daumen), `E` die naheliegende Aktion, `F` die zweite, `Q` packen, werfen und plagen, `Leertaste` Anlauf,
 `T` rufen (sieben Rufe, der letzte ist «BUH!»), `Esc` Menü. Der goldene Pfeil zeigt, was gerade am meisten hilft. Er ist nur ein Vorschlag und lässt sich ausschalten.
+Zu mehreren teilt er die Arbeit auf. Wer sechs Sekunden lang nichts tut (`RUHT`), zählt dabei nicht mit: Dann zeigt er den anderen auch, was sonst an dieser Station bliebe.
 
 **Ich-Sicht** (Vorgabe; `V` oder das Menü schaltet zum Blick von oben und zurück): Die Maus dreht den Blick, man läuft mit WASD dorthin,
 wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maustaste = `E`, rechte = `Q`. Bedient wird, was man ansieht.
@@ -297,14 +298,14 @@ Vom Vorrat bis zum Gast sind das sechs bis acht Druck auf `E` und zwei bis vier 
 - **Warm halten:** Nimmt jemand eine Portion heraus, geht die Platte aus, sobald der Rest gar ist. Kommt Neues dazu, rückt das Fertige an den Rand. Was noch niemand angerührt
   hat, brät weiter und wird schwarz.
 - **Doppelklick:** Zweimal schnell am selben Ort zählt einmal. Wer während eines Handgriffs schon am nächsten Ort drückt, kommt gleich danach dran.
-- **Im Weg:** Reste in einer Pfanne, Gemüse in der Spüle, volle Bretter: Der goldene Pfeil zeigt darauf, bevor jemand davorsteht und nicht weiterkommt.
+- **Im Weg:** Reste in einer Pfanne, Gemüse in der Spüle, volle Bretter, Teller auf dem vollen Pass, die niemand mehr will: Der goldene Pfeil zeigt darauf, bevor jemand davorsteht und nicht weiterkommt.
 
 ## Minispiele
 
 Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Knopf nimmt sie einem ab.
 
 - **Schneiden:** Das Messer folgt der Maus oder dem Finger. Ein Zug ist ein Schnitt, genau dort, wo man zieht. Stücke kullern
-  weg und können vom Brett fallen. Die Klinge steht steil nach unten dicht über dem, was darunter liegt: Wo sie schwebt, wird
+  weg und rutschen auch neben das Brett, aber nur so weit, wie man sie sieht und mit der Klinge noch hinkommt. Die Klinge steht steil nach unten dicht über dem, was darunter liegt: Wo sie schwebt, wird
   geschnitten (seit Version 15 ohne gestrichelte Linie). Der Griff zeigt immer zu einem hin, von welcher Seite man auch ans Brett tritt.
   Wer mit voller Wucht zuhaut («ZACK!»), dem springt manchmal ein Stück davon (22 %, sobald fünf Stücke daliegen, `SPRUNG`): am ehesten einem Kollegen an den Kopf, sonst in eine
   Pfanne, einen Topf, den Abfalleimer oder auf den Boden. Wer beide Hände frei hat, fängt es.
@@ -313,11 +314,11 @@ Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Kn
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».
   Wenden klappt fast immer (95 bis 100 %): Der Wurf wird vorausgerechnet, bis eine hellere Seite unten liegt. Schwenken bleibt Glückssache.
 - **Kochen:** umrühren und salzen, am Schluss ebenfalls «Herausnehmen». 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
-- **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht.
+- **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht. Fertig ist der Teller erst mit «Anrichten fertig» (oder Enter). `Esc`, `E` oder «Zurück»: Man tritt nur zurück, und alles bleibt liegen.
   Mit dem Saucenspender (gekauft) gibt es ein fünftes Werkzeug: ein Druck, eine Portion.
   Liegt alles auf dem Teller, was bestellt ist, gilt er auch ohne dieses Minispiel als angerichtet.
   Oben steht, was ihm noch auffallen würde. **Das kostet hier noch nichts**, es zählt erst am Tisch.
-- **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen.
+- **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen. Wäscht schon jemand, stellt man ihm sein Geschirr dazu.
 - **Einschenken** (am Tisch, siehe «Wein»): Die Flasche folgt der Maus oder dem Finger, Halten kippt sie. Ein dünner Strahl fällt fast
   senkrecht, ein kräftiger schiesst über das Glas hinaus, und eine volle Flasche läuft früher als eine fast leere.
 

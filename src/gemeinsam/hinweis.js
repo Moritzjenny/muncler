@@ -50,9 +50,10 @@ const dran = (z, o) => o.l.length > 0 && o.l.every((t) => soweit(t, o.teil, brat
 const herde = (teil, z) => (teil.art === 'gekocht' ? PLAN.TOEPFE : teil.art !== 'gebraten' ? [] : ZUTATEN[teil.z].fleisch ? PFANNEN : [...fritteusen(z), ...PFANNEN]);
 
 // ---------- Der Plan: was gehört zu welcher Bestellung? ----------
-export function planen(z) {
+/** fuer: aus der Sicht dieses Kochs. Was ein anderer in der Hand hat, der seit einer Weile nur dasteht (ruht), fehlt dann noch */
+export function planen(z, fuer) {
   amOrt(z.ort);
-  const koeche = Object.values(z.sp).filter((s) => s.da), best = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').sort((a, b) => (a.seit || 0) - (b.seit || 0)).map((g) => ({ g, r: rezept(g), teller: null, offen: [] }));
+  const koeche = Object.values(z.sp).filter((s) => s.da && (!fuer || !s.ruht || s.id === fuer.id)), best = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').sort((a, b) => (a.seit || 0) - (b.seit || 0)).map((g) => ({ g, r: rezept(g), teller: null, offen: [] }));
   for (let i = best.length - 1; i >= 0; i--) if (GERICHTE[best[i].g.gericht].caquelon) best.splice(i, 1);      // Berghütte: Das Fondue kommt nicht auf einen Teller. Was dafür zu tun ist, sagt huetteAufgaben
   // Teller: die vollsten zuerst, bei gleich vollen zählt, wer länger wartet
   const hat = (t, teil) => menge(von(t.teile, teil.z)) >= 0.35, wert = (t, r) => { if (t.teile.some((x) => !r.teile.some((y) => y.z === x.z))) return -1; const da = r.teile.filter((x) => hat(t, x)), n = da.length; return (n === r.teile.length ? 9 : n) + (0.4 * da.filter((x) => bereit(von(t.teile, x.z), x)).length) / r.teile.length; };      // steht dieselbe Zutat in zwei Bestellungen (Steak Nature und Tatar), gehört der Teller zu der, für die sie richtig zubereitet ist
@@ -82,7 +83,7 @@ function geht(z, sp, l, plan) {
   return neu;
 }
 /** Alle Aufgaben, wichtigste zuerst: { ziel, a, text, was } */
-export function aufgaben(z, sp, plan = planen(z)) {
+export function aufgaben(z, sp, plan = planen(z, sp)) {
   const l = [], h = sp.hand, dazu = (ziel, a, text, was, sonst) => l.push({ ziel, a, text, was, sonst }), frei = (id) => !z.gef[id].wer || z.gef[id].wer === sp.id;
   if (z.phase !== 'abend') return l; if (h?.art === 'koch' || h?.art === 'gast') return l;
   if (h?.art === 'muehle') return muehleAufgaben(z, dazu), l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a));
@@ -129,7 +130,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   if (sp.raum !== 's') weinHolen(); if (zapf && sp.raum !== 's' && !dringend) zapfen();
   if (!h) abwasch(z, dazu, frei, ohneTeller); if (!besuch) putzen(z, sp, dazu);
   if (h?.art === 'scherben') dazu('muell', 'weg', 'Scherben in den Müll', 'weg');
-  const drecks = h?.art === 'stuecke' && h.teile.some((t) => t.d >= 0.1); if (h?.art === 'stuecke' && (wartet || drecks)) { if (istGanz(h) && !drecks) dazu(PLAN.VORRAT[h.teile[0].z], 'zurueck', 'Das braucht gerade niemand: zurücklegen', 'weg'); else dazu('muell', 'weg', 'Das braucht niemand mehr: in den Müll', 'weg'); }
+  const drecks = h?.art === 'stuecke' && h.teile.some((t) => t.d >= 0.1); if (h?.art === 'stuecke' && (wartet || drecks)) { if (istGanz(h) && !drecks) dazu(PLAN.VORRAT[h.teile[0].z], 'zurueck', 'Das braucht gerade niemand: zurücklegen', 'weg'); else dazu('muell', 'weg', zuViele(h.teile) ? 'So viel auf einmal braucht niemand: in den Müll' : 'Das braucht niemand mehr: in den Müll', 'weg'); }
   if (z.fahrt) fahrtAufgaben(z, sp, plan, dazu, frei, true);      // Speisewagen: was warten kann (die Kanne holen, bevor die Torte am Tisch ist)
   if (h?.art === 'mopp' && !Object.keys(z.pfuetzen).length) dazu('mopp', 'zurueck', 'Mopp zurückhängen', 'weg'); if (h?.art === 'wein' && !(genug(h) && gleich)) dazu('wein', 'zurueck', genug(h) ? 'Wein zurückstellen' : h.rest > 0 ? 'Flasche fast leer: zurück zum Weinwagen' : 'Leere Flasche zurück zum Weinwagen', 'weg');      // schaut der durstige Gast gerade auf seinen Teller, wartet man kurz daneben
   huetteAufgaben(z, sp, dazu, frei, true);      // Berghütte: was Zeit hat (Holz von draussen, das leere Caquelon)
@@ -157,6 +158,7 @@ function mensa(z, sp, dazu, frei) {
     return;
   }
   if (h?.art === 'mopp') { putzen(z, sp, dazu, true); if (!Object.keys(z.pfuetzen).length) dazu('mopp', 'zurueck', 'Mopp zurückhängen', 'weg'); return; }
+  if (h?.art === 'loescher') dazu('loescher', 'zurueck', 'Löscher zurückhängen', 'weg');
   if (h) return;
   // Zuerst, was gleich schiefgeht: Wer kippt, bleibt dabei, bis die Schale voll ist, und was ansetzt, brennt an
   const genug = (b) => b.n >= K.schale - K.fluss * 0.5;      // jetzt loslassen: Der Kessel läuft noch einen Moment nach
@@ -208,15 +210,21 @@ function putzen(z, sp, dazu, nass) {
   if (z.hummer.los && !h && z.hummer.raum === sp.raum && regeln(z.ort).hummer && !z.hummer.heim) dazu('h', 'fangen', 'Hummer einfangen!', 'hummer'); wischen();
 }
 
+/** Die Plätze am Pass, auf denen gerade kein Teller steht */
+const pass = (z, frei) => PLAN.PASS.filter((id) => !z.gef[id].teller && frei(id));
 /** Ein freier Platz zum Anrichten. lieber: dieser, wenn er frei ist (an der Schiene der, vor dem der Gast steht) */
 const passFrei = (z, frei, lieber) => (lieber && !z.gef[lieber].teller && frei(lieber) ? lieber : PLAN.PASS.find((id) => !z.gef[id].teller && frei(id)));
 const platz = (z, frei, n) => { const l = PLAN.BRETTER.filter((id) => frei(id) && (!z.gef[id].teile.length || z.gef[id].teile.length + n < MAX_TEILE - 3)); return l.find((id) => !z.gef[id].teile.length) || l[0]; };
 /** Sind beide Bretter so voll, dass nichts Neues mehr daraufpasst? dort, n: Und wenn noch n Stücke dorthin kämen? */
 const voll = (z, dort, n) => PLAN.BRETTER.every((id) => z.gef[id].teile.length + (id === dort ? n : 0) + 10 >= MAX_TEILE - 3);
-/** Beide Bretter voll mit Resten: weg damit, was niemand bestellt hat, am liebsten der grösste Haufen */
-const bretterRaeumen = (z, plan, dazu, frei) => { const l = PLAN.BRETTER.filter(frei).flatMap((id) => sorten(z.gef[id].teile).filter((x) => !plan.best.some((b) => b.offen.some((o) => o.q?.wo === id && o.q.z === x))).map((x) => ({ id, x, n: von(z.gef[id].teile, x).length }))).sort((a, b) => b.n - a.n)[0]; if (l) dazu(l.id, 'nehmen' + nur(z, { wo: l.id, z: l.x }), `Die Bretter sind voll: ${N(l.x)} wegräumen`, 'nehmen'); };
+/** So viele Stücke, dass auch auf einem leeren Brett kein Schnitt mehr geht */
+const zuViele = (l) => l.length >= MAX_TEILE - 3;
+/** Liegt etwas, das noch einmal unters Messer muss, auf einem Brett, auf dem kein Schnitt mehr geht? */
+const klemmt = (z, plan) => plan.best.some((b) => b.offen.some((o) => PLAN.BRETTER.includes(o.q?.wo) && zuGross(o.l, o.teil) && !schnittplatz(z, o.q.wo)));
+/** Beide Bretter voll mit Resten: weg damit, was niemand bestellt hat, am liebsten von diesem Brett (hier), sonst der grösste Haufen */
+const bretterRaeumen = (z, plan, dazu, frei, hier) => { const l = PLAN.BRETTER.filter(frei).flatMap((id) => sorten(z.gef[id].teile).filter((x) => !plan.best.some((b) => b.offen.some((o) => o.q?.wo === id && o.q.z === x))).map((x) => ({ id, x, n: von(z.gef[id].teile, x).length }))).sort((a, b) => (b.id === hier) - (a.id === hier) || b.n - a.n)[0]; if (l) dazu(l.id, 'nehmen' + nur(z, { wo: l.id, z: l.x }), `Die Bretter sind voll: ${N(l.x)} wegräumen`, 'nehmen'); };
 /** Haben die Stücke l (oder eines, wenn es sie noch nicht gibt) in diesem Topf Platz? Was dem ersten angefangenen Gericht noch fehlt, muss danach auch noch hinein */
-const topfPlatz = (z, plan, id, teil, l) => { const nochNicht = (o) => o.teil.art === 'gekocht' && o.q?.wo !== id, erster = plan.best.find((b) => b.offen.some((o) => o.q?.wo === id) && b.offen.some(nochNicht)); return z.gef[id].teile.length + (l?.length || 1) + (erster?.offen || []).filter((o) => nochNicht(o) && o.teil.z !== teil.z).reduce((a, o) => a + (o.l.length || o.teil.stuecke), 0) <= MAX_TEILE; };
+const topfPlatz = (z, plan, id, teil, l) => { const nochNicht = (o) => o.teil.art === 'gekocht' && o.q?.wo !== id, erster = plan.best.find((b) => b.offen.some((o) => o.q?.wo === id) && b.offen.some(nochNicht)); const so = (t, q) => (q?.length ? Math.min(q.length, eine(q, t).length || q.length) : 0); return z.gef[id].teile.length + (so(teil, l) || 1) + (erster?.offen || []).filter((o) => nochNicht(o) && o.teil.z !== teil.z).reduce((a, o) => a + (so(o.teil, o.l) || o.teil.stuecke), 0) <= MAX_TEILE; };      // so: Hinein kommt eine Portion, nicht der ganze Haufen
 /** Ein Herd für diesen Teil des Rezepts. l: die Stücke, wenn es sie schon gibt. Zu Fertigem, auf das noch jemand wartet, kommt nichts Rohes: Sonst wird es schwarz */
 export const herdFrei = (z, plan, frei, teil, l) => {
   const wartet = (id) => plan.best.some((b) => b.offen.some((o) => o.q?.wo === id && dran(z, o))), flach = (t) => { const k = koerper(t), [a, b] = [0, 1, 2].map((i) => k.max[i] - k.min[i]).sort((x, y) => y - x); return a * b; };
@@ -240,9 +248,9 @@ function wohin(z, sp, plan, l, frei) {
     const werden = regeln(z.ort).flink ? [] : fuer.filter((o) => zuGross(o.l, o.teil)).map((o) => o.teil.stuecke), eng = (x, n) => z.gef[x].teile.length > 0 && z.gef[x].teile.length + n > MAX_TEILE, hacken = PLAN.BRETTER.filter((x) => frei(x) && schnittplatz(z, x, l.length) && !eng(x, werden[0] || 0)), grob = hacken.length > 0 && fuer.find((o) => zuGross(o.l, o.teil)); if (grob) for (const id of naheBei(z, sp, hacken).sort((a, b) => eng(a, werden.reduce((x, y) => x + y, 0)) - eng(b, werden.reduce((x, y) => x + y, 0)))) aus.push([id, 'zack', `ZACK! ${ZUTATEN[grob.teil.z].mehr || N(grob.teil.z)} schneiden`, 'schneiden'], [id, 'hand', `${N(grob.teil.z)} von Hand schneiden`, 'schneiden']);
     for (const o of [...fuer, ...auch.filter((x) => !fuer.includes(x) && !zuGross(x.l, x.teil))]) if (!grob && !zuGross(o.l, o.teil) && o.teil.art !== 'roh' && !gut(o)) { const k = herdFrei(z, plan, frei, o.teil, o.l); if (k) aus.push([k, 'ablegen', `${N(o.teil.z)} ${ins(k)}`, 'ablegen']); }
     if (z.stapel > 0) for (const id of naheBei(z, sp, PLAN.BRETTER.filter((x) => frei(x) && passt(z.gef[x].teile, l)))) if (fuer.some((o) => !o.b.teller && o.b.offen.every((x) => (x.q ? (x.q.wo === id || (x.q.wo === 'hand' && x.q.wer === sp.id)) && x.l.every((t) => soweit(t, x.teil)) : ZUTATEN[x.teil.z].fertig)))) aus.push([id, 'tellern', `${N(s[0])} gleich auf einen Teller`, 'teller']);      // Rohes ist nach dem Hieb fertig
-    const dazu = brett && PLAN.BRETTER.find((id) => frei(id) && passt(z.gef[id].teile, l) && fuer.some((o) => gut(o) && o.b.offen.some((x) => x.q?.wo === id && bereit(x.l, x.teil)))); const ueber = brett && voll(z, brett, l.length) && fuer.every((o) => PLAN.BRETTER.some((id) => reicht(taugt(z.gef[id].teile, o.teil), o.teil))); if (brett && !ueber) aus.push([dazu || brett, 'ablegen', `${N(s[0])} kurz aufs Brett legen`, 'ablegen']);      // dazu: zu dem, was auf denselben Teller kommt, dann ist es nachher ein Griff. ueber: Die Bretter sind voll, und davon liegt dort noch genug. Das hier ist der Rest, den man eben weggeräumt hat
+    const dazu = brett && PLAN.BRETTER.find((id) => frei(id) && passt(z.gef[id].teile, l) && fuer.some((o) => gut(o) && o.b.offen.some((x) => x.q?.wo === id && bereit(x.l, x.teil)))); const ueber = brett && voll(z, brett, l.length) && fuer.every((o) => PLAN.BRETTER.some((id) => reicht(taugt(z.gef[id].teile, o.teil), o.teil))); if (brett && !ueber && !(zuViele(l) && fuer.every((o) => zuGross(o.l, o.teil)))) aus.push([dazu || brett, 'ablegen', `${N(s[0])} kurz aufs Brett legen`, 'ablegen']);      // dazu: zu dem, was auf denselben Teller kommt, dann ist es nachher ein Griff. ueber: Die Bretter sind voll, und davon liegt dort noch genug. Das hier ist der Rest, den man eben weggeräumt hat
     if (!brett && z.stapel > 0) { const o = fuer.find((x) => !x.b.teller && gut(x)), p = o && passFrei(z, frei); if (p) aus.push([p, 'tellern', `${N(o.teil.z)} auf einen Teller, am Pass`, 'teller']); }      // Die Bretter sind voll
-  } else if (brett && plan.best.length && !istGanz({ art: 'stuecke', teile: l }) && !schwarz(l) && !ZUTATEN[s[0]].fertig && aufDerKarte(z, l) && !voll(z, brett, l.length)) aus.push([brett, 'ablegen', `${N(s[0])} aufs Brett: Das reicht für den Nächsten`, 'ablegen']);
+  } else if (brett && plan.best.length && !istGanz({ art: 'stuecke', teile: l }) && !schwarz(l) && !ZUTATEN[s[0]].fertig && aufDerKarte(z, l) && !voll(z, brett, l.length) && !klemmt(z, plan)) aus.push([brett, 'ablegen', `${N(s[0])} aufs Brett: Das reicht für den Nächsten`, 'ablegen']);
   return aus;
 }
 /** Mit einem sauberen Teller in der Hand: reihum, bis alles darauf ist, dann zum Gast */
@@ -256,9 +264,10 @@ function mitTeller(z, sp, plan, dazu, frei) {
   }
   if (b) {
     for (const o of b.offen) if (o.q && o.q.wo !== 'hand' && frei(o.q.wo) && dran(z, o)) dazu(o.q.wo, 'portion', `${N(o.teil.z)} auf den Teller`, 'teller');
-    for (const { teil, q } of b.offen) if (!q && ZUTATEN[teil.z].fertig) dazu(PLAN.VORRAT[teil.z], 'auflegen' + (teil.z === 'apfelmus' ? (b.g.wunsch === 'drauf' ? ':drauf' : ':daneben') : ''), `${N(teil.z)} dazu${teil.z === 'apfelmus' ? (b.g.wunsch === 'drauf' ? ', mitten drauf' : ', daneben') : ''}`, 'teller');
+    for (const { teil, q } of b.offen) if (!q && ZUTATEN[teil.z].fertig && (h.teile.length || p || b.offen.length < 2)) dazu(PLAN.VORRAT[teil.z], 'auflegen' + (teil.z === 'apfelmus' ? (b.g.wunsch === 'drauf' ? ':drauf' : ':daneben') : ''), `${N(teil.z)} dazu${teil.z === 'apfelmus' ? (b.g.wunsch === 'drauf' ? ', mitten drauf' : ', daneben') : ''}`, 'teller');
   }
-  if (p) dazu(p, 'abstellen', 'Teller abstellen, Hände frei machen', 'teller'); else if (!h.teile.length) dazu('teller', 'zurueck', 'Teller zurückstellen', 'weg'); else if (plan.best.length) dazu('muell', 'weg', 'Teller leeren, den braucht niemand mehr', 'weg');
+  if (!b && h.teile.length && pass(z, frei).length < 2 && plan.best.some((x) => !x.teller)) dazu('muell', 'weg', 'Teller leeren, den braucht niemand mehr', 'weg');      // der letzte freie Platz am Pass gehört dem, worauf jemand wartet
+  if (p) dazu(p, 'abstellen', 'Teller abstellen, Hände frei machen', 'teller'); else if (!h.teile.length) dazu('teller', 'zurueck', 'Teller zurückstellen', 'weg'); else if (plan.best.length) dazu('muell', 'weg', b ? 'Der Pass ist voll: Teller leeren' : 'Teller leeren, den braucht niemand mehr', 'weg');
 }
 /** Nimmt man das einfach aus dem Vorrat? (Die Torte im Speisewagen nicht: Von der schneidet man) */
 const schale = (x) => STATIONEN[PLAN.VORRAT[x]]?.art === 'vorrat';
@@ -275,6 +284,7 @@ function kochen(z, sp, plan, dazu, frei) {
   const entlasten = (teil, l, b) => { const zuerst = plan.best.slice(0, plan.best.indexOf(b) + 1); for (const id of PLAN.TOEPFE.filter(frei)) { const g = z.gef[id], x = g.feuer || topfPlatz(z, plan, id, teil, l) ? null : sorten(g.teile).map((y) => ({ y, n: von(g.teile, y).length - zuerst.flatMap((x) => x.offen).filter((o) => o.q?.wo === id && o.q.z === y).reduce((a, o) => a + o.l.length, 0) })).sort((a, b) => b.n - a.n)[0]; if (x?.n > 2) dazu(id, 'nehmen' + nur(z, { wo: id, z: x.y }), `Der Topf ist voll: ${N(x.y)} herausnehmen`, 'nehmen'); } };
   /** Kein Herd mehr frei, und in einer Pfanne liegt nur, was niemand braucht: heraus damit */
   const pfanneRaeumen = (teil) => { const id = herde(teil, z).find((x) => PFANNEN.includes(x) && frei(x) && !z.gef[x].feuer && z.gef[x].teile.length && z.gef[x].teile.every((t) => t.k > 0.5) && !plan.best.some((b) => b.offen.some((o) => o.q?.wo === x))); if (id) dazu(id, 'nehmen', `Den Rest aus der Pfanne nehmen: ${N(z.gef[id].teile[0].z)} braucht gerade niemand`, 'weg'); };
+  if (pass(z, frei).length < 1 && plan.best.some((b) => !b.teller)) { const alt = plan.teller.find((p) => p.wo !== 'hand' && !p.b && frei(p.wo)); if (alt) dazu(alt.wo, 'nehmen', 'Den Teller will niemand: Der Pass ist voll', 'teller'); }
   for (const id of PLAN.TOEPFE) { const g = z.gef[id]; if (!g.teile.length || !frei(id) || g.ruhe <= HERD.ueberkochen * 0.62) continue; if (aufDerKarte(z, g.teile)) dazu(id, 'ruehren', 'Umrühren, sonst kocht es über!', 'kochen'); else dazu(id, 'nehmen', 'Den Rest aus dem Topf nehmen: Das reicht für niemanden', 'weg'); }
   for (const id of PFANNEN) { const g = z.gef[id], t = !g.feuer && g.hitze && frei(id) && g.teile.find((x) => x.z !== 'spiegelei' && wendet(x, plan.best.some((b) => b.g.wunsch === 'dunkel' && b.offen.some((o) => o.l.includes(x))))); if (t) dazu(id, 'wenden', `${N(t.z)} wenden: Unten ist es golden`, 'kochen'); }
   for (const b of plan.best) { const l = b.offen.filter((o) => da(o) && brater(z).includes(o.q.wo) && z.gef[o.q.wo].hitze && o.l.some((t) => Math.max(...t.b) > GAR.eilt)); if (l.length) sammeln(b, l); }      // Wird es gleich schwarz, wartet es nicht auf den Rest
@@ -296,7 +306,7 @@ function kochen(z, sp, plan, dazu, frei) {
       else if (pfanne && schlag(teil.vor)) dazu(q.wo, 'schlagen', `${N(teil.vor)}: das Ei aufschlagen`, 'kochen');
       else if (pfanne && teil.vor) { if (!zuGross(l, teil)) dazu(q.wo, 'druecken', `${N(teil.vor)}: die Kartoffel zusammendrücken`, 'kochen'); else if (platz(z, frei, l.length)) dazu(q.wo, 'nehmen' + nur(z, q), `${N(teil.z)} ist zu grob für eine ${N(teil.vor)}: noch einmal schneiden`, 'nehmen'); }
       else if (pfanne) continue;      // gewendet wird oben
-      else if (zuGross(l, teil) && q.wo !== 'schneider' && !schnittplatz(z, q.wo)) { if (PLAN.BRETTER.some((x) => x !== q.wo && frei(x) && (!z.gef[x].teile.length || schnittplatz(z, x, Math.max(von(z.gef[q.wo].teile, q.z).length, teil.stuecke))))) dazu(q.wo, 'nehmen' + nur(z, q), `Das Brett ist voll: ${N(teil.z)} aufs andere`, 'nehmen'); else if (voll(z)) raeumen(); }      // Auf dem Brett liegt so viel, dass kein Schnitt mehr geht
+      else if (zuGross(l, teil) && q.wo !== 'schneider' && !schnittplatz(z, q.wo)) { if (zuViele(von(z.gef[q.wo].teile, q.z))) dazu(q.wo, 'nehmen' + nur(z, q), `${N(teil.z)}: So viele Stücke, da geht kein Schnitt mehr`, 'nehmen'); else if (PLAN.BRETTER.some((x) => x !== q.wo && frei(x) && (!z.gef[x].teile.length || schnittplatz(z, x, Math.max(von(z.gef[q.wo].teile, q.z).length, teil.stuecke))))) dazu(q.wo, 'nehmen' + nur(z, q), `Das Brett ist voll: ${N(teil.z)} aufs andere`, 'nehmen'); else bretterRaeumen(z, plan, dazu, frei, q.wo); }      // Auf dem Brett liegt so viel, dass kein Schnitt mehr geht
       else if (zuGross(l, teil) && (q.wo === 'schneider' || schnittplatz(z, q.wo))) { if (q.wo === 'schneider') dazu(q.wo, 'nehmen', `${N(teil.z)} aus der Schneidemaschine nehmen`, 'nehmen'); else dazu(q.wo, 'zack', `ZACK! ${N(teil.z)} schneiden`, 'schneiden'); dazu(q.wo, 'mini', `${N(teil.z)} von Hand schneiden`, 'schneiden'); }
       else if (teil.art !== 'roh' && herdFrei(z, plan, frei, teil, l)) dazu(q.wo, q.wo === 'schneider' ? 'nehmen' + nur(z, q) : 'holen', `${N(teil.z)} vom Brett nehmen`, 'nehmen', 'nehmen' + nur(z, q)); else if (teil.art === 'gekocht') entlasten(teil, l, b); else if (teil.art === 'gebraten') pfanneRaeumen(teil);
     }
@@ -313,7 +323,7 @@ export function hinweis(z, sp, bisher = null) {
   if (z.ort === HALLE) return lagerHinweis(z, sp);
   { const v = regeln(z.ort).haken?.hinweis; if (v) return v(z, sp); }      // ein Versuch (proben/)
   if (sp.tut?.je) return null;      // mitten im Abwasch oder beim Schöpfen: stehen bleiben, es geht von selbst weiter
-  const plan = planen(z), da = Object.values(z.sp).filter((s) => s.da && !s.traeger).map((s) => (s.id === sp.id ? sp : s)), weg = new Set(), frei = [];
+  const plan = planen(z, sp), da = Object.values(z.sp).filter((s) => s.da && !s.traeger && (!s.ruht || s.id === sp.id)).map((s) => (s.id === sp.id ? sp : s)), weg = new Set(), frei = [];
   for (const s of da) { if (s.mini || s.tut?.je) { weg.add(s.mini || s.tut.z); continue; } if (!s.hand) { frei.push({ s, l: aufgaben(z, s, plan) }); continue; } const x = aufgaben(z, s, plan)[0]; if (s.id === sp.id) return x || null; if (x && !x.ziel.startsWith('pass')) weg.add(x.ziel); }
   const treu = (s, x) => (s.id === sp.id && bisher && x.ziel === bisher.ziel && x.a === bisher.a ? 1.2 : 0);
   while (frei.length) {

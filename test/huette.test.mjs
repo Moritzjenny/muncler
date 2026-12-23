@@ -326,6 +326,14 @@ test('Berghütte: Der Hinweis führt vom Feuer über Kartoffel und Ei bis zur Gl
   f.s.hand = fondue(); soll('muell', 'weg', /niemand/); amOrt(FINALE);
 });
 
+test('Fondue: Auch wer den Käse sehr fein schneidet, bringt das Brot noch ins Körbchen', () => {
+  const { k, z, s } = huette(1, 2); still(k); const c = z.gef.caquelon; z.gef.ofen.holz = 2; laufe(k, 0.1);
+  s.hand = { art: 'stuecke', teile: klein('kaese', 26) }; tu(k, 'caquelon', 'ablegen'); assert.equal(c.teile.length, 26);
+  s.hand = { art: 'stuecke', teile: klein('kaese', 1) }; assert.deepEqual(bietet(k, 'caquelon'), [], 'mehr Käse hat nicht Platz');
+  s.hand = { art: 'stuecke', teile: klein('brot', 8) }; tu(k, 'caquelon', 'ablegen'); assert.equal(c.brot.length, 8); assert.equal(s.hand, null);
+  for (const x of c.teile) x.k = 0.95; tu(k, 'caquelon', 'nehmen'); assert.equal(s.hand.teile.length, 34); assert.equal(c.teile.length + c.brot.length, 0);
+});
+
 test('Berghütte: Nach dem zweiten Tag geht die Laufbahn weiter, die Zeitung heisst «Gipfel-Bote», und sie kündigt das Fondue an', () => {
   const dann = naechsteStufe(11), wo = stufe(dann); assert.ok(dann > 11 && ORTE[wo.ort].gebaut); const { k, z } = huette(1, 2); k.ausstatten({ bezahlt: [wo.ort] }); k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.ende.weiter, wo.ort); assert.equal(z.ende.ort, 'huette');
   assert.match(ORTE.huette.morgen[2], /Fondue/); assert.match(ORTE.huette.abschied, /Antrag/); assert.ok(ORTE.huette.ankunft.length > 60 && ORTE.huette.kniff); assert.equal(D.ZEILEN.zeitung, 'Gipfel-Bote');

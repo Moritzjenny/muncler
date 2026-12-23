@@ -247,7 +247,13 @@ export function koerper(st) {
   jedes.set(st.s, { z: st.z, v: st.v, k }); return k;
 }
 
+/** So viele Schnittflächen darf ein Stück haben */
 export const MAX_SCHNITTE = 14;
+/** Nur die Schnitte, von denen am Stück noch etwas zu sehen ist: Wer eine Scheibe nach der andern vom Rand schneidet, hat jedes Mal nur die letzte vor sich */
+function sichtbar(st) {
+  const e = koerper(st).flaechen.flatMap((f) => f.p), s = []; for (let i = 0; i < st.s.length; i += 4) { const n = einheit([st.s[i], st.s[i + 1], st.s[i + 2]]), d = st.s[i + 3] / D_TEILER; if (e.some((x) => punkt(n, x) > d - 1e-6)) s.push(st.s[i], st.s[i + 1], st.s[i + 2], st.s[i + 3]); }
+  if (s.length < st.s.length) st.s = s; return st;
+}
 /** Ist ein Stück dabei, das für dieses Gericht viel zu gross ist? teil: { stuecke, hoechst } aus dem Rezept */
 export const zuGross = (l, teil) => teil.stuecke > 1 && l.some((t) => koerper(t).anteil > (teil.hoechst || Math.max(0.5, 1.9 / teil.stuecke)));
 
@@ -260,7 +266,7 @@ export function zerteilen(st, n, d, mindest = 0.012) {
   const b = { ...st, s: [...st.s, -g[0], -g[1], -g[2], -ed], b: [...st.b] };
   const ka = koerper(a), kb = koerper(b);
   if (ka.anteil < mindest || kb.anteil < mindest) return null;
-  return [a, b];
+  return [sichtbar(a), sichtbar(b)];
 }
 
 /** Alle Eckpunkte (für die Physik-Hülle). */

@@ -150,7 +150,7 @@ const kitzeln = (k, s, nach, schon, runde) => { k.ereignis('kitzelt', { wer: s.i
 function kochNiest(k, id, schon, runde) {
   const z = k.z, s = z.sp[id]; if (!s?.da) return; if (!steht(s)) { if (s.liegt > 0) spaeter(k, s.liegt + 0.2, () => kochNiest(k, id, schon, runde)); return; }
   const h = s.hand, dx = Math.sin(s.w), dz = Math.cos(s.w), nah = Object.values(z.gaeste).filter((g) => g.raum === s.raum && steht(g)).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0];
-  k.ereignis('kochniest', { wer: id, raum: s.raum, runde, was: h?.art, chor: nah ? [[nah.id, 0.45]] : [] }); if (h && ['koch', 'gast'].includes(h.art)) { s.hand = null; k.neu('sp/' + id); k.fallen(s, h, s.x + dx * 0.7, s.z + dz * 0.7); } else if (h) fliegen(k, s, dx, dz, 1.9);
+  k.ereignis('kochniest', { wer: id, raum: s.raum, runde, was: h?.art, chor: nah ? [[nah.id, 0.45]] : [] }); if (z.haube?.wo === 'drauf' && z.haube.s === id) return k.befehl(id, { t: 'buh' }); if (h && ['koch', 'gast'].includes(h.art)) { s.hand = null; k.neu('sp/' + id); k.fallen(s, h, s.x + dx * 0.7, s.z + dz * 0.7); } else if (h) fliegen(k, s, dx, dz, 1.9);
   for (const o of k.koeche) if (o !== s && o.raum === s.raum && steht(o)) { const x = o.x - s.x, y = o.z - s.z, d = Math.hypot(x, y) || 1; if (d < 1.35 && (x * dx + y * dz) / d > 0.75) k.hinfallen(o, 'geniest', (x / d) * 3, (y / d) * 3, 1); }
   anstecken(k, s.raum, s.x, s.z, schon, runde + 1);
 }

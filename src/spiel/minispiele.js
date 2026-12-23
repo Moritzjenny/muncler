@@ -10,7 +10,7 @@ import { TABLETT, SCHALE } from '../gemeinsam/tablett.js';
 import { rezept, vorlage } from '../gemeinsam/wuensche.js';
 import { MAX_TEILE, hatGeraet, steht, bierArt } from '../gemeinsam/aktionen.js';
 import { makel, nenne } from '../gemeinsam/sicht.js';
-import { bratStand, allesGar } from '../gemeinsam/hinweis.js';
+import { bratStand, allesGar, vorstufe } from '../gemeinsam/hinweis.js';
 import { Physik, WELT } from './physik.js';
 import { PFANNE_H, GLASORT } from './welt.js';
 import { TELLERHOEHE, hatDressing, SauceNetz, saucenArt, zweiSaucen, petersilie, tellerNetz, stueckNetz, faerben, tablettNetz, aufTabletts, reibkaese } from './essen.js';
@@ -59,6 +59,11 @@ class Mini {
   zeiger() {} taste() {} rad() {}
   /** Ein Streich trifft einen mitten in der Arbeit (erschreckt, getroffen, eingeschäumt): Es wackelt, und je nach Minispiel passiert ein Missgeschick */
   ruck() { this.welt.wackel = Math.max(this.welt.wackel, 0.9); if (!this.welten) return; for (const e of this.welten.koerper.values()) { const m = e.b.mass(); e.b.applyImpulse({ x: Z(-0.45, 0.45) * m, y: Z(0.9, 1.4) * m, z: Z(-0.45, 0.45) * m }, true); } this.bewegt = true; }      // alles hüpft: Was am Rand lag, ist weg
+  /** Wer zwischen der Kamera und der Arbeit steht, verdeckte sie mit seiner Kochmütze: Solange man daran ist, sieht man ihn nicht */
+  imWeg(raum, p) { if (raum !== this.st.raum) return false; const o = this.g.position, k = this.welt.kam.von, dx = k.x - o.x, dz = k.z - o.z, l = dx * dx + dz * dz, t = l > 0 ? klemm(((p.x - o.x) * dx + (p.z - o.z) * dz) / l, 0, 1) : 0; return Math.hypot(p.x - o.x - dx * t, p.z - o.z - dz * t) < 0.75; }
+  /** Beim Zumachen ist vielleicht noch etwas in der Luft: Es fällt fertig hin. Dafür genügt es grob, denn das rechnet alles in einem einzigen Bild */
+  hinlegen() { if (!this.welten || this.welten.ruhig(0.3)) return; this.hand = null; this.welten.grob = true; for (let i = 0; i < 80 && !this.welten.ruhig(0.05); i++) this.welten.schritt(1 / 60); this.daneben(); }
+  daneben() {}
   /** Schilder im Bild: [{ id, p, klasse, zeichen }] */
   schilder() { return []; }
   schritt(dt) { this.zeit += dt; this.sendeUhr += dt; }
@@ -68,14 +73,20 @@ class Mini {
 // ---------- Schneiden ----------
 class Schneiden extends Mini {
   constructor(u, id) {
-    super(u, id); this.titel = 'Schneiden'; this.weit = [0.98, 0.6]; this.mitte = [0, 0.03, 0.0]; this.fest = true; this.welten = new Physik('brett'); for (const t of this.teile) this.welten.dazu(t); this.bild.h.zeige(this.teile); this.bild.m.visible = false;
+    super(u, id); this.titel = 'Schneiden'; this.weit = [0.98, 0.6]; this.mitte = [0, 0.03, 0.0]; this.fest = true; this.welten = new Physik('brett'); this.einzaeunen(); for (const t of this.teile) this.welten.dazu(t, { p: this.herein(t.p) }); this.bild.h.zeige(this.teile); this.bild.m.visible = false;
     this.messer = G.messer(); this.mGruppe = new Group(); this.mGruppe.add(this.messer); this.messer.position.x = 0.055; this.g.add(this.mGruppe); this.messer.traverse((o) => { o.castShadow = true; });
     this.x = 0.02; this.zz = 0.02; this.w = Math.PI - 1.25 - this.dreh;      // der Griff zeigt zu einem hin und etwas nach rechts, von welcher Seite man auch ans Brett tritt: So hält man ein Messer
     this.zx = this.x; this.zz2 = this.zz; this.hieb = 0; this.kraft = 0; this.still = 0; this.werkzeuge = [{ id: 'messer', text: 'Messer', bild: 'messer' }, { id: 'hand', text: 'Hand', bild: 'hand' }]; this.werkzeug = 'messer';
     this.leiste = tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden']]; this.zaehle();
   }
+  /** Rund ums Brett hört das Bild auf, und zu einem hin schon an seiner Kante. Was wegrutscht, bleibt darum davor liegen: Dort kommt die Klinge noch hin. Davonfliegen darf nur, was springt() */
+  einzaeunen() {
+    const [vx, vz] = this.vorn, X = Math.abs(vx) ? (vx > 0 ? [-0.5, 0.42] : [-0.42, 0.5]) : [-0.455, 0.455], Y = Math.abs(vz) ? (vz > 0 ? [-0.38, 0.275] : [-0.275, 0.38]) : [-0.32, 0.32], d = 0.4; this.rahmen = [X, Y];
+    this.welten.zaun([[X[0] - d, X[0], -1, 1], [X[1], X[1] + d, -1, 1], [-1, 1, Y[0] - d, Y[0]], [-1, 1, Y[1], Y[1] + d]]);
+  }
+  herein([x, y, z]) { const [X, Y] = this.rahmen, a = klemm(x, X[0] + 0.05, X[1] - 0.05), b = klemm(z, Y[0] + 0.05, Y[1] - 0.05); return a === x && b === z ? [x, y, z] : [a, Math.max(y, 0) + 0.06, b]; }
   zaehle() {
-    const n = {}; for (const t of this.teile) n[t.z] = (n[t.z] || 0) + 1; const z = this.stand.z, will = {}; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') for (const t of rezept(g).teile) if (t.stuecke > 1 && !(will[t.z]?.stuecke >= t.stuecke)) will[t.z] = t;
+    const n = {}; for (const t of this.teile) n[t.z] = (n[t.z] || 0) + 1; const z = this.stand.z, will = {}; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') for (const x of rezept(g).teile) { const t = vorstufe(x) || x; if (t.stuecke > 1 && !(will[t.z]?.stuecke >= t.stuecke)) will[t.z] = t; }
     this.ui.info(Object.entries(n).map(([k, v]) => `${v === 1 ? '1 ' + ZUTATEN[k].name : v + ' Stück ' + ZUTATEN[k].name}${will[k] ? ` (Wunsch: ${will[k].stuecke}${will[k].hoechst ? ', alle klein' : ''})` : ''}${v > 1 && will[k] ? this.grosse(k, will[k]) : ''}`).join(' · '), true);
   }
   grosse(k, teil) { const n = this.teile.filter((t) => t.z === k && zuGross([t], teil)).length; return n ? ` · <span class="schlecht">${n === 1 ? 'eins ist' : n + ' sind'} noch zu gross</span>` : ''; }
@@ -111,14 +122,15 @@ class Schneiden extends Mini {
   schritt(dt) {
     super.schritt(dt); if (this.hieb > 0) { this.hieb += dt / (0.34 - this.kraft * 0.12); if (this.hieb > 0.4 && !this.getan) { this.getan = true; this.schnitt(); } if (this.hieb >= 1) this.hieb = 0; } else { const u = Math.min(1, dt * 24); this.x += (this.zx - this.x) * u; this.zz += (this.zz2 - this.zz) * u; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel) * Math.min(1, dt * 18); }
     this.welten.schritt(dt, () => { const h = this.hand; if (!h) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(); e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 14, -2, 2), y: e.b.linvel().y, z: klemm((h.z + h.dz - p.z) * 14, -2, 2) }, true); });
-    for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], (Math.abs(st.p[2]) > 0.3 ? Math.sign(st.p[2]) : this.vorn[1] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(st.p[2])));      // es fällt dort hinunter, wo es hinausgerutscht ist, sonst vor die eigenen Füsse
+    this.daneben();
     const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden(); this.zeigeTeile();
     // Messer: Klinge fast senkrecht nach unten, dicht über dem, was darunter liegt. So sieht man an der Schneide selbst, wo der Schnitt hinkommt (früher lag es schräg, und eine gestrichelte Linie zeigte den Schnitt)
     const t = this.hieb, runter = t <= 0 ? 0 : t < 0.4 ? (t / 0.4) ** 2 : 1 - (t - 0.4) / 0.6, hoch = t > 0 && t < 0.2 ? 0.05 : 0, c = Math.cos(this.w), s = Math.sin(this.w); this.mGruppe.visible = this.werkzeug !== 'hand';
     if (t === 0) { let h = 0; for (const u of [-0.15, -0.075, 0, 0.075, 0.15]) h = Math.max(h, this.oben(this.x + c * u, this.zz + s * u).h); this.frei = (this.frei ?? 0.03) + (h + 0.024 - (this.frei ?? 0.03)) * Math.min(1, dt * 14); }
     this.mGruppe.position.set(this.x, this.frei + hoch - runter * (this.frei - 0.002), this.zz); this.mGruppe.rotation.set(0, -this.w, 0); this.messer.rotation.set(-0.13 * (1 - runter), 0, -0.1 * (1 - runter)); this.umrande(this.hand?.st);
   }
-  ende() { this.melden(); super.ende(); this.bild.m.visible = true; }
+  daneben() { for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], (Math.abs(st.p[2]) > 0.3 ? Math.sign(st.p[2]) : this.vorn[1] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(st.p[2]))); }      // es fällt dort hinunter, wo es hinausgerutscht ist, sonst vor die eigenen Füsse
+  ende() { this.hinlegen(); this.melden(); super.ende(); this.bild.m.visible = true; }
 }
 
 // ---------- Braten ----------
@@ -261,7 +273,7 @@ class Ruehren extends Mini {
 export function passend(z, teile) { let best = null, wert = -9; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') { const r = rezept(g); let w = -0.002 * g.geduld / Math.max(1, g.geduldMax); for (const t of r.teile) w += teile.some((x) => x.z === t.z) ? 2 : -0.5; for (const x of new Set(teile.map((y) => y.z))) if (!r.teile.some((t) => t.z === x)) w -= 1.5; if (w > wert) { wert = w; best = g; } } return best; }
 class Anrichten extends Mini {
   constructor(u, id) {
-    super(u, id); this.titel = 'Anrichten'; this.weit = [1.0, 0.68]; this.mitte = [0, 0.02, 0.01]; this.fertigText = 'Anrichten fertig'; this.teller = this.gef.teller; this.haufen = this.bild.teller.haufen; this.welten = new Physik('teller'); for (const t of this.teile) this.welten.dazu(t); this.haufen.zeige(this.teile); this.sauce = this.teller.sauce.map((x) => [...x]); this.gruen = this.teller.gruen.map((x) => [...x]); this.salz = this.teller.salz; this.netz = null; this.dressing = hatDressing(this.teile); this.malDreh = Number.isInteger(this.teller.dreh) ? this.teller.dreh : (this.viertel + 4) % 4;      // gemalt wird so, dass es von hier aus aufrecht steht; hat jemand schon angefangen, in dessen Richtung weiter
+    super(u, id); this.titel = 'Anrichten'; this.weit = [1.0, 0.68]; this.mitte = [0, 0.02, 0.01]; this.fertigText = 'Anrichten fertig'; this.nurKnopf = true; this.teller = this.gef.teller; this.haufen = this.bild.teller.haufen; this.welten = new Physik('teller'); for (const t of this.teile) this.welten.dazu(t); this.haufen.zeige(this.teile); this.sauce = this.teller.sauce.map((x) => [...x]); this.gruen = this.teller.gruen.map((x) => [...x]); this.salz = this.teller.salz; this.netz = null; this.dressing = hatDressing(this.teile); this.malDreh = Number.isInteger(this.teller.dreh) ? this.teller.dreh : (this.viertel + 4) % 4;      // gemalt wird so, dass es von hier aus aufrecht steht; hat jemand schon angefangen, in dessen Richtung weiter
     this.tunke = PLAN.TUNKE?.name || (this.dressing ? 'Dressing' : PLAN.SAUCE || 'Sauce'); this.boot = PLAN.TUNKE ? G.ketchupflasche(PLAN.TUNKE.farbe) : G.sauciere(this.dressing ? 0xe9cf7a : 0x6e2d0c); this.boot2 = PLAN.TUNKE2 ? G.ketchupflasche(PLAN.TUNKE2.farbe) : new Group(); this.tropf = [new Color(PLAN.TUNKE ? PLAN.TUNKE.farbe : this.dressing ? 0xe9cf7a : 0x7a3512), new Color(PLAN.TUNKE2?.farbe ?? 0)]; this.zweig = petersilie(); this.streuer = G.salzstreuer(); for (const o of [this.boot, this.boot2, this.zweig, this.streuer]) {      // TUNKE2: Wo zwei Flaschen stehen (Chilbi: Senf und Ketchup), gibt es zwei Werkzeuge. Ein Klecks aus der zweiten trägt eine 1 als fünften Wert
     this.g.add(o); o.visible = false; o.traverse((x) => { x.castShadow = true; }); } const deko = (o, x, z, w = 0) => { const [lx, lz] = this.lokal(x, z); o.position.set(lx, -TELLERHOEHE, lz); o.rotation.y = w + this.dreh; this.g.add(o); o.traverse((y) => { y.castShadow = true; }); };
     // Von der Küche her gesehen ist die Theke nur 75 cm tief: Dort rückt alles etwas zusammen, sonst hinge die Serviette über die Kante
@@ -290,8 +302,8 @@ class Anrichten extends Mini {
   speichern() { this.melden({ sauce: this.sauce, gruen: this.gruen, salz: Math.round(this.salz), ...(this.sauce.length || this.gruen.length ? { dreh: this.malDreh } : {}) }); this.uhr = 9; }
   schritt(dt) {
     super.schritt(dt); this.welten.schritt(dt, () => { const h = this.hand; if (!h || !h.zug) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(), u = this.oben(p.x, p.z, h.st).h + Math.cbrt(koerper(h.st).volumen) * 0.75 + 0.03; e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 15, -2.6, 2.6), y: klemm((u - p.y) * 13, -2, 2), z: klemm((h.z + h.dz - p.z) * 15, -2.6, 2.6) }, true); const a = e.b.angvel(); e.b.setAngvel({ x: a.x * 0.85, y: h.dreh ? h.dreh * 14 : a.y * 0.8, z: a.z * 0.85 }, true); if (h.dreh) h.dreh = Math.abs(h.dreh) < 0.04 ? 0 : h.dreh * 0.8; });
-    for (const st of [...this.teile]) if (st.p[1] < -0.1 || Math.abs(st.p[0]) > 0.62 || Math.abs(st.p[2]) > 0.5) this.verloren(st, -0.8, st.p[2]); const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true;
-    if (this.nachsauce > 0 && (this.nachsauce -= dt) <= 0) { for (const s of this.sauce) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000); for (const s of this.gruen) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000) + 2; this.zeigeSauce(); this.zeigeGruen(); this.speichern(); } else if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden();
+    this.daneben(); const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true;
+    if (this.nachsauce > 0 && (this.nachsauce -= dt) <= 0) { this.saucenHoehe(); this.zeigeSauce(); this.zeigeGruen(); this.speichern(); } else if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden();
     const h = this.haufen; for (const st of this.teile) { const m = h.netze.get(st.i); if (m) { m.position.fromArray(st.p); m.quaternion.fromArray(st.q); } } this.umrande(this.hand?.st || (this.werkzeug === 'hand' && !tippen() ? this.treffer(...this.maus)?.st : null));
     const [x, z] = this.zielPunkt(...this.maus), w = this.werkzeug, zeigen = !tippen() || this.gedrueckt, giess = w === 'sauce' || w === 'sauce2', B = w === 'sauce2' ? this.boot2 : this.boot, o = this.g.position; this.boot.visible = this.boot2.visible = false; B.visible = giess && zeigen; this.zweig.visible = w === 'gruen' && zeigen; this.streuer.visible = w === 'salz' && zeigen; this.kippen = (this.kippen || 0) + ((this.giesst ? 1 : 0) - (this.kippen || 0)) * Math.min(1, dt * 12);
     if (giess) { const s = this.malt ? 0.62 : 1, [bx, bz] = this.lokal(0.175 * s, 0.065 * s); B.scale.setScalar(s); B.rotation.set(0, -0.35 + this.dreh, 0.12 + this.kippen * 0.62); B.position.set(x + bx, (0.17 + this.kippen * 0.05) * (0.4 + 0.6 * s), z + bz); if (this.giesst && this.kippen > 0.6) { this.ton.giessen(1); for (let i = this.welt.teilchen.rate('sc', 26, dt); i > 0; i--) { this.tropfen(x + Z(-0.009, 0.009), z + Z(-0.009, 0.009)); this.welt.teilchen.matt.dazu({ x: o.x + x + this.rechts[0] * 0.012, y: o.y + 0.2, z: o.z + z + this.rechts[1] * 0.012, vx: -0.05 * this.rechts[0], vy: -0.6, vz: -0.05 * this.rechts[1], g: -9, r: 0.011, hoch: 2.4, zeit: 0.16, ab: 0.95, f: this.tropf[w === 'sauce2' ? 1 : 0] }); } this.zeigeSauce(); } else this.ton.giessen(0); } else this.ton.giessen(0);
@@ -311,7 +323,10 @@ class Anrichten extends Mini {
     // Noch ist nichts passiert: Es zählt erst, wenn der Teller vor dem Gast steht
     this.ui.info(`${woGast(g) || g.name}: ` + (w ? `<span class="wunsch${w.ok ? ' ok' : ''}">${W.kurz}${g.wunsch === 'monogramm' ? ` «${g.zeichen}»` : ''}${w.text ? ` · ${w.text}` : ''}</span>` : '') + (offen.length ? `<b class="achtung">Das fällt noch auf: ${offen.map(nenne).join(', ')}.</b> ${rat}` : w && !w.ok ? '<b class="achtung">Jetzt fehlt nur noch der Wunsch.</b>' : '<b class="gut">Der Gast wird nichts merken!</b>') + (zu.length ? ` <i>Vertuscht: ${zu.map(nenne).join(', ')}</i>` : ''), true);
   }
-  ende() { this.speichern(); this.ton.giessen(0); super.ende(); this.bild.teller.gruen.visible = true; this.bild.teller.sauceStand = null; }
+  /** Sauce und Petersilie liegen wieder auf dem, was jetzt darunter ist */
+  saucenHoehe() { for (const s of this.sauce) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000); for (const s of this.gruen) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000) + 2; }
+  daneben() { for (const st of [...this.teile]) if (st.p[1] < -0.1 || Math.abs(st.p[0]) > 0.62 || Math.abs(st.p[2]) > 0.5) this.verloren(st, -0.8, st.p[2]); }
+  ende() { this.hinlegen(); if (this.nachsauce > 0) this.saucenHoehe(); this.speichern(); this.ton.giessen(0); super.ende(); this.bild.teller.gruen.visible = true; this.bild.teller.sauceStand = null; }
 }
 const PUNKT = new Color(0xffb520), PUNKT_DA = new Color(0x63c96c);
 
@@ -398,7 +413,7 @@ class Schoepfen extends Mini {
   schritt(dt) {
     super.schritt(dt); if (this.offen.length) this.abgleich(dt); const T = TABLETT, alt = this.ziel.slice(), [x, z] = this.zielen(); this.tempo = [this.tempo[0] * 0.8 + klemm((x - alt[0]) / Math.max(dt, 0.004), -2.5, 2.5) * 0.2, this.tempo[1] * 0.8 + klemm((z - alt[1]) / Math.max(dt, 0.004), -2.5, 2.5) * 0.2];
     this.welten.schritt(dt, () => { const h = this.hand; if (!h) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(), u = this.oben(p.x, p.z, h.st).h + Math.cbrt(koerper(h.st).volumen) * 0.75 + 0.03; e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 15, -2.6, 2.6), y: klemm((u - p.y) * 13, -2, 2), z: klemm((h.z + h.dz - p.z) * 15, -2.6, 2.6) }, true); const a = e.b.angvel(); e.b.setAngvel({ x: a.x * 0.85, y: a.y * 0.8, z: a.z * 0.85 }, true); });
-    for (const st of [...this.teile]) if (st.p[1] < -0.2 || ((Math.abs(st.p[0]) > T.b + 0.04 || Math.abs(st.p[2]) > T.t + 0.04) && st.p[1] < 0.05 && this.hand?.st !== st)) this.verloren(st, -0.95, st.p[0]);      // was neben dem Tablett liegt, wischt der nächste Ärmel zu Boden
+    this.daneben();
     const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true;
     if (this.nachsauce > 0 && (this.nachsauce -= dt) <= 0) { for (const s of this.sauce) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000); for (const s of this.gruen) s[1] = Math.round(this.oben(s[0] / 1000, s[2] / 1000).h * 1000) + 1; this.zeigeSauce(); this.zeigeGruen(); this.speichern(); } else if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden();
     this.zeigeTeile(); const w = this.werkzeug, kelle = w.startsWith('k:'), zeigen = !tippen() || this.gedrueckt || this.kipp > 0.05; this.umrande(this.hand?.st || (w === 'hand' && !tippen() ? this.treffer(...this.maus)?.st : null));
@@ -418,7 +433,8 @@ class Schoepfen extends Mini {
     if (w?.ok && !this.warOk && this.zeit > 1) this.ton.klang('ding', 0.7); this.warOk = !!w?.ok;
     this.ui.info(`${g.name}: ${G_.name} ` + (w ? `<span class="wunsch${w.ok ? ' ok' : ''}">${W.kurz}${w.text ? ` · ${w.text}` : ''}</span>` : '') + (offen.length ? `<b class="achtung">Das fällt noch auf: ${offen.map(nenne).join(', ')}.</b>` : w && !w.ok ? '<b class="achtung">Jetzt fehlt nur noch der Wunsch.</b>' : '<b class="gut">Passt. Rüber damit!</b>') + (zu.length ? ` <i>Vertuscht: ${zu.map(nenne).join(', ')}</i>` : ''), true);
   }
-  ende() { this.speichern(); this.ton.giessen(0); super.ende(); this.bild.teller.gruen.visible = true; this.bild.teller.sauceStand = null; }
+  daneben() { const T = TABLETT; for (const st of [...this.teile]) if (st.p[1] < -0.2 || ((Math.abs(st.p[0]) > T.b + 0.04 || Math.abs(st.p[2]) > T.t + 0.04) && st.p[1] < 0.05 && this.hand?.st !== st)) this.verloren(st, -0.95, st.p[0]); }      // was neben dem Tablett liegt, wischt der nächste Ärmel zu Boden
+  ende() { this.hinlegen(); this.speichern(); this.ton.giessen(0); super.ende(); this.bild.teller.gruen.visible = true; this.bild.teller.sauceStand = null; }
 }
 Schoepfen.prototype.klecks = Anrichten.prototype.klecks;
 

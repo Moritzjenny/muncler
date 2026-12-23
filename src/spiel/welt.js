@@ -308,6 +308,7 @@ export class Welt {
       b.g.position.set(S.x + (dx || 0), y, Math.min(g.feil && S.platz[g.platz] ? S.platz[g.platz][1] : p.z, bis));      // feil: Fällt er um, bleibt der Teller stehen
       b.g.rotation.y = tab ? -Math.PI / 2 : 0;
     }      // Kinder tragen tiefer
+    { const m = this.mini && STATIONEN[this.mini.z]; if (m?.art === 'pass' && g.platz !== this.mini.z && Math.hypot(b.g.position.x - m.x, b.g.position.z - m.z) < 0.75) b.g.visible = false; }      // Wer gerade anrichtet, sieht nur seinen eigenen Teller: Sonst glitte der des Nachbarn auf dem Weg zur Kasse mitten hindurch
   }
   inHand(f, ding) { const s = ding ? sorte(ding) : ''; if (f.handStand === s) return; f.handStand = s; if (nachgefuehrt(f.hand.children[0], ding)) return; for (const g of f.hand.children) freigeben(g, this.einzug); f.hand.clear(); f.traegt = ding ? (ding.art === 'koch' || ding.art === 'gast' ? 'koch' : ding.art) : null; if (ding && f.traegt !== 'koch') f.hand.add(dingBild(ding)); this.muehle.nimmt(f, ding); }
 

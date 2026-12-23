@@ -12,7 +12,7 @@ import { fachMitte } from '../src/gemeinsam/tablett.js';
 import { aufgaben, hinweis } from '../src/gemeinsam/hinweis.js';
 import { spiele, hinUndHer } from './hilfe/abende.mjs';
 import { Roboter } from './hilfe/roboter.mjs';
-import { STUFE, laufe, hin, knoepfe, bietet, text, druecke, tu, stueck, zerhackt, gar, teller, abend, still, mitGast, neueNr } from './hilfe/handgriff.mjs';
+import { STUFE, laufe, hin, knoepfe, bietet, text, druecke, tu, stueck, zerhackt, fein, gar, teller, abend, still, mitGast, neueNr } from './hilfe/handgriff.mjs';
 
 const SCHNELL = { brett: ['zack'], pfanne: ['wenden', 'schlagen', 'druecken'], topf: ['ruehren'], spuele: ['waschen'], pass: ['drauf', 'schoepfen'], beleg: ['belegen'], kuchen: ['abschneiden'] };      // diese Knöpfe übersprangen das Minispiel
 const roh = (zutat, n) => zerhackt(zutat, n), zu = (k, m = {}) => k.befehl('p0', { t: 'mini', an: false, ...m });
@@ -116,6 +116,25 @@ test('Von Hand: Wer mit voller Wucht schneidet, dem springt ein Stück vom Brett
     const ueberall = [...Object.values(z.gef).flatMap((g) => g.teile || []), ...Object.values(z.boden).flatMap((b) => b.ding.teile || []), ...Object.values(z.sp).flatMap((s) => s.hand?.teile || [])].filter((t) => t.i === weg.i).length; if (!e('treffer').some((m) => STATIONEN[m.z]?.art === 'muell')) assert.equal(ueberall, 1, `${o.id} ${samen}: ${art}`); assert.equal(z.sterne, k.z.sterne);
   }
   assert.ok(wohin.klatsch + wohin.gefangen >= 25, `Kollegen: ${JSON.stringify(wohin)}`); assert.ok(wohin.treffer >= 15, `Gefässe: ${JSON.stringify(wohin)}`); assert.ok(wohin.aufschlag >= 15, `Boden: ${JSON.stringify(wohin)}`); amOrt('cuisine');
+});
+// ---------- Wer sehr fein schneidet ----------
+/** Der Blechkoch folgt dem Pfeil, bis der Teller beim Gast ist. Ergebnis: Sekunden, und was er auf dem Weg getan hat */
+const bisServiert = (m, sek) => { const { k, z, s, gast } = m, R = new Roboter(k, 'p0', { kennt: true }), weg = [], t0 = z.t; let alt = ''; for (let i = 0; i < sek * 30 && z.gaeste[gast.id] && gast.zustand === 'wartet'; i++) { const h = hinweis(z, s, R.ziel), sig = h ? `${h.ziel} ${h.text}` : ''; if (h && sig !== alt) weg.push(sig); alt = sig || alt; R.schritt(1 / 30); k.schritt(1 / 30); } return { sek: z.t - t0, weg, da: gast.zustand !== 'wartet' }; };
+for (const [ort, gericht, was] of [['cuisine', 'pfanne', { brett1: 'kartoffel', brett2: 'karotte', pfanne1: 'zwiebel' }], ['cuisine', 'eintopf', { topf: 'karotte', brett1: 'kartoffel', brett2: 'zwiebel' }], ['cuisine', 'suppe', { topf: 'tomate', brett1: 'karotte', brett2: 'zwiebel' }]]) test(`Fein geschnitten: ${gericht} aus drei Zutaten zu je 14, 22 oder 25 Stücken kommt ohne Umwege auf den Teller`, () => {
+  for (const n of [14, 22, 25]) { const m = mitGast(STUFE[ort], gericht), { k, z } = m; for (const [id, x] of Object.entries(was)) { z.gef[id].teile = fein(x, n, gar); if ('hitze' in z.gef[id]) z.gef[id].hitze = 0; } z.stapel = 4; hin(k, 'teller'); const a = bisServiert(m, 40); assert.ok(a.da, `${n} Stücke: ${a.weg.slice(-6).join(' | ')}`); assert.ok(a.weg.length <= 9, `${n} Stücke: ${a.weg.join(' | ')}`); }
+});
+test('Fein geschnitten: Ist auf beiden Brettern kein Schnitt mehr möglich, räumt der Pfeil weg, was daneben liegt und niemand bestellt hat', () => {
+  const m = mitGast(STUFE.cuisine, 'pfanne', 'fein'), { k, z, gast } = m; z.stapel = 4; gast.teile = [['kartoffel', 8], ['karotte', 8], ['zwiebel', 6]].map(([x, n]) => ({ z: x, art: 'gebraten', stuecke: n, hoechst: 0.22 })); z.gef.pass1.teller = teller([...fein('kartoffel', 8, gar), ...fein('karotte', 8, gar)]);
+  z.gef.brett1.teile = [...fein('kartoffel', 22), ...fein('zwiebel', 4)]; z.gef.brett2.teile = fein('karotte', 22); hin(k, 'brett1'); const a = bisServiert(m, 90); assert.ok(a.da, a.weg.slice(-8).join(' | ')); assert.ok(a.weg.some((x) => /^brett1 .*wegräumen$/.test(x)), a.weg.join(' | ')); assert.ok(a.weg.length <= 16, a.weg.join(' | '));
+});
+test('Fein geschnitten: Liegt ein ganzes Brett voll Kartoffel da, zählt zuerst, was klein genug ist; reicht das nicht, kommt der Haufen weg, statt von Brett zu Brett zu wandern', () => {
+  const klein = fein('kartoffel', 48).sort((a, b) => koerper(a).anteil - koerper(b).anteil), halb = () => fein('kartoffel', 2)[0];
+  { const m = mitGast(STUFE.ochsen, 'roestinature'), { k, z } = m; z.stapel = 4; z.gef.brett1.teile = [halb(), ...fein('kartoffel', 25)]; hin(k, 'brett1'); assert.match(hinweis(z, z.sp.p0).text, /vom Brett nehmen/); const a = bisServiert(m, 90); assert.ok(a.da, a.weg.slice(-6).join(' | ')); }
+  { const m = mitGast(STUFE.ochsen, 'roestinature'), { k, z } = m; z.stapel = 4; z.gef.brett1.teile = [halb(), ...klein.slice(0, 24)]; hin(k, 'brett1'); assert.match(hinweis(z, z.sp.p0).text, /kein Schnitt mehr/); const a = bisServiert(m, 100); assert.ok(a.da, a.weg.slice(-6).join(' | ')); assert.ok(a.weg.length <= 18, a.weg.join(' | ')); }
+});
+test('Der Pfeil geht nicht im Kreis: Fertiges neben Rohem auf demselben Brett, und die Beilage kommt nicht zuerst auf einen leeren Teller, wenn der Pass voll ist', () => {
+  { const m = mitGast(STUFE.ochsen, 'roestiwurst'), { k, z } = m; z.stapel = 4; z.gef.brett1.teile = [stueck('kartoffel', { k: 0, b: [0, 0, 0, 0, 0, 0] }), stueck('roesti'), stueck('roesti')]; z.gef.brett2.teile = [stueck('wurst')]; hin(k, 'brett1'); const a = bisServiert(m, 40); assert.ok(a.da, a.weg.slice(-6).join(' | ')); assert.ok(a.weg.length <= 5, a.weg.join(' | ')); }
+  { const m = mitGast(8, 'magronen'), { k, z, s } = m; z.stapel = 4; for (const id of PLAN.PASS) z.gef[id].teller = teller([stueck('wurst')]); z.gef.brett1.teile = [...Array.from({ length: 6 }, () => stueck('hoernli')), ...zerhackt('kartoffel', 1, gar)]; s.hand = teller(); hin(k, 'brett1'); assert.equal(hinweis(z, s).ziel, 'brett1'); const a = bisServiert(m, 40); assert.ok(a.da, a.weg.slice(-6).join(' | ')); assert.ok(a.weg.length <= 6, a.weg.join(' | ')); }
 });
 for (const [stufe, n, samen] of [[15, 4, 101], [15, 2, 528], [15, 3, 8657]]) test(`Von Hand: Finale zu ${n === 2 ? 'zweit' : n === 3 ? 'dritt' : 'viert'}, Samen ${samen}: Volle Bretter, volle Töpfe und Reste in den Pfannen halten niemanden auf`, () => {
   const { k, hang, ende, R } = spiele(n, 7, samen, Roboter, {}); assert.ok(stufe && k.z.ort === 'cuisine'); assert.deepEqual(hang, []); assert.equal(k.z.phase, 'ende'); assert.ok(ende.gegangen <= 1, `${ende.gegangen} gegangen`); assert.ok(ende.bedient >= 4 * n + 3, `bedient ${ende.bedient}`); const h = hinUndHer(R); assert.ok(h.length <= 4, h.slice(0, 4).join(', ')); assert.ok(Object.values(k.z.gef).every((g) => (g.teile?.length || 0) <= MAX_TEILE)); amOrt('cuisine');

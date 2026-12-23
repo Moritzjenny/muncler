@@ -5,7 +5,7 @@ import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, PLAN, freihalt
 import { koerper, neuesStueck, dreheZurueck, braeunen, braunVon, SORTEN, MAX_SCHNITTE, tiefe, drehungUm, zerteilen, ecken } from './form.js';
 import * as BASIS from './daten.js';
 import { makel, nenne } from './sicht.js';
-import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierArt, unfug } from './aktionen.js';
+import { aktionen, abstand, ortVon, MAX_TEILE, TELLER_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierArt, unfug } from './aktionen.js';
 import { bratStand, istGar } from './hinweis.js';
 import { FINALE, ORTE, gaesteVon, regeln, datenVon, gerichteVon } from './orte/index.js';
 import { flinkWarte, flinkTun, flinkSchritt, legeAuf, wasWird, auslegen, anDenRand, haeufeln, abspringen } from './flink.js';
@@ -97,7 +97,7 @@ export class Kueche {
     }
     z.tische = Object.fromEntries(TISCHE.map((t) => [t, { gast: null, dreckig: false, wer: null, glas: 0, neben: 0, fleck: 0 }]));      // wer: schenkt hier gerade ein, glas: so voll ist das Glas, neben: so viel ging gerade daneben, fleck: so gross ist der Fleck im Tischtuch
     Object.assign(z, { car: null, stamm: null, boden: {}, pfuetzen: {}, gaeste: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: -3.5, z: -2.2, w: 0 }, stapel: D.ABEND.teller[this.leute], zwoelf: D.MITTAG ? D.MITTAG.vor[this.leute] : 0, tuerAuf: !D.MITTAG, kebab: 0, kommen: D.MITTAG ? this.mittagSoll() : 0 });      // zwoelf: Bis zu dieser Spielzeit wird in der Mensa vorgekocht, dann geht die Tür auf
-    for (const s of Object.values(z.sp)) Object.assign(s, { hand: null, mini: null, liegt: 0, rutsch: null, traeger: null, fliegt: null, eimer: false, schaum: 0, schwips: 0, zwick: 0, schonung: {}, fleck: null, tut: null });      // schaum, schwips, zwick: bis zu dieser Zeit (z.t), schonung: { Streich: bis }, fleck: { art, bis }, tut: { art, z, bis }: mitten in einem Handgriff (flink.js)
+    for (const s of Object.values(z.sp)) Object.assign(s, { hand: null, mini: null, regt: this.uhr, ruht: false, liegt: 0, rutsch: null, traeger: null, fliegt: null, eimer: false, schaum: 0, schwips: 0, zwick: 0, schonung: {}, fleck: null, tut: null });      // schaum, schwips, zwick: bis zu dieser Zeit (z.t), schonung: { Streich: bis }, fleck: { art, bis }, tut: { art, z, bis }: mitten in einem Handgriff (flink.js)
     const H = D.ABEND.hummer; this.fluege = []; this.plan = { gast: z.stufe === 1 ? 1 : 4, draussen: [], kontrolle: D.ABEND.kontrolleNach, hummer: H.ab + this.r() * H.dazu, hummerMal: H.mal[this.leute], ersatz: [], car: D.CAR ? (D.CAR.zeiten[Math.min(z.abend, D.CAR.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.CAR.streuung) : [], tusch: D.TUSCH ? (D.TUSCH.zeiten[Math.min(z.abend, D.TUSCH.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.TUSCH.streuung) : [], tuschAn: false }; this.werke = {}; this.carMal = 0; this.danach = {}; this.schliffUhr = 0;      // danach: was jemand schon gedrückt hat, während er noch beschäftigt war
     this.gekommen = 0; this.zahlen = { bedient: 0, gegangen: 0, vertuscht: 0, entdeckt: 0, erfuellt: 0, trinkgeld: 0, braende: 0, wein: 0, car: 0, kebab: 0, tusch: 0 }; this.ohneTisch = 0; this.album = []; this.kontrollen = 0; this.fragen = {}; schuldAufraeumen(this); this.ausschank = {}; this.stammPlan = null; this.leerGelaeutet = 0;      // car: so viele aus dem Reisecar wurden satt
     if (D.HUETTE) this.huetteAufraeumen();      // Berghütte: Holzofen, Scheiterbeige, Caquelon und der Fahrplan der Gondel (huette.js)
@@ -145,7 +145,7 @@ export class Kueche {
     if (m.t === 'halle') { if (this.z.phase === 'ende') this.inDieHalle(); return; }      // die Zeitung ist gelesen: zurück in die Lagerhalle
     const f = { o: this.bOrt, tuer: this.bTuer, tun: this.bTun, wurf: this.bWurf, mini: this.bMini, stand: this.bStand, weg: this.bWeg, hitze: this.bHitze, name: this.bName, ruf: this.bRuf, start: this.bStart, sturz: this.bSturz, sauber: this.bSauber, packen: this.bPacken, zappeln: this.bZappeln, rempeln: this.bRempeln, plagen: this.bPlagen, schenken: this.bSchenken, kaufen: this.bKaufen, spender: this.bSpender, schoepfen: this.bSchoepfen, roesti: this.bRoesti, zapfen: this.bZapfen }[m.t];
     if (D.HUETTE && typeof m.t === 'string' && Object.hasOwn(HUETTE_BEFEHLE, m.t)) return this[HUETTE_BEFEHLE[m.t]](s, m);      // Berghütte: das Ei aufschlagen, im Fondue eine Acht rühren
-    if (f) f.call(this, s, m);
+    if (m.t !== 'o') s.regt = this.uhr; if (f) f.call(this, s, m);
   }
   // ---------- Kasse und Küchengeräte ----------
   /** Was die Küche von früher mitbringt: Geld in der Kasse und gekaufte Geräte (merkt sich der Browser dessen, der die Küche aufmacht) */
@@ -177,7 +177,7 @@ export class Kueche {
   bOrt(s, m) {
     if (![m.x, m.z, m.w].every(Number.isFinite) || s.liegt > 0 || s.traeger || s.fliegt) return;
     const w = RAUM[s.raum]; if (m.r !== s.raum) return;
-    const x = s.x, z = s.z; s.x = R3(Math.max(w.x0, Math.min(w.x1, m.x))); s.z = R3(Math.max(w.z0, Math.min(w.z1, m.z))); s.w = R3(m.w); s.n = Number.isFinite(m.n) ? Math.round(Math.max(-1.3, Math.min(1.2, m.n)) * 20) / 20 : 0; { const l = Math.hypot(s.x - x, s.z - z); if (l < 1.5) this.zaehle(s.id, 'weg', l); } s.g = m.g === 2 ? 2 : m.g ? 1 : 0; if (s.g === 2) s.spurt = this.uhr;
+    const x = s.x, z = s.z; s.x = R3(Math.max(w.x0, Math.min(w.x1, m.x))); s.z = R3(Math.max(w.z0, Math.min(w.z1, m.z))); s.w = R3(m.w); s.n = Number.isFinite(m.n) ? Math.round(Math.max(-1.3, Math.min(1.2, m.n)) * 20) / 20 : 0; { const l = Math.hypot(s.x - x, s.z - z); if (l > 0.02) s.regt = this.uhr; if (l < 1.5) this.zaehle(s.id, 'weg', l); } s.g = m.g === 2 ? 2 : m.g ? 1 : 0; if (s.g === 2) s.spurt = this.uhr;
   }
   bTuer(s, m) {
     if (m.r && m.r !== s.raum) return; const von = vorTuer(s.raum);      // Er ist schon drüben, die Antwort war nur noch unterwegs: Sonst stiesse ihn das zweite Mal gleich wieder hinaus
@@ -351,7 +351,7 @@ export class Kueche {
     const ziel = g.teller || g; if (!Array.isArray(ziel.teile)) { g.setzen = null; return; }      // nichts da, dessen Lage man melden könnte (ein Pass ohne Teller)
     if (st.art === 'brett' && m.schnitt) {
       const alt = new Map(ziel.teile.map((t) => [t.i, t])), neu = [], da = new Set();
-      for (const n of m.teile.slice(0, MAX_TEILE + 4)) {
+      for (const n of m.teile.slice(0, TELLER_TEILE + 4)) {
         if (!n || typeof n !== 'object') continue; const von = alt.get(n.von ?? n.i); if (!von || !Number.isInteger(n.i) || n.i > 2 ** 31 || da.has(n.i) || (!alt.has(n.i) && n.i < 1e6)) continue; da.add(n.i);      // neue Nummern würfelt der Browser, über einer Million
         if (!Array.isArray(n.s) || n.s.length % 4 || n.s.length > MAX_SCHNITTE * 4 || n.s.some((x) => !Number.isInteger(x) || Math.abs(x) > 20000)) continue;
         const t = { ...von, i: n.i, s: n.s.slice(), b: [...von.b] }; if (koerper(t).anteil < 0.004) continue; lage(t, n); neu.push(t);
@@ -876,7 +876,7 @@ export class Kueche {
     const z = this.z, n = this.leute, soll = this.mittagSoll();
     if (!z.tuerAuf) { if (z.t < z.zwoelf) return; z.tuerAuf = true; this.neu('tuerAuf'); this.plan.gast = 1.2; this.ereignis('zwoelf', { n: soll }); this.melden('Zwölf Uhr! Die gelbe Tür geht auf.', 'warnung'); }
     if (z.kommen !== Math.max(0, soll - this.gekommen)) { z.kommen = Math.max(0, soll - this.gekommen); this.neu('kommen'); }      // so viele kommen noch: Daran sieht man, ob es noch einen Kessel braucht
-    if (this.gekommen < soll) { if (this.plan.gast <= 0) { this.gekommen++; this.letzterRuft = this.gekommen === soll && hatLetzten(z); this.gastAnSchiene(null, true); this.letzterRuft = false; this.plan.gast = D.ABEND.pause[n] * (0.7 + this.r() * 0.6); } return; }
+    if (this.gekommen < soll) { if (this.plan.gast <= 0) { this.gekommen++; this.letzterRuft = !this.letzter && this.gekommen === soll && hatLetzten(z); this.gastAnSchiene(null, true); this.letzterRuft = false; this.plan.gast = D.ABEND.pause[n] * (0.7 + this.r() * 0.6); } return; }
     if (!da) this.beenden(false);
   }
   /** Die Kessel kochen von selbst, setzen ohne Umrühren an, und wer sie kippt, muss sie auch wieder zurückdrehen */
@@ -1183,7 +1183,7 @@ export class Kueche {
 
   // ---------- Takt ----------
   schritt(dt) {
-    this.uhr += dt; const z = this.z;
+    this.uhr += dt; const z = this.z; for (const s of this.koeche) { const ruht = !s.mini && !s.tut && this.uhr - (s.regt ??= this.uhr) > D.RUHT; if (ruht !== !!s.ruht) { s.ruht = ruht; this.neu('sp/' + s.id); } }      // ruht: Er steht seit einer Weile nur da. Dann bekommt der andere die Arbeit gezeigt (hinweis.js)
     this.koerperschritt(dt); this.fliegen(dt); if (D.LAGER) lagerSchritt(this, dt, D.LAGER);      // Lagerhalle: Sind alle bereit, fährt der Wagen ab
     if (z.phase === 'abend') {
       z.t += dt; this.kochen(dt); this.gaesteSchritt(dt); if (z.phase === 'abend') { feilWelt(this, dt); luxusSchritt(this, dt); haubeSchritt(this, dt); schuldSchritt(this); if (z.phase === 'abend') brennerSchritt(this, dt); if (z.phase === 'abend') muehleSchritt(this); }

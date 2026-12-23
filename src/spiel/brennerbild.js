@@ -42,14 +42,14 @@ export function verrussen(f, stufe, starrt) {
 
 export class Brennerbild {
   constructor(welt) { Object.assign(this, { welt, t: 0, heiss: 0, hust: 0, reicht: 0, lauf: 0, prall: 0, feuer: new Map(), klatscht: new Map(), sprung: null, halter: null, rand: null, randU: 0, rennt: false, rudert: false, hatte: false, ort: [0, 0, 0] }); }
-  leeren() { this.feuer.clear(); this.klatscht.clear(); this.sprung = this.halter = null; this.aus(); }
+  leeren() { this.feuer.clear(); this.klatscht.clear(); this.sprung = this.halter = this.ring = null; this.aus(); }
   /** Zurück im Titel oder an einem Ort ohne ihn: nichts davon bleibt hängen */
   aus() { this.rennt = this.rudert = false; this.laut = 0; this.selbst(false); this.randAn(0); const t = this.welt.draht?.ton; t?.brenner(0, 0); t?.brand(0); }
   /** Nach jedem Umzug: Er hängt links am goldenen Wagen in zwei Ringen, das Etikett nach vorn, die Düse über dem Tablett */
   einrichten() {
     const w = this.welt; if (!this.F) { this.F = new Flammen(110); w.szene.add(this.F); this.H = new Flammen(30); w.handSzene.add(this.H); if (w.eckbild) { this.E = new Flammen(40); this.E.visible = false; this.E.imEck = true; w.szene.add(this.E); } }
-    if (!regeln(PLAN.id).laden.includes('brenner')) return; einKlecks(); weiss(); if (!w.luxus.wagen) return; const h = (this.halter = new Group()), o = ding('luxus/brenner'); o.scale.setScalar(MASS); h.add(o); h.position.set(-0.45 * (STATIONEN.luxus.breit || 1) - 0.058, 0.71, 0.05); w.luxus.wagen.add(h);
-    const ring = bauen((k) => { k.mit(stoff(0xe3ac35, { art: 'metall' })); for (const y of [0.03, 0.12]) k.rohr(Array.from({ length: 15 }, (_, i) => [Math.cos((i / 14) * 6.2832) * 0.051, y, Math.sin((i / 14) * 6.2832) * 0.051]), 0.006, 5); for (const y of [0.05, 0.1]) k.rohr([[0.05, y, 0], [0.075, y, 0]], 0.008, 5); }); ring.position.copy(h.position); w.luxus.wagen.add(ring);
+    if (!regeln(PLAN.id).laden.includes('brenner')) return; einKlecks(); weiss(); if (!w.luxus.wagen) return; const h = (this.halter = new Group()), o = ding('luxus/brenner'); o.scale.setScalar(MASS); h.add(o); h.position.set(-0.45 * (STATIONEN.luxus.breit || 1) - 0.058, 0.71, 0.05); h.visible = false; w.luxus.wagen.add(h);
+    const ring = bauen((k) => { k.mit(stoff(0xe3ac35, { art: 'metall' })); for (const y of [0.03, 0.12]) k.rohr(Array.from({ length: 15 }, (_, i) => [Math.cos((i / 14) * 6.2832) * 0.051, y, Math.sin((i / 14) * 6.2832) * 0.051]), 0.006, 5); for (const y of [0.05, 0.1]) k.rohr([[0.05, y, 0], [0.075, y, 0]], 0.008, 5); }); ring.position.copy(h.position); ring.visible = false; w.luxus.wagen.add(ring); this.ring = ring;
   }
 
   // ---------- Jedes Bild ----------
@@ -57,7 +57,7 @@ export class Brennerbild {
     const { F, H, E: Eck } = this; if (!F) return; F.leeren(); H.leeren(); Eck?.leeren(); this.t += dt; if (z && ich && !this.welt.titel && hatBrenner(z)) this.bild(dt, z, stand, ich); else if (this.rennt || this.randU || this.laut) this.aus(); F.fertig(); H.fertig(); if (Eck) { Eck.fertig(); Eck.visible = false; }      // Das zeigt nur eckbild.js, während es sein kleines Bild zeichnet
   }
   bild(dt, z, stand, ich) {
-    const w = this.welt, t = w.feil.t, B = datenVon(z.ort).BRENNER, Z = z.flamme, F = this.F, s = z.sp[ich.id], ton = w.draht.ton; if (this.halter) this.halter.visible = !!z.geraete.brenner; this.hust = Math.max(0, this.hust - dt);
+    const w = this.welt, t = w.feil.t, B = datenVon(z.ort).BRENNER, Z = z.flamme, F = this.F, s = z.sp[ich.id], ton = w.draht.ton; if (this.halter) this.halter.visible = this.ring.visible = !!z.geraete.brenner; this.hust = Math.max(0, this.hust - dt);
     const ziel = Z ? eng((Z.heiss + t - Z.seit) / 8) : 0; this.heiss += (ziel - this.heiss) * Math.min(1, dt * (Z ? 7 : 3)); const faucht = this.hust > 0 ? Math.abs(Math.sin(this.t * 47)) : 0, heiss = eng(this.heiss + faucht * 0.55);
     // Wo es brennt: Der Teller unter der Flamme und jeder Teller, den ein brennender Koch trägt. Danach züngelt es noch zwei Sekunden
     if (Z) this.brennend(this.tellerBild(z, Z.z), heiss); let brand = 0;

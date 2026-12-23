@@ -16,6 +16,8 @@ import { brennerAktionen, brennendAktionen, brennt } from './brenner.js';
 import { muehleAktionen } from './muehle.js';
 
 export const MAX_TEILE = 26;
+/** Auf einem Teller hat mehr Platz: drei Zutaten, jede so fein geschnitten, wie ein Brett es zulässt (eine Portion davon sind höchstens PORTION Stücke) */
+export const PORTION = 13, TELLER_TEILE = 3 * PORTION + 1;
 export const REICHWEITE = 1.15;
 
 const heil = (t) => t.s.length === 0;
@@ -37,13 +39,13 @@ export const kesselStand = (g, K) => { if (!(g?.n > 0)) return ''; const a = g.b
 export const kelleDrin = (b) => !!b && b.n >= 0.6;
 /** Lauter ganze, rohe, saubere Stücke derselben Zutat? Das darf zurück in den Vorrat */
 export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length > 0 && ding.teile.every((t) => t.z === ding.teile[0].z && heil(t) && t.k < 0.05 && t.d < 0.05 && Math.max(...t.b) < 0.05);
-export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
+export const passt = (a, b) => a.length + b.length <= MAX_TEILE, passtAuf = (teller, b) => teller.length + b.length <= TELLER_TEILE;
 const A = (a, text) => ({ a, text });
 
 /** Welcher Teller gehört zu wem, und was fehlt ihm noch? (planen in hinweis.js) Erst rechnen, wenn es jemand wissen will, und dann nur einmal */
-export const zuteilung = (z) => { let p = null; return () => (p ||= planen(z)); };
+export const zuteilung = (z, sp) => { let p = null; return () => (p ||= planen(z, sp)); };
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen. plan: wer nach mehreren Zielen fragt, gibt dieselbe zuteilung(z) mit */
-export function aktionen(z, sp, id, plan = zuteilung(z)) {
+export function aktionen(z, sp, id, plan = zuteilung(z, sp)) {
   amOrt(z.ort); const l = handarbeit(z, id, flinkPass(z, sp, id, alle(z, sp, id, plan), plan)), f = feilKnopf(z, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; if (brennt(sp, z.t)) return brennendAktionen(sp, l, f, z);
   const m = haubeAktionen(z, sp, id, muehleAktionen(z, sp, id, brennerAktionen(z, sp, id, luxusAktionen(z, sp, id, l)))); return !f ? m : ['krebs', 'flammen', 'mahlen', 'pfefferwecken'].includes(m[0]?.a) ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer, den Brenner oder die Mühle schon in der Hand hat, will zuerst damit etwas anstellen
 }
@@ -101,7 +103,7 @@ function alle(z, sp, id, plan) {
       if (!g.teller) { if (!teller) return []; const ab = A('abstellen', hier.art === 'pass' ? 'Zum Anrichten abstellen' : 'Abstellen'); return !kunde ? [ab] : h.fertig ? [reichen, ab] : [ab, reichen]; }
       if (!h) { if (hier.art === 'luke') return [A('nehmen', 'Teller nehmen')]; const l = g.teller.fertig ? [A('nehmen', 'Teller nehmen'), A('mini', 'Anrichten')] : [A('mini', 'Anrichten'), A('nehmen', 'Teller nehmen')]; return !kunde ? l : g.teller.fertig ? [reichen, ...l] : [...l, reichen]; }
       if (teller && kunde) return [reichen];      // hier steht schon ein anderer Teller: den eigenen gleich aus der Hand hinüber
-      return stuecke && passt(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
+      return stuecke && passtAuf(g.teller.teile, h.teile) ? [A('auflegen', 'Auf den Teller')] : [];
     }
     case 'zapf':      // der Zapfhahn in der Stube: Gezapft wird in einem Minispiel, heraus kommt eine Stange in der Hand
       if (h?.art === 'bier') return [A('weg', 'Ins Tropfblech leeren')];
@@ -157,7 +159,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
     if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : GERAETE[b.ding.was || b.ding.art] ? `${GERAETE[b.ding.was || b.ding.art].name} aufheben` : 'Aufheben')];
     if (b.ding.art !== 'stuecke') return [];
     if (h.art === 'stuecke' && passt(h.teile, b.ding.teile)) return [A('aufheben', 'Auch aufheben')];
-    return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
+    return h.art === 'teller' && !h.dreckig && passtAuf(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
   }
   if (art === 'p') return z.pfuetzen[nr]?.raum === sp.raum && h?.art === 'mopp' ? [A('wischen', 'Aufwischen')] : [];
   if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && !z.gaeste[nr].liegt && h?.art === 'wein' && h.rest > 0 && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];
@@ -181,7 +183,7 @@ export function abstand(z, sp, id) {
 /** Das beste Ziel vor der Nase: { id, aktionen }. blick: In der Ich-Sicht zählt nur, wohin man schaut */
 export function bestesZiel(z, sp, blick = false) {
   amOrt(z.ort);
-  let best = null, wert = 1e9; const plan = zuteilung(z);
+  let best = null, wert = 1e9; const plan = zuteilung(z, sp);
   const pruefe = (id, bonus) => {
     const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return;
     const d = abstand(z, sp, id); if (d > REICHWEITE) return;

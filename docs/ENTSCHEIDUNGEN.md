@@ -441,6 +441,20 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | An Raststätte und Chilbi lassen die Gäste wieder mehr Zeit (vier Minuten, allein alle 30 Sekunden einer), und die Fritteusen dort bräunen langsamer | das Tempo von Version 21 war auf die schnelle Küche eingestellt |
 | Die Überraschungskarten im Finale sind ganz weg, samt Abstimmung, Statistik und Texten | Moritz: «kannst du komplett entfernen». Siehe «Kein Abend wie der andere» |
 
+## Brenner, Mühle, Haube (Version 23)
+
+Moritz wollte Geräte, mit denen Teller «krasse Preise» bekommen, damit man schneller an den nächsten Ort kommt. Jedes sollte dazu etwas sein, worüber zwei Leute am selben Tisch lachen.
+
+| Entscheidung | Warum |
+|---|---|
+| Alle drei machen den Preis teurer, je länger man es treibt, und bei keinem weiss man, wann es schiefgeht: Die Flamme springt über, der Gast niest, einer hebt die Haube ab | derselbe Reiz wie «Teurer!»: noch einen Augenblick, und alle schauen zu. Man sieht es kommen, aber nie genau |
+| Geht es schief, trifft es zuerst den Koch, nie die Sterne | über einen brennenden Kollegen lacht man. Über einen verlorenen Stern ärgert man sich, und dann lässt man es das nächste Mal |
+| Keines nimmt einem das Kochen ab | gekocht wird von Hand (siehe oben). Die Geräte kommen erst dran, wenn der Teller fertig ist, oder ganz ohne Teller |
+| Nur drei Geräte kommen mit, und jetzt passen mehr als drei | wählen macht mehr Spass, als alles zu haben. Zwei Gruppen erleben so verschiedene Schichten |
+| Brenner und Mühle bringen einem frechen Koch im Mittel rund ein Drittel mehr je Schicht, einem gierigen weniger als gar nichts | mit Blechköchen gemessen, die wirklich hinlaufen und zurücktragen. Die Mühle bringt am meisten, wo viele anstehen (Chilbi 47 %), und am wenigsten, wo der Weg weit ist (Ochsen 10 %, allein in der Hütte nichts). Das darf so sein: Man soll überlegen, was man mitnimmt |
+| Unter der Haube zählt jeder Zuschauer für alle: fünf bringen viel mehr als fünfmal einer | sonst wäre es am besten, immer gleich zu springen. So lohnt sich das Warten, und das Warten ist der Witz |
+| Jeden erschreckt man mit der Haube nur einmal | der Witz wird sonst zur Arbeit. Es braucht neue Gesichter |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.
