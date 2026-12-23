@@ -21,8 +21,8 @@ export const PORTION = 13, TELLER_TEILE = 3 * PORTION + 1;
 export const REICHWEITE = 1.15;
 
 const heil = (t) => t.s.length === 0;
-/** Steht dieses Gerät in der Küche? (GERAETE in daten.js.) Es muss mitgekommen sein (z.dabei, lager.js; ohne Lagerhalle: gekauft), und es braucht an diesem Ort einen Platz */
-export const hatGeraet = (z, g) => !!(z.dabei || z.besitz)?.includes(g) && regeln(z.ort).laden.includes(g);
+/** Steht dieses Gerät in der Küche? (GERAETE in daten.js.) Es muss mitgekommen (z.dabei, lager.js; ohne Lagerhalle: gekauft) oder heute geliehen sein (z.leih, leihgabe.js), und es braucht an diesem Ort einen Platz */
+export const hatGeraet = (z, g) => (!!(z.dabei || z.besitz)?.includes(g) || !!z.leih?.includes(g)) && regeln(z.ort).laden.includes(g);
 /** Wird hier gerade Unfug getrieben? Am Abend und in der Lagerhalle: plagen, treffen, erschrecken */
 export const unfug = (z) => z.phase === 'abend' || z.ort === HALLE;
 /** Gibt es diese Station heute? Manche muss man erst kaufen (geraet), manche kommen an einem Ort erst an einem späteren Abend dazu (ab) */
@@ -116,7 +116,7 @@ function alle(z, sp, id, plan) {
       { const v = kaffeeVoll(g, z.t); return v < KAFFEE.nehmen ? [] : [A('nehmen', v > KAFFEE.gut[1] ? 'Tasse nehmen (randvoll)' : v >= KAFFEE.gut[0] ? 'Tasse nehmen: genau richtig!' : 'Tasse nehmen (erst halb voll)')]; }
     case 'teller':
       if (!h) return z.stapel > 0 ? [A('nehmen', regeln(z.ort).karton ? 'Kartonteller nehmen' : 'Teller nehmen')] : [];
-      if (stuecke) return z.stapel > 0 && (!istGanz(h) || ZUTATEN[h.teile[0].z]?.fertig) ? [A('auflegen', regeln(z.ort).karton ? 'Auf einen Kartonteller legen' : 'Auf einen Teller legen')] : [];      // Was fertig aus dem Vorrat kommt (Kartoffelsalat, Bürli, Zitrone), darf ganz auf den Teller
+      if (stuecke) return z.stapel > 0 && (!istGanz(h) || ZUTATEN[h.teile[0].z]?.fertig || Object.values(z.gaeste).some((g) => g.egal && ['ansteht', 'bestellen', 'wartet'].includes(g.zustand))) ? [A('auflegen', regeln(z.ort).karton ? 'Auf einen Kartonteller legen' : 'Auf einen Teller legen')] : [];      // Was fertig aus dem Vorrat kommt (Kartoffelsalat, Bürli, Zitrone), darf ganz auf den Teller. Und für den letzten Gast des Abends auch eine ganze rohe Kartoffel (egal, letzter.js)
       return teller && !h.teile.length && !h.sauce.length ? [A('zurueck', 'Zurückstellen')] : [];
     case 'muell':
       if (stuecke || h?.art === 'scherben') return [A('weg', 'Wegwerfen')];

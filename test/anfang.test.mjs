@@ -53,7 +53,7 @@ test('Er wartet nicht ewig, und nicht bei jemandem, der es schon kann', () => {
 
 // ---------- Hummer, Reisecar, Tasten ----------
 test('Mit dem vollen Teller vor der Hummerkiste: Der Hummer steigt gleich um, und der Pfeil sagt danach «hinüberreichen»', () => {
-  const x = kueche(), g = gast(x), { z, s, k } = x; z.leih = true; Object.assign(z.hummer, { heim: true, los: false, kiste: 0, getragen: false }); s.hand = teller(g.gericht); s.hand.fertig = true; vor(s, 'luxus'); const a = aktionen(z, s, 'luxus'); if (!a.some((q) => q.a === 'hummerauf')) assert.fail('kein Knopf: ' + JSON.stringify(a) + JSON.stringify(z.hummer));
+  const x = kueche(), g = gast(x), { z, s, k } = x; z.leih = ['kiste']; Object.assign(z.hummer, { heim: true, los: false, kiste: 0, getragen: false }); s.hand = teller(g.gericht); s.hand.fertig = true; vor(s, 'luxus'); const a = aktionen(z, s, 'luxus'); if (!a.some((q) => q.a === 'hummerauf')) assert.fail('kein Knopf: ' + JSON.stringify(a) + JSON.stringify(z.hummer));
   k.befehl('p0', { t: 'tun', z: 'luxus', a: 'hummerauf' }); assert.ok(s.hand.krebs, 'er sitzt darauf'); laufe(x, 1.5); const h = hinweis(z, s); assert.equal(h?.a, 'reichen', JSON.stringify(h)); assert.equal(planen(z).best.find((b) => b.g === g).offen.length, 0, 'es fehlt nichts mehr');
 });
 test('Der Reisecar hat gehupt: Der Pfeil lässt vorkochen und sagt nicht, das brauche niemand', () => {

@@ -31,6 +31,8 @@ const zahlen = (z) => datenVon(z.ort).FEILSCHEN;
 
 /** Kinder haben nur ihr Taschengeld, sie fallen nicht um, und kein Hummer zwickt sie */
 export const istKind = (z, g) => zahlen(z).kinder.includes(g.figur);
+/** Mit wem man das Feilschen lernt: Er hat Geld, und man sieht ihm an, wie es ihm geht */
+export const leichterGast = (z, g) => !istKind(z, g) && gesicht(g.figur, zahlen(z)) !== 'stein';
 /** So erschrocken ist er jetzt: 0 ruhig, ab 100 fällt er um. Es verfliegt mit der Zeit */
 export const schreck = (f, t, P) => Math.max(0, f.schreck - Math.max(0, t - f.am) * P.verfliegt);
 /** Wie weit seine Hand schon ist: 0 bei sich, 1 am Teller */
@@ -79,7 +81,7 @@ const ersterMal = (k) => !k.gefeilscht && (k.z.stufe === 1 || !!k.neuling);
 const lernt = (k, g, P) => (k.z.stufe === 1 || !!k.neuling) && !!g.kellner && !g.wirt && !istKind(k.z, g) && !k.geuebt.has(g.kellner) && (k.lehren[g.kellner] || 0) < P.lehre.mal;
 /** Jeder hat seine eigenen Nerven, und zwar jeden Tag etwa dieselben: Man lernt die Leute kennen. Wer das erste Mal in seiner Laufbahn feilscht, hat es mit einem Hasenfuss zu tun */
 function nervenVon(k, g, P) {
-  let h = 7; for (const c of g.figur) h = (h * 31 + c.charCodeAt(0)) % 997; const n = P.mut[g.figur] ?? zwischen(P.nerven, h / 997) * (gesicht(g.figur, P) ? P.stand : 1);
+  let h = 7; for (const c of g.car ? g.name : g.figur) h = (h * 31 + c.charCodeAt(0)) % 997; const n = P.mut[g.figur] ?? zwischen(P.nerven, h / 997) * (gesicht(g.figur, P) ? P.stand : 1);
   return R3((n + (k.r() - 0.5) * 0.2) * (ersterMal(k) ? P.hasenfuss : 1) * (g.letzter ? datenVon(k.z.ort).LETZTER.nerven : 1));
 }
 

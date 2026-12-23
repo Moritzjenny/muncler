@@ -3,8 +3,9 @@
 //
 // Die Kueche ruft: letzterKommt (nach Feierabend jeden Schritt), letzterWer (statt dass irgendwer kommt), letzterDa (sobald er in der Tür steht), letzterMal (so viel mehr zahlt er), letzterVorher (ab wann sonst niemand mehr kommt), letzterFehlt (ob er noch kommt), letzterAufraeumen.
 // In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer als Letzter zusteigt: Dort kommt niemand zusätzlich. An der Hochzeit und in den Versuchen gibt es ihn nicht.
-// Zustand: gast.letzter = true. Nur in der Küche: k.letzter: seine Nummer, k.letzterRuft: Der nächste neue Gast ist er, k.letzterAb: Wann es die Küche wieder versucht, wenn gerade kein Platz frei ist.
-import { regeln, datenVon, gaesteVon } from './orte/index.js';
+// Er nimmt wirklich irgendetwas (nimmtAlles): Auf seinem Zettel steht kein Gericht, und es zählt jeder Teller, auf dem etwas liegt. Eine rohe Kartoffel, drei Zitronenschnitze, der Rest von vorhin: Er zahlt dafür, was das Teuerste auf der Karte kostet, zweimal. Nur was verbrannt ist oder am Boden lag, sieht er noch.
+// Zustand: gast.letzter = true, gast.egal = { preis, statt }: So viel ist ihm der Teller wert, und das hier kocht der Pfeil, wenn wirklich nichts mehr da ist. Nur in der Küche: k.letzter: seine Nummer, k.letzterRuft: Der nächste neue Gast ist er, k.letzterAb: Wann es die Küche wieder versucht, wenn gerade kein Platz frei ist.
+import { regeln, datenVon, gaesteVon, gerichteVon } from './orte/index.js';
 import { istKind } from './feilschen.js';
 
 const zahlen = (z) => datenVon(z.ort).LETZTER;
@@ -16,6 +17,8 @@ export const letzterVorher = (z, n) => (hatLetzten(z) ? zahlen(z).vorher * (date
 export const letzterFehlt = (k) => hatLetzten(k.z) && !k.letzter && k.letzterAb < Infinity;
 /** So viel mehr zahlt er */
 export const letzterMal = (z, g) => (g?.letzter ? zahlen(z).mal : 1);
+/** Nimmt er hier wirklich alles? In der Mensa und im Speisewagen hat jedes Gericht sein eigenes Geschirr, dort bestellt er von der Karte */
+export const nimmtAlles = (z) => hatLetzten(z) && ['schiene', 'klappe', 'tisch', 'glocke'].includes(regeln(z.ort).ausgabe) && !datenVon(z.ort).FAHRT;
 export function letzterAufraeumen(k) { k.letzter = null; k.letzterRuft = false; k.letzterAb = 0; k.aus = null; k.klingtAus = false; }
 /** Wer es ist: irgendjemand, der hier isst und gerade nicht da ist. Kein Kind, das hätte nur sein Taschengeld dabei */
 export function letzterWer(k) {
@@ -24,7 +27,9 @@ export function letzterWer(k) {
 }
 /** Er steht in der Tür */
 export function letzterDa(k, g) {
-  const z = k.z, L = zahlen(z); k.letzter = g.id; g.letzter = true; if (!z.fahrt) { g.geduld *= L.geduld; g.geduldMax *= L.geduld; } k.neu('gaeste/' + g.id); k.ereignis('letzter', { g: g.id, name: g.name }); k.sagt(g, k.wahl(L.sagt), 4.5);
+  const z = k.z, L = zahlen(z); k.letzter = g.id; g.letzter = true; if (!z.fahrt) { g.geduld *= L.geduld; g.geduldMax *= L.geduld; }
+  if (nimmtAlles(z)) { const G = datenVon(z.ort).GERICHTE, karte = (z.karte.length ? z.karte : gerichteVon(z.ort)).filter((x) => !G[x].caquelon); if (karte.length) { g.egal = { preis: Math.max(...karte.map((x) => G[x].preis)), statt: karte.slice().sort((a, b) => G[a].teile.length - G[b].teile.length || G[a].preis - G[b].preis)[0] }; g.gericht = 'irgendetwas'; delete g.wunsch; delete g.teile; } }
+  k.neu('gaeste/' + g.id); k.ereignis('letzter', { g: g.id, name: g.name, egal: !!g.egal }); k.sagt(g, k.wahl(L.sagt), 4.5);
 }
 /** Neue Gäste kommen keine mehr. Warten höchstens noch «hungrig» auf ihr Essen, kommt er, sonst spätestens «spaet» Sekunden nach Feierabend (an der Raststätte erst, wenn der Reisecar weg ist). Findet er keinen Platz, versucht er es gleich noch einmal; ist dann niemand mehr da, ist Schluss. Liefert true, wenn er eben gekommen ist */
 export function letzterKommt(k) {

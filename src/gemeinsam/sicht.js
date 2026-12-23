@@ -59,7 +59,7 @@ export const nenne = (m) => { const D = hier(); return m.wunsch ? D.WUENSCHE[m.w
  * dunkel: Im Tunnel fällt ihm nur auf, was gross genug ist. Was beim Wunsch fehlt, steht in liste.wunsch (siehe wuensche.js).
  */
 export function makel(teller, gast, dunkel = false) {
-  const wer = typeof gast === 'string' ? { gericht: gast } : gast, w = wer.wunsch, g = rezept(wer), s = sicht(teller), liste = [], teile = teller.teile, ab = dunkel ? [9, 22, 14] : [5, 5, 2]; let nichts = 0;
+  const wer = typeof gast === 'string' ? { gericht: gast } : gast, w = wer.wunsch, g = rezept(wer), s = sicht(teller), liste = [], teile = teller.teile, egal = !!wer.egal, ab = dunkel ? [9, 22, 14] : [5, 5, 2]; let nichts = 0;      // egal: Der Letzte des Abends nimmt, was man ihm gibt (letzter.js). Nur ein leerer Teller ist auch ihm zu wenig
   const dazu = (art, z, sichtbar) => { const da = liste.find((m) => m.art === art); if (!da) liste.push({ art, z, sichtbar }); else if (sichtbar && !da.sichtbar) { da.sichtbar = true; da.z = z; } };
   for (const t of g.teile) {
     const st = teile.filter((x) => x.z === t.z), menge = st.reduce((a, x) => a + koerper(x).anteil, 0);
@@ -74,7 +74,7 @@ export function makel(teller, gast, dunkel = false) {
     }
   }
   for (const x of teile) {
-    if (!g.teile.some((t) => t.z === x.z)) dazu('falsch', x.z, (s.stuecke[x.z] || 0) > ab[0]);
+    if (!egal && !g.teile.some((t) => t.z === x.z)) dazu('falsch', x.z, (s.stuecke[x.z] || 0) > ab[0]);
     if (x.b.some((v) => v > GAR.verbrannt)) dazu('verbrannt', x.z, (s.verbrannt[x.z] || 0) > ab[1]);
     if (x.d > 0.1) dazu('dreck', x.z, (s.dreck[x.z] || 0) > ab[2]);
   }
@@ -90,6 +90,7 @@ export function makel(teller, gast, dunkel = false) {
   if (g.kaese && teller.gruen.length < g.kaese && w !== 'ohnekaese') dazu('kaese', null, true);
   if (teller.tablett) { const d = durcheinander(teile).filter((x) => x.z !== 'erbse' || x.n > 1).sort((a, b) => b.n - a.n)[0]; if (d) dazu('gemischt', d.z, true); }      // eine verirrte Erbse sieht keiner
   if (w) { liste.wunsch = pruefe(teller, wer, s.sauce / s.strahlen); if (!liste.wunsch.ok) liste.push({ art: 'wunsch', z: null, sichtbar: true, wunsch: w }); }
-  liste.zumutung = nichts * 2 > g.teile.length;      // von mehr als der Hälfte dessen, was bestellt war, liegt so gut wie nichts da: Das ist kein Makel mehr, das ist eine Frechheit
+  if (egal && !teile.length) dazu('fehlt', null, true);
+  liste.zumutung = egal ? !teile.length : nichts * 2 > g.teile.length;      // von mehr als der Hälfte dessen, was bestellt war, liegt so gut wie nichts da: Das ist kein Makel mehr, das ist eine Frechheit
   return liste;
 }

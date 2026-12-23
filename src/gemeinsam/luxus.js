@@ -5,7 +5,7 @@
 // Der Trüffelhobel hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer, bis es brennt.
 //
 // Die Kueche ruft: luxusAktionen (Knöpfe), luxusTun, luxusSchritt (jedes Bild), luxusMakel und luxusMal (was es ausmacht), luxusVerkauft (er greift zu), luxusAufraeumen.
-// Zustand: teller.krebs = { n, rest, ab } (Happen bisher, so viel ist noch da, wann er wieder zubeisst). z.hummer wie immer (kueche.js), dazu kiste: Dann geht die falsch gelieferte Kiste auf. z.leih: Heute ist er geliehen
+// Zustand: teller.krebs = { n, rest, ab } (Happen bisher, so viel ist noch da, wann er wieder zubeisst). z.hummer wie immer (kueche.js), dazu kiste: Dann geht die falsch gelieferte Kiste auf. Heute nur geliehen: z.leih (leihgabe.js)
 import { STATIONEN, PLAN, RAUM, freihalten, vorTuer, wegweiser } from './grundriss.js';
 import { regeln, datenVon, gerichteVon } from './orte/index.js';
 import { koerper, zerteilen, punkt } from './form.js';
@@ -15,13 +15,14 @@ import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
 import { flammMal, hatBrenner, schwarzGilt } from './brenner.js';
 import { pfefferMal } from './muehle.js';
 import { haubeLockt } from './haube.js';
+import { geliehen } from './leihgabe.js';
 
-const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
+const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text }), ZU = 1e6;      // ZU: So lange bleibt die Kiste zu, denn sie ist noch gar nicht da
 const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - a) * u;
 
 // ---------- Was es ausmacht ----------
-/** Ist heute ein Hummer im Haus? In der Muncler Cuisine immer (er wohnt im Becken), sonst gekauft oder, am allerersten Abend, falsch geliefert */
-export const hatHummer = (z) => regeln(z.ort).feilschen && (!!z.leih || regeln(z.ort).hummer || hatGeraet(z, 'kiste'));      // ohne Feilschen (in den Versuchen) wüsste niemand, was er mit ihm soll
+/** Ist heute ein Hummer im Haus? In der Muncler Cuisine immer (er wohnt im Becken), sonst gekauft oder geliehen */
+export const hatHummer = (z) => regeln(z.ort).feilschen && (regeln(z.ort).hummer || hatGeraet(z, 'kiste'));      // ohne Feilschen (in den Versuchen) wüsste niemand, was er mit ihm soll
 /** Wo er wohnt: in seiner Kiste oder, in der Muncler Cuisine, im Becken */
 export const hummerHeim = () => (STATIONEN.becken ? 'becken' : 'luxus');
 /** Steht der goldene Wagen heute da? Für den Hummer (wo er nicht im Becken wohnt) und für alles, was sonst daran hängt oder darauf steht (Flambierbrenner, Silberhaube) */
@@ -43,8 +44,8 @@ export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.tei
 /** Was auf dem Zettel unter dem Namen steht */
 export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); if (t?.pfeffer) l.push('Pfeffer'); return [l.length && 'mit ' + aufzaehlen(l), t?.flamme > 0.4 && 'flambiert'].filter(Boolean).join(', '); }
 const aufzaehlen = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0] || '');
-/** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
-export function heuteAuch(z) { const l = [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer', hatGeraet(z, 'muehle') && 'frischem Pfeffer'].filter(Boolean); return !regeln(z.ort).feilschen ? '' : [l.length && 'mit ' + aufzaehlen(l), hatBrenner(z) && 'flambiert'].filter(Boolean).join(', '); }
+/** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Von der Kiste, die erst noch kommt, weiss noch niemand etwas */
+export function heuteAuch(z) { const l = [hatGeraet(z, 'hobel') && 'Trüffel', !(z.hummer.kiste > 0) && hatHummer(z) && 'Hummer', hatGeraet(z, 'muehle') && 'frischem Pfeffer'].filter(Boolean); return !regeln(z.ort).feilschen ? '' : [l.length && 'mit ' + aufzaehlen(l), hatBrenner(z) && 'flambiert'].filter(Boolean).join(', '); }
 /** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, als, bis }, oder als ganzer Satz: { sagt, bis }. null: Dort bringt es nichts */
 export function lockt(ort, geraet) {
   if (geraet === 'haube') return haubeLockt(ort);
@@ -174,9 +175,9 @@ export function luxusSchritt(k, dt) {
   if (!regeln(z.ort).hummer) laufen(k, L, dt);      // in der Muncler Cuisine macht das hummerSchritt (kueche.js)
 }
 const greifbar = (k) => k.koeche.filter((x) => x.raum === 'k' && !x.mini && !x.liegt && !x.traeger && !x.fliegt);
-/** Die falsch gelieferte Kiste: Sie wackelt, dann geht sie von selbst auf, und er hängt am Nächstbesten. Sie wartet, bis jemand die Hände frei hat: Wer eben zum ersten Mal schneidet oder feilscht, wüsste sonst nicht, was ihn da herausgerissen hat */
+/** Die falsch gelieferte Kiste. Sie kommt, wenn der erste Teller verkauft ist: Dann weiss man, was ein Preis ist, und ist gerade fertig mit etwas. Sie wackelt, dann geht sie von selbst auf, und er hängt am Nächstbesten. Sie wartet, bis jemand die Hände frei hat: Wer eben schneidet oder feilscht, wüsste sonst nicht, was ihn da herausgerissen hat */
 function kiste(k, L) {
-  const z = k.z, h = z.hummer; if (!h.da && z.t > L.kommt) { h.da = true; k.neu('hummer'); k.ereignis('lieferung', { z: hummerHeim() }); }
+  const z = k.z, h = z.hummer; if (!h.da) { if (k.teuerster) k.kisteAb ??= z.t + L.kommt; if (z.t < (k.kisteAb ?? L.spaet)) return; h.da = true; h.kiste = R3(z.t + L.geht); k.neu('hummer'); k.ereignis('lieferung', { z: hummerHeim(), was: 'kiste' }); }
   if (z.t >= h.kiste && greifbar(k).length && !Object.values(z.gaeste).some((g) => g.feil)) kisteAuf(k);
 }
 function kisteAuf(k, s) {
@@ -191,7 +192,5 @@ function laufen(k, L, dt) {
   if (h.raum === 'k' && (weit < 0.75 || z.t - h.seit > 25)) { Object.assign(h, { los: false, heim: false }); k.neu('hummer'); k.ereignis('hummerHeim', { z: hummerHeim() }); return; }
   const [dx, dz] = wegweiser(h.raum, h, ziel), l = Math.hypot(dx, dz) || 1, p = freihalten(h.raum, { x: h.x + (dx / l) * L.laeuft * dt, z: h.z + (dz / l) * L.laeuft * dt }, 0.16); h.w = R3(Math.atan2(p.x - h.x, p.z - h.z)); h.x = R3(p.x); h.z = R3(p.z); h.g = 1;
 }
-/** Vor der Schicht. Am allerersten Abend bringt der Lieferwagen aus Versehen einen Hummer mit, und wer den Hummer noch nicht kennt (neuling), bekommt ihn einmal, wo immer er gerade kocht */
-export function luxusAufraeumen(k) {
-  const z = k.z, L = zahlen(z)?.hummer; k.krebsOrt = null; k.krebsGanz = 1; k.zuender = {}; z.leih = !!L && (z.stufe === 1 || (!!k.neuling && !k.geliehen)) && regeln(z.ort).feilschen && regeln(z.ort).laden.includes('kiste') && !(z.dabei || z.besitz).includes('kiste'); if (z.leih) { z.hummer.kiste = L.geht; k.geliehen = true; } k.neu('leih');
-}
+/** Vor der Schicht. In der allerersten bringt der Lieferwagen aus Versehen einen Hummer, aber erst später (kiste). In der zweiten sitzt er schon da */
+export function luxusAufraeumen(k) { const z = k.z; k.krebsOrt = null; k.krebsGanz = 1; k.zuender = {}; k.kisteAb = undefined; if (z.stufe === 1 && geliehen(z, 'kiste')) z.hummer.kiste = ZU; }

@@ -82,13 +82,13 @@ const REGELN = {
 };
 // Zahlen und Sprüche, die an der Raststätte anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
-  ABEND: { dauer: 240, tische: [0, 2, 3, 3, 3], pause: [0, 30, 20, 15, 12], zweiter: [0, 50, 34, 24, 16], atem: 0.4, geduldBestellen: [0, 140, 110, 95, 85], geduldEssen: [0, 185, 160, 145, 135], ungeduldig: 0.35, essen: 13, teller: [0, 5, 6, 7, 7], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
+  ABEND: { erstes: 'portion', dauer: 240, tische: [0, 2, 3, 3, 3], pause: [0, 30, 20, 15, 12], zweiter: [0, 50, 34, 24, 16], atem: 0.4, geduldBestellen: [0, 140, 110, 95, 85], geduldEssen: [0, 185, 160, 145, 135], ungeduldig: 0.35, essen: 13, teller: [0, 5, 6, 7, 7], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
   GERAET: { fritteuse: { braun: 20 } },      // die Fritteusen hier sind alt und gemütlich: Sie verzeihen mehr als die im Küchenladen
   // Der Reisecar: Er hupt, und vor Sekunden später steigen so viele Leute aus (je Anzahl Köche), einer alle abstand Sekunden, und wollen das Tagesmenü.
   // zeiten: wann er je Schicht hupt (± streuung), geduld: so viel länger warten seine Leute auf den Teller, schlange: so viel länger als andere
   // stehen sie an, dank: das legt der Chauffeur drauf, wenn alle satt wieder einsteigen. Sie essen im Car: Ihr Teller kommt durch die Rückgabe in die Spüle
-  CAR: { vor: 25, leute: [0, 3, 4, 5, 5], zeiten: [[], [110], [55, 140]], streuung: 12, geduld: 1.35, schlange: 1.7, abstand: 0.9, dank: 12, figur: 'reisegast', namen: ['Sepp von der Männerriege', 'Ruedi von der Männerriege', 'Hausi von der Männerriege', 'Fredi von der Männerriege', 'Walti von der Männerriege'] },
+  CAR: { vor: 25, leute: [0, 3, 4, 5, 5], zeiten: [[], [130], [55, 140]], streuung: 12, geduld: 1.35, schlange: 1.7, abstand: 0.9, dank: 12, figur: 'reisegast', namen: ['Sepp von der Männerriege', 'Ruedi von der Männerriege', 'Hausi von der Männerriege', 'Fredi von der Männerriege', 'Walti von der Männerriege'] },
   BESTELLT: ['Einmal', 'Für mich', 'Ich nehm', 'Machen Sie mir', 'Wie immer:'],
   LOB: ['Wie bei Mutti!', 'Dafür fahr ich extra raus!', 'Ehrlich gut!', 'Das hält bis Chiasso!', 'Da lohnt sich der Stau!', 'Besser als im Car!'],
   TADEL: ['Dafür hab ich angehalten?', 'Da war der Automat besser!', 'Nächstes Mal fahr ich durch!', 'Und das nennt sich Raststätte!', 'Das melde ich dem Pannendienst!'],

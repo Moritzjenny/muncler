@@ -33,7 +33,7 @@ export class Kundschaft {
     if (m.e === 'stille') { this.raum = g && g.raum !== w.raum && !w.gaeste.get(m.g)?.visible ? g.raum : null; return; }      // Orte ohne Durchreiche: Sein Raum muss für das Foto mitlaufen
     if (m.e !== 'umgefallen') return; const k = this.kunde(g); if (!k) { this.raum = null; return; }
     const alt = this.da[k.figur], neu = !alt; this.da[k.figur] = { n: (alt?.n || 0) + 1, preis: Math.max(alt?.preis || 0, m.preis) }; schreib('kundschaft', JSON.stringify(this.da)); if (neu) this.heute.push(k);
-    if (neu || m.preis > alt.preis || !this.bild(k.figur)) this.film.push({ g: m.g, k, preis: m.preis, neu, ab: w.zeit + NACH, zahl: this.zahl().hat, voll: neu && !this.zahl(k.ort).fehlt.length }); else this.raum = null;
+    if (neu || m.preis > alt.preis || !this.bild(k.figur)) this.film.push({ g: m.g, k, name: g?.car ? g.name : k.name, preis: m.preis, neu, ab: w.zeit + NACH, zahl: this.zahl().hat, voll: neu && !this.zahl(k.ort).fehlt.length }); else this.raum = null;
   }
   schritt(t) {
     if (t < this.t) this.heute = []; this.t = t; const w = this.welt, q = this.film[0]; if (!q || w.zeit < q.ab || w.vorBild) return; this.film.shift();
@@ -51,7 +51,7 @@ export class Kundschaft {
   bald(q, ms) { setTimeout(() => (this.welt.eckbild.an ? this.bald(q, 250) : this.zeigen(q)), ms); }
   /** Das erste Mal umgefallen: Das Bild fliegt herein, noch dunkel, und entwickelt sich */
   zeigen(q) {
-    const { ui, ton } = this.welt.draht; if (this.welt.titel || ui.offen) return; const e = E('div', 'kd-neu'), t = E('div'); this.neu?.remove(); this.neu = e; if (q.c) e.append(q.c); t.append(E('b', '', q.k.name), E('span', '', `bei ${franken(q.preis)} Franken`)); e.append(t, E('i', '', `${q.zahl} von ${KUNDEN.length}`)); document.getElementById('schirm').append(e); ton.klang('karte'); setTimeout(() => e.remove(), 4200);
+    const { ui, ton } = this.welt.draht; if (this.welt.titel || ui.offen) return; const e = E('div', 'kd-neu'), t = E('div'); this.neu?.remove(); this.neu = e; if (q.c) e.append(q.c); t.append(E('b', '', q.name), E('span', '', `bei ${franken(q.preis)} Franken`)); e.append(t, E('i', '', `${q.zahl} von ${KUNDEN.length}`)); document.getElementById('schirm').append(e); ton.klang('karte'); setTimeout(() => e.remove(), 4200);
     if (q.voll && this.zahl(q.k.ort).von > 2) setTimeout(() => { ton.klang('tusch'); ui.ansageText(`${ORTE[q.k.ort].name}: alle umgefallen!`, 'Die ganze Kundschaft hängt an der Wand.', 4); }, 900);
   }
 

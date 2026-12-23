@@ -33,7 +33,7 @@ export class Luxusbild {
     this.t += dt; const t = this.t, h = z.hummer;
     for (const b of KREBSE) { let x = b; while (x.parent) x = x.parent; if (!x.isScene) KREBSE.delete(b); else b.krebsSchritt(dt); }      // weggeräumte Teller vergessen
     if (this.wagen) {
-      const zu = h.kiste > 0, da = hatHummer(z) && hummerHeim() === 'luxus' && (!zu || h.da), K = this.kiste, eng = hatHaube(z); if (da && !K.visible) this.fall = zu ? 1 : 0; K.visible = da; K.position.x = eng ? (STATIONEN.luxus.breit ? -0.11 : -0.27) : 0;      // Neben der Silberhaube steht sie quer: Sonst steckten die beiden ineinander
+      const zu = h.kiste > 0, da = hatHummer(z) && hummerHeim() === 'luxus' && (!zu || !!h.da), K = this.kiste, eng = hatHaube(z); if (da && !K.visible) this.fall = zu ? 1 : 0; K.visible = da; K.position.x = eng ? (STATIONEN.luxus.breit ? -0.11 : -0.27) : 0;      // Neben der Silberhaube steht sie quer: Sonst steckten die beiden ineinander
       if (da) { this.fall = Math.max(0, this.fall - dt * 2.6); const f = this.fall, u = zu ? Math.min(1, Math.max(0, 1 - (h.kiste - stand.z.t) / 8)) : 0, r = zu ? 0.35 + u : 0; K.position.y = DECK + f * f * 1.6 + Math.max(0, Math.sin(t * 9)) * Math.max(0, Math.sin(t * 2.3)) * 0.035 * r; K.rotation.set(Math.sin(t * 31) * 0.03 * r, (eng ? -Math.PI / 2 : 0) + Math.sin(t * 7) * 0.05 * r, Math.sin(t * 27) * 0.05 * r); }
       this.tier.visible = da && (zu || hummerDaheim(z)); if (this.tier.visible) this.tier.schritt(dt, { x: 0, y: zu ? STROH - 0.055 : STROH, z: 0, w: 1.45 + Math.sin(t * 0.5) * 0.12, g: zu ? 1 : 0 });
     }
@@ -60,7 +60,7 @@ export class Luxusbild {
         if (m.e === 'happs') { ton.klang('knabber', laut); if (m.gross) ton.klang('schnapp', laut * 0.7); if (da) T.spritzer(da.x, da.y + 0.1, da.z, ZUTATEN[m.was]?.gar ?? 0xe0b060, m.gross ? 16 : 9, 0.7); } else if (m.e === 'leer') { ton.klang('hicks', laut); if (m.kunst) ton.klang('gong', 0.8); } else { ton.klang('plumps', laut * 0.8); ton.klang('sternplus', 0.35); if (da) T.sterne(da.x, da.y + 0.3, da.z, 9); } break;
       }
       case 'gezwickt': { ton.klang('schnapp'); ton.klang('kreisch', 0.7); const f = welt.gaeste.get(m.g); if (f?.visible) { f.panikBis = welt.zeit + 1.3; T.sterne(f.position.x, 1.3, f.position.z, 12, FARBE.ROT); welt.wackel = Math.max(welt.wackel, 0.4); } break; }
-      case 'lieferung': setTimeout(() => { ton.klang('plumps'); ton.klang('klopf', 0.8); if (welt.raum === 'k' && q) { T.puff(q.x, 0.85, q.z, 14, FARBE.HELL, 1); welt.wackel = Math.max(welt.wackel, 0.45); } }, 380); break;
+      case 'lieferung': if (m.was === 'kiste') setTimeout(() => { ton.klang('plumps'); ton.klang('klopf', 0.8); if (welt.raum === 'k' && q) { T.puff(q.x, 0.85, q.z, 14, FARBE.HELL, 1); welt.wackel = Math.max(welt.wackel, 0.45); } }, 380); break;
       case 'kisteAuf': ton.klang('bonk'); if (welt.raum === 'k' && q) { T.puff(q.x, 1, q.z, 16, FARBE.HELL, 1.2); T.spritzer(q.x, 1, q.z, 0xe6cf9a, 26, 1.3); } break;
       case 'hummerHeim': ton.klang('legt', 0.6); break;
     }

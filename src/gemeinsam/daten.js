@@ -72,6 +72,7 @@ export const GERICHTE = {
   suppe: { name: 'Potage Rouge', zusatz: 'Tomate, Karotte und Zwiebel aus dem Topf', preis: 95, ab: 6, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'karotte', art: 'gekocht', stuecke: 3 }, { z: 'zwiebel', art: 'gekocht', stuecke: 2 }] },
   // Letzte Ausfahrt (Raststätte): wenig Geld, wenig Schritte. Ketchup statt Sauce
   schnipo: { ort: 'ausfahrt', name: 'Schnitzel mit Pommes', zusatz: 'paniert, mit einem Schnitz Zitrone', preis: 17, ab: 1, sauce: false, teile: [{ z: 'schnitzel', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 6, hoechst: 0.3 }, { z: 'zitrone', art: 'roh', stuecke: 1 }] },
+  irgendetwas: { ort: 'niemand', name: 'Irgendetwas', preis: 0, ab: 1e9, sauce: false, teile: [] },      // steht auf keiner Karte: Das bestellt der letzte Gast des Abends (letzter.js), und dann zählt jeder Teller, auf dem etwas liegt
   portion: { ort: 'ausfahrt', name: 'Portion Pommes', zusatz: 'mit Ketchup', preis: 9, ab: 1, sauce: true, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 8, hoechst: 0.25 }] },
   wurstsalat: { ort: 'ausfahrt', name: 'Bratwurst mit Kartoffelsalat', zusatz: 'eine Kelle aus der Schale', preis: 15, ab: 2, sauce: false, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffelsalat', art: 'roh', stuecke: 1 }] },
   wurstpommes: { ort: 'ausfahrt', name: 'Bratwurst mit Pommes', zusatz: 'und Ketchup', preis: 15, ab: 2, sauce: true, teile: [{ z: 'wurst', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 6, hoechst: 0.3 }] },
@@ -142,11 +143,11 @@ export const FEILSCHEN = {
 // ---------- Luxus (luxus.js) ----------
 // Hummer: Er sitzt auf dem Teller und frisst ihn leer (happen: in so vielen Bissen, pause: so lange kaut er, von … bis Sekunden, gierig: so oft nimmt er gleich zwei). mal: so viel teurer ist das Essen, wenn schon
 // so viele Achtel fehlen. weit: So weit springt er zum nächsten Teller. kunst: So oft gilt auch ein leerer Teller etwas. geduld: So viel davon hat, wer vor einem leeren Teller steht, mindestens wieder.
-// kommt, geht: Am allerersten Abend steht nach so vielen Sekunden eine falsch gelieferte Kiste da und geht dann von selbst auf.
+// kommt, spaet, geht: In der allerersten Schicht steht so viele Sekunden nach dem ersten verkauften Teller (spätestens zu dieser Zeit) eine falsch gelieferte Kiste da, und so viel später geht sie von selbst auf.
 // Trüffelhobel: Was schwarz ist, heisst Trüffel. mal: gerade schwarz … bis: kurz vor dem Brand; ab: so viel davon muss schwarz sein; brand: Mit dem Hobel weiss man nie genau, wann das Fett brennt
 export const LUXUS = {
   hummer: {
-    happen: 8, zuerst: 1.3, pause: [0.7, 3.6], gierig: 0.2, mal: [1, 1.15, 1.35, 1.6, 1.9, 2.3, 2.9, 4], weit: 1.3, kunst: 0.15, kunstMal: 2, geduld: 0.55, laeuft: 1.15, kommt: 6, geht: 14,
+    happen: 8, zuerst: 1.3, pause: [0.7, 3.6], gierig: 0.2, mal: [1, 1.15, 1.35, 1.6, 1.9, 2.3, 2.9, 4], weit: 1.3, kunst: 0.15, kunstMal: 2, geduld: 0.55, laeuft: 1.15, kommt: 2.5, spaet: 140, geht: 8,
     kommtSagt: ['Oh. Der bewegt sich noch.', 'Ist der im Preis inbegriffen?', 'Guten Tag, Herr Hummer.', 'Und wer isst jetzt wen?'], umSagt: ['Habe ich den bestellt?', 'Der war doch eben noch drüben!', 'Ein Hummer. Einfach so.'],
     kindSagt: ['Darf ich ihn behalten?', 'Der hat mich angelacht!', 'Wie heisst er?', 'Der hat Hunger!'],
     fremdSagt: ['Der sitzt auf meinem Platz.', 'Der gehört hier nicht zum Stammtisch.', 'Hat der auch bestellt?'],
@@ -206,8 +207,9 @@ export const BRENNER = {
 // boden: So lange lässt sie sich bitten, wenn sie irgendwo am Boden liegt. reihen, abstand: In so weiten Bögen stehen die Neugierigen, und so weit auseinander. tempo: so eilig haben sie es
 // bleibt: Berghütte: So lange bleibt an der Ausgabe stehen, wer bestellt hat, wenn der Koch vor ihm die Haube trägt
 // vorbei: Schaut drinnen schon jeder, kommen Leute von draussen hereingerannt (tempo), bis so viele davorstehen (bis). Sie schauen, lassen Kleingeld fallen wie alle und gehen wieder
+// liefert: In der allerersten Schicht bringt sie zu dieser Zeit der Lieferwagen, geliehen (leihgabe.js), und beim ersten Mal wartet die Hand so lange (erstes): Da schauen schon vier oder fünf
 export const HAUBE = {
-  steigt: 0.7, zuerst: 0.5, kommt: [0.8, 1.7], hoechstens: 6, greift: [4.5, 11], kennt: 0.6, hand: 1.1, gnade: 0.15, geld: [0.25, 0.25], faellt: 0.1, reihe: 0.15, liegt: 2.4, wirft: 1.8, steht: 2.3,
+  liefert: 4, erstes: 9.5, steigt: 0.7, zuerst: 0.5, kommt: [0.8, 1.7], hoechstens: 6, greift: [4.5, 11], kennt: 0.6, hand: 1.1, gnade: 0.15, geld: [0.25, 0.25], faellt: 0.1, reihe: 0.15, liegt: 2.4, wirft: 1.8, steht: 2.3,
   starrt: 1.5, purzelt: 1.6, weniger: 0.2, heim: 2.8, boden: 20, reihen: [0.95, 1.3, 1.65, 2], abstand: 0.44, tempo: 2.1, bleibt: 6,
   vorbei: { bis: 5, tempo: 3.2, sagt: ['Da stehen Leute! Da muss etwas sein.', 'Ich wollte nur aufs WC. Was ist das?', 'Ich bin nur auf der Durchreise. Was gibt es?', 'Von draussen sah es gratis aus.', 'Lasst mich auch schauen!'], geht: ['Und ich wollte nur aufs WC.', 'Das glaubt mir daheim niemand.', 'Ich komme wieder. Mit Kissen.', 'Wo wollte ich eigentlich hin?'], verpasst: ['Habe ich etwas verpasst?', 'Warum liegen hier alle?', 'Falsche Tür. Entschuldigung.'] },
   vorne: ['Was ist denn da drin?', 'Das habe ich nicht bestellt. Aber ich will es.', 'Bewegt sich das?', 'Es hat geblinzelt.', 'Endlich. Eine anständige Portion.', 'Guten Tag. Sind Sie das Essen?'],
@@ -278,12 +280,13 @@ export const WEINSAGT = {
 export const KARTE = { gross: [0, 3, 4, 5], einfach: 2 };
 // Geräte kauft man nach dem Abend mit dem verdienten Geld (z.kasse, z.besitz). Jedes nimmt einen Handgriff ab und hat eine Macke.
 // Ein Gericht mit «braucht» kommt erst auf die Karte, wenn das Gerät in der Küche steht.
+// probe: was die Ansage sagt, wenn es zur Probe dabei ist (leihgabe.js), zurueck: was nach der Schicht in der Zeitung steht
 export const GERAETE = {
-  kiste: { name: 'Hummerkiste', preis: 240, lohnt: true, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.' },
-  hobel: { name: 'Trüffelhobel', preis: 180, lohnt: true, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
-  brenner: { name: 'Flambierbrenner', preis: 520, lohnt: true, text: 'Flambiert jeden Teller, bis der Preis stimmt.', macke: 'Unterscheidet nicht zwischen Dessert und Personal.' },
-  muehle: { name: 'Pfeffermühle', preis: 320, lohnt: true, text: '1,60 Meter Nussbaum. Der Gast sagt, wann genug ist.', macke: 'Er sagt es nie.' },
-  haube: { name: 'Silberhaube', preis: 160, lohnt: true, text: 'Darunter passt genau ein Koch.', macke: 'Früher oder später schaut einer nach.' },
+  kiste: { name: 'Hummerkiste', preis: 240, lohnt: true, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.', probe: 'Setz ihn auf einen vollen Teller: Er frisst ihn leer, und das kostet.', zurueck: 'Der Hummer wurde abgeholt. Er hat gewinkt.' },
+  hobel: { name: 'Trüffelhobel', preis: 180, lohnt: true, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.', probe: 'Was schwarz wird, heisst heute Trüffel.', zurueck: 'Den Trüffelhobel hat der Vertreter wieder mitgenommen, samt Trüffel.' },
+  brenner: { name: 'Flambierbrenner', preis: 520, lohnt: true, text: 'Flambiert jeden Teller, bis der Preis stimmt.', macke: 'Unterscheidet nicht zwischen Dessert und Personal.', probe: 'Er flambiert jeden Teller. Und jeden, der im Weg steht.', zurueck: 'Den Flambierbrenner hat die Feuerwehr abgeholt.' },
+  muehle: { name: 'Pfeffermühle', preis: 320, lohnt: true, text: '1,60 Meter Nussbaum. Der Gast sagt, wann genug ist.', macke: 'Er sagt es nie.', probe: 'Stell dich damit vor einen Gast, der nach dem Teller greift.', zurueck: 'Die Pfeffermühle ist wieder beim Vertreter. Er niest noch.' },
+  haube: { name: 'Silberhaube', preis: 160, lohnt: true, text: 'Darunter passt genau ein Koch.', macke: 'Früher oder später schaut einer nach.', probe: 'Darunter passt genau ein Koch. Der erste Gast schaut sicher nach.', zurueck: 'Das Grand Hotel hat seine Silberhaube zurück und fragt, warum sie nach Koch riecht.' },
   wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
   spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
   schneider: { name: 'Schneidemaschine', preis: 380, lohnt: true, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
@@ -399,6 +402,8 @@ export const ENTSETZT = {
 };
 // Im Saal fliegt etwas. Jeder Gast hat ein Gemüt (anteil): Der Frohe lacht, der Strenge geht schnell, die andern murren und gehen, wenn es ihnen reicht (genug: so oft erschrocken; ein Treffer zählt doppelt).
 // nah: so weit sieht einer, was landet. treff: so nah fliegt es ihm an den Kopf. spritz: so weit spritzt eine volle Flasche. geduld: so viel seiner Geduld kostet ein Schreck. geht: so oft geht ein Getroffener
+/** Ein Kind sagt es anders als einer, der seit dreissig Jahren fährt */
+export const KINDERMUND = { nein: ['Das ist gar nicht echt!', 'Ich bin sieben, nicht blöd!', 'Das ess ich nicht. Das schaut mich an.', 'Meine Kochecke daheim ist besser!'], geht: ['Das sage ich meinem Mami!', 'Ihr seid gemein! Und jetzt geh ich!', 'Ich zeichne euch! Mit Hörnern!'] };
 export const SAALWURF = {
   nah: 1.7, treff: 0.36, spritz: 0.95, anteil: { froh: 0.25, streng: 0.25 }, geduld: { normal: 0.07, streng: 0.14 }, genug: { normal: 3, streng: 2 }, geht: { weich: 0.4, hart: 0.65 }, treffGeduld: 0.3, bonus: 4, abzug: 3,
   sieht: { stuecke: ['Hä?', 'Flog da eben {was}?', 'Bei uns zu Hause wirft man nicht mit Essen.', 'Ist das hier Selbstbedienung?'], wein: ['Der gute Wein!', 'Jahrgang … Fussboden.', 'War das der Bordeaux?'], teller: ['Polterabend?', 'Scherben bringen Glück. Sagt man.'], hummer: ['Es LEBT!', 'Das Tier schaut mich an.'], person: ['Flog da eben ein Koch?', 'Gehört das zum Programm?', 'War das der Küchenchef?'], sonst: ['Hä?', 'Was zum …?', 'Wie bitte?!'] },
@@ -505,6 +510,8 @@ export const SCHULD = {
 export const LETZTER = {
   mal: 2, hungrig: 1, spaet: 40, vorher: 1, geduld: 1.4, nerven: 1.25, schlingt: 3, aus: 3.5,      // schlingt: Wartet nach Feierabend niemand mehr auf etwas, essen die Letzten so viel schneller. aus: So viele Sekunden, nachdem alle bezahlt haben, kommt die Zeitung
   sagt: ['Haben Sie noch offen? Ich zahle das Doppelte!', 'Überall ist schon zu. Ich zahle das Doppelte!', 'Ich habe noch Licht gesehen. Ich zahle das Doppelte!', 'Bitte! Irgendetwas! Ich zahle das Doppelte!'],
+  bestellt: ['Irgendetwas. Wirklich.', 'Was Sie gerade da haben!', 'Überraschen Sie mich. Nein. Doch.', 'Alles, was auf einen Teller passt.', 'Egal was. Hauptsache Teller.'],      // wo er wirklich alles nimmt (nimmtAlles in letzter.js)
+  nimmt: ['{was}! Genau das wollte ich nie. Her damit.', '{was}. Um diese Zeit ist das Gourmet.', 'Ich frage nicht. Sagen Sie nichts.', '{was}. Ich weine gleich.', '{was}. Und der Teller ist auch dabei?', 'So sehe ich innerlich auch aus.'],
 };
 
 // ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------

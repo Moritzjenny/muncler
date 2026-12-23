@@ -53,7 +53,7 @@ const schuhe = () => bauen((b) => { for (const s of [-1, 1]) b.bei(s * 0.13, 0.0
 
 export class Haubenbild {
   constructor(welt) { this.welt = welt; this.l = new Map(); this.S = null; this.daheim = null; this.ab = null; this.rollt = null; this.zuletzt = null; this.geist = null; this.lacht = null; this.dreh = 0; }
-  leeren() { for (const id of this.l.keys()) this.entspannt(this.welt.gaeste.get(id), this.l.get(id)); this.l.clear(); this.daheim = this.ab = this.rollt = this.zuletzt = this.lacht = null; if (this.S) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; }
+  leeren() { for (const id of this.l.keys()) this.entspannt(this.welt.gaeste.get(id), this.l.get(id)); this.l.clear(); this.daheim = this.ab = this.rollt = this.zuletzt = this.lacht = this.kommt = null; if (this.S) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; }
   /** Nach jedem Umzug: Sie gehört auf den goldenen Wagen (wo genau: stellen) */
   einrichten() {
     const st = STATIONEN.luxus, W = this.welt.luxus.wagen; if (!st || !W) return; const H = (this.daheim = ding('luxus/haube')); H.visible = false; W.add(H); if (!this.S) this.bauen();
@@ -61,7 +61,12 @@ export class Haubenbild {
   /** Auf dem Wagen steht sie rechts. Ist auch die Hummerkiste dabei, macht sie sich etwas kleiner, und auf dem schmalen Wagen der Chilbi lehnt sie an der Kiste */
   stellen(z) {
     const H = this.daheim, schmal = STATIONEN.luxus.breit, eng = hatHummer(z) && hummerHeim() === 'luxus', k = schmal ? 0.95 : eng ? 1.05 : KLEIN; if (H.scale.x === k && H.eng === eng) return; H.eng = eng; H.scale.setScalar(k);
-    if (schmal && eng) { H.position.set(0.031, DECK + 0.265, 0); H.rotation.z = -1.37; } else { H.position.set(eng ? 0.19 : HAUBENSEITE, DECK, 0); H.rotation.z = 0; }
+    if (schmal && eng) { H.position.set(0.031, DECK + 0.265, 0); H.rotation.z = -1.37; this.kommt = null; } else { H.position.set(eng ? 0.19 : HAUBENSEITE, DECK, 0); H.rotation.z = 0; }
+  }
+  /** Falsche Lieferung: Sie kommt von oben, scheppert auf den Wagen und dreht sich dort aus wie eine Münze (seit: ab wann) */
+  fallen(dt) {
+    const H = this.daheim, L = this.kommt; if (!L) return; const war = L.seit; L.seit += dt; const s = L.seit, hoch = Math.max(0, 1 - s / 0.42), aus = Math.max(0, s - 0.42), n = s > 0.42 ? 0.3 * Math.exp(-aus * 2.4) : 0; H.position.y = DECK + hoch * hoch * 1.9 + n * 0.12; H.rotation.x = Math.cos(aus * 16) * n; H.rotation.z = Math.sin(aus * 16) * n;
+    if (war < 0.42 && s >= 0.42) { const W = this.welt, { ton } = W.draht, laut = W.raum === 'k' ? 1 : 0.45, g = H.getWorldPosition(v); ton.klang('haube', laut, null, 2); ton.klang('plumps', laut * 0.7); setTimeout(() => ton.klang('haubeAus', laut), 120); if (W.raum === 'k') { W.teilchen.puff(g.x, DECK, g.z, 16, FARBE.HELL, 1.1); W.teilchen.sterne(g.x, DECK + 0.4, g.z, 10); W.wackel = Math.max(W.wackel, 0.5); } } if (s > 2.6) { this.kommt = null; H.position.y = DECK; H.rotation.x = H.rotation.z = 0; }
   }
   bauen() {
     const S = (this.S = new Group()), D = (this.D = new Group()), auge = () => { const g = new Group(), p = new Mesh(new SphereGeometry(0.036, 12, 10), SCHWARZ), g2 = new Mesh(new SphereGeometry(0.011, 8, 6), WEISS); g.add(new Mesh(new SphereGeometry(0.074, 18, 14), WEISS), p); g2.position.set(0.012, 0.014, 0.031); p.add(g2); g.p = p; return g; };
@@ -184,7 +189,7 @@ export class Haubenbild {
 
   // ---------- Je Bild ----------
   schritt(dt, z) {
-    this.dt = dt; this.z = z; const h = z.haube, W = this.welt; if (this.daheim) { this.daheim.visible = h?.wo === 'wagen'; this.stellen(z); } if (!this.S) return; this.heimrollen(z); if (this.pranke && !(this.innen_ && h?.hand)) this.pranke.g.visible = false; if (!oben(h)) { if (this.S.visible || this.S.imEck) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; if (!this.rollt) this.D.visible = false; return; }
+    this.dt = dt; this.z = z; const h = z.haube, W = this.welt; if (this.daheim) { this.daheim.visible = h?.wo === 'wagen'; this.stellen(z); this.fallen(dt); } if (!this.S) return; this.heimrollen(z); if (this.pranke && !(this.innen_ && h?.hand)) this.pranke.g.visible = false; if (!oben(h)) { if (this.S.visible || this.S.imEck) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; if (!this.rollt) this.D.visible = false; return; }
     if (h.wo === 'drauf') this.voraus(h, W.feil.t - h.t);
     const S = this.sicht(h.z), da = S && !S.eck, t = W.feil.t, T = t - h.t, ich = !!W.mini?.haube && W.ichSicht, n = h.da.length, D = this.D, K = this.kipp, N = this.netz; this.S.imEck = this.D.imEck = !!S?.eck; this.S.visible = !!da; D.visible = !!da; if (!S) return; this.drehen(dt, S, T); this.vorher = h.wo;
     const o = S.o, yaw = Math.atan2(o.a[0], o.a[1]) + this.dreh, y0 = o.h + 0.03; this.S.position.set(o.x, o.h, o.z); this.S.rotation.y = yaw; D.rotation.set(0, yaw, 0); K.rotation.set(0, 0, 0); K.position.set(0, 0, 0); K.scale.setScalar(1); N.position.set(0, 0, 0); N.scale.setScalar(GROSS); N.rotation.set(0, 0, 0);
@@ -241,7 +246,8 @@ export class Haubenbild {
   ereignis(m, stand) {
     const W = this.welt, z = stand.z, t = W.zeit, T = W.teilchen, D = W.draht; if (!D || !z) return; const { ton, ui, ich } = D, mich = m.wer === ich.id, S = m.z && haubenOrt(m.z) ? this.ort(m.z) : null, nah = S ? 1 : 0.45, sp = z.sp[m.wer];
     switch (m.e) {
-      case 'haubeNimmt': ton.klang('haube', mich ? 0.5 : 0.3); { const F = FARBEN[sp?.farbe]?.haut; if (F) je('finger' + F, () => finger(F)); } break; case 'haubeDa': if (m.wer) ton.klang('haube', mich ? 0.6 : 0.35); break;
+      case 'lieferung': if (m.was === 'haube' && this.daheim) { this.kommt = { seit: 0 }; this.stellen(z); } break;
+      case 'haubeNimmt': this.kommt = null; ton.klang('haube', mich ? 0.5 : 0.3); { const F = FARBEN[sp?.farbe]?.haut; if (F) je('finger' + F, () => finger(F)); } break; case 'haubeDa': if (m.wer) ton.klang('haube', mich ? 0.6 : 0.35); break;
       case 'selber': this.gedongt = this.gehopst = false; this.lacht = null; ton.klang('hui', nah * 0.7); setTimeout(() => { ton.klang('haube', nah * 0.9, null, 1); ton.klang('plumps', nah * 0.5); if (S && !W.mini?.haube) { T.puff(S.x, S.h + 0.05, S.z, 14, FARBE.HELL, 1); W.wackel = Math.max(W.wackel, 0.3); } }, 560); if (!mich) ui.meldung(`${sp?.name || 'Jemand'} serviert sich selber. Nicht hinschauen.`, 'gut'); break;
       case 'gafft': ton.klang('huch', nah * 0.28); if (m.n === 2) this.imEck(stand, 0); break;
       case 'vorbei': ton.klang('tuer', 0.5); break; case 'haubeHand': if (!mich) this.imEck(stand, 0); break;

@@ -16,6 +16,7 @@ import { STATIONEN, PLAN, RAUM, EINGANG, freihalten, heraus, wegweiser } from '.
 import { regeln, datenVon, gerichteVon, gaesteVon } from './orte/index.js';
 import { hatGeraet, REICHWEITE } from './aktionen.js';
 import { istKind, panik } from './feilschen.js';
+import { geliehen } from './leihgabe.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text }), TAU = Math.PI * 2;
 const zahlen = (z) => datenVon(z.ort).HAUBE, zwischen = ([a, b], u) => a + (b - a) * u, besetzt = (h) => h?.s !== undefined;
@@ -75,8 +76,8 @@ export function haubeTun(k, s, id, was) {
 }
 function hinauf(k, s, id, g) {
   const z = k.z, H = zahlen(z), st = STATIONEN[id], gef = z.gef[id], ab = z.t + H.steigt; s.hand = null; s.mini = id; (gef || z.tische[id]).wer = s.id;
-  k.unter = { ort: haubenOrt(id), fuss: { x: s.x, z: s.z, w: R3(Math.atan2(st.x - s.x, st.z - s.z)) }, greift: ab + zwischen(H.greift, k.r()) * (g.kennt ? H.kennt : 1), naechster: ab + H.zuerst, dabei: false, dann: [], liegt: 0, bleibt: {}, gesagt: k.unter.gesagt };      // fuss: Hier steht er nachher wieder
-  setze(k, { wo: 'drauf', s: s.id, z: id, g: g.id, t: R3(z.t), da: [], hand: 0 }); gaffen(k, g, true); k.neu('sp/' + s.id); k.neu((gef ? 'gef/' : 'tische/') + id); k.zaehle(s.id, 'selber'); k.ereignis('selber', { wer: s.id, z: id, g: g.id });
+  k.unter = { ort: haubenOrt(id), fuss: { x: s.x, z: s.z, w: R3(Math.atan2(st.x - s.x, st.z - s.z)) }, greift: ab + (k.gesprungen || z.stufe !== 1 ? zwischen(H.greift, k.r()) * (g.kennt ? H.kennt : 1) : H.erstes), naechster: ab + H.zuerst, dabei: false, dann: [], liegt: 0, bleibt: {}, gesagt: k.unter.gesagt };      // fuss: Hier steht er nachher wieder. In der allerersten Schicht haben beim ersten Mal alle etwas mehr Geduld
+  k.gesprungen = true; setze(k, { wo: 'drauf', s: s.id, z: id, g: g.id, t: R3(z.t), da: [], hand: 0 }); gaffen(k, g, true); k.neu('sp/' + s.id); k.neu((gef ? 'gef/' : 'tische/') + id); k.zaehle(s.id, 'selber'); k.ereignis('selber', { wer: s.id, z: id, g: g.id });
 }
 /** Das Minispiel ist zu, warum auch immer (gesprungen, aufgedeckt, umgerannt, gepackt, Verbindung weg): Die Haube macht sich auf den Heimweg, und alle gehen an ihren Platz. miniZu in kueche.js ruft es */
 export function haubeZu(k, s) {
@@ -199,7 +200,7 @@ export function haubeTrifft(k, f, o) {
 // ---------- Takt ----------
 /** Einmal je Bild. Hier steht auch, was sie nie darf: verschwinden */
 export function haubeSchritt(k, dt) {
-  const z = k.z, U = k.unter, t = z.t; if (!z.haube) return; const H = zahlen(z);
+  const z = k.z, U = k.unter, t = z.t; if (k.liefert && t >= k.liefert) { k.liefert = 0; setze(k, { wo: 'wagen' }); k.ereignis('lieferung', { z: 'luxus', was: 'haube' }); } if (!z.haube) return; const H = zahlen(z);
   for (const x of U.dann.filter((x) => t >= x.ab)) x.tu(); U.dann = U.dann.filter((x) => t < x.ab);
   for (const id in k.gaffer) { const g = z.gaeste[id]; if (g && (g.feil ? g.liegt > 0 && !g.feil.liegt : g.zustand === k.gaffer[id].zustand) && g.raum === 's' && !g.traeger && !g.fliegt) continue; hinsetzen(k, id); loslassen(k, id); if (z.haube.wo === 'drauf' && z.haube.da.includes(id)) { z.haube.da = z.haube.da.filter((x) => x !== id); k.neu('haube'); } }      // Er hat jetzt etwas anderes vor: Sein Teller ist da (liegt er noch am Boden, steht er zuerst auf), oder er ist fort
   const h = z.haube; if (h.wo === 'heim') { if (t >= h.bis) { setze(k, { wo: 'wagen' }); k.ereignis('haubeDa', { z: 'luxus' }); } return; } if (h.wo === 'weg') return suchen(k, dt); if (h.wo === 'wagen') return;
@@ -215,8 +216,11 @@ function suchen(k, dt) {
   if (k.fluege.some((f) => f.ding.art === 'haube')) return; const b = Object.values(z.boden).find((x) => x.ding.art === 'haube'); if (!b) return setze(k, { wo: 'wagen' });
   if (!U.liegt) { const p = heraus(b.raum, { x: b.x, z: b.z }); if (Math.hypot(p.x - b.x, p.z - b.z) > REICHWEITE - 0.2) U.liegt = 1e9; } U.liegt += dt; if (U.liegt < zahlen(z).boden) return; delete z.boden[b.id]; k.neu('boden/' + b.id); rollt(k, b.raum, b.x, b.z, 0);
 }
-/** Vor der Schicht: Sie steht auf dem Wagen, und niemand schaut */
-export function haubeAufraeumen(k) { k.z.haube = hatHaube(k.z) ? { wo: 'wagen' } : null; k.gaffer = {}; k.gesehen = new Set(); k.unter = { ort: null, dann: [], liegt: 0, bleibt: {}, gesagt: [] }; k.schreck = null; }
+/** Vor der Schicht: Sie steht auf dem Wagen, und niemand schaut. In der allerersten Schicht bringt sie der Lieferwagen, kurz bevor der erste Gast an der Durchreiche steht */
+export function haubeAufraeumen(k) {
+  const z = k.z; k.liefert = z.stufe === 1 && geliehen(z, 'haube') ? zahlen(z).liefert : 0; k.gesprungen = false; z.haube = hatHaube(z) && !k.liefert ? { wo: 'wagen' } : null; k.gaffer = {}; k.gesehen = new Set(); k.unter = { ort: null, dann: [], liegt: 0, bleibt: {}, gesagt: [] }; k.schreck = null;
+  if (k.liefert) Object.values(z.sp).filter((s) => s.da).sort((a, b) => a.farbe - b.farbe).forEach((s, i) => { const [x, zz] = PLAN.START(i), st = STATIONEN.luxus; Object.assign(s, { x, z: zz, w: R3(Math.atan2(st.x + 0.35 - x, st.z - zz)) }); });      // alle stehen davor und schauen hin, wenn sie vom Himmel fällt
+}
 /** Die Schicht ist aus: Ab jetzt steht die Spielzeit still, von selbst käme sie nie mehr heim */
 export function haubeSchluss(k) { const z = k.z; if (!z.haube) return; for (const id in k.gaffer) { hinsetzen(k, id); loslassen(k, id); } for (const b of Object.values(z.boden)) if (b.ding.art === 'haube') { delete z.boden[b.id]; k.neu('boden/' + b.id); } k.fluege = k.fluege.filter((f) => f.ding.art !== 'haube'); k.unter.dann = []; setze(k, { wo: 'wagen' }); }
 /** Was die Zeitung dazu schreibt, wenn viele auf einmal umgefallen sind */

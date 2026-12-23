@@ -9,6 +9,7 @@ import { FACH, FACH_VON, LADERAUM, LAGER, TOR, WAGEN } from './orte/lager.js';
 import { GERAETE } from './daten.js';
 import { eigene, ersteStufe, franken, gehoert, preis, sparziel } from './anzahlung.js';
 import { neuesStueck } from './form.js';
+import { REIHE } from './leihgabe.js';
 
 const A = (a, text) => ({ a, text }), PLATZ = [0, 1, 2], R3 = (x) => Math.round(x * 1000) / 1000;
 export const HALLE = 'lager';
@@ -71,7 +72,7 @@ export function lagerHinweis(z, s) {
   if (h || istBereit(z, s)) return null;      // auch wer schon eingestiegen ist: Folgte er dem Pfeil, stiege er wieder aus
   if (frei >= 0) {
     const da = l.find((g) => z.lager[g] === 'fach'); if (da) return { ziel: regalVon(da), a: 'nehmen:' + da, text: `${name(da)} mitnehmen` };
-    const spart = sparziel(z)?.preis ?? 0, rat = (g) => (GERAETE[g].lohnt ? !Z || GERAETE[g].preis < Z.preis : z.kasse - GERAETE[g].preis >= spart), neu = l.find((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis && rat(g)); if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };
+    const spart = sparziel(z)?.preis ?? 0, rang = (g) => (REIHE.indexOf(g) + 99) % 99, rat = (g) => (GERAETE[g].lohnt ? !Z || GERAETE[g].preis < Z.preis : z.kasse - GERAETE[g].preis >= spart), neu = l.filter((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis && rat(g)).sort((a, b) => rang(a) - rang(b))[0]; if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };
   }
   if (Z && !frisch(z)) return { ziel: 'tafel', a: 'anzahlen:' + Z.ort, ort: Z.ort, text: `${ORTE[Z.ort].name} anzahlen: ${franken(Z.preis)} Franken` };
   return { ziel: 'rampe', a: 'rampe', text: 'Einsteigen, dann geht es los' };

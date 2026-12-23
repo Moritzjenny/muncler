@@ -4,7 +4,13 @@ import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { LEITER, datenVon } from '../src/gemeinsam/orte/index.js';
 import { PROBEN } from '../src/gemeinsam/proben/index.js';
-import { hatLetzten, letzterMal, letzterWer } from '../src/gemeinsam/letzter.js';
+import { hatLetzten, letzterMal, letzterWer, nimmtAlles } from '../src/gemeinsam/letzter.js';
+import { aktionen } from '../src/gemeinsam/aktionen.js';
+import { hinweis, planen } from '../src/gemeinsam/hinweis.js';
+import { makel } from '../src/gemeinsam/sicht.js';
+import { neuesStueck } from '../src/gemeinsam/form.js';
+import { GERICHTE } from '../src/gemeinsam/daten.js';
+import { STATIONEN } from '../src/gemeinsam/grundriss.js';
 import { feilTun, teurer } from '../src/gemeinsam/feilschen.js';
 import { teller } from './hilfe/teller.mjs';
 import { Roboter } from './hilfe/roboter.mjs';
@@ -37,7 +43,35 @@ test('Ist kein Tisch frei, hört die Schicht trotzdem auf', () => {
 });
 test('Er wartet länger und hält etwas mehr aus als andere, und er ist nie ein Kind', () => {
   const k = new Kueche({ r: zufall(11), senden: () => {} }); k.beitreten('p0', 'Koch', 0); k.einstellen({ ort: 'ausfahrt', abend: 2, stufe: 0 }); k.los(); k.plan.gast = 1e9; k.plan.car = []; k.z.t = datenVon('ausfahrt').ABEND.dauer + 0.1; let g; for (let i = 0; i < 30 * 40 && !g; i++) { k.schritt(DT); g = Object.values(k.z.gaeste).find((q) => q.letzter && q.zustand === 'wartet'); } assert.ok(g, 'er steht da und wartet'); assert.equal(letzterMal(k.z, g), 2); assert.equal(letzterMal(k.z, null), 1);
-  const s = k.z.sp.p0, D = datenVon('ausfahrt'), preis = D.GERICHTE[g.gericht].preis; g.durst = false; s.hand = teller(g.gericht); k.servieren(g, s); k.fragen = {}; g.feil.frage = false; g.feil.schritt = D.FEILSCHEN.mal; assert.equal(g.feil.preis, preis * 2, 'auf dem Zettel steht das Doppelte'); assert.equal(teurer(k.z, g.feil), Math.round(preis * 2 * D.FEILSCHEN.mal), 'aber in gewöhnlichen Schritten, auch nach Ladenschluss');
+  const s = k.z.sp.p0, D = datenVon('ausfahrt'), preis = g.egal.preis; g.durst = false; s.hand = teller(g.egal.statt); k.servieren(g, s); k.fragen = {}; g.feil.frage = false; g.feil.schritt = D.FEILSCHEN.mal; assert.equal(g.feil.preis, preis * 2, 'auf dem Zettel steht das Doppelte'); assert.equal(teurer(k.z, g.feil), Math.round(preis * 2 * D.FEILSCHEN.mal), 'aber in gewöhnlichen Schritten, auch nach Ladenschluss');
   g.feil.nerven = 1; let n = 0; while (!g.feil.faellt && n < 20) { feilTun(k, s, g.platz, 'klack'); n++; for (let i = 0; i < 20; i++) k.schritt(DT); } assert.ok(n >= 3, `erst beim ${n}. «Teurer!» fällt er um`);
   const L = datenVon('ausfahrt').LETZTER; assert.ok(L.nerven > 1 && L.geduld > 1); for (let i = 0; i < 40; i++) assert.ok(!datenVon('ausfahrt').FEILSCHEN.kinder.includes(letzterWer(k).figur), 'nie ein Kind');
 });
+
+// ---------- Er nimmt wirklich alles ----------
+/** Feierabend, niemand da ausser ihm: Er wartet auf irgendetwas */
+function allein(ort, samen = 11) {
+  const k = new Kueche({ r: zufall(samen), senden: () => {} }); k.beitreten('p0', 'Koch', 0); k.einstellen({ ort, abend: 2, stufe: 0 }); k.los(); const z = k.z, s = z.sp.p0; z.gaeste = {}; for (const id in z.gef) if ('gast' in z.gef[id]) z.gef[id].gast = null; for (const t in z.tische) z.tische[t].gast = null; k.plan.gast = 1e9; k.plan.car = []; z.car = null; z.t = datenVon(ort).ABEND.dauer + 1;
+  let g; for (let i = 0; i < 30 * 40 && !(g && ['wartet', 'bestellen'].includes(g.zustand)); i++) { k.schritt(DT); g = Object.values(z.gaeste).find((q) => q.letzter); } assert.ok(g, ort + ': niemand kommt'); if (g.zustand === 'bestellen') k.bestellen(g, s); return { k, z, s, g };
+}
+const roh = (zutat, i = 900) => { const t = neuesStueck(i, zutat, 0); return { ...t, p: [0, 0.03, 0], q: t.q || [0, 0, 0, 1] }; }, leer = () => ({ art: 'teller', teile: [], sauce: [], gruen: [], salz: 0 });
+test('Wo die Teller Teller sind, nimmt er alles: Er bestellt «Irgendetwas» und zahlt wie für das Teuerste auf der Karte', () => {
+  assert.deepEqual(LEITER.filter((o) => nimmtAlles({ ort: o.id })).map((o) => o.id), ['ausfahrt', 'chilbi', 'ochsen', 'huette', 'cuisine']);
+  for (const ort of ['ausfahrt', 'chilbi', 'ochsen', 'huette', 'cuisine']) {
+    const { k, z, s, g } = allein(ort), D = datenVon(ort), teuer = Math.max(...z.karte.filter((x) => !D.GERICHTE[x].caquelon).map((x) => D.GERICHTE[x].preis)); assert.equal(g.gericht, 'irgendetwas', ort); assert.ok(!g.wunsch && g.egal.preis === teuer, `${ort}: ${g.egal.preis} statt ${teuer}`); assert.ok(z.karte.includes(g.egal.statt));
+    s.hand = { ...leer(), teile: [roh('kartoffel')] }; k.servieren(g, s); assert.deepEqual([k.fragen.p0, g.entsetzt, g.makel.filter((m) => m.sichtbar).length], [undefined, undefined, 0], ort + ': Eine ganze rohe Kartoffel ist auch etwas'); assert.equal(g.feil.preis, teuer * 2, ort);
+  }
+});
+test('Nur ein leerer Teller ist auch ihm zu wenig, und was verbrannt ist oder am Boden lag, sieht er', () => {
+  const a = allein('ausfahrt'); a.s.hand = leer(); a.k.servieren(a.g, a.s); assert.ok(a.g.entsetzt, 'entsetzt'); const g = { gericht: 'irgendetwas', egal: { preis: 17, statt: 'portion' } }, arten = (t) => makel({ ...leer(), teile: [t] }, g).map((m) => m.art);
+  assert.deepEqual(arten({ ...roh('kartoffel'), b: [2, 2, 2, 2, 2, 2] }), ['verbrannt']); assert.deepEqual(arten({ ...roh('kartoffel'), d: 0.5 }), ['dreck']); assert.deepEqual(arten(roh('schnitzel')), []);
+});
+test('Für ihn darf eine ganze Kartoffel auf den Teller, für sonst niemanden', () => {
+  const { z, s, g } = allein('ausfahrt'), hin = () => aktionen(z, { ...s, x: STATIONEN.teller.x, z: STATIONEN.teller.z + 0.6 }, 'teller').map((a) => a.a); s.hand = { art: 'stuecke', teile: [roh('kartoffel')] }; assert.ok(hin().includes('auflegen'), hin().join()); const e = g.egal; delete g.egal; g.gericht = 'portion'; assert.ok(!hin().includes('auflegen')); g.egal = e;
+});
+test('Der Pfeil sagt: hinüber mit dem, was da ist. Ein Teller, den sonst niemand bestellt hat, ist seiner', () => {
+  const { z, s, g } = allein('ausfahrt'); s.hand = { ...leer(), teile: [roh('zitrone')] }; const P = planen(z, s); assert.deepEqual([P.best.length, P.best[0].offen.length, P.best[0].teller?.wo], [1, 0, 'hand']); const h = hinweis(z, s); assert.deepEqual([h?.a, h?.ziel], ['reichen', g.platz], JSON.stringify(h));
+  s.hand = null; z.gef.brett1.teile = Array.from({ length: 6 }, (_, i) => roh('kartoffel', 910 + i)); { const o = planen(z, s).best[0].offen; assert.deepEqual([o.length, o[0].teil.z, o[0].q?.wo], [1, 'kartoffel', 'brett1'], 'zuerst, was herumliegt'); }
+  z.gef.brett1.teile = []; { const o = planen(z, s).best[0].offen; assert.equal(o.length, GERICHTE[g.egal.statt].teile.length, 'ist nichts da, kocht man das Einfachste'); }
+});
+test('Ganze Schichten: Auch die Blechköche bringen ihm etwas', () => { let satt = 0; for (const samen of [5, 23, 61, 97]) { const x = schicht('ausfahrt', { n: 1, samen }), id = x.e('letzter')[0]?.g; if (x.e('verkauft').some((m) => m.g === id && m.gericht === 'irgendetwas')) satt++; } assert.ok(satt >= 3, `${satt} von 4`); });
