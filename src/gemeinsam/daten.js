@@ -395,7 +395,7 @@ export const GRUSS = {
   schild: ['Abzug zieht!', ['Nicht zu fest', 'schwenken.'], 'Der Chef'],      // der Zettel an der Wand über dem Herd (abzugbild.js)
   // Was beim Schwenken im Bild steht, wenn der Balken schon voll ist: der Reihe nach
   warnt: ['Das reicht!', 'Zu fest!', 'Du willst es so.'], weg: ['Verschluckt!', 'Weg ist es!', 'Schlüüürf!'],
-  klemmtSagt: ['Im Abzug klemmt etwas.', 'Im Abzug klemmt noch mehr.'], hustetSagt: 'Der Abzug hustet!',
+  klemmtSagt: ['Im Abzug klemmt etwas.', 'Im Abzug klemmt noch mehr.'], hustetSagt: 'Der Abzug hustet!', russSagt: 'Jetzt siehst du aus wie ein Kaminfeger.',
   gut: ['Oh! Ein Gruss aus der Küche!', 'Ah, das Amuse-Bouche. Von ganz oben.', 'Ein Gruss aus der Küche! Wie aufmerksam!', 'Wie originell serviert!'],
   roh: ['Der Gruss ist ja noch ROH!', 'Roh! Und in meiner Frisur!', 'Das ist nicht gar. Das ist nicht einmal warm.'],
   schwarz: ['Das ist kein Gruss, das ist ein Brikett!', 'Ist das Kohle?!', 'Ganz schwarz! Wie mein Kragen jetzt!'],
