@@ -190,12 +190,12 @@ export class Haufen extends Group {
     for (const i of [...this.netze.keys()]) if (!da.has(i)) this.weg(i);
   }
   weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); netzWeg(m); this.netze.delete(i); } }
-  /** Alles darin ist kurz in der Luft (flink.js). u: von 0 bis 1, hoch: so weit hinauf, von: Nummer → { p, q }, so lag es vorher (es dreht sich dabei in seine neue Lage), her: [x, y, z], von dort kommt alles andere geflogen */
-  huepft(u, { hoch = 0.1, her = null, von = null } = {}) {
+  /** Alles darin ist kurz in der Luft (flink.js). u: von 0 bis 1, hoch: so weit hinauf, von: Nummer → { p, q }, so lag es vorher (es dreht sich dabei in seine neue Lage), her: [x, y, z], von dort kommt alles andere geflogen, alt: so viel davon hüpft, was schon da war */
+  huepft(u, { hoch = 0.1, her = null, von = null, alt = 1 } = {}) {
     for (const [i, m] of this.netze) {
       const { p, q } = m.userData, w = (i * 0.618034) % 1, v = Math.max(0, Math.min(1, u * 1.4 - w * 0.4)), rest = 1 - v * v * (3 - 2 * v), a = von?.get(i); m.position.fromArray(p); m.quaternion.fromArray(q); if (v >= 1) continue;      // nicht alle zugleich: Das eine springt sofort, das andere einen Augenblick später
       if (a) { QA.fromArray(a.q); m.quaternion.slerp(QA, rest); m.position.set(p[0] + (a.p[0] - p[0]) * rest, p[1] + (a.p[1] - p[1]) * rest, p[2] + (a.p[2] - p[2]) * rest); }
-      else if (her) m.position.set(m.position.x + her[0] * rest, m.position.y + her[1] * rest, m.position.z + her[2] * rest); m.position.y += Math.sin(Math.PI * v) * hoch * (0.65 + 0.7 * w);
+      else if (her) m.position.set(m.position.x + her[0] * rest, m.position.y + her[1] * rest, m.position.z + her[2] * rest); m.position.y += Math.sin(Math.PI * v) * hoch * (0.65 + 0.7 * w) * (a ? alt : 1);
     }
   }
   leeren() { for (const i of [...this.netze.keys()]) this.weg(i); }

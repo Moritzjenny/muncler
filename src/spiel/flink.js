@@ -6,7 +6,7 @@ import { STATIONEN, PLAN } from '../gemeinsam/grundriss.js';
 import { ZUTATEN, FLINK } from '../gemeinsam/daten.js';
 import { vorrechnen, hatDressing } from '../gemeinsam/flink.js';
 import { neuesStueck } from '../gemeinsam/form.js';
-import { stueckNetz } from './essen.js';
+import { stueckNetz, tellerNetz, tablettNetz, aufTabletts } from './essen.js';
 import { FARBE } from './teilchen.js';
 import * as G from './geraete.js';
 
@@ -45,12 +45,12 @@ export class Flink {
   /** Was dieser Koch jetzt in den Händen hat, kam eben von dort: Es fliegt ihm in die Hände. Was er schon hatte, hüpft ein wenig */
   indieHand(wer, q, dauer, { hoch = 0.12, ab = 0, lose = false } = {}) {
     const von = lagen(...this.tragend(wer).map((x) => x[0]));
-    this.lauf('hand' + wer, dauer, (u) => { for (const [h, teller, eigen] of this.tragend(wer)) { if (lose && teller) continue; P.set(q.x, (q.h || 0.9) + 0.05, q.z); if (eigen) P.fromArray(this.imBild(P, 0.8)); h.updateWorldMatrix(true, false); h.worldToLocal(P); h.huepft(u, { hoch, her: P.toArray(), von }); } }, ab);
+    this.lauf('hand' + wer, dauer, (u) => { for (const [h, teller, eigen] of this.tragend(wer)) { if (lose && teller) continue; P.set(q.x, (q.h || 0.9) + 0.05, q.z); if (eigen) P.fromArray(this.imBild(P, 0.8)); h.updateWorldMatrix(true, false); h.worldToLocal(P); h.huepft(u, { hoch, her: P.toArray(), von, alt: 0.25 }); } }, ab);
   }
   /** Was neu in diesem Gefäss ist, kam aus den Händen dieses Kochs. Was schon drin lag, hüpft ein wenig */
   insGefaess(id, wer, dauer, hoch = 0.12) {
     const h = this.welt.gef[id]?.h; if (!h || this.welt.mini?.z === id) return; const von = lagen(h), o = this.haendeVon(wer, P), her = o ? h.worldToLocal(o).toArray() : [0, 0.3, 0.2];
-    this.lauf('gef' + id, dauer, (u) => h.huepft(u, { hoch, her, von }));
+    this.lauf('gef' + id, dauer, (u) => h.huepft(u, { hoch, her, von, alt: 0.25 }));
   }
   /** In der Sicht von oben steht man meist selbst davor: Dort muss alles höher fliegen, damit es über der Kochmütze zu sehen ist */
   hoch(ich, oben) { return this.welt.ichSicht ? ich : oben; }
@@ -82,11 +82,14 @@ export class Flink {
         this.lauf('gef' + m.z, 0.62, (u) => { B.h.rotation.y = u >= 1 ? 0 : weich(u) * Math.PI * 2; }); for (const d of [0.12, 0.26, 0.4]) this.nach(d, () => { this.splitter(q, y + 0.12, 0xbfe6ff, 4, 0.5); this.klang('blubb', 0.8, q.raum); }); if (m.salz) this.nach(0.2, () => { this.splitter(q, y + 0.25, 0xffffff, 14, 0.5); this.klang('salz', 1, q.raum); }); break;
       }
       case 'portion': {
-        this.indieHand(m.wer, q, m.vorbei ? 0.42 : 0.36, { hoch: m.vorbei ? 0.3 : 0.18 }); if (m.vorbei) { this.klang('nimmt', 0.8, q.raum); T.sterne(q.x, y + 0.1, q.z, 5); } else if (['pfanne', 'topf', 'fritteuse'].includes(q.art)) T.puff(q.x, y + 0.05, q.z, 5, FARBE.HELL, 0.6);
+        this.indieHand(m.wer, q, m.vorbei ? 0.42 : this.hoch(0.36, 0.46), { hoch: this.hoch(m.vorbei ? 0.3 : 0.18, 0.62) }); if (m.vorbei) { this.klang('nimmt', 0.8, q.raum); T.sterne(q.x, y + 0.1, q.z, 5); } else if (['pfanne', 'topf', 'fritteuse'].includes(q.art)) T.puff(q.x, y + 0.05, q.z, 5, FARBE.HELL, 0.6);
         for (const id of m.mit || []) { const o = STATIONEN[id]; if (o?.raum === W.raum) T.puff(o.x, o.h + 0.1, o.z, 5, FARBE.HELL, 0.6); } break;      // mit: Auch dort hat er eben etwas herausgenommen
       }
-      case 'nimmt': if (q.art !== 'boden') this.indieHand(m.wer, q, 0.28, { hoch: 0.08, lose: true }); break;
+      case 'nimmt': if (q.art !== 'boden') this.indieHand(m.wer, q, this.hoch(0.28, 0.36), { hoch: this.hoch(0.08, 0.4), lose: true }); break;
       case 'zisch': case 'platsch': this.insGefaess(m.z, m.wer, 0.32, this.hoch(0.12, 0.5)); this.nach(0.2, () => { if (m.e === 'zisch') { this.splitter(q, y + (q.art === 'fritteuse' ? 0.12 : 0), heiss, 14, 0.75); ruck(0.12); } else this.splitter(q, y + 0.14, 0xbfe6ff, 12, 0.7); }); break;
+      case 'klirr': {      // vom Tisch auf den Stapel in der Hand
+        if (m.vorbei) T.sterne(q.x, y + 0.1, q.z, 5); (m.tische || []).forEach((id, i) => { const o = STATIONEN[id], hoch = this.hoch(0.16, 0.75); this.zeug('geschirr' + id, aufTabletts() ? tablettNetz : tellerNetz, this.hoch(0.3, 0.44), W.szene, (g, u) => { const h = this.haendeVon(m.wer, P); if (!h) return; const v = weich(u); g.position.set(o.x + (h.x - o.x) * v, o.h + 0.02 + (h.y - o.h) * v + Math.sin(Math.PI * u) * hoch, o.z + (h.z - o.z) * v); g.rotation.x = Math.sin(Math.PI * u) * 0.7; }, i * 0.07); }); break;
+      }
       case 'legt': if (q.art === 'brett') this.insGefaess(m.z, m.wer, 0.26, 0.08); break;
       case 'drauf': if (!m.spender) this.giessen(m, stand, q); break;
       case 'schoepft': { const h = B?.teller?.haufen; if (h) { const von = lagen(h); this.lauf('gef' + m.z, 0.3, (u) => h.huepft(u, { hoch: 0.02, her: [0, 0.22, 0], von })); } if (nah) this.greift('ruehren', q, 0.12); this.splitter(q, y, ZUTATEN[m.zutat]?.schnitt ?? 0xfff3cf, 6, 0.5); break; }

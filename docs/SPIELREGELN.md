@@ -253,9 +253,11 @@ ein paar Sonderwünsche gehen nur so.
 
 - **Was ein Hieb gibt:** Kartoffel acht Stäbe, Steak acht Würfel, Käse sechs, Gurke sechs Scheiben, Karotte, Tomate und Wurst fünf, Schnitzel vier Streifen, Zwiebel
   und Brot vier Stücke. Das ist klein genug für jedes Gericht. Sind es mindestens acht Stücke, hüpft etwa jedes vierte Mal eines vom Brett: Es fliegt
-  wie geworfen und kann einen Kollegen treffen.
+  wie geworfen und kann einen Kollegen treffen. Der goldene Pfeil kümmert sich erst darum, wenn sich jemand in der Küche umsehen will: Dann zeigt er auch aus dem Saal
+  dorthin, und man sammelt alles in einem Gang ein.
 - **Was daneben steht, kommt mit:** Liegt die Beilage fertig im Gerät nebenan (bis 1.65 m), nimmt ein Druck beides auf den Teller («Schnitzel und Pommes auf den Teller»).
-  Tische bis 2.2 m nebeneinander räumt man zusammen ab. Zitronenschnitz, Bürli und Brötli hüpfen im Vorbeigehen auf den Teller, dem sie fehlen.
+  Tische bis 2.2 m nebeneinander räumt man zusammen ab, und wer schon Geschirr trägt, nimmt jeden weiteren Tisch im Vorbeigehen mit (höchstens vier Teller).
+  Zitronenschnitz, Bürli und Brötli hüpfen im Vorbeigehen auf den Teller, dem sie fehlen.
 - **Warm halten:** Nimmt jemand eine Portion heraus, geht die Platte aus, sobald der Rest gar ist. Kommt Neues dazu, rückt das Fertige an den Rand. Was noch niemand angerührt
   hat, brät weiter und wird schwarz.
 - **Doppelklick:** Zweimal schnell am selben Ort zählt einmal. Wer während eines Handgriffs schon am nächsten Ort drückt, kommt gleich danach dran.
