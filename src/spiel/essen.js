@@ -1,6 +1,6 @@
 // So sehen Zutaten, Sauce und Petersilie aus. Die Form kommt aus form.js, hier kommen Farbe, Bräune und Muster dazu.
 import { raumlicht } from './licht.js';
-import { BufferGeometry, BufferAttribute, Mesh, Group, MeshPhongMaterial, InstancedMesh, IcosahedronGeometry, Matrix4, Color, Object3D, MeshLambertMaterial, DoubleSide } from 'three';
+import { BufferGeometry, BufferAttribute, Mesh, Group, MeshPhongMaterial, InstancedMesh, IcosahedronGeometry, Matrix4, Color, Object3D, MeshLambertMaterial, DoubleSide, Quaternion } from 'three';
 import { koerper, braunVon, SCHNITT, massstab, RIESE } from '../gemeinsam/form.js';
 import { ZUTATEN, RIESIG } from '../gemeinsam/daten.js';
 import { DRECK_GITTER } from '../gemeinsam/sicht.js';
@@ -68,14 +68,25 @@ function facette(st, f, braun) {
 /** Was ganz und ungebraten nicht als Körper, sondern als fertiges Modell dasteht (die Dinge der Versuche, proben/): Name → () => Object3D. Angeschnitten oder gebräunt sieht man wieder den Körper */
 export const MODELLE = {};
 const UNSICHTBAR = new MeshLambertMaterial({ visible: false });
-/** Ein Stück als Netz. Farben lassen sich nachträglich auffrischen (beim Braten). */
-export function stueckNetz(st) {
-  const k = koerper(st); let n = 0; for (const f of k.flaechen) n += (f.p.length - 2) * 3;
-  const p = new Float32Array(n * 3), no = new Float32Array(n * 3), g = new BufferGeometry(); let i = 0;
+// Was gleich geschnitten ist, teilt sich die Ecken: Ein Hieb macht aus drei Kartoffeln 24 Stäbe, aber nur acht verschiedene (koerper: oft). Solange sie roh und sauber sind, teilen sie sich auch die Farben,
+// also das ganze Netz. Erst wenn eines braun wird, bekommt es eigene. So kostet ein ZACK die Grafikkarte nichts Neues, ausser beim ersten Mal, und das geschieht im Voraus (flink.js: vorrat)
+const formen = new Map(), rohBlank = (st) => st.k < 0.005 && st.d < 0.005 && st.b.every((x) => x < 0.005);
+function ecken(k) {
+  let n = 0; for (const f of k.flaechen) n += (f.p.length - 2) * 3; const p = new Float32Array(n * 3), no = new Float32Array(n * 3); let i = 0;
   for (const f of k.flaechen) for (let j = 2; j < f.p.length; j++) for (const q of [f.p[0], f.p[j - 1], f.p[j]]) { p.set(q, i * 3); no.set(f.n, i * 3); i++; }
-  g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('normal', new BufferAttribute(no, 3));
-  g.setAttribute('color', new BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('info', new BufferAttribute(new Float32Array(n * 4), 4));
-  const m = new Mesh(g, ESSEN); m.castShadow = m.receiveShadow = true; m.userData = { k, schluessel: k.schluessel };
+  return { n, ort: new BufferAttribute(p, 3), richtung: new BufferAttribute(no, 3), roh: null };
+}
+/** Eine Form mit eigenen Farben. teilt: Die Ecken gehören mehreren, sie bleiben also, wenn diese hier geht */
+function farbForm(E, teilt) {
+  const g = new BufferGeometry(); g.setAttribute('position', E.ort); g.setAttribute('normal', E.richtung); g.setAttribute('color', new BufferAttribute(new Float32Array(E.n * 3), 3)); g.setAttribute('info', new BufferAttribute(new Float32Array(E.n * 4), 4));
+  if (teilt) { if (!E.kugel) { g.computeBoundingSphere(); E.kugel = g.boundingSphere; } g.boundingSphere = E.kugel; g.dispose = () => { g.deleteAttribute('position'); g.deleteAttribute('normal'); BufferGeometry.prototype.dispose.call(g); }; } return g;
+}
+/** Die gemeinsame Form aller rohen Stücke mit diesen Schnitten */
+function roheForm(E, st, k) { if (!E.roh) { E.roh = farbForm(E, true); E.roh.userData.geteilt = true; malen(E.roh, st, k); } return E.roh; }
+/** Ein Stück als Netz. Farben lassen sich nachträglich auffrischen (beim Braten). teilen: Es darf sich seine Form mit seinesgleichen teilen */
+export function stueckNetz(st, teilen = false) {
+  const k = koerper(st), geteilt = teilen && (k.oft || !st.s.length); let E = geteilt ? formen.get(k.schluessel) : null; if (!E) { E = ecken(k); if (geteilt) formen.set(k.schluessel, E); }
+  const m = new Mesh(geteilt && rohBlank(st) ? roheForm(E, st, k) : farbForm(E, geteilt), ESSEN); m.castShadow = m.receiveShadow = true; m.userData = { k, schluessel: k.schluessel, ecken: geteilt ? E : null };
   if (!st.s.length && ['karotte', 'tomate'].includes(st.z)) { const a = st.z === 'karotte' ? anhang('karotte', (b) => gruenzeug(b)) : anhang('tomate', (b) => stern(b)), g = massstab(st.v); a.scale.setScalar(g); if (st.z === 'karotte') a.position.x = 0.155 * [1, 0.9, 1.1][st.v % RIESE] * g; else a.position.y = 0.066 * g; m.add(a); }
   if (st.z === 'spiegelei') m.add(anhang(st.v ? 'dotterKaputt' : 'dotter', (b) => dotter(b, st.v)));      // Berghütte: das Gelbe sitzt auf dem Eiweiss; ist es geplatzt, läuft es breit, und es liegt Schale darin
   if (!st.s.length && MODELLE[st.z]) m.add((m.userData.modell = MODELLE[st.z]()));
@@ -87,18 +98,24 @@ function dotter(b, kaputt) {
   b.mit(DOTTER); for (const [x, z, r] of [[-0.012, 0.01, 0.026], [0.022, -0.012, 0.02], [0.004, 0.036, 0.014]]) b.bei(x, 0.0042, z, () => { b.mass(1, 0.1, 0.8); b.kugel(r, 1, 0.12, 3); });
   b.mit(SCHALE_EI); for (const [x, z, w] of [[0.03, 0.02, 0.4], [-0.034, -0.012, 1.7], [0.0, -0.03, 2.9]]) b.bei(x, 0.006, z, () => { b.drehY(w); b.drehX(0.3); b.flaeche([[-0.009, 0, 0.006], [0.008, 0, 0.007], [0.002, 0.003, -0.008]]); b.flaeche([[0.002, 0.003, -0.008], [0.008, 0, 0.007], [-0.009, 0, 0.006]]); });
 }
-const anhaenge = new Map();
+const anhaenge = new Map(), QA = new Quaternion();
 function anhang(name, fn) { if (!anhaenge.has(name)) anhaenge.set(name, bauen(fn)); const o = anhaenge.get(name).clone(); return o; }
 
-export function faerben(m, st) {
-  const neu = st.k.toFixed(2) + st.b.map((x) => x.toFixed(2)).join() + st.d.toFixed(2); if (m.userData.stand === neu) return; m.userData.stand = neu; if (m.userData.modell) { const echt = Math.max(...st.b) < 0.22; m.userData.modell.visible = echt; m.material = echt ? UNSICHTBAR : ESSEN; }
-  const c = m.geometry.attributes.color, o = m.geometry.attributes.info, t = (TYP[st.z] || 0) + (st.v >= RIESE ? 10 : 0); let i = 0;
-  for (const f of m.userData.k.flaechen) {
+function malen(g, st, k) {
+  const c = g.attributes.color, o = g.attributes.info, t = (TYP[st.z] || 0) + (st.v >= RIESE ? 10 : 0); let i = 0;
+  for (const f of k.flaechen) {
     const b = braunVon(st.b, f.n), q = facette(st, f, b), n = (f.p.length - 2) * 3;
     for (let j = 0; j < n; j++, i++) { c.array.set(q, i * 3); o.array[i * 4] = t; o.array[i * 4 + 1] = b; o.array[i * 4 + 2] = st.d; o.array[i * 4 + 3] = f.art; }
   }
   c.needsUpdate = o.needsUpdate = true;
 }
+export function faerben(m, st) {
+  const u = m.userData, neu = st.k.toFixed(2) + st.b.map((x) => x.toFixed(2)).join() + st.d.toFixed(2); if (u.stand === neu) return; u.stand = neu; if (u.modell) { const echt = Math.max(...st.b) < 0.22; u.modell.visible = echt; m.material = echt ? UNSICHTBAR : ESSEN; }
+  if (u.ecken) { const roh = rohBlank(st); if (roh !== !!m.geometry.userData.geteilt) { netzWeg(m); m.geometry = roh ? roheForm(u.ecken, st, u.k) : farbForm(u.ecken, true); } if (roh) return; }
+  malen(m.geometry, st, u.k);
+}
+/** Gibt der Grafikkarte zurück, was nur diesem Netz gehört */
+const netzWeg = (m) => { if (!m.geometry.userData.geteilt) m.geometry.dispose(); };
 
 // ---------- Sauce, Petersilie, Salz ----------
 const SAUCE_STOFF = { fleisch: new MeshPhongMaterial({ color: 0x6e2d0c, shininess: 130, specular: 0xd8b090 }), dressing: new MeshPhongMaterial({ color: 0xe9cf7a, shininess: 90, specular: 0xfff0c0 }), ketchup: new MeshPhongMaterial({ color: 0xb3261e, shininess: 110, specular: 0xf0b0a0 }), tomatensauce: new MeshPhongMaterial({ color: 0xc2371c, shininess: 70, specular: 0xe0a080 }), senf: new MeshPhongMaterial({ color: 0xd9a320, shininess: 100, specular: 0xfff0b0 }) };
@@ -111,7 +128,7 @@ export class SauceNetz extends InstancedMesh {
   constructor(art = 'fleisch', n = 130) { super(TROPFEN, SAUCE_STOFF[art], n); this.count = 0; this.castShadow = false; this.receiveShadow = true; this.frustumCulled = false; }
   /** liste: [x,y,z,r] in Millimetern */
   zeige(liste) {
-    this.count = Math.min(liste.length, this.instanceMatrix.count);
+    this.count = this.alle = Math.min(liste.length, this.instanceMatrix.count);
     for (let i = 0; i < this.count; i++) { const [x, y, z, r] = liste[i]; hilf.position.set(x / 1000, y / 1000, z / 1000); hilf.rotation.set(0, i * 1.7, 0); hilf.scale.set(r / 1000, (r / 1000) * 0.42, (r / 1000) * (0.9 + 0.1 * Math.sin(i))); hilf.updateMatrix(); this.setMatrixAt(i, hilf.matrix); }
     this.instanceMatrix.needsUpdate = true;
   }
@@ -167,12 +184,20 @@ export class Haufen extends Group {
     const da = new Set();
     for (const st of teile) {
       da.add(st.i); let m = this.netze.get(st.i); const k = koerper(st);
-      if (!m || m.userData.schluessel !== k.schluessel) { if (m) this.weg(st.i); m = stueckNetz(st); this.netze.set(st.i, m); this.add(m); }
-      faerben(m, st); m.position.fromArray(st.p); m.quaternion.fromArray(st.q);
+      if (!m || m.userData.schluessel !== k.schluessel) { if (m) this.weg(st.i); m = stueckNetz(st, true); this.netze.set(st.i, m); this.add(m); }
+      faerben(m, st); m.position.fromArray((m.userData.p = st.p)); m.quaternion.fromArray((m.userData.q = st.q));
     }
     for (const i of [...this.netze.keys()]) if (!da.has(i)) this.weg(i);
   }
-  weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); m.geometry.dispose(); this.netze.delete(i); } }
+  weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); netzWeg(m); this.netze.delete(i); } }
+  /** Alles darin ist kurz in der Luft (flink.js). u: von 0 bis 1, hoch: so weit hinauf, von: Nummer → { p, q }, so lag es vorher (es dreht sich dabei in seine neue Lage), her: [x, y, z], von dort kommt alles andere geflogen */
+  huepft(u, { hoch = 0.1, her = null, von = null } = {}) {
+    for (const [i, m] of this.netze) {
+      const { p, q } = m.userData, w = (i * 0.618034) % 1, v = Math.max(0, Math.min(1, u * 1.4 - w * 0.4)), rest = 1 - v * v * (3 - 2 * v), a = von?.get(i); m.position.fromArray(p); m.quaternion.fromArray(q); if (v >= 1) continue;      // nicht alle zugleich: Das eine springt sofort, das andere einen Augenblick später
+      if (a) { QA.fromArray(a.q); m.quaternion.slerp(QA, rest); m.position.set(p[0] + (a.p[0] - p[0]) * rest, p[1] + (a.p[1] - p[1]) * rest, p[2] + (a.p[2] - p[2]) * rest); }
+      else if (her) m.position.set(m.position.x + her[0] * rest, m.position.y + her[1] * rest, m.position.z + her[2] * rest); m.position.y += Math.sin(Math.PI * v) * hoch * (0.65 + 0.7 * w);
+    }
+  }
   leeren() { for (const i of [...this.netze.keys()]) this.weg(i); }
 }
 /**
@@ -218,5 +243,5 @@ export class TellerBild extends Group {
     const g = JSON.stringify(t.gruen || []); if (g !== this.gruenStand) { this.gruenStand = g; this.gruen.clear(); for (const [x, y, z, w] of t.gruen || []) { const p = tab ? reibkaese() : petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gruen.add(p); } }
   }
 }
-export const hatDressing = (teile) => !teile.some((t) => t.z === 'steak') && teile.some((t) => t.z === 'gurke' || t.z === 'tomate');
+export { hatDressing } from '../gemeinsam/flink.js';
 export { Matrix4, Color, DoubleSide };

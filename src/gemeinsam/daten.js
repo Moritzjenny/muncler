@@ -235,7 +235,8 @@ export const ZACK = {
 // kleckse: so viel Sauce ist genau richtig. ei: so fest schlägt man es am Pfannenrand auf. waschen: Sekunden je Teller, höchstens für den ganzen Stapel, und wer so weit weggeht, hört auf.
 // daneben: Was so nahe (m) beieinander steht, erreicht man vom selben Fleck aus: Geräte und Schalen, dann Tische. Wer dort einen Teller belegt oder abräumt, nimmt gleich beides mit.
 // vorbei: So nahe an der Schale hüpft eine Beilage (Zitrone, Bürli, Brötli) von selbst auf den Teller, dem sie fehlt. 0: nie, dann braucht es dafür einen Druck
-export const FLINK = { hieb: 0.4, wenden: 0.3, drauf: 0.4, kelle: 0.45, doppelt: 0.22, springt: { ab: 8, chance: 0.25 }, menge: 0.48, krumen: 0.6, pfanne: 0.125, salz: 12, kleckse: 16, ei: 0.55, daneben: [1.65, 2.2], vorbei: 1.15, waschen: { je: 0.8, hoechst: 2.5, schritt: 0.3 } };
+export const FLINK = { hieb: 0.4, wenden: 0.3, drauf: 0.4, kelle: 0.45, doppelt: 0.22, springt: { ab: 8, chance: 0.25 }, menge: 0.48, krumen: 0.6, pfanne: 0.125, salz: 12, kleckse: 16, ei: 0.55, daneben: [1.65, 2.2], vorbei: 1.15, waschen: { je: 0.8, hoechst: 2.5, schritt: 0.3 },
+  schwer: 0.45, rufe: { zack: ['ZACK!', 'Tschak!', 'Hopp, klein!', 'ZACK!', 'Sitzt!'] } };
 
 // ---------- Streiche unter Kollegen ----------
 // Mit dem, was man trägt, lässt sich am Kollegen nebenan etwas anstellen (dieselbe Taste wie Packen und Werfen). art: was dann passiert,

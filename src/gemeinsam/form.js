@@ -241,7 +241,7 @@ export function koerper(st) {
     k = { schluessel, flaechen: f, ...messen(f) };
     k.dicke = k.oberflaeche > 0 ? (3 * k.volumen) / k.oberflaeche : 0;
     k.anteil = k.volumen / g.volumen;
-    if (koerperCache.size > 3000) koerperCache.clear();
+    if (koerperCache.size > 3000) for (const [n, x] of koerperCache) if (!x.oft) koerperCache.delete(n);      // oft: Was der Hieb schneidet, kommt immer wieder (flink.js)
     koerperCache.set(schluessel, k);
   }
   jedes.set(st.s, { z: st.z, v: st.v, k }); return k;
