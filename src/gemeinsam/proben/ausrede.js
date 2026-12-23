@@ -9,7 +9,7 @@ import { versuch } from './bauen.js';
 
 /** Alle Zahlen des Versuchs: Sekunden und Meter. Nichts davon hängt an den Zahlen der Raststätte */
 export const W = {
-  dauer: 165, finale: 50, schluss: [0.6, 6],      // so lange ist offen, so lange dauert die Schlussminute, ab dann und bis dann gilt die Antwort auf die letzte Frage
+  dauer: 165, finale: 50, schluss: [0.6, 6], nachhall: 1.1,      // so lange ist offen, so lange dauert die Schlussminute, ab dann und bis dann gilt die Antwort auf die letzte Frage, und so lange steht sie noch allein im Raum
   erste: 4, sperre: [0, 1, 2, 2, 2], frist: 8, wirkt: 2, ruhe: 9, hilfe: 3,      // dann kracht der erste Stapel; so lange sind die Zettel gesperrt (Zeit zum Schreien, je Anzahl Köche); dann antwortet der Gast sich selbst; so lange nach der Antwort ist sie wahr; so lange ist danach Ruhe, und passiert dann nichts, hilft das Spiel nach
   laeutet: 1.2, dann: 0.95,                       // wer den Zug erfindet, hört ihn so lange vor dem Stempel, und mit dem Stempel bebt es; so lange nach dem Stempel sagt der Gast etwas dazu (vorher hängt der Zettel davor)
   zettel: 2, welt: 2,                             // so viele Zettel hat eine Karte, so viele Welt-Ausreden gelten zugleich
@@ -151,9 +151,9 @@ function essensFrage(k, g, was, echt) { const l = misch(k, [was, ...[...freie(k)
 const einfall = (k, liste) => liste.filter((x) => !k.z.gesagt.includes(x)).sort((a, b) => (k.ar.gefragt[a] || 0) - (k.ar.gefragt[b] || 0))[0];
 /** Jemand hat geantwortet (s), oder die Zeit ist um (s fehlt): Dann erklärt der Gast es sich selbst, und zwar mit der ersten Welt-Ausrede auf der Karte, sonst mit der, die passt */
 function antworten(k, was, s) {
-  const z = k.z, A = k.ar, f = z.frage; if (!f) return; z.frage = null; k.neu('frage');
-  if (f.art === 'schluss') { A.schlusswort = was; k.ereignis('arAntwort', { n: f.n, schluss: true, i: was ? f.l.indexOf(was) : -1, was, wer: s?.id ?? null, name: s?.name ?? null, farbe: s?.farbe ?? null, text: was ? ANTWORTEN[was].sagt : '' }); k.beenden(false); return; }
-  was ??= f.l.find((x) => AUSREDEN[x].welt) || f.was || f.l[0]; const q = { id: was, wer: s?.id ?? null, name: s?.name ?? f.name, farbe: s?.farbe ?? null }; A.folge = { q, g: f.g, ab: z.t + W.wirkt, vorbei: null }; if (was === 'zug') spaeter(k, W.wirkt - W.laeutet - 0.15, () => erfinden(k)); if (s) k.zaehle(s.id, 'gelogen');
+  const z = k.z, A = k.ar, f = z.frage; if (!f || A.aus) return;
+  if (f.art === 'schluss') { A.schlusswort = was; A.aus = z.t + (s ? W.nachhall : 0.1); k.ereignis('arAntwort', { n: f.n, schluss: true, i: was ? f.l.indexOf(was) : -1, was, wer: s?.id ?? null, name: s?.name ?? null, farbe: s?.farbe ?? null, text: was ? ANTWORTEN[was].sagt : '' }); return; }
+  z.frage = null; k.neu('frage'); was ??= f.l.find((x) => AUSREDEN[x].welt) || f.was || f.l[0]; const q = { id: was, wer: s?.id ?? null, name: s?.name ?? f.name, farbe: s?.farbe ?? null }; A.folge = { q, g: f.g, ab: z.t + W.wirkt, vorbei: null }; if (was === 'zug') spaeter(k, W.wirkt - W.laeutet - 0.15, () => erfinden(k)); if (s) k.zaehle(s.id, 'gelogen');
   k.ereignis('arAntwort', { n: f.n, i: f.l.indexOf(was), was, wer: q.wer, name: q.name, farbe: q.farbe, text: AUSREDEN[was].sagt, g: f.g }); if (s) spaeter(k, 1, () => sag(k, z.gaeste[f.g], spruch(k, 'geglaubt'), 1.6, true)); else sag(k, z.gaeste[f.g], spruch(k, 'selber'), 2.4, true);
 }
 /** Eine verrückte kommt dazu, und mit der dritten ist die älteste vorbei (die gibt es zurück) */
@@ -244,7 +244,7 @@ function schlussfrage(k) {
   const z = k.z, r = Object.values(z.gaeste).find((g) => g.fels) || Object.values(z.gaeste)[0], liegt = liegtEiner(k), l = misch(k, Object.keys(ANTWORTEN).filter((x) => x !== 'chef')).slice(0, liegt ? 1 : 2); if (liegt) l.push('chef'); fragen(k, r, 'schluss', spruch(k, 'schluss'), misch(k, l)); Object.assign(z.frage, { ab: R3(z.t + W.schluss[0]), bis: R3(z.t + W.schluss[1]) });      // «Er liegt dort» sagt man nur, wenn dort auch einer liegt
 }
 /** Solange Röbi wartet, läuft nur die Uhr weiter */
-function schlussSchritt(k, dt) { const z = k.z; k.uhr += dt; z.t += dt; k.ortUhr += dt; if (k.ortUhr >= 0.075) { k.ortUhr = 0; k.verschicken(); } if (z.t > z.frage.bis) antworten(k, null, null); }
+function schlussSchritt(k, dt) { const z = k.z; k.uhr += dt; z.t += dt; k.ortUhr += dt; if (k.ortUhr >= 0.075) { k.ortUhr = 0; k.verschicken(); } if (k.ar.aus) { if (z.t >= k.ar.aus) k.beenden(false); } else if (z.t > z.frage.bis) antworten(k, null, null); }
 
 const ZUG = { ab: 0, dazu: 2, pause: 15, vorwarnung: 2, dauer: 3, stolpern: 0.8 }, FELDER = ['wahr', 'welt', 'gesagt', 'frage', 'finale', 'stuerze'];
 /** Gibt es gleich hier etwas zu tun? Dann geht es darum, nicht um das eine Stäbchen vor den Füssen */
@@ -261,7 +261,7 @@ const HAKEN = {
   stapeln: LEER, geduldig: LEER, saalSieht: LEER, saalUrteil: LEER, stern: LEER, umsehen: LEER, weiter: LEER, staunen: LEER,
   aufraeumen(alt) {
     alt(); const z = this.z; Object.assign(z, { wahr: [], welt: [], gesagt: [], frage: null, finale: 0, stuerze: 0, car: null, stapel: 9 }); this.plan.zug = 1e9;      // es fährt erst einer, wenn ihn jemand erfunden hat
-    this.ar = { quelle: {}, schuld: {}, beutel: this.ar?.beutel || {}, gefragt: {}, spaeter: [], n: 0, dran: 'krach', naechste: W.erste, erste: true, krach: null, gemerkt: null, folge: null, redet: 0, blas: 0, blasAn: false, tuschAm: -99, einlass: 0, einwurf: 0, riege: 0, klatsch: 0, schlusswort: null, schlittert: false, wahrAm: -9, pointe: 0, ruckt: 0 };
+    this.ar = { quelle: {}, schuld: {}, beutel: this.ar?.beutel || {}, gefragt: {}, spaeter: [], n: 0, dran: 'krach', naechste: W.erste, erste: true, krach: null, gemerkt: null, folge: null, redet: 0, blas: 0, blasAn: false, tuschAm: -99, einlass: 0, einwurf: 0, riege: 0, klatsch: 0, schlusswort: null, aus: 0, schlittert: false, wahrAm: -9, pointe: 0, ruckt: 0 };
     this.koeche.forEach((s, i) => { const [x, zz, w] = STAND[i % 4]; Object.assign(s, { raum: 'k', x, z: zz, w }); }); const l = [KOEBI, ROEBI, HURTIG, ...LEUTE.slice(3)]; for (let i = 0; i < W.gaeste; i++) { const p = VORN[i], [x, zz] = p ? PLATZ[p] : schlange(i - VORN.length), g = gast(this, l[i], { x, z: zz, weg: [], zustand: p ? 'wartet' : 'ansteht' }); if (p) vorn(this, g, p); }
   },
   /** Zieht die Küche weiter, bleibt von diesem Versuch nichts im Zustand zurück */
