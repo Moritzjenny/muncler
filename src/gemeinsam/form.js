@@ -225,9 +225,10 @@ export function grundform(z, v) {
 
 // ---------- Stücke ----------
 
-const koerperCache = new Map();
+const koerperCache = new Map(), jedes = new WeakMap();      // jedes: Die Liste der Schnitte eines Stücks ändert sich nie. Darum hängt sein Körper gleich daran, und niemand baut dafür den Schlüssel zusammen
 /** Der fertige Körper eines Stücks: Flächen, Volumen, Schwerpunkt, «Dicke» (wie lange Hitze bis innen braucht). */
 export function koerper(st) {
+  const da = jedes.get(st.s); if (da && da.z === st.z && da.v === st.v) return da.k;
   const schluessel = st.z + st.v + '|' + st.s.join(',');
   let k = koerperCache.get(schluessel);
   if (!k) {
@@ -243,7 +244,7 @@ export function koerper(st) {
     if (koerperCache.size > 3000) koerperCache.clear();
     koerperCache.set(schluessel, k);
   }
-  return k;
+  jedes.set(st.s, { z: st.z, v: st.v, k }); return k;
 }
 
 export const MAX_SCHNITTE = 14;
@@ -306,6 +307,9 @@ export function strahlen(st, r) {
 
 /** Wie weit die tiefste Ecke eines Stücks in seiner jetzigen Lage unter seinem Mittelpunkt liegt */
 export function tiefe(t, k = koerper(t)) { let m = 0; const [x, y, z, w] = t.q; for (const f of k.flaechen) for (const p of f.p) { const yy = 2 * (x * y + z * w) * p[0] + (1 - 2 * (x * x + z * z)) * p[1] + 2 * (y * z - x * w) * p[2]; if (yy < m) m = yy; } return -m; }
+
+/** So gedreht liegt ein Stück flach: Seine dünnste Seite zeigt nach oben */
+export function flach(t) { const k = koerper(t), w = [0, 1, 2].map((j) => k.max[j] - k.min[j]), d = w.indexOf(Math.min(...w)); return d === 0 ? [0, 0, 0.7071, 0.7071] : d === 2 ? [0.7071, 0, 0, 0.7071] : [0, 0, 0, 1]; }
 
 /** Wie braun ist die Seite mit der Richtung n (lokal)? b = [+x,-x,+y,-y,+z,-z] */
 export function braunVon(b, n) {

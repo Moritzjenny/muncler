@@ -155,5 +155,5 @@ export const SCHWAMM = versuch(CHILBI, {
   id: 'probe-schwamm', name: 'Schwamm drüber', art: 'Versuch 1', kurz: 'Die Lieferung kam nie an. Serviert, was herumliegt. Es muss nur aussehen wie Essen.', speisen: Object.keys(ESSEN), haken: HAKEN,
   ankunft: 'Die Lieferung kam nie an! Nehmt einen Teller, legt darauf, was herumliegt, und gebt ihn dem Gast. Schneiden, braten und Senf drüber helfen. Hauptsache, es sieht aus wie Essen.',
   regeln: { karten: false, wuensche: false, laden: [], tagesmenue: null },
-  daten: { TUSCH: null, ABEND: { ...CHILBI.daten.ABEND, dauer: 240, tische: [0, 3, 4, 5, 6], pause: [0, 17, 12, 9, 8], zweiter: [0, 14, 10, 8, 7], geduldBestellen: [0, 140, 120, 110, 100], geduldEssen: [0, 130, 115, 105, 100] }, KARTE: { gross: [0, 7], einfach: 9 }, GERAET: { fritteuse: { braun: 7, kern: 6 } } },
+  daten: { GRIFF: { kartoffel: 1, wurst: 1, zwiebel: 1, buerli: 1 }, TUSCH: null, ABEND: { ...CHILBI.daten.ABEND, dauer: 240, tische: [0, 3, 4, 5, 6], pause: [0, 17, 12, 9, 8], zweiter: [0, 14, 10, 8, 7], geduldBestellen: [0, 140, 120, 110, 100], geduldEssen: [0, 130, 115, 105, 100] }, KARTE: { gross: [0, 7], einfach: 9 }, GERAET: { fritteuse: { braun: 7, kern: 6 } } },
 });

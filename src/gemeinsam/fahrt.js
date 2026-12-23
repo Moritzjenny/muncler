@@ -14,9 +14,11 @@
 // z.gef.kuchen = { wer, rest, teile: [] } (so viel Grad Torte sind übrig), z.gef.kanne = { da }, z.gef.tasseN = { wer, voll, neben, fuer, teile: [] }.
 import { STATIONEN, PLAN, EINGANG, freihalten, vorTuer } from './grundriss.js';
 import { ORTE, datenVon, gaesteVon } from './orte/index.js';
+import { FLINK } from './daten.js';
 import { tortenstueck, koerper, TORTE_GRAD } from './form.js';
 import { steht, MAX_TEILE } from './aktionen.js';
 import { verkauft } from './feilschen.js';
+import { beschaeftigt, leererTeller } from './flink.js';
 
 ORTE.zug.plan.VORRAT.torte = 'kuchen';      // die Torte hat keinen Vorrat: Wer sie «holen» will, meint die Glasglocke (so stolpert kein Hinweis darüber, dass es sie nirgends zu nehmen gibt)
 
@@ -181,10 +183,7 @@ export function fahrtBefehl(k, s, m) {
     }
     case 'schnitt': {      // ein Stück von der Torte: grad = so breit
       if (st?.art !== 'kuchen' || g.wer !== s.id || h?.art !== 'teller' || h.dreckig || !Number.isFinite(m.grad)) return true;
-      const grad = R3(Math.min(zahl(m.grad, F.torte.mind, TORTE_GRAD), g.rest)), art = tortenArt(grad, F.torte); if (grad < F.torte.mind) return true;
-      g.rest = R3(g.rest - grad); k.aufTeller(h, [tortenstueck(k.nr++, grad)]); k.miniZu(s); k.neu('sp/' + s.id); k.ereignis('tortenstueck', { z: 'kuchen', wer: s.id, grad, art }); if (art === 'gut') k.zaehle(s.id, 'torte');
-      if (g.rest < F.torte.gut[0]) { g.rest = F.torte.grad; z.geld = Math.max(0, z.geld - F.torte.nachschub); k.neu('geld'); k.ereignis('torteNeu', { n: F.torte.nachschub }); k.melden(`Die Torte ist alle: Eine frische kommt unter die Glocke, das macht ${F.torte.nachschub} Franken.`, 'warnung'); } k.neu('gef/kuchen');      // dicke Stücke kosten: Die Torte ist schneller weg
-      return true;
+      if (schnitt(k, s, zahl(m.grad, F.torte.mind, TORTE_GRAD))) k.miniZu(s); return true;
     }
     case 'giessen': {      // Zwischenstand vom Einschenken: voll (so voll ist die Tasse, 0 bis 1) und daneben (in Tassen)
       if (st?.art !== 'tasse' || g.wer !== s.id || h?.art !== 'kanne') return true; const G = giesst(k, s), voll = Math.min(zahl(m.voll, g.voll, 1), G.voll + G.rest), neben = Math.min(zahl(m.daneben, g.neben, F.kaffee.tassen), G.rest - (voll - G.voll));
@@ -192,6 +191,14 @@ export function fahrtBefehl(k, s, m) {
       return true;
     }
   }
+  return true;
+}
+
+/** Ein Stück von der Torte auf den Teller in der Hand, so breit (Grad). false: So wenig ist nicht mehr da */
+function schnitt(k, s, breit) {
+  const z = k.z, g = z.gef.kuchen, T = datenVon(z.ort).FAHRT.torte, grad = R3(Math.min(breit, g.rest)), art = tortenArt(grad, T); if (grad < T.mind) return false;
+  g.rest = R3(g.rest - grad); k.aufTeller(s.hand, [tortenstueck(k.nr++, grad)]); k.neu('sp/' + s.id); k.ereignis('tortenstueck', { z: 'kuchen', wer: s.id, grad, art }); if (art === 'gut') k.zaehle(s.id, 'torte');
+  if (g.rest < T.gut[0]) { g.rest = T.grad; z.geld = Math.max(0, z.geld - T.nachschub); k.neu('geld'); k.ereignis('torteNeu', { n: T.nachschub }); k.melden(`Die Torte ist alle: Eine frische kommt unter die Glocke, das macht ${T.nachschub} Franken.`, 'warnung'); } k.neu('gef/kuchen');      // dicke Stücke kosten: Die Torte ist schneller weg
   return true;
 }
 
@@ -204,6 +211,7 @@ export function fahrtTun(k, s, id, was, fertig) {
     const stueck = t.teile.find((x) => x.z === 'torte'); if (stueck && koerper(stueck).anteil * TORTE_GRAD > F.torte.dick) k.sagt(g, k.wahl(F.sagt.dick), 3.5); else if (dunkel) k.sagt(g, k.wahl(F.sagt.dunkel), 3);
     return true;
   }
+  if (st?.art === 'kuchen' && was === 'abschneiden') { if (!s.hand) { k.stapeln(-1); s.hand = leererTeller(); } const [a, b] = F.torte.rasch; schnitt(k, s, a + k.r() * (b - a)); beschaeftigt(k, s, 'schneiden', id, FLINK.hieb); return true; }      // mit einem Druck: Ungefähr stimmt es
   if (st?.art !== 'kanne') return false;
   if (was === 'nehmen') { s.hand = { art: 'kanne', rest: F.kaffee.tassen }; z.gef[id].da = false; fertig('nimmt'); return true; }
   if (was === 'zurueck') { s.hand = null; z.gef[id].da = true; fertig('klirr'); return true; }
@@ -213,7 +221,9 @@ export function fahrtTun(k, s, id, was, fertig) {
 /** Was man an den Stationen des Speisewagens tun kann. null: Es gilt das Übliche (aktionen.js) */
 export function fahrtAktionen(z, sp, id, hier) {
   const F = datenVon(z.ort).FAHRT; if (!F || !z.fahrt || !hier) return null; const h = sp.hand, g = z.gef[id], besetzt = g?.wer && g.wer !== sp.id;
-  if (hier.art === 'kuchen') { if (!steht(z, id) || besetzt || h?.art !== 'teller' || h.dreckig) return []; const da = h.teile.filter((t) => t.z === 'torte').reduce((a, t) => a + koerper(t).anteil, 0); return da < 0.35 && h.teile.length < MAX_TEILE ? [A('mini', da ? 'Noch ein Stück dazu schneiden (das erste ist zu dünn)' : 'Ein Stück Torte abschneiden')] : []; }      // ein hauchdünnes Stück lässt sich retten: noch eines dazu
+  if (hier.art === 'kuchen') {
+    if (!steht(z, id) || besetzt) return []; if (!h) return z.stapel > 0 ? [A('abschneiden', 'Ein Stück Torte auf einen Teller')] : []; if (h.art !== 'teller' || h.dreckig) return []; const da = h.teile.filter((t) => t.z === 'torte').reduce((a, t) => a + koerper(t).anteil, 0); return da < 0.35 && h.teile.length < MAX_TEILE ? [A('abschneiden', da ? 'Noch ein Stück dazu (das erste ist zu dünn)' : 'Ein Stück Torte auf den Teller'), A('mini', 'Von Hand abschneiden')] : [];
+  }      // ein hauchdünnes Stück lässt sich retten: noch eines dazu
   if (hier.art === 'kanne') { if (!steht(z, id)) return []; if (!h) return g.da ? [A('nehmen', 'Kaffeekanne nehmen')] : []; return h.art === 'kanne' ? [A('zurueck', h.rest < F.kaffee.tassen - 0.05 ? 'Kanne zurückstellen (wird aufgefüllt)' : 'Kanne zurückstellen')] : []; }
   if (hier.art === 'tasse') { const gast = z.gaeste[z.tische[hier.tisch]?.gast]; return steht(z, id) && !besetzt && h?.art === 'kanne' && h.rest > 0.05 && willKaffee(gast) ? [A('mini', `Kaffee einschenken für ${gast.name}`)] : []; }
   return null;
@@ -231,6 +241,6 @@ export function fahrtAufgaben(z, sp, plan, dazu, frei, spaet = false) {
   if (!h && kanne?.da && !traegt && durstig.some((g) => g.zustand !== 'wartet')) dazu('kanne', 'nehmen', `Kaffeekanne holen: Tisch ${nr(durstig[0])} sitzt schon vor der Torte`, 'wein');
   const meine = plan.teller.find((x) => x.wo === 'hand' && x.wer === sp.id)?.b, will = (b) => b.offen.some((o) => o.teil.z === 'torte');
   const leer = h?.art === 'teller' && !h.dreckig && h.teile.every((t) => t.z === 'torte') && !h.sauce.length && plan.best.some((b) => will(b) && (b.teller?.wo !== 'hand' || b.teller.wer === sp.id));      // leere Teller sind alle gleich (und einer mit einem hauchdünnen Stück ist fast leer): Wer einen trägt, schneidet damit die Torte, auf die sonst niemand einen Teller trägt, auch wenn der Plan ihm eine Suppe gäbe
-  if (h?.art === 'teller' && !h.dreckig) { if (leer || (meine && will(meine))) dazu('kuchen', 'mini', 'Ein Stück Torte abschneiden: nicht zu dünn, nicht zu dick', 'schneiden'); else if (meine && !meine.offen.length && meine.r.teile.some((t) => t.z === 'torte')) dazu(meine.g.tisch, 'servieren', `Torte servieren an Tisch ${nr(meine.g)}`, 'servieren'); }
+  if (h?.art === 'teller' && !h.dreckig) { if (leer || (meine && will(meine))) dazu('kuchen', 'abschneiden', 'Ein Stück Torte abschneiden', 'schneiden'); else if (meine && !meine.offen.length && meine.r.teile.some((t) => t.z === 'torte')) dazu(meine.g.tisch, 'servieren', `Torte servieren an Tisch ${nr(meine.g)}`, 'servieren'); }
   if (!h && frei('kuchen')) for (const b of plan.best) if (b.teller && b.teller.wo !== 'hand' && frei(b.teller.wo) && will(b)) dazu(b.teller.wo, 'nehmen', 'Teller für die Torte nehmen', 'teller');      // ist die Glasglocke besetzt, bleibt der Teller stehen (sonst heisst es abwechselnd «nehmen» und «abstellen»)
 }

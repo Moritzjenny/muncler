@@ -1,7 +1,7 @@
 // Ein Spieler aus Blech: folgt den Hinweisen und spielt die Minispiele vereinfacht nach (ohne Bild und ohne Physik).
 import { RAUM, STATIONEN, PLAN, freihalten, vorTuer } from '../../src/gemeinsam/grundriss.js';
 import { hinweis, planen, bratStand, allesGar, vorstufe } from '../../src/gemeinsam/hinweis.js';
-import { ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
+import { aktionen, ortVon, abstand, MAX_TEILE } from '../../src/gemeinsam/aktionen.js';
 import { zerteilen, koerper, drehMal, drehungUm, zuGross, braunVon, dreheZurueck, tiefe } from '../../src/gemeinsam/form.js';
 import { ABEND, ZUTATEN, GERICHTE, WUNSCH } from '../../src/gemeinsam/daten.js';
 import { rezept, vorlage } from '../../src/gemeinsam/wuensche.js';
@@ -22,17 +22,24 @@ export function weg(raum, von, nach, pf) {
   while (offen.length) { const neu = []; for (const c of offen) { const x = c % k.nx, y = Math.floor(c / k.nx); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const X = x + a, Y = y + b, e = Y * k.nx + X; if (X < 0 || Y < 0 || X >= k.nx || Y >= k.nz || !k.frei[e]) continue; const [wx, wz] = ort(e), q = kosten[c] + Math.hypot(a, b) + (pf.some((p) => Math.hypot(p.x - wx, p.z - wz) < 0.44) ? 12 : 0); if (q < kosten[e] - 1e-4) { kosten[e] = q; her[e] = c; neu.push(e); } } } offen = [...new Set(neu)]; }
   for (let c = 0; c < n; c++) if (kosten[c] < 1e8) { const [x, z] = ort(c), d = Math.hypot(x - nach.x, z - nach.z) + kosten[c] * 0.002; if (d < zd) { zd = d; ziel = c; } } const l = []; for (let c = ziel; c >= 0 && c !== start; c = her[c]) l.unshift(ort(c)); return l;
 }
+/** Der zweite Knopf: dasselbe von Hand, im Minispiel */
+const VON_HAND = { nehmen: ['nehmen:1'], zack: ['hand', 'mini'], wenden: ['mini'], ruehren: ['mini'], schlagen: ['mini'], druecken: ['mini'], ablegen: ['hand'], drauf: ['mini', 'abstellen'], waschen: ['mini'], schoepfen: ['mini'], belegen: ['mini', 'abstellen'], abschneiden: ['mini'] };
+/** vonHand: spielt überall das Minispiel statt des einen Drucks. schlampig: haut daneben (und schlägt das Ei selbst auf) */
 export class Roboter {
   constructor(kueche, id, o = {}) { Object.assign(this, { k: kueche, id, tempo: 3.2, pause: 0, schlampig: 0, log: [], ...o }); }
   get s() { return this.k.z.sp[this.id]; }
   tu(m) { this.k.befehl(this.id, m); }
   frage(m) { this.antwort = { zeit: 1.2, i: this.kennt ? this.k.fragen[this.id].richtig : Math.floor(this.k.r() * 3) }; }
+  /** Was er dort wirklich drückt */
+  knopf(z, s, h) { const l = this.vonHand ? VON_HAND[h.a] : this.schlampig && h.a === 'ablegen' && s.hand?.teile?.some((t) => t.z === 'ei') ? ['hand'] : null, da = l && aktionen(z, s, h.ziel).map((x) => x.a); return l?.find((a) => da.includes(a)) || h.a; }
   schritt(dt) {
     const s = this.s, z = this.k.z; if (s && z.ort === HALLE) return this.halle(s, z, dt); if (!s || z.phase !== 'abend') return; if (this.k.bebt && !s.mini) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; } if (this.antwort && (this.antwort.zeit -= dt) < 0) { this.tu({ t: 'name', i: this.antwort.i }); this.antwort = null; } if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return;
     if (s.mini) { this.mini(s, z, dt); return; } const h = hinweis(z, s, this.ziel); this.ziel = h; if (!h) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }
-    const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const t = vorTuer(s.raum), p = vorTuer(s.raum, 0.5); if (Math.hypot(s.x - t.x, s.z - t.z) < 0.7) { this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(p.x, p.z, dt); return; }
-    if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: h.a }); this.pause = h.a === 'loeschen' || h.a === 'kippen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
+    const st = STATIONEN[h.ziel], raum = st?.raum || ortVon(z, h.ziel)?.raum || s.raum, o = ortVon(z, h.ziel); if (raum !== s.raum) { const t = vorTuer(s.raum), p = vorTuer(s.raum, 0.5); if (this.dahinter(raum) && Math.hypot(s.x - t.x, s.z - t.z) < 1.3 && (this.wartet = (this.wartet || 0) + dt) < 3) { const a = vorTuer(s.raum, 1.4); if (raum === 's') this.geh(a.x, a.z, dt); return; } if (Math.hypot(s.x - t.x, s.z - t.z) < 0.7) { this.wartet = 0; this.tu({ t: 'tuer' }); this.weg = null; } else this.geh(p.x, p.z, dt); return; }
+    if (abstand(z, s, h.ziel) < 1.0) { this.log.push(`${z.t.toFixed(0)} ${h.text}`); this.tu({ t: 'tun', z: h.ziel, a: this.knopf(z, s, h) }); this.pause = h.a === 'loeschen' || h.a === 'kippen' ? 0.1 : 0.35; this.miniZeit = 0; } else this.geh(o.x, o.z, dt);
   }
+  /** Ein Blick durchs Fenster der Schwingtür: Steht dort gerade ein Kollege, bekäme er sie ins Kreuz. Wer in der Küche steht, tritt zurück und lässt ihn herein. Die Schlampigen schauen nicht */
+  dahinter(raum) { const t = vorTuer(raum, 0.35); return !this.schlampig && Object.values(this.k.z.sp).some((o) => o.da && o.id !== this.id && o.raum === raum && !(o.liegt > 0) && Math.hypot(o.x - t.x, o.z - t.z) < 0.75); }
   /** In der Lagerhalle: kaufen, aufladen, den nächsten Ort anzahlen (an der Tafel), einsteigen, wie es der goldene Pfeil sagt. Im Lieferwagen bleibt er stehen und wartet */
   halle(s, z, dt) {
     if ((this.pause -= dt) > 0 || s.liegt > 0 || s.traeger) return; const h = hinweis(z, s), o = h && ortVon(z, h.ziel); if (!h || eingestiegen(s)) { this.tu({ t: 'o', r: s.raum, x: s.x, z: s.z, w: s.w, g: 0 }); return; }

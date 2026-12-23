@@ -8,6 +8,7 @@ import { makel, nenne } from './sicht.js';
 import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierArt, unfug } from './aktionen.js';
 import { bratStand, istGar } from './hinweis.js';
 import { FINALE, ORTE, gaesteVon, regeln, datenVon, gerichteVon } from './orte/index.js';
+import { flinkWarte, flinkTun, flinkSchritt, legeAuf, wasWird, auslegen, anDenRand, haeufeln } from './flink.js';
 import { HUETTE_REGELN, HUETTE_BEFEHLE } from './huette.js';
 import { festAufraeumen, festBefehl, festTun, festFallen, festSchritt } from './fest.js';
 import { fahrtAufraeumen, fahrtBefehl, fahrtTun, fahrtSchritt } from './fahrt.js';
@@ -26,8 +27,6 @@ const GEWICHT = { falsch: 3, fehlt: 3, roh: 3, dreck: 3, verbrannt: 3, salz: 3, 
 GEWICHT.geschieden = 2;      // Berghütte: das Fondue, das niemand in Achten gerührt hat
 GEWICHT.halbleer = 1.5;      // Speisewagen: Die Suppe ist unterwegs übergeschwappt (fahrt.js)
 const SCHLUESSEL = ['t', 'z', 'a', 'r', 'wen', 'gast', 'fuer', 'i', 'k', 'art', 'wunsch', 'was'];      // diese Felder einer Nachricht dienen als Schlüssel: Ein Objekt darin liesse das Nachschlagen werfen
-/** So gedreht liegt ein Stück flach: Seine dünnste Seite zeigt nach oben (Scheiben aus der Schneidemaschine stehen sonst hochkant im Korb) */
-function flachLegen(t) { const e = ecken(koerper(t)), w = [0, 1, 2].map((j) => { let a = 9, b = -9; for (let i = j; i < e.length; i += 3) { a = Math.min(a, e[i]); b = Math.max(b, e[i]); } return b - a; }), d = w.indexOf(Math.min(...w)); return d === 0 ? [0, 0, 0.7071, 0.7071] : d === 2 ? [0.7071, 0, 0, 0.7071] : [0, 0, 0, 1]; }
 /** In der Fritteuse, für jedes Stück: warten, gut (gar und golden, raus damit), eilt (gleich schwarz), schwarz */
 const frittStand = (t) => { const b = Math.max(...t.b); return b > D.GAR.verbrannt ? 'schwarz' : b > D.GAR.eilt ? 'eilt' : istGar(t, 'gebraten') && b > D.GAR.wenden ? 'gut' : 'warten'; };
 const bremse = (b) => { for (const [ab, f] of D.HERD.bremse) if (b > ab) return f; return 1; };
@@ -81,21 +80,21 @@ export class Kueche {
     for (const id in STATIONEN) {
       const a = STATIONEN[id].art;
       if (a === 'brett') z.gef[id] = { teile: [], wer: null };
-      if (a === 'pfanne') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, glut: 0 };
-      if (a === 'topf') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, salz: 0, ruhe: 0 };
+      if (a === 'pfanne') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, glut: 0, warm: 0 };      // warm: Der Rest einer Portion wird warm gehalten (flink.js)
+      if (a === 'topf') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, salz: 0, ruhe: 0, warm: 0 };
       if (a === 'pass') z.gef[id] = { teller: null, wer: null, gast: null };      // gast: wer an der Tablettschiene gerade davorsteht
       if (a === 'zapf') z.gef[id] = { wer: null, teile: [] };      // der Zapfhahn: wer gerade zapft
       if (a === 'kaffee') z.gef[id] = { tasse: false, seit: 0, ueber: false, wer: null };      // tasse: Es läuft gerade eine voll, seit dieser Spielzeit
       if (a === 'spuele') z.gef[id] = { teile: [], schmutzig: 0, wer: null, drin: 0, bis: 0, sauber: 0 };      // Geschirrspüler: drin = so viele Teller laufen gerade (bis zu dieser Spielzeit), sauber = so viele warten hinter der offenen Klappe
-      if (a === 'fritteuse') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, glut: 0 };
+      if (a === 'fritteuse') z.gef[id] = { teile: [], wer: null, hitze: 2, feuer: 0, glut: 0, warm: 0 };
       if (a === 'schneider') z.gef[id] = { teile: [], wer: null, laeuft: 0 };      // laeuft: bis zu dieser Spielzeit rattert sie
       if (a === 'kessel') z.gef[id] = { zutat: null, n: 0, k: 0, b: 0, ruhe: 0, zeit: 0, kippt: false, schale: null, wer: null };      // n: Portionen. kippt: Er läuft gerade aus, in die Schale davor (schale) oder auf den Boden
       if (a === 'schale') z.gef[id] = { schale: null, reserve: null, wer: null };      // ein Platz im Schöpftisch: Steht dort eine Schale, ist sie { zutat, n, k, b }. reserve: die Schale im Fach darunter
     }
     z.tische = Object.fromEntries(TISCHE.map((t) => [t, { gast: null, dreckig: false, wer: null, glas: 0, neben: 0, fleck: 0 }]));      // wer: schenkt hier gerade ein, glas: so voll ist das Glas, neben: so viel ging gerade daneben, fleck: so gross ist der Fleck im Tischtuch
     Object.assign(z, { car: null, stamm: null, boden: {}, pfuetzen: {}, gaeste: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: -3.5, z: -2.2, w: 0 }, stapel: D.ABEND.teller[this.leute], zwoelf: D.MITTAG ? D.MITTAG.vor[this.leute] : 0, tuerAuf: !D.MITTAG, kebab: 0, kommen: D.MITTAG ? this.mittagSoll() : 0 });      // zwoelf: Bis zu dieser Spielzeit wird in der Mensa vorgekocht, dann geht die Tür auf
-    for (const s of Object.values(z.sp)) Object.assign(s, { hand: null, mini: null, liegt: 0, rutsch: null, traeger: null, fliegt: null, eimer: false, schaum: 0, schwips: 0, zwick: 0, schonung: {}, fleck: null });      // schaum, schwips, zwick: bis zu dieser Zeit (z.t), schonung: { Streich: bis }, fleck: { art, bis }
-    const H = D.ABEND.hummer; this.fluege = []; this.plan = { gast: 4, draussen: [], kontrolle: D.ABEND.kontrolleNach, hummer: H.ab + this.r() * H.dazu, hummerMal: H.mal[this.leute], ersatz: [], zug: D.ZUG.ab + this.r() * D.ZUG.dazu, bebt: 0, sass: 0, car: D.CAR ? (D.CAR.zeiten[Math.min(z.abend, D.CAR.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.CAR.streuung) : [], tusch: D.TUSCH ? (D.TUSCH.zeiten[Math.min(z.abend, D.TUSCH.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.TUSCH.streuung) : [], tuschAn: false }; this.gruppe = null; this.bebt = false; this.werke = {}; this.carMal = 0;
+    for (const s of Object.values(z.sp)) Object.assign(s, { hand: null, mini: null, liegt: 0, rutsch: null, traeger: null, fliegt: null, eimer: false, schaum: 0, schwips: 0, zwick: 0, schonung: {}, fleck: null, tut: null });      // schaum, schwips, zwick: bis zu dieser Zeit (z.t), schonung: { Streich: bis }, fleck: { art, bis }, tut: { art, z, bis }: mitten in einem Handgriff (flink.js)
+    const H = D.ABEND.hummer; this.fluege = []; this.plan = { gast: 4, draussen: [], kontrolle: D.ABEND.kontrolleNach, hummer: H.ab + this.r() * H.dazu, hummerMal: H.mal[this.leute], ersatz: [], zug: D.ZUG.ab + this.r() * D.ZUG.dazu, bebt: 0, sass: 0, car: D.CAR ? (D.CAR.zeiten[Math.min(z.abend, D.CAR.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.CAR.streuung) : [], tusch: D.TUSCH ? (D.TUSCH.zeiten[Math.min(z.abend, D.TUSCH.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.TUSCH.streuung) : [], tuschAn: false }; this.gruppe = null; this.bebt = false; this.werke = {}; this.carMal = 0; this.danach = {}; this.schliffUhr = 0;      // danach: was jemand schon gedrückt hat, während er noch beschäftigt war
     this.gekommen = 0; this.zahlen = { bedient: 0, gegangen: 0, vertuscht: 0, entdeckt: 0, erfuellt: 0, trinkgeld: 0, braende: 0, wein: 0, car: 0, kebab: 0, tusch: 0 }; this.ohneTisch = 0; this.album = []; this.kontrollen = 0; this.fragen = {}; this.ausschank = {}; this.stammPlan = null; this.leerGelaeutet = 0;      // car: so viele aus dem Reisecar wurden satt
     if (D.HUETTE) this.huetteAufraeumen();      // Berghütte: Holzofen, Scheiterbeige, Caquelon und der Fahrplan der Gondel (huette.js)
     feilAufraeumen(this); luxusAufraeumen(this); if (D.FEST) festAufraeumen(this);      // Hochzeit am See: Die Gesellschaft steht schon im Zelt (fest.js)
@@ -245,15 +244,16 @@ export class Kueche {
   }
 
   bTun(s, m) {
-    const z = this.z, id = String(m.z || ''), liste = aktionen(z, s, id), akt = liste.find((a) => a.a === m.a);
+    if (flinkWarte(this, s, m)) return; const z = this.z, id = String(m.z || ''), liste = aktionen(z, s, id), akt = liste.find((a) => a.a === m.a);
     if (!akt || s.mini || s.traeger || s.fliegt || abstand(z, s, id) > 2.2) return;
     const st = STATIONEN[id], gid = st?.pass || id, g = z.gef[gid], h = s.hand, fertig = (e, d) => { this.neu('sp/' + s.id); if (g) this.neu('gef/' + gid); if (e) this.ereignis(e, { z: id, wer: s.id, ...d }); };
-    const [was, nur] = m.a.split(':'), holen = () => { const t = nur ? g.teile.filter((x) => x.z === nur) : g.teile; g.teile = nur ? g.teile.filter((x) => x.z !== nur) : []; if ('hitze' in g && !g.teile.length) { g.glut = 0; g.hitze = 2; } return t; };
+    const [was, nur] = m.a.split(':'), holen = () => { const t = nur ? g.teile.filter((x) => x.z === nur) : g.teile; g.teile = nur ? g.teile.filter((x) => x.z !== nur) : []; if ('hitze' in g && !g.teile.length) { g.glut = 0; g.hitze = 2; g.warm = 0; } return t; };
     if (feilTun(this, s, id, was) || luxusTun(this, s, id, was)) return;      // «Teurer!» und wecken (feilschen.js), der Hummer (luxus.js)
     if (D.LAGER && lagerTun(this, s, st, was, nur, (e, d) => { this.neu('sp/' + s.id); this.ereignis(e, { z: id, wer: s.id, ...d }); })) return;      // Lagerhalle: kaufen, nehmen, aufladen (lager.js)
     if (D.HUETTE && this.huetteTun(s, id, was, nur)) return;      // Berghütte: Ofen, Scheiterbeige, Caquelon (huette.js)
     if (D.FEST && festTun(this, s, id, was, fertig)) return;      // Hochzeit am See: Blechwagen, Belegplatz, Kühlkisten, Rolltisch, Tortenplatz
     if (D.FAHRT && fahrtTun(this, s, id, was, fertig)) return;      // Speisewagen: die Kaffeekanne, und wer im Tunnel serviert
+    if (flinkTun(this, s, id, was, nur, fertig)) return;      // Vorrat, ZACK am Brett, Herd, Portionen, Sauce, Abwasch: ein Druck je Handgriff (flink.js)
     switch (was) {
       case 'mini': return this.bMini(s, { z: id, an: true });
       case 'nehmen':
@@ -261,7 +261,6 @@ export class Kueche {
         if (st.art === 'schalen') { s.hand = { art: 'schale', ...leereSchale() }; return fertig('klirr'); }
         if (st.art === 'schale' && (!g.schale || kelleDrin(g.schale))) { s.hand = { art: 'schale', ...g.reserve }; g.reserve = null; return fertig('klirr'); }      // oben steht nichts Leeres: Dann ist die leere im Fach darunter gemeint
         if (st.art === 'kessel' || st.art === 'schale') { s.hand = { art: 'schale', ...g.schale }; g.schale = null; if (g.kippt) g.kippt = false; return fertig('klirr'); }
-        if (st.art === 'vorrat') { const n = SORTEN[st.zutat], riese = this.hat('riesen') && st.zutat !== 'steak' ? RIESE : 0; s.hand = { art: 'stuecke', teile: Array.from({ length: D.ZUTATEN[st.zutat].hand || 1 }, () => neuesStueck(this.nr++, st.zutat, this.sorte(st.zutat, n) + riese)) }; if (s.hand.teile.length > 1) this.verteilen(s.hand.teile, 0, 0.05); return fertig('nimmt'); }      // hand: Magronen greift man als Handvoll
         if (st.art === 'teller') { this.stapeln(-1); s.hand = leererTeller(); return fertig('klirr'); }
         if (st.art === 'loescher' || st.art === 'mopp') { z.geraete[st.art] = false; this.neu('geraete'); s.hand = { art: st.art }; return fertig('nimmt'); }
         if (st.art === 'wein') { s.hand = { art: 'wein', rest: D.WEIN.glaeser }; return fertig('klirr'); }      // eine Flasche: rest Gläser sind noch drin
@@ -274,9 +273,8 @@ export class Kueche {
       case 'ablegen': {
         const neu = h.teile; s.hand = null;
         if (st.art === 'schneider') { this.schneiden(g, neu); return fertig('schneidet'); }
-        if (st.art === 'fritteuse') { for (const t of neu) t.q = flachLegen(t); this.verteilen(neu, g.teile.length, 0.085); neu.forEach((t, i) => { t.p[1] = R4(t.p[1] + ((g.teile.length + i) % 4) * 0.011); }); g.teile.push(...neu); g.von = s.id; g.hitze = 2; return fertig('zisch'); }
         this.hinein(gid, neu, s.id);
-        fertig(st.art === 'pfanne' ? 'zisch' : st.art === 'topf' || st.art === 'spuele' ? 'platsch' : 'legt');
+        fertig(st.art === 'spuele' ? 'platsch' : 'legt');
         if (st.art === 'spuele') this.bMini(s, { z: id, an: true });
         return;
       }
@@ -288,7 +286,7 @@ export class Kueche {
       }
       case 'einfuellen': Object.assign(g, { zutat: h.zutat, n: D.KESSEL.sack, k: 0, b: 0, ruhe: 0, zeit: 0, kippt: false, gar: false, setztAn: false, schwarz: false }); s.hand = null; return fertig('platsch', { kessel: true });
       case 'ruehren': g.ruhe = 0; g.setztAn = false; this.zaehle(s.id, 'geruehrt'); return fertig('ruehrt');
-      case 'unterstellen': g.schale = { zutat: h.zutat, n: h.n, k: h.k, b: h.b }; s.hand = null; return fertig('klirr');
+      case 'unterstellen': { const b = h || leereSchale(); g.schale = { zutat: b.zutat, n: b.n, k: b.k, b: b.b }; s.hand = null; return fertig('klirr'); }
       case 'kippen': g.kipptBis = R3(z.t + D.KESSEL.halten); if (g.kippt) return; Object.assign(g, { kippt: true, daneben: 0, nass: false }); return fertig('kippt');      // er läuft, solange jemand den Hebel hält (der Browser schickt das immer wieder)
       case 'leeren': Object.assign(g, { zutat: null, n: 0, k: 0, b: 0, ruhe: 0, zeit: 0, kippt: false, gar: false, setztAn: false, schwarz: false }); return fertig('platsch', { kessel: true });
       case 'reserve': g.reserve = { zutat: h.zutat, n: h.n, k: h.k, b: h.b }; s.hand = null; return fertig('klirr');
@@ -297,7 +295,7 @@ export class Kueche {
       case 'abstellen':
         if (st.art === 'schale') { g.schale = { zutat: h.zutat, n: h.n, k: h.k, b: h.b }; s.hand = null; return fertig('klirr'); }
         if (st.art === 'spuele') { const n = h.anzahl || 1; s.hand = null; if (spuelerFrei(z, n)) { g.drin += n; g.bis = R3(z.t + D.GERAET.spueler.dauer); return fertig('spuelt'); } g.schmutzig += n; return fertig('klirr'); }
-        g.teller = h; g.setzen = h.teile.length ? s.id : null; s.hand = null; return fertig('klirr');
+        g.teller = h; g.setzen = h.teile.length && !h.sauce.length ? s.id : null; s.hand = null; return fertig('klirr');      // Liegt schon Sauce darauf, bleibt alles, wie es ist: Sonst hinge sie danach in der Luft
       case 'starten': Object.assign(g, { tasse: true, seit: R3(z.t), ueber: false }); return fertig('kaffeeAn');
       case 'trinken': s.hand = null; s.wach = R3(z.t + D.KAFFEE.wach); this.zaehle(s.id, 'kaffee'); return fertig('schluerf');
       case 'reichen': { const gast = z.gaeste[g.gast]; if (!h) { s.hand = g.teller; g.teller = null; this.neu('gef/' + gid); } return this.servieren(gast, s); }      // über die Durchreiche: aus der Hand, oder der Teller, der dort schon steht
@@ -348,11 +346,12 @@ export class Kueche {
   // Stücke in ein Gefäss legen. Die genaue Lage rechnet danach der Browser des Spielers (setzen) mit echter Physik.
   hinein(gid, neu, wer) {
     const g = this.z.gef[gid], art = STATIONEN[gid].art;
-    this.verteilen(neu, g.teile.length, art === 'brett' ? 0.2 : 0.1); g.teile.push(...neu); g.setzen = g.von = wer; if (g.hitze === 0) g.hitze = 2;
+    if (art === 'pfanne') { if (g.warm === 2) anDenRand(g.teile); auslegen(neu, g.teile); } else if (art === 'brett' && neu.some((t) => t.s.length)) haeufeln(neu, g.teile, [0, 0], 0.14); else this.verteilen(neu, g.teile.length, art === 'brett' ? 0.2 : 0.1); g.teile.push(...neu); g.setzen = g.von = wer; if ('hitze' in g) { g.warm = 0; if (g.hitze === 0) g.hitze = 2; }
     if (art === 'topf') { g.ruhe = Math.min(g.ruhe, 8); for (const t of neu) t.d = Math.min(t.d, 0.3); }
     this.neu('gef/' + gid);
   }
-  aufTeller(teller, neu, salz = 0) { for (const t of neu) { if (t.salz) { salz = Math.max(salz, t.salz); delete t.salz; } } this.verteilen(neu, teller.teile.length, 0.1); teller.teile.push(...neu); teller.salz += salz; teller.fertig = false; }
+  /** Aufs Geschirr damit, jedes an seinen Platz (legeAuf in flink.js). gericht: was es werden soll; sonst ergibt es sich aus dem, was beisammen ist */
+  aufTeller(teller, neu, salz = 0, gericht = wasWird(this.z, [...teller.teile, ...neu])) { for (const t of neu) { if (t.salz) { salz = Math.max(salz, t.salz); delete t.salz; } } legeAuf(teller, neu, gericht); teller.salz += salz; teller.fertig = false; }
   verteilen(neu, schon, weit) {
     neu.forEach((t, i) => {
       const n = schon + i, gross = neu.length + schon, r = gross <= 1 ? 0 : weit * Math.sqrt((n + 0.5) / gross), w = n * 2.4, k = koerper(t);
@@ -1216,6 +1215,7 @@ export class Kueche {
         if (D.HUETTE) { this.huetteSchritt(dt); if (z.phase !== 'abend') return; }      // Berghütte: das Feuer, das Fondue, die Gondel, die Glocke
         if (D.FEST) { festSchritt(this, dt); if (z.phase !== 'abend') return; }      // Hochzeit am See: vier Akte statt Bestellungen
         if (D.FAHRT) { fahrtSchritt(this, dt); if (z.phase !== 'abend') return; }      // Speisewagen: Fahrplan, Kurven, Tunnels, Kondukteur
+        flinkSchritt(this, dt); if (z.phase !== 'abend') return;      // Abwasch, Schöpfen, und was jemand schon weitergedrückt hat (flink.js)
         { const k = z.gef.kaffee, st = STATIONEN.kaffee; if (k?.tasse && !k.ueber && kaffeeVoll(k, z.t) >= D.KAFFEE.ueber) { k.ueber = true; this.neu('gef/kaffee'); this.pfuetze('k', st.x, st.z + 0.85, 'kaffee'); this.ereignis('kaffeeUeber', { z: 'kaffee' }); this.melden('Die Kaffeemaschine läuft über!', 'schlecht'); } }
         this.ausrutschen();
         { const sp = z.gef.spuele, st = STATIONEN.spuele, K = D.GERAET.spueler; if (sp.drin && z.t >= sp.bis) { sp.sauber = sp.drin; sp.drin = 0; this.neu('gef/spuele'); this.ereignis('spuelerFertig', { n: sp.sauber }); }

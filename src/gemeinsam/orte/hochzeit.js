@@ -80,6 +80,7 @@ const DATEN = {
     nah: 0.95, zoegert: 0.4,      // so nah muss das Tablett kommen, so lange greift der Gast
     preis: 4, schoen: 2,      // Franken je Häppchen, Trinkgeld für ein sauber belegtes
     genau: 0.02, daneben: 0.045,      // Belegen: bis hierhin sitzt der Belag schön; darüber liegt er neben dem Boden
+    rasch: { je: 0.4, weit: 0.034 },      // Belegen mit einem Druck: Sekunden je Häppchen, und so weit neben die Mitte fällt der Belag dabei höchstens. Schöner wird es von Hand
     noldi: 2, noldiPause: 16,      // so viele nimmt Noldi auf einmal, so lange lässt er einen danach in Ruhe
     wirbel: { r: 0.62, pause: 4, weg: 2 },      // Tanzpaare: so nah wirbeln sie einen herum, so viele Häppchen fliegen dabei
     rosmarie: { tempo: 0.75, sieht: 1.5, halt: 2.5 },      // die Brautmutter macht ihre Runde und sieht, was am Boden liegt

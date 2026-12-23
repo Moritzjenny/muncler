@@ -15,4 +15,5 @@ export const CUISINE = {
   daten: { FEILSCHEN: { wucht: [70, 420] } },      // ein Teller kostet hier so viel wie an der Raststätte die halbe Speisekarte
   gaeste: GAESTE,
   gerichte: null,                 // stehen in GERICHTE in daten.js
+  daten: { GRIFF: { kartoffel: 2 } },      // 13 Gerichte auf zwei Brettern: Vom selben Gemüse bleibt lieber weniger liegen
 };
