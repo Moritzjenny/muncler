@@ -85,13 +85,15 @@ def gedreht(b, ringe, seg, bogen=TAU, quer=1.0, **k):
     return b._dazu(Flicken(rund(D[:, 0], D[:, 1]), rund(N[:, 0], N[:, 1]), UV, art='wand'), k.get('wichtig', 1.0))
 
 
-def eben(b, umriss, y, rein=0.0, **k):
-    """Eine ebene Fläche im Umriss, um «rein» schmaler, schaut nach oben."""
+def eben(b, umriss, y, rein=0.0, bauch=(0.0, 0.0), kipp=0.0, **k):
+    """Eine ebene Fläche im Umriss, um «rein» schmaler, schaut nach oben. bauch: So viel weiter nach aussen kippen ihre Normalen je Meter Abstand von der Mitte (in x und z):
+    Wo alle gleich stehen, spiegelt sich überall dasselbe, und poliertes Metall sieht aus wie Plastik oder, im Licht, wie ein weisser Zettel. kipp: So weit neigen sich alle nach +x."""
     U = umriss.punkte()
     C = U['C'] - U['M'] * rein
     mx, mz = C[:-1].mean(0) + (0.0001 if b.hoch else 0)
     P = np.stack([np.stack([C[:, 0], 0 * C[:, 0] + y, C[:, 1]], 1), np.repeat([[mx, y, mz]], len(C), 0)], 1)
-    return b._dazu(Flicken(P, 0 * P + [0, 1, 0], P[..., [0, 2]], art='flach'), k.get('wichtig', 1.0))
+    N = np.stack([(P[..., 0] - mx) * bauch[0] + kipp, 0 * P[..., 0] + 1, (P[..., 2] - mz) * bauch[1]], -1)
+    return b._dazu(Flicken(P, einheit(N), P[..., [0, 2]], art='flach'), k.get('wichtig', 1.0))
 
 
 # ---------- Die Silberhaube ----------
@@ -515,7 +517,7 @@ def hobel(b):
     umriss = Vieleck([(0.036, -0.0125), (0.012, -0.0405), (-0.12, -0.0425), (-0.12, 0.0425), (0.012, 0.0405), (0.036, 0.0125)], (0.004, 0.022, 0.031, 0.031, 0.022, 0.004), 4)
     b.zug([Wechsel('stahl', rau=0.34, wichtig=0.5), ('zu', 0.0105), (0, 0.0105, 's'), Wechsel('silber', rau=0.13, alt=0.3, farbe=ton, wichtig=0.8), (0.0002, 0.0147, 'g'), (-0.0028, 0.0147, 's'), (-0.0038, 0.0128)], umriss, fase=0.0004)
     b.mit('silber', rau=0.17, alt=0.1, putz=0.0, farbe=ton)
-    eben(b, umriss, 0.0128, 0.0038, wichtig=1.3)
+    eben(b, umriss, 0.0128, 0.0038, (1.6, 1.6), wichtig=1.3)
     b.rohr([(-0.104, 0.0054, -0.027), (-0.104, 0.0054, 0.027)], 0.0054, 6, wichtig=0.4)      # vorne steht es auf einem Steg
     # Das Messer: vorne hochgestellt, hinten verschraubt. Es wird für sich gebacken (eigenes «aus»), sonst färbt es auf das Blatt darunter ab, und dessen Spiegelbild bekommt Beulen
     b.aus, sonst = 0.003, b.aus
@@ -524,10 +526,11 @@ def hobel(b):
         messer = Vieleck([(0.037, -0.03), (0.0, -0.0322), (0.0, 0.0322), (0.037, 0.03)])
         b.mit('silber', rau=0.23, alt=0.1, putz=0.0, farbe=ton)
         b.zug([Wechsel(wichtig=0.3), ('zu', -0.0014), (0, -0.0014, 's'), Wechsel(wichtig=0.7), (0, 0)], messer, fase=0)
-        eben(b, messer, 0, wichtig=1.3)
-        if b.hoch:      # die Schneide ist geschliffen
-            b.mit('silber', rau=0.14, alt=0.0, putz=0.4)
-            b._dazu(Flicken([[(x, 0.00005, z) for x in (0.0001, 0.0044)] for z in (-0.0321, 0.0321)], np.full((2, 2, 3), einheit(np.array([-0.24, 1.0, 0])))))
+        halb = lambda x: 0.0322 - 0.0022 * x / 0.037
+        teil = lambda x0, x1: Vieleck([(x1, -halb(x1)), (x0, -halb(x0)), (x0, halb(x0)), (x1, halb(x1))])
+        eben(b, teil(0.0044, 0.037), 0, 0, (7.0, 4.0), wichtig=1.3)
+        b.mit('silber', rau=0.14, alt=0.0, putz=0.0, farbe=ton)      # die Schneide ist geschliffen, bündig und mit eigener Richtung: als Relief wäre ihre Kante fleckig
+        eben(b, teil(0.0, 0.0044), 0, 0, (0.0, 4.0), -0.24, wichtig=1.3)
         b.aus = 0.0016
         for _ in b.an_orten([ort(0.0285, 0, s * 0.0185, s * 0.4) for s in (-1, 1)]):
             mit(b, m)
@@ -541,7 +544,8 @@ def hobel(b):
         b.dreh([(fuss, 0.0128, 's'), (fuss, 0.0172, 's'), (0.0098, 0.0172, 's')], 12, wichtig=0.8)
         spiegelglatt(b, halbe_ellipse(0.0098, 0.0014, 0.0286, 2), 12, [1, 1, 2], wichtig=1.2)
         raendel(b, [(0.0098, 0.0172, 's'), (0.0112, 0.0188), (0.0112, 0.0268), (0.0098, 0.0286, 's')], 0.0228, 0.0084, 24)
-    # Der Griff: gedrechselt, mit Zwinge und Kappe
+    # Der Griff: gedrechselt, mit Zwinge und Kappe. Auch er wird für sich gebacken
+    b.aus = 0.0025
     with b.lage():
         b.schieb(0, 0.0148, 0).drehZ(-P2)
         mit(b, m)
@@ -557,6 +561,7 @@ def hobel(b):
             b.schieb(x, 0.0148, 0).drehZ(-P2)
             mit(b, m)
             b.dreh([(r - 0.0004, -0.0012, 's'), (r + 0.0008, 0, 'g'), (r - 0.0004, 0.0012, 's')], 10)
+    b.aus = sonst
     b.mit('farbe', farbe=0x0f0d0c, rau=0.55)      # der Schlitz, durch den die Späne fallen, auch von unten zu sehen
     b.kasten(-0.0785, 0.01042, -0.0315, -0.062, 0.01285, 0.0315, 0, ecken=0.0015, nur='hoch')
 
