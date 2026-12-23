@@ -4,5 +4,6 @@
 import { SCHWAMM } from './schwamm.js';
 import { SCHNITZEL } from './schnitzel.js';
 import { HALTEN } from './halten.js';
+import { AUSREDE } from './ausrede.js';
 
-export const PROBENBUEHNEN = { 'probe-schwamm': SCHWAMM, 'probe-schnitzel': SCHNITZEL, 'probe-halten': HALTEN };
+export const PROBENBUEHNEN = { 'probe-schwamm': SCHWAMM, 'probe-schnitzel': SCHNITZEL, 'probe-halten': HALTEN, 'probe-ausrede': AUSREDE };

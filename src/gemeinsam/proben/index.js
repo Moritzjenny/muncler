@@ -5,6 +5,7 @@
 import { SCHWAMM } from './schwamm.js';
 import { SCHNITZEL } from './schnitzel.js';
 import { HALTEN } from './halten.js';
+import { AUSREDE } from './ausrede.js';
 
 /** Alle Versuche, in der Reihenfolge, in der sie an der Tafel hängen */
-export const PROBEN = [SCHWAMM, SCHNITZEL, HALTEN];
+export const PROBEN = [SCHWAMM, SCHNITZEL, HALTEN, AUSREDE];
