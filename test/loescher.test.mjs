@@ -8,14 +8,16 @@ import { PROBEN } from '../src/gemeinsam/proben/index.js';
 import { amOrt, PLAN, STATIONEN, freihalten } from '../src/gemeinsam/grundriss.js';
 import { aktionen, bestesZiel, plagbar } from '../src/gemeinsam/aktionen.js';
 import { hinweis } from '../src/gemeinsam/hinweis.js';
-import { griff, feilKnopf, schreck } from '../src/gemeinsam/feilschen.js';
+import { griff, feilKnopf, schreck, droht, nochWert } from '../src/gemeinsam/feilschen.js';
 import { zusatz } from '../src/gemeinsam/luxus.js';
 import { brennt, flammbar } from '../src/gemeinsam/brenner.js';
 import { makel, sicht } from '../src/gemeinsam/sicht.js';
 import { schaumKugeln, KUGELN } from '../src/gemeinsam/schaum.js';
 import { tank, spritzKnopf, kannSpritzen, zahlwort, schaumZeile } from '../src/gemeinsam/loescher.js';
+import { franken } from '../src/gemeinsam/anzahlung.js';
 import { Roboter } from './hilfe/roboter.mjs';
 import { teller, scheiben } from './hilfe/teller.mjs';
+import { Loescherbild } from '../src/spiel/loescherbild.js';
 
 const L = D.LOESCHER, F = D.FEILSCHEN, zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 / 30, HIER = LEITER.map((o) => o.id), nah = (a, b, e = 0.05) => Math.abs(a - b) < e;
 /** Eine Küche. n Köche, fest.n zählt, wie oft sie würfelt */
@@ -158,10 +160,23 @@ test('Dann rutscht der Schaum: Er liest den Preis, und der ganze Schreck kommt a
   assert.equal(g.gezahlt, undefined); laufe(k, L.nochmal * 0.8); assert.equal(g.gezahlt, undefined, 'er zögert noch: Zeit für ein letztes «Teurer!»'); laufe(k, 5, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, hoch); amOrt(FINALE);
 });
 test('Wer gar nicht «Teurer!» gesagt hat: Er schüttelt sich und greift weiter zu', () => { const { x, k, g, f } = blindDavor(1), p = f.preis; laufe(k, 9, () => x.e('schaumweg').length); assert.equal(x.e('schaumweg')[0].dauer, L.sieht.harmlos); laufe(k, 1.2, () => !f.sieht); assert.ok(L.harmlos.includes(x.sagt())); laufe(k, 5, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, p); amOrt(FINALE); });
+test('Die Farbe des Zettels gilt auch jetzt: Sie sagt, was nach dem nächsten «Teurer!» auf ihn wartet. Solange er liest, wechselt sie nicht mehr', () => {
+  for (let mal = 1; mal < 9; mal++) {
+    const { x, k, z, g, f } = blindDavor(1); let dann = 0; x.fest.r = 0.5; for (let i = 0; i < mal; i++) { dann = droht(z, f, z.t); teurer(x, g); assert.ok(nah(f.schreck + f.stau * (1 - L.abschlag), dann, 0.02), `${i + 1}. Ruf: ${f.stau} statt ${dann}`); }      // gewöhnliche Nerven, ein gewöhnlicher Tag
+    laufe(k, 9, () => f.sieht); const farbe = droht(z, f, z.t); laufe(k, 1); assert.ok(f.sieht); assert.equal(droht(z, f, z.t), farbe); laufe(k, 3, () => f.faellt || x.e('schaumpreis').length); assert.equal(!!f.faellt, dann >= 100, `${mal} Mal: ${dann}`);
+  } amOrt(FINALE);
+});
+test('Wer bei Rot aufhört, dem halten fast alle stand. Wer bei Rot noch einmal ruft, haut die meisten um, aber nicht jeden', () => {
+  const um = [0, 0], alle = 40; for (let i = 0; i < alle; i++) for (const gierig of [0, 1]) { const { x, k, z, g, f } = blindDavor(F.nerven[0] + (F.nerven[1] - F.nerven[0]) * ((i * 0.37) % 1), { samen: i * 31 + 5 }); for (let n = 0; n < 12 && droht(z, f, z.t) <= 94; n++) teurer(x, g); if (gierig) teurer(x, g); laufe(k, 12, () => f.faellt || x.e('schaumpreis').length); if (f.faellt) um[gierig]++; } amOrt(FINALE);
+  assert.ok(um[0] <= alle * 0.12, `aufgehört: ${um[0]} von ${alle} fallen`); assert.ok(um[1] >= alle * 0.5 && um[1] < alle * 0.95, `weitergerufen: ${um[1]} von ${alle} fallen`);
+});
+test('Der allererste Gast wartet, bis man «Teurer!» kennt. Wer es beim Blinden gesagt hat, kennt es: Danach erklärt er es nicht noch einmal', () => {
+  const x = kueche({ stufe: 1, abend: 1 }), { k, z } = x, g = gast(x); x.s.hand = teller(g.gericht); g.kellner = 'p0'; k.servieren(g, x.s); const f = g.feil; k.fragen = {}; f.frage = false; f.nerven = 9; assert.ok(f.lehre, 'er lernt es gerade'); const n = davor(x, g); spritz(x, 0.4, { n: n.gesicht }); assert.ok(g.blind > z.t); teurer(x, g); assert.ok(!f.lehre); laufe(k, 14, () => g.gezahlt !== undefined); assert.ok(g.gezahlt > 0); assert.ok(!x.aus.some((m) => m.e === 'sagt' && F.lehre.sagt.includes(m.text))); amOrt(FINALE);
+});
 test('War es zu viel, kommt er nicht einmal bis zum Ende der Zahl. Wer ihn weckt, fängt wieder unten an: Er hält es für einen Traum', () => {
   for (const ort of ['ausfahrt', 'ochsen', FINALE]) {
     const { x, k, z, g, f } = blindDavor(1, { ort }), alt = f.preis; teurer(x, g, 7); const hoch = f.preis; assert.ok(hoch > alt * 8, `${alt} → ${hoch}`); laufe(k, 8, () => f.faellt); assert.ok(f.faellt, ort); assert.match(x.sagt(), / …$/); assert.ok(zahlwort(hoch).startsWith(x.sagt().slice(0, -2).toLowerCase().replaceAll('\u00AD', '')), 'mit Stellen, an denen die Zeile umbrechen darf'); const still = x.e('stille').at(-1); assert.deepEqual([still.g, still.schaum, still.preis], [g.id, true, hoch]);
-    laufe(k, 2, () => f.liegt); assert.ok(f.liegt); assert.equal(f.preis, hoch, 'solange er liegt, steht es noch da'); laufe(k, 1.4); davor(x, g); k.befehl('p0', { t: 'tun', z: wohin(g), a: 'wecken' }); assert.ok(f.auf); k.fest; x.fest.r = 0.99; laufe(k, 4, () => !f.auf && !f.traum); assert.equal(f.preis, alt, 'er weiss von nichts mehr'); assert.equal(f.n, 0); assert.ok(!f.traum); assert.match(x.sagt(), /Traum|geträumt/); assert.equal(g.gezahlt, undefined); x.fest.r = null; laufe(k, 6, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, alt);
+    laufe(k, 2, () => f.liegt); assert.ok(f.liegt); assert.equal(nochWert(f, z.t, datenVon(ort).FEILSCHEN), hoch, 'zuerst steht es noch da'); const l = []; laufe(k, F.ruht - 0.05, () => { l.push(nochWert(f, z.t, datenVon(ort).FEILSCHEN)); }); for (let i = 1; i < l.length; i++) assert.ok(l[i] <= l[i - 1]); assert.equal(l.at(-1), alt, 'und bevor ihn jemand wecken kann, ist alles weg: Der Zettel verspricht nichts, was er nicht hält'); laufe(k, 0.4); davor(x, g); k.befehl('p0', { t: 'tun', z: wohin(g), a: 'wecken' }); assert.ok(f.auf); assert.equal(f.preis, alt); x.fest.r = 0.99; laufe(k, 4, () => !f.auf && !f.traum); assert.equal(f.preis, alt, 'er weiss von nichts mehr'); assert.equal(f.n, 0); assert.ok(!f.traum); assert.equal(x.e('vergessen').length, 1); assert.ok(schreck(f, z.t, F) > 20 && f.nerven < 1, 'den Preis hat er vergessen, den Schrecken nicht');  assert.match(x.sagt(), /Traum|geträumt/); if (/\d/.test(x.sagt())) assert.ok(x.sagt().includes(franken(hoch)), 'im Traum war es der ganze Preis'); assert.equal(g.gezahlt, undefined); x.fest.r = null; laufe(k, 6, () => g.gezahlt !== undefined); assert.equal(g.gezahlt, alt);
   } amOrt(FINALE);
 });
 test('Mit dem Löscher weckt man ihn auch, und das kostet keinen Stern mehr', () => { const { x, k, z, g, f, n } = blindDavor(1); teurer(x, g, 7); laufe(k, 10, () => f.liegt); laufe(k, 1.4); const sterne = z.sterne; z.tank.n = 1; davor(x, g); spritz(x, 1, { bis: () => f.auf }); assert.ok(f.auf); assert.equal(z.sterne, sterne); assert.equal(g.fleck.art, 'rahm'); amOrt(FINALE); });
@@ -244,6 +259,14 @@ test('Der Hummer auf dem Teller schüttelt sich und frisst einen Augenblick nich
   const y = kueche({ ort: FINALE }), h = y.z.hummer; Object.assign(h, { los: true, raum: 'k', x: y.s.x, z: y.s.z - 1.1, seit: y.z.t }); y.s.hand = { art: 'loescher' }; y.s.w = Math.PI; y.k.plan.gast = 1e9; spritz(y, 0.6); assert.ok(y.e('krebsSchaum').length >= 1); amOrt(FINALE);
 });
 test('Hatschi pustet ihm den Schaum vom Gesicht', () => { const x = kueche({ geraete: ['muehle', 'kiste'] }), { k, z } = x, g = gast(x), f = serviert(x, g, undefined, 99); Object.assign(g, { blind: z.t + 6, bart: z.t + 20 }); g.teller.pfeffer = 5; k.nasen[g.id] = { n: 5, genug: 5, alarm: 0, ruhe: 0, stein: false, trug: 0, wer: 'p0', echt: true }; f.niest = z.t + 0.1; laufe(k, 0.5); assert.equal(g.blind, 0); assert.equal(g.bart, 0); assert.ok(x.e('hatschi').length); amOrt(FINALE); });
+test('Der Rückstoss schiebt einen zurück, aber nie aus der Reichweite des Gasts, mit dem man feilscht: «Teurer!» geht auch nach sechs Sekunden Schaum', () => {
+  for (const ort of ['ausfahrt', 'chilbi', 'mensa', 'ochsen', 'huette', 'zug', FINALE]) {
+    const x = kueche({ ort }), { z, s } = x, g = gast(x), B = Object.assign(Object.create(Loescherbild.prototype), { w: { figuren: new Map() } });
+    const zurueck = () => { davor(x, g); s.strahl = 'g:' + g.id; const ich = { raum: s.raum, x: s.x, z: s.z, w: s.w }; B.druck = 0; for (let i = 0; i < 360; i++) B.schieben(1 / 60, { z, selbst: s }, ich); return { ich, weit: Math.hypot(ich.x - s.x, ich.z - s.z) }; };
+    const frei = zurueck(); assert.ok(frei.weit > 0.25, ort + ': Er schiebt nicht: ' + frei.weit); if (!regeln(ort).feilschen || !serviert(x, g, undefined, 99)) continue;
+    const { ich, weit } = zurueck(), ziel = bestesZiel(z, { ...s, ...ich, n: -0.2 }, true); assert.ok(weit > 0.1 && weit <= frei.weit + 0.001, ort + ': ' + weit); assert.ok(ziel?.aktionen.some((a) => a.a === 'klack'), `${ort}: nach ${weit.toFixed(2)} m geht kein «Teurer!» mehr`);
+  }
+});
 test('Allein geht es auch: am Pass den Teller mit dem Löscher in der Hand hinüberschieben, am Tisch ihn so lange daneben hinstellen', () => {
   { const x = kueche(), { k, z, s } = x, g = gast(x); z.gef[g.platz].teller = teller(g.gericht); davor(x, g); const l = spritzKnopf(z, s, { id: g.platz, aktionen: aktionen(z, s, g.platz) }).aktionen.map((a) => a.a); assert.deepEqual(l, ['spritzen', 'reichen', 'stellen']); k.befehl('p0', { t: 'tun', z: g.platz, a: 'reichen' }); assert.equal(g.zustand, 'schaut'); assert.equal(s.hand.art, 'loescher'); assert.deepEqual(spritzKnopf(z, s, { id: g.platz, aktionen: aktionen(z, s, g.platz) }).aktionen.map((a) => a.a), ['spritzen', 'klack', 'stellen'], '«Teurer!» bleibt auf der zweiten Taste'); }
   for (const ort of ['ochsen', 'zug', FINALE]) { const x = kueche({ ort }), { k, z, s } = x, g = gast(x); davor(x, g); k.befehl('p0', { t: 'tun', z: g.tisch, a: 'stellen' }); assert.deepEqual([s.hand, wo(x)], [null, ['boden']], ort); const b = Object.values(z.boden)[0]; assert.ok(b.ding.steht); assert.ok(Math.hypot(b.x - s.x, b.z - s.z) < 1.2); s.hand = teller(g.gericht); assert.equal(bestesZiel(z, s).id, g.tisch, 'der Tisch geht vor'); k.befehl('p0', { t: 'tun', z: g.tisch, a: 'servieren' }); k.fragen = {}; g.feil.frage = false; const l = aktionen(z, s, g.tisch).map((a) => a.a); assert.deepEqual([l[0], l.at(-1)], ['klack', 'loescher']); k.befehl('p0', { t: 'tun', z: g.tisch, a: 'loescher' }); assert.deepEqual([s.hand, wo(x)], [{ art: 'loescher' }, ['hand p0']]); spritz(x, 0.5); assert.ok(g.blind > z.t, ort); } amOrt(FINALE);

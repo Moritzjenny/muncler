@@ -169,9 +169,11 @@ function tasten(k, g) {
 export function blindKlack(k, g, wer, umsonst) {
   const z = k.z, D = datenVon(z.ort), P = D.FEILSCHEN, L = D.LOESCHER, f = g.feil; tasten(k, g); if (f.preis >= f.tasche) return; const alt = f.preis, D_ = druck(z, f);      // mehr hat der Verpächter nicht dabei
   f.preis = teurer(z, f); f.mal = D_.mal; f.n++; f.blinde++; if (!f.sprung) f.schritt = naechster(k, P); if (!umsonst) f.stau = R3(f.stau + (D_.stoss / f.nerven) * laune(k, f));
-  f.dauer = R3(Math.max(P.kuerzest, f.dauer * P.schneller)); k.neu('gaeste/' + g.id); if (f.rechnung) postenDazu(k, g, f.preis - alt); k.ereignis('klack', { g: g.id, wer, n: f.n, preis: f.preis, schreck: Math.round(f.schreck), umsonst: !!umsonst, blind: true });
+  f.dauer = R3(Math.max(P.kuerzest, f.dauer * P.schneller)); delete f.lehre; k.neu('gaeste/' + g.id); if (f.rechnung) postenDazu(k, g, f.preis - alt); k.ereignis('klack', { g: g.id, wer, n: f.n, preis: f.preis, schreck: Math.round(f.schreck), umsonst: !!umsonst, blind: true });
   k.sagt(g, k.wahl(f.rechnung ? L.rattert : g.wirt ? L.wirtHoert : L.hoert[Math.min(L.hoert.length, f.blinde) - 1]), 2.6);
 }
+/** Was auf ihn wartet, wenn jetzt noch einmal jemand «Teurer!» sagt. Danach färbt sich der Zettel (droht in feilschen.js): Er selbst sieht die Farbe nicht, aber wer ruft, will wissen, wann es zu viel wird */
+export const drohtBlind = (z, f) => f.schreck + (f.stau + druck(z, f).stoss) * (1 - zahlen(z).abschlag);
 /** Ein Gast steht vor seinem Teller und sieht nichts, oder er wischt sich eben die Augen frei. Die Kueche tut so lange nichts anderes mit ihm (feilSchritt) */
 export function schaumSchritt(k, g) {
   const z = k.z, f = g.feil, t = z.t; if (f.sieht) { if (t >= f.sieht) siehtPreis(k, g); return; } if (g.blind > t) return tasten(k, g);
@@ -183,14 +185,14 @@ function siehtPreis(k, g) {
   const z = k.z, D = datenVon(z.ort), P = D.FEILSCHEN, L = D.LOESCHER, f = g.feil, t = z.t, n = f.blinde, stau = f.stau; Object.assign(f, { sieht: 0, blinde: 0, stau: 0, halt: 0 }); k.neu('gaeste/' + g.id);
   if (!n) { f.seit = R3(t + 0.2 - f.arm * f.dauer); return k.sagt(g, k.wahl(L.harmlos), 2); }
   const zahl = trenn(zahlwort(f.preis)); f.schreck = R3(f.schreck + stau * (1 - L.abschlag)); f.am = R3(t);
-  if (f.schreck >= 100) { const u = wucht(f.preis, P); Object.assign(f, { traum: 1, faellt: R3(t + L.kippt) }); k.sagt(g, gross(zahl.slice(0, Math.max(3, Math.ceil(zahl.length * 0.56)))) + ' …', 1.3); k.ereignis('stille', { g: g.id, u: R3(u), dauer: L.kippt, preis: f.preis, schaum: true }); return; }
+  if (f.schreck >= 100) { const u = wucht(f.preis, P); Object.assign(f, { traum: 1, war: f.preis, faellt: R3(t + L.kippt) }); k.sagt(g, gross(zahl.slice(0, Math.max(3, Math.ceil(zahl.length * 0.56)))) + ' …', 1.3); k.ereignis('stille', { g: g.id, u: R3(u), dauer: L.kippt, preis: f.preis, schaum: true }); return; }
   k.ereignis('schaumpreis', { g: g.id, n, preis: f.preis, vorher: f.vorher }); if (f.preis >= f.tasche) { verkauft(k, g); return k.sagt(g, k.wahl(P.wirt.alles), 4); }
   f.schreck = R3(f.schreck * L.gefasst); f.seit = R3(t + L.nochmal); k.sagt(g, k.wahl(gesicht(g.figur, P) === 'stein' ? L.steinGut : L.naGut).replace('{zahl}', gross(zahl)).replace('{vorher}', trenn(zahlwort(f.vorher))), 3);
 }
-/** Wen der ganze Preis auf einmal umgehauen hat, der hat ihn danach vergessen: Er hält es für einen Traum. Sonst wäre einschäumen, umhauen und wecken das beste Geschäft im Haus */
+/** Wen der ganze Preis auf einmal umgehauen hat, der weiss nichts mehr davon, bevor ihn jemand wecken kann (traum in FEILSCHEN): Er hält ihn für einen Traum. Sonst wäre einschäumen, umhauen und wecken das beste Geschäft im Haus */
 function traum(k, g) {
-  const z = k.z, f = g.feil; if (f.traum === 1) { if (!f.auf) return; const n = f.preis; if (f.rechnung) rechnungVergessen(k, g); else { Object.assign(f, { mal: 1, n: 0, dauer: datenVon(z.ort).FEILSCHEN.griff }); feilRechnen(k, g, true); } Object.assign(f, { traum: 2, war: n }); k.neu('gaeste/' + g.id); return; }
-  if (f.auf) return; k.ereignis('vergessen', { g: g.id }); k.sagt(g, k.wahl(zahlen(z).traum).replace('{n}', franken(f.war)), 3.2); delete f.traum; delete f.war; k.neu('gaeste/' + g.id);
+  const z = k.z, f = g.feil; if (f.traum === 1) { if (!f.auf) return; if (f.rechnung) rechnungVergessen(k, g); f.traum = 2; k.neu('gaeste/' + g.id); return; }
+  if (f.auf) return; if (f.rechnung) k.ereignis('vergessen', { g: g.id }); k.sagt(g, k.wahl(zahlen(z).traum).replace('{n}', franken(f.war)), 3.2); delete f.traum; delete f.war; k.neu('gaeste/' + g.id);
 }
 const trenn = (w) => w.replace(/(hundert|tausend)(?=.{5})/g, '$1\u00AD');      // Hier darf die Zeile umbrechen: Dreihundertsiebenundzwanzig passt in keine Sprechblase
 const gross = (w) => w[0].toUpperCase() + w.slice(1), EINER = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'], ZEHNER = ['', '', 'zwanzig', 'dreissig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
