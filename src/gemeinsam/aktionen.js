@@ -7,7 +7,7 @@ import { huetteAktionen } from './huette.js';
 import { festAktionen } from './fest.js';
 import { fahrtAktionen } from './fahrt.js';
 import { lagerAktionen, HALLE } from './lager.js';
-import { feilKnopf } from './feilschen.js';
+import { feilKnopf, feilGast } from './feilschen.js';
 import { luxusAktionen, wagenSteht } from './luxus.js';
 import { haubeAktionen } from './haube.js';
 import { flinkAktionen, flinkPass, handarbeit } from './flink.js';
@@ -191,18 +191,19 @@ export function bestesZiel(z, sp, blick = false) {
     if (blick && vorne < 0.25 && l > 0.3) return; const w = d + (1 - vorne) * (blick ? 2.2 : 0.55) - bonus; if (w >= wert) return;
     const a = aktionen(z, sp, id, plan); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
-  for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, 0);
-  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben
+  for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, feilGast(z, id) ? 0.5 : 0);      // Steht einer vor seinem Teller, gehört die Taste ihm und nicht dem Löscher, der davor am Boden liegt
+  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' ? -0.4 : blick && sp.n > -0.32 ? -0.3 : 0.12);      // Wer geradeaus schaut, meint nicht, was vor seinen Füssen liegt.      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben
   for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
   for (const id in z.gaeste) pruefe('g:' + id, 0.8);
   if (z.hummer.los) pruefe('h', 0.5);
   return best;
 }
 
+const ARMLANG = 1.4;      // Zwei, die sich gegenüberstehen, haben schnell einen guten Meter zwischen sich
 /** Wer steht einem vor der Nase? { wen, name } oder { gast, name } oder null. koch(o), gast(g): wer überhaupt in Frage kommt */
 function nebenan(z, sp, blick, koch, gast) {
-  let best = null, nah = 1.15;
-  const pruefe = (o, was) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = d + (1 - vorne) * (blick ? 1.2 : 0.25); if (blick && vorne < 0.35) return; if (d < 1.15 && w < nah + 0.3) { nah = w; best = { ...was, name: o.name }; } };
+  let best = null, nah = ARMLANG;
+  const pruefe = (o, was) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = d + (1 - vorne) * (blick ? 1.2 : 0.25); if (blick && vorne < 0.35) return; if (d < ARMLANG && w < nah + 0.3) { nah = w; best = { ...was, name: o.name }; } };
   for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da && koch(o)) pruefe(o, { wen: o.id });
   if (gast) for (const g of Object.values(z.gaeste)) if ((['zurKueche', 'inKueche'].includes(g.zustand) || g.jagt) && gast(g)) pruefe(g, { gast: g.id });
   return best;

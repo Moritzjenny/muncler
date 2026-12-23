@@ -74,7 +74,7 @@ export function tellerBei(z, id) { const st = STATIONEN[id]; if (!st) return nul
 export function luxusAktionen(z, sp, id, l) {
   if (!hatHummer(z) || sp.mini) return l; const h = sp.hand, st = STATIONEN[id];
   if (id === hummerHeim() && z.hummer.kiste > 0) return z.hummer.da && !h ? [A('kiste', 'Was ist da drin?'), ...l] : l;
-  if (id === hummerHeim()) return h?.art === 'hummer' ? [A('zurueck', st.art === 'becken' ? 'Zurück ins Becken' : 'Zurück in die Kiste')] : !h && hummerDaheim(z) ? [A('hummer', 'Hummer nehmen'), ...l] : l;
+  if (id === hummerHeim()) return h?.art === 'hummer' ? [A('zurueck', st.art === 'becken' ? 'Zurück ins Becken' : 'Zurück in die Kiste')] : !hummerDaheim(z) ? l : !h ? [A('hummer', 'Hummer nehmen'), ...l] : taugt(h) ? [A('hummerauf', 'Hummer draufsetzen'), ...l] : l;
   const t = tellerBei(z, id); if (h?.art === 'hummer') return taugt(t) ? [A('krebs', 'Hummer draufsetzen'), ...l] : l;
   if (h || !t?.krebs || feilGast(z, id)) return l; const reichen = l.filter((a) => a.a === 'reichen'); return [...(reichen.length ? reichen : l.filter((a) => a.a !== 'mini')), A('krebsweg', 'Hummer herunternehmen')];      // solange er frisst, richtet niemand etwas an
 }
@@ -82,6 +82,7 @@ export function luxusAktionen(z, sp, id, l) {
 export function luxusTun(k, s, id, was) {
   const z = k.z, st = STATIONEN[id];
   if (was === 'hummer') { if (s.hand || !hummerDaheim(z)) return true; s.hand = { art: 'hummer' }; z.hummer.getragen = true; k.neu('hummer'); k.neu('sp/' + s.id); k.ereignis('gefangen', { z: id, wer: s.id, daheim: true }); return true; }
+  if (was === 'hummerauf') { const o = [...tellerliste(k)].find((x) => x.s === s); if (o && taugt(o.t) && hummerDaheim(z)) { k.zaehle(s.id, 'krebs'); draufsetzen(k, o, s.id); } return true; }      // mit dem vollen Teller vor der Kiste: Er steigt gleich um
   if (was === 'kiste') { if (z.hummer.kiste > 0) kisteAuf(k, s); return true; }
   if (was === 'zurueck' && st?.art === 'luxus') { s.hand = null; Object.assign(z.hummer, { los: false, getragen: false }); k.neu('hummer'); k.neu('sp/' + s.id); k.ereignis('legt', { z: id, wer: s.id }); return true; }
   if (was === 'krebs') { const o = [...tellerliste(k)].find((x) => x.t === tellerBei(z, id)); if (o && taugt(o.t) && s.hand?.art === 'hummer') { s.hand = null; k.neu('sp/' + s.id); k.zaehle(s.id, 'krebs'); draufsetzen(k, o, s.id); } return true; }

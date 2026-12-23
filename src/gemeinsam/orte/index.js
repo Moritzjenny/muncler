@@ -43,8 +43,8 @@ export function naechsteStufe(n) { let m = Math.max(0, Math.floor(n)) + 1; while
 // ---------- Was an einem Ort gilt ----------
 for (const o of ALLE) { const p = o.probe ? planVon(o.kulisse) : o.plan; if (p) eintragen(o.id, o.probe ? { ...p, ...o.umbau } : p); }      // ein Versuch bekommt seinen eigenen Abzug vom Grundriss seiner Kulisse. umbau: was darin anders steht
 // Die Vorgabe ist das Finale: Tische, Wein, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche, alle Geräte
-const VORGABE = { ausgabe: 'tisch', wein: true, getraenk: null, hummer: true, kontrolle: true, kritiker: true, wuensche: true, feilschen: true, schuld: true, flink: false, roesti: false, laden: Object.keys(BASIS.GERAETE), tagesmenue: null };
-const REGELN = Object.fromEntries(ALLE.map((o) => [o.id, { ...VORGABE, ...(o.probe ? { feilschen: false, schuld: false } : {}), ...o.regeln, haken: o.haken }]));      // haken: Regeln der Kueche, die in einem Versuch anders laufen
+const VORGABE = { ausgabe: 'tisch', wein: true, getraenk: null, hummer: true, kontrolle: true, kritiker: true, wuensche: true, feilschen: true, schuld: true, zielhilfe: true, flink: false, roesti: false, laden: Object.keys(BASIS.GERAETE), tagesmenue: null };
+const REGELN = Object.fromEntries(ALLE.map((o) => [o.id, { ...VORGABE, ...(o.probe ? { feilschen: false, schuld: false, zielhilfe: false } : {}), ...o.regeln, haken: o.haken }]));      // haken: Regeln der Kueche, die in einem Versuch anders laufen
 export const regeln = (id) => REGELN[id] || REGELN[FINALE];
 // Zahlen und Texte: daten.js, und darüber das, was der Ort anders will. Tabellen mit Einträgen je Makel oder Lage werden Eintrag um Eintrag gemischt
 const TIEF = ['MAKEL', 'ENTSETZT', 'SAALWURF', 'ABSCHIED', 'UNGEDULD', 'ZEILEN', 'GERAET', 'FEILSCHEN', 'GRIFF', 'LETZTER', 'HAUBE'], DATEN = {};

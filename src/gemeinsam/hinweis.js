@@ -27,6 +27,8 @@ const schiene = (z) => ['schiene', 'klappe'].includes(regeln(z.ort).ausgabe);   
 const menge = (l) => l.reduce((a, t) => a + koerper(t).anteil, 0), von = (l, z) => l.filter((t) => t.z === z), sorten = (l) => [...new Set(l.map((t) => t.z))], N = (z) => ZUTATEN[z].name;
 /** Manches entsteht erst in der Pfanne aus etwas anderem (die Rösti aus klein geschnittener Kartoffel, ZUTATEN.roesti.aus). Die Vorstufe eines Rezeptteils: was man dafür holt und wie klein man es schneidet. Oder null */
 export const vorstufe = (teil) => { const A = ZUTATEN[teil.z].aus; return A ? { z: A.z, art: teil.art, stuecke: A.stuecke, hoechst: A.hoechst, vor: teil.z } : null; };
+/** Was an einem Teller noch zu tun ist. Wo der Hummer sitzt, fragt niemand nach der Sauce */
+const zuTun = (z, t, g) => (t.krebs ? { was: [], hand: false } : nochZuTun(z, t, g));
 /** Wie ein Gast in einem Hinweis heisst: am Tisch nach der Nummer, am Stammtisch beim Namen */
 const beiWem = (g) => (STATIONEN[g.tisch]?.nr ? `an Tisch ${STATIONEN[g.tisch].nr}` : `für ${g.name}`);
 export const istGar = (t, art) => (art === 'gekocht' ? t.k >= GAR.roh + 0.12 : t.k >= GAR.roh + 0.08);
@@ -55,6 +57,8 @@ export function planen(z, fuer) {
   amOrt(z.ort);
   const koeche = Object.values(z.sp).filter((s) => s.da && (!fuer || !s.ruht || s.id === fuer.id)), best = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').sort((a, b) => (a.seit || 0) - (b.seit || 0)).map((g) => ({ g, r: rezept(g), teller: null, offen: [] }));
   for (let i = best.length - 1; i >= 0; i--) if (GERICHTE[best[i].g.gericht].caquelon) best.splice(i, 1);      // Berghütte: Das Fondue kommt nicht auf einen Teller. Was dafür zu tun ist, sagt huetteAufgaben
+  // Der Reisecar hat gehupt: Was seine Leute wollen, steht fest. So viele Plätze frei sind, so viel kocht man vor. bald: Er steht noch nicht da
+  if (z.car) { const frei = PLAN.PASS.filter((id) => !z.gef[id].gast).length, kommt = z.car.n - z.car.da + Object.values(z.gaeste).filter((g) => g.car && ['kommt', 'ansteht'].includes(g.zustand) && !g.platz).length; for (let i = 0; i < Math.min(frei, kommt); i++) { const g = { id: 'car' + i, name: 'den Reisecar', gericht: z.car.gericht, bald: true }; best.push({ g, r: rezept(g), teller: null, offen: [] }); } }
   // Teller: die vollsten zuerst, bei gleich vollen zählt, wer länger wartet
   const hat = (t, teil) => menge(von(t.teile, teil.z)) >= 0.35, wert = (t, r) => { if (t.teile.some((x) => !r.teile.some((y) => y.z === x.z))) return -1; const da = r.teile.filter((x) => hat(t, x)), n = da.length; return (n === r.teile.length ? 9 : n) + (0.4 * da.filter((x) => bereit(von(t.teile, x.z), x)).length) / r.teile.length; };      // steht dieselbe Zutat in zwei Bestellungen (Steak Nature und Tatar), gehört der Teller zu der, für die sie richtig zubereitet ist
   const teller = [...PLAN.PASS.filter((id) => z.gef[id].teller).map((id) => ({ wo: id, wer: z.gef[id].wer, t: z.gef[id].teller })), ...koeche.filter((s) => sauber(s.hand)).map((s) => ({ wo: 'hand', wer: s.id, t: s.hand }))];
@@ -68,7 +72,7 @@ export function planen(z, fuer) {
   const suche = (teil, noch) => { let f = null; for (const q of quellen) { if (q.z !== teil.z) continue; const da = hitze(z).includes(q.wo) && !teil.vor ? q.frei : taugt(q.frei, teil); if (!da.length || (!reicht(da, teil) && !(q.wo === 'hand' && q.einig && !teil.vor && q.frei === q.l && menge(da) >= 0.2))) continue; const l = eine(da, teil, noch), r = rang(q, teil, l), w = r === 3 && !reicht(da, teil) ? 0.5 : r; if (w > (f ? f.w : -1)) f = { q, l, w }; } return f; };
   const braucht = (b, x) => b.r.teile.some((t) => (t.z === x || vorstufe(t)?.z === x) && !(b.teller && hat(b.teller.t, t)));
   for (const [i, b] of best.entries()) for (let teil of b.r.teile) {
-    if (b.teller && hat(b.teller.t, teil)) continue; const noch = (x) => best.slice(i + 1).some((n) => braucht(n, x)); let f = suche(teil, noch(teil.z)); const v = !f && vorstufe(teil); if (v) { teil = v; f = suche(v, noch(v.z)); }      // noch keine Rösti da: Dann zählt, was an Kartoffel dafür unterwegs ist. Klein gehacktes rohes Steak ist für das Tatar, nicht für die Pfanne
+    if (b.teller && (b.teller.t.krebs || hat(b.teller.t, teil))) continue; const noch = (x) => best.slice(i + 1).some((n) => braucht(n, x)); let f = suche(teil, noch(teil.z)); const v = !f && vorstufe(teil); if (v) { teil = v; f = suche(v, noch(v.z)); }      // noch keine Rösti da: Dann zählt, was an Kartoffel dafür unterwegs ist. Klein gehacktes rohes Steak ist für das Tatar, nicht für die Pfanne
     if (f) f.q.frei = f.q.frei.filter((x) => !f.l.includes(x)); b.offen.push({ teil, q: f?.q || null, l: f?.l || [] });
   }
   return { best, teller };
@@ -257,9 +261,10 @@ function wohin(z, sp, plan, l, frei) {
 function mitTeller(z, sp, plan, dazu, frei) {
   const h = sp.hand, b = plan.teller.find((x) => x.wo === 'hand' && x.wer === sp.id)?.b, seiner = schiene(z) && b?.g.platz, p = passFrei(z, frei, seiner), glocke = regeln(z.ort).ausgabe === 'glocke';
   if (b && !b.offen.length) {
-    const f = nochZuTun(z, h, b.g); if (f.hand && p) dazu(p, 'abstellen', 'Teller zum Anrichten abstellen', 'teller');
+    const f = zuTun(z, h, b.g); if (f.hand && p) dazu(p, 'abstellen', 'Teller zum Anrichten abstellen', 'teller');
     if (!f.hand && f.was.length) for (const id of naheBei(z, sp, PLAN.PASS.filter(frei)).sort((x, y) => (y === seiner) - (x === seiner))) dazu(id, 'drauf', `${draufText(h, f.was)}, am Pass`, 'anrichten');
     const eng = !p && (f.hand || f.was.length) && 'Der Pass ist voll: Platz machen oder so servieren';      // es fehlt noch etwas, und nirgends lässt er sich hinstellen
+    if (b.g.bald) { if (p) dazu(p, 'abstellen', 'Teller für den Reisecar bereitstellen', 'teller'); return; }
     if (glocke) { if (p) dazu(p, 'abstellen', 'Den fertigen Teller auf die Ausgabe stellen', 'teller'); } else if (schiene(z)) dazu(b.g.platz, 'reichen', eng || `Teller für ${b.g.name} hinüberreichen`, 'servieren'); else dazu(b.g.tisch, 'servieren', eng || `Servieren ${beiWem(b.g)}`, 'servieren'); return;
   }
   if (b) {
@@ -290,9 +295,9 @@ function kochen(z, sp, plan, dazu, frei) {
   for (const b of plan.best) { const l = b.offen.filter((o) => da(o) && brater(z).includes(o.q.wo) && z.gef[o.q.wo].hitze && o.l.some((t) => Math.max(...t.b) > GAR.eilt)); if (l.length) sammeln(b, l); }      // Wird es gleich schwarz, wartet es nicht auf den Rest
   for (const b of plan.best) {
     if (!b.offen.length) {
-      if (!amPass(b, frei) || b.teller.t.ruft !== undefined) continue; const t = b.teller.t, wo = b.teller.wo, f = nochZuTun(z, t, b.g);
+      if (!amPass(b, frei) || b.teller.t.ruft !== undefined) continue; const t = b.teller.t, wo = b.teller.wo, f = zuTun(z, t, b.g);
       if (f.hand) dazu(wo, 'mini', b.g.wunsch ? `Von Hand anrichten: ${datenVon(z.ort).WUENSCHE[b.g.wunsch].tu}` : 'Von Hand anrichten: Pannen verstecken', 'anrichten'); else if (f.was.length) dazu(wo, 'drauf', draufText(t, f.was), 'anrichten');
-      else if (glocke) { if (t.fertig) dazu('glocke', 'laeuten', 'Läuten: Der Teller steht bereit, der Gast holt ihn selbst', 'servieren'); } else if (wo === b.g.platz) dazu(wo, 'reichen', `Teller für ${b.g.name} hinüberreichen`, 'servieren'); else dazu(wo, 'nehmen', 'Fertigen Teller nehmen', 'teller'); continue;
+      else if (b.g.bald) continue; else if (glocke) { if (t.fertig) dazu('glocke', 'laeuten', 'Läuten: Der Teller steht bereit, der Gast holt ihn selbst', 'servieren'); } else if (wo === b.g.platz) dazu(wo, 'reichen', `Teller für ${b.g.name} hinüberreichen`, 'servieren'); else dazu(wo, 'nehmen', 'Fertigen Teller nehmen', 'teller'); continue;
     }
     const teile = b.offen.filter((o) => !ware(o)), fertig = teile.filter(da);
     if (fertig.length === teile.length) { if (fertig.length) sammeln(b, fertig); else if (amPass(b, frei)) dazu(b.teller.wo, 'nehmen', `Teller nehmen: Es fehlt noch ${N(b.offen[0].teil.z)}`, 'teller'); else if (!b.teller) dazu('teller', 'nehmen', 'Teller holen', 'teller'); continue; }

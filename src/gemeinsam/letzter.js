@@ -16,7 +16,7 @@ export const letzterVorher = (z, n) => (hatLetzten(z) ? zahlen(z).vorher * (date
 export const letzterFehlt = (k) => hatLetzten(k.z) && !k.letzter && k.letzterAb < Infinity;
 /** So viel mehr zahlt er */
 export const letzterMal = (z, g) => (g?.letzter ? zahlen(z).mal : 1);
-export function letzterAufraeumen(k) { k.letzter = null; k.letzterRuft = false; k.letzterAb = 0; }
+export function letzterAufraeumen(k) { k.letzter = null; k.letzterRuft = false; k.letzterAb = 0; k.aus = null; k.klingtAus = false; }
 /** Wer es ist: irgendjemand, der hier isst und gerade nicht da ist. Kein Kind, das hätte nur sein Taschengeld dabei */
 export function letzterWer(k) {
   const z = k.z, alle = gaesteVon(z.gastOrt || z.ort).filter((g) => !g.stamm && !istKind(z, g)), neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)), wer = k.wahl(neue.length ? neue : alle);
@@ -30,4 +30,14 @@ export function letzterDa(k, g) {
 export function letzterKommt(k) {
   const z = k.z; if (k.letzter || z.fahrt || z.car || k.uhr < k.letzterAb || !hatLetzten(z) || (k.hungrige() > zahlen(z).hungrig && z.t < datenVon(z.ort).ABEND.dauer + zahlen(z).spaet)) return false;
   k.letzterAb = k.uhr + 1; k.letzterRuft = true; try { k.neuerGast(); } finally { k.letzterRuft = false; } return !!k.letzter;
+}
+/** Hat er bezahlt, und will er nichts mehr? An der Schiene zahlt man vor dem Essen, am Tisch danach */
+const satt = (g) => g.heim || g.zustand === 'geht' || (!!g.schiene && ['zumPlatz', 'isst', 'zurueckgeben'].includes(g.zustand));
+/** Auf so viele muss die Küche noch warten: vor Feierabend auf jeden, der da ist, danach nur noch auf die, die noch nicht bezahlt haben */
+export const nochDa = (k, schluss) => Object.values(k.z.gaeste).filter((g) => (schluss ? !satt(g) : !g.heim)).length + (k.z.car ? 1 : 0);
+/** Feierabend, und alle, auf die man noch wartet, essen schon: So viel schneller essen sie dann. Wer noch etwas zu trinken will, bekommt seine Zeit */
+export const schlingt = (k, g) => (k.klingtAus && !(g.durst && !g.glas) ? zahlen(k.z).schlingt : 1);
+/** Jeden Schritt, sobald niemand mehr kommt. Liefert true, wenn die Schicht vorbei ist: ein paar Sekunden nachdem der Letzte bezahlt hat, damit man noch hört, was er sagt */
+export function ausklang(k) {
+  const z = k.z, da = nochDa(k, true); k.klingtAus = Object.values(z.gaeste).every((g) => satt(g) || g.zustand === 'isst'); if (da) { k.aus = null; return false; } k.aus ??= z.t + zahlen(z).aus; return z.t >= k.aus;
 }

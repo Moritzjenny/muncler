@@ -16,6 +16,8 @@ import { zuSehen } from './luxusbild.js';
 
 const a = new Vector3(), b = new Vector3(), c = new Vector3(), UNTEN = new Vector3(0, -1, 0), q = new Quaternion(), eu = new Euler(), RAUS = ['servieren', 'reichen'];
 const eng = (x, u = 0, o = 1) => Math.max(u, Math.min(o, x)), wahl = (l, n) => l[Math.abs(Math.floor(n)) % l.length], quer = (id) => [...String(id)].reduce((n, x) => n + x.charCodeAt(0), 0);
+/** Steht an dieser Station gerade ein Gast vor einem? */
+const davor = (z, id) => { const st = STATIONEN[id]; return !!(st && (st.art === 'pass' || st.art === 'luke' ? z.gaeste[z.gef[st.pass || id]?.gast] : st.art === 'tisch' ? z.gaeste[z.tische[id]?.gast] : feilGast(z, id))); };
 const E = (art, klasse = '', text) => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
 
 /** Wer brennt, sucht Wasser: Der goldene Pfeil zeigt ihm, wo es welches gibt. Trägt er einen Teller, den jemand bestellt hat, bringt er ihn zuerst hin. Nur im Bild: Die Blechköche spielen nach hinweis.js */
@@ -175,7 +177,7 @@ export class Brennerbild {
   }
   /** Ein Reisecar biegt ein, und die Ansage läge mitten im Gesicht: Steht man gerade vor einem Gast, der feilscht, oder flambiert man, rückt sie neben ihn und bleibt dort */
   ansage(z) {
-    const w = this.welt, e = (this.karte ||= document.getElementById('ansage')), an = !e.hidden && (this.rueckt || (w.ichSicht && (z.flamme?.wer === w.draht.ich.id || !!feilGast(z, w.feil.vor)))); if (an !== !!this.rueckt) e.classList.toggle('fl-neben', (this.rueckt = an));
+    const w = this.welt, e = (this.karte ||= document.getElementById('ansage')), an = !e.hidden && (this.rueckt || (w.ichSicht && (z.flamme?.wer === w.draht.ich.id || davor(z, w.feil.vor)))); if (an !== !!this.rueckt) e.classList.toggle('fl-neben', (this.rueckt = an));
   }
   /** Wohin das grosse Schild kommt (seine untere Mitte): über die Flamme, aber auf kein Gesicht und auf keinen Preiszettel. Es rückt nur so weit zur Seite wie nötig und bleibt dann dort, solange es geht */
   frei(P, an) {

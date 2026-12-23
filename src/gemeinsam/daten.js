@@ -105,25 +105,32 @@ export const GERICHTE = {
 // ruht: So lange liegt er mindestens, bis man ihn wecken kann. weit: So weit weg darf der stehen, auf den er fällt, kegel: so nah der Nächste. In den letzten «schluss» Sekunden der Schicht zählt jedes «Teurer!» doppelt. hasenfuss: Der allererste Gast der Laufbahn hält so viel weniger aus.
 export const FEILSCHEN = {
   griff: 3, erster: 1.8, zuckt: 0.4, schneller: 0.88, kuerzest: 0.9, mal: 1.4, schreck: 12, je: 22, abKnapp: 0.68, knapp: 0.66, verfliegt: 6, zittert: 55, ertappt: 30, liegt: 8, ruht: 1.1, kegelLiegt: 2.4, steht: 0.7,
+  // lehre: Wer noch nie «Teurer!» gesagt hat, bekommt am ersten Abend Zeit dafür. Die Hand bleibt vor dem Teller stehen (arm: so weit ist sie schon), bis jemand drückt, höchstens wartet Sekunden lang. mal: so viele Gäste lang
+  lehre: { arm: 0.6, wartet: 15, mal: 2, sagt: ['Nur {n} Franken?', '{n} Franken? Mehr nicht?', 'So wenig? Für {gericht}?'] },
+  // vergisst: Von wann bis wann (Sekunden nach dem Aufprall) er am Boden den Preis vergisst, weg: Weiss er weniger als das, fängt alles von vorn an. wackelt: So erschrocken steht er wieder auf.
+  // streut: Der nächste Druck macht ihn mal ** (von … bis) teurer. vergessen: nur bei der Rechnung der Hochzeit
+  vergisst: [0.6, 6.5], weg: 0.12, wackelt: 42, streut: [0.62, 1.38],
+  buh: { nah: 1.9, ruhe: 4, mal: 1.5, sagt: ['HUCH! Ja! JA! {n}!', 'Hinter mir ist auch jemand?!', 'Ist das hier eine Geisterbahn?', '{n}! Was auch immer! Hauptsache, das hört auf!', 'Machen Sie das beruflich?', 'Mein Herz! … {n}? Ja, von mir aus!'], huch: ['HUCH!', 'Jesses!', 'Lassen Sie das!', 'Steht das auch auf der Karte?', 'Mit mir nicht! … Doch.', 'Ich hab mich gar nicht erschrocken.'] },
   panik: 2, duenner: 0.85, genug: 3, satt: 0.16, vergessen: 0.2, schluss: 30, hasenfuss: 0.6, nerven: [0.8, 1.3], mut: { kritiker: 1.7, chauffeur: 1.25, mantelmutter: 0.85, reisende: 1.8, gemeinderat: 1.4, abwart: 1.4, schwinger: 0.7, baron: 0.8, diva: 0.9 },
   wucht: [14, 85], still: [0.35, 1.25], rutscht: [0.7, 4.2], weit: [1.3, 3.6], kegel: [0.95, 1.6], kegelZahl: [1, 7], schau: [9, 22],      // je teurer der Teller (von … bis Franken), desto länger die Stille, desto weiter fliegt er und desto mehr reisst er mit. schau: So viele Sekunden Geduld bekommt zurück, wer zusieht
   stein: ['gemeinderat', 'abwart', 'chauffeur', 'uhrmacher', 'reisende', 'kapitaen', 'krokant', 'bauer', 'bergretter', 'zeichner', 'hausdienst', 'tubist', 'jasser', 'camper', 'kritiker', 'gondelfrau'], mimose: ['mantelmutter', 'baron', 'diva', 'madame', 'graefin', 'losfee', 'floristin', 'skifahrer', 'schriftstellerin', 'studentin', 'stammkundin', 'busfahrerin', 'langlaeuferin'], stand: 1.15,      // wem man nichts ansieht, und wer schon beim ersten Mal stirbt: Beide halten etwas mehr aus, als man meint
   kinder: ['kind', 'ballonkind', 'schlittelkind'], taschengeld: 2, wecken: 'Mit Sauce wecken',
   sagt: [
-    ['{n} Franken? Na gut.', '{n}. Soso.', 'Vorhin stand da noch etwas anderes.', 'Feiertagszuschlag, nehme ich an.'],
-    ['{n}?!', 'Hat sich der Zettel eben bewegt?', '{n} Franken? Mit Besteck?', 'Ist das der Preis oder die Hausnummer?'],
-    ['{n}! Für {gericht}!', 'Dafür bekam ich früher ein Velo!', 'Ist der Teller inbegriffen?', 'Muss ich das verzollen?'],
-    ['{n} … Geht das auch in Raten?', 'Meine Frau darf das nie erfahren.', 'Dann verkaufe ich eben das Auto.', 'Ich nehme es. Ich nehme es ja schon!'],
-    ['Mir wird ganz anders …', 'Ich sehe ein Licht.', 'Grossmutter? Bist du das?', 'Meine Knie …', 'Wer hat das Licht gedimmt?', 'Bitte … nicht … noch …'],
+    ['{n} Franken? Na gut.', '{n}. Soso.', 'Vorhin stand da noch etwas anderes.', 'Feiertagszuschlag, nehme ich an.', '{n}? Der Zettel ist ja noch feucht.', 'Aha. Mit Aussicht, vermutlich.', '{n}. Man gönnt sich ja sonst alles.', 'Ist das mit oder ohne Teller?', '{n}? Das war bestimmt die Inflation.'],
+    ['{n}?!', 'Hat sich der Zettel eben bewegt?', '{n} Franken? Mit Besteck?', 'Ist das der Preis oder die Hausnummer?', '{n}? Ich wollte essen, nicht investieren.', 'Steht das Komma am richtigen Ort?', 'Kann ich auch nur daran riechen?', 'Moment, meine Brille. … {n}!', 'Dafür tanke ich zweimal voll.'],
+    ['{n}! Für {gericht}!', 'Dafür bekam ich früher ein Velo!', 'Ist der Teller inbegriffen?', 'Muss ich das verzollen?', 'Gehört mir danach ein Stück vom Haus?', '{n}! Das war einmal meine Miete!', 'Kann es für {n} wenigstens singen?', 'Füttert mich dafür jemand?', '{n}! Und das erbt sonst meine Tochter!'],
+    ['{n} … Geht das auch in Raten?', 'Meine Frau darf das nie erfahren.', 'Dann verkaufe ich eben das Auto.', 'Ich nehme es. Ich nehme es ja schon!', 'Nehmen Sie auch eine Niere?', 'Dann arbeite ich eben, bis ich achtzig bin.', 'Ich rufe kurz meine Bank an. Und meine Mutter.', '{n}! Es gibt ja noch andere Zähne als goldene.', 'Einmal im Leben … {n} …'],
+    ['Mir wird ganz anders …', 'Ich sehe ein Licht.', 'Grossmutter? Bist du das?', 'Meine Knie …', 'Wer hat das Licht gedimmt?', 'Bitte … nicht … noch …', 'Ich höre Alphörner …', 'Warum kommt der Boden näher?', 'Sagen Sie der Katze … adieu …', 'Ist das der Himmel? Er hat eine Speisekarte.', 'Ich spüre mein Portemonnaie nicht mehr.'],
   ],
-  steinSagt: ['Aha.', 'So.', '{n}.', 'Hm.', 'Gut.', 'Ist recht.', 'Notiert.', 'Wie Sie meinen.'],
-  mimoseSagt: ['{n}?! Ich sterbe!', 'Ich sterbe schon wieder!', 'Halten Sie mich!', 'Meine Pumpe!', 'Rufen Sie meine Schwester an!', 'Ich sehe Engel. Sie haben Preisschilder.', 'Das ist mein Ende! … {n}, sagten Sie?', 'Sagen Sie den Kindern, es war {gericht}!'],
+  steinSagt: ['Aha.', 'So.', '{n}.', 'Hm.', 'Gut.', 'Ist recht.', 'Notiert.', 'Wie Sie meinen.', 'Von mir aus.', 'Kommt vor.', 'Nun.', '{n}. Schon teurer gegessen.'],
+  mimoseSagt: ['{n}?! Ich sterbe!', 'Ich sterbe schon wieder!', 'Halten Sie mich!', 'Meine Pumpe!', 'Rufen Sie meine Schwester an!', 'Ich sehe Engel. Sie haben Preisschilder.', 'Das ist mein Ende! … {n}, sagten Sie?', 'Sagen Sie den Kindern, es war {gericht}!', 'Ich falle! Ich sage es nur!', 'Mein Herz! … Nein, die andere Seite!', 'Wer giesst dann meine Geranien?!', '{n}?! Holen Sie einen Pfarrer! Einen günstigen!'],
   kindSagt: ['Ich hab 2 Franken 40.', 'Mami hat gesagt, 2 Franken 40 reichen.', 'Du redest komisch. Ich hab 2 Franken 40.'],
-  panikSagt: ['ICH NEHMS! ICH NEHMS!', 'Hier! Das Doppelte! Und kein Wort mehr!', 'Stimmt so! STIMMT SO!', 'Ich habe nichts gesehen! Behalten Sie den Rest!'],
+  panikSagt: ['ICH NEHMS! ICH NEHMS!', 'Hier! Das Doppelte! Und kein Wort mehr!', 'Stimmt so! STIMMT SO!', 'Ich habe nichts gesehen! Behalten Sie den Rest!', 'Da! Alles! Nur nicht umfallen müssen!', 'Einpacken! Nein! Ich esse es im Rennen!'],
   sattSagt: ['Köstlich! Ich bin pappsatt. Stimmt so.', '{gericht}: das beste Essen meines Lebens. Glaube ich.', 'Vorzüglich! Und so leicht!'],      // er meint, er habe schon gegessen: zahlt, geht, und der Teller ist noch da
-  vergessenSagt: ['Guten Tag! Was kostet das hier?', 'Wo bin ich? {n} Franken? Das ist ja geschenkt!', 'Bin ich neu hier? Oh, {gericht}!'],      // er weiss von nichts mehr, auch nicht vom Preis
-  wiederDa: ['Wo war ich? Ah: {gericht}!', '{gericht}? Davon habe ich eben geträumt.', 'Riecht es hier nach Sauce?', 'Was kostet das noch gleich?'],
-  heimSagt: ['Ich geh heim. Mir ist nicht gut.', 'Ich esse daheim. Dort kostet es nichts.', 'Sagen Sie meiner Bank, es tut mir leid.'],
+  vergessenSagt: ['Guten Tag! Was kostet das hier?', 'Wo bin ich? {n} Franken? Das ist ja geschenkt!', 'Bin ich neu hier? Oh, {gericht}!', 'Schön haben Sie es hier! Eben eröffnet?', 'Einen Tisch für … wie heisse ich?'],      // er weiss von nichts mehr, auch nicht vom Preis
+  wenigerSagt: ['Waren es nicht {n}? Doch. {n}.', 'Ich erinnere mich an {n}. Mehr war da nicht.', '{n}, sagten Sie. Ganz bestimmt {n}.', 'Für {n} stehe ich sogar auf.', 'Mein letztes Wort: {n}. Und wer hat mich geduscht?', '{n}. Den Rest habe ich geträumt, oder?'],      // er lag zu lange: Ein Teil des Preises ist weg
+  wiederDa: ['Wo war ich? Ah: {gericht}!', '{gericht}? Davon habe ich eben geträumt.', 'Riecht es hier nach Sauce?', 'Ich habe kurz die Augen ausgeruht. {n}, ja?', 'War ich lange weg? … {n}, stimmt.', 'Ich habe nur den Boden geprüft. Sehr gut.'],
+  heimSagt: ['Ich geh heim. Mir ist nicht gut.', 'Ich esse daheim. Dort kostet es nichts.', 'Sagen Sie meiner Bank, es tut mir leid.', 'Ich komme wieder, wenn ich geerbt habe.', 'Daheim falle ich weicher.'],
   // Der Verpächter: So viele «Teurer!» braucht es, bis die ganze Anzahlung wieder da ist, so viel halten seine Nerven aus (von … bis), so viel länger zögert er beim ersten Griff
   wirt: {
     stufen: 6, nerven: [1.1, 2.7], griff: 1.25,
@@ -466,6 +473,11 @@ export const TITEL = {
   pfeffer: { titel: 'Der Pfefferfürst', text: (n) => `${n} Umdrehungen, und keiner sagte halt`, mal: 30 },
   hatschi: { titel: 'Gesundheit!', text: (n) => (n > 1 ? `${n} Gäste zum Niesen gebracht` : 'Einen Gast zum Niesen gebracht'), mal: 1.6 },
   leiter: { titel: 'Der Leitermann', text: (n) => `${n}× jemanden abgeräumt, ohne hinzusehen`, mal: 1.4 },
+  klack: { titel: 'Der Halsabschneider', text: (n) => `${n}× «Teurer!» gesagt und nie rot geworden`, mal: 9 },
+  gekippt: { titel: 'Der Umwerfende', text: (n) => (n > 1 ? `${n} Gäste sind bei seinen Preisen umgefallen` : 'Ein Gast ist bei seinen Preisen umgefallen'), mal: 1.5 },
+  geweckt: { titel: 'Notarzt mit Saucenflasche', text: (n) => (n > 1 ? `${n} Gäste wiederbelebt, alle mit Flecken` : 'Einen Gast wiederbelebt, mit Flecken'), mal: 1.8 },
+  krebs: { titel: 'Der Hummerdompteur', text: (n) => `${n}× den Hummer mitessen lassen`, mal: 1.8 },
+  buh: { titel: 'Das Hausgespenst', text: (n) => (n > 1 ? `${n} Gäste erschreckt` : 'Einen Gast erschreckt, gründlich'), mal: 1.6 },
   faul: { titel: 'Dekoration', text: (n) => `${Math.round(n / 6) / 10 < 1.5 ? `${Math.round(n)} Sekunden` : `${Math.round(n / 60)} Minuten`} herumgestanden`.replace('.', ','), mal: 130 },
 };
 
@@ -491,7 +503,7 @@ export const SCHULD = {
 // mal: so viel mehr zahlt er, hungrig: er kommt erst, wenn höchstens so viele noch auf ihr Essen warten, spaet: aber spätestens so viele Sekunden nach Feierabend, geduld, nerven: so viel mehr davon hat er
 // vorher: So lange vor Feierabend kommt sonst niemand mehr, gerechnet in Pausen zwischen zwei Gästen: Sein Platz ist schon vergeben, und der Abend wird durch ihn kaum länger
 export const LETZTER = {
-  mal: 2, hungrig: 1, spaet: 40, vorher: 1, geduld: 1.4, nerven: 1.25,
+  mal: 2, hungrig: 1, spaet: 40, vorher: 1, geduld: 1.4, nerven: 1.25, schlingt: 3, aus: 3.5,      // schlingt: Wartet nach Feierabend niemand mehr auf etwas, essen die Letzten so viel schneller. aus: So viele Sekunden, nachdem alle bezahlt haben, kommt die Zeitung
   sagt: ['Haben Sie noch offen? Ich zahle das Doppelte!', 'Überall ist schon zu. Ich zahle das Doppelte!', 'Ich habe noch Licht gesehen. Ich zahle das Doppelte!', 'Bitte! Irgendetwas! Ich zahle das Doppelte!'],
 };
 
@@ -528,4 +540,7 @@ export const ZEILEN = {
   schlimm: (gericht, makel) => `«${gericht}» spaltet die Feinschmecker: ${makel}, aber mit Haltung serviert.`,
   braende: (n) => `${n} Brände an einem Abend: «Endlich wieder eine Küche mit Feuer!»`,
   gut: (gast, gericht) => `${gast} unter Tränen: «${gericht} hat mein Leben verändert.»`,
+  // Was die Gäste fliegen sahen: ein Koch im Gästebereich, ein Hummer im Gesicht
+  flugkoch: [(n) => `${n} besucht die Gäste, und zwar im Flug. «So nah war uns die Küche noch nie.»`, (n) => `Neues Menü: ${n}, frisch durch die Durchreiche. Niemand hatte es bestellt.`, (n) => `${n} landet unverletzt neben Tisch 1. Die Haltungsnoten lagen bei 9,5.`],
+  flughummer: [(n) => `Hummer trifft ${n} im Gesicht: «Endlich einmal frischer Fisch.»`, (n) => `${n} und ein Hummer kommen sich näher. Beide wollen sich dazu nicht äussern.`],
 };

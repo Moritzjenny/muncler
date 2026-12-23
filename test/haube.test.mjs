@@ -116,7 +116,7 @@ test('Unter der Haube geht nichts anderes, und wer leise hinausklettert, verlier
   k.befehl('p0', { t: 'ruf', i: 0 }); assert.equal(x.e('ruf').length, 1, 'rufen darf man'); k.befehl('p0', { t: 'mini', an: false }); assert.equal(z.haube.wo, 'heim'); assert.equal(x.e('haubeAus').length, 1); laufe(x, 12, () => !Object.keys(k.gaffer).length && z.haube.wo === 'wagen'); ruhig(x); assert.deepEqual([z.geld, z.sterne, g.geduldMax], [0, 10, 1e4]); k.befehl('p0', { t: 'buh' }); assert.equal(z.haube.wo, 'wagen');
 });
 test('Was man gegen die Haube wirft, klingt nur, und dann kommt gleich noch einer schauen', () => {
-  const x = kueche({ n: 2 }), g = gast(x), { z, k, s } = x, o = z.sp.p1; schlange(x, 3); hinauf(x, g); laufe(x, 1); Object.assign(o, { x: s.x - 1.6, z: s.z, hand: teller('portion', 1, x) }); k.befehl('p1', { t: 'wurf', w: Math.PI / 2 }); laufe(x, 1.5, () => x.e('haubeDong').length); assert.equal(x.e('haubeDong').length, 1); assert.ok(!s.liegt && z.haube.wo === 'drauf'); const n = z.haube.da.length; laufe(x, 0.35); assert.ok(z.haube.da.length > n);
+  const x = kueche({ n: 2 }), g = gast(x), { z, k, s } = x, o = z.sp.p1; schlange(x, 3); hinauf(x, g); laufe(x, 1.25); Object.assign(o, { x: s.x - 1.6, z: s.z, hand: teller('portion', 1, x) }); k.befehl('p1', { t: 'wurf', w: Math.PI / 2 }); laufe(x, 1.5, () => x.e('haubeDong').length); assert.equal(x.e('haubeDong').length, 1); assert.ok(!s.liegt && z.haube.wo === 'drauf'); const n = z.haube.da.length; laufe(x, 0.35); assert.ok(z.haube.da.length > n);
 });
 test('Was auch dazwischenkommt: Nichts bleibt hängen', () => {
   const wege = {
