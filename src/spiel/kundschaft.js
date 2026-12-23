@@ -43,8 +43,8 @@ export class Kundschaft {
   knipsen(q) {
     const w = this.welt, f = w.gaeste.get(q.g); if (!f) return null; const K = this.kamera, d = w.r.getPixelRatio(), n = Math.floor(Math.min(PUNKTE, w.b, w.h)), p = w.eckbild.standort(f, this.raum, PLAN.DURCH && !this.raum ? 0.12 : undefined);      // an der Durchreiche einen Schritt weiter drüben, sonst ist der Sims im Bild
     f.kopf.localToWorld(v.set(0, 0.22, 0)); K.position.set(p.x, 1.45, p.z); K.fov = Math.min(66, (2 * Math.atan(0.6 / Math.max(0.6, K.position.distanceTo(v))) * 180) / Math.PI); K.lookAt(v.x, v.y - 0.04, v.z); K.updateProjectionMatrix(); K.updateMatrixWorld();
-    // Wer genau zwischen Kamera und Gesicht steht, ist auf diesem einen Bild nicht da. Alle andern dürfen im Hintergrund erschrecken
-    const im = []; for (const o of w.gaeste.values()) { if (o === f || !(o.visible || o.imEck)) continue; const ax = v.x - p.x, az = v.z - p.z, u = Math.max(0, Math.min(1, ((o.position.x - p.x) * ax + (o.position.z - p.z) * az) / (ax * ax + az * az || 1))); if (Math.hypot(o.position.x - p.x - ax * u, o.position.z - p.z - az * u) < 0.5) im.push([o, o.visible, o.imEck]); }
+    // Wer genau zwischen Kamera und Gesicht steht, Gast oder Koch, ist auf diesem einen Bild nicht da. Alle andern dürfen im Hintergrund erschrecken
+    const im = []; for (const o of [...w.gaeste.values(), ...w.figuren.values()]) { if (o === f || !(o.visible || o.imEck)) continue; const ax = v.x - p.x, az = v.z - p.z, u = Math.max(0, Math.min(1, ((o.position.x - p.x) * ax + (o.position.z - p.z) * az) / (ax * ax + az * az || 1))); if (Math.hypot(o.position.x - p.x - ax * u, o.position.z - p.z - az * u) < 0.5) im.push([o, o.visible, o.imEck]); }
     for (const [o] of im) o.visible = o.imEck = false; w.eckbild.malen(K, this.raum, 0, 0, n, n); for (const [o, a, b] of im) { o.visible = a; o.imEck = b; } const c = document.createElement('canvas'); c.width = c.height = PUNKTE; c.getContext('2d').drawImage(w.r.domElement, 0, 0, n * d, n * d, 0, 0, PUNKTE, PUNKTE); return c;
   }
   /** Dort, wo das Bild hinkommt, läuft vielleicht noch das kleine Bild unter der Uhr: Dann wartet es, bis das vorbei ist */
@@ -52,7 +52,7 @@ export class Kundschaft {
   /** Das erste Mal umgefallen: Das Bild fliegt herein, noch dunkel, und entwickelt sich */
   zeigen(q) {
     const { ui, ton } = this.welt.draht; if (this.welt.titel || ui.offen) return; const e = E('div', 'kd-neu'), t = E('div'); this.neu?.remove(); this.neu = e; if (q.c) e.append(q.c); t.append(E('b', '', q.k.name), E('span', '', `bei ${franken(q.preis)} Franken`)); e.append(t, E('i', '', `${q.zahl} von ${KUNDEN.length}`)); document.getElementById('schirm').append(e); ton.klang('karte'); setTimeout(() => e.remove(), 4200);
-    if (q.voll) setTimeout(() => { ton.klang('tusch'); ui.ansageText(`${ORTE[q.k.ort].name}: alle umgefallen!`, 'Die ganze Kundschaft hängt an der Wand.', 4); }, 900);
+    if (q.voll && this.zahl(q.k.ort).von > 2) setTimeout(() => { ton.klang('tusch'); ui.ansageText(`${ORTE[q.k.ort].name}: alle umgefallen!`, 'Die ganze Kundschaft hängt an der Wand.', 4); }, 900);
   }
 
   // ---------- Ansehen ----------
