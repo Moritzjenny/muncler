@@ -14,7 +14,7 @@ import { FARBE } from './teilchen.js';
 
 const DECK = 0.802, STROH = 0.085, v = new Vector3(), mal = (m) => `× ${m.toFixed(1)}`;
 /** Sieht man es gerade? (Es hängt irgendwo in der Bühne, und nichts darüber ist ausgeblendet) */
-const zuSehen = (o, szene) => { let x = o; for (; x.parent; x = x.parent) if (!x.visible) return false; return x === szene; };
+export const zuSehen = (o, szene) => { let x = o; for (; x.parent; x = x.parent) if (!x.visible) return false; return x === szene; };
 
 export class Luxusbild {
   constructor(welt) { this.welt = welt; this.t = 0; this.fall = 0; this.takt = 0; this.wagen = this.hobel = null; }

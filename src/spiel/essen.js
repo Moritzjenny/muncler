@@ -197,6 +197,8 @@ const VOLL_KAESE = 0.00055;      // so viel Käse (in Kubikmetern) füllt das Ca
 /** Teller, an denen gerade ein Hummer sitzt (luxusbild.js bewegt ihn jedes Bild) */
 export const KREBSE = new Set();
 /** Ein Teller mit allem darauf. In der Mensa (t.tablett) ist es ein Tablett mit drei Fächern, und statt Petersilie liegt Reibkäse darauf */
+/** Der Flambierbrenner macht alles aussen dunkler, aber nie schwarz. In Stufen, damit nicht in jedem Augenblick neu gefärbt wird */
+const angebrannt = (t) => { const d = Math.round(Math.min(7, t.flamme || 0) * 1.3) * 0.1; return d ? (t.teile || []).map((s) => ({ ...s, b: s.b.map((x) => (x < 1.4 ? Math.min(1.4, x + d) : x)) })) : t.teile || []; };
 export class TellerBild extends Group {
   constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); this.hoch = TELLERHOEHE; }
   /** Der Hummer sitzt am Rand und frisst (luxus.js). Je mehr er hatte, desto runder ist er, und desto näher sitzt er an der Mitte */
@@ -210,7 +212,7 @@ export class TellerBild extends Group {
     if ((t.art === 'caquelon') !== !!this.topf) { if (this.topf) { this.remove(this.topf); this.topf = null; this.haufen.visible = this.gruen.visible = true; } else { this.topf = new CaquelonBild(); this.add(this.topf); if (this.teller) { this.remove(this.teller); this.teller = null; } for (const s of [this.sauce, this.sauce2, this.suppe]) if (s) this.remove(s); this.sauce = this.sauce2 = this.suppe = null; this.sauceStand = this.gruenStand = null; this.haufen.leeren(); this.gruen.clear(); this.haufen.visible = this.gruen.visible = false; } }      // Berghütte: Statt eines Tellers steht da ein Caquelon
     if (this.topf) { this.topf.zeige(t); return; }
     const d = !!t.dreckig, tab = !!t.tablett, kt = karton(); if (!this.teller || this.dreckig !== d || this.tablett !== tab || this.karton !== kt) { if (this.teller) this.remove(this.teller); this.teller = tab ? tablettNetz(d) : tellerNetz(d); this.dreckig = d; this.tablett = tab; this.karton = kt; this.add(this.teller); this.hoch = tab ? TABLETT.dick : TELLERHOEHE; this.haufen.position.y = this.gruen.position.y = this.hoch; for (const s of [this.sauce, this.sauce2]) if (s) s.position.y = this.hoch; this.gruenStand = null; }
-    this.haufen.zeige(t.teile || []);
+    this.haufen.zeige(angebrannt(t));
     if (!!t.bruehe !== !!this.suppe) { if (this.suppe) this.remove(this.suppe); this.suppe = t.bruehe ? bruehe() : null; if (this.suppe) this.add(this.suppe); }
     if (this.suppe && t.pegel !== undefined) { const p = Math.max(0, Math.min(1, t.pegel)); this.suppe.scale.set(0.62 + 0.38 * p, 0.45 + 0.55 * p, 0.62 + 0.38 * p); this.suppe.visible = p > 0.03; }      // Speisewagen: So viel Suppe ist noch im Teller
     const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = saucenArt(dressing); if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = this.hoch; this.add(this.sauce); } const [eins, zwei] = zweiSaucen(t.sauce || []); this.sauce?.zeige(eins);

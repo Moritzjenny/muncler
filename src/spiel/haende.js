@@ -148,6 +148,7 @@ export const HALTEN = {
   stuecke: { r: [0.078, -0.07, 0.03, 0.45, 0.1, OBEN + 0.55, 0.5, 0.25], l: 'spiegel' },
   scherben: { r: [0.085, -0.055, 0.03, 0.45, 0.1, OBEN + 0.5, 0.45, 0.25], l: 'spiegel' },
   wein: { r: [0.066, -0.03, 0.082, 0.3, -0.2, 0, 0.5, 1.58, -1.2], l: null, fest: true, lehnt: 0.15 },      // die Flasche steht in der Faust: Finger hinten herum, der Daumen quer über die Vorderseite
+  brenner: { r: [0.066, -0.03, 0.082, 0.3, -0.2, 0, 0.5, 1.58, -1.2], l: null, fest: true },      // Flambierbrenner: in der Faust wie die Flasche
   kaffee: { r: [0.086, 0.012, 0.09, 0.3, -0.2, 0, 0.34, 1.45, -1.1], l: null, fest: true },      // die Tasse steht in der Faust wie die Flasche, der Henkel schaut nach links
   bier: { r: [0.082, 0.045, 0.085, 0.3, -0.2, 0, 0.34, 1.45, -1.1], l: null, fest: true },      // Goldener Ochsen: Die Stange steht in der Faust wie die Tasse
   loescher: { r: [0.098, -0.085, 0.04, 0.55, 0.15, -0.15, 0.6, 0.35], l: [-0.085, -0.125, -0.03, 0.6, 0.1, -0.3, 0.55, 0.3] },
@@ -164,6 +165,8 @@ export const HALTEN = {
   schneider: { r: [0.205, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, kiste: { r: [0.15, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, fritteuse: { r: [0.18, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spueler: { r: [0.21, 0.2, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
 };
 
+/** Hilflos rudern: Man wird getragen, oder es brennt einem die Mütze */
+const rudern = (t, i) => [0.27, -0.06 + Math.sin(t * 13 + i * 2) * 0.07, -0.46, 1.0 + Math.sin(t * 11 + i) * 0.3, 0.2, -0.5 + Math.sin(t * 17 + i * 2.4) * 0.5, 0.05, 0];
 export class Haende extends Group {
   constructor(farbe) {
     super(); this.farbe = farbe; this.h = [hand(farbe.haut, farbe.schuerze), hand(farbe.haut, farbe.schuerze)]; this.h[0].g.scale.x = -1; this.ist = [LEER.slice(), LEER.slice()]; this.ist[0][0] *= -1; this.griff = null; this.t = 0; this.schwung = 0;
@@ -182,17 +185,17 @@ export class Haende extends Group {
   /**
    * o: { ding: Art des Getragenen oder null, ort: [x, y, z] des Dings im Bild, geht: 0 | 1 | 2 (Spurt), fremd: liegt, fliegt oder wird getragen,
    *      bereit: Es gibt etwas zum Anfassen, schritt: Phase der Schritte, kipp: um so viel ist die Hand samt dem, was sie umgreift, gerade nach innen gedreht (Wein einflössen),
-   *      straff: Die Hände folgen dem Ding ohne Nachziehen (beim Zustossen) }
+   *      straff: Die Hände folgen dem Ding ohne Nachziehen (beim Zustossen), wild: Die freie Hand rudert (die Mütze brennt) }
    */
   schritt(dt, o) {
     this.t += dt; const t = this.t, G = this.griff; if (G && (G.t += dt / (G.art === 'eine' ? 0.34 : 0.42)) >= 1) this.griff = null; const a = this.griff ? Math.sin(Math.min(1, this.griff.t) * Math.PI) : 0;
     this.schwung += ((o.geht ? (o.geht === 2 ? 1.7 : 1) : 0) - this.schwung) * Math.min(1, dt * 8);
     for (let i = 0; i < 2; i++) {
       const k = i ? 1 : -1, H = HALTEN[o.ding]; let z;
-      if (o.fremd) z = [0.27, -0.06 + Math.sin(t * 13 + i * 2) * 0.07, -0.46, 1.0 + Math.sin(t * 11 + i) * 0.3, 0.2, -0.5 + Math.sin(t * 17 + i * 2.4) * 0.5, 0.05, 0];      // hilflos rudern
+      if (o.fremd) z = rudern(t, i);
       else if (o.ding === 'koch' || o.ding === 'gast') z = [0.3, -0.62, -0.62, 0.3, 0.05, OBEN, 0.2, 0.3];      // jemanden tragen: Die Person liegt auf den Armen und verdeckt sie (welt.js: getragen). Zu sehen sind die Hände nur beim Packen und Werfen
       // «fest»: Der Ort dreht sich mit der Hand mit (gedreht wird in der Reihenfolge z, x, y, wie die Hand selbst)
-      else if (H) { const p = i ? H.r : H.l; if (p === 'spiegel') z = [-H.r[0] * k, ...H.r.slice(1)]; else if (p === 'angst') z = [0.27, -0.13 + Math.sin(t * 21) * 0.012, -0.44, 1.0, 0.3, -0.6, 0.0, 0]; else if (!p) z = WEG.slice(); else z = [p[0] * k, ...p.slice(1)]; if (p && p !== 'angst' && H.fest && i) { z[5] += o.kipp || 0; const cz = Math.cos(z[5]), sz = Math.sin(z[5]), cx = Math.cos(z[3]), sx = Math.sin(z[3]), cy = Math.cos(z[4]), sy = Math.sin(z[4]), x1 = p[0] * cz - p[1] * sz, y1 = p[0] * sz + p[1] * cz, z2 = y1 * sx + p[2] * cx; z[0] = x1 * cy + z2 * sy; z[1] = y1 * cx - p[2] * sx; z[2] = -x1 * sy + z2 * cy; } if (p && p !== 'angst') { z[0] = o.ort[0] * k + z[0]; z[1] += o.ort[1]; z[2] += o.ort[2]; } }
+      else if (H) { const p = i ? H.r : H.l; if (p === 'spiegel') z = [-H.r[0] * k, ...H.r.slice(1)]; else if (p === 'angst') z = [0.27, -0.13 + Math.sin(t * 21) * 0.012, -0.44, 1.0, 0.3, -0.6, 0.0, 0]; else if (!p) z = o.wild ? rudern(t, i) : WEG.slice(); else z = [p[0] * k, ...p.slice(1)]; if (p && p !== 'angst' && H.fest && i) { z[5] += o.kipp || 0; const cz = Math.cos(z[5]), sz = Math.sin(z[5]), cx = Math.cos(z[3]), sx = Math.sin(z[3]), cy = Math.cos(z[4]), sy = Math.sin(z[4]), x1 = p[0] * cz - p[1] * sz, y1 = p[0] * sz + p[1] * cz, z2 = y1 * sx + p[2] * cx; z[0] = x1 * cy + z2 * sy; z[1] = y1 * cx - p[2] * sx; z[2] = -x1 * sy + z2 * cy; } if (p && p !== 'angst') { z[0] = o.ort[0] * k + z[0]; z[1] += o.ort[1]; z[2] += o.ort[2]; } }
       else { z = (o.bereit && i ? BEREIT : LEER).slice(); const s = Math.sin(o.schritt + (i ? 0 : Math.PI)) * this.schwung; z[1] += Math.max(0, s) * 0.06 + (o.geht === 2 ? 0.04 : 0); z[2] -= s * 0.035; z[3] += s * 0.12; if (o.geht === 2) z[6] = 0.95; }      // beim Gehen schwingen sie abwechselnd ins Bild, beim Spurt als Fäuste
       if (a > 0 && !o.fremd) {      // Zugreifen geht über alles: nach vorne, zupacken, zurück
         const G = this.griff, m = (x, y) => x + (y - x) * a;

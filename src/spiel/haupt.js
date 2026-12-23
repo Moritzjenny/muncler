@@ -28,6 +28,7 @@ import { danach, eigene, ersteStufe, franken, sparziel, vonFrueher } from '../ge
 import { FACH_VON } from '../gemeinsam/orte/lager.js';
 import { Halle, postkarte, reiseVon, mannschaft } from './halle.js';
 import { SparUhr, kassenzeile, wieWeiter } from './anzahlung.js';
+import { brennerTipp } from './brennerbild.js';
 
 const LOKAL = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname), SERVER = LOKAL ? `ws://${location.hostname}:${+location.port + 1}/kueche` : 'wss://play.muncler.ch/kueche', SERVER_HTTP = SERVER.replace(/^ws/, 'http');
 const ladenLassen = (k, sonst) => { try { return JSON.parse(localStorage.getItem('mc.' + k)) ?? sonst; } catch { return sonst; } }, merken = (k, w) => { try { localStorage.setItem('mc.' + k, JSON.stringify(w)); } catch { /* privates Fenster */ } };
@@ -54,7 +55,7 @@ Object.assign(ton.werte, { musik: werte.musik, effekte: werte.effekte });
 const ich = { id: null, raum: null, x: 0, z: 0, w: Math.PI, blick: Math.PI, neig: -0.1, y: 0, lage: 0, g: 0, vx: 0, vz: 0, spurt: 0, ruhe: 0, fremd: false, tuer: 0, ort: 0, schritt: 0 }; let maus = false, wieder = false;      // maus: Sobald es geht, die Maus wieder einfangen; wieder: auch in der Halle, wo sie sonst frei bleibt
 const sichtSetzen = (art, sagen) => { werte.sicht = art === 'ich' ? 'ich' : 'oben'; merken('werte', werte); welt.sicht = werte.sicht === 'ich'; document.body.classList.toggle('ichsicht', welt.ichSicht); ich.blick = ich.w; ich.neig = -0.1; ui.tastenText(welt.ichSicht); if (welt.ichSicht) maus = true; else eingabe.entsperren(); if (sagen) ui.meldung(welt.ichSicht ? 'Ich-Sicht. Mit V zurück zum Blick von oben.' : 'Blick von oben. Mit V zurück in die Ich-Sicht.'); };
 const sende = (m) => netz?.sende(m), jetzt = () => performance.now() / 1000;
-welt.draht = { sende, ui, ton, ich };      // was eine Bühne (orte/<id>/buehne.js) ausser der Welt braucht: senden, Meldungen, Klänge, die eigene Figur
+welt.draht = { sende, ui, ton, ich, ladenLassen, merken };      // was eine Bühne (orte/<id>/buehne.js) ausser der Welt braucht: senden, Meldungen, Klänge, die eigene Figur
 
 // ---------- Laden: zuerst das Menü, der Rest im Hintergrund ----------
 performance.mark('Welt gebaut'); auspackerStarten('/auspacker.js');      // diese Marken liest test/browser/ladezeit.mjs
@@ -100,7 +101,7 @@ FARBEN.forEach((f, i) => { const b = document.createElement('button'); b.type = 
 setTimeout(() => [...$('koeche').children].forEach((b, i) => { b.firstElementChild.src = ui.bild('koch' + i); }), 30);
 const einladung = location.hash.slice(1).toUpperCase().match(/^[A-Z]{4}$/)?.[0]; const menueText = () => { const gast = einladung && !code; $('k-zusammen').textContent = gast ? `Küche ${einladung}` : 'Mit Freunden'; const l = waehlbar(), i = l.indexOf(ich_.weiter); $('abendwahl').hidden = gast || l.length < 2; $('a-zahl').textContent = stufeText(); $('a-minus').classList.toggle('aus', i <= 0); $('a-plus').classList.toggle('aus', i >= l.length - 1); neuKnopf(gast); };
 // Von vorn anfangen: Kasse, Geräte, bezahlte Orte, Sterne und alles Gelernte sind weg. Name, Figur, Einstellungen, Titel und der teuerste Teller bleiben. Erst der zweite Druck gilt
-const NEU = ['abend', 'stufe', 'stufeWahl', 'sterne', 'kasse', 'besitz', 'wagen', 'bezahlt', 'bleibt', 'wirt', 'feilGelernt', 'krebsGelernt', 'gelesen', 'hallenrundgang'], NEU_TEXT = 'Von vorn anfangen'; let neuUhr = 0;
+const NEU = ['abend', 'stufe', 'stufeWahl', 'sterne', 'kasse', 'besitz', 'wagen', 'bezahlt', 'bleibt', 'wirt', 'feilGelernt', 'krebsGelernt', 'brennerGelernt', 'gelesen', 'hallenrundgang'], NEU_TEXT = 'Von vorn anfangen'; let neuUhr = 0;
 function neuKnopf(gast) { const k = $('k-neu'); clearTimeout(neuUhr); k.classList.remove('sicher'); k.textContent = NEU_TEXT; k.hidden = gast || !(ich_.stufe > 1 || ich_.bezahlt.length > 1 || ladenLassen('kasse', 0) > 0 || ladenLassen('besitz', []).length); }
 $('k-neu').onclick = () => { const k = $('k-neu'); ton.start(); ton.klang('klick'); if (!k.classList.contains('sicher')) { k.classList.add('sicher'); k.textContent = 'Kasse, Geräte und Orte sind dann weg. Wirklich?'; neuUhr = setTimeout(() => neuKnopf(false), 6000); return; } try { for (const n of NEU) localStorage.removeItem('mc.' + n); } catch { /* privates Fenster */ } location.reload(); };
 menueText();
@@ -301,6 +302,7 @@ function verdrahten() {
       case 'antrag': if (ich.raum === 's') ton.klang('frage', 0.9); break; case 'ja': ton.klang('tusch'); ui.ruf(`Sie hat Ja gesagt! +${m.n}`, 'gut'); break;
       case 'kommt': if (netz && !netz.allein) { ui.meldung(`${m.name} kommt in die Küche.`); ton.klang('frage'); } break; case 'geht': ui.meldung(`${m.name} ist gegangen.`); break;
       case 'streich': {      // wer: wer es war (fehlt, wenn es ein Versehen war), wen: der Koch, den es trifft, g: der Gast
+        if (m.art === 'brand') break;      // das erzählt brennerbild.js
         const tat = st.z.sp[m.wer], o = st.z.sp[m.wen], gast = st.z.gaeste[m.g], mich = m.wen === ich.id; ton.klang(STREICHKLANG[m.art], mich || m.wer === ich.id ? 1 : 0.7, r && r !== ich.raum ? r : null);
         if (mich) { ui.ruf(ERWISCHT[m.art], 'schlecht'); if (mini && ['schreck', 'klatsch'].includes(m.art)) mini.ruck(); else if (m.art !== 'schaum') welt.wackel = Math.max(welt.wackel, 0.7); }
         if (tat && (o || gast) && m.art !== 'schreck' && (!mich || m.art === 'klatsch')) ui.meldung(`${tat.name} ${STREICHTEXT[m.art].replace('#', mich ? 'dich' : (o || gast).name)}.`, m.wer === ich.id ? 'gut' : '');
@@ -313,7 +315,7 @@ function verdrahten() {
       case 'mitgebracht': ui.meldung(`Neu im Lager: ${m.was.map((g) => GERAETE[g].name).join(', ')} (mitgebracht).`, 'gut'); break;
       // Lagerhalle: aufladen, bereit sein, abfahren
       case 'geladen': ton.klang(m.wurf ? 'gut' : 'legt', 0.9); if (m.wurf && m.wer === ich.id) ui.ruf('Volltreffer!', 'gut'); break; case 'passtNicht': ton.klang('schlecht', 0.6); ui.ruf('Heute kein Platz in dieser Küche'); break; case 'wagenVoll': ton.klang('schlecht', 0.6); ui.ruf('Der Wagen ist voll'); break;
-      case 'geraetBoden': { const [k, l] = { wecker: ['wecker', 0.8], spender: ['platsch', 0.8], schneider: ['klirr', 1], fritteuse: ['topfdeckel', 1], spueler: ['bonk', 1], hobel: ['klirr', 0.6], kiste: ['kreisch', 0.7] }[m.geraet] || ['plumps', 0.8]; ton.klang(k, l); break; }
+      case 'geraetBoden': { const [k, l] = { wecker: ['wecker', 0.8], spender: ['platsch', 0.8], schneider: ['klirr', 1], fritteuse: ['topfdeckel', 1], spueler: ['bonk', 1], hobel: ['klirr', 0.6], brenner: ['klirr', 0.8], kiste: ['kreisch', 0.7] }[m.geraet] || ['plumps', 0.8]; ton.klang(k, l); break; }
       case 'bereit': if (m.wer !== ich.id) ui.meldung(`${st.z.sp[m.wer]?.name || 'Jemand'} ist bereit.`); break; case 'ziel': if (m.wer !== ich.id) ui.meldung(`${st.z.sp[m.wer]?.name || 'Jemand'} hängt um: ${ORTE[m.ort].name}, ${abendName(m.ort, m.abend)}.`); break;
       case 'wagenFaehrt': ton.klang('hupe', 0.8); vorhangUhr = setTimeout(() => { if (st === stand && st.z.ab) vorhangZu(st.z.ziel); }, Math.max(0, m.in - VORHANG) * 1000); break; case 'wagenWartet': clearTimeout(vorhangUhr); vorhangAuf(true); ton.klang('schlecht', 0.5); break;
       case 'spender': if (m.daneben) { ton.klang('platsch'); if (m.wer === ich.id) ui.ruf('Zu viel gepumpt!'); } break;
@@ -349,11 +351,11 @@ const kopfOrt = (f, h = 1.62) => (!f?.visible ? null : f.imHand ? { x: welt.b * 
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
-    langsam = 0.2; ui.kopf(z); sparUhr.schritt(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? hummerTipp(z, s, hinweis(z, hier, tipp)) : null; ui.hinweis(tipp?.text || ''); ui.karten(z.phase === 'wahl' && ui.fensterArt !== 'menue' ? z : null, s.id, (k) => sende({ t: 'stimme', k })); halle.schritt(stand, ich, netz && !netz.allein ? code : null);
+    langsam = 0.2; ui.kopf(z); sparUhr.schritt(z); for (const g of Object.values(z.gaeste)) { const o = stand.orte.ga.get(g.id); if (o?.ged !== undefined) g.rest = (o.ged / 100) * g.geduldMax; } ui.zettelSchritt(z); tipp = werte.hinweise && !mini && !s.mini ? brennerTipp(z, s, hummerTipp(z, s, hinweis(z, hier, tipp))) : null; ui.hinweis(tipp?.text || ''); ui.karten(z.phase === 'wahl' && ui.fensterArt !== 'menue' ? z : null, s.id, (k) => sende({ t: 'stimme', k })); halle.schritt(stand, ich, netz && !netz.allein ? code : null);
     const gast = Object.values(z.gaeste).find((g) => ['zurKueche', 'inKueche'].includes(g.zustand)); if (gast) { const l = []; if (PLAN.HEISS.some((p) => z.gef[p]?.feuer > 0)) l.push('Feuer löschen'); if (Object.values(z.boden).some((b) => b.raum === 'k')) l.push('Boden aufräumen'); if (Object.values(z.pfuetzen).some((p) => p.raum === 'k')) l.push('Pfützen wischen'); if (z.hummer.los) l.push('Hummer fangen'); ui.alarm(gast.dienst ? (gast.zustand === 'inKueche' ? 'KONTROLLGANG!' : 'DER KONDUKTEUR KOMMT!') : gast.zustand === 'inKueche' ? 'KÜCHENBESICHTIGUNG!' : 'JEMAND WILL IN DIE KÜCHE!', l.length ? l.join(' · ') : 'Alles sauber. Lächeln!'); } else ui.alarm(null);
     qualmt = PFANNEN.concat(PLAN.FRITTEUSEN).filter((p) => steht(z, p) && z.gef[p].hitze && !z.gef[p].feuer && z.gef[p].teile.some((t) => Math.max(...t.b) > (STATIONEN[p].art === 'fritteuse' ? 1.9 : HERD.feuerAb))); brennt = PLAN.HEISS.filter((p) => z.gef[p]?.feuer > 0); const feuer = brennt.length, voll = PFANNEN.filter((p) => z.gef[p].teile.length).length; ton.herd(mini && STATIONEN[mini.z].art === 'pfanne' ? Math.max(0, voll - 1) : voll, feuer, qualmt.length); ton.hektik += (Math.min(1, (z.phase === 'abend' ? 0.15 : 0) + Object.keys(z.gaeste).length * 0.08 + feuer * 0.5 + (gast ? 0.45 : 0) + (z.hummer.los ? 0.2 : 0)) - ton.hektik) * 0.15;
   }
-  if (['loeschen', 'kippen'].includes(gedrueckt?.a) && (haltUhr -= dt) < 0) { haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
+  if (['loeschen', 'kippen', 'flammen'].includes(gedrueckt?.a) && (haltUhr -= dt) < 0) { haltUhr = 0.16; sende({ t: 'tun', ...gedrueckt }); }
   ziel = packt = null; if (!mini && !s.mini && !ich.fremd && !ui.kartenE && (!ui.offen || ui.frageTaste)) { ziel = z.phase === 'abend' || inHalle() ? bestesZiel(z, { ...hier, n: ich.neig }, welt.ichSicht) : null; packt = packbar(z, hier, welt.ichSicht) || plagbar(z, hier, welt.ichSicht); } welt.handBereit = !!(ziel || packt);      // packt.art: ein Streich mit dem, was man trägt
   const q = packt && { a: 'packen', text: `${packt.name} ${packt.art ? packt.text : 'packen'}`, taste: 'Q' };      // ein Streich steht auch dann da, wenn man gerade vor einem Gerät steht: Sonst findet ihn niemand
   const tun = ziel?.aktionen.map((a, i) => ({ ...a, taste: a.taste || TASTEN[i] })).filter((a) => a.a !== 'klack'), teurerTaste = TASTEN[ziel?.aktionen.findIndex((a) => a.a === 'klack')] || '';      // «Teurer!» steht schon auf dem Preiszettel und am Handy auf dem grossen Knopf
@@ -370,7 +372,7 @@ function anzeigen(dt) {
   for (const [id, f] of welt.gaeste) { const g = z.gaeste[id]; if (!g || !f.visible || ui.blasen.some((b) => b.wer === 'g:' + id)) continue; const eilig = (stand.orte.ga.get(id)?.ged ?? 100) < 35 ? ' eilig' : ''; if (g.durst && (g.fest || !g.glas) && ['wartet', 'isst', 'stamm', 'bestellen'].includes(g.zustand)) { const p = kopfOrt(f, 1.7), dazu = ['wartet', 'bestellen'].includes(g.zustand); if (p) l.push({ id: 'd' + id, p: dazu ? { x: p.x + 40, y: p.y + 3 } : p, klasse: 'zeichen ruhig durst' + (g.zustand === 'stamm' ? eilig : ''), zeichen: { kaffee: 'kaffee', zapf: 'bier' }[regeln(z.ort).getraenk] || 'weinglas' }); }      // wartet noch auf den Wein
     if (g.zustand === 'bestellen') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen' + eilig, text: '!', nr: nrGast(g) }); else if (g.zustand === 'wartet') l.push({ id: 'g' + id, p: kopfOrt(f, 1.7), klasse: 'zeichen ruhig' + eilig, nr: nrGast(g), bild: gerichtBild(g.gericht) }); }
   if (!mini) welt.buehne?.schilder?.(welt, l, stand, kopfOrt);      // was ein Ort über seinen Gästen zeigt (Hochzeit: wer etwas vom Tablett will)
-  if (!mini && z.phase === 'abend') welt.luxus.schilder(l, z); welt.feil.schilder(z, !!mini || z.phase !== 'abend', ziel?.id, ui.touch, teurerTaste); ui.schilder_(mini ? mini.schilder() : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });
+  if (!mini && z.phase === 'abend') { welt.luxus.schilder(l, z); welt.brenner.schilder(l, z); } welt.feil.schilder(z, !!mini || z.phase !== 'abend', ziel?.id, ui.touch, teurerTaste); ui.schilder_(mini ? mini.schilder() : l); ui.blasenSchritt((w) => { if (mini) return null; const i = w.slice(2), f = w[0] === 'g' ? welt.gaeste.get(i) : welt.figuren.get(i); return kopfOrt(f, w[0] === 'g' && ziel?.id === z.gaeste[i]?.tisch ? 2.1 : 1.75); });
 }
 
 // ---------- Takt ----------

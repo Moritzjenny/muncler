@@ -5,7 +5,7 @@
 //
 // Die Kueche ruft: brennerAktionen (Knöpfe; brennendAktionen für einen, der brennt), brennerTun, brennerSchritt (jedes Bild), kochAnzuenden (Taste Q, oder der Brenner trifft jemanden im Flug), flammMal (was es ausmacht), brennerAufraeumen, brennerZeile.
 // Zustand: z.geraete.brenner: Er hängt am goldenen Wagen. teller.flamme: So viele Sekunden Feuer hatte er schon. z.flamme = { wer, z, seit, heiss }, solange sie brennt; heiss: So viele Sekunden brannte sie seit dem letzten
-// Überspringen schon. Bei einem Koch brennt, raucht: bis zu dieser Zeit (z.t). Beim Gast feil.halt: Seit dann steht seine Hand still. Wie lang die Lunte ist, weiss nur die Küche (k.lunte), im Zustand steht es nirgends.
+// Überspringen schon. Bei einem Koch brennt, raucht: bis zu dieser Zeit (z.t). Beim Gast feil.gebannt: Seit dann steht seine Hand still. Wie lang die Lunte ist, weiss nur die Küche (k.lunte), im Zustand steht es nirgends.
 import { STATIONEN, PLAN } from './grundriss.js';
 import { regeln, datenVon } from './orte/index.js';
 import { STREICHE } from './daten.js';
@@ -62,7 +62,7 @@ function husten(k, B) { const w = zwischen(B.hustet, k.r()), kurz = zwischen(B.k
 function flamme(k, dt, B) {
   const z = k.z, F = k.flamme, s = z.sp[F.wer], t = s?.da && s.hand?.art === 'brenner' && k.uhr <= F.bis && !s.mini && !(s.liegt > 0) && !s.traeger && !s.fliegt && !brennt(s, z.t) && abstand(z, s, F.id) <= 2.2 ? flammbar(z, F.id) : null; if (!t) return flammeAus(k);
   const g = feilGast(z, F.id), f = g?.feil, st = STATIONEN[F.id], ganz = g ? 'gaeste/' + g.id : 'gef/' + (st.pass || F.id), hier = g ? STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch] : st;
-  t.flamme = R3((t.flamme || 0) + dt); F.lang += dt; k.glut += dt; if (f && f.halt === undefined && !f.frage && !f.liegt && !f.auf) { f.halt = R3(z.t); k.neu(ganz); }
+  t.flamme = R3((t.flamme || 0) + dt); F.lang += dt; k.glut += dt; if (f && f.gebannt === undefined && !f.frage && !f.liegt && !f.auf) { f.gebannt = R3(z.t); k.neu(ganz); }
   if (t.krebs && (F.krebs += dt) > B.krebs) { delete t.krebs; hinunter(k, { raum: hier.raum, x: hier.x, z: hier.z }); k.neu(ganz); k.ereignis('krebsHeiss', { g: g?.id, wo: ganz }); if (g) feilRechnen(k, g); }
   if (z.t - F.gemeldet > 0.11) { F.gemeldet = z.t; if (g) { feilRechnen(k, g, true); nurDas(k, ganz, '/feil', '/teller/flamme'); } else nurDas(k, ganz, '/teller/flamme'); }
   k.lunte -= dt; if ((k.hustet -= dt) <= 0) { husten(k, B); k.ereignis('hustet', { wer: s.id }); } if (k.lunte > 0) return;
@@ -71,7 +71,7 @@ function flamme(k, dt, B) {
 /** Losgelassen, weggegangen oder übergesprungen: Der Gast kommt wieder zu sich und greift nach einem Augenblick weiter zu */
 function flammeAus(k) {
   const z = k.z, F = k.flamme; if (!F) return; k.flamme = null; z.flamme = null; k.neu('flamme'); k.ereignis('flammeAus', { wer: F.wer, lang: R3(F.lang) });
-  for (const g of Object.values(z.gaeste)) if (g.feil?.halt !== undefined) { const f = g.feil; f.seit = R3(f.seit + z.t - f.halt + zahlen(z).nach); delete f.halt; feilRechnen(k, g); }
+  for (const g of Object.values(z.gaeste)) if (g.feil?.gebannt !== undefined) { const f = g.feil; f.seit = R3(f.seit + z.t - f.gebannt + zahlen(z).nach); delete f.gebannt; feilRechnen(k, g); }
 }
 
 // ---------- Wer brennt ----------
@@ -83,7 +83,7 @@ export function kochAnzuenden(k, o, s, wie) {
 }
 function loeschen(k, s, wie, mehr) {
   const z = k.z, B = zahlen(z); Object.assign(s, { brennt: 0, raucht: R3(z.t + B.raucht), fleck: { art: 'russ', bis: R3(z.t + B.russ) } }); if (wie === 'schaum') s.schaum = Math.min(s.schaum, R3(z.t + B.schaum)); if (wie === 'pfuetze') s.steht = k.uhr;
-  delete k.brand[s.id]; k.neu('sp/' + s.id); k.ereignis('brandAus', { wen: s.id, wie, raum: s.raum, ...mehr });
+  delete k.brand[s.id]; k.neu('sp/' + s.id); k.ereignis('brandAus', { wen: s.id, wie, raum: s.raum, text: k.wahl(B.aus[wie]), ...mehr });      // text: damit beide denselben Satz lesen
 }
 /** Sieht dieser Gast diesen Koch? Im selben Raum, oder er steht an der offenen Durchreiche und der Koch dahinter */
 export function sieht(g, s) {
@@ -108,7 +108,7 @@ function brand(k, s, dt, B) {
   if (seit < B.merkt || s.traeger || s.fliegt || s.liegt > 0) return;
   const p = Object.values(z.pfuetzen).find((q) => q.raum === s.raum && q.art !== 'kaese' && weit(q, s) < q.r + 0.1); if (p) { delete z.pfuetzen[p.id]; k.neu('pfuetzen/' + p.id); return loeschen(k, s, 'pfuetze', { x: p.x, z: p.z }); }      // danach ist er nass und der Boden trocken
   const nass = ['spuele', 'becken'].find((id) => STATIONEN[id] && abstand(z, s, id) < B.spuele); if (nass) return loeschen(k, s, 'spuele', { z: nass });
-  const o = k.koeche.find((x) => x !== s && x.raum === s.raum && !x.mini && faengt(z, x) && weit(x, s) < B.weiter); if (o) { loeschen(k, s, 'weiter'); kochAnzuenden(k, o, s, 'weiter'); }      // Fangis: Wen er berührt, dem gehört das Feuer jetzt
+  if (seit < B.weiterAb) return; const o = k.koeche.find((x) => x !== s && x.raum === s.raum && !x.mini && faengt(z, x) && weit(x, s) < B.weiter); if (o) { loeschen(k, s, 'weiter'); kochAnzuenden(k, o, s, 'weiter'); }      // Fangis: Wen er berührt, dem gehört das Feuer jetzt
 }
 
 // ---------- Jedes Bild ----------
