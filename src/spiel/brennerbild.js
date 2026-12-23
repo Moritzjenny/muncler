@@ -1,7 +1,7 @@
 // Der Flambierbrenner im Bild (die Regeln stehen in gemeinsam/brenner.js): die Flamme aus der Düse und auf dem Teller, der Koch, dem die Mütze brennt, was er danach für ein Gesicht macht,
 // das Publikum, das klatscht, und wie es ist, wenn man selbst brennt. Jeder Browser rechnet sich das selbst aus z.flamme, s.brennt, s.raucht und s.fleck; vom Server kommt nur, was geschieht.
 // Die Bühne (welt.js) ruft einrichten, schritt (ganz am Schluss jedes Bilds, wenn Figuren, Hände und Kamera stehen), ereignis und leeren. haupt.js ruft schilder und brennerTipp, streiche.js fragt rennt und lenken.
-import { Color, Euler, Group, Quaternion, Raycaster, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Quaternion, Raycaster, Vector3 } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
 import { datenVon, regeln } from '../gemeinsam/orte/index.js';
@@ -24,12 +24,13 @@ export const brennerTipp = (z, s, t) => (!brennt(s, z.t) || ahnungslos(s, z.t, d
 /** Derselbe Werkstoff, nur geschwärzt: Es ist dasselbe Programm mit einer anderen Farbe, darum stockt nichts */
 const KOHLE = new Map(), geschwaerzt = (m, farbe) => { const k = m.uuid + farbe; if (!KOHLE.has(k)) { const n = m.clone(); n.color.multiply(new Color(farbe)); KOHLE.set(k, n); } return KOHLE.get(k); };
 const schwaerze = (teil, farbe) => teil.traverse((m) => { if (!m.isMesh) return; m.userData.sauber ||= m.material; m.material = farbe ? geschwaerzt(m.userData.sauber, farbe) : m.userData.sauber; });
-/** Russflecken auf Stirn, Backen, Kinn und Nasenspitze: [rechts, hoch, gross]. Ein Strahl von vorn findet, wo die Haut dort ist. Je Koch einmal gerechnet */
-const FLECKEN = [[-0.155, 0.2, 0.05], [0.17, 0.185, 0.056], [0.005, 0.205, 0.034], [0.085, 0.325, 0.046], [-0.105, 0.318, 0.036], [0.1, 0.075, 0.04], [-0.12, 0.09, 0.03], [-0.215, 0.27, 0.036]], RUSS = new Map(), sucher = new Raycaster();
+/** Ein Klecks Russ: ein grosser Fleck und fünf Spritzer, flach wie Papier. Einmal gebaut (beim Einzug, hinter dem Vorhang), danach wird er nur noch aufgelegt: Mitten in der Schicht darf es nichts kosten */
+let klecks = null; const einKlecks = () => (klecks ||= bauen((k) => { k.mit(stoff(0x35302d)); [[0, 0, 1], [0.95, 0.25, 0.5], [-0.7, 0.62, 0.42], [-0.35, -0.85, 0.46], [1.45, -0.3, 0.2], [-1.3, 0.1, 0.17]].forEach(([u, v, g], i) => k.bei(u, v * 0.8, -0.1 * (u * u + v * v), () => { k.mass(g, g * 0.78, 0.2 + g * 0.05); k.kugel(1, i ? 1 : 2, 0.07, i * 7 + 3); })); }));
+/** Wohin damit: Stirn, Backen, Kinn und Nasenspitze: [rechts, hoch, gross]. Ein Strahl von vorn findet, wo die Haut dort ist. Je Koch einmal gerechnet, gleich beim ersten Bild der Schicht */
+const FLECKEN = [[-0.155, 0.2, 0.05], [0.17, 0.185, 0.056], [0.005, 0.205, 0.034], [0.085, 0.325, 0.046], [-0.105, 0.318, 0.036], [0.1, 0.075, 0.04], [-0.12, 0.09, 0.03], [-0.215, 0.27, 0.036]], RUSS = new Map(), sucher = new Raycaster(), M4 = new Matrix4();
 function russ(f) {
-  if (RUSS.has(f.farbe)) return RUSS.get(f.farbe).clone(); f.updateMatrixWorld(true); const l = []; for (const [x, y, r] of FLECKEN) { f.kopf.localToWorld(a.set(x, y, 1)); f.kopf.localToWorld(b.set(x, y, 0)); sucher.set(a, b.sub(a).normalize()); const da = sucher.intersectObject(f.kopf.children[0], true)[0]; if (da) { const p = f.kopf.worldToLocal(da.point.clone()), n = da.face.normal; l.push([p.x, p.y, p.z, Math.atan2(n.x, n.z), Math.asin(eng(n.y, -1)), r]); } }
-  const o = bauen((k) => { k.mit(stoff(0x35302d)); l.forEach(([x, y, z, wy, wx, r], i) => k.bei(x, y, z, () => { k.drehY(wy); k.drehX(-wx); k.drehZ(i * 1.7); for (const [u, v, g] of [[0, 0, 1], [0.95, 0.25, 0.5], [-0.7, 0.62, 0.42], [-0.35, -0.85, 0.46], [1.45, -0.3, 0.2], [-1.3, 0.1, 0.17]]) k.bei(u * r, v * r * 0.8, -((u * r) ** 2 + (v * r) ** 2) * 2.2, () => { k.mass(g, g * 0.78, 0.2 + g * 0.05); k.kugel(r, 2, 0.07, i * 7 + 3); }); })); });
-  o.geometry.userData.geteilt = true; RUSS.set(f.farbe, o); return o.clone();
+  if (RUSS.has(f.farbe)) return RUSS.get(f.farbe).clone(); const K = einKlecks(), l = []; f.updateMatrixWorld(true); FLECKEN.forEach(([x, y, r], i) => { f.kopf.localToWorld(a.set(x, y, 1)); f.kopf.localToWorld(b.set(x, y, 0)); sucher.set(a, b.sub(a).normalize()); const da = sucher.intersectObject(f.kopf.children[0], true)[0], n = da?.face.normal; if (n) l.push(K.geometry.clone().applyMatrix4(M4.compose(f.kopf.worldToLocal(da.point.clone()), q.setFromEuler(eu.set(-Math.asin(eng(n.y, -1)), Math.atan2(n.x, n.z), i * 1.7, 'YXZ')), c.setScalar(r)))); });
+  const g = new BufferGeometry(); for (const k in K.geometry.attributes) { const A = K.geometry.attributes[k], z = new Float32Array(A.array.length * l.length); l.forEach((x, i) => z.set(x.attributes[k].array, i * A.array.length)); g.setAttribute(k, new BufferAttribute(z, A.itemSize)); } g.userData.geteilt = true; const o = K.clone(); o.geometry = g; RUSS.set(f.farbe, o); return o.clone();
 }
 let augenweiss = null; const weiss = () => { if (!augenweiss) { augenweiss = bauen((k) => { k.mit(stoff(0xfffdf6)); for (const s of [-1, 1]) k.bei(s * 0.092, 0.001, 0.212, () => { k.mass(0.05, 0.062, 0.026); k.kugel(1, 2, 0); }); }, false); augenweiss.geometry.userData.geteilt = true; } return augenweiss.clone(); };
 /** Danach: Die Mütze ist verkohlt und in sich zusammengesunken, die Augenbrauen sind weg, im Gesicht ist Russ. stufe: 0 sauber, 1 die Mütze wird braun, 2 durchgebrannt. starrt: Solange es noch raucht, reisst er die Augen auf */
@@ -46,7 +47,7 @@ export class Brennerbild {
   /** Nach jedem Umzug: Er hängt links am goldenen Wagen in zwei Ringen, das Etikett nach vorn, die Düse über dem Tablett */
   einrichten() {
     const w = this.welt; if (!this.F) { this.F = new Flammen(110); w.szene.add(this.F); this.H = new Flammen(30); w.handSzene.add(this.H); }
-    if (!w.luxus.wagen || !regeln(PLAN.id).laden.includes('brenner')) return; const h = (this.halter = new Group()), o = ding('luxus/brenner'); o.scale.setScalar(MASS); h.add(o); h.position.set(-0.45 * (STATIONEN.luxus.breit || 1) - 0.058, 0.71, 0.05); w.luxus.wagen.add(h);
+    if (!regeln(PLAN.id).laden.includes('brenner')) return; einKlecks(); weiss(); if (!w.luxus.wagen) return; const h = (this.halter = new Group()), o = ding('luxus/brenner'); o.scale.setScalar(MASS); h.add(o); h.position.set(-0.45 * (STATIONEN.luxus.breit || 1) - 0.058, 0.71, 0.05); w.luxus.wagen.add(h);
     const ring = bauen((k) => { k.mit(stoff(0xe3ac35, { art: 'metall' })); for (const y of [0.03, 0.12]) k.rohr(Array.from({ length: 15 }, (_, i) => [Math.cos((i / 14) * 6.2832) * 0.051, y, Math.sin((i / 14) * 6.2832) * 0.051]), 0.006, 5); for (const y of [0.05, 0.1]) k.rohr([[0.05, y, 0], [0.075, y, 0]], 0.008, 5); }); ring.position.copy(h.position); w.luxus.wagen.add(ring);
   }
 
@@ -59,11 +60,11 @@ export class Brennerbild {
     const ziel = Z ? eng((Z.heiss + t - Z.seit) / 8) : 0; this.heiss += (ziel - this.heiss) * Math.min(1, dt * (Z ? 7 : 3)); const faucht = this.hust > 0 ? Math.abs(Math.sin(this.t * 47)) : 0, heiss = eng(this.heiss + faucht * 0.55);
     // Wo es brennt: Der Teller unter der Flamme und jeder Teller, den ein brennender Koch trägt. Danach züngelt es noch zwei Sekunden
     if (Z) this.brennend(this.tellerBild(z, Z.z), heiss); let brand = 0;
-    for (const [id, f] of w.figuren) { const x = z.sp[id]; if (x?.da) brand = Math.max(brand, this.koch(dt, z, t, B, id, x, f, id === ich.id, ich)); }
+    for (const [id, f] of w.figuren) { const x = z.sp[id]; if (!RUSS.has(f.farbe)) russ(f); if (x?.da) brand = Math.max(brand, this.koch(dt, z, t, B, id, x, f, id === ich.id, ich)); }
     for (const [o, x] of this.feuer) { const rest = x.bis - this.t; if (rest <= 0) { this.feuer.delete(o); continue; } x.an = Math.min(1, x.an + dt * 3.5); const T = o.haufen ? o : o.children.find((y) => y.haufen); if (T && zuSehen(o, w.szene)) this.tanz(F, T, x.an * Math.min(1, rest / 0.9), x.heiss, 1); }
     // Der Strahl aus der Düse, bei jedem, der ihn in der Hand hat. Brennt er gerade nicht, steht nur ein blaues Flämmchen davor
     let laut = 0; for (const id in z.sp) { const x = z.sp[id]; if (!x.da || x.hand?.art !== 'brenner') continue; const an = Z?.wer === id, f = w.figuren.get(id), eigen = id === ich.id && w.ichSicht && !w.fremdSicht; if (an && f) laut = Math.max(laut, x.raum === w.raum ? (id === ich.id ? 1 : 0.9 / (1 + 0.35 * Math.hypot(x.x - ich.x, x.z - ich.z))) : 0); if (eigen) this.eigener(z, an, heiss, faucht); else if (f?.visible) { f.updateMatrixWorld(true); this.strahl(F, f.hand.children[0]?.children[0], an ? this.tellerBild(z, Z.z) : null, heiss, faucht); } }
-    this.reicht += ((Z?.wer === ich.id ? 1 : 0) - this.reicht) * Math.min(1, dt * 9); for (const o of w.flugbilder.values()) if (o.g.userData.art === 'brenner' && o.g.visible) { o.g.updateMatrixWorld(true); this.strahl(F, o.g.children[0]?.children[0], null, 0.8, 0, 3); }      // auch im Flug brennt er
+    this.reicht += ((Z?.wer === ich.id ? 1 : 0) - this.reicht) * Math.min(1, dt * 9); for (const o of w.flugbilder.values()) if (o.g.userData.art === 'brenner' && o.g.visible) { o.g.updateMatrixWorld(true); this.strahl(F, o.g.children[0]?.children[0], null, 0.8, 0, 3); } else if (o.g.userData.art === 'hummer' && o.g.visible && this.t < this.krebsBis && dt > 0) for (let i = w.teilchen.rate('flk', 40, dt); i > 0; i--) { const p = o.g.position; w.teilchen.matt.dazu({ x: p.x, y: p.y, z: p.z, vx: (Math.random() - 0.5) * 0.2, vy: 0.2 + Math.random() * 0.3, vz: (Math.random() - 0.5) * 0.2, r: 0.02 + Math.random() * 0.025, waechst: 1.8, zeit: 0.7 + Math.random() * 0.6, f: FARBE.SCHWARZ, f2: FARBE.GRAU }); }      // auch im Flug brennt er. Und dem Hummer raucht der Schwanz
     this.selbst(Z?.wer === ich.id); if (this.sprung) this.springen(dt); this.publikum(z); ton.brenner(laut * (faucht ? 0.4 + 0.9 * faucht : 1), heiss); ton.brand(brand); this.laut = laut || brand;
     const hat = s?.hand?.art === 'brenner'; if (hat && !this.hatte) this.erklaeren(); this.hatte = hat;
   }
@@ -102,7 +103,7 @@ export class Brennerbild {
     const russig = s.fleck?.art === 'russ' && s.fleck.bis > t; verrussen(f, russig && !da ? 2 : da && seit > 2 ? 1 : 0, !da && s.raucht > t); if (da && !ahnt) f.panikBis = Math.max(f.panikBis || 0, w.zeit + 0.12);
     if (selbst) { const los = da && !ahnt && !ich.fremd; if (los && !this.rennt) { this.lauf = ich.w; this.vorher = null; } this.rennt = los; this.rudert = los && !s.hand; if (los) { w.wackel = Math.max(w.wackel, 0.36); this.prallen(dt, ich); } this.randAn(eigen ? (da ? (ahnt ? 0.16 : 0.85) : 0) : 0); if (eigen && K.an > 0.05) this.vorAugen(K.an, ich); }
     const hier = s.raum === w.raum; if (f.visible && !f.imHand && (K.an > 0 || s.raucht > t)) {
-      f.updateMatrixWorld(true); f.hut.getWorldPosition(a); const x = a.x, y = a.y, zz = a.z, vx = f.vel[0] * -0.075, vz = f.vel[2] * -0.075; if (K.an > 0) this.muetze(x, y, zz, K.an, vx, vz, f.position);
+      f.updateMatrixWorld(true); f.hut.getWorldPosition(a); const x = a.x, y = a.y, zz = a.z, vx = f.vel[0] * -0.075, vz = f.vel[2] * -0.075; if (K.an > 0) this.muetze(x, y, zz, K.an, vx, vz, f.position, w.ichSicht ? eng((w.kamera.position.distanceTo(a) - 0.45) / 0.5, 0.12) : 1);      // steht er einem vor der Nase, sieht man durch die Flammen hindurch
       if (dt > 0) { const n = da && !ahnt ? 15 : da ? 4 : 11; for (let i = T.rate('fl' + id, n, dt); i > 0; i--) T.matt.dazu({ x: x + vx * 0.6 + (Math.random() - 0.5) * 0.16, y: y + (da ? 0.75 * K.an : 0.2), z: zz + vz * 0.6 + (Math.random() - 0.5) * 0.16, vx: vx * 1.2, vy: 0.55 + Math.random() * 0.5, vz: vz * 1.2, r: (da ? 0.055 : 0.032) * (0.7 + Math.random() * 0.7), waechst: 1.6, zeit: 0.9 + Math.random() * 0.9, f: FARBE.SCHWARZ, f2: FARBE.GRAU }); if (da && T.rate('fg' + id, 16 * K.an, dt)) T.hell.dazu({ x: x + (Math.random() - 0.5) * 0.4, y: y + 0.3, z: zz + (Math.random() - 0.5) * 0.4, vx: vx * 2 + (Math.random() - 0.5) * 0.8, vy: 0.8 + Math.random() * 1.2, vz: vz * 2 + (Math.random() - 0.5) * 0.8, g: -0.6, r: 0.008 + Math.random() * 0.012, zeit: 0.4 + Math.random() * 0.6, f: FARBE.GELB, f2: FARBE.ROT }); }      // Rauchfahne und Funken
     }
     // Was er trägt, brennt mit. Alle paar Augenblicke sieht man es dem Essen auch an, ohne dass der Teller jedes Mal neu gebaut wird
@@ -112,9 +113,9 @@ export class Brennerbild {
     return !hier ? 0 : selbst ? 1 : 1 / (1 + 0.3 * Math.hypot(s.x - ich.x, s.z - ich.z));
   }
   /** Die brennende Mütze: eine grosse Flamme, ringsum kleine, und alles weht nach hinten weg. an: so gross (über 1: Sie schlägt gerade hoch) */
-  muetze(x, y, z, an, wx, wz, fuss) {
-    const F = this.F, r = 0.24 * (0.35 + 0.65 * Math.min(1, an)), k = Math.min(1, Math.max(0, an - 0.25) * 2.2), tief = 0.13 + 0.14 * (1 - k); F.hof(x, y + 0.35, z, 1.05 * an, 1, 0.5); F.boden(fuss.x, 0.025, fuss.z, 1.5 * an, 1, 0.5); F.zunge(x, y + tief, z, 0.98 * an, 0.44 * an, 1, wx * 1.5, wz * 1.5, 0.77);
-    if (k > 0.05) for (let i = 0; i < 7; i++) { const w = i * 0.898 + 0.4, cx = Math.cos(w), cz = Math.sin(w); F.zunge(x + cx * r, y + 0.03 + (i % 2) * 0.05, z + cz * r, (0.44 + (i % 3) * 0.1) * an * k, 0.2 * an, 1, cx * 0.08 + wx, cz * 0.08 + wz, i * 0.37 + 0.2); }
+  muetze(x, y, z, an, wx, wz, fuss, deckt = 1) {
+    const F = this.F, r = 0.24 * (0.35 + 0.65 * Math.min(1, an)), k = Math.min(1, Math.max(0, an - 0.25) * 2.2), tief = 0.13 + 0.14 * (1 - k); F.hof(x, y + 0.35, z, 1.05 * an, 1, 0.5 * deckt); F.boden(fuss.x, 0.025, fuss.z, 1.5 * an, 1, 0.5); F.zunge(x, y + tief, z, 0.98 * an, 0.44 * an, 1, wx * 1.5, wz * 1.5, 0.77, deckt);
+    if (k > 0.05) for (let i = 0; i < 7; i++) { const w = i * 0.898 + 0.4, cx = Math.cos(w), cz = Math.sin(w); F.zunge(x + cx * r, y + 0.03 + (i % 2) * 0.05, z + cz * r, (0.44 + (i % 3) * 0.1) * an * k, 0.2 * an, 1, cx * 0.08 + wx, cz * 0.08 + wz, i * 0.37 + 0.2, deckt); }
   }
   /** Man selbst brennt, in der Ich-Sicht: Von oben züngelt es ins Bild, am Rand mehr als in der Mitte, und der Boden rundherum leuchtet */
   vorAugen(an, ich) {
@@ -155,6 +156,8 @@ export class Brennerbild {
   schilder(l, z) {
     const w = this.welt; if (!hatBrenner(z)) return; for (const [id, f] of w.figuren) { const s = z.sp[id], t = s?.hand; if (t?.art !== 'teller' || !(t.flamme > 0.3) || !brennt(s, z.t)) continue; let p = null; if (f.visible) { f.hand.getWorldPosition(a); p = w.schirm(a.x, a.y - 0.12, a.z); } else if (id === w.draht.ich.id && w.ichSicht) p = { x: w.b * 0.62, y: w.h * 0.66 }; l.push({ id: 'fl' + id, p, klasse: 'feil-mal fl-mal', text: `× ${flammMal(z, t).toFixed(1)}` }); }
   }
+  /** Wo «Flambieren» steht: in der Ich-Sicht am Teller, von oben unter den Füssen. Sonst läge der Knopf über dem Gesicht des Gasts oder über dem Preis. Am Handy steht es schon auf dem grossen Knopf */
+  knopf(z, id) { const w = this.welt, i = w.draht.ich; if (w.draht.ui.touch && w.ichSicht) return { x: 0, y: 0, weg: true }; const T = w.ichSicht && this.tellerBild(z, id); if (T) T.getWorldPosition(a); const p = !w.ichSicht ? w.schirm(i.x, 0, i.z) : T && w.schirm(a.x, a.y + 0.05, a.z); return p && { x: eng(p.x, 130, w.b - 130), y: w.ichSicht ? eng(p.y, w.h * 0.5, w.h * 0.88) : Math.min(p.y + 44, w.h - 60) }; }
   /** Das erste Mal, danach nie wieder */
   erklaeren() { const { ui, ladenLassen, merken } = this.welt.draht; if (ladenLassen('brennerGelernt', 0)) return; merken('brennerGelernt', 1); ui.ansageText('Der Flambierbrenner', `Vor einem Teller ${ui.touch ? 'den grossen Knopf' : 'E'} gedrückt halten: Er wird immer teurer. Irgendwann brennt dann jemand.`, 7, null, true); }
 
@@ -162,20 +165,20 @@ export class Brennerbild {
   ereignis(m, stand) {
     const w = this.welt, D = w.draht, z = stand.z; if (!D || !z?.sp) return; const { ton, ui, ich } = D, T = w.teilchen, name = (id) => z.sp[id]?.name || 'Jemand', drueben = (r) => (r && r !== w.raum ? r : null), f = w.figuren.get(m.wen ?? m.wer), mich = m.wen === ich.id, raum = m.raum || z.sp[m.wer]?.raum, eigen = w.ichSicht && !w.fremdSicht;
     switch (m.e) {
-      case 'flamme': ton.klang('zuendet', m.wer === ich.id ? 0.9 : 0.6, drueben(raum)); break;
+      case 'flamme': ton.klang('zuendet', m.wer === ich.id ? 0.9 : 0.6, drueben(raum)); if (m.wer === ich.id && ui.touch) ui.erklaert(); break;      // Am Handy liegt die Erklärkarte sonst über dem Preis
       case 'flammeAus': if (!drueben(raum)) ton.klang('pff', 0.4); break;
       case 'hustet': this.hust = 0.45; ton.klang('hust', m.wer === ich.id ? 1 : 0.7, drueben(raum)); if (m.wer === ich.id) w.wackel = Math.max(w.wackel, 0.24); break;
-      case 'krebsHeiss': ton.klang('zisch', 0.6); ton.klang('kreisch', 0.5); ui.meldung('Dem Hummer wird es zu heiss. Er rennt heim.', 'warnung'); break;
+      case 'krebsHeiss': this.krebsBis = this.t + 2.2; ton.klang('zisch', 0.6); ton.klang('kreisch', 0.5); ui.meldung('Dem Hummer wird es zu heiss. Er rennt heim.', 'warnung'); break;
       case 'brand': {
-        const selbst = m.wen === m.wer, B = datenVon(z.ort).BRENNER; ton.klang('wuff', mich || m.wer === ich.id ? 1 : 0.75, drueben(m.raum));
+        const selbst = m.wen === m.wer, B = datenVon(z.ort).BRENNER; ui.erklaert(); ton.klang('wuff', mich || m.wer === ich.id ? 1 : 0.75, drueben(m.raum));
         if (m.wie === 'springt') { const o = this.duese(m.wer, a); if (o) this.sprung = { t: 0, wen: m.wen, von: a.clone() }; } else if (f?.visible) { f.hut.getWorldPosition(a); T.puff(a.x, a.y + 0.2, a.z, 7, FARBE.ORANGE, 0.9); }
         const text = selbst ? `${name(m.wen)} flambiert sich selbst.` : { springt: `Die Flamme springt über: ${name(m.wen)} brennt.`, streich: `${name(m.wer)} flambiert ${name(m.wen)}.`, wurf: `${name(m.wer)} trifft ${name(m.wen)} mit dem Brenner.`, weiter: `${name(m.wer)} gibt das Feuer weiter an ${name(m.wen)}.` }[m.wie];
-        if (!mich) ui.meldung(text, m.wer === ich.id ? 'gut' : ''); else setTimeout(() => { if (brennt(stand.selbst, stand.z?.t)) ui.meldung(Object.values(z.sp).filter((x) => x.da).length > 1 ? 'Deine Mütze brennt! Wasser löscht sie, oder gib das Feuer weiter.' : 'Deine Mütze brennt! Wasser löscht sie.', 'schlecht'); }, B.merkt * 1000 + 250); break;      // Wer brennt, erfährt es als Letzter
+        if (!mich) ui.meldung(text, m.wer === ich.id ? 'gut' : ''); else setTimeout(() => { if (brennt(stand.selbst, stand.z?.t)) ui.meldung(Object.values(z.sp).filter((x) => x.da).length > 1 ? 'Deine Mütze brennt! Wasser löscht sie, oder gib das Feuer weiter.' : 'Deine Mütze brennt! Wasser löscht sie.', 'schlecht'), (this.warnung = document.getElementById('meldungen')?.lastChild); }, B.merkt * 1000 + 250); break;      // Wer brennt, erfährt es als Letzter
       }
       case 'brandAus': {
         const st = STATIONEN[m.z], ort = st || (m.x !== undefined ? m : f?.position), nass = m.wie === 'spuele' || m.wie === 'pfuetze', r = drueben(m.raum); ton.klang(m.wie === 'zeit' ? 'pff' : m.wie === 'weiter' ? 'klatsch' : 'zisch', m.wie === 'weiter' ? 0.5 : 1, r); if (nass) ton.klang('platsch', 1, r);
         if (!r && ort) { const y = st ? st.h + 0.1 : 0.25; if (nass) T.spritzer(ort.x, y, ort.z, FARBE.WASSER, 42, 1.9); if (m.wie !== 'weiter') for (let i = 0; i < (nass ? 26 : 12); i++) { const u = Math.random() * 6.28, p = f?.position || ort; T.dampf.dazu({ x: p.x + Math.cos(u) * 0.14, y: 1.35 + Math.random() * 0.3, z: p.z + Math.sin(u) * 0.14, vx: Math.cos(u) * (0.2 + Math.random() * 0.7), vy: 0.5 + Math.random() * 1.1, vz: Math.sin(u) * (0.2 + Math.random() * 0.7), brems: 1.6, r: 0.06 + Math.random() * 0.09, waechst: 1.7, zeit: 0.8 + Math.random() * 1.1, f: FARBE.WEISS, f2: FARBE.HELL }); } }
-        if (f) { f.panikBis = 0; f.staunBis = w.zeit + 1.1; } if (mich) { if (nass || m.wie === 'zeit') ui.ruf(nass ? 'Zisch!' : 'Aus.'); if (nass) w.wackel = Math.max(w.wackel, 0.5); } if (m.text) setTimeout(() => { ui.blase('s:' + m.wen, m.text, 2.4); if (mich && eigen) ui.meldung(`Du: «${m.text}»`); ton.rede('koch' + (z.sp[m.wen]?.farbe ?? 0), m.text, r || 'nah', 0.5); }, 550); break;
+        if (f) { f.panikBis = 0; f.staunBis = w.zeit + 1.1; } if (mich) { this.warnung?.remove(); this.warnung = null; if (nass || m.wie === 'zeit') ui.ruf(nass ? 'Zisch!' : 'Aus.'); if (nass) w.wackel = Math.max(w.wackel, 0.5); } if (m.text) setTimeout(() => { ui.blase('s:' + m.wen, m.text, 2.4); if (mich && eigen) ui.meldung(`Du: «${m.text}»`); ton.rede('koch' + (z.sp[m.wen]?.farbe ?? 0), m.text, r || 'nah', 0.5); }, 550); break;
       }
       case 'brandBringt': ton.klang('gut', 0.8); if (mich) ui.ruf('Flambiert serviert!'); { const g = w.gaeste.get(m.g); if (g?.visible) T.sterne(g.position.x, 1.5, g.position.z, 14); } break;
       case 'applaus': ton.klang('applaus', 0.9, drueben(m.raum), m.g.length); if (m.n) { ton.klang('geld', 0.7); this.batzen(m.g, m.n); } m.g.forEach((id, i) => { this.klatscht.set(id, w.zeit + 2.3 + (i % 3) * 0.4); const g = w.gaeste.get(id); if (g) { g.staunBis = 0; g.freutBis = w.zeit + 2.3; } }); break;

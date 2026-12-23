@@ -56,6 +56,11 @@ export class Flammen extends Mesh {
   boden(x, y, z, r, heiss, deckt) { this.dazu(x, y, z, 0.7, 0, 1, 0, r, heiss, deckt, 3); }
   fertig() { this.visible = this.n > 0; this.geometry.instanceCount = this.n; if (!this.n) return; for (const k of ['ort', 'achse', 'wie']) this.geometry.attributes[k].needsUpdate = true; }
 }
+/** Auf dem Foto in der Zeitung brennt der flambierte Teller noch. Es sind immer dieselben Flammen, sie ziehen von Bild zu Bild um */
+let fotoFeuer = null;
+export function fotoFlammen(t) {
+  const F = (fotoFeuer ||= new Flammen(9)), L = [...t.haufen.netze.values()], h = t.haufen.position; F.leeren(); for (let i = 0; i < 7; i++) { const p = L.length ? L[(i * 5) % L.length].position : NULL, w = i * 2.4, r = i < L.length ? 0.015 : 0.05; F.zunge(h.x + p.x + Math.cos(w) * r, h.y + p.y + 0.02, h.z + p.z + Math.sin(w) * r, i ? 0.17 + (i % 3) * 0.05 : 0.33, i ? 0.062 : 0.1, 1, Math.sin(i) * 0.02, 0, i * 0.31 + 0.13); } F.hof(h.x, h.y + 0.07, h.z, 0.3, 1, 0.35); F.fertig(); t.add(F);
+}
 
 // ---------- Der Brenner selbst ----------
 /** Wo im Modell die Flamme herauskommt, und wohin. MASS: In echt passte er in eine Faust, so gross erkennt man ihn auch quer durch die Küche */

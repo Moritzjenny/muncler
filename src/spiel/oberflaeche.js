@@ -94,7 +94,7 @@ export class Oberflaeche {
 
   // ---------- Knöpfe beim Ziel ----------
   knoepfe(p, aktionen, daumen = p ? aktionen : []) {      // daumen: was am Handy auf den zwei grossen Knöpfen steht
-    const k = $('knoepfe'), sig = p ? aktionen.map((a) => a.a + a.text + (a.taste || '')).join('|') : ''; if (sig !== this.knopfSig) { this.knopfSig = sig; k.classList.toggle('da', !!sig); if (sig) k.replaceChildren(...aktionen.slice(0, 4).map((a, i) => { const b = E('button'); b.append(E('kbd', '', a.taste || TASTEN[i]), E('span', '', a.text)); b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.klick?.(a, true); }; b.onpointerup = b.onpointerleave = () => this.klick?.(a, false); return b; })); }
+    const k = $('knoepfe'), sig = p && !p.weg ? aktionen.map((a) => a.a + a.text + (a.taste || '')).join('|') : ''; if (sig !== this.knopfSig) { this.knopfSig = sig; k.classList.toggle('da', !!sig); if (sig) k.replaceChildren(...aktionen.slice(0, 4).map((a, i) => { const b = E('button'); b.append(E('kbd', '', a.taste || TASTEN[i]), E('span', '', a.text)); b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.klick?.(a, true); }; b.onpointerup = b.onpointerleave = () => this.klick?.(a, false); return b; })); }
     if (p) k.style.transform = `translate(-50%, -100%) translate(${Math.max(90, Math.min(innerWidth - 90, p.x)).toFixed(0)}px, ${Math.max(90, Math.min(innerHeight - 60, p.y)).toFixed(0)}px)`;
     if (this.touch) { const [a, b] = daumen; this.daumen('t-eins', a); this.daumen('t-zwei', b); }
   }

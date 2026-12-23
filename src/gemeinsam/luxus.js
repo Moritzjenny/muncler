@@ -138,7 +138,11 @@ export function hinunter(k, o) {
 /** Er nimmt den Teller, und der Hummer sitzt noch darauf: Er wird gezwickt, und der Hummer fliegt im Bogen zurück in die Küche */
 export function luxusVerkauft(k, g) {
   const t = g.teller, z = k.z; if (!t?.krebs) return; delete t.krebs; const an = g.schiene && !g.sitzt ? g.platz : g.tisch, st = STATIONEN[an]; if (istKind(z, g)) { k.sagt(g, k.wahl(zahlen(z).hummer.kindSagt), 2.8); return hinunter(k, { raum: st.raum, x: st.x, z: st.z }); }      // Kinder zwickt er nicht
-  k.sagt(g, k.wahl(zahlen(z).hummer.zwicktSagt), 2.8); g.panisch = true; k.ereignis('gezwickt', { g: g.id });
+  k.sagt(g, k.wahl(zahlen(z).hummer.zwicktSagt), 2.8); g.panisch = true; k.ereignis('gezwickt', { g: g.id }); krebsFliegt(k, g, st);
+}
+/** Vom Teller dieses Gasts im Bogen zurück in die Küche. st: wo der Teller steht */
+export function krebsFliegt(k, g, st) {
+  const z = k.z; delete g.teller.krebs;
   if (st.raum !== 'k') return hinunter(k, { raum: 's', x: st.x, z: st.z });      // am Tisch hüpft er nur hinunter: Quer durch den Saal fliegend träfe er den Nächsten
   const nah = k.koeche.filter((s) => s.raum === 'k').sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0], m = [(RAUM.k.x0 + RAUM.k.x1) / 2 - st.x, (RAUM.k.z0 + RAUM.k.z1) / 2 - st.z], w = Math.atan2(m[0], m[1]) + (k.r() - 0.5) * 0.7, v = 2.1 + k.r() * 0.9, f = { id: k.id(), ding: { art: 'hummer' }, raum: 'k', x: st.x + Math.sin(w) * 0.2, y: 1.32, z: st.z + Math.cos(w) * 0.2, vx: Math.sin(w) * v, vy: 3.9, vz: Math.cos(w) * v, von: nah?.id ?? null, t: 0 };      // von: Über den, der davorsteht, fliegt er hinweg. Wer dahinter steht, fängt ihn oder wird gezwickt
   k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, wer: null });

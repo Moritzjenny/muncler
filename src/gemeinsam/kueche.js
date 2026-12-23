@@ -623,12 +623,12 @@ export class Kueche {
   /** Geworfenes trifft jemanden, der keine Hand frei hat: Essen und Wein geben einen Fleck, Schweres haut um, der Hummer beisst sich fest */
   treffen(f, o) {
     const z = this.z, d = f.ding, von = z.sp[f.von], p = freihalten(f.raum, { x: o.x + Math.sign(f.vx) * 0.3, z: o.z + Math.sign(f.vz) * 0.3 }, 0.2);
-    if (d.art === 'hummer') this.zwicken(o); else if (d.art === 'brenner' && kochAnzuenden(this, o, von, 'wurf')) this.fallen({ raum: f.raum, id: f.von }, d, p.x, p.z);
+    const heiss = (d.art === 'brenner' && kochAnzuenden(this, o, von, 'wurf')) || undefined; if (d.art === 'hummer') this.zwicken(o); else if (heiss) this.fallen({ raum: f.raum, id: f.von }, d, p.x, p.z);
     else {
       if (d.art === 'stuecke' || (d.art === 'wein' && d.rest > 0)) { o.fleck = { art: d.art === 'wein' ? 'wein' : d.teile[0]?.z || 'sauce', bis: R3(z.t + D.STREICH.fleck) }; this.neu('sp/' + o.id); }
       this.fallen({ raum: f.raum, id: f.von }, d, p.x, p.z); if (['teller', 'loescher', 'mopp', 'geraet'].includes(d.art)) this.hinfallen(o, 'umgehauen', f.vx * 0.35, f.vz * 0.35);
     }
-    this.streich('klatsch', von && von !== o ? von : null, o, { ding: d.art, zutat: d.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
+    this.streich('klatsch', von && von !== o ? von : null, o, { ding: d.art, heiss, zutat: d.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
   }
 
   // ---------- Wein ----------

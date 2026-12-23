@@ -11,7 +11,7 @@ import { regeln, datenVon } from './orte/index.js';
 import { STREICHE } from './daten.js';
 import { hatGeraet, abstand } from './aktionen.js';
 import { feilGast, feilRechnen, istKind } from './feilschen.js';
-import { tellerBei, hinunter } from './luxus.js';
+import { tellerBei, hinunter, krebsFliegt } from './luxus.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text }), weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const zahlen = (z) => datenVon(z.ort).BRENNER, zwischen = ([a, b], u) => a + (b - a) * u;
@@ -63,7 +63,7 @@ function flamme(k, dt, B) {
   const z = k.z, F = k.flamme, s = z.sp[F.wer], t = s?.da && s.hand?.art === 'brenner' && k.uhr <= F.bis && !s.mini && !(s.liegt > 0) && !s.traeger && !s.fliegt && !brennt(s, z.t) && abstand(z, s, F.id) <= 2.2 ? flammbar(z, F.id) : null; if (!t) return flammeAus(k);
   const g = feilGast(z, F.id), f = g?.feil, st = STATIONEN[F.id], ganz = g ? 'gaeste/' + g.id : 'gef/' + (st.pass || F.id), hier = g ? STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch] : st;
   t.flamme = R3((t.flamme || 0) + dt); F.lang += dt; k.glut += dt; if (f && f.gebannt === undefined && !f.frage && !f.liegt && !f.auf) { f.gebannt = R3(z.t); k.neu(ganz); }
-  if (t.krebs && (F.krebs += dt) > B.krebs) { delete t.krebs; hinunter(k, { raum: hier.raum, x: hier.x, z: hier.z }); k.neu(ganz); k.ereignis('krebsHeiss', { g: g?.id, wo: ganz }); if (g) feilRechnen(k, g); }
+  if (t.krebs && (F.krebs += dt) > B.krebs) { if (g && hier.raum === 'k') krebsFliegt(k, g, hier); else { delete t.krebs; hinunter(k, { raum: hier.raum, x: hier.x, z: hier.z }); } k.neu(ganz); k.ereignis('krebsHeiss', { g: g?.id, wo: ganz }); if (g) feilRechnen(k, g); }
   if (z.t - F.gemeldet > 0.11) { F.gemeldet = z.t; if (g) { feilRechnen(k, g, true); nurDas(k, ganz, '/feil', '/teller/flamme'); } else nurDas(k, ganz, '/teller/flamme'); }
   k.lunte -= dt; if ((k.hustet -= dt) <= 0) { husten(k, B); k.ereignis('hustet', { wer: s.id }); } if (k.lunte > 0) return;
   const o = k.koeche.filter((x) => x !== s && x.raum === s.raum && faengt(z, x) && weit(x, s) < B.springt).sort((a, b) => weit(a, s) - weit(b, s))[0] || s; flammeAus(k); k.lunte = null; k.glut = 0; kochAnzuenden(k, o, s, 'springt');
@@ -130,5 +130,5 @@ export function brennerZeile(k) {
 /** Wohin mit ihm, wenn ihn schon jemand in der Hand hat: zum nächsten Teller, dem noch Feuer fehlt, sonst an den Wagen */
 export function brennerAufgabe(z, dazu) {
   const zu = (id) => { const t = flammbar(z, id); return !!t && !(t.flamme >= zahlen(z).genug); }, g = Object.values(z.gaeste).find((x) => x.feil && zu(x.schiene && !x.sitzt ? x.platz : x.tisch)), p = PLAN.PASS.find(zu);
-  if (g) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'flammen', `Den Teller von ${g.name} flambieren: Taste gedrückt halten`, 'flamme'); else if (p) dazu(p, 'flammen', 'Den fertigen Teller flambieren: Taste gedrückt halten', 'flamme'); else dazu('luxus', 'zurueck', 'Brenner zurückhängen', 'weg');
+  if (g) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'flammen', `Den Teller von ${g.name} flambieren`, 'flamme'); else if (p) dazu(p, 'flammen', 'Den fertigen Teller flambieren', 'flamme'); else dazu('luxus', 'zurueck', 'Brenner zurückhängen', 'weg');
 }
