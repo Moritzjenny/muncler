@@ -51,6 +51,33 @@ Die Fragen: Lachen zwei Leute über denselben Augenblick? Und spielt man gleich 
 
 `src/gemeinsam/proben/stille.js` und `src/spiel/proben/stille.js` sind ein Baustein: Jeder Versuch kann die Stille mit drei Zeilen übernehmen.
 
+## Versuch 3: Halten Sie mal!
+
+**Die Torte ist nicht gekommen. Auf dem Tortenwagen steht ein Topf heisser Kartoffeln, und wer höflich ist, hält eine.**
+Die Frage: Rufen zwei Leute einander lachend «Noch eine Hand!» und «Jetzt!» zu, während eine pfeifende Kartoffel von selbst durch die
+Hochzeitsgesellschaft wandert?
+
+- Schauplatz ist das Festzelt der Hochzeit am See, die Küche bleibt zu. Jeder Koch hat von der ersten Sekunde an eine Kartoffel in der Hand.
+- **Jede Gästehand verdoppelt den Preis:** 1, 2, 4 und so weiter bis 512 Franken. Wer freie Hände hat, sagt nie Nein. Er macht todernst einen einzigen Schnitt
+  mit der Handkante und drückt sie dem Nächsten in die Hand, auch einem Koch. Kochhände zählen nicht.
+- **Verkaufen können nur die Köche,** und nur dem, der gerade Hunger hat: zu zweit alle zehn Sekunden einer, höchstens zwei zugleich. E gibt, nimmt ab und hebt
+  auf, Q wirft. Ein Wurf findet freie Hände bis vier Meter weit, Hungrige zuerst.
+- **Ab 64 Franken pfeift sie** und platzt mit 5, 10, 15, 20 Prozent je Sekunde, bei 1024 sofort, ob sie jemand hält, ob sie fliegt oder am Boden liegt. Ein Koch
+  kommt damit kaum vom Fleck und hält sie höchstens anderthalb Sekunden: Er muss werfen.
+- **Platzt sie,** sind alle im Umkreis von 1,7 Metern voll Kartoffelstock. Verloren ist nur diese Kartoffel. In der Pfütze rutschen die Gäste aus, ihre
+  Kartoffel fliegt davon, und der Nächste hebt sie auf.
+- Die Kartoffel der Braut platzt immer nach sieben Sekunden vor aller Augen. So hat jeder das ganze Spiel einmal gesehen, bevor er etwas tun muss.
+- Unterwegs ist eine Kartoffel mehr, als Köche da sind, und jede Minute kommt eine dazu. Der Topf wirft sie von selbst dem zu, der leere Hände hat. Die Braut
+  wirft ihre rückwärts über die Schulter, und bei 2:00 kommt Tuba-Toni und schiesst seine aus der Tuba auf den nächsten Koch.
+- Eine Runde dauert vier Minuten. Bei 3:36 kommt die Fotografin, alle stellen sich auf, und bei 4:00 («KAR-TOF-FEL!») platzt, was noch unterwegs ist. In die
+  Kamera schauen auch die Köche, wo immer sie gerade stehen. Das echte Hochzeitsfoto dieser Runde steht danach in der Zeitung, und «Nochmals!» fängt sofort
+  wieder an.
+- Durchgerechnet mit Blechköchen (je 24 Runden). Zu zweit, je nachdem, ab wann sie verkaufen: ab 16 Franken 2000 Franken und 23 Pannen in der Minute, ab 128
+  Franken 3600 und 26, ab 256 Franken 4400 und 30, ab 512 Franken 3200 und 34. Wer nur austeilt, verdient 370 Franken und richtet am meisten an (35), wer gar
+  nichts tut, sieht immer noch 13. Allein sind es 2000 Franken und 18 Pannen, zu dritt 30 Pannen und zu viert 36. Ob es lustig ist, sagt das nicht.
+- Woran man zuerst dreht (alles in `H` oben in der Datei): Steht man zu oft mit leeren Händen da, `fern` kleiner, dann drücken einem die Gäste öfter eine in die
+  Hand. Fühlt sich das Trippeln wie ein Ruckeln an, `schwer` von 0,3 auf 0,6. Ist es am Schluss zu viel aufs Mal, bei `mehr` die Kartoffel bei 3:00 weglassen.
+
 ## Einen Versuch bauen
 
 1. `src/gemeinsam/proben/<name>.js`: `versuch(ORT, { id: 'probe-<name>', name, art, kurz, ankunft, speisen, haken, regeln, daten })`. `haken` lenkt einzelne
