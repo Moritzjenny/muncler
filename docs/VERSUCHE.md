@@ -57,7 +57,8 @@ Die Fragen: Lachen zwei Leute über denselben Augenblick? Und spielt man gleich 
 Die Frage: Rufen zwei Leute einander lachend «Noch eine Hand!» und «Jetzt!» zu, während eine pfeifende Kartoffel von selbst durch die
 Hochzeitsgesellschaft wandert?
 
-- Schauplatz ist das Festzelt der Hochzeit am See, die Küche bleibt zu. Jeder Koch hat von der ersten Sekunde an eine Kartoffel in der Hand.
+- Schauplatz ist das Festzelt der Hochzeit am See, die Küche bleibt zu («Dahinter suchen sie noch die Torte»). Jeder Koch hat von der ersten Sekunde an eine
+  Kartoffel in der Hand. Von oben gesehen steht «Du» über dem eigenen Koch.
 - **Jede Gästehand verdoppelt den Preis:** 1, 2, 4 und so weiter bis 512 Franken. Wer freie Hände hat, sagt nie Nein. Er macht todernst einen einzigen Schnitt
   mit der Handkante und drückt sie dem Nächsten in die Hand, auch einem Koch. Kochhände zählen nicht.
 - **Verkaufen können nur die Köche,** und nur dem, der gerade Hunger hat: zu zweit alle zehn Sekunden einer, höchstens zwei zugleich. E gibt, nimmt ab und hebt
@@ -70,11 +71,16 @@ Hochzeitsgesellschaft wandert?
 - Unterwegs ist eine Kartoffel mehr, als Köche da sind, und jede Minute kommt eine dazu. Der Topf wirft sie von selbst dem zu, der leere Hände hat. Die Braut
   wirft ihre rückwärts über die Schulter, und bei 2:00 kommt Tuba-Toni und schiesst seine aus der Tuba auf den nächsten Koch.
 - Eine Runde dauert vier Minuten. Bei 3:36 kommt die Fotografin, alle stellen sich auf, und bei 4:00 («KAR-TOF-FEL!») platzt, was noch unterwegs ist. In die
-  Kamera schauen auch die Köche, wo immer sie gerade stehen. Das echte Hochzeitsfoto dieser Runde steht danach in der Zeitung, und «Nochmals!» fängt sofort
-  wieder an.
+  Kamera schauen auch die Köche, wo immer sie gerade stehen, und wer vor den andern steht, geht in die Hocke. Das echte Hochzeitsfoto dieser Runde steht
+  danach in der Zeitung, und «Nochmals!» fängt sofort wieder an.
+- Titel gibt es für das, was man hier wirklich tut: Kartoffeln andrehen («Oberlügner»), sie Gästen zuwerfen («Schrecken des Speisesaals») und in der Nähe
+  stehen, wenn eine platzt («Blitzableiter»).
+- Von den Köchen halten die Gäste Abstand und reichen ihnen die Kartoffel auf Armlänge: Sonst füllte in der Ich-Sicht ein einziger Kopf das ganze Bild. Aus
+  demselben Grund rücken sich zwei Köche dort nicht auf die Nase.
 - Durchgerechnet mit Blechköchen (je 24 Runden). Zu zweit, je nachdem, ab wann sie verkaufen: ab 16 Franken 2000 Franken und 23 Pannen in der Minute, ab 128
-  Franken 3600 und 26, ab 256 Franken 4400 und 30, ab 512 Franken 3200 und 34. Wer nur austeilt, verdient 370 Franken und richtet am meisten an (35), wer gar
-  nichts tut, sieht immer noch 13. Allein sind es 2000 Franken und 18 Pannen, zu dritt 30 Pannen und zu viert 36. Ob es lustig ist, sagt das nicht.
+  Franken 4000 und 26, ab 256 Franken 4300 und 29, ab 512 Franken 3000 und 33. Wer nur austeilt, verdient 270 Franken und richtet am meisten an (35), wer gar
+  nichts tut, sieht immer noch 13. Verkauft wird ab 128 Franken: Dann sind es allein 2300 Franken und 20 Pannen, zu dritt 4300 und 35, zu viert 4500 und 42.
+  Ob es lustig ist, sagt das nicht.
 - Woran man zuerst dreht (alles in `H` oben in der Datei): Steht man zu oft mit leeren Händen da, `fern` kleiner, dann drücken einem die Gäste öfter eine in die
   Hand. Fühlt sich das Trippeln wie ein Ruckeln an, `schwer` von 0,3 auf 0,6. Ist es am Schluss zu viel aufs Mal, bei `mehr` die Kartoffel bei 3:00 weglassen.
 
