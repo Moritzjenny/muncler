@@ -31,7 +31,7 @@ function wo(x) {
 }
 
 test('Der goldene Wagen steht dort, wo man ihn mitnehmen kann, und niemand kommt nicht mehr an ihm vorbei', () => {
-  for (const o of LEITER) { const mit = regeln(o.id).laden.includes('kiste') && o.id !== FINALE; amOrt(o.id); assert.equal(!!STATIONEN.luxus, mit, o.id); if (!mit) continue; const q = STATIONEN.luxus; assert.ok([0, 1, 2, 3, 4, 5, 6, 7].some((i) => { const p = { x: q.x + Math.sin(i * 0.785) * 0.85, z: q.z + Math.cos(i * 0.785) * 0.85 }, f = freihalten('k', { ...p }, 0.27); return Math.hypot(f.x - p.x, f.z - p.z) < 0.05; }), o.id + ': davor ist Platz'); } amOrt(FINALE);
+  for (const o of LEITER) { const mit = regeln(o.id).laden.some((g) => ['kiste', 'brenner'].includes(g)); amOrt(o.id); assert.equal(!!STATIONEN.luxus, mit, o.id); if (!mit) continue; const q = STATIONEN.luxus; assert.ok([0, 1, 2, 3, 4, 5, 6, 7].some((i) => { const p = { x: q.x + Math.sin(i * 0.785) * 0.85, z: q.z + Math.cos(i * 0.785) * 0.85 }, f = freihalten('k', { ...p }, 0.27); return Math.hypot(f.x - p.x, f.z - p.z) < 0.05; }), o.id + ': davor ist Platz'); } amOrt(FINALE);
   for (const was of ['kiste', 'hobel']) assert.ok(GERAETE[was].preis > 0 && GERAETE[was].macke);
 });
 test('Allererste Schicht: Eine falsch gelieferte Kiste kommt, geht von selbst auf, und er hängt am Nächstbesten, danach läuft er heim', () => {

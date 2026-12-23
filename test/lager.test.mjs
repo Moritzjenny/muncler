@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { STATIONEN, RAUM, PLAN, HINDERNISSE, amOrt, freihalten } from '../src/gemeinsam/grundriss.js';
-import { GERAETE, GERICHTE } from '../src/gemeinsam/daten.js';
+import { ANZAHLUNG, GERAETE, GERICHTE } from '../src/gemeinsam/daten.js';
 import { LEITER, ORTE, FINALE, regeln, stufe, naechsteStufe, datenVon } from '../src/gemeinsam/orte/index.js';
 import { FAECHER, FACH_VON, WAGEN, LADERAUM, TOR } from '../src/gemeinsam/orte/lager.js';
 import { aktionen, abstand, bestesZiel, hatGeraet, steht, plagbar, packbar, REICHWEITE } from '../src/gemeinsam/aktionen.js';
@@ -58,7 +58,7 @@ test('Kaufen: Am Fach, mit genug Geld, jedes Gerät einmal; danach steht es dort
   k.befehl('a', { t: 'kaufen', was: 'spender' }); assert.deepEqual([z.besitz, z.kasse, z.lager.spender], [['wecker', 'spender'], 60, 'fach'], 'in der Liste geht es von überall aus');
   for (const was of ['mixer', '06', '__proto__', 'constructor', null, 7]) k.befehl('a', { t: 'kaufen', was }); assert.deepEqual(z.besitz, ['wecker', 'spender']);
 });
-test('Kaufen: Geplante und geheime Fächer bieten nichts an', () => { const { k, a } = halle({ kasse: 9999 }); for (const id of ['regal3', 'regal6', 'feld2', 'feld3', 'feld4', 'feld5', 'feld6']) assert.deepEqual(texte(k, a, id), [], id); for (const id of ['regal4', 'regal5']) assert.equal(texte(k, a, id).length, 1, id + ': darunter steht noch nichts'); });
+test('Kaufen: Geplante und geheime Fächer bieten nichts an', () => { const { k, a } = halle({ kasse: 9999 }); for (const id of ['regal3', 'regal6', 'feld2', 'feld3', 'feld4', 'feld5', 'feld6']) assert.deepEqual(texte(k, a, id), [], id); assert.equal(texte(k, a, 'regal4').length, 1, 'regal4: darunter steht noch nichts'); });
 test('Zwei Fächer übereinander: Wer hinunterschaut, meint zuerst das untere', () => {
   const { k, z, a } = halle({ besitz: ['wecker', 'schneider'] }); hin(k, a, 'regal1'); a.n = -0.1; assert.equal(aktionen(z, a, 'regal1')[0].a, 'nehmen:wecker'); a.n = -0.7; assert.equal(aktionen(z, a, 'regal1')[0].a, 'nehmen:schneider');
 });
@@ -214,7 +214,7 @@ test('Unsinnige Nachrichten bringen die Halle nicht durcheinander', () => {
 
 // ---------- Eine Schicht mit allem Drum und Dran ----------
 for (const n of [1, 2, 4]) test(`Der Blechkoch in der Halle (${n}): Er kauft ein, belädt den Wagen und steigt ein, dann fährt der Wagen`, () => {
-  const kasse = regeln('ausfahrt').laden.filter((g) => GERAETE[g].lohnt).reduce((a, g) => a + GERAETE[g].preis, 0);      // gerade genug für alles, was sich lohnt: Bliebe mehr übrig, zahlte er damit den nächsten Ort an
+  const kasse = regeln('ausfahrt').laden.filter((g) => GERAETE[g].lohnt && GERAETE[g].preis < ANZAHLUNG.chilbi).reduce((a, g) => a + GERAETE[g].preis, 0);      // gerade genug für alles, was sich lohnt und weniger kostet als der nächste Ort: Bliebe mehr übrig, zahlte er damit den an
   const { k, z, e } = halle({ n, besitz: ['spueler', 'wecker'], kasse, samen: 9 + n }), l = Object.keys(z.sp).map((id) => new Roboter(k, id)); let t = 0; for (; t < 60 && z.phase === 'warten'; t += 1 / 30) { for (const r of l) r.schritt(1 / 30); k.schritt(1 / 30); }
   assert.equal(z.phase, 'abend', `nach ${t.toFixed(0)} s noch in der Halle: ${l.map((r) => r.log.join(', ')).join(' | ')}`); assert.equal(z.ort, 'ausfahrt'); assert.equal(e('gekauft').length >= 1, true); assert.equal(z.dabei.length, Math.min(plaetze('ausfahrt'), regeln('ausfahrt').laden.length), 'der Wagen ist voll: ' + z.dabei); assert.ok(t < 45, `${t.toFixed(0)} s`);
 });

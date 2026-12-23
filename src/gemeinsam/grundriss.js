@@ -55,6 +55,7 @@ const C_STATIONEN = {
   becken: { raum: 'k', art: 'becken', x: -3.55, z: -3.0, h: 0.75 },
   loescher: { raum: 'k', art: 'loescher', x: 1.72, z: -3.2, h: 0.55 },
   mopp: { raum: 'k', art: 'mopp', x: 4.2, z: -3.1, h: 0.6 },
+  luxus: { raum: 'k', art: 'luxus', x: 3.2, z: 3.5, h: 0.8, dreh: Math.PI },      // der goldene Wagen (luxus.js, brenner.js). Er steht vorne vor der Garderobe, wo ohnehin niemand mehr hinkommt: So versperrt er keinen Weg
   // Küchengeräte, die man erst kaufen muss (geraet: Name in GERAETE). Sie stehen auf der hinteren Arbeitsfläche zwischen Becken und Herd
   fritteuse: { raum: 'k', art: 'fritteuse', geraet: 'fritteuse', x: -2.93, z: -2.84, h: 0.79 },
   schneider: { raum: 'k', art: 'schneider', geraet: 'schneider', x: -2.33, z: -2.84, h: 0.79 },

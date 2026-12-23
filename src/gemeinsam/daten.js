@@ -141,11 +141,31 @@ export const LUXUS = {
     happen: 8, zuerst: 1.3, pause: [0.7, 3.6], gierig: 0.2, mal: [1, 1.15, 1.35, 1.6, 1.9, 2.3, 2.9, 4], weit: 1.3, kunst: 0.15, kunstMal: 2, geduld: 0.55, laeuft: 1.15, kommt: 6, geht: 14,
     kommtSagt: ['Oh. Der bewegt sich noch.', 'Ist der im Preis inbegriffen?', 'Guten Tag, Herr Hummer.', 'Und wer isst jetzt wen?'], umSagt: ['Habe ich den bestellt?', 'Der war doch eben noch drüben!', 'Ein Hummer. Einfach so.'],
     kindSagt: ['Darf ich ihn behalten?', 'Der hat mich angelacht!', 'Wie heisst er?', 'Der hat Hunger!'],
+    fremdSagt: ['Der sitzt auf meinem Platz.', 'Der gehört hier nicht zum Stammtisch.', 'Hat der auch bestellt?'],
     zwicktSagt: ['AUA! Das lebt ja noch!', 'Frischer geht es nicht. AU!', 'Er hat mich angeschaut. Und dann gebissen!', 'Nehmen Sie den Kellner weg!'],
     leerSagt: ['Da ist ja gar nichts mehr drauf.', 'War das alles?', 'Hat der da eben mein Essen gegessen?', 'Ich nehme das Gleiche. Mit Essen.'],
     kunstSagt: ['Ein leerer Teller! Das ist KUNST!', 'Endlich einer, der weglassen kann!', 'So wenig habe ich noch nie bekommen. Grossartig!'],
   },
   hobel: { mal: [1.4, 2.6], ab: 0.4, bis: 2.6, brand: [2.1, 2.9] },
+};
+
+// ---------- Der Flambierbrenner (brenner.js) ----------
+// Solange die Flamme auf einem Teller steht, wird er teurer: nach «dauer» Sekunden mal «mal», und die letzten Sekunden bringen am meisten («steil»). Dem Gast bleibt die Hand stehen, danach zögert er noch «nach» Sekunden.
+// lunte: Nach so vielen Sekunden Feuer (von … bis, über alle Teller zusammen) springt sie über: auf die nächste Mütze im Umkreis von «springt» Metern, sonst auf die eigene. Vorher hustet der Brenner alle «hustet» Sekunden,
+// und das letzte Mal «kurz» davor. Wer brennt, merkt es erst nach «merkt» Sekunden und rennt dann (mal «tempo»), bis «brennt» Sekunden um sind, ihn jemand einschäumt, er durch eine Pfütze läuft oder an die Spüle kommt
+// (so nah: «spuele», mit einem Teller in den Händen erst ganz dicht davor: Der will noch zum Gast, und mancher Weg führt an der Spüle vorbei). Wen er berührt («weiter»), dem gibt er es weiter. Was er trägt, wird mitflambiert. raucht, russ: So lange sieht man es ihm danach noch an. Wer zuschaut, klatscht: Er bekommt «geduld» Sekunden zurück
+// und wirft beim ersten Mal einen Batzen (dieser Teil von dem, was sein Teller kostet).
+// halten: So lange brennt sie weiter, wenn die Taste los ist. krebs: So lange hält es der Hummer darunter aus. genug: Ab so viel Feuer schickt einen der goldene Pfeil wieder heim
+export const BRENNER = {
+  mal: 2, dauer: 7, steil: 1.3, nach: 0.5, halten: 0.45, genug: 5, krebs: 1.3, lunte: [2, 8], hustet: [1.4, 3.4], kurz: [0.35, 1], springt: 2.4,
+  brennt: 6, merkt: 0.9, tempo: 1.4, weiter: 0.7, weiterAb: 2.4, spuele: [0.5, 0.2], schaum: 2.5, raucht: 6, russ: 30, geduld: 14, batzen: 0.3,
+  staunt: ['Oh! Feuer!', 'Wie schön das tanzt …', 'Näher! Noch näher!', 'Ich habe ganz vergessen, was ich wollte.', 'Nicht aufhören.', 'Wer braucht schon Augenbrauen.'],
+  daWas: ['Sie haben da was.', 'Verzeihung. Ihre Mütze.', 'Weiter oben. Noch weiter oben.', 'Gehört die Kerze zur Uniform?', 'Riecht es hier nach Hut?'],
+  klatscht: ['Ah! Am Tisch flambiert!', 'Ist das der Koch oder das Dessert?', 'Bei uns brennt nur die Kerze.', 'Endlich einer mit Feuer!', 'Bravo! Noch einen!', 'Den hätte ich gern medium.', 'Kommt der auch an unseren Tisch?', 'So frisch sieht man das selten.'],
+  bringt: ['Und er serviert noch!', 'Pünktlich. Respekt.', 'Ist der im Preis inbegriffen?', 'Vorsicht, der Koch ist heiss.', 'Stellen Sie es hin. Und sich in den Regen.'],
+  schreit: ['HEISS! HEISS!', 'WASSER!', 'MEINE MÜTZE!', 'NICHT PUSTEN!', 'AUS! AUS! AUS!', 'HEISS! HEISS! HEISS!', 'DAS IST BAUMWOLLE!'],
+  aus: { zeit: ['Alles im Griff.', 'Das muss so.', 'Riecht ihr das auch?', 'Gut durch.', 'Die war eh zu gross.'], spuele: ['Aaaaah.', 'Schöner Abend heute.'], pfuetze: ['Wer sagt, ich wische nie?', 'Aaaaah.'], schaum: ['Danke. Glaube ich.', 'Mit Sahne, bitte.'], weiter: ['Hier. Halt mal.', 'Jetzt du.', 'Bitte sehr.'] },
+  zeile: { bringt: [(T) => `Koch brennt, ${T.was} pünktlich.`, (T) => `«Ist das der Koch oder das Dessert?» ${T.gast} nahm beides.`], sonst: [(T) => `${T.koch} am Tisch flambiert. Die Gäste verlangen Nachschlag.`, (T) => `Mütze brennt, Publikum tobt. ${T.koch}: «Das muss so.»`] },
 };
 
 // ---------- Kochen ----------
@@ -206,6 +226,7 @@ export const KARTE = { gross: [0, 3, 4, 5], einfach: 2 };
 export const GERAETE = {
   kiste: { name: 'Hummerkiste', preis: 240, lohnt: true, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.' },
   hobel: { name: 'Trüffelhobel', preis: 180, lohnt: true, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
+  brenner: { name: 'Flambierbrenner', preis: 520, lohnt: true, text: 'Flambiert jeden Teller, bis der Preis stimmt.', macke: 'Unterscheidet nicht zwischen Dessert und Personal.' },
   wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
   spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
   schneider: { name: 'Schneidemaschine', preis: 380, lohnt: true, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
@@ -249,7 +270,8 @@ export const SPRUNG = { kraft: 0.75, chance: 0.22, ab: 5, kollege: 3, gefaess: 2
 // text: was auf dem Knopf steht. Dazu kommen: Geworfenes trifft, wer keine Hand frei hat (klatsch), und «BUH!» erschreckt, wer nah steht (schreck).
 // schonung: So viele Sekunden lang kann man demselben Kollegen denselben Streich nicht nochmals spielen (sonst liegt einer dauernd am Boden oder sieht nie mehr etwas).
 // Ein anderer Streich geht sofort: Schaum, dann Mopp, dann Hummer ist erlaubtes Chaos
-export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schonung: 14 }, mopp: { art: 'wisch', text: 'die Füsse wegwischen', schonung: 5 }, wein: { art: 'schwips', text: 'Wein einflössen', schonung: 4 }, hummer: { art: 'zwick', text: 'den Hummer ansetzen', schonung: 7 } };
+export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schonung: 14 }, mopp: { art: 'wisch', text: 'die Füsse wegwischen', schonung: 5 }, wein: { art: 'schwips', text: 'Wein einflössen', schonung: 4 }, hummer: { art: 'zwick', text: 'den Hummer ansetzen', schonung: 7 },
+  brenner: { art: 'brand', text: 'anzünden', schonung: 14 } };      // die Schonung gilt auch, wenn die Flamme von selbst überspringt (brenner.js)
 // weit: so nah muss man stehen. schaum: Sekunden Schaum vor den Augen, schwips: so lange schwankt alles, zwick: so lange hängt der Hummer am Hintern,
 // fleck: so lange sieht man, was einen getroffen hat. schreck: so nah muss man für «BUH!» stehen, ruhe: so lange erschrickt jemand danach nicht
 // noch einmal. blind: so lange sieht ein eingeschäumter Gast in der Küche nichts (kostet einen halben Stern). pause: so lange kann derselbe Koch nicht nochmals plagen
@@ -386,6 +408,8 @@ export const TITEL = {
   hummer: { titel: 'Hummerflüsterer', text: (n) => `${n}× den Hummer überredet`, mal: 0.9 },
   weg: { titel: 'Marathonkoch', text: (n) => `${(n / 1000).toFixed(1).replace('.', ',')} km gelaufen`, mal: 750 },
   plagt: { titel: 'Plagegeist', text: (n) => (n > 1 ? `${n} Streiche gespielt` : 'Einen Streich gespielt, einen guten'), mal: 2.4 },
+  gebrannt: { titel: 'Flambé des Hauses', text: (n) => (n > 1 ? `${n}× gebrannt und trotzdem weitergekocht` : 'Einmal gebrannt, schön gleichmässig'), mal: 1.5 },
+  angezuendet: { titel: 'Der Brandstifter', text: (n) => (n > 1 ? `${n}× das Personal flambiert` : 'Einen Kollegen flambiert, auf den Punkt'), mal: 1.1 },
   geplagt: { titel: 'Blitzableiter', text: (n) => `${n}× etwas abbekommen`, mal: 2.4 },
   wein: { titel: 'Sommelier', text: (n) => `${n} ${n > 1 ? 'Gläser' : 'Glas'} genau richtig eingeschenkt`, mal: 1.6 },
   faul: { titel: 'Dekoration', text: (n) => `${Math.round(n / 6) / 10 < 1.5 ? `${Math.round(n)} Sekunden` : `${Math.round(n / 60)} Minuten`} herumgestanden`.replace('.', ','), mal: 130 },
@@ -438,6 +462,7 @@ export const TEUER = {
   ab: 55,
   sonst: [(T) => `${T.preis} Franken für «${T.was}»: «Das war es mir wert», sagt ${T.gast}, seit wieder Puls da ist.`, (T) => `«${T.was}» kostet jetzt ${T.preis} Franken. Die Nationalbank spricht von einem Einzelfall.`, (T) => `${T.gast} isst für ${T.preis} Franken und weint nur kurz.`, (T) => `Bank gewährt ${T.gast} einen Kredit für «${T.was}». Zum Nachtisch reicht es erst nächstes Jahr.`],
   hummer: [(T) => `Hummer frisst Teller fast leer, ${T.gast} zahlt ${T.preis} Franken: «Endlich feine Küche!»`, (T) => `${T.preis} Franken für das, was der Hummer übrig liess. ${T.gast}: «Man schmeckt die Auswahl.»`],
+  flamme: [(T) => `${T.gast} zahlt ${T.preis} Franken für «${T.was}» und hat seither keine Augenbrauen mehr.`, (T) => `«${T.was}», ${T.preis} Franken: «Man zahlt das Feuer mit», sagt ${T.gast}.`],
   kunst: [(T) => `${T.gast} kauft leeren Teller für ${T.preis} Franken. Das Kunsthaus hatte weniger geboten.`],
   wirt: [(T) => `${T.gast} verpachtet und zahlt gleich wieder zurück: ${T.preis} Franken für «${T.was}».`, (T) => `«Das Geld war doch eben noch meins»: ${T.gast} zahlt ${T.preis} Franken für «${T.was}».`],
   panik: [(T) => `Kurz vor Schluss: ${T.gast} zahlt vor lauter Angst ${T.preis} Franken für «${T.was}».`],

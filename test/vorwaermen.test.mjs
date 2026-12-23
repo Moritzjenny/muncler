@@ -16,12 +16,12 @@ function arten(text) {
     l.push([m[1], ...['transparent', 'flatShading', 'vertexColors'].filter((k) => new RegExp(`\\b${k}: true`).test(a)), /\bmap[:,]/.test(a) && 'map', /\balphaTest\b/.test(a) && 'alphaTest', s && (s in seite ? seite[s] : s)].filter(Boolean).join(' '));
   } return l;
 }
-// Diese Dateien bauen, was von Anfang an in der Szene, in den Räumen oder auf der Bühne eines Orts steht (oder, wie stoffe.js und essen.js, direkt in vorrat() vorkommt)
+// Diese Dateien bauen, was von Anfang an in der Szene, in den Räumen oder auf der Bühne eines Orts steht (oder, wie stoffe.js, essen.js und flammen.js, direkt in vorrat() vorkommt)
 /** Dasselbe für alles, was als «viele gleiche auf einmal» gezeichnet wird (InstancedMesh): Welcher Werkstoff steckt darin? */
 function viele(text) {
   const l = []; for (const m of text.matchAll(/new InstancedMesh\(/g)) { const s = teile(klammer(text, m.index + m[0].length))[1] || ''; l.push(...(s.startsWith('new ') ? arten(s) : s === 'ESSEN' ? ['ESSEN'] : arten(text.match(new RegExp(`\\b${s} = (new Mesh\\w+Material\\(.*)`))?.[1].split(';')[0] || '').slice(0, 1).concat(text.includes(`${s} = `) ? [] : [`unbekannt: ${s}`]))); } return l;
 }
-const VON_SELBST = ['raum.js', 'laub.js', 'dunst.js', 'teilchen.js', 'figuren.js', 'welt.js', 'stoffe.js', 'essen.js', 'vorwaermen.js', 'edel/dinge.js', 'edel/schneider.js', 'edel/umgebung.js'];
+const VON_SELBST = ['raum.js', 'laub.js', 'dunst.js', 'teilchen.js', 'figuren.js', 'welt.js', 'stoffe.js', 'essen.js', 'flammen.js', 'vorwaermen.js', 'edel/dinge.js', 'edel/schneider.js', 'edel/umgebung.js'];
 
 test('Vorwärmen: Jede Art von Werkstoff, die erst im Spiel auftaucht, hat ein Muster im Vorrat', () => {
   const da = new Set(arten(readFileSync(join(W, 'vorwaermen.js'), 'utf8'))), fehlt = new Set(); assert.ok(da.size >= 10, 'Der Vorrat ist leer?');

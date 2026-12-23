@@ -9,6 +9,7 @@ import { BackSide, BoxGeometry, BufferAttribute, Color, DataTexture, Directional
 import { STOFF, glas, weicher } from './stoffe.js';
 import { ESSEN } from './essen.js';
 import { draussen } from './licht.js';
+import { Flammen } from './flammen.js';
 
 const BLICK = new Vector4(), GROSS = 60000, STREIFEN = 4 << 20;      // so viele Bytes Ecken sind für sich allein ein Stück Arbeit, und so viele Bytes eines Bilds
 /** Wie die Ecken eines Netzes daliegen: Auch davon hängt ab, was die Grafikkarte einrichten muss. nur: Es zählt bloss, was das Programm davon liest */
@@ -26,7 +27,8 @@ function vorrat() {
   for (const s of L) { const m = new Mesh(form, s); m.castShadow = m.receiveShadow = true; g.add(m); }
   { const d = new Group(); for (const s of [STOFF.matt, STOFF.glanz, STOFF.metall]) d.add(new Mesh(form, s)); g.add(draussen(d)); }      // was vor den Fenstern vorbeizieht
   // Viele gleiche auf einmal, mit und ohne eigene Farbe je Stück (Erbsen am Boden, Kartoffeln im Kessel, ein Strahl Wein, gemalte Punkte): Auch das ist je ein eigenes Programm
-  for (const [s, bunt] of [[new MeshPhongMaterial()], [new MeshLambertMaterial()], [new MeshBasicMaterial()], [new MeshBasicMaterial({ transparent: true })], [new MeshBasicMaterial({ transparent: true }), true], [ESSEN]]) { const m = new InstancedMesh(form, s, 1); if (bunt) m.setColorAt(0, new Color()); g.add(m); } return g;
+  for (const [s, bunt] of [[new MeshPhongMaterial()], [new MeshLambertMaterial()], [new MeshBasicMaterial()], [new MeshBasicMaterial({ transparent: true })], [new MeshBasicMaterial({ transparent: true }), true], [ESSEN]]) { const m = new InstancedMesh(form, s, 1); if (bunt) m.setColorAt(0, new Color()); g.add(m); }
+  { const f = new Flammen(1); f.zunge(0, 0, 0, 0.1, 0.1, 1); f.fertig(); g.add(f); } return g;      // Flambierbrenner
 }
 
 export class Vorwaermer {

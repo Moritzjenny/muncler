@@ -12,6 +12,7 @@
 // Zustand: g.feil = { grund, mal, n, preis, seit, dauer, schreck, am, nerven, frage, faellt, liegt, auf, um }. grund: was der Teller ihm wert ist, mal: wie viel teurer er schon ist,
 // seit und dauer: ab wann und wie lange er greift, schreck: so erschrocken war er zur Zeit am (es verfliegt), faellt: Dann kippt er, liegt: So lange kann man ihn wecken, um: wie oft schon,
 // tasche: Mehr hat er nicht dabei, sprung: So viel teurer wird es bei ihm jedes Mal
+// gebannt: Seit dann steht seine Hand still, weil er ins Feuer schaut (brenner.js). So lange hört er nichts, er erschrickt nicht, und er greift nicht zu
 import { STATIONEN, PLAN, STUHL, freihalten } from './grundriss.js';
 import { regeln, datenVon } from './orte/index.js';
 import { luxusVerkauft, hungrig, zusatz } from './luxus.js';
@@ -26,7 +27,7 @@ export const istKind = (z, g) => zahlen(z).kinder.includes(g.figur);
 /** So erschrocken ist er jetzt: 0 ruhig, ab 100 fällt er um. Es verfliegt mit der Zeit */
 export const schreck = (f, t, P) => Math.max(0, f.schreck - Math.max(0, t - f.am) * P.verfliegt);
 /** Wie weit seine Hand schon ist: 0 bei sich, 1 am Teller */
-export const griff = (f, t) => (f.frage || f.faellt || f.liegt || f.auf ? 0 : Math.max(0, Math.min(1, (t - f.seit) / f.dauer)));
+export const griff = (f, t) => (f.frage || f.faellt || f.liegt || f.auf ? 0 : Math.max(0, Math.min(1, ((f.gebannt ?? t) - f.seit) / f.dauer)));
 /** Was man ihm ansieht: stein (nichts), mimose (alles, und viel zu früh) oder null (wie es ihm geht) */
 export const gesicht = (figur, P) => (P.stein.includes(figur) ? 'stein' : P.mimose.includes(figur) ? 'mimose' : null);
 /** So sehr haut es ihn um: 0 für ein paar Franken, 1 für ein kleines Vermögen */
@@ -44,11 +45,11 @@ export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id?.[0
 /** Der Knopf dazu, zuvorderst an Pass und Tisch. null: Hier gibt es gerade nichts zu feilschen */
 export function feilKnopf(z, id) {
   const g = feilGast(z, id), f = g?.feil; if (!f || f.frage) return null; if (f.liegt) return A('wecken', zahlen(z).wecken);
-  return A('klack', f.faellt ? 'Hoppla …' : f.auf || f.kind ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
+  return A('klack', f.gebannt !== undefined ? 'Er schaut ins Feuer …' : f.faellt ? 'Hoppla …' : f.auf || f.kind ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
 }
 
-/** Was der Teller diesem Gast jetzt wert ist, und danach der Preis auf dem Zettel */
-export function feilRechnen(k, g) { const f = g.feil; if (!f || f.kind) return; if (!f.rechnung) f.grund = Math.max(1, k.wertVon(g)); f.preis = Math.max(1, Math.min(f.tasche || Infinity, Math.round(f.grund * f.mal))); k.neu('gaeste/' + g.id); }
+/** Was der Teller diesem Gast jetzt wert ist, und danach der Preis auf dem Zettel. leise: Verschickt wird es anderswo */
+export function feilRechnen(k, g, leise) { const f = g.feil; if (!f || f.kind) return; if (!f.rechnung) f.grund = Math.max(1, k.wertVon(g)); f.preis = Math.max(1, Math.min(f.tasche || Infinity, Math.round(f.grund * f.mal))); if (!leise) k.neu('gaeste/' + g.id); }
 
 /** Der allererste Gast, mit dem hier jemand feilscht: am ersten Abend der Laufbahn, oder wer es noch nie getan hat */
 const ersterMal = (k) => !k.gefeilscht && (k.z.stufe === 1 || !!k.neuling);
@@ -70,7 +71,7 @@ export function feilAuf(k, g, frage = false) {
 export function feilTun(k, s, id, was) {
   if (was !== 'klack' && was !== 'wecken') return false; const z = k.z, g = feilGast(z, id), f = g?.feil; if (!f) return true;
   if (was === 'wecken') { if (f.liegt && z.t > f.liegt - zahlen(z).liegt + zahlen(z).ruht) { k.zaehle(s.id, 'geweckt'); wecken(k, g, f.rechnung ? 'rahm' : 'sauce', s.id); } return true; }
-  if (f.frage || f.faellt || f.liegt || f.auf) return true;
+  if (f.frage || f.faellt || f.liegt || f.auf || f.gebannt !== undefined) return true;
   k.zaehle(s.id, 'klack'); klack(k, g, s.id); return true;
 }
 function klack(k, g, wer, umsonst) {
@@ -138,7 +139,7 @@ export function feilSchritt(k, g, dt) {
     k.neu('gaeste/' + g.id); sagen(k, g, vergisst ? P.vergessenSagt : P.wiederDa, 2.6); return true;
   }
   if (f.frage) { g.warten -= dt; if (g.warten > 0) return true; if (g.entsetzt) { delete g.feil; k.essen(g); return true; } f.frage = false; f.seit = R3(t); k.neu('gaeste/' + g.id); return true; }
-  if (t >= f.seit + f.dauer) verkauft(k, g);
+  if (f.gebannt === undefined && t >= f.seit + f.dauer) verkauft(k, g);
   return true;
 }
 /** Wo er hingehört: an seinen Platz an der Durchreiche oder auf seinen Stuhl */

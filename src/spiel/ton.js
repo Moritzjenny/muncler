@@ -29,7 +29,7 @@ export class Ton {
     const puffer = (name) => { const l = this.gewuerfelt(name), b = c.createBuffer(l.length, l[0].length, c.sampleRate); l.forEach((x, i) => b.copyToChannel(x, i)); return b; }; this.rausch = puffer('rausch'); this.knister = puffer('knister');
     const raum = (hall, nass) => { const ein = c.createGain(), tief = c.createBiquadFilter(), aus = c.createGain(), v = c.createConvolver(), w = c.createGain(); v.buffer = puffer(hall); tief.type = 'lowpass'; tief.frequency.value = 18000; tief.Q.value = 0.3; w.gain.value = nass; ein.connect(tief); ein.connect(v); v.connect(w).connect(tief); tief.connect(aus).connect(this.haupt); const m = c.createGain(), f = c.createGain(); m.connect(ein); f.connect(ein); return { ein, tief, aus, musik: m, effekt: f }; };
     this.kanal = { k: raum('hallKueche', 0.35), s: raum('hallSaal', 0.5) }; this.nah = c.createGain(); this.nah.connect(this.haupt); const ui = c.createGain(); ui.gain.value = 0.25; this.nah.connect(ui).connect(this.kanal.k.ein);
-    this.dauer = { braten: this.schleife(this.knister, 'bandpass', 5200, 0.5), fett: this.schleife(this.rausch, 'highpass', 6500, 0.4), herd: this.schleife(this.knister, 'bandpass', 4200, 0.6, this.kanal.k.effekt), feuer: this.schleife(this.knister, 'lowpass', 900, 0.6, this.kanal.k.effekt), abzug: this.schleife(this.rausch, 'lowpass', 150, 0.5, this.kanal.k.effekt), giessen: this.schleife(this.rausch, 'bandpass', 700, 2), zug: this.schleife(this.rausch, 'lowpass', 85, 0.8), schiene: this.schleife(this.rausch, 'bandpass', 1500, 0.4), saal: this.schleife(this.rausch, 'bandpass', 420, 0.7, this.kanal.s.effekt) }; this.dauer.abzug.gain.value = 0.1; this.dauer.saal.gain.value = 0.012;
+    this.dauer = { braten: this.schleife(this.knister, 'bandpass', 5200, 0.5), fett: this.schleife(this.rausch, 'highpass', 6500, 0.4), herd: this.schleife(this.knister, 'bandpass', 4200, 0.6, this.kanal.k.effekt), feuer: this.schleife(this.knister, 'lowpass', 900, 0.6, this.kanal.k.effekt), abzug: this.schleife(this.rausch, 'lowpass', 150, 0.5, this.kanal.k.effekt), giessen: this.schleife(this.rausch, 'bandpass', 700, 2), zug: this.schleife(this.rausch, 'lowpass', 85, 0.8), schiene: this.schleife(this.rausch, 'bandpass', 1500, 0.4), saal: this.schleife(this.rausch, 'bandpass', 420, 0.7, this.kanal.s.effekt), duese: this.schleife(this.rausch, 'bandpass', 3600, 0.6), roehrt: this.schleife(this.rausch, 'lowpass', 430, 0.7), muetze: this.schleife(this.knister, 'lowpass', 1500, 0.6) }; this.dauer.abzug.gain.value = 0.1; this.dauer.saal.gain.value = 0.012;
     for (const x of ['sawtooth', 'triangle', 'square']) c.createOscillator().type = x;      // Jede dieser Wellen rechnet der Browser beim ersten Mal: lieber jetzt als mitten im Spiel
     this.setze(); this.raum(this.wo, true); this.stufen = { kochen: 0 }; this.instrumente(); this.takt = { t: c.currentTime + 0.3, n: 0 };
     setInterval(() => this.vorausplanen(), 70); this.geklapper = c.currentTime + 2; this.gemurmel = c.currentTime + 1; this.blubb = 0;
@@ -168,6 +168,9 @@ export class Ton {
   braten(x) { if (!this.c) return; this.hin(this.dauer.braten.gain, x * 0.5); this.hin(this.dauer.fett.gain, x * 0.05); }
   kochen(x) { if (this.c) this.stufen.kochen = x; }
   giessen(x) { if (this.c && this.giesst !== x) { this.giesst = x; this.hin(this.dauer.giessen.gain, x * 0.3, 0.03); } }
+  /** Der Flambierbrenner zischt, und je länger er schon brennt (heiss, 0 bis 1), desto tiefer röhrt er. brand: Irgendwo brennt eine Mütze */
+  brenner(x, heiss) { const s = x.toFixed(1) + heiss.toFixed(1); if (!this.c || s === this.brennSig) return; this.brennSig = s; this.hin(this.dauer.duese.gain, x * (0.12 + 0.1 * heiss), 0.03); this.hin(this.dauer.roehrt.gain, x * (0.12 + 1.1 * heiss), 0.04); }
+  brand(x) { const s = x.toFixed(1); if (!this.c || s === this.brandSig) return; this.brandSig = s; this.hin(this.dauer.muetze.gain, x * 1.1, 0.08); }
   herd(pfannen, feuer, qualm = 0) { if (!this.c) return; const warnt = feuer ? 2 : qualm ? 1 : 0; if (warnt > (this.brennt || 0)) this.piep = this.c.currentTime + (feuer ? 1.6 : 0.3); this.brennt = warnt; const s = pfannen + '/' + feuer; if (s === this.herdSig) return; this.herdSig = s; this.hin(this.dauer.herd.gain, Math.min(0.34, pfannen * 0.13)); this.hin(this.dauer.feuer.gain, Math.min(1.4, feuer * 0.8)); }
 
   // ---------- einzelne Klänge ----------
@@ -190,6 +193,12 @@ export class Ton {
       case 'klirr': case 'glas': this.glocke(t, Z(1900, 2600), 0.3, 0.16 * k, z, [1, 2.3, 4.2]); W(0, 0.12, 7000, 0.03); break;
       case 'topfdeckel': this.glocke(t, Z(480, 820), 0.45, 0.24 * k, z, [1, 1.52, 2.37, 3.9, 5.1]); W(0, 0.3, 3500, 0.04); break;
       case 'zisch': W(0, 0.6, 5200, 0.7 * Math.max(0.4, k), 0.5); W(0.05, 0.25, 3000, 0.4, 0.5); break;
+      // Flambierbrenner: anzünden, husten, überspringen, ausgehen, und das Publikum (n: wie viele)
+      case 'zuendet': W(0, 0.7, 4200, 0.02, 2); W(0.08, 0.7, 4600, 0.02, 2); W(0.11, 0.8, 480, 0.3, 0.6); this.ton_(t + 0.11, 135, 58, 0.24, 0.5 * k, 'sine', z); break;
+      case 'hust': for (const d of [0, 0.12, 0.2]) { W(d, 0.9, 760, 0.06, 0.9); this.ton_(t + d, 190 - d * 200, 80, 0.07, 0.4 * k, 'square', z); } W(0.26, 0.5, 2600, 0.24, 0.6); break;
+      case 'wuff': W(0, 1, 420, 0.45, 0.5); W(0.02, 0.7, 1500, 0.36, 0.6); this.ton_(t, 210, 46, 0.4, 0.9 * k, 'sine', z); break;
+      case 'pff': W(0, 0.6, 2300, 0.22, 0.6); W(0.06, 0.35, 900, 0.18, 0.8); break;
+      case 'applaus': for (let i = 0, l = 16 + Math.min(4, n) * 8; i < l; i++) { const u = i / l; W(u * 2.1 + Z(0, 0.06), Z(1, 1.9) * (u < 0.7 ? 1 : (1 - u) * 3.3), Z(900, 1900), 0.036, 0.9); } break;
       case 'platsch': W(0, 0.8, 620, 0.16, 0.9); W(0.03, 0.35, 1900, 0.12, 0.8); this.ton_(t, 340, 90, 0.16, 0.5 * k, 'sine', z); break;
       case 'wusch': W(0, 0.5, 900, 0.22, 1.1); W(0.05, 0.3, 1800, 0.18, 1.1); break;
       case 'schrubb': W(0, 0.35, Z(2200, 3400), 0.09, 1.4); break;

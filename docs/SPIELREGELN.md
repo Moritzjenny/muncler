@@ -73,6 +73,7 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 |---|---|---|---|
 | **Hummerkiste** | 240 | bringt den Hummer: Er macht aus jedem Teller «… mit Hummer», und der Preis steigt, solange er frisst (siehe «Feilschen und Luxus») | leerer Teller: Dann zahlt keiner mehr. Und er zwickt |
 | **Trüffelhobel** | 180 | hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
+| **Flambierbrenner** | 520 | hängt am goldenen Wagen: Solange man die Flamme auf einen Teller hält, wird er fliessend teurer, nach 7 Sekunden kostet er das Doppelte (siehe «Feilschen und Luxus») | irgendwann springt sie über, auf die Mütze des nächsten Kochs |
 | Küchenwecker | 120 | klingelt, wenn in einer Pfanne etwas gewendet werden muss, fertig ist oder gleich schwarz wird (nur wenn niemand daran arbeitet) | er klingelt jedes Mal, und man hört ihn bis in den Saal |
 | Saucenspender | 220 | beim Anrichten das fünfte Werkzeug: ein Druck auf die Pumpe, eine saubere Portion Sauce genau in die Mitte | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
 | Schneidemaschine | 380 | hineinlegen, 2.2 s später liegen acht Scheiben da. Schon Geschnittenes (bis drei Stücke) wird halbiert. Bringt Carpaccio Vert | sie schneidet alles, auch das Steak |
@@ -108,7 +109,7 @@ Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerich
   zusammen, reicht es zum ersten Mal, sagt es eine Meldung), in der Zeitung, was heute dazukam. Gespart wird auf den billigsten Ort, der noch fehlt.
 - **Bezahlt ist bezahlt:** Der Browser merkt sich die Orte (`mc.bezahlt`). Wer in einer fremden Küche mitspielt, verliert nie etwas und nimmt mit, was
   dort bezahlt ist. Bei Spielständen von früher gilt alles bis zum erspielten Ort als bezahlt.
-- **Der goldene Pfeil** rät zuerst zu den Geräten, die mehr einbringen, als sie kosten (Hummerkiste, Trüffelhobel, Schneidemaschine, Fritteuse), solange
+- **Der goldene Pfeil** rät zuerst zu den Geräten, die mehr einbringen, als sie kosten (Hummerkiste, Trüffelhobel, Flambierbrenner, Schneidemaschine, Fritteuse), solange
   sie weniger kosten als der nächste Ort. Zu allem anderen rät er nur, wenn das Geld danach noch für den Ort reicht. Dann führt er zur Tafel. Steht der erste Abend an einem neuen Ort bevor, drängt er nicht schon zum übernächsten.
 
 - **Der Verpächter kommt essen:** Am ersten Abend an einem frisch bezahlten Ort ist der zweite Gast der, dem ihr das Geld gegeben habt. Es steckt noch in seiner
@@ -152,6 +153,20 @@ in einem kleinen Bild unter der Uhr. Ebenso, wenn einer gleich etwas nach jemand
 wird im eigenen Browser, 56 Leute an acht Orten; Kinder, das Brautpaar und der Stammtisch fallen nie um. Klebt am Preiszettel eine kleine Kamera, fehlt dieser Gast noch. Fällt jemand ein zweites Mal um und war es
 teurer, ersetzt das neue Bild das alte.
 
+**Der Flambierbrenner** (Regeln: `src/gemeinsam/brenner.js`, Zahlen und Sprüche: `BRENNER` in `daten.js`, Bild: `src/spiel/brennerbild.js` und `flammen.js`) hängt links am goldenen Wagen, und es gibt genau einen.
+Mit ihm in der Hand vor den Teller eines Gasts oder vor einen fertigen am Pass, und E gedrückt halten (am Handy den grossen Knopf). Der Teller heisst jetzt «…, flambiert» und wird fliessend teurer,
+zuerst langsam, dann immer schneller, bis zum Doppelten nach 7 Sekunden Flamme. Solange sie brennt, schaut der Gast gebannt zu: Seine Hand bleibt stehen, er erschrickt nicht, und «Teurer!» wirkt erst danach wieder.
+War etwas verbrannt, gilt es nun als flambiert. Dem Hummer wird es nach gut einer Sekunde zu heiss: Er springt vom Teller und rennt heim.
+
+- **Die Lunte:** Nach 2 bis 8 Sekunden Flamme springt sie über, auf die Mütze des nächsten Kollegen im Umkreis von 2,4 m, sonst auf die eigene. Gezählt wird über alle Teller zusammen, loslassen
+  hilft also nichts. Kurz vorher hustet der Brenner. Aber er hustet auch sonst. Was der Teller schon wert ist, bleibt.
+- **Wer brennt,** merkt es als Letzter: Eine Sekunde lang hat er nur ein Flämmchen auf der Mütze und keine Ahnung («Sie haben da was.»). Dann rennt er 1,4-mal so schnell und kann nicht stehen bleiben, nur lenken.
+  Er greift nach nichts mehr. Aber den Teller, den er gerade trägt, bringt er noch hin: E halten und am richtigen Gast vorbeirennen (am Handy genügt das Rennen). Der Teller wird dabei mitflambiert: Koch brennt, Suppe pünktlich.
+- **Aus** geht es nach sechs Sekunden von selbst, sofort an der Spüle (mit einem Teller in der Hand muss er ganz nahe heran), in einer Pfütze (danach ist der Boden trocken) und mit Schaum aus dem Löscher. Oder er gibt das Feuer weiter: Ab zweieinhalb Sekunden brennt, wen er
+  berührt. Danach raucht die Mütze, das Gesicht ist eine halbe Minute lang russig, und 14 Sekunden nach dem Anzünden kann er wieder Feuer fangen.
+- **Das Publikum:** Wer einen brennenden Koch sieht, im selben Raum oder durch die Durchreiche, klatscht, hat wieder etwas mehr Geduld (14 Sekunden) und wirft beim ersten Mal einen Batzen (30 % von dem, was sein Gericht kostet).
+- Küche, Essen und Gäste fangen davon nie Feuer, und es kostet nie einen Stern.
+
 In der Zeitung steht der **teuerste Teller** der Schicht mit Bild, und der Browser merkt sich den Rekord.
 
 ## Die Lagerhalle
@@ -160,12 +175,12 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
 `src/gemeinsam/orte/lager.js`, Konzept: `docs/LAGERHALLE.md`). Man bewegt sich wie in der Küche: laufen, packen, werfen, plagen.
 
 - **Kaufen:** am Fach eines Geräts oder an der roten Theke, aus der gemeinsamen Kasse. Zwei Fächer liegen übereinander: Wer hinunterschaut,
-  meint das untere. Vierzehn Fächer haben einen Namen, sieben davon gibt es schon zu kaufen.
+  meint das untere. Fünfzehn Fächer haben einen Namen, acht davon gibt es schon zu kaufen.
 - **Laden:** ein Gerät nehmen und auf den gelben Wagen vor dem Tor stellen, **drei Plätze**, egal, wohin es geht. Ist der Platz besetzt, tauscht man.
   Geworfen gilt auch: Was auf dem Wagen oder im Lieferwagen landet, ist geladen. Ein Kollege mit freien Händen fängt es, den Geschirrspüler
   fängt niemand. Kaputt geht nichts, aber der Saucenspender spuckt, wenn er zu Boden fällt.
 - **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Hummerkiste und Trüffelhobel überall ausser an der Hochzeit und im Speisewagen (in der
-  Mensa nur die Kiste), an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle ausser der Kiste (dort wohnt der Hummer im Becken).
+  Mensa nur die Kiste), der Flambierbrenner überall, wo es auch den Hobel gibt, an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle ausser der Kiste (dort wohnt der Hummer im Becken).
 - **Vorgeladen:** Beim Ankommen steht auf dem Wagen, was zuletzt mitkam, soweit es in die nächste Küche passt.
 - **Zurückholen:** Was auf dem Wagen steht oder irgendwo am Boden liegt, holt man an seinem Fach zurück. Nur was ein Kollege in den Händen
   hat oder was gerade fliegt, bekommt man so nicht.
@@ -201,7 +216,7 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 ## Zeitung und Titel
 
 Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
-mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier»). Es gibt 23, und jeder Browser sammelt
+mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier», «Der Brandstifter»). Es gibt 25, und jeder Browser sammelt
 die eigenen. Dazu steht da, was morgen neu ist, was in der Kasse liegt und welches Gerät dafür zu haben
 ist. Dazu rechnet sie vor, was bis zum nächsten Ort noch fehlt. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
 
@@ -216,7 +231,7 @@ Auf dem Handy läuft der linke Daumen und der rechte wischt den Blick. Wer hinf�
 geworfen wird, schaut von dort, wo er gerade ist. Man sieht die eigenen Hände und was sie halten. Die andern sehen am Kopf, wohin man
 schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von der Seite, an der man gerade steht.
 
-Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasche Wein, den Hummer oder einen Kollegen.
+Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasche Wein, den Hummer, den Flambierbrenner oder einen Kollegen.
 
 ## Handgriffe
 
@@ -420,7 +435,7 @@ Daneben und darüber ist Wand. Wer zu weit weg steht, trifft nur noch die Theke.
 
 Dieselbe Taste wie Packen und Werfen (`Q`, rechte Maustaste, am Handy «Plagen»): Steht ein Kollege nah genug (1.15 m, in der Ich-Sicht
 muss man ihn ansehen), tut man ihm mit dem, was man trägt, etwas an. Der Knopf sagt, was. Zwischen zwei Streichen liegen 1.2 s.
-Denselben Streich kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s),
+Denselben Streich kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s, Brenner 14 s),
 ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 | In der Hand | Streich | Was dem Opfer passiert |
@@ -429,8 +444,9 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 | Mopp | die Füsse wegwischen | fällt um, rutscht weg und lässt alles fallen |
 | Weinflasche | Wein einflössen (kostet ein Glas) | 14 s Schwips: Das Bild schwankt, man läuft Bögen, hat Schluckauf, und im Minispiel zittert die Flasche |
 | Hummer | den Hummer ansetzen | er hängt 4 s am Hintern: Man rennt im Zickzack, das Minispiel geht zu. Danach lässt er los und ist frei |
+| Flambierbrenner | anzünden | seine Mütze brennt: Er rennt und kann nicht stehen bleiben, bis er Wasser findet (siehe «Feilschen und Luxus»). Brennt er schon, hilft nur noch der Löscher, und solange lässt sich im selben Raum auch kein Brenner vom Wagen nehmen |
 | nichts nötig | «BUH!» rufen (`T`, dann `7`) | wer näher als 1.9 m steht, erschrickt: Ein Stück hüpft aus der Hand oder vom Teller; im Minispiel hüpft alles, und die Flasche kippt |
-| etwas werfen | treffen | wer keine Hand frei hat, fängt nicht: Essen und Wein geben 40 s einen Fleck auf der Jacke, Teller, Löscher und Mopp hauen um, der Hummer beisst sich fest |
+| etwas werfen | treffen | wer keine Hand frei hat, fängt nicht: Essen und Wein geben 40 s einen Fleck auf der Jacke, Teller, Löscher und Mopp hauen um, der Hummer beisst sich fest, der Flambierbrenner zündet an |
 
 - Erschrecken kann man jemanden nur alle 7 s, und «BUH!» wirkt höchstens alle 3 s.
 - Streiche kosten nichts und bringen nichts, ausser in der Zeitung: «Plagegeist» und «Blitzableiter».
