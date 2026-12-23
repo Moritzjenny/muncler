@@ -24,7 +24,7 @@ const mal = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.
  * liegen nebeneinander am Rand: Das Stück kippte darüber hinaus, versank mit der anderen Seite im Boden und zappelte (jedes vierte Kartoffelviertel).
  * Darum behält hier jede grössere Fläche nur vier weit auseinanderliegende Ecken; die übrigen rücken um Bruchteile eines Millimeters nach innen (Fase von 5°).
  */
-const FASE = 0.0875, kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const STECKT = 0.012, FASE = 0.0875, kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 function huelle(k) {
   if (k.huelle) return k.huelle; const P = new Map(), eins = (x) => { const s = Math.round(x[0] * 5000) + ',' + Math.round(x[1] * 5000) + ',' + Math.round(x[2] * 5000); let p = P.get(s); if (!p) P.set(s, (p = [x[0], x[1], x[2]])); return p; }, weit = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), mitteVon = (l) => [0, 1, 2].map((i) => l.reduce((s, p) => s + p[i], 0) / l.length);
   const fl = k.flaechen.map((f) => { const p = [...new Set(f.p.map(eins))], m = mitteVon(p); let g = 0; for (let i = 0; i < p.length; i++) { const u = p[i].map((x, j) => x - m[j]), v = p[(i + 1) % p.length].map((x, j) => x - m[j]); g += Math.hypot(...kreuz(u, v)) / 2; } return { n: f.n, p, g, m }; }).filter((f) => f.p.length > 4 && f.g > 0.0003).sort((a, b) => b.g - a.g);
@@ -79,7 +79,23 @@ export class Physik {
   /** So oft wird in einem Sechzigstel gerechnet. Was gedreht durch die Luft fliegt, schlägt mit einer Kante auf: Bei nur einem Schritt taucht es bis zu 4 cm in den Boden ein, bei vieren sieht man nichts mehr. Viele Stücke sind klein und tauchen kaum ein: dort wird gröber gerechnet, und ebenso, wenn das Gerät nicht nachkommt (grob). */
   get fein() { const n = this.koerper.size; return !FEIN.has(this.art) || this.grob ? 1 : n <= 3 ? 4 : n <= 8 ? 2 : 1; }
   /** Rechnet weiter, immer in gleich grossen Schritten. vor: wird vor jedem Schritt gerufen. */
-  schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; const m = this.mass; if (WELT.bebt && m === 1) this.beben(WELT.bebt); if (WELT.schub) this.schieben(WELT.schub * m); const n = m < 0.6 ? 1 : this.fein, t0 = performance.now(); this.w.timestep = m / 60 / n; for (let i = 0; i < n; i++) { vor?.(m / 60 / n); this.w.step(); } this.zaeh += (performance.now() - t0 - this.zaeh) * 0.05; if (this.zaeh > 5) this.grob = true; else if (this.zaeh < 0.8) this.grob = false; for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } } }
+  schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; const m = this.mass; if (WELT.bebt && m === 1) this.beben(WELT.bebt); if (WELT.schub) this.schieben(WELT.schub * m); const n = m < 0.6 ? 1 : this.fein, t0 = performance.now(); this.w.timestep = m / 60 / n; for (let i = 0; i < n; i++) { vor?.(m / 60 / n); this.w.step(); } this.zaeh += (performance.now() - t0 - this.zaeh) * 0.05; if (this.zaeh > 5) this.grob = true; else if (this.zaeh < 0.8) this.grob = false; for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } if (this.art === 'brett') this.heraus(); } }
+  /**
+   * Steckt etwas mehr als gut einen Zentimeter tief im Brett oder in der Arbeitsfläche, hüpft es heraus und legt sich neu hin. Das kommt nach dem Hochwerfen vor: Ein ganzer Haufen fällt aufeinander, und was zuunterst mit einer
+   * Kante aufschlägt, wird hineingedrückt. Von selbst käme es nicht wieder (jeder vierzehnte Wurf mit zehn Tomatenstücken): Ist es tiefer als die halbe Brettdicke, schiebt Rapier es unten hinaus.
+   */
+  heraus() {
+    for (const e of this.koerper.values()) {
+      const { b, st } = e, P = huelle(koerper(st)), [x, y, z, w] = st.q, [px, py, pz] = st.p, a = 2 * (x * y + w * z), c = 1 - 2 * (x * x + z * z), d = 2 * (y * z - w * x); let t = 0;
+      for (let i = 0; i < P.length; i += 3) {
+        const h = py + a * P[i] + c * P[i + 1] + d * P[i + 2]; if (h > -STECKT) continue;
+        const X = Math.abs(px + (1 - 2 * (y * y + z * z)) * P[i] + 2 * (x * y - w * z) * P[i + 1] + 2 * (x * z + w * y) * P[i + 2]), Q = Math.abs(pz + 2 * (x * z - w * y) * P[i] + 2 * (y * z + w * x) * P[i + 1] + (1 - 2 * (x * x + y * y)) * P[i + 2]);
+        t = Math.max(t, Math.min(-h, 0.41 - X, 0.26 - Q), -0.05 - h);      // im Brett (0,82 × 0,52 m) oder darunter in der Arbeitsfläche; was nur an der Brettkante lehnt, zählt nicht
+      }
+      if (t < STECKT || e.alter - (e.heraus ?? -1) < 0.15) continue; e.heraus = e.alter; const v = b.linvel(), vx = v.x, vz = v.z;
+      b.setTranslation({ x: px, y: py + t + 0.002, z: pz }, true); b.setLinvel({ x: vx * 0.4, y: 0.35, z: vz * 0.4 }, true); b.setAngvel({ x: Z(-5, 5), y: Z(-3, 3), z: Z(-5, 5) }, true); this.lage(e);
+    }
+  }
   /** Der Nachtzug fährt unten durch: Alles hüpft im selben Takt, jedes Stück ein wenig anders. Nachgemessen: Aus der Pfanne geht dabei etwa jedes dreissigste Stück verloren, vom Teller rutscht jedes sechste. */
   schieben(a) { for (const { b } of this.koerper.values()) { const v = b.linvel(); b.setLinvel({ x: v.x + a / 60, y: v.y, z: v.z }, true); } }
   beben(k) { if (Math.random() > 0.2) return; k *= 0.5 * Math.sqrt(WELT.g / 9.8); const x = Z(-0.3, 0.3) * k, z = Z(-0.3, 0.3) * k, y = Z(0.2, 0.75) * k; for (const { b } of this.koerper.values()) { const v = b.linvel(), a = b.angvel(); if (v.y > 0.5 * k) continue; b.setLinvel({ x: v.x + x * Z(0.5, 1.5), y: v.y + y * Z(0.4, 1.3), z: v.z + z * Z(0.5, 1.5) }, true); b.setAngvel({ x: a.x + Z(-5, 5) * k, y: a.y + Z(-3, 3) * k, z: a.z + Z(-5, 5) * k }, true); } }
@@ -111,7 +127,7 @@ export function setzen(art, teile, neue = teile) {
   const w = new Physik(art === 'pass' ? 'teller' : art), neu = new Set(neue.map((t) => t.i)), liste = teile.map((t) => ({ ...t, p: [...t.p], q: [...t.q] }));
   for (const t of liste) if (!neu.has(t.i)) w.dazu(t);
   let h = 0.04; for (const t of liste) if (neu.has(t.i)) { w.dazu(t, { p: [t.p[0], t.p[1] + h, t.p[2]] }); h += 0.06; for (let i = 0; i < 9 * WELT.lang; i++) { w.w.step(); } }
-  for (let i = 0; i < 110 * WELT.lang; i++) { w.w.step(); if (i > 30 * WELT.lang && i % 10 === 0 && w.ruhig()) break; }
+  for (let i = 0; i < 110 * WELT.lang; i++) { w.w.step(); if (art === 'brett' && i % 6 === 5) { for (const e of w.koerper.values()) { e.alter += 0.1; w.lage(e); } w.heraus(); } if (i > 30 * WELT.lang && i % 10 === 0 && w.ruhig()) break; }
   for (const e of w.koerper.values()) w.lage(e);
   const aus = w.lagen().map((l) => (l.p[1] < -0.06 || Math.hypot(l.p[0], l.p[2]) > 0.5 ? { ...l, p: [l.p[0] * 0.2, 0.06, l.p[2] * 0.2] } : l)); w.frei(); return aus;
 }
