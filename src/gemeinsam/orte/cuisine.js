@@ -11,9 +11,10 @@ export const CUISINE = {
   ankunft: 'Muncler Cuisine, seit 1897. Gestern hat der ganze Küchenstab gekündigt. Heute sind wir dran: fünf Sterne, null Erfahrung.',
   abschied: null, zurueck: false, weiter: null,
   farben: { smaragd: 0x104f35, gold: 0xe3ac3c, burgunder: 0x941f2b, porzellan: 0xfff0cd, nussbaum: 0x60331f, nacht: 0x263054 },
-  regeln: { laden: Object.keys(GERAETE).filter((g) => !['kiste', 'haube'].includes(g)) },          // hier wohnt schon ein Hummer, im Becken, und für die Silberhaube fehlt der goldene Wagen
+  regeln: { laden: Object.keys(GERAETE).filter((g) => g !== 'kiste') },          // hier wohnt schon ein Hummer, im Becken
   daten: {
     FEILSCHEN: { wucht: [70, 420] },      // ein Teller kostet hier so viel wie an der Raststätte die halbe Speisekarte
+    HAUBE: { geld: [0.2, 0.2] },      // Silberhaube: ein Fünftel statt ein Viertel, wie in der Berghütte. Beide Orte haben die teuersten Teller
     GRIFF: { kartoffel: 2 },      // 13 Gerichte auf zwei Brettern: Vom selben Gemüse bleibt lieber weniger liegen
   },
   gaeste: GAESTE,

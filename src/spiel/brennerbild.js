@@ -54,10 +54,10 @@ export class Brennerbild {
 
   // ---------- Jedes Bild ----------
   schritt(dt, z, stand, ich) {
-    const { F, H, E: Eck } = this; if (!F) return; F.leeren(); H.leeren(); Eck?.leeren(); this.t += dt; if (z && ich && !this.welt.titel && hatBrenner(z)) this.bild(dt, z, stand, ich); else if (this.rennt || this.randU || this.laut) this.aus(); F.fertig(); H.fertig(); if (Eck) { Eck.fertig(); Eck.visible = false; }      // Das zeigt nur eckbild.js, während es sein kleines Bild zeichnet
+    const { F, H, E: Eck } = this; if (!F) return; if (this.halter) this.halter.visible = this.ring.visible = !!z?.geraete?.brenner; F.leeren(); H.leeren(); Eck?.leeren(); this.t += dt; if (z && ich && !this.welt.titel && hatBrenner(z)) this.bild(dt, z, stand, ich); else if (this.rennt || this.randU || this.laut) this.aus(); F.fertig(); H.fertig(); if (Eck) { Eck.fertig(); Eck.visible = false; }      // Das zeigt nur eckbild.js, während es sein kleines Bild zeichnet
   }
   bild(dt, z, stand, ich) {
-    const w = this.welt, t = w.feil.t, B = datenVon(z.ort).BRENNER, Z = z.flamme, F = this.F, s = z.sp[ich.id], ton = w.draht.ton; if (this.halter) this.halter.visible = this.ring.visible = !!z.geraete.brenner; this.hust = Math.max(0, this.hust - dt);
+    const w = this.welt, t = w.feil.t, B = datenVon(z.ort).BRENNER, Z = z.flamme, F = this.F, s = z.sp[ich.id], ton = w.draht.ton; this.hust = Math.max(0, this.hust - dt);
     const ziel = Z ? eng((Z.heiss + t - Z.seit) / 8) : 0; this.heiss += (ziel - this.heiss) * Math.min(1, dt * (Z ? 7 : 3)); const faucht = this.hust > 0 ? Math.abs(Math.sin(this.t * 47)) : 0, heiss = eng(this.heiss + faucht * 0.55);
     // Wo es brennt: Der Teller unter der Flamme und jeder Teller, den ein brennender Koch trägt. Danach züngelt es noch zwei Sekunden
     if (Z) this.brennend(this.tellerBild(z, Z.z), heiss); let brand = 0;
