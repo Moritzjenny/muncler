@@ -64,7 +64,7 @@ function alle(z, sp, id, plan) {
         const voll = b.n >= K.schale - 0.05, nehmen = A('nehmen', kelleDrin(b) ? `Schale nehmen (${Math.floor(b.n + 0.05)} von ${K.schale} ${ZUTATEN[b.zutat].name})` : 'Leere Schale nehmen'), kippen = g.n > 0 && (!kelleDrin(b) || b.zutat === g.zutat) ? [A('kippen', voll ? 'Weiter kippen (die Schale ist voll!)' : `Kippen, gedrückt halten: ${Math.floor(b.n + 0.05)} von ${K.schale} (${stand})`)] : [];
         return voll && !g.kippt ? [nehmen, ...kippen, ...ruehren] : [...kippen, nehmen, ...ruehren];
       }
-      return g.n > 0 ? [...ruehren, A('leeren', 'Kessel ausleeren (alles weg)')] : [];
+      if (!(g.n > 0)) return []; const drunter = g.kippt ? [] : [A('unterstellen', g.gar ? 'Schale darunter und kippen, gedrückt halten' : 'Leere Schale darunterstellen')]; return [...(g.gar ? drunter : ruehren), ...(g.gar ? ruehren : drunter), A('leeren', 'Kessel ausleeren (alles weg)')];      // die leere Schale vom Regal bringt man gleich mit, wie den Teller vom Stapel
     }
     case 'schale': {      // ein Platz im Schöpftisch: oben die Schale, aus der geschöpft wird, im Fach darunter eine Reserve
       const b = g.schale, r = g.reserve; if (besetzt) return [];

@@ -112,8 +112,8 @@ const DATEN = {
     suppe: { feder: 150, daempf: 2.6, schub: 0.014, kurve: 0.2, rand: 0.62, frei: 0.9, fluss: 0.9, hoechst: 0.25, knapp: 0.55, pfuetze: 0.3, randvoll: 0.92 },
     // Die Torte: grad: eine ganze. mind: Dünner schneidet das Messer nicht. dick: Ab so viel Grad staunt der Gast (und die Torte ist schneller weg).
     // gut: so breit ist ein rechtes Stück (das zeigt das Minispiel). Ist weniger als ein rechtes Stück übrig, kommt eine frische Torte unter die Glocke: Sie kostet nachschub Franken.
-    // pendel, daempf: Das Messer hinkt dem Zeiger nach und schwingt; stoss: so stark schlägt ein Schienenstoss es aus (Grad je Sekunde), takt: alle so viele Sekunden
-    torte: { grad: 360, mind: 4, dick: 58, gut: [30, 52], nachschub: 12, pendel: 60, daempf: 4.5, stoss: 150, takt: 1.25 },
+    // rasch: So breit wird ein Stück, das man mit einem Druck abschneidet. pendel, daempf: Das Messer hinkt dem Zeiger nach und schwingt; stoss: so stark schlägt ein Schienenstoss es aus (Grad je Sekunde), takt: alle so viele Sekunden
+    torte: { grad: 360, mind: 4, dick: 58, gut: [30, 52], rasch: [27, 62], nachschub: 12, pendel: 60, daempf: 4.5, stoss: 150, takt: 1.25 },
     // Der Kaffee: tassen: so viele gibt eine Kanne. gut: von da bis da ist die Tasse richtig voll, knapp: darunter ist es ein Schluck. fleck: ab so viel daneben merkt es der Gast,
     // pfuetze: ab so viel tropft es auf den Boden. malheur: so viel zieht er dann von der Rechnung ab. wartet: Wer die Torte hat und noch keinen Kaffee, isst so viel länger.
     // fluss: so schnell füllt sich die Tasse. stoss: so stark schlägt ein Schienenstoss die Kanne aus (m/s), takt: alle so viele Sekunden

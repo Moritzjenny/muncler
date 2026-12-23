@@ -79,10 +79,17 @@ test('Belegen: Was genau sitzt, ist schön; was neben den Boden fällt, ist ein 
   const { k, z, s, F, e } = fest(); mini(k, 'beleg1');
   sende(k, { a: 'belegt', i: 0, s: 0, dx: 0.005, dz: 0.005 }); sende(k, { a: 'belegt', i: 1, s: 1, dx: F.genau + 0.01, dz: 0 }); sende(k, { a: 'belegt', i: 2, s: 2, dx: F.daneben + 0.01, dz: 0 }); sende(k, { a: 'belegt', i: 0, s: 2, dx: 0, dz: 0 }); sende(k, { a: 'belegt', i: 3, s: 9, dx: NaN, dz: 0 });
   const [a, b, c, d] = z.gef.beleg1.happen; assert.deepEqual([a.s, a.gut], [0, true]); assert.deepEqual([b.s, b.gut], [1, false]); assert.equal(c.s, null); assert.equal(d.s, null); assert.equal(z.gef.beleg1.klecks, 1); assert.equal(e('daneben').length, 1);
-  zu(k); assert.equal(s.mini, null); assert.deepEqual(knoepfe(k, 'beleg1'), ['mini', 'nehmen']); tu(k, 'beleg1', 'nehmen'); assert.equal(s.hand.art, 'gold'); assert.equal(s.hand.teile.length, 6); assert.equal(z.gef.beleg1.da, false);
+  zu(k); assert.equal(s.mini, null); assert.deepEqual(knoepfe(k, 'beleg1'), ['belegen', 'mini', 'nehmen']); tu(k, 'beleg1', 'nehmen'); assert.equal(s.hand.art, 'gold'); assert.equal(s.hand.teile.length, 6); assert.equal(z.gef.beleg1.da, false);
   // Mit nackten Böden wieder abstellen und weiterbelegen; am Blechwagen gibt es ein neues Tablett und neue Böden
   tu(k, 'beleg2', 'abstellen'); assert.equal(s.hand, null); assert.equal(z.gef.beleg2.happen.length, 6); tu(k, 'blech', 'nehmen'); assert.equal(s.hand.teile.filter((p) => p.s == null).length, 6); s.hand.teile.length = 2; tu(k, 'blech', 'fuellen'); assert.equal(s.hand.teile.length, 6); tu(k, 'blech', 'zurueck'); assert.equal(s.hand, null);
   assert.deepEqual(knoepfe(k, 'teller'), []); assert.deepEqual(knoepfe(k, 'spuele'), [], 'gekocht und gespült wird hier nicht');
+});
+test('Belegen mit einem Druck: abstellen, ein Boden nach dem andern, und das Tablett ist wieder in der Hand; wer einen Schritt weggeht, lässt den Rest nackt', () => {
+  const { k, z, s, F, e } = fest(); tu(k, 'blech', 'nehmen'); assert.deepEqual(knoepfe(k, 'beleg2'), ['belegen', 'abstellen']); tu(k, 'beleg2', 'belegen'); assert.equal(s.hand, null); assert.equal(z.gef.beleg2.wer, 'p0'); assert.equal(s.tut.art, 'belegen'); laufe(k, F.rasch.je * 6 + 0.3);
+  assert.equal(s.tut, null); assert.equal(s.hand.art, 'gold'); assert.equal(z.gef.beleg2.da, false); assert.equal(z.gef.beleg2.wer, null); assert.equal(e('belegt').length, 6); for (const p of s.hand.teile) { const d = Math.hypot(p.dx, p.dz); assert.ok(p.s !== null && d <= F.rasch.weit + 0.001 && d < F.daneben); assert.equal(p.gut, d <= F.genau); }
+  tu(k, 'beleg2', 'abstellen'); assert.deepEqual(knoepfe(k, 'beleg2'), ['nehmen'], 'alles belegt');
+  tu(k, 'beleg1', 'belegen'); laufe(k, F.rasch.je * 2 + 0.05); s.x += 0.6; laufe(k, 1); const fertig = z.gef.beleg1.happen.filter((p) => p.s != null).length; assert.ok(fertig >= 1 && fertig <= 3, `${fertig} belegt`); assert.equal(s.tut, null); assert.equal(s.hand, null); assert.equal(z.gef.beleg1.wer, null);
+  let gut = 0; for (let i = 0; i < 20; i++) { s.hand = null; z.gef.beleg1.happen = Array.from({ length: 6 }, (_, j) => ({ i: j, s: null })); z.gef.beleg1.da = true; tu(k, 'beleg1', 'belegen'); laufe(k, F.rasch.je * 6 + 0.3); gut += s.hand.teile.filter((p) => p.gut).length; } assert.ok(gut > 45 && gut < 100, `${gut} von 120 sitzen schön: Von Hand geht es besser`);
 });
 
 test('Apéro: Wer ein Häppchen will, nimmt es sich vom Tablett, sobald man bei ihm steht; schöne geben Trinkgeld, nackte nichts', () => {
@@ -229,7 +236,7 @@ test('Wer bis zum Schluss keine Torte hat, geht leer aus: Das kostet Sterne, und
 
 test('Der goldene Pfeil führt durch alle drei Akte', () => {
   const { k, z, s, F } = fest(), tipp = () => { const h = hinweis(z, s); return h ? h.ziel + ':' + h.a : null; };
-  Object.assign(s, { raum: 'k', x: 0, z: 1 }); laufe(k, 2); assert.equal(tipp(), 'beleg1:mini'); const h = belege(k); for (const g of Object.values(z.gaeste)) g.ab = 1e9; const g = Object.values(z.gaeste).find((x) => x.zustand === 'apero'); Object.assign(g, { will: 'happen', geduld: 40, geduldMax: 40 }); assert.equal(tipp(), 'g:' + g.id + ':anbieten');
+  Object.assign(s, { raum: 'k', x: 0, z: 1 }); laufe(k, 2); assert.equal(tipp(), 'beleg1:belegen'); const h = belege(k); for (const g of Object.values(z.gaeste)) g.ab = 1e9; const g = Object.values(z.gaeste).find((x) => x.zustand === 'apero'); Object.assign(g, { will: 'happen', geduld: 40, geduldMax: 40 }); assert.equal(tipp(), 'g:' + g.id + ':anbieten');
   h.teile.length = 0; g.will = null; assert.equal(tipp(), 'blech:fuellen'); z.t = F.akt[0]; laufe(k, 0.2); assert.equal(tipp(), 'blech:zurueck'); s.hand = null; assert.equal(tipp(), 'kiste1:nehmen'); tu(k, 'kiste1', 'nehmen'); assert.equal(tipp(), 'rolltisch:mini');
   s.hand = null; baue(k); assert.equal(tipp(), 'rolltisch:schieben'); tu(k, 'rolltisch', 'schieben'); assert.equal(tipp(), 'tortenplatz:abstellen'); tu(k, 'tortenplatz', 'abstellen'); laufe(k, 0.2); assert.equal(tipp(), 'messer:nehmen'); tu(k, 'messer', 'nehmen'); assert.equal(tipp(), 'tortenplatz:mini');
   z.torte.luecken.push({ w: Math.atan2(PLAN.FEST.braut[0] - PLAN.FEST.platz[0], PLAN.FEST.braut[1] - PLAN.FEST.platz[1]), zu: false }); assert.equal(tipp(), 'tortenplatz:rose', 'zuerst die Lücke verstecken'); z.torte.reserve = 0; assert.equal(tipp(), 'tortenplatz:drehen');

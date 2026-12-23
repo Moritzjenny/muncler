@@ -1,7 +1,7 @@
 // Die Hochzeit am See: ein Fest in drei Akten statt eines Abends mit Bestellungen. Läuft im Browser und auf dem Server.
 // kueche.js, aktionen.js und hinweis.js rufen nur hierher (ein Haken je Stelle); Zahlen und Sprüche stehen in orte/hochzeit.js (FEST).
 //
-// 1. Akt, Apéro: Goldtablett mit Böden vom Blechwagen, am Belegplatz belegen (Minispiel), hinaus zu den Gästen. Wer hungrig ist und das
+// 1. Akt, Apéro: Goldtablett mit Böden vom Blechwagen, am Belegplatz belegen (ein Druck, oder schöner von Hand im Minispiel), hinaus zu den Gästen. Wer hungrig ist und das
 //    Tablett in Reichweite hat, nimmt sich eins. Was vom Tablett rutscht, meldet der Browser dessen, der trägt (er rechnet das Wackeln).
 // 2. Akt, die Rede: drei Stöcke aus den Kühlkisten auf den Rolltisch setzen, acht Rosen aufstecken.
 // 3. Akt, der Einzug: Rolltisch ins Festzelt, Tortenmesser holen, anschneiden, Stücke verteilen. Noldi nascht, wenn niemand bei der Torte ist.
@@ -10,6 +10,7 @@
 // Die Gäste stehen von Anfang an im Zelt (z.gaeste, mit rolle: 'gast' | 'braut' | 'braeutigam' | 'mutter' | 'noldi' und will: null | 'happen' | 'torte').
 import { STATIONEN, PLAN, freihalten } from './grundriss.js';
 import { datenVon, gaesteVon } from './orte/index.js';
+import { beschaeftigt } from './flink.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text }), TAU = Math.PI * 2;
 const klemm = (x, a, b) => Math.max(a, Math.min(b, x)), winkel = (w) => ((w % TAU) + TAU) % TAU, bogen = (a, b) => Math.abs(((a - b + Math.PI * 3) % TAU + TAU) % TAU - Math.PI);
@@ -62,7 +63,10 @@ export function festAktionen(z, sp, id, hier) {
   const g = z.gef[id], besetzt = g?.wer && g.wer !== sp.id;
   switch (hier.art) {
     case 'blech': if (!h) return [A('nehmen', 'Goldtablett mit Böden nehmen')]; if (h.art !== 'gold' || tortig(h)) return []; return [...(h.teile.length < F.boeden ? [A('fuellen', 'Böden nachlegen')] : []), A('zurueck', h.teile.length ? 'Tablett samt Häppchen zurückstellen' : 'Tablett zurückstellen')];
-    case 'beleg': { if (besetzt) return []; if (!g.da) return h?.art === 'gold' && !tortig(h) ? [A('abstellen', 'Tablett abstellen')] : []; const nackt = g.happen.some((p) => p.s == null), l = []; if (nackt) l.push(A('mini', 'Häppchen belegen')); if (!h) l.push(A('nehmen', nackt && g.happen.some((p) => p.s != null) ? 'Tablett halb belegt nehmen' : 'Tablett nehmen')); return l; }
+    case 'beleg': {
+      if (besetzt) return []; if (sp.tut?.art === 'belegen') return [A('belegen', 'Schneller!')]; if (!g.da) return h?.art === 'gold' && !tortig(h) ? [...(h.teile.some((p) => p.s == null) ? [A('belegen', 'Häppchen belegen')] : []), A('abstellen', 'Tablett abstellen')] : [];
+      const nackt = g.happen.some((p) => p.s == null), l = []; if (nackt) l.push(...(h ? [] : [A('belegen', 'Häppchen belegen')]), A('mini', 'Von Hand belegen')); if (!h) l.push(A('nehmen', nackt && g.happen.some((p) => p.s != null) ? 'Tablett halb belegt nehmen' : 'Tablett nehmen')); return l;
+    }
     case 'kiste': return !h && T.stoecke.length === hier.gr && T.wo === 'k' && !stockDa(z, hier.gr) ? [A('nehmen', `Den ${STOCK[hier.gr]} Tortenstock nehmen`)] : [];
     case 'torte': {
       if (besetzt) return []; if (T.wo !== 'k') return h?.art === 'rolltisch' ? [A('abstellen', 'Rolltisch abstellen')] : [];
@@ -98,6 +102,7 @@ export function festTun(k, s, id, was, fertig) {
     case 'blech:fuellen': h.teile = boeden(F, h.teile); fertig('legt'); return true;
     case 'blech:zurueck': s.hand = null; fertig('legt'); return true;
     case 'beleg:abstellen': g.da = true; g.happen = h.teile; s.hand = null; fertig('legt'); return true;
+    case 'beleg:belegen': if (s.tut?.je) { s.tut.bis = R3(z.t); return true; } if (h) { g.da = true; g.happen = h.teile; s.hand = null; } g.wer = s.id; beschaeftigt(k, s, 'belegen', id, F.rasch.je, F.rasch.je); fertig('legt'); return true;
     case 'beleg:nehmen': s.hand = { art: 'gold', teile: g.happen }; g.da = false; g.happen = []; g.klecks = 0; fertig('nimmt'); return true;
     case 'kiste:nehmen': s.hand = { art: 'stock', gr: st.gr }; fertig('nimmt'); return true;
     case 'torte:schieben': s.hand = { art: 'rolltisch' }; T.wo = 'hand'; k.neu('torte'); fertig('nimmt'); if (!torteFertig(z)) k.melden('Die Torte ist nicht fertig. Das wird die Braut merken.', 'warnung'); return true;
@@ -112,6 +117,13 @@ export function festTun(k, s, id, was, fertig) {
     case 'muell:wegwerfen': s.hand = null; fertig('muell'); return true;
   }
   return false;
+}
+
+/** Für flink.js: Belegen mit einem Druck, ein Boden nach dem andern, ungefähr in die Mitte. true: Es geht weiter. Sind alle belegt, hat man das Tablett wieder in der Hand */
+export function festBelegt(k, s, id) {
+  const g = k.z.gef[id], F = datenVon(k.z.ort).FEST, p = g.happen.find((x) => x.s == null), w = k.r() * TAU, d = k.r() * F.rasch.weit; k.neu('gef/' + id);
+  if (p) { Object.assign(p, { s: p.i % 3, dx: R3(Math.cos(w) * d), dz: R3(Math.sin(w) * d), gut: d <= F.genau }); k.zaehle(s.id, 'belegt'); k.ereignis('belegt', { z: id, wer: s.id, i: p.i, gut: p.gut }); if (g.happen.some((x) => x.s == null)) return true; }
+  s.hand = { art: 'gold', teile: g.happen }; Object.assign(g, { da: false, happen: [], klecks: 0 }); return false;
 }
 
 /** Ein Gast nimmt das vorderste Stück vom Tablett: Häppchen oder Torte */
@@ -311,7 +323,7 @@ export function festAufgaben(z, sp, dazu, frei) {
     if (tortig(h)) { for (const g of will('torte')) dazu('g:' + g.id, 'anbieten', `Ein Tortenstück für ${wem(g.name)}`, 'gast'); return; }
     if (!h.teile.length) { if (T.geschnitten && T.rest.length) dazu('tortenplatz', 'nehmen', 'Tortenstücke aufs Tablett', 'torte'); else if (akt === 1 && z.t < F.akt[0] - 25) dazu('blech', 'fuellen', 'Neue Böden vom Blechwagen', 'happen'); else dazu('blech', 'zurueck', 'Das Tablett zurück auf den Blechwagen', 'weg'); return; }
     if (akt > 1) { dazu('blech', 'zurueck', 'Der Apéro ist vorbei: Tablett zurück auf den Blechwagen', 'weg'); return; }
-    if (h.teile.some((p) => p.s == null) && belege.some((id) => !z.gef[id].da)) { dazu(belege.find((id) => !z.gef[id].da), 'abstellen', 'Das Tablett zum Belegen abstellen', 'happen'); return; }
+    if (h.teile.some((p) => p.s == null) && belege.some((id) => !z.gef[id].da)) { dazu(belege.find((id) => !z.gef[id].da), 'belegen', 'Die Häppchen belegen', 'happen'); return; }
     { const b = Object.values(z.boden).find((x) => x.ding.art === 'happen' && !x.ding.t && x.raum === sp.raum); if (b && h.teile.length < F.boeden) dazu('b:' + b.id, 'aufheben', sp.raum === 's' ? 'Aufheben, bevor es die Brautmutter sieht' : 'Das Häppchen aufheben', 'weg'); }
     for (const g of will('happen')) dazu('g:' + g.id, 'anbieten', `Häppchen für ${wem(g.name)}`, 'gast'); return;
   }
@@ -331,6 +343,6 @@ export function festAufgaben(z, sp, dazu, frei) {
     if (zeigt) luecke();
   };
   if (akt > 1) { torte(); return; }
-  if (z.t < F.akt[0] - 14) { for (const id of belege) { const g = z.gef[id]; if (!g.da) continue; if (g.happen.some((p) => p.s == null)) dazu(id, 'mini', 'Häppchen belegen', 'happen'); else dazu(id, 'nehmen', g.happen.length ? 'Mit dem Tablett hinaus zu den Gästen' : 'Das leere Tablett nehmen', 'happen'); } dazu('blech', 'nehmen', 'Ein Goldtablett mit Böden vom Blechwagen holen', 'happen'); }
+  if (z.t < F.akt[0] - 14) { for (const id of belege) { const g = z.gef[id]; if (!g.da) continue; if (g.happen.some((p) => p.s == null)) dazu(id, 'belegen', 'Die Häppchen belegen', 'happen'); else dazu(id, 'nehmen', g.happen.length ? 'Mit dem Tablett hinaus zu den Gästen' : 'Das leere Tablett nehmen', 'happen'); } dazu('blech', 'nehmen', 'Ein Goldtablett mit Böden vom Blechwagen holen', 'happen'); }
   torte();      // wer im Apéro nichts zu tun hat, baut schon an der Torte
 }

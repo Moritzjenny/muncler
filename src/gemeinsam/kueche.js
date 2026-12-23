@@ -280,7 +280,7 @@ export class Kueche {
       }
       case 'einfuellen': Object.assign(g, { zutat: h.zutat, n: D.KESSEL.sack, k: 0, b: 0, ruhe: 0, zeit: 0, kippt: false, gar: false, setztAn: false, schwarz: false }); s.hand = null; return fertig('platsch', { kessel: true });
       case 'ruehren': g.ruhe = 0; g.setztAn = false; this.zaehle(s.id, 'geruehrt'); return fertig('ruehrt');
-      case 'unterstellen': g.schale = { zutat: h.zutat, n: h.n, k: h.k, b: h.b }; s.hand = null; return fertig('klirr');
+      case 'unterstellen': { const b = h || leereSchale(); g.schale = { zutat: b.zutat, n: b.n, k: b.k, b: b.b }; s.hand = null; return fertig('klirr'); }
       case 'kippen': g.kipptBis = R3(z.t + D.KESSEL.halten); if (g.kippt) return; Object.assign(g, { kippt: true, daneben: 0, nass: false }); return fertig('kippt');      // er läuft, solange jemand den Hebel hält (der Browser schickt das immer wieder)
       case 'leeren': Object.assign(g, { zutat: null, n: 0, k: 0, b: 0, ruhe: 0, zeit: 0, kippt: false, gar: false, setztAn: false, schwarz: false }); return fertig('platsch', { kessel: true });
       case 'reserve': g.reserve = { zutat: h.zutat, n: h.n, k: h.k, b: h.b }; s.hand = null; return fertig('klirr');
