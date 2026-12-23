@@ -129,6 +129,6 @@ export function brennerZeile(k) {
 }
 /** Wohin mit ihm, wenn ihn schon jemand in der Hand hat: zum nächsten Teller, dem noch Feuer fehlt, sonst an den Wagen */
 export function brennerAufgabe(z, dazu) {
-  const zu = (id) => { const t = flammbar(z, id); return !!t && !(t.flamme >= zahlen(z).genug); }, g = Object.values(z.gaeste).find((x) => x.feil && zu(x.schiene && !x.sitzt ? x.platz : x.tisch)), p = PLAN.PASS.find(zu);
+  const zu = (id) => { const t = flammbar(z, id); return !!t && !feilGast(z, id)?.feil.niest && !(t.flamme >= zahlen(z).genug); }, g = Object.values(z.gaeste).find((x) => x.feil && zu(x.schiene && !x.sitzt ? x.platz : x.tisch)), p = PLAN.PASS.find(zu);
   if (g) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'flammen', `Den Teller von ${g.name} flambieren`, 'flamme'); else if (p) dazu(p, 'flammen', 'Den fertigen Teller flambieren', 'flamme'); else dazu('luxus', 'zurueck', 'Brenner zurückhängen', 'weg');
 }

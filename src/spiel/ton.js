@@ -187,6 +187,13 @@ export class Ton {
       case 'umfall': { const h = 1 + n * 0.17; this.ton_(t, 150 * h, 48 * h, 0.24, k, 'sine', z); W(0, 0.9, 320 * h, 0.14, 0.8); if (n) this.ton_(t, 520 * h, 300 * h, 0.09, 0.45 * k, 'triangle', z); else W(0.05, 0.4, 1800, 0.2, 0.6); break; }
       case 'zack': W(0, 1, 2700, 0.045, 0.7); W(0.004, 0.7, 640, 0.09, 0.8); this.ton_(t, 330, 74, 0.13, 0.95 * k, 'triangle', z); this.ton_(t, 150, 52, 0.15, 0.8 * k, 'sine', z); this.glocke(t, 3350, 0.16, 0.07 * k, z, [1, 1.51]); break;      // ein Hieb mit dem schweren Messer: Klinge, Holz, und das Brett hüpft
       case 'spritz': W(0, 0.7, 1250, 0.2, 1.3); W(0.1, 0.5, 2300, 0.16, 1.6); this.ton_(t + 0.02, 150, 96, 0.17, 0.3 * k, 'sawtooth', z); W(0.27, 0.6, 700, 0.09, 0.9); break;      // aus der Flasche auf den Teller
+      // Pfeffermühle: Es knirscht (mit jeder Umdrehung ein wenig höher), die Nase zieht hoch, er holt Luft (n: so lange), HATSCHI (n: so laut, 0 bis 1), der Chor, und alle atmen auf
+      case 'mahl': { const h = 1.025 ** Math.min(18, n); for (let i = 0; i < 6; i++) W(i * 0.045 + Z(0, 0.014), Z(0.4, 0.8), Z(1500, 2700) * h, 0.03, 2.4); this.ton_(t, 118 * h, 92 * h, 0.24, 0.13 * k, 'sawtooth', z); this.ton_(t + 0.25, 240 * h, 170 * h, 0.05, 0.3 * k, 'triangle', z); break; }
+      case 'schnief': W(0, 0.45, 2300, 0.06, 2.4); W(0.1, 0.6, 3100, 0.07, 2.4); break;
+      case 'haaa': { const d = n || 1.2; for (const [u, l, f] of [[0, 0.5, 300], [0.36, 0.75, 360], [0.66, 1, 430]]) { W(u * d, 0.3 * l, 1300 + 900 * u, 0.26 * d, 0.8); this.ton_(t + u * d, f, f * 1.5, 0.27 * d, 0.2 * l * k, 'triangle', z); this.ton_(t + u * d, f * 2, f * 3, 0.24 * d, 0.05 * l * k, 'sawtooth', z); } break; }
+      case 'hatschi': W(0, 1, 4200, 0.05, 0.5); W(0.015, 1, 1500, 0.2, 0.45); W(0.05, 0.9, 3000, 0.34, 0.5); W(0.3, 0.4, 5600, 0.4, 0.6); this.ton_(t, 780, 150, 0.24, 0.55 * k, 'sawtooth', z); this.ton_(t, 1180, 240, 0.16, 0.2 * k, 'square', z); this.ton_(t, 170, 40, 0.32 + n * 0.3, k, 'sine', z); break;
+      case 'chor': [[0, 0.16, [60, 64, 67]], [0.19, 0.17, [62, 65, 69]], [0.38, 0.6, [60, 64, 67, 72]]].forEach(([a, d, l]) => l.forEach((m) => { this.ton_(t + a, hz(m), hz(m) * 0.985, d, 0.11 * k, 'triangle', z); this.ton_(t + a, hz(m) * 1.006, hz(m), d, 0.05 * k, 'sawtooth', z); })); break;
+      case 'puh': W(0, 0.4, 900, 0.55, 0.6); this.ton_(t, 400, 210, 0.5, 0.16 * k, 'triangle', z); break;
       case 'klopf': W(0, 0.4, 900, 0.05, 1); this.ton_(t, 200, 110, 0.09, 0.5 * k, 'triangle', z); break;
       case 'legt': W(0, 0.55, 700, 0.08, 0.8); this.ton_(t, 150, 80, 0.09, 0.45 * k, 'sine', z); break;
       case 'nimmt': this.ton_(t, 330, 520, 0.08, 0.36 * k, 'triangle', z); W(0, 0.2, 3000, 0.06); break;
