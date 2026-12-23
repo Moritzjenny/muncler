@@ -31,5 +31,5 @@ export function naseSchritt(k) {
   }
   hinunter(k, H.ort); k.haengt = null; k.ereignis('naseAus', { g: g?.id }); if (!g) return; g.nase = 0; k.neu('gaeste/' + g.id);
   if (kind) return k.sagt(g, k.wahl(N.kindLos), 3); if (g.feil) { if (!erschreckt(k, g, N.schreck)) k.sagt(g, k.wahl(N.losSagt), 3); return; }
-  k.saalUrteil(g, 'treffer', 'hummer', { art: 'hummer' }, false, ['zurKasse', 'zumPlatz', 'zurueckgeben'].includes(g.zustand));
+  k.saalUrteil(g, 'treffer', 'hummer', { art: 'hummer' });
 }

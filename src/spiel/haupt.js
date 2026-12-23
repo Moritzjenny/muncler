@@ -201,7 +201,7 @@ function bewegen(dt) {
     const w = RAUM[ich.raum]; if (Math.abs(nebenTuer(ich.raum, ich)) < w.tuerBreite * 0.5 && hinterTuer(ich.raum, ich) < 0.42 && (w.quer ? ich.vx : ich.vz) * w.hinein < -0.4 && jetzt() - ich.tuer > 0.45) { ich.tuer = jetzt(); sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g }); sende({ t: 'tuer', r: ich.raum }); welt.haende?.greifen('beide'); }
   }
   if (!welt.ichSicht) ich.blick = ich.w; welt.muehle.schwenk(dt, stand, ich); if (!mini) welt.schaeumt.schieben(dt, stand, ich);      // Pfeffermühle: Wer sich mit ihr schnell umdreht, räumt ab. Löscher: Der Strahl schiebt
-  ich.ort += dt; const neig = welt.ichSicht ? Math.round(ich.neig * 10) / 10 : 0, sig = `${ich.x.toFixed(2)}${ich.z.toFixed(2)}${ich.w.toFixed(1)}${ich.g}${neig}`; if (ich.ort > 0.066 && (sig !== ich.sig || ich.ort > 0.7)) { ich.ort = 0; ich.sig = sig; sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g, n: neig }); }      // n: Kopf hoch oder runter, damit die anderen sehen, wohin man schaut
+  ich.ort += dt; const neig = welt.ichSicht ? Math.round(ich.neig * 10) / 10 : 0, sig = `${ich.x.toFixed(2)}${ich.z.toFixed(2)}${ich.w.toFixed(1)}${ich.g}${neig}`; if (ich.ort > 0.066 && (sig !== ich.sig || ich.ort > 0.7)) { ich.ort = 0; ich.sig = sig; sende({ t: 'o', r: ich.raum, x: ich.x, z: ich.z, w: ich.w, g: ich.g, n: neig, p: stand.z.phase }); }      // n: Kopf hoch oder runter, damit die anderen sehen, wohin man schaut. p: aus welchem Teil des Abends das kommt
 }
 
 // ---------- Minispiele ----------

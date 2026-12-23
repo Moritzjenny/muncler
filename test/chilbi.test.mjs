@@ -134,8 +134,8 @@ test('Chilbi: Was man durch die Klappe wirft, fliegt auf dem Festplatz weiter un
 });
 
 test('Chilbi: Wer an der Klappe steht, bekommt ab, was hinausfliegt; und ein Kollege passt auch durch die Klappe', () => {
-  const { k, z, gast, s, e } = mitGast(1, 7); amOrt('chilbi'); const geduld = gast.geduld; Object.assign(s, { raum: 'k', x: gast.x, z: 0, hand: pommes() }); k.befehl('p0', { t: 'wurf', w: NACH_HINTEN }); laufe(k, 2, () => !k.fluege.length);
-  assert.ok(e('durchreiche').length >= 1 && e('durchreiche')[0].raum === 's', 'es fliegt hinaus (und prallt vielleicht vom Gast zurück in den Wagen)'); assert.ok(gast.geduld < geduld - 1 || gast.abzug > 0 || !z.gaeste[gast.id] || gast.zustand === 'geht', 'der Gast vor der Klappe hat es abbekommen'); assert.ok(e('sagt').length >= 1, 'und sagt etwas dazu');
+  const { k, z, gast, s, e } = mitGast(1, 7); amOrt('chilbi'); Object.assign(s, { raum: 'k', x: gast.x, z: 0, hand: pommes() }); k.befehl('p0', { t: 'wurf', w: NACH_HINTEN }); laufe(k, 4, () => !k.fluege.length);
+  assert.ok(e('durchreiche').length >= 1 && e('durchreiche')[0].raum === 's', 'es fliegt hinaus'); assert.equal(e('gasttreffer')[0]?.g, gast.id, 'der Gast vor der Klappe hat es abbekommen'); assert.ok(z.gaeste[gast.id] && gast.zustand !== 'geht', 'und bleibt trotzdem'); assert.equal(e('wurf').filter((m) => m.gast === gast.id).length, 1, 'er wirft es zurück in den Wagen'); assert.ok(e('sagt').length >= 1, 'und sagt etwas dazu');
   const m = chilbi(2), a = m.z.sp.p0, b = m.z.sp.p1; m.k.plan.gast = 1e9; Object.assign(a, { raum: 'k', x: 0.3, z: 0.1 }); Object.assign(b, { raum: 'k', x: 0.3, z: -0.2 }); m.k.befehl('p0', { t: 'packen', wen: 'p1' }); assert.equal(b.traeger, 'p0'); m.k.befehl('p0', { t: 'wurf', w: NACH_HINTEN }); assert.equal(m.e('kreisch').length, 1, 'wer im Wagen Kollegen wirft, dem schaut der ganze Platz zu'); laufe(m.k, 4);
   assert.equal(m.e('durchreiche').length, 1); assert.ok(m.e('durchreiche')[0].person); assert.equal(b.raum, 's', 'der Kollege liegt draussen'); assert.ok(b.z < PLAN.DURCH.s && frei('s', b.x, b.z, 0.2) && !b.fliegt && !b.traeger, `auf dem Festplatz (${b.x} ${b.z})`); amOrt(FINALE);
 });

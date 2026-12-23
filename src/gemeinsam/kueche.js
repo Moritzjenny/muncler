@@ -190,7 +190,7 @@ export class Kueche {
   }
   bOrt(s, m) {
     if (![m.x, m.z, m.w].every(Number.isFinite) || s.liegt > 0 || s.traeger || s.fliegt) return;
-    const w = RAUM[s.raum]; if (m.r !== s.raum) return;
+    const w = RAUM[s.raum]; if (m.r !== s.raum || (m.p && m.p !== this.z.phase)) return;      // p: Das hat er noch in der Halle abgeschickt, und jetzt steht er in der Küche: Sonst schaute er zu Beginn der Schicht irgendwohin
     const x = s.x, z = s.z; s.x = R3(Math.max(w.x0, Math.min(w.x1, m.x))); s.z = R3(Math.max(w.z0, Math.min(w.z1, m.z))); s.w = R3(m.w); s.n = Number.isFinite(m.n) ? Math.round(Math.max(-1.3, Math.min(1.2, m.n)) * 20) / 20 : 0; { const l = Math.hypot(s.x - x, s.z - z); if (l > 0.02) s.regt = this.uhr; if (l < 1.5) this.zaehle(s.id, 'weg', l); } s.g = m.g === 2 ? 2 : m.g ? 1 : 0; if (s.g === 2) s.spurt = this.uhr;
   }
   bTuer(s, m) {
@@ -1248,8 +1248,8 @@ function schlagzeile(k) {
   const a = k.album, schlimm = a.slice().sort((x, y) => x.note - y.note)[0], gut = a.slice().sort((x, y) => y.note - x.note)[0], z = k.zahlen, Z = D.ZEILEN, l = [], auch = (was, ja, text) => { if (ja) l.push([was, text]); };      // jeder Ort hat sein eigenes Blatt (ZEILEN in daten.js)
   if (k.geschlossen) return Z.zu;
   auch('schreck', k.schreck && k.r() < 0.6, () => haubeZeile(k));
+  { const S = schlachtZeile(k); auch('schlacht', S, () => S); }      // heute flog das Essen durch den Saal (auch wenn sonst keines auf den Tisch kam)
   if (!a.length) return l.length ? l[0][1]() : Z.leer;
-  { const S = schlachtZeile(k); auch('schlacht', S, () => S); }      // heute flog das Essen durch den Saal
   { const B = brennerZeile(k); auch('brenner', B, () => B); }      // heute hat jemand gebrannt
   { const S = schaumZeile(k); auch('schaum', S, () => S); }      // heute hatten alle weisse Bärte
   { const G = grussZeile(k); auch('gruss', G, () => G); }      // heute fiel Essen von der Decke

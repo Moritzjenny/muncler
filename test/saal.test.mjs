@@ -56,47 +56,39 @@ const essen = () => ({ art: 'stuecke', teile: [stueck('kartoffel')] }), flasche 
 const flug = (k, ding, x, zz, h = 1) => { k.fluege.push({ id: k.id(), ding, raum: 's', x, y: h, z: zz, vx: 0.5, vy: -1, vz: 0, von: 'a', t: 1 }); k.schritt(1 / 30); };
 /** Etwas landet bei (x, zz) auf dem Boden */
 const landet = (k, ding, x, zz) => { flug(k, ding, x, zz, 0.03); };
-test('Treffer: Essen an den Kopf gibt einen Fleck; der Strenge geht, der Frohe lacht und legt etwas drauf', () => {
-  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'streng'; flug(x.k, essen(), g.x, g.z); assert.equal(g.fleck.art, 'kartoffel'); assert.equal(x.e('gasttreffer').length, 1); assert.equal(g.zustand, 'geht'); assert.equal(x.z.sterne, 2); assert.match(x.e('stern').at(-1).warum, /einer Kartoffel getroffen/); assert.ok(SAALWURF.gehtSagt.includes(x.sagt().at(-1)));
-  assert.equal(x.k.fluege.length, 1, 'die Kartoffel prallt an ihm ab und fliegt weiter'); assert.equal(x.k.fluege[0].traf, g.id); assert.ok(x.k.fluege[0].vy > 1, 'mit einem Hüpfer'); lauf(x.k, 1.5); assert.equal(x.k.fluege.length, 0); assert.equal(x.e('gasttreffer').length, 1);
-  assert.equal(Object.values(x.z.boden).filter((b) => b.raum === 's' && b.ding.art === 'stuecke').length, 1, 'die Kartoffel liegt jetzt am Boden'); assert.equal(x.k.werke.a.gasttreffer, 1); assert.ok(TITEL.gasttreffer);
-  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'froh'; flug(x.k, essen(), g.x, g.z); assert.equal(g.zustand, 'wartet'); assert.equal(g.bonus, SAALWURF.bonus); assert.equal(x.z.sterne, 3); assert.ok(SAALWURF.lacht.includes(x.sagt().at(-1))); assert.equal(x.e('saalschreck')[0].lacht, true);
-  { const y = kueche(), h = gast(y.k, y.a); h.gemuet = 'streng'; flug(y.k, essen(), h.x, h.z, 1.62); assert.equal(y.e('gasttreffer').length, 0, 'was höher als der Kopf eines Sitzenden fliegt, fliegt über ihn hinweg (stehende Gäste gibt es nur an der Durchreiche)'); }
-  x.k.fluege[0].vx = x.k.fluege[0].vz = 0; lauf(x.k, 1.5); assert.equal(x.k.fluege.length, 0); assert.equal(x.e('gasttreffer').length, 1, 'er bleibt sitzen, und die Kartoffel fällt an ihm herunter: Ein zweites Mal trifft sie ihn nicht'); assert.equal(g.bonus, SAALWURF.bonus);
+/** Seine Geduld läuft unterdessen weiter: Bis hierher ist nur Zeit vergangen */
+const nurZeit = (vor, g, sek) => g.geduld > vor - sek * 1.6 - 0.5;
+test('Treffer: Essen an den Kopf gibt einen Fleck, und er behält es, statt dass es abprallt. Egal, wie er gestrickt ist: Es kostet weder Stern noch Geld noch einen Gast', () => {
+  for (const gemuet of ['streng', 'normal', 'froh']) {
+    const x = kueche(), { k, z } = x, g = gast(k, x.a); g.gemuet = gemuet; Object.assign(x.a, { raum: 'k', x: 0, z: 0 }); flug(k, essen(), g.x, g.z); assert.equal(g.fleck.art, 'kartoffel'); assert.equal(x.e('gasttreffer').length, 1); assert.equal(k.werke.a.gasttreffer, 1); assert.ok(TITEL.gasttreffer);
+    assert.deepEqual([k.fluege.length, k.fluege[0].haelt, g.rache.wem], [1, g.id, 'k:a'], 'er hat es im Gesicht und weiss, wer es war'); lauf(k, 6); assert.equal(g.zustand, 'wartet', gemuet); assert.equal(g.rache, undefined); assert.deepEqual([z.sterne, z.geld, x.e('stern').length], [3, 0, 0], gemuet); assert.equal(k.fluege.length, 0);
+    assert.equal(Object.values(z.boden).filter((b) => b.ding.art === 'stuecke').length, 1, 'er hat es zurückgeworfen, und jetzt liegt sie irgendwo');
+  }
+  const y = kueche(), h = gast(y.k, y.a); flug(y.k, essen(), h.x, h.z, 1.62); assert.equal(y.e('gasttreffer').length, 0, 'was höher als der Kopf eines Sitzenden fliegt, fliegt über ihn hinweg (stehende Gäste gibt es nur an der Durchreiche)');
 });
-test('Treffer: Die andern bleiben manchmal sitzen (mit viel weniger Geduld) und gehen manchmal', () => {
-  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'normal'; const vor = g.geduld; x.k.r = () => 0.99; flug(x.k, essen(), g.x, g.z); assert.equal(g.zustand, 'wartet'); assert.ok(g.geduld < vor - g.geduldMax * SAALWURF.treffGeduld * 0.9); assert.equal(x.z.sterne, 3);
-  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'normal'; x.k.r = () => 0.01; flug(x.k, essen(), g.x, g.z); assert.equal(g.zustand, 'geht'); assert.equal(x.z.sterne, 2);
-  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'froh'; x.k.r = () => 0.01; flug(x.k, { art: 'loescher' }, g.x, g.z); assert.equal(g.zustand, 'geht', 'über einen Feuerlöscher am Kopf lacht auch der Frohe nicht');
-});
-test('Daneben: Wer nah sitzt, sieht es; der Nächste sagt etwas, die Geduld sinkt, und irgendwann reicht es', () => {
-  const x = kueche(), { k, z } = x, g = gast(k, x.a); g.gemuet = 'normal'; const vor = g.geduld; x.aus.length = 0;
-  landet(k, essen(), g.x + 1, g.z + 0.6); assert.equal(g.zustand, 'wartet'); assert.equal(g.schreck, 1); assert.ok(g.geduld < vor - g.geduldMax * SAALWURF.geduld.normal * 0.9); assert.equal(x.sagt().length, 1); assert.ok(SAALWURF.sieht.stuecke.some((s) => s.replace('{was}', 'eine Kartoffel') === x.sagt()[0]), x.sagt()[0]);
-  landet(k, essen(), g.x + 1, g.z + 0.6); assert.equal(g.schreck, 1, 'gleich darauf zählt es nicht doppelt'); lauf(k, 2); landet(k, { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] }, g.x - 1, g.z + 0.5); assert.equal(g.schreck, 2); assert.equal(g.zustand, 'wartet');
-  lauf(k, 2); landet(k, essen(), g.x + 1, g.z + 0.6); assert.equal(g.zustand, 'geht', 'beim dritten Mal geht er'); assert.equal(z.sterne, 2); assert.match(x.e('stern').at(-1).warum, /fliegt zu viel/); assert.ok(SAALWURF.genugSagt.includes(x.sagt().at(-1)));
-});
-test('Daneben: Der Frohe hat seinen Spass, der Strenge geht schon beim zweiten Mal, und weit weg merkt es keiner', () => {
-  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'froh'; const vor = g.geduld; for (let i = 0; i < 5; i++) { landet(x.k, essen(), g.x + 1, g.z + 0.6); lauf(x.k, 2); } assert.equal(g.zustand, 'wartet'); assert.ok(g.geduld > vor - 12, 'nur die Zeit ist vergangen'); assert.equal(x.z.sterne, 3);
-  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'streng'; landet(x.k, essen(), g.x + 1, g.z + 0.6); assert.equal(g.zustand, 'wartet'); assert.ok(SAALWURF.sagtStreng.includes(x.sagt().at(-1))); lauf(x.k, 2); landet(x.k, essen(), g.x + 1, g.z + 0.6); assert.equal(g.zustand, 'geht');
-  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'streng'; x.aus.length = 0; landet(x.k, essen(), g.x + SAALWURF.nah + 0.4, g.z + 1); assert.ok(!g.schreck); assert.equal(x.e('saalschreck').length, 0);
+test('Daneben: Wer nah sitzt, sieht es, und der Nächste sagt etwas dazu. Deswegen geht niemand, und niemand verliert die Geduld', () => {
+  for (const [gemuet, sagt] of [['normal', SAALWURF.sieht.stuecke.map((s) => s.replace('{was}', 'eine Kartoffel'))], ['froh', SAALWURF.sagtFroh], ['streng', SAALWURF.sagtStreng]]) {
+    const x = kueche(), { k, z } = x, g = gast(k, x.a); g.gemuet = gemuet; Object.assign(x.a, { raum: 'k', x: 0, z: 0 }); const vor = g.geduld; x.aus.length = 0; landet(k, essen(), g.x + 1, g.z + 0.6); assert.equal(x.e('saalschreck').length, 1); assert.equal(!!x.e('saalschreck')[0].lacht, gemuet === 'froh'); assert.equal(x.sagt().length, 1); assert.ok(sagt.includes(x.sagt()[0]), x.sagt()[0]);
+    landet(k, essen(), g.x + 1, g.z + 0.6); assert.equal(x.e('saalschreck').length, 1, 'gleich darauf sagt er nicht noch einmal etwas'); for (let i = 0; i < 5; i++) { lauf(k, 2); landet(k, essen(), g.x + 1, g.z + 0.6); } assert.ok(x.e('saalschreck').length >= 5); assert.equal(g.zustand, 'wartet', 'auch beim siebten Mal nicht'); assert.equal(z.sterne, 3); assert.ok(nurZeit(vor, g, 11), `${vor} → ${g.geduld}`);
+  }
+  const x = kueche(), g = gast(x.k, x.a); x.aus.length = 0; landet(x.k, essen(), g.x + SAALWURF.nah + 0.4, g.z + 1); assert.equal(x.e('saalschreck').length, 0, 'weit weg merkt es keiner');
 });
 test('Weinflasche: Eine volle zerplatzt und spritzt, wer nah sitzt; eine leere klirrt nur', () => {
-  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'normal'; landet(x.k, flasche(), g.x + 0.6, g.z + 0.5); assert.equal(g.fleck.art, 'wein'); assert.equal(g.zustand, 'wartet'); assert.ok([...SAALWURF.getroffen.wein, ...SAALWURF.bleibt].includes(x.sagt().at(-1))); assert.equal(x.e('aufschlag').at(-1).wein, true);
-  assert.equal(Object.values(x.z.pfuetzen).filter((p) => p.art === 'wein').length, 1);
-  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'streng'; landet(x.k, flasche(), g.x + 0.6, g.z + 0.5); assert.equal(g.zustand, 'geht'); assert.match(x.e('stern').at(-1).warum, /vollgespritzt/);
-  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'normal'; landet(x.k, flasche(0), g.x + 0.6, g.z + 0.5); assert.ok(!g.fleck); assert.equal(g.schreck, 1); assert.ok(SAALWURF.sieht.wein.includes(x.sagt().at(-1)));
+  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'normal'; x.aus.length = 0; landet(x.k, flasche(), g.x + 0.6, g.z + 0.5); assert.equal(g.fleck.art, 'wein'); assert.ok(SAALWURF.getroffen.wein.includes(x.sagt().at(-1))); assert.equal(x.e('aufschlag').at(-1).wein, true); assert.equal(x.e('saalschreck').at(-1).wie, 'spritzer');
+  assert.equal(Object.values(x.z.pfuetzen).filter((p) => p.art === 'wein').length, 1); assert.deepEqual([g.zustand, x.z.sterne], ['wartet', 3]);
+  x = kueche(); g = gast(x.k, x.a); g.gemuet = 'normal'; x.aus.length = 0; landet(x.k, flasche(0), g.x + 0.6, g.z + 0.5); assert.ok(!g.fleck); assert.ok(SAALWURF.sieht.wein.includes(x.sagt().at(-1)));
 });
-test('Beim Essen: Wer einen Teller vor sich hat, zieht es vom Trinkgeld ab; der Kritiker bleibt sitzen und schreibt mit', () => {
-  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'normal'; const st = stueck('steak'); st.k = 1; st.b = st.b.map(() => 0.7); serviere(x, g, teller(st)); lauf(x.k, 17); assert.equal(g.zustand, 'isst'); const zahlt = g.zahlt;
-  landet(x.k, essen(), g.x + 1, g.z + 0.6); assert.equal(g.abzug, SAALWURF.abzug); while (g.zustand === 'isst') x.k.schritt(1 / 30); assert.equal(g.zahlt, Math.max(0, zahlt - SAALWURF.abzug));
-  x = kueche(); g = gast(x.k, x.a); g.kritiker = true; x.k.r = () => 0.01; flug(x.k, essen(), g.x, g.z); assert.equal(g.zustand, 'wartet'); assert.equal(x.z.sterne, 2); assert.ok(SAALWURF.kritiker.includes(x.sagt().at(-1)));
+test('Beim Essen: Wer mitten im Essen etwas abbekommt, wirft es zurück, isst fertig und zahlt gleich viel. Auch der Kritiker bleibt', () => {
+  const zahlt = (treffer) => { const x = kueche(), g = gast(x.k, x.a), st = stueck('steak'); g.gemuet = 'normal'; st.k = 1; st.b = st.b.map(() => 0.7); serviere(x, g, teller(st)); lauf(x.k, 17); assert.equal(g.zustand, 'isst'); Object.assign(x.a, { raum: 'k', x: 0, z: 0 }); if (treffer) { flug(x.k, essen(), g.x, g.z); assert.ok(g.rache); landet(x.k, essen(), g.x + 1, g.z + 0.6); } for (let i = 0; i < 1800 && g.zustand === 'isst'; i++) x.k.schritt(1 / 30); assert.notEqual(g.zustand, 'isst'); return [g.zahlt, x.z.sterne]; };
+  assert.deepEqual(zahlt(true), zahlt(false));
+  const x = kueche(), g = gast(x.k, x.a); g.kritiker = true; Object.assign(x.a, { raum: 'k', x: 0, z: 0 }); flug(x.k, essen(), g.x, g.z); lauf(x.k, 0.7); assert.ok(SAALWURF.kritiker.includes(x.sagt().at(-1)), x.sagt().at(-1)); lauf(x.k, 4); assert.deepEqual([g.zustand, x.z.sterne], ['wartet', 3]);
 });
 test('Ein echter Wurf quer durch den Saal trifft den Gast, der im Weg sitzt; in der Küche und in der Lobby kümmert es keinen', () => {
-  const x = kueche(), { k, z, a } = x, g = gast(k, a); g.gemuet = 'froh'; Object.assign(a, { raum: 's', x: g.x - 1.5, z: g.z, hand: essen() }); k.befehl('a', { t: 'wurf', w: Math.PI / 2 }); assert.equal(a.hand, null); lauf(k, 1.2);
+  const x = kueche(), { k, z, a } = x, g = gast(k, a); g.gemuet = 'froh'; Object.assign(a, { raum: 's', x: g.x - 1.5, z: g.z, hand: essen() }); k.befehl('a', { t: 'wurf', w: Math.PI / 2 }); assert.equal(a.hand, null); lauf(k, 0.6);
   assert.equal(x.e('gasttreffer').length, 1); assert.equal(x.e('gasttreffer')[0].g, g.id); assert.equal(g.fleck.art, 'kartoffel');
-  Object.assign(a, { raum: 'k', x: 0, z: 0, hand: essen() }); x.aus.length = 0; k.befehl('a', { t: 'wurf', w: 0 }); lauf(k, 1.5); assert.equal(x.e('saalschreck').length, 0); assert.equal(x.e('gasttreffer').length, 0);
-  const l = new Kueche({ r: zufall(3), senden: () => {} }); l.beitreten('a', 'A', 0); l.z.gaeste.x = { id: 'x', raum: 's', zustand: 'wartet', x: 0, z: 0, tisch: 'tisch1', geduld: 50, geduldMax: 50 }; l.saalSieht(0.5, 0.5, essen()); assert.ok(!l.z.gaeste.x.schreck, 'vor dem Abend zählt nichts');
+  lauf(k, 6); Object.assign(a, { raum: 'k', x: 0, z: 0, hand: essen(), liegt: 0 }); x.aus.length = 0; k.befehl('a', { t: 'wurf', w: 0 }); lauf(k, 1.5); assert.equal(x.e('saalschreck').length, 0); assert.equal(x.e('gasttreffer').length, 0);
+  const aus = [], l = new Kueche({ r: zufall(3), senden: (an, m) => aus.push(m) }); l.beitreten('a', 'A', 0); l.z.gaeste.x = { id: 'x', raum: 's', zustand: 'wartet', x: 0, z: 0, tisch: 'tisch1', geduld: 50, geduldMax: 50 }; l.saalSieht(0.5, 0.5, essen()); assert.equal(aus.filter((m) => m.e === 'saalschreck').length, 0, 'vor dem Abend zählt nichts');
 });
-test('Sterne: Ein Treffer beim letzten Stern beendet den Abend, ohne dass etwas hängen bleibt', () => {
-  const x = kueche(), { k, z } = x, g = gast(k, x.a), h = gast(k, x.a); g.gemuet = h.gemuet = 'streng'; z.sterne = 1; flug(k, essen(), g.x, g.z); assert.equal(z.phase, 'ende'); assert.equal(z.sterne, 0); assert.ok(STERNE >= 5);
+test('Sterne: Auch beim letzten Stern darf man werfen. Der Abend geht weiter', () => {
+  const x = kueche(), { k, z } = x, g = gast(k, x.a); g.gemuet = 'streng'; Object.assign(x.a, { raum: 'k', x: 0, z: 0 }); z.sterne = 0.5; flug(k, essen(), g.x, g.z); lauf(k, 5); assert.equal(z.phase, 'abend'); assert.equal(z.sterne, 0.5); assert.ok(STERNE >= 5);
 });
