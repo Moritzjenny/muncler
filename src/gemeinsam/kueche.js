@@ -147,7 +147,7 @@ export class Kueche {
     if (!d || typeof d !== 'object') return; const z = this.z;
     if (!dazu && Number.isFinite(d.kasse)) { z.kasse = Math.max(0, Math.min(99999, Math.round(d.kasse))); this.neu('kasse'); }
     if (!dazu && Array.isArray(d.wagen)) { z.vorliebe = Object.keys(D.GERAETE).filter((g) => d.wagen.slice(0, 40).includes(g)).sort((a, b) => d.wagen.indexOf(a) - d.wagen.indexOf(b)); this.neu('vorliebe'); }      // was zuletzt auf dem Ladewagen stand
-    if (!dazu && Array.isArray(d.bezahlt)) { z.bezahlt = eigene(d.bezahlt.slice(0, 40)); this.neu('bezahlt'); }      // Orte gehören wie die Kasse dem, der aufmacht. Wer dazukommt, bekommt sie in seinem Browser dazu (haupt.js)
+    if (!dazu && Array.isArray(d.bezahlt)) { z.bezahlt = eigene(d.bezahlt.slice(0, 40)); this.neu('bezahlt'); if (z.bezahlt.includes(d.wirt)) { z.wirt = d.wirt; this.neu('wirt'); } }      // Orte gehören wie die Kasse dem, der aufmacht. Wer dazukommt, bekommt sie in seinem Browser dazu (haupt.js)
     if (!Array.isArray(d.besitz) || d.besitz.length > 40 || (dazu && z.phase === 'abend')) return;
     const mehr = Object.keys(D.GERAETE).filter((g) => d.besitz.includes(g) && !z.besitz.includes(g)); if (!mehr.length) return;
     z.besitz = Object.keys(D.GERAETE).filter((g) => mehr.includes(g) || z.besitz.includes(g)); this.neu('besitz'); if (D.LAGER) insLager(this, mehr, !dazu); if (dazu) { this.neuGekauft.push(...mehr); this.ereignis('mitgebracht', { was: mehr }); }
@@ -782,7 +782,7 @@ export class Kueche {
     const da = Object.values(z.gaeste).filter((g) => g.zustand !== 'geht' && !g.fest).length, platz = Math.min(frei.length, D.ABEND.tische[n] + mehr - da); if (platz < 1) return false;
     const alle = gaesteVon(z.gastOrt || z.ort).filter((g) => !g.stamm), unbekannt = () => { const neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)); return this.wahl(neue.length ? neue : alle); }, zwillinge = this.hat('zwillinge');
     if (zwillinge && !this.gruppe) { if (platz < 2 && ++this.plan.sass < 7) return false; this.plan.sass = 0; this.gruppe = { n: Math.max(1, platz), i: 0, wer: unbekannt(), gericht: null }; }      // lieber warten, bis für zwei gedeckt ist
-    const G = this.gruppe, kritiker = REGEL.kritiker && !G && z.abend >= 3 && !this.kritikerDa && z.t > 150, wer = G ? { ...G.wer, name: G.n > 1 ? `${G.wer.name} ${['I.', 'II.', 'III.', 'IV.'][G.i]}` : G.wer.name } : kritiker ? D.KRITIKER : unbekannt();
+    const G = this.gruppe, kritiker = REGEL.kritiker && !G && z.abend >= 3 && !this.kritikerDa && z.t > 150, wer = G ? { ...G.wer, name: G.n > 1 ? `${G.wer.name} ${['I.', 'II.', 'III.', 'IV.'][G.i]}` : G.wer.name } : kritiker ? D.KRITIKER : this.wirtDran() || unbekannt();
     if (kritiker) this.kritikerDa = true;
     const id = this.id(), tisch = frei[0] === this.letzterTisch && frei[1] ? frei[1] : frei[0]; this.letzterTisch = tisch;
     const karte = z.karte.length ? z.karte : gerichteVon(z.ort).slice(0, 1), mal = this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1;
@@ -791,8 +791,11 @@ export class Kueche {
     if (G) { G.gericht = gericht; if (++G.i >= G.n) this.gruppe = null; }
     const geduld = (D.ABEND.geduldBestellen[n] + (mal === 1 ? 60 : 0)) * this.mal('geduld'), s = STATIONEN[tisch], gast = { id, name: wer.name, figur: wer.figur, zeichen: wer.zeichen || 'A', kritiker, tisch, gericht, zustand: 'kommt', raum: 's', x: EINGANG[0][0], z: EINGANG[0][1], w: -Math.PI / 2, geduld, geduldMax: geduld, weg: [...EINGANG.slice(1), ...(PLAN.hinein ? PLAN.hinein(s) : [[0, s.z - STUHL], [s.x, s.z - STUHL + 0.12]])], tempo: this.hat('espresso') ? 2.5 : 1.5 };      // hinein: Wo die Tische anders stehen, sagt der Plan den Weg
     gast.wunsch = this.wuenschtSich(gast); gast.teile = this.rezeptFuer(gast); z.gaeste[id] = gast;
-    z.tische[tisch].gast = id; this.neu('tische/' + tisch); this.neu('gaeste/' + id); this.ereignis('gast', { g: id }); return true;
+    z.tische[tisch].gast = id; this.neu('tische/' + tisch); this.neu('gaeste/' + id); this.ereignis('gast', { g: id }); this.wirtDa(gast, wer); return true;
   }
+  /** Wer einen Ort eben erst angezahlt hat (z.wirt), bekommt am ersten Abend dort Besuch: Als Zweiter kommt der Verpächter, und euer Geld hat er noch in der Brusttasche (feilschen.js) */
+  wirtDran() { const z = this.z, W = z.wirt && z.wirt === z.ort && z.stufe && REGEL.feilschen ? D.WIRTE[z.ort] : null; return !W || !(this.zahlen.gaeste >= 1) || Object.values(z.gaeste).some((g) => g.figur === W.figur) ? null : { name: W.name, figur: W.figur, zeichen: 'V', wirt: D.ANZAHLUNG[z.ort] }; }
+  wirtDa(g, wer) { if (!wer.wirt) return; g.wirt = wer.wirt; this.z.wirt = null; this.neu('wirt'); this.neu('gaeste/' + g.id); this.ereignis('wirt', { g: g.id, name: g.name, geld: g.wirt }); }
   // ---------- Tablettschiene: Der Gast kommt selbst an die Durchreiche, sagt dort, was er will, zahlt an der Kasse und setzt sich ----------
   /** Wer an der Durchreiche steht, ansteht oder dorthin unterwegs ist */
   anSchiene() { return Object.values(this.z.gaeste).filter((g) => ['kommt', 'ansteht', 'wartet', 'schaut'].includes(g.zustand)); }
@@ -803,13 +806,13 @@ export class Kueche {
   gastAnSchiene(car, welle) {
     const z = this.z, n = this.leute, S = PLAN.SCHIENE, C = D.CAR, da = this.anSchiene(), frei = !da.some((g) => !g.platz) && this.tablettDa() && PLAN.PASS.find((p) => !z.gef[p].gast);
     if (!car && !welle && ((!frei && !klappe()) || da.length >= D.ABEND.tische[n])) return false;      // an der Klappe stellt man sich an, bis so viele davorstehen
-    const alle = gaesteVon(z.ort), neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)), wer = car ? { name: C.namen[car.i % C.namen.length], figur: C.figur, zeichen: 'M' } : this.wahl(neue.length ? neue : alle);
+    const alle = gaesteVon(z.ort), neue = alle.filter((g) => !Object.values(z.gaeste).some((x) => x.figur === g.figur)), wer = car ? { name: C.namen[car.i % C.namen.length], figur: C.figur, zeichen: 'M' } : this.wirtDran() || this.wahl(neue.length ? neue : alle);
     const karte = z.karte.length ? z.karte : gerichteVon(z.ort).slice(0, 1), mal = this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1, dreimal = (g) => this.letzte.length > 1 && this.letzte.every((x) => x === g);
     const gericht = car ? z.car.gericht : (mal > 1 && this.neuDa.shift()) || this.wahl(karte.filter((g) => !dreimal(g) || karte.length === 1)); if (!car) this.letzte = [gericht, this.letzte[0]].filter(Boolean);
     const id = this.id(), geduld = D.ABEND.geduldBestellen[n] * (car ? C.schlange : 1) * this.mal('geduld');      // diese Geduld gilt in der Schlange; die fürs Essen beginnt, wenn er bestellt hat
     const g = z.gaeste[id] = { id, name: wer.name, figur: wer.figur, zeichen: wer.zeichen || 'A', gericht, schiene: true, car: !!car, sitzt: false, tablett: false, platz: null, zustand: 'kommt', raum: 's', x: EINGANG[0][0], z: EINGANG[0][1], w: -Math.PI / 2, geduld, geduldMax: geduld, weg: S.herein.map((q) => [...q]), tempo: 1.6 };
     if (!car) { g.wunsch = this.wuenschtSich(g); const t = this.rezeptFuer(g); if (t) g.teile = t; }
-    this.neu('gaeste/' + id); this.ereignis('gast', { g: id });
+    this.neu('gaeste/' + id); this.ereignis('gast', { g: id }); this.wirtDa(g, wer);
     if (welle && da.filter((x) => !x.platz).length >= D.MITTAG.schlange[n]) return this.zumKebab(g);
     if (frei) this.anPlatz(g, frei); return true;
   }
@@ -1261,7 +1264,7 @@ function schlagzeile(k) {
   const Z = D.ZEILEN;      // jeder Ort hat sein eigenes Blatt (ZEILEN in daten.js)
   if (k.geschlossen) return Z.zu;
   if (!a.length) return Z.leer;
-  { const T = k.teuerster; if (T && T.preis >= D.TEUER.ab && k.r() < 0.75) return k.wahl(D.TEUER[T.kunst ? 'kunst' : T.panik ? 'panik' : T.teller.krebs ? 'hummer' : 'sonst'])({ ...T, was: D.GERICHTE[T.gericht].name + (T.zusatz ? ' ' + T.zusatz : '') }); }
+  { const T = k.teuerster; if (T && T.preis >= D.TEUER.ab && k.r() < 0.75) return k.wahl(D.TEUER[T.wirt ? 'wirt' : T.kunst ? 'kunst' : T.panik ? 'panik' : T.teller.krebs ? 'hummer' : 'sonst'])({ ...T, was: D.GERICHTE[T.gericht].name + (T.zusatz ? ' ' + T.zusatz : '') }); }
   if (k.z.motto.length && k.r() < 0.5) return D.MOTTOS[k.wahl(k.z.motto)].zeile;
   if (z.vertuscht >= 4) return Z.vertuscht(z.vertuscht);
   if (Z.stammGut && k.z.stamm?.bezahlt !== undefined && k.r() < 0.5) { if (k.z.stamm.stufe === 0) return Z.stammGut(k.z.stamm.bezahlt); if (k.z.stamm.stufe === D.STAMM.zahlt.length - 1) return Z.stammSchlecht; }

@@ -2,7 +2,7 @@
 // Zustand: z.ziel (der Ort, an den es als Nächstes geht; z.stufe und z.abend sind schon die von dort), z.lager { Gerät: wo es steht: 'fach' in seinem Fach,
 // 0 bis 2 auf diesem Platz des Wagens, 'weg' wenn es jemand trägt, wirft oder liegen lässt }, z.bereit { Koch: true } (Knopf), z.ab (so viele Sekunden noch
 // bis zur Abfahrt, 0: niemand fährt), z.laedt { Koch: seit wann sein Browser den nächsten Ort holt }, z.vorliebe (was zuletzt mitkam), z.dabei (was heute in der Küche steht; null: alles, was man besitzt),
-// z.bezahlt (die Orte, die euch gehören: anzahlung.js).
+// z.bezahlt (die Orte, die euch gehören: anzahlung.js), z.wirt (an diesem Ort kommt am ersten Abend der Verpächter essen: kueche.js, wirtDran).
 import { HINDERNISSE, PLAN, STATIONEN, freihalten } from './grundriss.js';
 import { FINALE, LEITER, regeln, stufe, naechsteStufe, ORTE } from './orte/index.js';
 import { FACH, FACH_VON, LADERAUM, LAGER, TOR, WAGEN } from './orte/lager.js';
@@ -118,7 +118,7 @@ function umhaengen(k, e) {
 /** Einen Ort anzahlen (anzahlung.js): Reicht die Kasse, gehört er euch, und der nächste Einsatz ist sein erster Abend. Fährt der Wagen gerade ab, ist es zu spät */
 function anzahlen(k, s, ort) {
   const z = k.z, p = preis(ort); if (!p || z.ab || gehoert(z, ort) || z.kasse < p) return;
-  z.kasse -= p; z.bezahlt = eigene([...z.bezahlt, ort]); k.neu('kasse'); k.neu('bezahlt'); k.ereignis('angezahlt', { ort, wer: s.id }); k.notiz('angezahlt', { ort, preis: p, von: z.ziel, abend: z.abend, name: s.name }); umhaengen(k, einsatz({ stufe: ersteStufe(ort) }));
+  z.kasse -= p; z.bezahlt = eigene([...z.bezahlt, ort]); z.wirt = ort; k.neu('kasse'); k.neu('bezahlt'); k.neu('wirt'); k.ereignis('angezahlt', { ort, wer: s.id }); k.notiz('angezahlt', { ort, preis: p, von: z.ziel, abend: z.abend, name: s.name }); umhaengen(k, einsatz({ stufe: ersteStufe(ort) }));
 }
 /** Nachrichten, die es nur in der Halle gibt. true: erledigt */
 export function lagerBefehl(k, s, m) {

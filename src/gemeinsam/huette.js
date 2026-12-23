@@ -53,13 +53,13 @@ export const HUETTE_REGELN = {
     // Der Skifahrer und die Skilehrerin kommen an Fondue-Tagen nur zusammen: mit der letzten Gondel (dort macht er ihr den Antrag)
     const alle = gaesteVon(z.ort), verliebt = fondue ? F.verliebt : [], da = (f) => Object.values(z.gaeste).some((x) => x.figur === f), paarDa = verliebt.map((f) => alle.find((g) => g.figur === f)).filter((g) => g && !da(g.figur));
     const andere = alle.filter((g) => !verliebt.includes(g.figur)), wer = () => { const neue = andere.filter((g) => !da(g.figur)); return this.wahl(neue.length ? neue : andere); };
-    const antrag = paar && letzte && paarDa.length === 2, wirt = antrag ? paarDa[0] : wer(), karte = z.karte.filter((g) => !GERICHTE[g].caquelon), gericht = paar ? 'fondue' : karte.length ? this.wahl(karte) : 'roestiei';
+    const antrag = paar && letzte && paarDa.length === 2, wirt = antrag ? paarDa[0] : (!paar && !gondel && this.wirtDran()) || wer(), karte = z.karte.filter((g) => !GERICHTE[g].caquelon), gericht = paar ? 'fondue' : karte.length ? this.wahl(karte) : 'roestiei';
     const halb = frei.filter((t) => !ganz.some((l) => l.includes(t))), sitze = paar ? this.wahl(ganz) : [this.wahl(halb.length ? halb : frei)], tisch = sitze[0],      // wer allein kommt, setzt sich lieber an einen Tisch, an dem schon jemand sitzt: So bleibt für ein Paar ein ganzer frei
     id = this.id(), geduld = D.ABEND.geduldBestellen[n] * this.mal('geduld'); this.zahlen.gaeste = (this.zahlen.gaeste || 0) + 1;
     const g = z.gaeste[id] = { id, name: wirt.name, figur: wirt.figur, zeichen: wirt.zeichen || 'A', gericht, schiene: true, car: false, gondel: !!gondel, sitzt: false, tablett: false, platz: null, tisch, zustand: 'kommt', raum: 's', x: EINGANG[0][0], z: EINGANG[0][1], w: -Math.PI / 2, geduld, geduldMax: geduld, weg: S.herein.map((q) => [...q]), tempo: 1.6 };
     z.tische[tisch].gast = id; this.neu('tische/' + tisch);
     if (!paar) { g.wunsch = this.wuenschtSich(g); const t = this.rezeptFuer(g); if (t) g.teile = t; }
-    this.neu('gaeste/' + id); this.ereignis('gast', { g: id });
+    this.neu('gaeste/' + id); this.ereignis('gast', { g: id }); this.wirtDa(g, wirt);
     if (paar) {
       const id2 = this.id(), zweite = antrag ? paarDa[1] : (() => { let x = wer(); for (let i = 0; i < 6 && x.figur === wirt.figur; i++) x = wer(); return x; })(), [sx, sz] = this.sitzOrt(sitze[1]); g.begleitung = id2; if (antrag) g.verliebt = true;
       z.gaeste[id2] = { id: id2, name: zweite.name, figur: zweite.figur, zeichen: zweite.zeichen || 'A', gericht, schiene: true, car: false, gondel: !!gondel, bei: id, sitzt: false, tablett: false, platz: null, tisch: sitze[1], zustand: 'mit', raum: 's', x: EINGANG[0][0] + 0.7, z: EINGANG[0][1], w: -Math.PI / 2, geduld: 1, geduldMax: 1, warten: 0, weg: [], tempo: 1.5, lauf: [[...EINGANG[1]], ...S.direkt(sx, sz)] };

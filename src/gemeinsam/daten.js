@@ -118,10 +118,16 @@ export const FEILSCHEN = {
   mimoseSagt: ['{n}?! Ich sterbe!', 'Ich sterbe schon wieder!', 'Halten Sie mich!', 'Meine Pumpe!', 'Rufen Sie meine Schwester an!', 'Ich sehe Engel. Sie haben Preisschilder.', 'Das ist mein Ende! … {n}, sagten Sie?', 'Sagen Sie den Kindern, es war {gericht}!'],
   kindSagt: ['Ich hab 2 Franken 40.', 'Mami hat gesagt, 2 Franken 40 reichen.', 'Du redest komisch. Ich hab 2 Franken 40.'],
   panikSagt: ['ICH NEHMS! ICH NEHMS!', 'Hier! Das Doppelte! Und kein Wort mehr!', 'Stimmt so! STIMMT SO!', 'Ich habe nichts gesehen! Behalten Sie den Rest!'],
-  sattSagt: ['Köstlich! Ich bin pappsatt. Stimmt so.', 'Das war das beste {gericht}, das ich je hatte. Glaube ich.', 'Vorzüglich! Und so leicht!'],      // er meint, er habe schon gegessen: zahlt, geht, und der Teller ist noch da
+  sattSagt: ['Köstlich! Ich bin pappsatt. Stimmt so.', '{gericht}: das beste Essen meines Lebens. Glaube ich.', 'Vorzüglich! Und so leicht!'],      // er meint, er habe schon gegessen: zahlt, geht, und der Teller ist noch da
   vergessenSagt: ['Guten Tag! Was kostet das hier?', 'Wo bin ich? {n} Franken? Das ist ja geschenkt!', 'Bin ich neu hier? Oh, {gericht}!'],      // er weiss von nichts mehr, auch nicht vom Preis
   wiederDa: ['Wo war ich? Ah: {gericht}!', '{gericht}? Davon habe ich eben geträumt.', 'Riecht es hier nach Sauce?', 'Was kostet das noch gleich?'],
   heimSagt: ['Ich geh heim. Mir ist nicht gut.', 'Ich esse daheim. Dort kostet es nichts.', 'Sagen Sie meiner Bank, es tut mir leid.'],
+  // Der Verpächter: So viele «Teurer!» braucht es, bis die ganze Anzahlung wieder da ist, so viel halten seine Nerven aus (von … bis), so viel länger zögert er beim ersten Griff
+  wirt: {
+    stufen: 6, nerven: [1.1, 2.7], griff: 1.25,
+    sagt: [['{n}? Bitte sehr, ich habe es ja.', '{n} Franken? Heute kann ich mir das leisten.'], ['{n}! Diese Note kenne ich doch.', '{n}? Die ist noch warm.'], ['{n}! Auf der hier ist ein Fettfleck. Der ist von euch!', '{n}! Die hatte ich noch keine Stunde!'], ['{n}!! Das war für die Ferien!', '{n}! Davon wollte ich die Heizung flicken!'], ['{n}!!! Ich hätte daheim essen sollen.', '{n}! Ich höre die Kasse schon im Schlaf!']],
+    alles: ['Da! Alles! Jetzt habe ich noch einen Knopf.', 'Nehmt es! Nehmt es wieder! Ich will nur essen!', 'Das ist alles. Ich gehe zu Fuss heim.'],
+  },
 };
 
 // ---------- Luxus (luxus.js) ----------
@@ -398,6 +404,7 @@ export const TEUER = {
   sonst: [(T) => `${T.preis} Franken für «${T.was}»: «Das war es mir wert», sagt ${T.gast}, seit wieder Puls da ist.`, (T) => `«${T.was}» kostet jetzt ${T.preis} Franken. Die Nationalbank spricht von einem Einzelfall.`, (T) => `${T.gast} isst für ${T.preis} Franken und weint nur kurz.`, (T) => `Bank gewährt ${T.gast} einen Kredit für «${T.was}». Zum Nachtisch reicht es erst nächstes Jahr.`],
   hummer: [(T) => `Hummer frisst Teller fast leer, ${T.gast} zahlt ${T.preis} Franken: «Endlich feine Küche!»`, (T) => `${T.preis} Franken für das, was der Hummer übrig liess. ${T.gast}: «Man schmeckt die Auswahl.»`],
   kunst: [(T) => `${T.gast} kauft leeren Teller für ${T.preis} Franken. Das Kunsthaus hatte weniger geboten.`],
+  wirt: [(T) => `${T.gast} verpachtet und zahlt gleich wieder zurück: ${T.preis} Franken für «${T.was}».`, (T) => `«Das Geld war doch eben noch meins»: ${T.gast} zahlt ${T.preis} Franken für «${T.was}».`],
   panik: [(T) => `Kurz vor Schluss: ${T.gast} zahlt vor lauter Angst ${T.preis} Franken für «${T.was}».`],
 };
 export const ZEILEN = {

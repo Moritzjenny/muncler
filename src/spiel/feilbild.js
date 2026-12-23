@@ -2,13 +2,16 @@
 // Dazu der Preiszettel über dem Teller, Schweiss und Zittern, die Stille, wenn es zu viel war, das Umfallen steif wie ein Brett, die Kegel dahinter und der Stempel «Verkauft!».
 // Alles rechnet sich jeder Browser selbst aus g.feil und der Spielzeit: Vom Server kommt nur, was geschieht.
 // Die Bühne (welt.js) ruft haltung vor und nach nach jedem Bild einer Figur, haupt.js ruft schilder; ereignis hängt an welt.ereignis.
-import { Vector3, Quaternion, Euler, Group } from 'three';
+import { Vector3, Quaternion, Euler, Group, Raycaster } from 'three';
+import { stoff } from '../gemeinsam/bau.js';
+import { franken } from '../gemeinsam/anzahlung.js';
 import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
 import { schreck, griff, teurer, gesicht } from '../gemeinsam/feilschen.js';
 import { datenVon } from '../gemeinsam/orte/index.js';
 import { zusatz } from '../gemeinsam/luxus.js';
 import { TellerBild, hatDressing } from './essen.js';
 import { FARBE } from './teilchen.js';
+import { bauen } from './stoffe.js';
 
 const E = (art, klasse = '', text) => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
 const v = new Vector3(), w = new Vector3(), UNTEN = new Vector3(0, -1, 0), q = new Quaternion(), eu = new Euler();
@@ -16,12 +19,20 @@ const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a)
 /** So lang ist sein Arm von der Schulter bis zur Hand (im Mass der Figur) */
 const armLang = (f) => (f.armLang ||= (() => { const g = f.arme[0].children[0].geometry; if (!g.boundingBox) g.computeBoundingBox(); return -g.boundingBox.min.y * 0.86; })());
 
+/** Der Verpächter hat euer Geld noch in der Brusttasche: ein Fächer Scheine, und jedes «Teurer!» zieht einen davon heraus */
+const SCHEINE = [0xffdc4e, 0xf4785f, 0x7ecb84, 0x6fb4ea, 0xd6a066, 0xc297e0], schein = (i) => bauen((b) => { b.mit(stoff(SCHEINE[i])).kasten(-0.052, -0.095, -0.002, 0.052, 0.095, 0.002, 0); b.mit(stoff(0xfdf3da)).kasten(-0.032, -0.05, 0.002, 0.032, 0.062, 0.003, 0); }, false), strahl = new Raycaster();
+function brusttasche(f) {
+  const G = new Group(), r = f.rumpf.children[0]; f.updateMatrixWorld(true); f.rumpf.localToWorld(v.set(0.15, 0.3, 1.2)); f.rumpf.localToWorld(w.set(0.15, 0.3, 0)); strahl.set(v, w.sub(v).normalize()); const da = strahl.intersectObject(r, true)[0]; G.position.copy(da ? f.rumpf.worldToLocal(v.copy(da.point)) : v.set(0.15, 0.3, 0.18));
+  G.scheine = SCHEINE.map((_, i) => { const s = schein(i), dreh = new Group(); dreh.rotation.z = (2.5 - i) * 0.24 - 0.32; dreh.rotation.x = 0.12; dreh.position.z = 0.008 + i * 0.005; s.position.y = 0.13; dreh.add(s); G.add(dreh); return dreh; });
+  G.add(bauen((b) => { b.mit(stoff(0x3a2c26)).kasten(-0.066, -0.075, -0.01, 0.066, 0.018, 0.04, 0.006); b.mit(stoff(0xe3ac35)).kasten(-0.066, 0.002, 0.04, 0.066, 0.01, 0.043, 0); })); f.rumpf.add(G); return G;
+}
+
 export class Feilbild {
-  constructor(welt) { this.welt = welt; this.l = new Map(); this.t = 0; this.stillAb = this.stillBis = 0; this.kasten = null; this.sperre = 0; }
+  constructor(welt) { this.welt = welt; this.flug = []; this.l = new Map(); this.t = 0; this.stillAb = this.stillBis = 0; this.kasten = null; this.sperre = 0; }
   /** Der Augenblick, bevor er umfällt: Kein Gast rührt sich mehr */
   get still() { return this.welt.zeit > this.stillAb && this.welt.zeit < this.stillBis; }
   /** Die Spielzeit, weich: Vom Server kommt sie nur alle 75 Millisekunden */
-  uhr(z, dt) { this.t += dt; const d = z.t - this.t; if (Math.abs(d) > 0.4) this.t = z.t; else this.t += d * Math.min(1, dt * 6); }
+  uhr(z, dt) { if (this.flug.length) this.fluege(dt); this.t += dt; const d = z.t - this.t; if (Math.abs(d) > 0.4) this.t = z.t; else this.t += d * Math.min(1, dt * 6); }
   stand(id) { let k = this.l.get(id); if (!k) this.l.set(id, (k = { arm: 0, s: 0, ruck: 0, steif: 0, herz: 0 })); return k; }
 
   /** Was die Figur dabei tut, zusätzlich zu dem, was sie als Gast ohnehin tut (figuren.js: schritt) */
@@ -33,6 +44,7 @@ export class Feilbild {
 
   /** Nach dem Bild der Figur: die Arme zum Teller, der Teller zu ihm. dx: So weit verschoben steht der andere Raum (welt.durch) */
   nach(g, f, p, dx, dt, z) {
+    if (g.wirt) { const B = (f.brust ||= brusttasche(f)); if (g.feil && !g.feil.liegt) B.noch = g.feil.preis >= g.feil.tasche ? 0 : Math.max(1, 6 - g.feil.n); B.scheine.forEach((s, i) => { s.visible = i < (B.noch ?? 6); }); }
     const k = this.l.get(g.id); if (!k) return; const F = g.feil, welt = this.welt, T = welt.teilchen; if (g.liegt > 0) this.brett(f, k, dt);
     if (!F) { if (k.teller) k.teller.visible = false; this.loslassen(f, k); if (k.tisch) { k.tisch.position.copy(k.tisch.userData.heim); k.tisch = null; } if (!k.e && !k.steif) this.l.delete(g.id); if (!(g.liegt > 0)) k.steif = 0; return; }
     const u = F.liegt || F.auf || F.faellt || F.frage ? 0 : griff(F, this.t); k.ruck = Math.max(0, k.ruck - dt); k.arm += (u - k.arm) * Math.min(1, dt * (u < k.arm ? 26 : 14));
@@ -64,10 +76,10 @@ export class Feilbild {
     if (!weg) for (const [id, k] of this.l) {
       const g = z.gaeste[id], F = g?.feil, f = welt.gaeste.get(id); if (!F || !f?.visible || F.liegt || F.auf || f.imHand) continue;
       f.kopf.getWorldPosition(w); w.y += 0.14; const p = welt.schirm(w.x, w.y, w.z); if (!p) continue; da.add(id); const weit = welt.kamera.position.distanceTo(w), r = (welt.h * 0.3 * (f.d?.gross ?? 1)) / (Math.tan((welt.kamera.fov * Math.PI) / 360) * 2 * weit), nah = welt.ichSicht ? Math.max(0.72, Math.min(1.3, 2.3 / Math.max(0.6, weit))) : 0.86;
-      if (!k.e) { k.e = E('div', 'feil-ort'); k.z = E('div', 'feil-zettel'); k.n = E('b'); k.g = E('small'); k.b = E('i'); k.w = E('span'); k.x = E('em'); k.z.append(k.g, k.x, k.n, k.w, k.b); k.e.append(k.z); this.kasten.append(k.e); k.g.textContent = datenVon(z.ort).GERICHTE[g.gericht].name; k.preis = k.noch = k.st = k.dazu = null; k.ort = null; }
+      if (!k.e) { k.e = E('div', 'feil-ort'); k.z = E('div', 'feil-zettel'); k.n = E('b'); k.g = E('small'); k.b = E('i'); k.w = E('span'); k.x = E('em'); k.z.append(k.g, k.x, k.n, k.w, k.b); k.e.append(k.z); this.kasten.append(k.e); k.g.textContent = datenVon(z.ort).GERICHTE[g.gericht].name + (g.wirt ? ` · hat ${franken(g.wirt)} dabei` : ''); k.preis = k.noch = k.st = k.dazu = null; k.ort = null; }
       const dazu = zusatz(z, g.teller); if (k.dazu !== dazu) { k.dazu = dazu; k.x.textContent = dazu; k.breit = 0; }
-      const mein = !touch && ziel && (ziel === g.platz || ziel === g.tisch || STATIONEN[ziel]?.pass === g.platz) && !F.frage && !F.faellt && !F.kind ? teurer(z, F) : 0; if (k.noch !== mein) { k.noch = mein; k.w.replaceChildren(...(mein ? [E('kbd', '', 'E'), ` ${mein}.–`] : [])); k.breit = 0; }
-      if (k.preis !== F.preis) { k.n.textContent = F.preis; if (k.preis !== null) { k.z.classList.remove('feil-klack'); void k.z.offsetWidth; k.z.classList.add('feil-klack'); } k.preis = F.preis; k.breit = 0; } k.breit ||= k.z.offsetWidth;
+      const mein = !touch && ziel && (ziel === g.platz || ziel === g.tisch || STATIONEN[ziel]?.pass === g.platz) && !F.frage && !F.faellt && !F.kind ? teurer(z, F) : 0; if (k.noch !== mein) { k.noch = mein; k.w.replaceChildren(...(mein ? [E('kbd', '', 'E'), ` ${franken(mein)}.–`] : [])); k.breit = 0; }
+      if (k.preis !== F.preis) { k.n.textContent = franken(F.preis); if (k.preis !== null) { k.z.classList.remove('feil-klack'); void k.z.offsetWidth; k.z.classList.add('feil-klack'); } k.preis = F.preis; k.breit = 0; } k.breit ||= k.z.offsetWidth;
       const st = F.faellt ? 4 : k.s > 74 ? 3 : k.s > 50 ? 2 : k.s > 25 ? 1 : 0; if (k.st !== st) { k.st = st; k.z.dataset.st = st; } k.b.style.transform = `scaleX(${F.frage ? 0 : k.arm.toFixed(3)})`;
       const links = p.x + r + 14 + k.breit * nah > breit - 10, x = links ? p.x - r - 14 - k.breit * nah : p.x + r + 14, y = Math.max(70, p.y); if (!k.ort || Math.hypot(k.ort.x - x, k.ort.y - y) > 160) k.ort = { x, y }; else { k.ort.x += (x - k.ort.x) * 0.3; k.ort.y += (y - k.ort.y) * 0.3; } k.nah = nah; k.e.style.transform = `translate(${k.ort.x.toFixed(1)}px, ${k.ort.y.toFixed(1)}px) scale(${nah.toFixed(3)})`;
     }
@@ -75,19 +87,19 @@ export class Feilbild {
   }
   /** Der Stempel, wenn er zugreift: gross der Preis, dann fliegt das Geld in die Kasse */
   stempel(k, m) {
-    if (!k?.ort || !this.kasten) return; const e = E('div', 'feil-ort'), s = E('div', 'feil-stempel' + (m.mal > 1 ? ' feil-panik' : m.n >= 60 ? ' feil-gross' : '')); s.append(E('small', '', m.mal > 1 ? 'Vor Schreck verkauft!' : m.satt ? 'Bezahlt, nicht gegessen!' : 'Verkauft!'), E('b', '', `${m.n} Fr.`)); e.style.transform = `translate(${k.ort.x.toFixed(1)}px, ${k.ort.y.toFixed(1)}px) scale(${k.nah.toFixed(2)})`; e.append(s); this.kasten.append(e); setTimeout(() => e.remove(), 1500);
-    const ziel = document.getElementById('kasse')?.getBoundingClientRect(); if (!ziel?.width) return; const n = Math.min(9, 2 + Math.round(m.n / 14)); for (let i = 0; i < n; i++) { const c = E('i', 'feil-muenze'); this.kasten.append(c); const x = k.ort.x + (Math.random() - 0.5) * 70, y = k.ort.y - 20 + (Math.random() - 0.5) * 40, zx = ziel.left + ziel.width / 2, zy = ziel.top + ziel.height / 2; c.animate([{ transform: `translate(${x}px, ${y}px) scale(0)`, offset: 0 }, { transform: `translate(${x + (Math.random() - 0.5) * 60}px, ${y - 50}px) scale(1)`, offset: 0.25, easing: 'ease-in' }, { transform: `translate(${zx}px, ${zy}px) scale(.55)`, offset: 1 }], { duration: 620 + i * 60, delay: i * 45, fill: 'both' }).onfinish = () => c.remove(); }
+    if (!k?.ort || !this.kasten) return; const e = E('div', 'feil-ort'), s = E('div', 'feil-stempel' + (m.mal > 1 ? ' feil-panik' : m.n >= 60 ? ' feil-gross' : '')); s.append(E('small', '', m.wirt && m.n >= m.wirt ? 'Alles zurück!' : m.mal > 1 ? 'Vor Schreck verkauft!' : m.satt ? 'Bezahlt, nicht gegessen!' : 'Verkauft!'), E('b', '', `${franken(m.n)} Fr.`)); e.style.transform = `translate(${k.ort.x.toFixed(1)}px, ${k.ort.y.toFixed(1)}px) scale(${k.nah.toFixed(2)})`; e.append(s); this.kasten.append(e); setTimeout(() => e.remove(), 1500);
+    const ziel = document.getElementById('kasse')?.getBoundingClientRect(); if (!ziel?.width) return; const n = Math.min(m.wirt ? 18 : 9, 2 + Math.round(m.n / 14)); for (let i = 0; i < n; i++) { const c = E('i', 'feil-muenze'); this.kasten.append(c); const x = k.ort.x + (Math.random() - 0.5) * 70, y = k.ort.y - 20 + (Math.random() - 0.5) * 40, zx = ziel.left + ziel.width / 2, zy = ziel.top + ziel.height / 2; c.animate([{ transform: `translate(${x}px, ${y}px) scale(0)`, offset: 0 }, { transform: `translate(${x + (Math.random() - 0.5) * 60}px, ${y - 50}px) scale(1)`, offset: 0.25, easing: 'ease-in' }, { transform: `translate(${zx}px, ${zy}px) scale(.55)`, offset: 1 }], { duration: 620 + i * 60, delay: i * 45, fill: 'both' }).onfinish = () => c.remove(); }
   }
 
   // ---------- Was geschieht ----------
   ereignis(m, stand) {
     const welt = this.welt, z = stand.z, t = welt.zeit, T = welt.teilchen, f = welt.gaeste.get(m.g), D = welt.draht, k = m.g !== undefined ? this.l.get(m.g) : null;
     switch (m.e) {
-      case 'klack': if (k) { k.ruck = 0.42; k.hops = 1; } if (f?.visible) { v.set(0, 0.45, 0); f.kopf.localToWorld(v); T.spritzer(v.x, v.y, v.z, 0xbfe6ff, 3 + Math.min(7, m.n), 0.7); } D.ton.klang('klack', f?.visible ? 1 : 0.5, null, m.n); break;
+      case 'klack': if (k) { k.ruck = 0.42; k.hops = 1; } if (f?.visible) { v.set(0, 0.45, 0); f.kopf.localToWorld(v); T.spritzer(v.x, v.y, v.z, 0xbfe6ff, 3 + Math.min(7, m.n), 0.7); if (f.brust && m.n <= 6) this.scheinFlug(f, 6 - m.n); } D.ton.klang('klack', f?.visible ? 1 : 0.5, null, m.n); break;
       case 'stille': D.ton.klang('huch', 0.7); if (m.u < 0.2) break; this.stillAb = t + 0.13; this.stillBis = t + m.dauer + 0.5; for (const r of ['k', 's']) if (D.ton.c) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.012); this.musikIn(m.dauer * 1000 + 1400); break;      // für ein paar Franken hält niemand den Atem an
       case 'umgefallen': this.stillBis = 0; for (const [id, o] of welt.gaeste) if (id !== m.g && m.u > 0.5) { o.staunBis = t + 1 + m.u; if (m.u > 0.85) this.stand(id).hops = 1; } if (k) k.steif = 1.5; else this.l.set(m.g, { arm: 0, s: 0, ruck: 0, steif: 1.5, herz: 0 }); this.aufschlag(m.g, 0.33, 0, true, m.u); if (m.schaut) setTimeout(() => { D.ton.klang('lacher', 0.45 + Math.min(0.4, m.schaut * 0.1), 's'); for (const [id, o] of welt.gaeste) if (id !== m.g && stand.z.gaeste[id] && !(stand.z.gaeste[id].liegt > 0) && ['ansteht', 'wartet', 'bestellen'].includes(stand.z.gaeste[id].zustand)) { o.staunBis = 0; o.freutBis = welt.zeit + 1.3; } }, 1250 + m.n * 170); if (m.u >= 0.2) this.musikIn(900 + m.n * 170); { const i = D.ich, q = f?.position; if (q && f.visible && Math.hypot(q.x - i.x, q.z - i.z) < 3.4) this.beuge = { g: m.g, bis: t + 2.5 + m.n * 0.25, ziel: new Vector3().copy(q) }; } break;
       case 'kegel': this.stand(m.g).steif = 1; this.aufschlag(m.g, 0.3, m.nr); break;
-      case 'verkauft': { const g = z.gaeste[m.g]; if (this.vor && g && (this.vor === g.platz || this.vor === g.tisch || STATIONEN[this.vor]?.pass === g.platz)) this.sperre = t + 0.5; } this.stempel(k, m);      // sperre: Wer davorsteht und einen Augenblick zu spät drückt, soll nicht stattdessen etwas anderes tun (haupt.js)
+      case 'verkauft': { const g = z.gaeste[m.g]; if (this.vor && g && (this.vor === g.platz || this.vor === g.tisch || STATIONEN[this.vor]?.pass === g.platz)) this.sperre = t + 0.5; } if (m.wirt && m.n >= m.wirt && f?.brust) f.brust.noch = 0; this.stempel(k, m);      // sperre: Wer davorsteht und einen Augenblick zu spät drückt, soll nicht stattdessen etwas anderes tun (haupt.js)
         D.ton.klang('kasse', f?.visible ? 1 : 0.6); if (m.n >= 60) D.ton.klang('geld', 0.9); if (f?.visible) { T.sterne(f.position.x, 1.35, f.position.z, 8 + Math.min(16, m.n / 6)); if (m.mal > 1) f.panikBis = t + 1.6; else f.freutBis = t + 0.7; } break;
       case 'geweckt': D.ton.klang('klatsch'); D.ton.klang('platsch', 0.6); if (f?.visible) { T.spritzer(f.position.x + Math.sin(f.w) * -0.6, 0.35, f.position.z + Math.cos(f.w) * -0.6, 0xc4262c, 22, 1.1); f.staunBis = t + 1.2; } break;
       case 'ladenschluss': D.ton.klang('schulglocke', 0.6); break;
@@ -102,6 +114,9 @@ export class Feilbild {
   musikIn(ms) { clearTimeout(this.musikUhr); this.musikUhr = setTimeout(() => this.welt.draht.ton.setze(), ms); }
   /** Er schlägt auf: Staub, ein dumpfer Schlag, das Bild wackelt. Die Kegel klingen jeder etwas höher */
   aufschlag(id, zeit, nr, gross, u = 0.5) { setTimeout(() => { const f = this.welt.gaeste.get(id), D = this.welt.draht; D.ton.klang('umfall', gross ? 0.6 + u * 0.5 : 0.75, null, nr); if (gross && u > 0.6) D.ton.klang('klirr', u * 0.7); if (!f?.visible) return; const x = f.position.x - Math.sin(f.w) * 0.6, zz = f.position.z - Math.cos(f.w) * 0.6; this.welt.teilchen.puff(x, 0.1, zz, gross ? 8 + Math.round(u * 16) : 9, FARBE.HELL, gross ? 1 + u * 0.8 : 1); this.welt.wackel = Math.max(this.welt.wackel, gross ? 0.3 + u * 0.8 : 0.35); }, zeit * 1000); }
+  /** Ein Schein aus der Brusttasche segelt auf die Theke, bleibt einen Augenblick liegen und ist dann in der Kasse */
+  scheinFlug(f, i) { const s = schein(Math.max(0, Math.min(5, i))), von = f.brust.getWorldPosition(new Vector3()); von.y += 0.12; const q = Math.random() - 0.5, nach = new Vector3(f.position.x + Math.sin(f.w) * 0.5 + Math.cos(f.w) * (0.32 + q * 0.12), 0, f.position.z + Math.cos(f.w) * 0.5 - Math.sin(f.w) * (0.32 + q * 0.12)); nach.y = von.y - 0.34; this.welt.szene.add(s); this.flug.push({ s, von, nach, t: 0, dreh: q * 2 }); }
+  fluege(dt) { this.flug = this.flug.filter((o) => { o.t += dt; const u = Math.min(1, o.t / 0.6); o.s.position.lerpVectors(o.von, o.nach, u); o.s.position.y += Math.sin(u * Math.PI) * 0.28; o.s.rotation.set(-Math.PI / 2 * u, o.dreh + (1 - u) * 6, Math.sin(u * 9) * (1 - u)); if (o.t < 2.6) return true; o.s.removeFromParent(); return false; }); }
   /** Beim Ortswechsel: nichts mehr vom letzten Ort */
-  leeren() { for (const k of this.l.values()) { k.e?.remove(); k.teller?.removeFromParent(); } this.l.clear(); this.stillBis = 0; this.kasten?.replaceChildren(); }
+  leeren() { for (const o of this.flug) o.s.removeFromParent(); this.flug = []; for (const k of this.l.values()) { k.e?.remove(); k.teller?.removeFromParent(); } this.l.clear(); this.stillBis = 0; this.kasten?.replaceChildren(); }
 }

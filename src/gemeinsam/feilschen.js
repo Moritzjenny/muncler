@@ -4,12 +4,17 @@
 // Jeder hält verschieden viel aus (nerven). Das steht nirgends, man sieht es ihm an. Ausser den Steinernen, denen sieht man gar nichts an, und den Mimosen, die sterben schon beim ersten Mal (gesicht).
 // Wie weit einer fliegt, sagt der Preis (wucht): Für zwanzig Franken sackt er zusammen, für hundert räumt er die Schlange ab.
 //
+// Der Verpächter (g.wirt): Wer einen Ort eben erst angezahlt hat, bekommt ihn am ersten Abend dort zu Gast. Euer Geld hat er noch dabei (tasche), und mit sechs Mal «Teurer!» gehört es wieder euch (sprung).
+// Fällt er vorher um, weiss er von nichts mehr, und der Preis fängt wieder unten an.
+//
 // Die Kueche ruft: feilAuf (der Teller steht vor ihm), feilTun (Knopf), feilSchritt (jedes Bild, je Gast), feilWelt (jedes Bild, einmal), feilAntwort (die Ausrede sass oder nicht).
 // Zustand: g.feil = { grund, mal, n, preis, seit, dauer, schreck, am, nerven, frage, faellt, liegt, auf, um }. grund: was der Teller ihm wert ist, mal: wie viel teurer er schon ist,
-// seit und dauer: ab wann und wie lange er greift, schreck: so erschrocken war er zur Zeit am (es verfliegt), faellt: Dann kippt er, liegt: So lange kann man ihn wecken, um: wie oft schon
+// seit und dauer: ab wann und wie lange er greift, schreck: so erschrocken war er zur Zeit am (es verfliegt), faellt: Dann kippt er, liegt: So lange kann man ihn wecken, um: wie oft schon,
+// tasche: Mehr hat er nicht dabei, sprung: So viel teurer wird es bei ihm jedes Mal
 import { STATIONEN, PLAN, STUHL, freihalten } from './grundriss.js';
 import { regeln, datenVon } from './orte/index.js';
 import { luxusVerkauft, hungrig, zusatz } from './luxus.js';
+import { franken } from './anzahlung.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
 const zahlen = (z) => datenVon(z.ort).FEILSCHEN;
@@ -28,18 +33,18 @@ const zwischen = ([a, b], u) => a + (b - a) * u;
 /** Kurz vor Ladenschluss zählt jedes «Teurer!» doppelt */
 export const ladenschluss = (z) => { const D = datenVon(z.ort); return D.FEILSCHEN.schluss > 0 && z.phase === 'abend' && z.t > D.ABEND.dauer - D.FEILSCHEN.schluss; };
 /** Was auf dem Zettel stünde, wenn jetzt jemand «Teurer!» sagt */
-export const teurer = (z, f) => Math.max(f.preis + 1, Math.round(f.grund * f.mal * zahlen(z).mal ** (ladenschluss(z) ? 2 : 1)));
+export const teurer = (z, f) => Math.min(f.tasche || Infinity, Math.max(f.preis + 1, Math.round(f.grund * f.mal * (f.sprung || zahlen(z).mal) ** (ladenschluss(z) ? 2 : 1))));
 /** Mit wem man an dieser Station feilschen kann: wer am Pass oder an der Durchreiche davorsteht oder am Tisch sitzt, mit einem Teller vor sich */
 export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? null : st.art === 'pass' || st.art === 'luke' ? z.gaeste[z.gef[st.pass || id]?.gast] : st.art === 'tisch' ? z.gaeste[z.tische[id]?.gast] : null; return g?.feil && g.raum === 's' ? g : null; };
 
 /** Der Knopf dazu, zuvorderst an Pass und Tisch. null: Hier gibt es gerade nichts zu feilschen */
 export function feilKnopf(z, id) {
   const g = feilGast(z, id), f = g?.feil; if (!f || f.frage) return null; if (f.liegt) return A('wecken', zahlen(z).wecken);
-  return A('klack', f.faellt ? 'Hoppla …' : f.auf || f.kind ? 'Moment …' : `Teurer! ${teurer(z, f)} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
+  return A('klack', f.faellt ? 'Hoppla …' : f.auf || f.kind ? 'Moment …' : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
 }
 
 /** Was der Teller diesem Gast jetzt wert ist, und danach der Preis auf dem Zettel */
-export function feilRechnen(k, g) { const f = g.feil; if (!f || f.kind) return; f.grund = Math.max(1, k.wertVon(g)); f.preis = Math.max(1, Math.round(f.grund * f.mal)); k.neu('gaeste/' + g.id); }
+export function feilRechnen(k, g) { const f = g.feil; if (!f || f.kind) return; f.grund = Math.max(1, k.wertVon(g)); f.preis = Math.max(1, Math.min(f.tasche || Infinity, Math.round(f.grund * f.mal))); k.neu('gaeste/' + g.id); }
 
 /** Jeder hat seine eigenen Nerven, und zwar jeden Tag etwa dieselben: Man lernt die Leute kennen. Wer das erste Mal in seiner Laufbahn feilscht, hat es mit einem Hasenfuss zu tun */
 function nervenVon(k, g, P) {
@@ -50,7 +55,9 @@ function nervenVon(k, g, P) {
 /** Der Teller steht vor ihm: Zettel dran, und er greift zu. frage: Er will erst noch etwas wissen */
 export function feilAuf(k, g, frage = false) {
   const z = k.z, P = zahlen(z); if (!regeln(z.ort).feilschen || g.fest || g.dienst) return;
-  g.feil = { grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (z.stufe === 1 && !k.gefeilscht ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0 }; feilRechnen(k, g); k.gefeilscht = true;
+  g.feil = { grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (z.stufe === 1 && !k.gefeilscht ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0 }; feilRechnen(k, g);
+  if (g.wirt) { const f = g.feil; Object.assign(f, { tasche: g.wirt, sprung: R3(Math.max(P.mal, (g.wirt / f.grund) ** (1 / P.wirt.stufen))), nerven: R3(zwischen(P.wirt.nerven, k.r())), dauer: R3(P.griff * P.wirt.griff) }); }
+  k.gefeilscht = true;
 }
 
 /** Ein Knopf an diesem Gast. Liefert true, wenn es einer vom Feilschen war */
@@ -65,13 +72,14 @@ function klack(k, g, wer, umsonst) {
   if (istKind(z, g) && !umsonst) {      // Ein Kind hat sein Taschengeld dabei und keinen Rappen mehr. Es legt es hin und nimmt den Teller
     Object.assign(f, { kind: true, preis: P.taschengeld, seit: R3(t + P.zuckt), dauer: 1.4 }); k.neu('gaeste/' + g.id); k.ereignis('klack', { g: g.id, wer, n: 1, preis: f.preis, schreck: 0, kind: true }); return sagen(k, g, P.kindSagt, 3);
   }
-  const schluss = ladenschluss(z) ? 2 : 1, knapp = griff(f, t) >= P.abKnapp, vor = schreck(f, t, P); f.preis = teurer(z, f); f.mal *= P.mal ** schluss; f.n++;
-  if (!umsonst) { f.schreck = R3(vor + ((P.schreck + P.je * Math.log2(f.mal)) / f.nerven) * (knapp ? P.knapp : 1) * schluss); f.am = R3(t); }      // wer bis zum letzten Augenblick wartet, erschreckt ihn weniger
+  const schluss = ladenschluss(z) ? 2 : 1, knapp = griff(f, t) >= P.abKnapp, vor = schreck(f, t, P); f.preis = teurer(z, f); f.mal *= (f.sprung || P.mal) ** schluss; f.n++;
+  if (!umsonst) { f.schreck = R3(vor + ((P.schreck + P.je * Math.log2(f.tasche ? P.mal ** f.n : f.mal)) / f.nerven) * (knapp ? P.knapp : 1) * schluss); f.am = R3(t); }      // wer bis zum letzten Augenblick wartet, erschreckt ihn weniger
   f.dauer = R3(Math.max(P.kuerzest, f.dauer * P.schneller)); f.seit = R3(t + P.zuckt); k.neu('gaeste/' + g.id);
   k.ereignis('klack', { g: g.id, wer, n: f.n, preis: f.preis, schreck: Math.round(f.schreck), knapp, umsonst: !!umsonst }); if (f.schreck >= 100) return kippen(k, g);
+  if (f.tasche) { if (f.preis >= f.tasche) { verkauft(k, g); return k.sagt(g, k.wahl(P.wirt.alles), 4); } return sagen(k, g, P.wirt.sagt[Math.min(P.wirt.sagt.length, f.n) - 1]); }
   const art = gesicht(g.figur, P); if (!umsonst) sagen(k, g, art ? P[art + 'Sagt'] : P.sagt[Math.min(P.sagt.length - 1, f.schreck > P.zittert ? P.sagt.length - 1 : f.n - 1)]);
 }
-const sagen = (k, g, l, zeit = 2.2) => k.sagt(g, k.wahl(l).replaceAll('{n}', g.feil?.preis ?? g.gezahlt).replaceAll('{gericht}', datenVon(k.z.ort).GERICHTE[g.gericht].name), zeit);
+const sagen = (k, g, l, zeit = 2.2) => k.sagt(g, k.wahl(l).replaceAll('{n}', franken(g.feil?.preis ?? g.gezahlt)).replaceAll('{gericht}', datenVon(k.z.ort).GERICHTE[g.gericht].name), zeit);
 
 /** Zu viel: Einen Augenblick lang geschieht gar nichts */
 function kippen(k, g) { const z = k.z, P = zahlen(z), f = g.feil, u = wucht(f.preis, P), dauer = zwischen(P.still, u) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer) }); }
@@ -94,7 +102,7 @@ function wecken(k, g, fleck, wer) {
   const z = k.z, P = zahlen(z), f = g.feil; if (!f?.liegt) return; Object.assign(f, { liegt: 0, auf: R3(z.t + P.steht), schreck: 0, am: R3(z.t), nerven: R3(f.nerven * P.duenner) }); g.liegt = P.steht; g.fleck = { art: fleck, bis: R3(z.t + datenVon(z.ort).STREICH.fleck) }; k.neu('gaeste/' + g.id); k.ereignis('geweckt', { g: g.id, wer });
 }
 /** Den hat niemand geweckt, oder es war ihm einmal zu viel: Er geht, und der Teller bleibt stehen */
-function heim(k, g) { const P = zahlen(k.z); delete g.feil; g.liegt = 0; k.sagt(g, k.wahl(P.heimSagt), 3.5); k.tellerBleibt(g); g.warten = 0; k.gehen(g); k.ereignis('heim', { g: g.id, name: g.name }); }
+function heim(k, g) { const P = zahlen(k.z); delete g.feil; g.liegt = 0; k.sagt(g, k.wahl(P.heimSagt), 3.5); k.tellerBleibt(g); g.warten = 0; k.gehen(g); k.ereignis('heim', { g: g.id, name: g.name, wirt: g.wirt }); }
 
 /** Er ist aufgewacht und meint, er habe schon gegessen: Er zahlt, geht zufrieden, und der Teller steht noch da. Für den Nächsten */
 function satt(k, g) {
@@ -104,9 +112,9 @@ function satt(k, g) {
 
 /** Er nimmt den Teller, und das Geld ist da. mal: vor Schreck das Doppelte */
 export function verkauft(k, g, mal = 1) {
-  const z = k.z, f = g.feil, n = Math.round(f.preis * mal); delete g.feil; g.gezahlt = n; z.geld += n; k.neu('geld'); g.liegt = 0;
-  k.ereignis('verkauft', { g: g.id, n, klacks: f.n, mal, gericht: g.gericht, um: f.um, name: g.name, kunst: !!g.kunst }); k.notiz('verkauft', { gericht: g.gericht, preis: n, grund: f.grund, klacks: f.n, panik: mal > 1, um: f.um, zusatz: zusatz(z, g.teller) || undefined });
-  if (n > (k.teuerster?.preis || 0)) k.teuerster = { preis: n, gericht: g.gericht, zusatz: zusatz(z, g.teller), gast: g.name, panik: mal > 1 && !g.kunst, kunst: !!g.kunst, teller: JSON.parse(JSON.stringify(g.teller)) };
+  const z = k.z, f = g.feil, n = Math.min(f.tasche || Infinity, Math.round(f.preis * mal)); delete g.feil; g.gezahlt = n; z.geld += n; k.neu('geld'); g.liegt = 0;
+  k.ereignis('verkauft', { g: g.id, n, klacks: f.n, mal, gericht: g.gericht, um: f.um, name: g.name, kunst: !!g.kunst, wirt: f.tasche }); k.notiz('verkauft', { gericht: g.gericht, preis: n, grund: f.grund, klacks: f.n, panik: mal > 1, um: f.um, zusatz: zusatz(z, g.teller) || undefined });
+  if (n > (k.teuerster?.preis || 0)) k.teuerster = { preis: n, gericht: g.gericht, zusatz: zusatz(z, g.teller), gast: g.name, panik: mal > 1 && !g.kunst, kunst: !!g.kunst, wirt: f.tasche, teller: JSON.parse(JSON.stringify(g.teller)) };
   luxusVerkauft(k, g); k.essen(g);
 }
 
@@ -119,7 +127,7 @@ export function feilSchritt(k, g, dt) {
     if (t < f.auf) return true; g.liegt = 0; if (f.leer) return hungrig(k, g), true; if (f.um >= P.genug) return heim(k, g), true;
     const [x, zz] = platzVon(k, g), dx = x - g.x, dz = zz - g.z, d = Math.hypot(dx, dz), s = 1.9 * dt; if (d > s + 0.02) { g.x = R3(g.x + (dx / d) * s); g.z = R3(g.z + (dz / d) * s); g.w = R3(Math.atan2(dx, dz)); if (!g.g) { g.g = 1; k.neu('gaeste/' + g.id); } return true; }
     Object.assign(g, { x: R3(x), z: R3(zz), w: g.schiene ? R3(PLAN.SCHIENE.blick) : 0, g: 0 }); Object.assign(f, { auf: 0, seit: R3(t + 0.5), am: R3(t) }); const wuerfel = k.r();
-    if (wuerfel < P.satt) return satt(k, g), true; const vergisst = wuerfel < P.satt + P.vergessen; if (vergisst) { Object.assign(f, { mal: 1, n: 0, dauer: P.griff, nerven: nervenVon(k, g, P) }); feilRechnen(k, g); k.ereignis('vergessen', { g: g.id }); }
+    if (wuerfel < P.satt && !f.tasche) return satt(k, g), true; const vergisst = !!f.tasche || wuerfel < P.satt + P.vergessen; if (vergisst) { Object.assign(f, { mal: 1, n: 0, dauer: P.griff, nerven: f.tasche ? f.nerven : nervenVon(k, g, P) }); feilRechnen(k, g); k.ereignis('vergessen', { g: g.id }); }
     k.neu('gaeste/' + g.id); sagen(k, g, vergisst ? P.vergessenSagt : P.wiederDa, 2.6); return true;
   }
   if (f.frage) { g.warten -= dt; if (g.warten > 0) return true; if (g.entsetzt) { delete g.feil; k.essen(g); return true; } f.frage = false; f.seit = R3(t); k.neu('gaeste/' + g.id); return true; }
