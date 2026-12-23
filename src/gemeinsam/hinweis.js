@@ -183,12 +183,17 @@ function abwasch(z, dazu, frei, wartet) {
   for (const id of abzuraeumen(z)) if (eng || STATIONEN[id].stamm || (knapp && !sp.schmutzig)) dazu(id, 'abraeumen', `${tischName(id)} abräumen`, 'abwasch');
   if (sp.sauber > 0 && frei('spuele')) dazu('spuele', 'ausraeumen', 'Geschirrspüler ausräumen', 'abwasch'); if (sp.schmutzig > 2 && frei('spuele')) dazu('spuele', 'waschen', 'Den ganzen Stapel abwaschen', 'abwasch');
 }
+/** Es kommt Besuch: Was am Küchenboden liegt, zeigt der Pfeil auch dem, der gerade im Saal steht. Das Nächste zuerst, und mit Schmutzigem in der Hand gleich das Nächste dazu: So kommt alles in einem Gang weg */
+function einsammeln(z, sp, dazu) {
+  const h = sp.hand, noch = h?.art === 'stuecke' && h.teile.some((t) => t.d >= 0.1), nimmt = (b) => ['k', sp.raum].includes(b.raum) && (noch ? b.ding.art === 'stuecke' && passt(h.teile, b.ding.teile) : !h);
+  for (const i of naheBei(z, sp, Object.values(z.boden).filter(nimmt).map((b) => 'b:' + b.id))) dazu(i, 'aufheben', noch ? 'Das auch noch aufheben, es kommt Besuch' : z.boden[i.slice(2)].ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben, es kommt Besuch', 'putzen');
+}
 function putzen(z, sp, dazu, nass) {
   const h = sp.hand, wischen = () => { const l = Object.values(z.pfuetzen), weit = (p) => Math.hypot(p.x - RAUM[p.raum].tuer, p.z - RAUM[p.raum].tuerZ) + (p.raum === sp.raum ? 0 : 1), p = l.sort((a, b) => weit(a) - weit(b))[0]; if (p) { if (h?.art === 'mopp') dazu('p:' + p.id, 'wischen', 'Pfütze aufwischen', 'putzen'); else if (!h && z.geraete.mopp) dazu('mopp', 'nehmen', 'Mopp holen, da ist es rutschig', 'putzen'); } };
   if (nass) { wischen(); return; }
-  const besuch = Object.values(z.gaeste).some((g) => ['zurKueche', 'inKueche'].includes(g.zustand)), egal = (b) => !z.fahrt && !besuch && b.ding.art === 'stuecke' && menge(b.ding.teile) < 0.3 && (!regeln(z.ort).kontrolle || Object.keys(z.boden).length < 4);      // Ein Stäbchen, das vom Brett gesprungen ist, stört erst, wenn jemand in die Küche schaut
-  const sammelt = besuch && h?.art === 'stuecke' && h.teile.some((t) => t.d >= 0.1), nimmt = (b) => (b.raum === sp.raum || (besuch && b.raum === 'k')) && (sammelt ? b.ding.art === 'stuecke' && passt(h.teile, b.ding.teile) : !h && !egal(b));      // Kommt Besuch, zählt die Küche auch für den, der gerade im Saal steht, und alles kommt in einem Gang weg
-  for (const i of naheBei(z, sp, Object.values(z.boden).filter(nimmt).map((b) => 'b:' + b.id))) dazu(i, 'aufheben', sammelt ? 'Das auch noch aufheben, es kommt Besuch' : z.boden[i.slice(2)].ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben (5-Sekunden-Regel)', 'putzen');
+  const besuch = Object.values(z.gaeste).some((g) => ['zurKueche', 'inKueche'].includes(g.zustand)), egal = (b) => besuch || (!z.fahrt && b.ding.art === 'stuecke' && menge(b.ding.teile) < 0.3 && (!regeln(z.ort).kontrolle || Object.keys(z.boden).length < 4));      // Ein Stäbchen, das vom Brett gesprungen ist, stört erst, wenn jemand in die Küche schaut (dann gilt einsammeln)
+  if (besuch) einsammeln(z, sp, dazu);
+  for (const b of Object.values(z.boden)) if (b.raum === sp.raum && !h && !egal(b)) dazu('b:' + b.id, 'aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben (5-Sekunden-Regel)', 'putzen');
   if (z.hummer.los && !h && z.hummer.raum === sp.raum) dazu('h', 'fangen', 'Hummer einfangen!', 'hummer'); wischen();
 }
 
