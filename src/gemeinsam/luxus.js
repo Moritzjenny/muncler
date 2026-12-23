@@ -40,7 +40,7 @@ export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.tei
 export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); if (t?.pfeffer) l.push('Pfeffer'); return l.length ? 'mit ' + aufzaehlen(l) : ''; }
 const aufzaehlen = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0] || '');
 /** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
-export const heuteAuch = (z) => (!regeln(z.ort).feilschen ? '' : aufzaehlen([hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer', hatGeraet(z, 'muehle') && 'frischer Pfeffer'].filter(Boolean)));
+export const heuteAuch = (z) => (!regeln(z.ort).feilschen ? '' : aufzaehlen([hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer', hatGeraet(z, 'muehle') && 'frischem Pfeffer'].filter(Boolean)));
 /** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, mit, bis }. null: Dort bringt es nichts */
 export function lockt(ort, geraet) {
   const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : geraet === 'muehle' ? D.LUXUS.muehle.hoechstens : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;

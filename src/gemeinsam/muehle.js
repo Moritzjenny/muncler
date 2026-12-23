@@ -56,6 +56,8 @@ export function muehleAufgaben(z, dazu) {
 }
 
 // ---------- Mahlen ----------
+/** Er schaut bis t zu, und danach greift er dort weiter, wo er stehen geblieben ist. Flambiert ein Kollege gleichzeitig (brenner.js), gilt für dessen Flamme dasselbe */
+function ruht(f, t, arm) { Object.assign(f, { arm: R3(arm), halt: R3(t) }); f.am = f.halt; f.seit = R3(f.halt - arm * f.dauer); if (f.gebannt !== undefined) f.gebannt = f.halt; }
 /** Seine Nase, von der ersten Umdrehung an. genug: bei dieser Umdrehung niest er, trug: um so viele zuckt sie zu spät oder (unter null) zu früh, alarm: bei dieser geht es noch einmal gut, ruhe: bis dahin sieht man ihr nichts an */
 function naseVon(k, g) {
   if (k.nasen[g.id]) return k.nasen[g.id]; const z = k.z, L = zahlen(z), art = gesicht(g.figur, datenVon(z.ort).FEILSCHEN), [a, b] = istKind(z, g) ? L.kinder : L.nase, genug = a + Math.floor(k.r() * (b - a + 1)), stein = art === 'stein', alarm = !stein && genug > 5 && k.r() < L.alarm ? 3 + Math.floor(k.r() * (genug - 5)) : 0;
@@ -65,7 +67,7 @@ function naseVon(k, g) {
 function mahlen(k, s, g) {
   const z = k.z, L = zahlen(z), D = datenVon(z.ort), f = g?.feil, t = z.t; if (!f || f.niest || k.uhr - (s.gemahlen ?? -9) < L.takt) return; s.gemahlen = k.uhr;
   const N = naseVon(k, g), T = g.teller, n = (T.pfeffer = (T.pfeffer || 0) + 1), arm = griff(f, t); N.n++; N.wer = s.id; k.zaehle(s.id, 'pfeffer');
-  Object.assign(f, { schreck: R3(schreck(f, t, D.FEILSCHEN)), arm: R3(arm), halt: R3(t + L.schaut) }); f.am = f.halt; f.seit = R3(f.halt - arm * f.dauer); feilRechnen(k, g);      // danach greift er dort weiter, wo er stehen geblieben ist
+  f.schreck = R3(schreck(f, t, D.FEILSCHEN)); ruht(f, t + L.schaut, arm); feilRechnen(k, g);
   const rest = N.genug - N.n + N.trug, echt = N.n >= N.genug; f.nase = N.stein || N.n < N.ruhe ? 0 : rest <= 1 ? 3 : rest <= 3 ? 2 : rest <= 5 ? 1 : 0;
   k.ereignis('gemahlen', { g: g.id, wer: s.id, n, preis: f.preis, nase: f.nase }); if (echt || N.n === N.alarm) return haaa(k, g, N, echt);
   if (n === 1 || N.n % 3 === 1) { const art = gesicht(g.figur, D.FEILSCHEN); k.sagt(g, k.wahl(istKind(z, g) ? L.kindSagt : art ? L[art + 'Sagt'] : n === 1 ? L.erstSagt : n < 8 ? L.sagt : L.vielSagt), 2.2); }
@@ -75,7 +77,7 @@ function haaa(k, g, N, echt) { const z = k.z, L = zahlen(z), f = g.feil, u = wuc
 /** Das «Haaa …» ist vorbei */
 export function muehleNiest(k, g) {
   const z = k.z, L = zahlen(z), f = g.feil, N = k.nasen[g.id]; f.niest = 0; if (N?.echt) return hatschi(k, g, N);
-  if (N) { N.alarm = 0; N.ruhe = N.n + 3; } f.nase = 0; f.halt = R3(z.t + L.schaut); f.am = f.halt; f.seit = R3(f.halt - f.arm * f.dauer); k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(L.gehtSagt), 2.4); k.ereignis('gehtwieder', { g: g.id });
+  if (N) { N.alarm = 0; N.ruhe = N.n + 3; } f.nase = 0; ruht(f, z.t + L.schaut, f.arm); k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(L.gehtSagt), 2.4); k.ereignis('gehtwieder', { g: g.id });
 }
 
 // ---------- HATSCHI ----------
@@ -104,7 +106,7 @@ function druckwelle(k, g, u) {
   const z = k.z, L = zahlen(z), F = datenVon(z.ort).FEILSCHEN, kegel = [], stuhl = []; let n = Math.round(zwischen(F.kegelZahl, u));
   const l = Object.values(z.gaeste).filter((o) => o !== g && o.raum === 's' && steht(o)).map((o) => [Math.hypot(o.x - g.x, o.z - g.z) || 0.01, o]).sort((a, b) => a[0] - b[0]);
   for (const [d, o] of l) {
-    if (o.feil) { const f = o.feil; if (d < 3 && !f.frage && !f.faellt && !f.auf && !f.niest) { f.halt = 0; f.seit = R3(z.t + 0.9); k.neu('gaeste/' + o.id); } continue; }
+    if (o.feil) { const f = o.feil; if (d < 3 && !f.frage && !f.faellt && !f.auf && !f.niest) { f.halt = 0; f.seit = R3(z.t + 0.9); if (f.gebannt !== undefined) f.gebannt = R3(z.t); k.neu('gaeste/' + o.id); } continue; }
     if (d < zwischen(L.weit, u) && n > 0) {
       n--; const geht = !o.sitzt && ['ansteht', 'kommt', 'geht'].includes(o.zustand), dx = (o.x - g.x) / d, dz = (o.z - g.z) / d, ab = 0.06 + d * 0.15; if (geht) { kegel.push(o.id); k.kegel.push({ g: o.id, ab: z.t + ab, dx, dz, nr: kegel.length }); continue; }
       stuhl.push(o.id); spaeter(k, ab, () => { if (z.gaeste[o.id] !== o || o.feil || !steht(o)) return; o.liegt = R3(L.stuhl); k.neu('gaeste/' + o.id); k.ereignis('kegel', { g: o.id, nr: 1, stuhl: true }); }); continue;
