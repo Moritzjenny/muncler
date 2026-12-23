@@ -12,7 +12,7 @@ import { koerper, zerteilen, punkt } from './form.js';
 import { GAR } from './daten.js';
 import { hatGeraet } from './aktionen.js';
 import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
-import { flammMal, hatBrenner } from './brenner.js';
+import { flammMal, hatBrenner, schwarzGilt } from './brenner.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
 const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - a) * u;
@@ -48,9 +48,9 @@ export function lockt(ort, geraet) {
   const g = gerichteVon(ort).filter((x) => D.GERICHTE[x].ab <= 1 && (geraet !== 'hobel' || D.GERICHTE[x].teile.some((t) => t.z === 'kartoffel' || t.z === 'roesti'))).sort((a, b) => D.GERICHTE[a].preis - D.GERICHTE[b].preis)[0]; if (!g) return null;
   return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, als: `${D.GERICHTE[g].name} ${geraet === 'brenner' ? 'flambiert' : geraet === 'kiste' ? 'mit Hummer' : 'mit Trüffel'}`, bis: Math.round(D.GERICHTE[g].preis * mal) };
 }
-/** Was er beim Servieren sieht: Schwarz ist jetzt Trüffel, und wo ein Hummer sitzt, sieht niemand mehr etwas anderes */
+/** Was er beim Servieren sieht: Schwarz ist jetzt Trüffel oder flambiert, und wo ein Hummer sitzt, sieht niemand mehr etwas anderes */
 export function luxusMakel(k, g, t) {
-  if (trueffelMal(k.z, t.teile) > 1) { const m = g.makel; for (let i = m.length; i--;) if (m[i].art === 'verbrannt' || m[i].art === 'trocken') m.splice(i, 1); }
+  if (trueffelMal(k.z, t.teile) > 1 || schwarzGilt(t)) { const m = g.makel; for (let i = m.length; i--;) if (m[i].art === 'verbrannt' || m[i].art === 'trocken') m.splice(i, 1); }
   if (t.krebs) abgelenkt(k, g);
 }
 function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); } }
