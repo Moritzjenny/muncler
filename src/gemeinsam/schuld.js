@@ -43,14 +43,18 @@ function werfen(k, g, o, e) {
     const i = t.teile.length > 2 ? Math.max(0, t.teile.findIndex((x) => x.z === e.zutat)) : -1; eigene = i < 0; const st = eigene ? neuesStueck(k.id(), 'kartoffel', 0) : t.teile.splice(i, 1)[0]; st.p = [0, 0, 0]; ding = { art: 'stuecke', teile: [st] };
     if (g.feil) { g.feil.frage = false; feilRechnen(k, g); g.feil.seit = R3(z.t + P.ruhe); } g.warten = P.ruhe;
   }
-  k.neu('gaeste/' + g.id); if (eigene) k.sagt(g, k.wahl(P.eigene), 2.4); if (!o) return;
+  k.neu('gaeste/' + g.id); if (eigene) k.sagt(g, k.wahl(P.eigene), 2.4); if (o) nachJemandem(k, g, o, ding, e.von, e.spur);
+}
+/** Ein Gast wirft ding nach einem Koch (o), durch die Durchreiche oder durch die Tür. spur: wo der Koch eben noch war, mehr: kommt an den Flug (gruss.js: retour) */
+export function nachJemandem(k, g, o, ding, wer, spur, mehr = {}) {
+  const z = k.z, P = datenVon(z.ort).SCHULD;
   // Er hält vor: dorthin, wo sie bis dahin ist, wenn sie so weiterläuft
-  const s = e.spur.find((p) => p.raum === o.raum), vor = s && z.t - s.t > 0.05 ? [(o.x - s.x) / (z.t - s.t), (o.z - s.z) / (z.t - s.t)] : [0, 0], R = RAUM[o.raum]; let ziel = { x: o.x, z: o.z }, b = bahn(g, o.raum, ziel);
+  const s = spur.find((p) => p.raum === o.raum), vor = s && z.t - s.t > 0.05 ? [(o.x - s.x) / (z.t - s.t), (o.z - s.z) / (z.t - s.t)] : [0, 0], R = RAUM[o.raum]; let ziel = { x: o.x, z: o.z }, b = bahn(g, o.raum, ziel);
   if (Math.hypot(...vor) > 0.4) { ziel = freihalten(o.raum, { x: klemme(o.x + vor[0] * b.dauer(P) * P.vor, R.x0 + 0.25, R.x1 - 0.25), z: klemme(o.z + vor[1] * b.dauer(P) * P.vor, R.z0 + 0.25, R.z1 - 0.25) }, 0.2); b = bahn(g, o.raum, ziel); }
-  const f = { id: k.id(), ding, raum: b.wege[0].raum, x: g.x, y: P.hoch, z: g.z, vx: 0, vy: 0, vz: 0, von: e.von, t: 0, bahn: b.wege, dauer: R3(b.dauer(P)), gast: g.id, bock: o.id }; laengs(f, 0); k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, gast: g.id });
+  const f = { id: k.id(), ding, raum: b.wege[0].raum, x: g.x, y: P.hoch, z: g.z, vx: 0, vy: 0, vz: 0, von: wer, t: 0, ...mehr, bahn: b.wege, dauer: R3(b.dauer(P)), gast: g.id, bock: o.id }; laengs(f, 0); k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, gast: g.id });
 }
 /** Der Weg vom Gast bis zu ihr, in geraden Stücken: durch die Durchreiche, sonst durch die Schwingtür */
-function bahn(g, raum, ziel) {
+export function bahn(g, raum, ziel) {
   const D = PLAN.DURCH, wege = [], weg = (r, p, q) => wege.push({ raum: r, von: [R3(p.x), R3(p.z)], nach: [R3(q.x), R3(q.z)], l: Math.max(0.01, Math.hypot(q.x - p.x, q.z - p.z)) }); let hier, dort;
   if (raum !== g.raum) {
     if (D) { const a = D.a, b = D.b, von = g[a] + D.d, u = klemme((D.k - von) / (ziel[a] - von || 1e-6), 0, 1), bei = klemme(g[b] + (ziel[b] - g[b]) * u, D.offen[0] + 0.2, D.offen[1] - 0.2); hier = { [a]: D.s, [b]: bei }; dort = { [a]: D.k, [b]: bei }; if (g.raum === 'k') [hier, dort] = [dort, hier]; }
@@ -70,5 +74,5 @@ export function schuldFlug(k, f, dt) {
   const o = k.koeche.find((p) => p.raum === f.raum && !(p.liegt > 0) && !p.traeger && !p.fliegt && Math.hypot(p.x - f.x, p.z - f.z) < (p.id === f.bock ? P.trifft : P.streift)), g = z.gaeste[f.gast]; if (!o && u < 1) return; f.weg = true;
   if (o) { const spielt = !!o.mini; k.treffen(f, o); if (!spielt && f.ding.art === 'stuecke') k.hinfallen(o, 'umgehauen', f.vx * 0.3, f.vz * 0.3); }      // wer gerade schneidet, bleibt stehen: Er hat es auf der Jacke, und das Brett wackelt
   else { const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.2); k.fallen({ raum: f.raum, id: f.von }, f.ding, p.x, p.z); k.ereignis('aufschlag', { f: f.id, raum: f.raum, x: R3(p.x), z: R3(p.z) }); k.zaehle(f.bock, 'geduckt'); }
-  const wie = !o ? 'daneben' : o.id === f.bock ? 'treffer' : o.id === f.von ? 'imWeg' : 'falsch'; k.ereignis('schuldtreffer', { g: f.gast, wer: f.von, bock: f.bock, wen: o?.id, wie }); if (g && !g.liegt) k.sagt(g, k.wahl(P[wie]).replaceAll('{name}', z.sp[f.bock]?.name || 'Du'), 2.4);
+  const wie = !o ? 'daneben' : o.id === f.bock ? 'treffer' : o.id === f.von ? 'imWeg' : 'falsch', satz = f.retour ? datenVon(z.ort).GRUSS[o ? 'treffer' : 'daneben'] : P[wie]; k.ereignis('schuldtreffer', { g: f.gast, wer: f.von, bock: f.bock, wen: o?.id, wie, retour: f.retour }); if (g && !g.liegt) k.sagt(g, k.wahl(satz).replaceAll('{name}', z.sp[f.bock]?.name || 'Du'), 2.4);
 }

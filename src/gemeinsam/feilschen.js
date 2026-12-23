@@ -27,6 +27,7 @@ import { luxusVerkauft, hungrig, zusatz } from './luxus.js';
 import { muehleNiest, muehleVerkauft } from './muehle.js';
 import { blindKlack, schaumSchritt, drohtBlind, blindUm } from './loescher.js';
 import { franken } from './anzahlung.js';
+import { erschuettert } from './gruss.js';
 import { zahlerin, postenDazu, rechnungVergessen, rechnungBezahlt, rechnungVater } from './rechnung.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
@@ -138,7 +139,7 @@ function umfallen(k, g) {
   // Wer zuschaut, vergisst die Zeit: Eine Panne ist hier Unterhaltung
   let schaut = 0; for (const o of Object.values(z.gaeste)) if (o !== g && !um.has(o) && o.raum === 's' && o.geduldMax > 1 && ['ansteht', 'wartet', 'bestellen'].includes(o.zustand)) { o.geduld = Math.min(o.geduldMax, o.geduld + zwischen(P.schau, u)); schaut++; }
   k.kegel = [...(k.kegel || []), ...kegel]; k.zahlen.umgefallen = (k.zahlen.umgefallen || 0) + 1 + kegel.length; if (f.rechnung) { z.rechnung.um++; k.neu('rechnung'); } k.neu('gaeste/' + g.id); k.ereignis('umgefallen', { g: g.id, n: kegel.length, um: f.um, preis: f.preis, name: g.name, u: R3(u), schaut }); k.notiz('umgefallen', { preis: f.preis, klacks: f.n, kegel: kegel.length });
-  panik(k, g);
+  panik(k, g); erschuettert(k);
 }
 /** Es hat gekracht (ein Umfallen, oder ein Koch ist aus der Silberhaube gesprungen, haube.js): Wer gerade vor seinem Teller steht, kauft vor Schreck sofort, zum Doppelten. ausser: um den geht es gerade */
 export function panik(k, ausser = null) {

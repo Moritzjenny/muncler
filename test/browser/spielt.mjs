@@ -87,10 +87,12 @@ async function feilschen(p) {
 async function anzahlen(p, o) {
   const lies = () => p.evaluate((id) => ({ ziel: M.stand.z.ziel, abend: M.stand.z.abend, kasse: M.stand.z.kasse, bezahlt: M.stand.z.bezahlt.includes(id), gemerkt: (JSON.parse(localStorage.getItem('mc.bezahlt')) || []).includes(id), zettel: !!document.querySelector(`.post[data-ort="${id}"] .az-zettel button`) }), o.id), vor = await lies();
   pruefe(!vor.bezahlt && !vor.gemerkt && vor.ziel === ERSTER.id, `${o.name}: Wer neu ist, hat sie noch nicht bezahlt und kocht am ersten Ort`); await bis(p.click('#einsatz .az-zahlen', { timeout: 15000 }), `${o.name}: Der goldene Knopf zum Anzahlen fehlt`);
-  await bis(p.waitForFunction((id) => M.stand.z.bezahlt.includes(id) && !!document.querySelector(`.post[data-ort="${id}"] .az-stempel`), o.id, { timeout: 15000 }), `${o.name}: Nach dem Zahlen kein Stempel an der Einsatztafel`); await warte(400); const nach = await lies(), gut = nach.ziel === o.id && nach.abend === 1 && nach.gemerkt && nach.kasse === vor.kasse - ANZAHLUNG[o.id];
+  // Das Geld reicht gleich noch einmal, und die Taste B zahlt den nächsten Ort: Wer sie im Eifer zweimal drückt, zahlt trotzdem nur einen. Der zweite Druck kommt im selben Bild wie der Stempel:
+  // Auf GitHub dauert ein Bild auch einmal eine Sekunde, und zweieinhalb Sekunden nach dem Zahlen darf man ja wieder (RUHE in halle.js)
+  await bis(p.waitForFunction((id) => { if (!M.stand.z.bezahlt.includes(id) || !document.querySelector(`.post[data-ort="${id}"] .az-stempel`)) return false; for (const art of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(art, { code: 'KeyB', key: 'b', bubbles: true })); return true; }, o.id, { timeout: 15000 }), `${o.name}: Nach dem Zahlen kein Stempel an der Einsatztafel`); await warte(400); const nach = await lies(), gut = nach.ziel === o.id && nach.abend === 1 && nach.gemerkt && nach.kasse === vor.kasse - ANZAHLUNG[o.id];
   pruefe(gut, `${o.name}: Angezahlt mit ${ANZAHLUNG[o.id]} Franken aus der Kasse, der nächste Einsatz ist dort` + (gut ? '' : ' ' + JSON.stringify(nach)));
-  // Das Geld reicht gleich noch einmal, und die Taste B zahlt den nächsten Ort: Wer sie im Eifer zweimal drückt, zahlt trotzdem nur einen. Danach ist die Kasse fast leer
-  await p.keyboard.press('KeyB'); await warte(900); const dann = await lies(); pruefe(dann.kasse === nach.kasse && dann.ziel === o.id, `${o.name}: Ein zweiter Druck auf B gleich danach zahlt nicht noch einen Ort` + (dann.kasse === nach.kasse ? '' : ' ' + JSON.stringify(dann))); await p.evaluate(() => { const K = M.netz.kueche; K.z.kasse = 41; K.neu('kasse'); });
+  await warte(900); const dann = { ...await lies(), kasse: await p.evaluate(() => M.netz.kueche.z.kasse) }; pruefe(dann.kasse === nach.kasse && dann.ziel === o.id,      // die Kasse in der Küche selbst: Was man davon sieht, kommt erst mit dem nächsten Bild
+    `${o.name}: Ein zweiter Druck auf B gleich danach zahlt nicht noch einen Ort` + (dann.kasse === nach.kasse ? '' : ' ' + JSON.stringify(dann))); await p.evaluate(() => { const K = M.netz.kueche; K.z.kasse = 41; K.neu('kasse'); });      // danach ist die Kasse fast leer
 }
 
 try {

@@ -135,7 +135,10 @@ export class Oberflaeche {
   leiste(l) { $('leiste').replaceChildren(...(l || []).map(([b, t]) => { const s = E('span'); s.innerHTML = BILD[this.touch && b === 'klick' ? 'finger' : b] || ''; s.append(t); return s; })); }
   info(text, html) { if (this.infoText === text) return; this.infoText = text; if (html) $('info').innerHTML = text; else $('info').textContent = text; }
   schildchen(p, text, art = '') { const s = $('schild'); s.className = p ? 'da ' + art : ''; if (p) { if (s.textContent !== text) s.textContent = text; s.style.transform = `translate(-50%, -100%) translate(${Math.max(120, Math.min(innerWidth - 120, p.x)).toFixed(0)}px, ${p.y.toFixed(0)}px)`; } }
-  kraft(x) { $('kraft').classList.toggle('da', x > 0); $('kraft').firstChild.style.clipPath = `inset(0 ${100 - x * 100}% 0 0)`; }
+  /** Mehr als 1 läuft über den Rand hinaus (pfannenwurf.js) */
+  /** Was über dem Balken steht, der gerade überläuft: immer nur eines, das nächste ersetzt es */
+  zuviel(text) { const e = $('kraft'), b = E('b', '', text); e.querySelector('b')?.remove(); e.append(b); }
+  kraft(x) { const e = $('kraft'); if (!(x > 1)) e.querySelector('b')?.remove(); e.classList.toggle('da', x > 0); e.classList.toggle('zuviel', x > 1); e.style.setProperty('--zuviel', Math.max(0, x - 1).toFixed(3)); e.firstChild.style.clipPath = `inset(0 ${100 - Math.min(1, x) * 100}% 0 0)`; }
   knopf(text, { halten }) { const b = $('zusatz'); b.hidden = false; b.className = 'gruen'; b.textContent = text; b.onpointerdown = (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); halten(true); }; b.onpointerup = b.onpointercancel = () => halten(false); }
   hitze(s, fn) { const h = $('hitze'); h.hidden = false; delete h.dataset.feuer; h.replaceChildren(E('span', '', 'Hitze'), ...[1, 2, 3].map((i) => { const b = E('button'); b.innerHTML = BILD.flamme; b.firstChild.style.transform = `scale(${0.5 + i * 0.2})`; b.setAttribute('aria-label', ['klein', 'mittel', 'gross'][i - 1]); b.setAttribute('aria-pressed', i === s); b.onclick = () => this.hitzeSetzen(i); return b; })); this.hitzeFn = fn; }
   /** Berghütte: Statt des Drehknopfs steht da, wie das Feuer brennt. Geregelt wird es mit Holz */

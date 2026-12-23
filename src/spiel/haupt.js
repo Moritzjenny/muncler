@@ -330,7 +330,7 @@ function verdrahten() {
         if (m.wen === ich.id) ui.ansageText('Weg da!', `${von.name} sagt, das warst du.`, 1.5); else if (m.wer === ich.id) ui.ansageText('Aus der Bahn!', `Es fliegt gleich zu ${wen.name}, und du stehst vielleicht im Weg.`, 1.5, null, true); else ui.meldung(`${von.name} schiebt es auf ${wen.name}.`); break;
       }
       case 'schuldtreffer': {
-        const von = st.z.sp[m.wer], bock = st.z.sp[m.bock], wen = st.z.sp[m.wen], g = st.z.gaeste[m.g]; if (!von || !bock) break; const ich_ = (s) => s?.id === ich.id;
+        const von = st.z.sp[m.wer], bock = st.z.sp[m.bock], wen = st.z.sp[m.wen], g = st.z.gaeste[m.g]; const ich_ = (s) => s?.id === ich.id; if (m.retour) { if (m.wie === 'daneben') { ton.klang('wusch', 0.6); if (ich_(bock)) ui.ruf('Ausgewichen!', 'gut'); } else if (wen && wen !== bock) ui.meldung(ich_(wen) ? 'Das war gar nicht für dich.' : `${wen.name} hatte damit gar nichts zu tun.`); break; } if (!von || !bock) break;
         if (m.wie === 'daneben') { ton.klang('wusch', 0.6); if (ich_(bock)) ui.ruf('Ausgewichen!', 'gut'); else ui.meldung(`${bock.name} weicht aus.`); } else if (m.wie === 'imWeg') { if (ich_(von)) ui.ruf('Wer petzt, muss sich ducken!', 'schlecht'); else ui.meldung(`${von.name} petzt und steht im Weg.`, 'gut'); }
         else if (m.wie === 'treffer') { if (ich_(von)) ui.ruf('Getroffen!', 'gut'); else if (!ich_(bock)) ui.meldung(`${g?.name || 'Der Gast'} trifft ${bock.name}.`); } else ui.meldung(ich_(wen) ? 'Du hattest damit gar nichts zu tun.' : `${wen?.name} hatte damit gar nichts zu tun.`); break;
       }

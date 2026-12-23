@@ -48,6 +48,6 @@ export function zumHaufen(k, raum, p, ding) {
  * und gleich darauf lässt ein Browser es richtig fallen (setzen). Lieber der eines Kollegen: Vom eigenen sind noch Meldungen unterwegs, die von eben erzählen (die gelten nicht mehr, bStand)
  */
 export function nochOben(k, s, id) {
-  if (STATIONEN[id]?.art !== 'brett' || !s.oben) return; s.oben = false; const g = k.z.gef[id], hoch = g.teile.filter((t) => t.p[1] - tiefe(t) > 0.03); if (!hoch.length) return; for (const t of hoch) t.p[1] = R3(tiefe(t));
+  const pfanne = STATIONEN[id]?.art === 'pfanne'; if (!pfanne && (STATIONEN[id]?.art !== 'brett' || !s.oben)) return; s.oben = false; const g = k.z.gef[id], hoch = g.teile.filter((t) => t.p[1] - tiefe(t) > (pfanne ? 0.25 : 0.03)); if (!hoch.length) return; for (const t of hoch) t.p[1] = R3(tiefe(t));
   const o = k.koeche.find((x) => x.id !== s.id) || (s.da ? s : null); if (o) g.setzen = o.id;
 }

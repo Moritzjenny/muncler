@@ -1,6 +1,6 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
 export const RUHT = 6;      // so viele Sekunden ohne Schritt und ohne Handgriff, dann zählt ein Koch beim Verteilen der Arbeit nicht mehr mit (hinweis.js)
-export const VERSION = 26;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
+export const VERSION = 27;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -379,6 +379,33 @@ export const LUFT = {
   // «Hepp!» (Version 26): einem Kollegen am Brett etwas zuwerfen. tempo, mindest: So schnell fliegt es hinüber (m/s) und so lange mindestens (s). von: So hoch kommt es übers Brett (m über dem Holz). gesicht: So hoch ist es, wenn es einem ins Gesicht fliegt.
   // dauer: so lange braucht es vom Rand bis dorthin (Sekunden im Flug, die Zeitlupe kommt dazu). lupe, frist: so langsam und so lange (Sekunden vor dem Bildschirm). bremst: Die Klinge nimmt ihm so viel Schwung, dass die Hälften aufs Brett fallen. gilt: So lange nach dem Wurf zählt es noch
   hepp: { tempo: 4.2, mindest: 0.35, von: 0.3, gesicht: 0.36, dauer: 0.3, lupe: 0.17, frist: 2.4, dreht: [3, 7], bremst: 0.2, prallt: 0.45, gilt: 8, ruft: ['Hepp!', 'Fang!', 'Da kommt was!', 'Achtung, fliegt!'], mehr: ['Noch eine!', 'Mehr davon!', 'Und die nächste!', 'War das alles?'] },
+};
+
+// ---------- «Gruss aus der Küche» (Version 27) ----------
+// Wer die Pfanne viel zu fest schwenkt, dem schluckt der Dunstabzug ein Stück weg, und das fällt einem Gast auf den Kopf (src/gemeinsam/gruss.js). bis, laedt: So weit geht der Balken über «voll» (1) hinaus, und so viele Sekunden braucht er dafür.
+// ab: So fest muss es mindestens sein, damit er schluckt, sicher: so fest, dass er es ganz bestimmt tut. anteil: So viel von einer vollen Pfanne schluckt er (bei ab, bei bis), hoechstens: mehr Stücke nie.
+// tempo, reise: So schnell poltert es durchs Rohr (m/s), und so lange mindestens und höchstens (s). still: So lange ist es danach ruhig. folgt: So viele Sekunden nach dem ersten fallen die andern (das dritte platzt ihm mitten in den Satz).
+// klemmt, zurueck: der Anteil, der stecken bleibt, und der, der beim Abzug wieder herauskommt. voll: Bei so vielen, die klemmen, hustet er (es ist jedes Mal anders), spaet: sonst nach so langer Zeit. loest: So oft löst es sich, wenn jemand umfällt oder «BUH!» ruft.
+// hustet: So lange rattert er vorher, russ: so nah am Herd wird man dabei schwarz (m). starrt: So lange sitzt der Gast reglos da. spricht, isst, holt: So lange redet er, isst er, holt er aus. behaelt: So oft behält er es einfach auf. geduld: So viel seiner Geduld kommt zurück, wenn es schmeckt
+export const GRUSS = {
+  bis: 1.6, laedt: 0.75, ab: 1.2, sicher: 1.5, anteil: [0.2, 0.45], hoechstens: 4,
+  tempo: 2.3, reise: [1.7, 3.2], still: [0.7, 1.2], folgt: [0, 0.4, 1.7, 2.2],
+  klemmt: 0.26, zurueck: 0.16, voll: [3, 6], spaet: [40, 80], loest: 0.6, hustet: 1.6, russ: 1.7,
+  starrt: 1.1, spricht: 1.1, isst: 2.6, holt: 0.75, behaelt: 0.22, geduld: 0.3,
+  // Was beim Schwenken im Bild steht, wenn der Balken schon voll ist: der Reihe nach
+  warnt: ['Das reicht!', 'Zu fest!', 'Du willst es so.'], weg: ['Verschluckt!', 'Weg ist es!', 'Schlüüürf!'],
+  klemmtSagt: ['Im Abzug klemmt etwas.', 'Im Abzug klemmt noch mehr.'], hustetSagt: 'Der Abzug hustet!',
+  gut: ['Oh! Ein Gruss aus der Küche!', 'Ah, das Amuse-Bouche. Von ganz oben.', 'Ein Gruss aus der Küche! Wie aufmerksam!', 'Wie originell serviert!'],
+  roh: ['Der Gruss ist ja noch ROH!', 'Roh! Und in meiner Frisur!', 'Das ist nicht gar. Das ist nicht einmal warm.'],
+  schwarz: ['Das ist kein Gruss, das ist ein Brikett!', 'Ist das Kohle?!', 'Ganz schwarz! Wie mein Kragen jetzt!'],
+  noch: ['Danke, das reicht.', 'Ist das jetzt ein Abonnement?', 'Und wo bleibt der Wein?'],
+  retour: ['Zurück an den Absender!', 'Retour!', 'Annahme verweigert!'], treffer: ['Zugestellt.', 'Einschreiben!', 'So. Angekommen.'], daneben: ['Nicht zustellbar.', 'Verflixt.', 'Der Absender ist unbekannt verzogen.'],
+  kind: ['Nochmal! Nochmal!', 'Es regnet Essen!', 'Ich habe einen Hut!'], kritiker: ['Amuse-Bouche, von oben serviert. Mutig.', 'Service: überraschend. Sehr überraschend.'],
+  // Wer es aufbehält, sagt nichts. Der Nachbar schon. Und wer daneben leer ausgeht, auch
+  nachbar: ['Sie haben da etwas.', 'Entschuldigung, Sie haben da … oben.', 'Das auf Ihrem Kopf. Ist das Absicht?'], antwort: ['Ich weiss. Steht mir, oder?', 'Das trägt man jetzt so.', 'Lassen Sie es. Es hält warm.'],
+  neid: ['Und ich?', 'Ich nehme dasselbe.', 'Bei mir hat es noch nie geregnet.'],
+  // Zeitung. was: im Wemfall («einem Schnitzel»), n: so vielen fiel etwas auf den Kopf
+  zeilen: { behaelt: [({ name, was }) => `${name} geht mit ${was} auf dem Kopf nach Hause. Zufrieden.`, ({ was }) => `Neue Hutmode: Gast trägt den ganzen Abend ${was.replace(/^einem /, 'ein ').replace(/^einer /, 'eine ')}`], regen: [({ n }) => `${n} Grüsse aus der Küche, alle von oben. Der Gastroführer sucht noch das richtige Symbol.`, () => 'Im Lokal regnet es Essen. Der Wetterdienst ist ratlos.'] },
 };
 
 // ---------- Streiche unter Kollegen ----------

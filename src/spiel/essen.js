@@ -194,7 +194,7 @@ export class Haufen extends Group {
     for (const i of [...this.netze.keys()]) if (!da.has(i)) this.weg(i);
   }
   weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); netzWeg(m); this.netze.delete(i); } }
-  /** sanft (nur am Brett, sonst ruft das niemand): 2: Dort steht jemand, 1: Es fällt nur noch herunter. Was ein Kollege in die Luft geworfen hat (luft.js), meldet er zehn Mal je Sekunde. Dazwischen gleitet es gleichmässig weiter (sanft), knapp zwei Meldungen hinterher: Sonst ruckt es */
+  /** sanft (am Brett, und an einer Pfanne, an der jemand steht): 2: Dort steht jemand, 1: Es fällt nur noch herunter. Was ein Kollege in die Luft geworfen hat (luft.js), meldet er zehn Mal je Sekunde. Dazwischen gleitet es gleichmässig weiter (sanft), knapp zwei Meldungen hinterher: Sonst ruckt es */
   gleiten(dt) { if (!this.gleitet) return; let noch = false; for (const m of this.netze.values()) { const U = m.userData; if (!U.von) continue; U.t += dt; const { von: a, vq, p, q } = U, u = Math.min(1, U.t / GLEITET); m.position.set(a[0] + (p[0] - a[0]) * u, a[1] + (p[1] - a[1]) * u, a[2] + (p[2] - a[2]) * u); m.quaternion.fromArray(vq).slerp(QA.fromArray(q), u); if (u < 1) noch = true; else U.von = null; } this.gleitet = noch; }
   /** Alles darin ist kurz in der Luft (flink.js). u: von 0 bis 1, hoch: so weit hinauf, von: Nummer → { p, q }, so lag es vorher (es dreht sich dabei in seine neue Lage), her: [x, y, z], von dort kommt alles andere geflogen, alt: so viel davon hüpft, was schon da war */
   huepft(u, { hoch = 0.1, her = null, von = null, alt = 1 } = {}) {

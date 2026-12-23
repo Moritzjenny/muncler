@@ -21,6 +21,7 @@ import { fondue } from './orte/huette/minis.js';      // Berghütte: das Rühren
 import { festMinis } from './orte/hochzeit/minis.js';
 import { zugMinis } from './orte/zug/minis.js';
 import { LUFTSCHNITT } from './luftschnitt.js';
+import { PFANNENWURF } from './pfannenwurf.js';
 
 const hilf = new Object3D(), R4 = (x) => Math.round(x * 10000) / 10000, Z = (a, b) => a + Math.random() * (b - a), klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 const neueNr = () => 1000000 + Math.floor(Math.random() * 2000000000);
@@ -154,7 +155,7 @@ class Braten extends Mini {
     if (this.holz) this.ui.feuer(this.hitze); else this.ui.hitze(this.hitze, (s) => { this.hitze = s; this.sende({ t: 'hitze', z: this.z, s }); this.ton.klang('klick'); });
     this.leiste = tippen() ? [['finger', 'Tippen = wenden'], ['hand', 'Ziehen = schieben']] : [['klick', 'Wenden'], ['maus', 'Ziehen: schieben'], ['taste', 'Leertaste: schwenken']]; this.ui.knopf('Schwenken', { halten: (an) => this.schwenken(an) });
     this.leucht = { wenden: new MeshBasicMaterial({ color: 0xffbe1c, side: BackSide }), eilt: new MeshBasicMaterial({ color: 0xff2d12, side: BackSide }), gut: new MeshBasicMaterial({ color: 0x66c36a, side: BackSide }) }; this.raender = new Map(); this.staende = new Map(); this.pingUhr = 0;
-    this.roesti = !!regeln(PLAN.id).roesti; this.knopfArt = 'schwenk'; this.druckUhr = 0; if (this.roesti) this.leiste = tippen() ? [['finger', 'Tippen = wenden'], ['hand', 'Ziehen = schieben']] : [['klick', 'Wenden'], ['maus', 'Ziehen: schieben'], ['taste', 'Leertaste: schwenken'], ['taste', 'R: Rösti drücken']];
+    this.wurfAnfang(); this.roesti = !!regeln(PLAN.id).roesti; this.knopfArt = 'schwenk'; this.druckUhr = 0; if (this.roesti) this.leiste = tippen() ? [['finger', 'Tippen = wenden'], ['hand', 'Ziehen = schieben']] : [['klick', 'Wenden'], ['maus', 'Ziehen: schieben'], ['taste', 'Leertaste: schwenken'], ['taste', 'R: Rösti drücken']];
   }
   // ---------- Goldener Ochsen: die Rösti ----------
   /** Die rohe Kartoffel, aus der hier eine Rösti werden kann, und die Rösti, die es schon sind */
@@ -204,16 +205,17 @@ class Braten extends Mini {
     this.ui.info(!this.teile.length ? (this.rost ? 'Der Rost ist leer.' : 'Die Pfanne ist leer.') : zahl.eilt ? `<b class="schlecht">Gleich schwarz! ${gar ? 'Raus damit!' : this.holz ? (this.hitze > 2 ? 'Der Ofen glüht: raus damit oder wenden!' : 'Schnell wenden!') : this.hitze > 1 ? 'Wenden oder Hitze kleiner' : 'Schnell wenden!'}</b>` : gar ? `<b class="gut">Alles gar: ${this.rost ? 'runter vom Rost' : 'raus aus der Pfanne'}!</b>` : zahl.wenden ? '<b class="achtung">Unten goldbraun: jetzt wenden!</b>' : 'Brutzelt … Sobald es golden leuchtet: wenden', true); this.ui.hitzeRat(zahl.eilt && !gar && this.hitze > 1 && !this.holz);
   }
   imBild(st) { const o = this.g.position, c = drehe(st.q, koerper(st).mitte); return this.welt.schirm(o.x + st.p[0] + c[0], o.y + st.p[1] + c[1], o.z + st.p[2] + c[2]); }
-  schilder() { if (this.teile.length > 9) return []; return this.teile.flatMap((st) => { const s = this.staende.get(st.i), a = { wenden: 'dreh', eilt: 'dreh', gut: 'haken' }[s]; if (!a || this.hand?.st === st) return []; const p = this.imBild(st); return p ? [{ id: 'm' + st.i, p: { x: p.x, y: p.y + 17 }, klasse: 'marke ' + s, zeichen: a }] : []; }); }
+  schilder() { if (this.teile.length > 9 || this.sicht > 0.1) return []; return this.teile.flatMap((st) => { const s = this.staende.get(st.i), a = { wenden: 'dreh', eilt: 'dreh', gut: 'haken' }[s]; if (!a || this.hand?.st === st) return []; const p = this.imBild(st); return p ? [{ id: 'm' + st.i, p: { x: p.x, y: p.y + 17 }, klasse: 'marke ' + s, zeichen: a }] : []; }); }
   /** Ein Zeichen zum Wenden gehört immer zu seinem Stück, auch wenn ein anderes davorliegt. Trifft man knapp daneben, gilt das nächste Stück (kleine Scheiben, dicke Finger) */
   treffer(px, py) {
     const nah = (r, nurZeichen) => { let best = null; for (const st of this.teile) { if (nurZeichen && !['wenden', 'eilt'].includes(this.staende.get(st.i))) continue; const p = this.imBild(st), d = p ? Math.hypot(p.x - px, p.y - py) : 99; if (d < r) { r = d; best = { st }; } } return best; };
     return nah(tippen() ? 26 : 19, true) || super.treffer(px, py) || nah(tippen() ? 34 : 14);
   }
   hoehe() { return PFANNE_H; }
+  kamera(k, seite) { this.wurfKamera(k, () => super.kamera(k, seite)); }
   zeiger(art, px, py) {
-    this.maus = [px, py]; if (art === 'runter') { this.gedrueckt = true; const t = this.treffer(px, py), [x, z] = this.auf(px, py, 0.03); this.start = [x, z, performance.now(), px, py]; this.gezogen = false; if (t) this.hand = { st: t.st, dx: t.st.p[0] - x, dz: t.st.p[2] - z, x, z }; else { this.pfanne = [x - this.ziel.x, z - this.ziel.z]; } } else if (art === 'bewegt') {
-      const [x, z] = this.auf(px, py, 0.03); if (!this.gedrueckt) return; if (Math.hypot(px - this.start[3], py - this.start[4]) > 12) this.gezogen = true; if (this.hand) { this.hand.x = x; this.hand.z = z; } else if (this.pfanne) { this.ziel.x = klemm(x - this.pfanne[0], -0.16, 0.16); this.ziel.z = klemm(z - this.pfanne[1], -0.13, 0.16); } } else if (art === 'hoch') { this.gedrueckt = false; if (this.hand && !this.gezogen) this.wenden(this.hand.st); this.hand = null; if (this.pfanne) { this.pfanne = null; this.ziel.x = this.ziel.z = 0; } }
+    if (this.wurfZeiger(art, px, py)) return; this.maus = [px, py]; if (art === 'runter') { this.gedrueckt = true; const t = this.treffer(px, py), [x, z] = this.auf(px, py, 0.03); this.start = [x, z, performance.now(), px, py]; this.gezogen = false; if (t) this.hand = { st: t.st, dx: t.st.p[0] - x, dz: t.st.p[2] - z, x, z }; else { this.pfanne = [x - this.ziel.x, z - this.ziel.z]; } } else if (art === 'bewegt') {
+      const [x, z] = this.auf(px, py, 0.03); if (!this.gedrueckt || !this.start) return; if (Math.hypot(px - this.start[3], py - this.start[4]) > 12) this.gezogen = true; if (this.hand) { this.hand.x = x; this.hand.z = z; } else if (this.pfanne) { this.ziel.x = klemm(x - this.pfanne[0], -0.16, 0.16); this.ziel.z = klemm(z - this.pfanne[1], -0.13, 0.16); } } else if (art === 'hoch') { this.gedrueckt = false; if (this.hand && !this.gezogen) this.wenden(this.hand.st); this.hand = null; if (this.pfanne) { this.pfanne = null; this.ziel.x = this.ziel.z = 0; } }
   }
   taste(k, an) { if (k === 'Space') { if (this.knopfArt === 'ei' || this.eiKraft) this.schlagen(an); else this.schwenken(an); } if (an && k === 'KeyR') this.druecken(); if (an && !this.holz && /^Digit[123]$/.test(k)) this.ui.hitzeSetzen(+k[5]); }
   wenden(st) {
@@ -222,8 +224,9 @@ class Braten extends Mini {
     const e = this.welten.koerper.get(st.i); if (!e) return; this.wendeUhr = 0.28; this.wOrt = [st.p[0], st.p[2]]; this.welten.wenden(e); this.ton.klang('zisch', 0.6); this.bewegt = true; this.letzt = st; this.letztUhr = 3;
     const o = this.g.position; this.welt.teilchen.spritzer(o.x + st.p[0], o.y + 0.02, o.z + st.p[2], this.rost ? 0xff9a2a : 0xe8c46a, this.rost ? 5 : 9, 0.7, o.y + 0.005);      // am Rost stieben Funken statt Fett
   }
-  schwenken(an) { if (an && this.wurf < 0 && !this.laden) { this.laden = 0.001; } else if (!an && this.laden) { this.kraft = this.laden; this.laden = 0; this.wurf = 0; } }
+  schwenken(an) { if (an && this.wurf < 0 && !this.laden && !this.flug?.an) { this.laden = 0.001; this.gewarnt = 0; } else if (!an && this.laden) { this.kraft = this.laden; this.laden = 0; this.wurf = 0; } }
   werfen() {
+    if (this.kraft > 1 && this.flug) { this.hochwurf(this.kraft); return; }      // viel zu fest: bis zum Abzug hinauf (pfannenwurf.js)
     const k = this.kraft, o = this.g.position, kuchen = this.kuchen(); for (const [i, e] of this.welten.koerper) { const p = e.b.translation(), r = 0.05 + k * k * 0.75, l = WELT.lang;
       if (kuchen.some((x) => x.i === i)) { const zu = kuchen.length > 1 ? 0 : 0.8, vy = (1.5 + k * 2.0) * WELT.hoch, flug = (2 * vy) / WELT.g, om = (Math.PI * (k / 0.62) * Z(0.95, 1.05)) / flug, weit = k > 0.9 ? (k - 0.9) * 6 : 0; e.b.setLinvel({ x: (-p.x * zu + Z(-1, 1) * (0.03 + weit)) / l, y: vy, z: (-p.z * 0.8 + Z(-1, 1) * (0.03 + weit)) / l }, true); e.b.setAngvel({ x: -om, y: Z(-0.4, 0.4), z: Z(-0.25, 0.25) }, true); continue; }      // die Rösti dreht sich um so weiter, je mehr Schwung: halbe Kraft ist eine halbe Drehung, volle Kraft dreht sie wieder auf die alte Seite, und sie fliegt weit. Eine allein kommt zur Mitte zurück, zwei bleiben nebeneinander
       e.b.setLinvel({ x: (-p.x * 0.7 + Z(-r, r)) / l, y: (1.35 + k * 2.1 + Z(-0.2, 0.2)) * WELT.hoch, z: (-p.z * 0.7 + Z(-r, r) * 0.8) / l }, true); const w = Z(-0.6, 0.6), om = ((5 + k * 9) * Z(0.7, 1.2)) / l; e.b.setAngvel({ x: -Math.cos(w) * om, y: Z(-2, 2), z: Math.sin(w) * om }, true); }
@@ -231,7 +234,7 @@ class Braten extends Mini {
   }
   /** Bewegt die Pfanne um einen Rechenschritt, immer gleich lang und nie zu weit: Springt sie bei einem Ruckler in einem Satz ans Ziel, fährt sie durch das Essen hindurch */
   ruecken(dt) {
-    const pf = this.pf, vx = pf.x, vz = pf.z, weit = 1.8 * dt; let y = this.laden ? -0.01 + Math.sin(this.zeit * 50) * 0.003 * this.laden : 0, kipp = this.laden * -0.1;
+    const pf = this.pf, vx = pf.x, vz = pf.z, weit = (this.sachte ? 0.6 : 1.8) * dt; let y = this.laden ? -0.01 + Math.sin(this.zeit * 50) * (0.003 * this.laden + Math.max(0, this.laden - 1) * 0.014) : this.hebt, kipp = this.laden * -0.1;
     if (this.wurf >= 0) { const alt = this.wurf; this.wurf += dt / 0.36; if (alt < 0.3 && this.wurf >= 0.3) this.werfen(); const t = Math.min(1, this.wurf); y = t < 0.3 ? -0.03 * (t / 0.3) : 0.1 * Math.sin(((t - 0.3) / 0.7) * Math.PI) * (0.4 + this.kraft); kipp = -0.1 + Math.sin(t * Math.PI) * 0.35 * (0.4 + this.kraft * 0.6); if (this.wurf >= 1) { this.wurf = -1; this.ui.kraft(0); } }
     const u = Math.min(1, dt * 16); pf.x += klemm((this.ziel.x - pf.x) * u, -weit, weit); pf.z += klemm((this.ziel.z - pf.z) * u, -weit, weit); pf.y += (y - pf.y) * Math.min(1, dt * 30); pf.kx += (klemm((pf.z - vz) / Math.max(dt, 0.004) * 0.1, -0.3, 0.3) + kipp - pf.kx) * Math.min(1, dt * 14); pf.kz += (klemm(-(pf.x - vx) / Math.max(dt, 0.004) * 0.1, -0.3, 0.3) - pf.kz) * Math.min(1, dt * 14);
     hilf.rotation.set(pf.kx, 0, pf.kz); hilf.updateMatrix(); const q = hilf.quaternion; this.welten.fest.setNextKinematicTranslation({ x: pf.x, y: pf.y, z: pf.z }); this.welten.fest.setNextKinematicRotation({ x: q.x, y: q.y, z: q.z, w: q.w });
@@ -242,22 +245,23 @@ class Braten extends Mini {
     e.b.setLinvel({ x: klemm((pf.x + x * k - p.x) * 13, -1.6, 1.6), y: Math.min(0.4, v.y), z: klemm((pf.z + z * k - p.z) * 13, -1.6, 1.6) }, true);
   }
   schritt(dt) {
-    super.schritt(dt); const pf = this.pf; if (this.laden) { this.laden = Math.min(1, this.laden + dt / 0.9); this.ui.kraft(this.laden); }
+    super.schritt(dt); const pf = this.pf; if (this.laden) { this.laden = this.zuFest(dt); this.ui.kraft(this.laden); }
     if (this.eiKraft) { this.eiKraft = Math.min(1, this.eiKraft + dt / (datenVon(PLAN.id).EI?.dauer || 1.15)); this.ui.kraft(this.eiKraft); }
     this.welten.schritt(dt, (h) => { this.ruecken(h); this.schieben(); }); hilf.rotation.set(pf.kx, 0, pf.kz); const q = hilf.quaternion; for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(pf.x, pf.y + (c === this.bild.p.children[1] ? 0.003 : 0), pf.z); c.quaternion.copy(q); }
-    this.daneben(); const ruhig = this.welten.ruhig(0.03); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.22)) this.melden(); this.zeigeTeile(); this.welt.sonne.target.updateMatrixWorld();
+    this.wurfSchritt(dt); this.daneben(); const ruhig = this.welten.ruhig(0.03); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : this.flug?.an ? 0.09 : 0.22)) this.melden(); this.zeigeTeile(); this.welt.sonne.target.updateMatrixWorld();
     const o = this.g.position; let heiss = 0; for (const st of this.teile) { const b = Math.max(...st.b); heiss = Math.max(heiss, b); if (this.welt.teilchen.rate('x' + st.i, 9 * [0, 0.5, 1, 1.8][this.hitze], dt)) { const k = koerper(st), g = Math.cbrt(k.volumen) * 0.62, w = Math.random() * 6.28; if (!this.rost) this.welt.teilchen.blasen('y', o.x + st.p[0] + Math.cos(w) * g, o.y + 0.006, o.z + st.p[2] + Math.sin(w) * g, 0.012, 3, 0.05); } if (b > 1.25) this.welt.teilchen.rauch('z' + st.i, o.x + st.p[0], o.y + st.p[1] + 0.05, o.z + st.p[2], b > GAR.verbrannt ? 0.5 : 0.3, dt, b > GAR.verbrannt); } this.lage(dt);
     if (!this.rost) this.welt.teilchen.blasen('oel', o.x + pf.x, o.y + 0.005, o.z + pf.z, 0.21, this.teile.length ? 0.35 * this.hitze : 0.1, dt); else if (this.hitze && this.welt.teilchen.rate('glut', 2 + this.hitze * 2, dt)) this.welt.teilchen.spritzer(o.x + Z(-0.16, 0.16), o.y - 0.03, o.z + Z(-0.16, 0.16), 0xff8a2a, 1, 0.5, o.y - 0.06);
     this.ton.braten(this.teile.length ? 0.35 + 0.25 * this.hitze + (heiss > 1.5 ? 0.3 : 0) : 0.05);
     // Wender folgt dem Zeiger, hebt beim Wenden an
-    const unter = this.hand?.st || this.treffer(...this.maus)?.st; if (unter) { this.letzt = unter; this.letztUhr = 2.2; } this.letztUhr -= dt; if (this.letztUhr < 0 || !this.teile.includes(this.letzt)) this.letzt = null; this.umrande(unter); const [mx, mz] = this.wendeUhr > 0 ? this.wOrt : this.auf(...this.maus, 0.02); this.wendeUhr -= dt; const W = this.wender; W.visible = Math.hypot(mx, mz) < 0.6 && (!tippen() || this.gedrueckt || this.wendeUhr > 0); const hebt = this.wendeUhr > 0 ? Math.sin((1 - this.wendeUhr / 0.28) * Math.PI) : 0; W.position.x += (klemm(mx, -0.3, 0.3) - 0.01 - W.position.x) * Math.min(1, dt * 26); W.position.z += (klemm(mz, -0.26, 0.3) + 0.06 - W.position.z) * Math.min(1, dt * 26); W.position.y = 0.012 + hebt * 0.1 + Math.max(0, Math.hypot(mx, mz) - 0.2) * 0.5; W.rotation.set(-0.1 - hebt * 0.7, 0.75, 0);
+    const fliegt = this.sicht > 0.1, unter = fliegt ? null : this.hand?.st || this.treffer(...this.maus)?.st; if (unter) { this.letzt = unter; this.letztUhr = 2.2; } this.letztUhr -= dt; if (this.letztUhr < 0 || !this.teile.includes(this.letzt)) this.letzt = null; this.umrande(unter); const [mx, mz] = this.wendeUhr > 0 ? this.wOrt : this.auf(...this.maus, 0.02); this.wendeUhr -= dt; const W = this.wender; W.visible = !fliegt && Math.hypot(mx, mz) < 0.6 && (!tippen() || this.gedrueckt || this.wendeUhr > 0); const hebt = this.wendeUhr > 0 ? Math.sin((1 - this.wendeUhr / 0.28) * Math.PI) : 0; W.position.x += (klemm(mx, -0.3, 0.3) - 0.01 - W.position.x) * Math.min(1, dt * 26); W.position.z += (klemm(mz, -0.26, 0.3) + 0.06 - W.position.z) * Math.min(1, dt * 26); W.position.y = 0.012 + hebt * 0.1 + Math.max(0, Math.hypot(mx, mz) - 0.2) * 0.5; W.rotation.set(-0.1 - hebt * 0.7, 0.75, 0);
     if (this.letzt) { const st = this.letzt, un = braunVon(st.b, dreheZurueck(st.q, [0, -1, 0])); this.ui.schildchen(this.welt.schirm(o.x + st.p[0], o.y + st.p[1] + 0.13, o.z + st.p[2]), `${ZUTATEN[st.z].name}: ${garText(st)} · unten ${braunText(un)}`, un > GAR.eilt || st.k > GAR.matsch ? 'schlecht' : st.k > GAR.roh && un > GAR.blass ? 'gut' : ''); } else this.ui.schildchen(null);
   }
   daneben() { const pf = this.pf; for (const st of [...this.teile]) { const r = Math.hypot(st.p[0] - pf.x, st.p[2] - pf.z); if (st.p[1] < -0.12 || r > 0.75 || (r > 0.42 && st.p[1] < 0.03)) this.verloren(st, st.p[0], st.p[2] + 0.9); } }
   /** Pfanne zurück auf die Flamme und warten, bis alles liegt: Sonst hinge für die anderen ein Stück in der Luft */
   absetzen() { this.hand = null; this.ziel.x = this.ziel.z = this.laden = 0; this.wurf = -1; for (let i = 0; i < 80 && (i < 10 || !this.welten.ruhig(0.05)); i++) { this.welten.grob = i >= 10; this.welten.schritt(1 / 60, (h) => this.ruecken(h)); } this.daneben(); }      // Steht die Pfanne wieder, genügt es grob: Das rechnet alles in einem einzigen Bild, und fein stockte es
-  ende() { this.absetzen(); this.melden(); super.ende(); for (const m of Object.values(this.leucht)) m.dispose(); this.ton.braten(0); for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(0, c === this.bild.p.children[1] ? 0.003 : 0, 0); c.rotation.set(0, 0, 0); } }
+  ende() { this.wurfEnde(); this.absetzen(); this.melden(); super.ende(); for (const m of Object.values(this.leucht)) m.dispose(); this.ton.braten(0); for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(0, c === this.bild.p.children[1] ? 0.003 : 0, 0); c.rotation.set(0, 0, 0); } }
 }
+Object.assign(Braten.prototype, PFANNENWURF);
 
 // ---------- Topf ----------
 class Ruehren extends Mini {
