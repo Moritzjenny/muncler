@@ -20,6 +20,8 @@ function halle({ n = 1, wo = { stufe: 1 }, kasse = 0, bezahlt = [], besitz = [],
 /** Eine Schicht spielen (nur dem Namen nach) und zurück in die Halle. zu: Sie endet mit einem Skandal */
 const schicht = (k, { zu = false, geld = 0 } = {}) => { k.befehl('a', { t: 'start' }); const z = k.z, war = [z.ort, z.stufe, z.abend]; z.geld = geld; k.beenden(zu); const weiter = z.ende.weiter; k.befehl('a', { t: 'halle' }); return { war, weiter }; };
 const wohin = (z) => [z.ziel, z.stufe, z.abend];
+/** Geräte, die der goldene Pfeil an der Raststätte vor der Anzahlung kaufen lässt: Sie haben dort Platz und kosten weniger als die Chilbi. Gerechnet, nicht aufgezählt: Kommt ein Gerät dazu, stimmt es noch */
+const VORHER = regeln(ERSTER).laden.filter((g) => GERAETE[g].preis < ANZAHLUNG.chilbi), kosten = (l) => l.reduce((a, g) => a + GERAETE[g].preis, 0);
 
 // ---------- Preise und Verpächter ----------
 test('Anzahlung: Jeder Ort ausser der Raststätte hat einen Preis und einen Verpächter, und es wird immer teurer', () => {
@@ -94,15 +96,15 @@ test('Mitspieler: Kasse und Orte gehören dem, der aufmacht; wer dazukommt, verl
 
 // ---------- Der goldene Pfeil und der Blechkoch ----------
 test('Goldener Pfeil: zuerst laden, dann kaufen, was weniger kostet als der Ort, dann zahlen, dann einsteigen', () => {
-  const pfeil = (h) => lagerHinweis(h.z, h.a), W1 = GERAETE.wecker, S1 = GERAETE.spender; assert.ok(W1.preis < 300 && S1.preis < 300 && regeln(ERSTER).laden.includes('wecker') && regeln(ERSTER).laden.includes('spender'));
+  const pfeil = (h) => lagerHinweis(h.z, h.a); assert.ok(VORHER.length >= 2);
   assert.equal(pfeil(halle({ kasse: 0 })).ziel, 'rampe'); assert.match(pfeil(halle({ kasse: 299 })).a, /^kaufen:/, 'es reicht noch nicht: wie bisher'); assert.match(pfeil(halle({ kasse: 300 })).a, /^kaufen:/, 'ein Gerät, das weniger kostet als der Ort, geht vor');
-  const voll = halle({ kasse: 300, besitz: ['kiste', 'hobel', 'wecker', 'spender'] }), p = pfeil(voll); assert.deepEqual([p.ziel, p.ort, p.text], ['tafel', 'chilbi', 'Chilbi anzahlen: 300 Franken']); voll.k.befehl('a', { t: 'laden', was: 'wecker', an: false }); assert.equal(pfeil(voll).a, 'nehmen:wecker', 'zuerst kommt auf den Wagen, was passt'); voll.k.befehl('a', { t: 'laden', was: 'wecker', an: true });
+  const voll = halle({ kasse: 300, besitz: Object.keys(GERAETE) }), p = pfeil(voll), g = regeln(ERSTER).laden.find((x) => geladen(voll.z).includes(x)); assert.deepEqual([p.ziel, p.ort, p.text], ['tafel', 'chilbi', 'Chilbi anzahlen: 300 Franken']); voll.k.befehl('a', { t: 'laden', was: g, an: false }); assert.equal(pfeil(voll).a, 'nehmen:' + g, 'zuerst kommt auf den Wagen, was passt'); voll.k.befehl('a', { t: 'laden', was: g, an: true });
   voll.zahle('chilbi'); assert.equal(pfeil(voll).ziel, 'rampe'); voll.z.kasse = 5000; assert.equal(pfeil(voll).ziel, 'rampe', 'eben erst bezahlt: Zuerst wird dort gekocht'); voll.k.befehl('a', { t: 'ziel', stufe: 4 }); assert.equal(pfeil(voll).ort, 'mensa'); voll.k.befehl('a', { t: 'bereit', an: true }); assert.ok(istBereit(voll.z, voll.a)); assert.equal(pfeil(voll), null, 'wer bereit ist, wird nicht mehr weggeschickt');
   const alt = Object.keys(ORTE).find((id) => ORTE[id].probe); if (alt) { const v = halle({ kasse: 5000, besitz: Object.keys(GERAETE), wo: { ort: alt } }); assert.equal(v.z.ziel, alt); assert.notEqual(pfeil(v)?.ziel, 'tafel', 'wer einen Versuch gewählt hat, will nicht weiterziehen'); }
 });
 for (const n of [1, 2, 4]) test(`Blechkoch (${n}): Mit genug Geld kommt er von allein von der Raststätte an die Chilbi`, () => {
-  const { k, z, e } = halle({ n, kasse: 1100, samen: 40 + n }), l = Object.keys(z.sp).map((id) => new Roboter(k, id)); let t = 0; for (; t < 90 && z.phase === 'warten'; t += 1 / 30) { for (const r of l) r.schritt(1 / 30); k.schritt(1 / 30); }
-  const log = l.map((r) => r.log.join(', ')).join(' | '); assert.deepEqual([z.phase, z.ort, z.stufe, z.abend], ['abend', 'chilbi', 3, 1], `nach ${t.toFixed(0)} s: ${log}`); assert.equal(e('angezahlt').length, 1); assert.equal(z.kasse, 1100 - 300 - e('gekauft').reduce((a, m) => a + GERAETE[m.was].preis, 0)); assert.ok(e('gekauft').length >= 1, 'zuerst hat er eingekauft'); assert.ok(t < 60, `${t.toFixed(0)} s`);
+  const start = ANZAHLUNG.chilbi + kosten(VORHER) + 60, { k, z, e } = halle({ n, kasse: start, samen: 40 + n }), l = Object.keys(z.sp).map((id) => new Roboter(k, id)); let t = 0; for (; t < 90 && z.phase === 'warten'; t += 1 / 30) { for (const r of l) r.schritt(1 / 30); k.schritt(1 / 30); }
+  const log = l.map((r) => r.log.join(', ')).join(' | '); assert.deepEqual([z.phase, z.ort, z.stufe, z.abend], ['abend', 'chilbi', 3, 1], `nach ${t.toFixed(0)} s: ${log}`); assert.equal(e('angezahlt').length, 1); assert.equal(z.kasse, start - ANZAHLUNG.chilbi - kosten(e('gekauft').map((m) => m.was))); assert.ok(e('gekauft').length >= 1, 'zuerst hat er eingekauft'); assert.ok(t < 60, `${t.toFixed(0)} s`);
 });
 test('Blechkoch: Er kocht sich die Anzahlung selbst zusammen, zahlt und steht danach an der Chilbi', () => {
   const { k, z } = halle({ kasse: 60, besitz: ['kiste', 'hobel', 'wecker', 'spender'], samen: 5 }), r = new Roboter(k, 'a', { kennt: true }), orte = []; let t = 0;
