@@ -91,6 +91,17 @@ test('Der goldene Pfeil: eine Portion Pommes sind sieben Handgriffe und zwei Min
   }
   assert.deepEqual(wege.map((x) => x.split(':')[1]), ['nehmen', 'hand', 'nehmen', 'ablegen', 'tellern', 'hand', 'reichen'], wege.join(', ')); assert.ok(z.gef.fritteuse.teile.length >= 5, 'und für den Nächsten ist schon alles im Korb');
 });
+test('Von Hand: Wer mit voller Wucht schneidet, dem springt ein Stück vom Brett: einem Kollegen an den Kopf, in eine Pfanne oder auf den Boden, und keines verschwindet', () => {
+  const wohin = { klatsch: 0, treffer: 0, aufschlag: 0, gefangen: 0 };
+  for (const o of LEITER.filter((x) => x.id !== 'mensa' && x.id !== 'hochzeit')) for (let samen = 1; samen <= 24; samen++) {      // in der Mensa und an der Hochzeit wird nichts geschnitten
+    const { k, z, e, aus } = abend(STUFE[o.id], 2, samen * 77), id = PLAN.BRETTER[0], kollege = z.sp.p1; still(k); hin(k, id); Object.assign(kollege, { raum: 'k', x: z.sp.p0.x + 1.3, z: z.sp.p0.z, hand: samen % 2 ? teller() : null });
+    z.gef[id].teile = roh('kartoffel', 1); const n = z.gef[id].teile.length, weg = z.gef[id].teile[3]; k.befehl('p0', { t: 'mini', z: id, an: true }); assert.equal(z.sp.p0.mini, id); aus.length = 0; k.befehl('p0', { t: 'weg', i: weg.i, springt: true });
+    assert.equal(z.gef[id].teile.length, n - 1); assert.equal(e('wurf').length, 1); assert.equal(e('wurf')[0].springt, true); assert.equal(k.fluege.length, 1); laufe(k, 3, () => !k.fluege.length); assert.equal(k.fluege.length, 0, 'es kommt irgendwo an');
+    const art = e('streich').some((m) => m.art === 'klatsch') ? 'klatsch' : ['treffer', 'gefangen', 'aufschlag'].find((x) => e(x).length); assert.ok(art, `${o.id} ${samen}: Wo ist es geblieben? ${aus.map((m) => m.e)}`); wohin[art]++;
+    const ueberall = [...Object.values(z.gef).flatMap((g) => g.teile || []), ...Object.values(z.boden).flatMap((b) => b.ding.teile || []), ...Object.values(z.sp).flatMap((s) => s.hand?.teile || [])].filter((t) => t.i === weg.i).length; if (!e('treffer').some((m) => STATIONEN[m.z]?.art === 'muell')) assert.equal(ueberall, 1, `${o.id} ${samen}: ${art}`); assert.equal(z.sterne, k.z.sterne);
+  }
+  assert.ok(wohin.klatsch + wohin.gefangen >= 25, `Kollegen: ${JSON.stringify(wohin)}`); assert.ok(wohin.treffer >= 15, `Gefässe: ${JSON.stringify(wohin)}`); assert.ok(wohin.aufschlag >= 15, `Boden: ${JSON.stringify(wohin)}`); amOrt('cuisine');
+});
 for (const [stufe, n, samen] of [[15, 4, 101], [15, 2, 528], [15, 3, 8657]]) test(`Von Hand: Finale zu ${n === 2 ? 'zweit' : n === 3 ? 'dritt' : 'viert'}, Samen ${samen}: Volle Bretter, volle Töpfe und Reste in den Pfannen halten niemanden auf`, () => {
   const { k, hang, ende, R } = spiele(n, 7, samen, Roboter, {}); assert.ok(stufe && k.z.ort === 'cuisine'); assert.deepEqual(hang, []); assert.equal(k.z.phase, 'ende'); assert.ok(ende.gegangen <= 1, `${ende.gegangen} gegangen`); assert.ok(ende.bedient >= 4 * n + 3, `bedient ${ende.bedient}`); const h = hinUndHer(R); assert.ok(h.length <= 4, h.slice(0, 4).join(', ')); assert.ok(Object.values(k.z.gef).every((g) => (g.teile?.length || 0) <= MAX_TEILE)); amOrt('cuisine');
 });

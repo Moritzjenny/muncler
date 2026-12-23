@@ -70,9 +70,9 @@ test('Beschäftigt: Ein Doppelklick zählt nur einmal, und wer früh weiterdrüc
   const { k, z, s, fest, e } = abend(1); still(k); fest.r = 0.9; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett1', 'zack'); k.befehl('p0', { t: 'tun', z: 'brett1', a: 'zack' }); laufe(k, 1); assert.equal(e('zack').length, 1, 'der Doppelklick hackt nicht zweimal'); assert.equal(s.hand.teile.length, 24);
   s.hand = null; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett1', 'zack'); laufe(k, FLINK.doppelt + 0.05); k.befehl('p0', { t: 'tun', z: 'brett1', a: 'ablegen' }); assert.ok(s.hand, 'noch ist er am Hacken'); laufe(k, FLINK.hieb); assert.equal(s.hand, null, 'danach legt er es hin'); assert.equal(z.gef.brett1.teile.length, 24);
 });
-test('ZACK: Manchmal springt ein Stück davon, trifft vielleicht einen Kollegen und liegt dann am Boden; den Koch hält das nicht auf', () => {
+test('ZACK: Manchmal springt ein Stück davon, fliegt vielleicht zu einem Kollegen oder auf den Boden; den Koch hält das nicht auf', () => {
   const { k, z, s, fest, e } = abend(1, 2); still(k); fest.r = 0.1; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 23); const w = e('wurf').at(-1); assert.equal(w.springt, true); assert.equal(k.fluege.length, 1); laufe(k, 2); assert.equal(k.fluege.length, 0);
-  assert.equal(Object.values(z.boden).filter((b) => b.ding.art === 'stuecke' && b.ding.teile.length === 1).length, 1); assert.deepEqual(bietet(k, 'fritteuse')[0], 'ablegen'); fest.r = 0.9; s.hand = null; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 24, 'meistens bleibt alles beisammen');
+  assert.equal(Object.values(z.boden).filter((b) => b.ding.art === 'stuecke' && b.ding.teile.length === 1).length + (z.sp.p1.hand?.teile?.length === 1), 1, 'es liegt am Boden, oder der Kollege hat es gefangen'); assert.deepEqual(bietet(k, 'fritteuse')[0], 'ablegen'); fest.r = 0.9; s.hand = null; tu(k, 'kartoffel', 'nehmen'); druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 24, 'meistens bleibt alles beisammen');
   fest.r = 0.1; s.hand = null; tu(k, 'kartoffel', 'nehmen:1'); s.hand = { art: 'stuecke', teile: [neuesStueck(neueNr(), 'zwiebel', 0)] }; druecke(k, 'brett1', 'zack'); assert.equal(s.hand.teile.length, 4, 'von vier Vierteln springt keines');
 });
 

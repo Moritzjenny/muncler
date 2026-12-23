@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 21.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 22.
 
 | Teil | Stand |
 |---|---|
@@ -30,12 +30,18 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 21.
 Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
 
 - [x] **Gekocht wird wieder von Hand:** Schneiden, braten, rühren, schöpfen, anrichten und abwaschen sind überall Minispiele, und kein Knopf überspringt sie. Man nimmt zwei Kartoffeln
-      auf einmal und schneidet beide mit denselben Zügen, und eine Portion kommt samt Teller vom Herd. An den ersten zwei Orten lassen die Gäste wieder mehr Zeit
+      auf einmal und schneidet beide mit denselben Zügen, und eine Portion kommt samt Teller vom Herd. Zwei Kartoffeln geben auch zwei Rösti
+- [x] **Mit voller Wucht geschnitten**, springt manchmal ein Stück vom Brett, einem Kollegen an den Kopf oder in die nächste Pfanne
+- [x] **Wer übt, wird nicht überrannt:** Warten mehr Leute aufs Essen, als Köche da sind, lassen sich die nächsten viel Zeit. In der Mensa kommen weniger auf einmal, und sie haben mehr Geduld.
+      Gemessen mit langsamen Blechköchen: Eine Schicht dauert sechs bis sieben Minuten, und fast niemand läuft davon
 - [x] **Die Überraschungskarten im Finale sind weg**, samt Abstimmung, Statistik und Texten. Vollmond, Seife, Nachtzug, Espresso, Riesengemüse und Gummiband gibt es nur noch in Versuch 4
-- [x] **Der letzte Gast:** Nach Feierabend geht die Tür noch einmal auf. Er zahlt das Doppelte, und die ganze Küche schaut zu. So hört jede Schicht mit dem teuersten Teller auf statt mit Warten
+- [x] **Der letzte Gast:** Nach Feierabend geht die Tür noch einmal auf. Er zahlt das Doppelte, und die ganze Küche schaut zu. So hört jede Schicht mit dem teuersten Teller auf statt mit Warten. Am Stammtisch
+      wird erst gezahlt, wenn auch er gegangen ist
+- [x] **Die Laufbahn von Hand nachgerechnet:** Wer frech feilscht, ist allein nach 18 Schichten im Finale (zwei Stunden Spielzeit), zu zweit nach 15, zu dritt nach 13. Wer nur Pommes verkauft, braucht 54
 - [x] Das kleine Bild unter der Uhr geht vor jemandem her, der hereinkommt; lange Namen haben darin auf zwei Zeilen Platz
 - [x] Behoben: Im Ochsen, in der Berghütte und im Speisewagen ging die Zeitung nicht auf, wenn jemand einen Titel bekam, den es nur dort gibt. «Halten Sie mal!» blieb beim ersten Verkauf stehen
-- [x] Behoben: Volle Töpfe, volle Bretter, Reste in Pfannen und Gemüse in der Spüle konnten eine Küche blockieren, ohne dass der goldene Pfeil half
+- [x] Behoben: Volle Töpfe, volle Bretter, Reste in Pfannen und Gemüse in der Spüle konnten eine Küche blockieren, ohne dass der goldene Pfeil half. Auf einem vollen Brett sagt das Spiel jetzt,
+      warum kein Schnitt mehr geht. An der Raststätte sind drei Nischen zu, aus denen man kaum mehr herauskam
 
 ## Neu in Version 21: ZACK! (23.12.2026)
 
@@ -709,8 +715,8 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 ## Was man noch nicht weiss
 
 - Zu zweit lustig ist es: vier Abende am Stück, «richtig cool», «recht witzig» (20.12.2026, noch mit Version 11). Aber: **«Wiederholt sich dann
-  aber immer ein bisschen».** Version 13 ist die Antwort darauf, gespielt hat sie noch niemand. Zu beobachten: Welche Überraschungen werden
-  gewählt, welche gemieden (Admin-Seite)? Wird nach der Zeitung gleich weitergespielt? Macht das Gummiband Spass oder nervt es?
+  aber immer ein bisschen».** Version 13 ist die Antwort darauf, gespielt hat sie noch niemand. Die Überraschungskarten
+  daraus sind seit Version 22 wieder weg. Zu beobachten: Wird nach der Zeitung gleich weitergespielt?
 - Ob ein Abend für Menschen zu schwer oder zu leicht ist. Blechköche holen immer fast alle Sterne. Zum Schrauben: `ABEND` und `HERD`
   in `daten.js` (viele Zahlen stehen dort je Anzahl Köche).
 - Wie es auf einem alten Handy läuft.

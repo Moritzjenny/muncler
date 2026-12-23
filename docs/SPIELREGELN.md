@@ -250,6 +250,8 @@ Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Kn
 - **Schneiden:** Das Messer folgt der Maus oder dem Finger. Ein Zug ist ein Schnitt, genau dort, wo man zieht. Stücke kullern
   weg und können vom Brett fallen. Die Klinge steht steil nach unten dicht über dem, was darunter liegt: Wo sie schwebt, wird
   geschnitten (seit Version 15 ohne gestrichelte Linie). Der Griff zeigt immer zu einem hin, von welcher Seite man auch ans Brett tritt.
+  Wer mit voller Wucht zuhaut («ZACK!»), dem springt manchmal ein Stück davon (22 %, sobald fünf Stücke daliegen, `SPRUNG`): am ehesten einem Kollegen an den Kopf, sonst in eine
+  Pfanne, einen Topf, den Abfalleimer oder auf den Boden. Wer beide Hände frei hat, fängt es.
 - **Braten:** Klicken oder tippen wendet ein Stück, Ziehen schiebt es, Schwenken wirft alles hoch (auch daneben). Hitze klein, mittel, gross.
   Die Unterseite sieht man nicht, darum zeigt ein Rand, was zu tun ist: **golden = wenden, rot = gleich schwarz, grün = gar.** Ist alles
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».

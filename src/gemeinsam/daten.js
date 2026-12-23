@@ -240,6 +240,10 @@ export const ZACK = {
 export const FLINK = { hieb: 0.4, wenden: 0.3, drauf: 0.4, kelle: 0.45, doppelt: 0.22, springt: { ab: 8, chance: 0.25 }, menge: 0.48, krumen: 0.6, pfanne: 0.125, salz: 12, kleckse: 16, ei: 0.55, daneben: [1.65, 2.2], vorbei: 1.15, waschen: { je: 0.8, hoechst: 2.5, schritt: 0.3 },
   schwer: 0.45, rufe: { zack: ['ZACK!', 'Tschak!', 'Hopp, klein!', 'ZACK!', 'Sitzt!'] } };
 
+// Beim Schneiden von Hand: Wer mit mindestens so viel Wucht (kraft, 0 bis 1) zuhaut, dem springt manchmal (chance) das kleinste Stück davon, sobald so viele daliegen (ab).
+// Wohin, wird gelost: zu den Kollegen, in eines der offenen Gefässe oder auf den Boden (kollege, gefaess, boden: so viele Lose). weit: So weit fliegt es höchstens (m)
+export const SPRUNG = { kraft: 0.75, chance: 0.22, ab: 5, kollege: 3, gefaess: 2, boden: 1, weit: 4, ruft: ['Hoppla!', 'Ui!', 'Weg ist es!'] };
+
 // ---------- Streiche unter Kollegen ----------
 // Mit dem, was man trägt, lässt sich am Kollegen nebenan etwas anstellen (dieselbe Taste wie Packen und Werfen). art: was dann passiert,
 // text: was auf dem Knopf steht. Dazu kommen: Geworfenes trifft, wer keine Hand frei hat (klatsch), und «BUH!» erschreckt, wer nah steht (schreck).

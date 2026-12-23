@@ -101,7 +101,12 @@ class Schneiden extends Mini {
       for (const [t, r] of [[a, -1], [b, 1]]) { const e = this.welten.dazu(t); if (!e) continue; const v = r * (0.1 + kr * 0.55) * Z(0.8, 1.2), duenn = koerper(t).anteil < 0.25 ? 1.5 : 1; e.b.setLinvel({ x: n[0] * v * duenn, y: kr * Z(0.1, 0.7), z: n[2] * v * duenn }, true); e.b.setAngvel({ x: c * r * (0.5 + kr * 5), y: Z(-1, 1) * kr * 4, z: s * r * (0.5 + kr * 5) }, true); }
     }
     if (kr > 0.5) for (const e of this.welten.koerper.values()) { const v = e.b.linvel(); e.b.setLinvel({ x: v.x + Z(-0.1, 0.1), y: v.y + (kr - 0.4) * 1.5, z: v.z + Z(-0.1, 0.1) }, true); }
-    this.ton.klang(geschnitten ? 'hack' : 'klopf', kr); this.welt.wackel = Math.max(this.welt.wackel, kr * 0.45); if (voll && !geschnitten) this.ui.ruf('Das Brett ist voll!', 'schlecht'); else if (kr > 0.75) this.ui.ruf('ZACK!'); if (geschnitten) { this.bild.h.zeige(this.teile); this.melden({}, true); for (const t of this.teile) delete t.von; this.zaehle(); }
+    this.ton.klang(geschnitten ? 'hack' : 'klopf', kr); this.welt.wackel = Math.max(this.welt.wackel, kr * 0.45); if (voll && !geschnitten) this.ui.ruf('Das Brett ist voll!', 'schlecht'); else if (kr > 0.75) this.ui.ruf('ZACK!'); if (geschnitten) { this.bild.h.zeige(this.teile); this.melden({}, true); for (const t of this.teile) delete t.von; const S = datenVon(this.stand.z.ort).SPRUNG; if (kr >= S.kraft && this.teile.length >= S.ab && Math.random() < S.chance) this.springt(S); this.zaehle(); }
+  }
+  /** Mit voller Wucht geschnitten: Das kleinste Stück springt davon. Wohin, lost der Server aus (abspringen in flink.js) */
+  springt(S) {
+    const st = this.teile.reduce((a, b) => (koerper(b).anteil < koerper(a).anteil ? b : a)); this.teile.splice(this.teile.indexOf(st), 1); this.welten.weg(st.i); this.bild.h.weg(st.i); if (this.hand?.st === st) this.hand = null;
+    this.sende({ t: 'weg', i: st.i, springt: true }); this.ton.klang('boing', 0.7); this.ui.ruf(S.ruft[Math.floor(Math.random() * S.ruft.length)], 'schlecht');
   }
   schritt(dt) {
     super.schritt(dt); if (this.hieb > 0) { this.hieb += dt / (0.34 - this.kraft * 0.12); if (this.hieb > 0.4 && !this.getan) { this.getan = true; this.schnitt(); } if (this.hieb >= 1) this.hieb = 0; } else { const u = Math.min(1, dt * 24); this.x += (this.zx - this.x) * u; this.zz += (this.zz2 - this.zz) * u; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel) * Math.min(1, dt * 18); }

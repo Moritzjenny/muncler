@@ -8,7 +8,7 @@ import { makel, nenne } from './sicht.js';
 import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierArt, unfug } from './aktionen.js';
 import { bratStand, istGar } from './hinweis.js';
 import { FINALE, ORTE, gaesteVon, regeln, datenVon, gerichteVon } from './orte/index.js';
-import { flinkWarte, flinkTun, flinkSchritt, legeAuf, wasWird, auslegen, anDenRand, haeufeln } from './flink.js';
+import { flinkWarte, flinkTun, flinkSchritt, legeAuf, wasWird, auslegen, anDenRand, haeufeln, abspringen } from './flink.js';
 import { HUETTE_REGELN, HUETTE_BEFEHLE } from './huette.js';
 import { festAufraeumen, festBefehl, festTun, festFallen, festSchritt } from './fest.js';
 import { fahrtAufraeumen, fahrtBefehl, fahrtTun, fahrtSchritt } from './fahrt.js';
@@ -360,7 +360,7 @@ export class Kueche {
   bWeg(s, m) {                          // ein Stück ist vom Brett gefallen oder aus der Pfanne geflogen
     const gid = s.mini, g = this.z.gef[gid], st = STATIONEN[gid]; if (!g) return;
     const ziel = g.teller || g, i = ziel.teile.findIndex((t) => t.i === m.i); if (i < 0) return;
-    const [t] = ziel.teile.splice(i, 1); this.neu('gef/' + gid);
+    const [t] = ziel.teile.splice(i, 1); this.neu('gef/' + gid); if (m.springt && st.art === 'brett') { abspringen(this, s, st, t); return; }      // mit zu viel Wucht geschnitten
     const p = { x: st.x + Math.max(-1.4, Math.min(1.4, Number(m.x) || 0)), z: st.z + Math.max(-1.8, Math.min(1.8, Number(m.zz) || 0.8)) }; freihalten(st.raum, p, 0.15);      // hinter die Insel fällt es auch: Dort steht, wer von der anderen Seite schneidet
     if (t.z === 'erbse') { if (!Object.values(this.z.pfuetzen).some((q) => q.art === 'erbsen' && q.raum === st.raum && Math.hypot(q.x - p.x, q.z - p.z) < 0.7)) this.pfuetze(st.raum, p.x, p.z, 'erbsen'); } else this.aufBoden(st.raum, p.x, p.z, { art: 'stuecke', teile: [t] });      // Erbsen am Boden hebt keiner auf: Sie sind Kugellager, bis jemand wischt
     this.ereignis('platsch', { z: gid, boden: true });

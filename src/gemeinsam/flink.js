@@ -361,10 +361,15 @@ function hoertAuf(k, s) { const id = s.tut.z, g = k.z.gef[id]; s.tut = null; k.n
 function heraus(g, l) { g.teile = g.teile.filter((t) => !l.includes(t)); if (!('hitze' in g)) return; if (g.teile.length) { g.warm = 1; warmHalten(g); return; } Object.assign(g, { warm: 0, hitze: 2, ...('glut' in g ? { glut: 0 } : {}), ...('salz' in g ? { salz: 0 } : {}) }); }
 /** Hat jemand eine Portion genommen, geht die Platte von selbst aus (der Korb hängt ab), sobald der Rest gar ist. So wird er nicht schwarz, bis der Nächste ihn will. Was noch niemand angerührt hat, brät weiter, und wer es vergisst, hat ein Feuer. warm: 1 heisst, das kommt noch, 2, der Rest steht warm (in der Berghütte neben dem Feuer). Solange jemand davorsteht und von Hand brät oder rührt (wer), stellt niemand ab */
 function warmHalten(g) { if (g.wer || g.warm !== 1 || !g.teile.every((t) => ('salz' in g ? istGar(t, 'gekocht') : istGar(t, 'gebraten') && (braunst(t) > GAR.wenden || t.z === 'spiegelei')))) return false; g.hitze = 0; g.warm = 2; return true; }
-/** Vom Brett springt manchmal ein Stück davon, seitwärts und nach hinten: Es fliegt wie geworfen und kann einen Kollegen treffen */
-function springt(k, s, st, l) {
-  const [t] = l.splice(Math.floor(k.r() * l.length), 1), w = Math.atan2(s.x - st.x, s.z - st.z) + (k.r() < 0.5 ? -1 : 1) * (0.7 + k.r() * 0.7), v = 1.6 + k.r() * 0.8;
-  const f = { id: k.id(), ding: { art: 'stuecke', teile: [t] }, raum: st.raum, x: st.x, y: 1, z: st.z, vx: Math.sin(w) * v, vy: 3.2, vz: Math.cos(w) * v, von: s.id, t: 0 }; k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, springt: true });
+/** Vom Brett springt ein Stück davon und fliegt wie geworfen. Am liebsten dorthin, wo es etwas zu lachen gibt (SPRUNG): einem Kollegen an den Kopf, in eine Pfanne, sonst irgendwo neben einem auf den Boden */
+export function abspringen(k, s, st, t) {
+  const S = datenVon(k.z.ort).SPRUNG, los = [], topf = [], dazu = (x, z, y, n, l = los) => { const d = Math.hypot(x - st.x, z - st.z); if (d > 0.6 && d < S.weit) l.push({ x, z, y, n }); };
+  for (const o of k.koeche) if (o.id !== s.id && o.raum === st.raum && !o.liegt && !o.traeger && !o.fliegt) dazu(o.x, o.z, 1.2, S.kollege);
+  for (const id in STATIONEN) { const q = STATIONEN[id], g = k.z.gef[id]; if (id !== s.mini && q.raum === st.raum && (q.art === 'muell' || (['pfanne', 'topf', 'brett'].includes(q.art) && !g.wer && !g.feuer && g.teile.length < MAX_TEILE && (k.leute > 1 || g.teile.every((x) => x.z === t.z))))) dazu(q.x, q.z, 0.95, 1, topf); }      // wer allein ist, findet nichts Fremdes in seiner Pfanne
+  for (const q of topf) los.push({ ...q, n: S.gefaess / topf.length });
+  const w = Math.atan2(s.x - st.x, s.z - st.z) + (k.r() < 0.5 ? -1 : 1) * (0.7 + k.r() * 0.7), v = 1.4 + k.r() * 0.6; dazu(st.x + Math.sin(w) * v, st.z + Math.cos(w) * v, 0, S.boden);
+  let n = k.r() * los.reduce((a, q) => a + q.n, 0); const ziel = los.find((q) => (n -= q.n) <= 0) || los.at(-1), hoch = 3.4, y = 1.05, zeit = (hoch + Math.sqrt(hoch * hoch + 19.6 * (y - ziel.y))) / 9.8;
+  const f = { id: k.id(), ding: { art: 'stuecke', teile: [t] }, raum: st.raum, x: st.x, y, z: st.z, vx: (ziel.x - st.x) / zeit, vy: hoch, vz: (ziel.z - st.z) / zeit, von: s.id, t: 0 }; k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, springt: true });
 }
 /** In der Pfanne wird aus klein geschnittener Kartoffel eine Rösti (reicht sie, zwei) und aus jedem Ei ein Spiegelei. Dieselben Regeln wie im Minispiel, mit ruhiger Hand */
 function formen(k, s, id) {
@@ -398,7 +403,7 @@ export function flinkTun(k, s, id, was, nur, fertig) {
     }
     case 'zack': {
       const hand = h?.art === 'stuecke', l = hand ? h.teile : g.teile, { teile, schnitte } = hieb(l, () => k.nr++), S = FLINK.springt, n = teile.length; if (!hand) g.teile = []; k.zaehle(s.id, 'schnitte', schnitte);
-      if (n >= S.ab && k.r() < S.chance) springt(k, s, st, teile); haeufeln(teile, [], [0, 0], 0.09, 0.13); s.hand = { ...(hand ? h : { art: 'stuecke' }), teile }; beschaeftigt(k, s, 'zack', id, FLINK.hieb); fertig('zack', { n, zutaten: sorten(l) }); return true;
+      if (n >= S.ab && k.r() < S.chance) abspringen(k, s, st, teile.splice(Math.floor(k.r() * n), 1)[0]); haeufeln(teile, [], [0, 0], 0.09, 0.13); s.hand = { ...(hand ? h : { art: 'stuecke' }), teile }; beschaeftigt(k, s, 'zack', id, FLINK.hieb); fertig('zack', { n, zutaten: sorten(l) }); return true;
     }
     case 'hand': {      // hinlegen, was man trägt, und gleich das Minispiel dazu
       if (h.art === 'teller') { g.teller = h; g.setzen = null; s.hand = null; fertig('klirr'); } else { k.hinein(id, h.teile, s.id); s.hand = null; fertig(st.art === 'brett' ? 'legt' : 'zisch'); }
