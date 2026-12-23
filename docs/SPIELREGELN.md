@@ -68,6 +68,8 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 
 | Gerät | Preis | Was es tut | Macke |
 |---|---|---|---|
+| **Hummerkiste** | 240 | bringt den Hummer: Er macht aus jedem Teller «… mit Hummer», und der Preis steigt, solange er frisst (siehe «Feilschen und Luxus») | leerer Teller: Dann zahlt keiner mehr. Und er zwickt |
+| **Trüffelhobel** | 180 | hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
 | Küchenwecker | 120 | klingelt, wenn in einer Pfanne etwas gewendet werden muss, fertig ist oder gleich schwarz wird (nur wenn niemand daran arbeitet) | er klingelt jedes Mal, und man hört ihn bis in den Saal |
 | Saucenspender | 220 | fünftes Werkzeug beim Anrichten: ein Druck, eine saubere Portion Sauce | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
 | Schneidemaschine | 380 | hineinlegen, 2.2 s später liegen acht Scheiben da. Schon Geschnittenes (bis drei Stücke) wird halbiert. Bringt Carpaccio Vert | sie schneidet alles, auch das Steak |
@@ -102,10 +104,41 @@ Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerich
   zusammen, reicht es zum ersten Mal, sagt es eine Meldung), in der Zeitung, was heute dazukam. Gespart wird auf den billigsten Ort, der noch fehlt.
 - **Bezahlt ist bezahlt:** Der Browser merkt sich die Orte (`mc.bezahlt`). Wer in einer fremden Küche mitspielt, verliert nie etwas und nimmt mit, was
   dort bezahlt ist. Bei Spielständen von früher gilt alles bis zum erspielten Ort als bezahlt.
-- **Der goldene Pfeil** führt zur Tafel, sobald das Geld reicht, aber erst nach dem Laden und nie, solange ein Gerät fehlt, das passt und weniger
-  kostet als der Ort. Steht der erste Abend an einem neuen Ort bevor, drängt er nicht schon zum übernächsten.
+- **Der goldene Pfeil** rät zuerst zu den Geräten, die mehr einbringen, als sie kosten (Hummerkiste, Trüffelhobel, Schneidemaschine, Fritteuse), solange
+  sie weniger kosten als der nächste Ort. Zu allem anderen rät er nur, wenn das Geld danach noch für den Ort reicht. Dann führt er zur Tafel. Steht der erste Abend an einem neuen Ort bevor, drängt er nicht schon zum übernächsten.
 
-Preise und Verpächter: `ANZAHLUNG` und `WIRTE` in `daten.js`, Regeln: `src/gemeinsam/anzahlung.js`.
+- **Der Verpächter kommt essen:** Am ersten Abend an einem frisch bezahlten Ort ist der zweite Gast der, dem ihr das Geld gegeben habt. Es steckt noch in seiner
+  Brusttasche: an der Chilbi und in der Mensa alles, im Ochsen 60 %, auf der Hütte die Hälfte (der Rest ist verjasst), im Zug 40 %, in der Cuisine 30 %. Mit rund
+  sechs Mal «Teurer!» gehört es wieder euch. Fällt er vorher um, weiss er von nichts mehr, und der Preis fängt unten an; beim dritten Mal geht er heim, samt Geld.
+
+Preise und Verpächter: `ANZAHLUNG` und `WIRTE` in `daten.js`, Regeln: `src/gemeinsam/anzahlung.js`, der Verpächter als Gast: `feilschen.js`.
+
+## Feilschen und Luxus
+
+Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann fängt es an. Gilt überall ausser an der Hochzeit und in den Versuchen
+(`regeln.feilschen`). Regeln: `src/gemeinsam/feilschen.js` und `luxus.js`, Zahlen: `FEILSCHEN` und `LUXUS` in `daten.js`, Bild: `src/spiel/feilbild.js` und `luxusbild.js`.
+
+- **Der Griff:** Der Gast greift nach dem Teller, das dauert rund drei Sekunden. Ist die Hand dort, zahlt er, was auf dem Zettel steht, und isst.
+- **«Teurer!»** (E, bevor die Hand dort ist): Der Preis steigt auf das 1,4-Fache, die Hand zuckt zurück, und er greift danach etwas schneller. Jedes Mal erschrickt er
+  mehr. Wer bis zum letzten Augenblick wartet, erschreckt ihn um ein Drittel weniger. Der Schreck verfliegt langsam.
+- **Zu viel:** Die Musik setzt aus, und er fällt um wie ein Brett. Je teurer der Teller, desto weiter fliegt er und desto mehr Leute in der Schlange reisst er mit (bis sieben).
+  Wer gerade daneben vor seinem Teller steht, kauft vor Schreck sofort zum doppelten Preis. Wer zuschaut, vergisst die Zeit (9 bis 22 Sekunden Geduld zurück).
+- **Wecken** (E, mit Sauce, oder etwas an den Kopf werfen): Er steht auf und will meistens weiterkaufen, zum alten Preis. Manchmal weiss er von nichts mehr und
+  fängt vorne an, manchmal meint er, er habe schon gegessen, zahlt und geht. Beim dritten Mal geht er heim. Wen acht Sekunden lang niemand weckt, der geht auch.
+- **Wie viel jemand aushält,** steht nirgends. Man sieht es ihm an: Schweiss, Zittern, Herzklopfen. Den Steinernen (Gemeinderat, Abwart, Chauffeur, Uhrmacher …) sieht
+  man nichts an, die Mimosen (Baron, Diva, Gräfin …) sterben schon beim ersten Mal und halten doch mehr aus als die anderen. Kinder haben 2 Franken und fallen nicht um.
+- **Die Ausrede:** Fragt ein Gast nach einem Makel und die Ausrede sitzt, wird es gleich teurer («Spezialität»). Sitzt sie nicht, erschrickt er.
+- **Die letzten 30 Sekunden** zählt jedes «Teurer!» doppelt, beim Preis und beim Schreck.
+
+**Der Hummer** (Hummerkiste; in der Muncler Cuisine wohnt er im Becken; am allerersten Abend wird er falsch geliefert, und wer ihn noch nie hatte, bekommt ihn einmal geliehen):
+Er kommt von Hand oder geworfen auf irgendeinen Teller und frisst ihn in acht Happen leer, jeder nach einer anderen Pause (0,7 bis 3,6 Sekunden). Mit jedem Happen steigt
+der Preis, bis auf das Vierfache. Solange er da sitzt, fragt niemand nach Sauce oder Farbe. Greift der Gast zu, wird er gezwickt, und der Hummer fliegt im Bogen in die
+Küche zurück. Ist der Teller leer, zahlt keiner mehr, ausser er hält es für Kunst (15 %, dann das Doppelte). Danach steigt der Hummer auf den nächsten Teller um oder läuft heim.
+
+**Der Trüffelhobel:** Sind mindestens 40 % eines Tellers schwarz, heisst er «mit Trüffel» und kostet das 1,4- bis 2,6-Fache, je schwärzer, desto mehr. Mit dem Hobel über dem
+Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
+
+In der Zeitung steht der **teuerste Teller** der Schicht mit Bild, und der Browser merkt sich den Rekord.
 
 ## Die Lagerhalle
 
@@ -113,12 +146,12 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
 `src/gemeinsam/orte/lager.js`, Konzept: `docs/LAGERHALLE.md`). Man bewegt sich wie in der Küche: laufen, packen, werfen, plagen.
 
 - **Kaufen:** am Fach eines Geräts oder an der roten Theke, aus der gemeinsamen Kasse. Zwei Fächer liegen übereinander: Wer hinunterschaut,
-  meint das untere. Zwölf Fächer haben einen Namen, fünf davon gibt es schon zu kaufen.
+  meint das untere. Vierzehn Fächer haben einen Namen, sieben davon gibt es schon zu kaufen.
 - **Laden:** ein Gerät nehmen und auf den gelben Wagen vor dem Tor stellen, **drei Plätze**, egal, wohin es geht. Ist der Platz besetzt, tauscht man.
   Geworfen gilt auch: Was auf dem Wagen oder im Lieferwagen landet, ist geladen. Ein Kollege mit freien Händen fängt es, den Geschirrspüler
   fängt niemand. Kaputt geht nichts, aber der Saucenspender spuckt, wenn er zu Boden fällt.
-- **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Raststätte Küchenwecker und Saucenspender, Chilbi, Ochsen und
-  Berghütte der Küchenwecker, Finale alle fünf, Mensa, Hochzeit und Speisewagen nichts.
+- **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Hummerkiste und Trüffelhobel überall ausser an der Hochzeit und im Speisewagen (in der
+  Mensa nur die Kiste), an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle.
 - **Vorgeladen:** Beim Ankommen steht auf dem Wagen, was zuletzt mitkam, soweit es in die nächste Küche passt.
 - **Zurückholen:** Was auf dem Wagen steht oder irgendwo am Boden liegt, holt man an seinem Fach zurück. Nur was ein Kollege in den Händen
   hat oder was gerade fliegt, bekommt man so nicht.

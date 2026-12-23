@@ -38,12 +38,12 @@ mitnehmen, zurücklegen. Beide Wege zeigen dieselbe Ladung.
 | Was | Regel |
 |---|---|
 | Plätze auf dem Wagen | überall 3 |
-| Was passt | `laden` des Orts (`src/gemeinsam/orte/<id>.js`): Raststätte Wecker und Spender, Chilbi, Ochsen und Hütte Wecker, Finale alle fünf, Mensa, Hochzeit und Zug nichts. Was nicht passt, sagt es am Fach und lässt sich nicht aufladen |
-| Preise | wie bisher (`GERAETE` in `daten.js`): Wecker 120, Spender 220, Schneidemaschine 380, Fritteuse 450, Spüler 600 |
-| Fächer | 16 und zwei Reserven, die Nummer bleibt für immer. 01 bis 05 sind gebaut. 06 bis 12 sind geplant: Name und Umriss am Fach, ohne Preis. 13 bis 16 zeigen nur den Umriss |
+| Was passt | `laden` des Orts (`src/gemeinsam/orte/<id>.js`): Hummerkiste und Trüffelhobel an Raststätte, Chilbi, Ochsen und Hütte (Mensa: nur die Kiste), dazu Raststätte Wecker und Spender, Chilbi, Ochsen und Hütte Wecker, Finale alle, Hochzeit und Zug nichts. Was nicht passt, sagt es am Fach und lässt sich nicht aufladen |
+| Preise | `GERAETE` in `daten.js`: Hummerkiste 240, Trüffelhobel 180, Wecker 120, Spender 220, Schneidemaschine 380, Fritteuse 450, Spüler 600 |
+| Fächer | 16 und zwei Reserven, die Nummer bleibt für immer. 01 bis 05, 14 (Trüffelhobel) und 16 (Hummerkiste) sind gebaut. 06 bis 12 sind geplant: Name und Umriss am Fach, ohne Preis. 13 und 15 zeigen nur den Umriss |
 | Bereit | auf der Rampe (auch liegend oder getragen) oder mit dem Knopf. Sind es alle, geht es nach 3 Sekunden los, allein sofort. Steigt einer aus, zählt es von vorn. Hängt jemand an der Tafel ein anderes Ziel hin, ist niemand mehr bereit: Zugesagt hat man für etwas anderes. Auf jemanden, dem die Verbindung abreisst, wartet der Wagen 10 Sekunden (`wartet`), dann fährt er ohne ihn. Lädt der nächste Ort bei jemandem noch (langsame Leitung), wartet er auch darauf, höchstens 20 Sekunden (`laedt`) |
 | Anzahlung | Chilbi 300, Mensa 700, Ochsen 1'400, Hütte 2'500, Hochzeit 4'000, Speisewagen 6'000, Muncler Cuisine 10'000 (`ANZAHLUNG` in `daten.js`). Alles dazu: `docs/SPIELREGELN.md`, «Anzahlungen» |
-| Goldener Pfeil | nennt den nächsten sinnvollen Schritt (abstellen, laden, kaufen, was weniger kostet als der nächste Ort, anzahlen, einsteigen), und am Regal tut E genau das (von zwei Fächern übereinander zuerst das gemeinte). Wer schon eingestiegen oder bereit ist, bekommt keinen Pfeil mehr |
+| Goldener Pfeil | nennt den nächsten sinnvollen Schritt (abstellen, laden, kaufen, was sich lohnt, anzahlen, einsteigen), und am Regal tut E genau das (von zwei Fächern übereinander zuerst das gemeinte). Wer schon eingestiegen oder bereit ist, bekommt keinen Pfeil mehr |
 | Einsatztafel | acht Postkarten. Was euch gehört, trägt den Stempel. Am Rest klebt der Zettel des Verpächters mit seinem Gesicht, seinem Satz und dem Preis. An der Tafel in der Halle ist die Karte dunkler, bis sie bezahlt ist, und das Preisschild leuchtet, sobald das Geld reicht |
 | Zurückholen | am Fach, auch vom Wagen oder vom Boden. Nicht, solange es jemand trägt oder es noch fliegt. Verliert jemand die Verbindung, fällt es ihm sofort aus den Händen |
 | Was am Boden liegt | Geräte, die bei der Abfahrt am Boden liegen, bleiben in der Halle und stehen beim nächsten Mal wieder im Regal. Was jemand im Lieferwagen noch in den Händen hält, kommt mit, solange Platz ist |

@@ -287,7 +287,7 @@ export function festSchritt(k, dt) {
 }
 function festEnde(k) {
   const z = k.z, F = datenVon(z.ort).FEST, f = z.fest, T = z.torte, alle = T.geschnitten && !f.ohne && esser(z).every((g) => g.hat);
-  if (alle) { z.geld += F.pauschale; k.neu('geld'); }
+  if (alle) { z.geld += Math.round((F.pauschale * z.sterne) / datenVon(z.ort).STERNE); k.neu('geld'); }
   k.beenden(false); z.ende.zeile = festZeile(k); z.ende.fest = { happen: f.happen, torte: esser(z).filter((g) => g.hat).length, boden: f.boden, luecken: T.luecken.length, urteil: T.urteil, gefallen: T.gefallen, krumm: T.krumm, ohne: f.ohne, spaet: f.spaet, alle }; k.neu('ende');
 }
 /** Die Schlagzeile im «Seeboten» */

@@ -8,6 +8,7 @@ import { franken } from '../gemeinsam/anzahlung.js';
 import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
 import { schreck, griff, teurer, gesicht } from '../gemeinsam/feilschen.js';
 import { datenVon } from '../gemeinsam/orte/index.js';
+import { GERICHTE } from '../gemeinsam/daten.js';
 import { zusatz } from '../gemeinsam/luxus.js';
 import { TellerBild, hatDressing } from './essen.js';
 import { FARBE } from './teilchen.js';
@@ -16,6 +17,8 @@ import { bauen } from './stoffe.js';
 const E = (art, klasse = '', text) => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
 const v = new Vector3(), w = new Vector3(), UNTEN = new Vector3(0, -1, 0), q = new Quaternion(), eu = new Euler();
 const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+/** Ein Preis, den man feiert: mindestens 60 Franken, und mindestens das Doppelte von dem, was auf der Karte steht */
+const gross = (m) => m.n >= Math.max(60, 2 * GERICHTE[m.gericht].preis);
 /** So lang ist sein Arm von der Schulter bis zur Hand (im Mass der Figur) */
 const armLang = (f) => (f.armLang ||= (() => { const g = f.arme[0].children[0].geometry; if (!g.boundingBox) g.computeBoundingBox(); return -g.boundingBox.min.y * 0.86; })());
 
@@ -87,7 +90,7 @@ export class Feilbild {
   }
   /** Der Stempel, wenn er zugreift: gross der Preis, dann fliegt das Geld in die Kasse */
   stempel(k, m) {
-    if (!k?.ort || !this.kasten) return; const e = E('div', 'feil-ort'), s = E('div', 'feil-stempel' + (m.mal > 1 ? ' feil-panik' : m.n >= 60 ? ' feil-gross' : '')); s.append(E('small', '', m.wirt && m.n >= m.wirt ? 'Alles zurück!' : m.mal > 1 ? 'Vor Schreck verkauft!' : m.satt ? 'Bezahlt, nicht gegessen!' : 'Verkauft!'), E('b', '', `${franken(m.n)} Fr.`)); e.style.transform = `translate(${k.ort.x.toFixed(1)}px, ${k.ort.y.toFixed(1)}px) scale(${k.nah.toFixed(2)})`; e.append(s); this.kasten.append(e); setTimeout(() => e.remove(), 1500);
+    if (!k?.ort || !this.kasten) return; const e = E('div', 'feil-ort'), s = E('div', 'feil-stempel' + (m.mal > 1 ? ' feil-panik' : gross(m) ? ' feil-gross' : '')); s.append(E('small', '', m.wirt && m.n >= m.wirt ? 'Alles zurück!' : m.mal > 1 ? 'Vor Schreck verkauft!' : m.satt ? 'Bezahlt, nicht gegessen!' : 'Verkauft!'), E('b', '', `${franken(m.n)} Fr.`)); e.style.transform = `translate(${k.ort.x.toFixed(1)}px, ${k.ort.y.toFixed(1)}px) scale(${k.nah.toFixed(2)})`; e.append(s); this.kasten.append(e); setTimeout(() => e.remove(), 1500);
     const ziel = document.getElementById('kasse')?.getBoundingClientRect(); if (!ziel?.width) return; const n = Math.min(m.wirt ? 18 : 9, 2 + Math.round(m.n / 14)); for (let i = 0; i < n; i++) { const c = E('i', 'feil-muenze'); this.kasten.append(c); const x = k.ort.x + (Math.random() - 0.5) * 70, y = k.ort.y - 20 + (Math.random() - 0.5) * 40, zx = ziel.left + ziel.width / 2, zy = ziel.top + ziel.height / 2; c.animate([{ transform: `translate(${x}px, ${y}px) scale(0)`, offset: 0 }, { transform: `translate(${x + (Math.random() - 0.5) * 60}px, ${y - 50}px) scale(1)`, offset: 0.25, easing: 'ease-in' }, { transform: `translate(${zx}px, ${zy}px) scale(.55)`, offset: 1 }], { duration: 620 + i * 60, delay: i * 45, fill: 'both' }).onfinish = () => c.remove(); }
   }
 
@@ -100,7 +103,7 @@ export class Feilbild {
       case 'umgefallen': this.stillBis = 0; for (const [id, o] of welt.gaeste) if (id !== m.g && m.u > 0.5) { o.staunBis = t + 1 + m.u; if (m.u > 0.85) this.stand(id).hops = 1; } if (k) k.steif = 1.5; else this.l.set(m.g, { arm: 0, s: 0, ruck: 0, steif: 1.5, herz: 0 }); this.aufschlag(m.g, 0.33, 0, true, m.u); if (m.schaut) setTimeout(() => { D.ton.klang('lacher', 0.45 + Math.min(0.4, m.schaut * 0.1), 's'); for (const [id, o] of welt.gaeste) if (id !== m.g && stand.z.gaeste[id] && !(stand.z.gaeste[id].liegt > 0) && ['ansteht', 'wartet', 'bestellen'].includes(stand.z.gaeste[id].zustand)) { o.staunBis = 0; o.freutBis = welt.zeit + 1.3; } }, 1250 + m.n * 170); if (m.u >= 0.2) this.musikIn(900 + m.n * 170); { const i = D.ich, q = f?.position; if (q && f.visible && Math.hypot(q.x - i.x, q.z - i.z) < 3.4) this.beuge = { g: m.g, bis: t + 2.5 + m.n * 0.25, ziel: new Vector3().copy(q) }; } break;
       case 'kegel': this.stand(m.g).steif = 1; this.aufschlag(m.g, 0.3, m.nr); break;
       case 'verkauft': { const g = z.gaeste[m.g]; if (this.vor && g && (this.vor === g.platz || this.vor === g.tisch || STATIONEN[this.vor]?.pass === g.platz)) this.sperre = t + 0.5; } if (m.wirt && m.n >= m.wirt && f?.brust) f.brust.noch = 0; this.stempel(k, m);      // sperre: Wer davorsteht und einen Augenblick zu spät drückt, soll nicht stattdessen etwas anderes tun (haupt.js)
-        D.ton.klang('kasse', f?.visible ? 1 : 0.6); if (m.n >= 60) D.ton.klang('geld', 0.9); if (f?.visible) { T.sterne(f.position.x, 1.35, f.position.z, 8 + Math.min(16, m.n / 6)); if (m.mal > 1) f.panikBis = t + 1.6; else f.freutBis = t + 0.7; } break;
+        D.ton.klang('kasse', f?.visible ? 1 : 0.6); if (gross(m)) D.ton.klang('geld', 0.9); if (f?.visible) { T.sterne(f.position.x, 1.35, f.position.z, 8 + Math.min(16, m.n / 6)); if (m.mal > 1) f.panikBis = t + 1.6; else f.freutBis = t + 0.7; } break;
       case 'geweckt': D.ton.klang('klatsch'); D.ton.klang('platsch', 0.6); if (f?.visible) { T.spritzer(f.position.x + Math.sin(f.w) * -0.6, 0.35, f.position.z + Math.cos(f.w) * -0.6, 0xc4262c, 22, 1.1); f.staunBis = t + 1.2; } break;
       case 'ladenschluss': D.ton.klang('schulglocke', 0.6); break;
     }

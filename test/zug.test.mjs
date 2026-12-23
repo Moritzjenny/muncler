@@ -124,7 +124,7 @@ test('Halte: Wer an seinem Halt noch hungrig ist, steigt aus, und das kostet ein
   // Wer noch gar nicht bestellen konnte, steigt genauso aus
   { const m = zug(1, 1); ruhig(m.k); laufe(m.k, 12, () => Object.values(m.z.gaeste).some((g) => g.zustand === 'bestellen')); const g = Object.values(m.z.gaeste).find((x) => x.zustand === 'bestellen'); g.ziel = 1; vorHalt(m.k, 1); laufe(m.k, 0.4); assert.equal(g.zustand, 'geht'); assert.ok(m.e('stern').at(-1).warum.includes('niemand nahm die Bestellung auf')); }
   // Wer bedient ist und noch isst, lässt nichts stehen: Er isst rasch fertig, zahlt und geht
-  { const m = mitGast(1), g = m.gast; g.ziel = 1; m.s.hand = suppe(); tu(m.k, g.tisch, 'servieren'); laufe(m.k, 8, () => g.zustand === 'isst'); assert.equal(g.zustand, 'isst'); const geld = m.z.geld, sterne2 = m.z.sterne; vorHalt(m.k, 1); laufe(m.k, 0.3); assert.ok(g.warten <= F.schnell); laufe(m.k, 3, () => g.zustand === 'geht'); assert.equal(g.zustand, 'geht'); assert.ok(m.z.geld >= geld + GERICHTE.tomatensuppe.preis, 'er zahlt'); assert.ok(m.z.sterne >= sterne2); assert.equal(m.k.zahlen.gegangen, 0); }
+  { const m = mitGast(1), g = m.gast; g.ziel = 1; const geld = m.z.geld; m.s.hand = suppe(); tu(m.k, g.tisch, 'servieren'); laufe(m.k, 8, () => g.zustand === 'isst'); assert.equal(g.zustand, 'isst'); const sterne2 = m.z.sterne; vorHalt(m.k, 1); laufe(m.k, 0.3); assert.ok(g.warten <= F.schnell); laufe(m.k, 3, () => g.zustand === 'geht'); assert.equal(g.zustand, 'geht'); assert.ok(m.z.geld >= geld + GERICHTE.tomatensuppe.preis, 'er zahlt'); assert.ok(m.z.sterne >= sterne2); assert.equal(m.k.zahlen.gegangen, 0); }
 });
 
 test('Endstation: Alle steigen aus, niemand steigt mehr zu, und die Fahrt ist zu Ende', () => {

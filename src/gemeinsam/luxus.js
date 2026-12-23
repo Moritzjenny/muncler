@@ -164,7 +164,7 @@ function laufen(k, L, dt) {
   if (h.raum === 'k' && (weit < 0.75 || z.t - h.seit > 25)) { Object.assign(h, { los: false, heim: false }); k.neu('hummer'); k.ereignis('hummerHeim', { z: hummerHeim() }); return; }
   const [dx, dz] = wegweiser(h.raum, h, ziel), l = Math.hypot(dx, dz) || 1, p = freihalten(h.raum, { x: h.x + (dx / l) * L.laeuft * dt, z: h.z + (dz / l) * L.laeuft * dt }, 0.16); h.w = R3(Math.atan2(p.x - h.x, p.z - h.z)); h.x = R3(p.x); h.z = R3(p.z); h.g = 1;
 }
-/** Vor der Schicht. Am allerersten Abend bringt der Lieferwagen aus Versehen einen Hummer mit */
+/** Vor der Schicht. Am allerersten Abend bringt der Lieferwagen aus Versehen einen Hummer mit, und wer den Hummer noch nicht kennt (neuling), bekommt ihn einmal, wo immer er gerade kocht */
 export function luxusAufraeumen(k) {
-  const z = k.z, L = zahlen(z)?.hummer; k.krebsOrt = null; k.krebsGanz = 1; k.zuender = {}; z.leih = !!L && z.stufe === 1 && regeln(z.ort).laden.includes('kiste') && !(z.dabei || z.besitz).includes('kiste'); if (z.leih) z.hummer.kiste = L.geht; k.neu('leih');
+  const z = k.z, L = zahlen(z)?.hummer; k.krebsOrt = null; k.krebsGanz = 1; k.zuender = {}; z.leih = !!L && (z.stufe === 1 || (!!k.neuling && !k.geliehen)) && regeln(z.ort).feilschen && regeln(z.ort).laden.includes('kiste') && !(z.dabei || z.besitz).includes('kiste'); if (z.leih) { z.hummer.kiste = L.geht; k.geliehen = true; } k.neu('leih');
 }

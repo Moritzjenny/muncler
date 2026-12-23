@@ -86,6 +86,7 @@ const DATEN = {
   // pause, zweiter und die Geduld gelten hier nicht
   ABEND: { dauer: ABFAHRT + HALTE * STRECKE + (HALTE - 1) * HALT, tische: [0, 2, 3, 4, 5], pause: [0, 60, 60, 60, 60], zweiter: [0, 60, 60, 60, 60], geduldBestellen: [0, 120, 120, 120, 120], geduldEssen: [0, 120, 120, 120, 120], ungeduldig: 0.3, essen: 10, teller: [0, 5, 6, 7, 8], eile: [1, 1, 1], mehr: [0, 0, 0], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
+  FEILSCHEN: { wucht: [42, 240] },
   // ---------- Die Fahrt (fahrt.js) ----------
   FAHRT: {
     // halte: die Namen je Fahrt, vom Abfahrtsort bis zur Endstation. einsteigen: so viele steigen an einem Halt höchstens zu (je Anzahl Köche).
@@ -118,7 +119,7 @@ const DATEN = {
     // pfuetze: ab so viel tropft es auf den Boden. malheur: so viel zieht er dann von der Rechnung ab. wartet: Wer die Torte hat und noch keinen Kaffee, isst so viel länger.
     // fluss: so schnell füllt sich die Tasse. stoss: so stark schlägt ein Schienenstoss die Kanne aus (m/s), takt: alle so viele Sekunden
     kaffee: {
-      tassen: 4, gut: [0.6, 0.92], knapp: 0.3, fleck: 0.18, pfuetze: 0.6, preis: 5, trinkgeld: 4, malheur: 4, wartet: 10, fluss: 0.42, stoss: 0.5, takt: 1.25,
+      tassen: 4, gut: [0.6, 0.92], knapp: 0.3, fleck: 0.18, pfuetze: 0.6, preis: 9, trinkgeld: 5, malheur: 6, wartet: 10, fluss: 0.42, stoss: 0.5, takt: 1.25,
       sagt: {
         gut: ['Heiss und voll. Wie es sich gehört!', 'Kein Tropfen daneben, bei dem Gerüttel. Respekt!', 'So schenkt man in der ersten Klasse ein.'], recht: ['Danke sehr.', 'Merci!'],
         knapp: ['Ist das ein Schluck oder ein Versehen?', 'Ein Fingerhut Kaffee. Für die Reiseapotheke?'], voll: ['Randvoll! Den trinke ich erst nach der nächsten Kurve.', 'Oh, Sie meinen es gut. Jetzt bloss keine Weiche!'],

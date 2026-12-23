@@ -46,16 +46,18 @@ export function feilKnopf(z, id) {
 /** Was der Teller diesem Gast jetzt wert ist, und danach der Preis auf dem Zettel */
 export function feilRechnen(k, g) { const f = g.feil; if (!f || f.kind) return; f.grund = Math.max(1, k.wertVon(g)); f.preis = Math.max(1, Math.min(f.tasche || Infinity, Math.round(f.grund * f.mal))); k.neu('gaeste/' + g.id); }
 
+/** Der allererste Gast, mit dem hier jemand feilscht: am ersten Abend der Laufbahn, oder wer es noch nie getan hat */
+const ersterMal = (k) => !k.gefeilscht && (k.z.stufe === 1 || !!k.neuling);
 /** Jeder hat seine eigenen Nerven, und zwar jeden Tag etwa dieselben: Man lernt die Leute kennen. Wer das erste Mal in seiner Laufbahn feilscht, hat es mit einem Hasenfuss zu tun */
 function nervenVon(k, g, P) {
   let h = 7; for (const c of g.figur) h = (h * 31 + c.charCodeAt(0)) % 997; const n = P.mut[g.figur] ?? zwischen(P.nerven, h / 997) * (gesicht(g.figur, P) ? P.stand : 1);
-  return R3((n + (k.r() - 0.5) * 0.2) * (k.z.stufe === 1 && !k.gefeilscht ? P.hasenfuss : 1));
+  return R3((n + (k.r() - 0.5) * 0.2) * (ersterMal(k) ? P.hasenfuss : 1));
 }
 
 /** Der Teller steht vor ihm: Zettel dran, und er greift zu. frage: Er will erst noch etwas wissen */
 export function feilAuf(k, g, frage = false) {
   const z = k.z, P = zahlen(z); if (!regeln(z.ort).feilschen || g.fest || g.dienst) return;
-  g.feil = { grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (z.stufe === 1 && !k.gefeilscht ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0 }; feilRechnen(k, g);
+  g.feil = { grund: 1, mal: 1, n: 0, preis: 1, seit: R3(z.t + P.zuckt), dauer: R3(P.griff * (ersterMal(k) ? P.erster : 1)), schreck: 0, am: R3(z.t), nerven: nervenVon(k, g, P), frage, faellt: 0, liegt: 0, auf: 0, um: 0 }; feilRechnen(k, g);
   if (g.wirt) { const f = g.feil; Object.assign(f, { tasche: g.wirt, sprung: R3(Math.max(P.mal, (g.wirt / f.grund) ** (1 / P.wirt.stufen))), nerven: R3(zwischen(P.wirt.nerven, k.r())), dauer: R3(P.griff * P.wirt.griff) }); }
   k.gefeilscht = true;
 }

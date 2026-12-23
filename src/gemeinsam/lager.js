@@ -63,14 +63,15 @@ export const regalVon = (g) => Object.keys(STATIONEN).find((id) => STATIONEN[id]
 const zahlbar = (z) => { const Z = ORTE[z.ziel]?.probe ? null : sparziel(z); return Z && !Z.fehlt ? Z : null; };
 /** Steht der erste Abend an einem neuen Ort bevor? Dann wird zuerst dort gekocht: Der goldene Pfeil drängt nicht gleich zum übernächsten */
 const frisch = (z) => z.abend === 1 && z.ziel !== LEITER[0].id;
-/** Was in der Halle als Nächstes sinnvoll ist (goldener Pfeil): abstellen, was man trägt, dann holen, was in die nächste Küche passt, dann kaufen, was weniger kostet als der nächste Ort, dann den Ort anzahlen (ort: welchen), dann einsteigen */
+/** Was in der Halle als Nächstes sinnvoll ist (goldener Pfeil): abstellen, was man trägt, dann holen, was in die nächste Küche passt, dann kaufen, dann den nächsten Ort anzahlen (ort: welchen), dann einsteigen.
+    Zum Kaufen rät er nur, was mehr einbringt, als es kostet (GERAETE: lohnt), solange es weniger kostet als der nächste Ort. Alles andere erst, wenn das Geld danach noch für den Ort reicht: Sonst kaufte man sich nach dem Pfeil arm */
 export function lagerHinweis(z, s) {
   const h = s.hand, frei = freierPlatz(z), l = regeln(z.ziel).laden, name = (g) => GERAETE[g].name, Z = zahlbar(z);
   if (h?.art === 'geraet') return frei >= 0 && passtHin(z, h.was) ? { ziel: `platz${frei + 1}`, a: 'laden', text: `${name(h.was)} auf den Wagen stellen` } : { ziel: regalVon(h.was), a: 'zurueck:' + h.was, text: `${passtHin(z, h.was) ? 'Der Wagen ist voll' : 'Passt heute nicht'}: zurück ins Fach ${FACH_VON[h.was].nr}` };
   if (h || istBereit(z, s)) return null;      // auch wer schon eingestiegen ist: Folgte er dem Pfeil, stiege er wieder aus
   if (frei >= 0) {
     const da = l.find((g) => z.lager[g] === 'fach'); if (da) return { ziel: regalVon(da), a: 'nehmen:' + da, text: `${name(da)} mitnehmen` };
-    const neu = l.find((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis && !(Z && GERAETE[g].preis >= Z.preis)); if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };
+    const spart = sparziel(z)?.preis ?? 0, rat = (g) => (GERAETE[g].lohnt ? !Z || GERAETE[g].preis < Z.preis : z.kasse - GERAETE[g].preis >= spart), neu = l.find((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis && rat(g)); if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };
   }
   if (Z && !frisch(z)) return { ziel: 'tafel', a: 'anzahlen:' + Z.ort, ort: Z.ort, text: `${ORTE[Z.ort].name} anzahlen: ${franken(Z.preis)} Franken` };
   return { ziel: 'rampe', a: 'rampe', text: 'Einsteigen, dann geht es los' };

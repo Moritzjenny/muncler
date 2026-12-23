@@ -56,18 +56,18 @@ export const ZUTATEN = {
 // sein (Anteil am Ganzen, sonst die Hälfte). zeit: so viel länger als üblich warten die Gäste darauf.
 // ort: an welchem Ort der Laufbahn es auf der Karte steht (ohne Angabe: in der Muncler Cuisine). ab: ab welchem Abend dort
 export const GERICHTE = {
-  steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 48, ab: 1, einfach: true, sauce: true, turm: 0.18, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
-  steak_nature: { name: 'Steak Nature', zusatz: 'nur das Steak, mit Sauce', preis: 34, ab: 1, einfach: true, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }] },
-  pommes: { name: 'Pommes Dorées', zusatz: 'goldene Bratkartoffeln mit Sauce', preis: 24, ab: 1, einfach: true, sauce: true, turm: 0.15, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 5 }] },
-  tomaten: { name: 'Tomates Simples', zusatz: 'Tomate in Scheiben, mit Dressing', preis: 20, ab: 1, einfach: true, sauce: true, teile: [{ z: 'tomate', art: 'roh', stuecke: 5 }] },
-  crudites: { name: 'Crudités du Jardin', zusatz: 'Karotte und Gurke, roh, mit Dressing', preis: 26, ab: 1, einfach: true, sauce: true, turm: 0.17, teile: [{ z: 'karotte', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 4 }] },
-  salat: { name: 'Salade Élégante', zusatz: 'mit Tomate, Gurke und Dressing', preis: 26, ab: 1, einfach: true, sauce: true, turm: 0.19, teile: [{ z: 'tomate', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 5 }] },
-  steak_karotte: { name: 'Steak Royal', zusatz: 'an gekochten Karotten', preis: 46, ab: 2, sauce: true, turm: 0.14, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'karotte', art: 'gekocht', stuecke: 5 }] },
-  eintopf: { name: 'Pot-au-feu 1897', zusatz: 'Karotte, Kartoffel und Zwiebel aus einem Topf', preis: 34, ab: 2, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'karotte', art: 'gekocht', stuecke: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 4 }, { z: 'zwiebel', art: 'gekocht', stuecke: 3 }] },
-  pfanne: { name: 'Poêlée Grand-mère', zusatz: 'Kartoffel, Karotte und Zwiebel gebraten', preis: 36, ab: 3, sauce: false, zeit: 1.2, turm: 0.19, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 4 }, { z: 'karotte', art: 'gebraten', stuecke: 4 }, { z: 'zwiebel', art: 'gebraten', stuecke: 3 }] },
-  tatar: { name: 'Tartare 1897', zusatz: 'rohes Steak, klein gehackt, mit Zwiebel', preis: 52, ab: 4, sauce: false, turm: 0.145, teile: [{ z: 'steak', art: 'roh', stuecke: 8, hoechst: 0.25 }, { z: 'zwiebel', art: 'roh', stuecke: 4 }] },
-  frites: { name: 'Steak Frites', zusatz: 'mit einem Berg Pommes', preis: 58, ab: 2, braucht: 'fritteuse', sauce: true, zeit: 1.15, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 10, hoechst: 0.2 }] },
-  suppe: { name: 'Potage Rouge', zusatz: 'Tomate, Karotte und Zwiebel aus dem Topf', preis: 38, ab: 6, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'karotte', art: 'gekocht', stuecke: 3 }, { z: 'zwiebel', art: 'gekocht', stuecke: 2 }] },
+  steak_kartoffel: { name: 'Steak Muncler', zusatz: 'mit Bratkartoffeln und Sauce', preis: 120, ab: 1, einfach: true, sauce: true, turm: 0.18, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 4 }] },
+  steak_nature: { name: 'Steak Nature', zusatz: 'nur das Steak, mit Sauce', preis: 85, ab: 1, einfach: true, sauce: true, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }] },
+  pommes: { name: 'Pommes Dorées', zusatz: 'goldene Bratkartoffeln mit Sauce', preis: 60, ab: 1, einfach: true, sauce: true, turm: 0.15, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 5 }] },
+  tomaten: { name: 'Tomates Simples', zusatz: 'Tomate in Scheiben, mit Dressing', preis: 50, ab: 1, einfach: true, sauce: true, teile: [{ z: 'tomate', art: 'roh', stuecke: 5 }] },
+  crudites: { name: 'Crudités du Jardin', zusatz: 'Karotte und Gurke, roh, mit Dressing', preis: 65, ab: 1, einfach: true, sauce: true, turm: 0.17, teile: [{ z: 'karotte', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 4 }] },
+  salat: { name: 'Salade Élégante', zusatz: 'mit Tomate, Gurke und Dressing', preis: 65, ab: 1, einfach: true, sauce: true, turm: 0.19, teile: [{ z: 'tomate', art: 'roh', stuecke: 4 }, { z: 'gurke', art: 'roh', stuecke: 5 }] },
+  steak_karotte: { name: 'Steak Royal', zusatz: 'an gekochten Karotten', preis: 115, ab: 2, sauce: true, turm: 0.14, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'karotte', art: 'gekocht', stuecke: 5 }] },
+  eintopf: { name: 'Pot-au-feu 1897', zusatz: 'Karotte, Kartoffel und Zwiebel aus einem Topf', preis: 85, ab: 2, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'karotte', art: 'gekocht', stuecke: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 4 }, { z: 'zwiebel', art: 'gekocht', stuecke: 3 }] },
+  pfanne: { name: 'Poêlée Grand-mère', zusatz: 'Kartoffel, Karotte und Zwiebel gebraten', preis: 90, ab: 3, sauce: false, zeit: 1.2, turm: 0.19, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 4 }, { z: 'karotte', art: 'gebraten', stuecke: 4 }, { z: 'zwiebel', art: 'gebraten', stuecke: 3 }] },
+  tatar: { name: 'Tartare 1897', zusatz: 'rohes Steak, klein gehackt, mit Zwiebel', preis: 130, ab: 4, sauce: false, turm: 0.145, teile: [{ z: 'steak', art: 'roh', stuecke: 8, hoechst: 0.25 }, { z: 'zwiebel', art: 'roh', stuecke: 4 }] },
+  frites: { name: 'Steak Frites', zusatz: 'mit einem Berg Pommes', preis: 145, ab: 2, braucht: 'fritteuse', sauce: true, zeit: 1.15, teile: [{ z: 'steak', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 10, hoechst: 0.2 }] },
+  suppe: { name: 'Potage Rouge', zusatz: 'Tomate, Karotte und Zwiebel aus dem Topf', preis: 95, ab: 6, sauce: false, salz: true, zeit: 1.25, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'karotte', art: 'gekocht', stuecke: 3 }, { z: 'zwiebel', art: 'gekocht', stuecke: 2 }] },
   // Letzte Ausfahrt (Raststätte): wenig Geld, wenig Schritte. Ketchup statt Sauce
   schnipo: { ort: 'ausfahrt', name: 'Schnitzel mit Pommes', zusatz: 'paniert, mit einem Schnitz Zitrone', preis: 17, ab: 1, sauce: false, teile: [{ z: 'schnitzel', art: 'gebraten', stuecke: 1 }, { z: 'kartoffel', art: 'gebraten', stuecke: 6, hoechst: 0.3 }, { z: 'zitrone', art: 'roh', stuecke: 1 }] },
   portion: { ort: 'ausfahrt', name: 'Portion Pommes', zusatz: 'mit Ketchup', preis: 9, ab: 1, sauce: true, teile: [{ z: 'kartoffel', art: 'gebraten', stuecke: 8, hoechst: 0.25 }] },
@@ -83,16 +83,16 @@ export const GERICHTE = {
   menu2: { ort: 'mensa', name: 'Menü 2', zusatz: 'Penne mit Tomatensauce und Reibkäse', preis: 8, ab: 2, sauce: true, kaese: 3, teile: [{ z: 'penne', art: 'gekocht', stuecke: 6, mind: 4 }] },
   // Goldener Ochsen: Die Rösti entsteht in der Pfanne aus klein geschnittener Kartoffel (ZUTATEN.roesti.aus). Die Magronen kommen als Handvoll aus der Dose:
   // Da wird gezählt (mind), nicht geschnitten
-  roestiwurst: { ort: 'ochsen', name: 'Rösti mit Bratwurst', zusatz: 'und Zwiebelsauce', preis: 22, ab: 1, sauce: true, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'wurst', art: 'gebraten', stuecke: 1 }] },
-  roestinature: { ort: 'ochsen', name: 'Rösti nature', zusatz: 'golden, mit Zwiebelsauce', preis: 14, ab: 1, sauce: true, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }] },
+  roestiwurst: { ort: 'ochsen', name: 'Rösti mit Bratwurst', zusatz: 'und Zwiebelsauce', preis: 36, ab: 1, sauce: true, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'wurst', art: 'gebraten', stuecke: 1 }] },
+  roestinature: { ort: 'ochsen', name: 'Rösti nature', zusatz: 'golden, mit Zwiebelsauce', preis: 26, ab: 1, sauce: true, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }] },
   // Berghütte: Das Fondue kommt nicht auf einen Teller, sondern im Caquelon an den Tisch (caquelon), ein Topf für zwei
-  roestiei: { ort: 'huette', name: 'Rösti mit Spiegelei', zusatz: 'vom Holzofen', preis: 21, ab: 1, sauce: false, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'spiegelei', art: 'gebraten', stuecke: 1 }] },
-  fondue: { ort: 'huette', name: 'Käsefondue', zusatz: 'für zwei, mit Brotwürfeln', preis: 58, ab: 2, sauce: false, caquelon: true, zeit: 1.2, teile: [{ z: 'kaese', art: 'gekocht', stuecke: 6, hoechst: 0.3 }, { z: 'brot', art: 'roh', stuecke: 4, hoechst: 0.4 }] },
-  magronen: { ort: 'ochsen', name: 'Älplermagronen', zusatz: 'Magronen und Kartoffel aus einem Topf, mit Apfelmus', preis: 19, ab: 2, sauce: false, zeit: 1.15, teile: [{ z: 'hoernli', art: 'gekocht', stuecke: 1, mind: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 3 }, { z: 'apfelmus', art: 'roh', stuecke: 1 }] },
+  roestiei: { ort: 'huette', name: 'Rösti mit Spiegelei', zusatz: 'vom Holzofen', preis: 38, ab: 1, sauce: false, zeit: 1.1, teile: [{ z: 'roesti', art: 'gebraten', stuecke: 1 }, { z: 'spiegelei', art: 'gebraten', stuecke: 1 }] },
+  fondue: { ort: 'huette', name: 'Käsefondue', zusatz: 'für zwei, mit Brotwürfeln', preis: 92, ab: 2, sauce: false, caquelon: true, zeit: 1.2, teile: [{ z: 'kaese', art: 'gekocht', stuecke: 6, hoechst: 0.3 }, { z: 'brot', art: 'roh', stuecke: 4, hoechst: 0.4 }] },
+  magronen: { ort: 'ochsen', name: 'Älplermagronen', zusatz: 'Magronen und Kartoffel aus einem Topf, mit Apfelmus', preis: 32, ab: 2, sauce: false, zeit: 1.15, teile: [{ z: 'hoernli', art: 'gekocht', stuecke: 1, mind: 4 }, { z: 'kartoffel', art: 'gekocht', stuecke: 3 }, { z: 'apfelmus', art: 'roh', stuecke: 1 }] },
   // Speisewagen: Die Suppe kommt aus dem Topf in den Teller und muss voll am Tisch ankommen (pegel, fahrt.js). Zur Torte gehört ein Kaffee aus der Kanne
-  tomatensuppe: { ort: 'zug', name: 'Tomatensuppe', zusatz: 'mit Brötli', preis: 16, ab: 1, sauce: false, salz: true, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'broetli', art: 'roh', stuecke: 1 }] },
-  schoggitorte: { ort: 'zug', name: 'Schokoladentorte', zusatz: 'ein Stück, mit Kaffee', preis: 14, ab: 2, sauce: false, teile: [{ z: 'torte', art: 'roh', stuecke: 1 }] },
-  carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
+  tomatensuppe: { ort: 'zug', name: 'Tomatensuppe', zusatz: 'mit Brötli', preis: 48, ab: 1, sauce: false, salz: true, teile: [{ z: 'tomate', art: 'gekocht', stuecke: 4 }, { z: 'broetli', art: 'roh', stuecke: 1 }] },
+  schoggitorte: { ort: 'zug', name: 'Schokoladentorte', zusatz: 'ein Stück, mit Kaffee', preis: 42, ab: 2, sauce: false, teile: [{ z: 'torte', art: 'roh', stuecke: 1 }] },
+  carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 110, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
 // ---------- Feilschen (feilschen.js) ----------
@@ -202,12 +202,12 @@ export const KARTE = { gross: [0, 3, 4, 5], einfach: 2 };
 // Geräte kauft man nach dem Abend mit dem verdienten Geld (z.kasse, z.besitz). Jedes nimmt einen Handgriff ab und hat eine Macke.
 // Ein Gericht mit «braucht» kommt erst auf die Karte, wenn das Gerät in der Küche steht.
 export const GERAETE = {
-  kiste: { name: 'Hummerkiste', preis: 240, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.' },
-  hobel: { name: 'Trüffelhobel', preis: 180, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
+  kiste: { name: 'Hummerkiste', preis: 240, lohnt: true, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.' },
+  hobel: { name: 'Trüffelhobel', preis: 180, lohnt: true, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
   wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
   spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
-  schneider: { name: 'Schneidemaschine', preis: 380, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
-  fritteuse: { name: 'Fritteuse', preis: 450, text: 'Kartoffeln in den Korb, kein Wenden mehr. Sie klingelt, wenn sie fertig ist.', macke: 'Vergisst man sie, brennt das Fett.', bringt: 'frites' },
+  schneider: { name: 'Schneidemaschine', preis: 380, lohnt: true, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
+  fritteuse: { name: 'Fritteuse', preis: 450, lohnt: true, text: 'Kartoffeln in den Korb, kein Wenden mehr. Sie klingelt, wenn sie fertig ist.', macke: 'Vergisst man sie, brennt das Fett.', bringt: 'frites' },
   spueler: { name: 'Geschirrspüler', preis: 600, text: 'Schmutzige Teller hinein, nach 20 Sekunden sind sie sauber.', macke: 'Über die offene Klappe stolpert, wer rennt.' },
 };
 // fritteuse: braun = Sekunden je Bräunungsstufe (golden ab 0.6, schwarz ab 1.65), kern = so viel schneller gart es als in der Pfanne, brand = ab dieser Bräune brennt das Fett,
@@ -385,15 +385,15 @@ export const KAFFEE = {
 // ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------
 // Jeder Ort der Laufbahn ausser der Raststätte gehört noch jemandem, und der will Geld sehen: Franken aus der gemeinsamen Kasse, bezahlt wird in der Lagerhalle (anzahlung.js)
 export const ANZAHLUNG = { chilbi: 300, mensa: 700, ochsen: 1400, huette: 2500, hochzeit: 4000, zug: 6000, cuisine: 10000 };
-/** Wem der Ort bis dahin gehört. figur: sein Gesicht (figuren.js), will: steht auf dem Zettel an der Postkarte, danke: sagt er, sobald bezahlt ist, der: der Ort mit Artikel, für ganze Sätze, kurz: wo der Platz knapp ist (in der Uhr) */
+/** Wem der Ort bis dahin gehört. rest: So viel vom Geld hat er noch dabei, wenn er am ersten Abend selbst essen kommt, weg: wo der Rest ist (feilschen.js). figur: sein Gesicht (figuren.js), will: steht auf dem Zettel an der Postkarte, danke: sagt er, sobald bezahlt ist, der: der Ort mit Artikel, für ganze Sätze, kurz: wo der Platz knapp ist (in der Uhr) */
 export const WIRTE = {
   chilbi: { der: 'die Chilbi', name: 'Tuba-Toni', figur: 'tubist', will: 'Den Wurstwagen gibt es zum Preis einer neuen Tuba. In der alten steckt seit Samstag eine Bratwurst.', danke: 'Die neue Tuba ist bestellt! Die alte bekommt ihr dazu. Samt Wurst.' },
   mensa: { der: 'die Mensa', name: 'Abwart Hugentobler', figur: 'abwart', will: 'Kaution für die drei Kessel. Beim letzten Küchenteam waren es am Schluss noch zwei.', danke: 'Drei Kessel, drei Deckel. Ich habe sie gezählt, nummeriert und fotografiert.' },
-  ochsen: { der: 'der Goldene Ochsen', kurz: 'Ochsen', name: 'Mutter Brechbühl', figur: 'stammkundin', will: 'Die Küche bekommt ihr, sobald der Bierdeckel meines Sohnes bezahlt ist. Er läuft seit 1987.', danke: 'Der Deckel ist bezahlt! Mein Sohn hat zur Feier gleich einen neuen angefangen.' },
-  huette: { der: 'die Berghütte', name: 'Trumpf-Rösli', figur: 'jasserin', will: 'Die Hütte habe ich beim Jassen gewonnen. Den Schlüssel gebe ich euch. Über das Schloss reden wir noch.', danke: 'Da ist der Schlüssel. Wenn er klemmt: Ich bin immer durchs Fenster.' },
+  ochsen: { der: 'der Goldene Ochsen', kurz: 'Ochsen', name: 'Mutter Brechbühl', figur: 'stammkundin', rest: 0.6, weg: 'Den Rest hat schon der Sohn.', will: 'Die Küche bekommt ihr, sobald der Bierdeckel meines Sohnes bezahlt ist. Er läuft seit 1987.', danke: 'Der Deckel ist bezahlt! Mein Sohn hat zur Feier gleich einen neuen angefangen.' },
+  huette: { der: 'die Berghütte', name: 'Trumpf-Rösli', figur: 'jasserin', rest: 0.5, weg: 'Die andere Hälfte ist schon verjasst.', will: 'Die Hütte habe ich beim Jassen gewonnen. Den Schlüssel gebe ich euch. Über das Schloss reden wir noch.', danke: 'Da ist der Schlüssel. Wenn er klemmt: Ich bin immer durchs Fenster.' },
   hochzeit: { der: 'die Hochzeit am See', kurz: 'Hochzeit', name: 'Brautmutter Rosmarie', figur: 'brautmutter', will: 'Kaution auf die Torte, und zwar bar. Handschlag nehme ich keinen, ich habe eure Hände gesehen.', danke: 'Es stimmt, ich habe zweimal gezählt. Und jetzt: Hände waschen. Alle.' },
-  zug: { der: 'der Speisewagen', name: 'Kondukteur Pünktli', figur: 'kondukteur', will: 'Ein Kollektivbillett samt Küche. Ein Retourbillett hat noch niemand verlangt.', danke: 'Billett geknipst. Einsteigen, Türen schliessen, Suppe festhalten.' },
-  cuisine: { der: 'die Muncler Cuisine', kurz: 'Cuisine', name: 'Amalie Muncler', figur: 'reisende', will: 'Der Lohn, den der alte Küchenstab nie bekam. Dafür gehören euch die Schürzen. Die meisten sind gewaschen.', danke: 'Das Haus gehört euch. Der Schlüssel liegt unter der goldenen Ente. Sie beisst.' },
+  zug: { der: 'der Speisewagen', name: 'Kondukteur Pünktli', figur: 'kondukteur', rest: 0.4, weg: 'Der Rest ist jetzt eine sehr genaue Uhr.', will: 'Ein Kollektivbillett samt Küche. Ein Retourbillett hat noch niemand verlangt.', danke: 'Billett geknipst. Einsteigen, Türen schliessen, Suppe festhalten.' },
+  cuisine: { der: 'die Muncler Cuisine', kurz: 'Cuisine', name: 'Amalie Muncler', figur: 'reisende', rest: 0.3, weg: 'Der Rest hängt schon als Kronleuchter im Saal.', will: 'Der Lohn, den der alte Küchenstab nie bekam. Dafür gehören euch die Schürzen. Die meisten sind gewaschen.', danke: 'Das Haus gehört euch. Der Schlüssel liegt unter der goldenen Ente. Sie beisst.' },
 };
 
 // ---------- Die Zeitung am Morgen danach ----------

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { ANZAHLUNG, FEILSCHEN as F, WIRTE, GERICHTE } from '../src/gemeinsam/daten.js';
 import { LEITER, FINALE, regeln } from '../src/gemeinsam/orte/index.js';
-import { ersteStufe } from '../src/gemeinsam/anzahlung.js';
+import { ersteStufe, wirtGeld } from '../src/gemeinsam/anzahlung.js';
 import { amOrt } from '../src/gemeinsam/grundriss.js';
 import { feilTun, teurer } from '../src/gemeinsam/feilschen.js';
 import { Anfaenger } from './hilfe/roboter.mjs';
@@ -23,7 +23,7 @@ const wo = (g) => (g.schiene && !g.sitzt ? g.platz : g.tisch), klack = (x, g) =>
 test('Wer zahlt, bekommt am ersten Abend Besuch: als Zweiter, genau einmal, mit eurem Geld in der Tasche', () => {
   for (const ort of ['chilbi', 'mensa', 'ochsen', 'huette', FINALE]) {
     const x = bezahlt(ort); assert.equal(x.z.wirt, ort); assert.equal(x.z.kasse, 0); los(x); assert.equal(x.z.ort, ort); for (const [i, o] of Object.entries(x.z.gaeste)) void i, void o; let da = 0, vorher = 0;
-    for (let i = 0; i < 30 * 260 && x.z.phase === 'abend' && !da; i++) { x.k.schritt(DT); da = x.e('wirt').length; if (!da) vorher = x.k.zahlen.gaeste || 0; } assert.equal(da, 1, ort + ': er kommt'); assert.ok(vorher >= 1 && vorher <= 4, `${ort}: vor ihm waren ${vorher} da`); const g = Object.values(x.z.gaeste).find((o) => o.wirt); assert.deepEqual([g.name, g.figur, g.wirt], [WIRTE[ort].name, WIRTE[ort].figur, ANZAHLUNG[ort]]); assert.equal(x.z.wirt, null); assert.equal(x.e('wirt')[0].geld, ANZAHLUNG[ort]);
+    for (let i = 0; i < 30 * 260 && x.z.phase === 'abend' && !da; i++) { x.k.schritt(DT); da = x.e('wirt').length; if (!da) vorher = x.k.zahlen.gaeste || 0; } assert.equal(da, 1, ort + ': er kommt'); assert.ok(vorher >= 1 && vorher <= 4, `${ort}: vor ihm waren ${vorher} da`); const g = Object.values(x.z.gaeste).find((o) => o.wirt); assert.deepEqual([g.name, g.figur, g.wirt], [WIRTE[ort].name, WIRTE[ort].figur, wirtGeld(ort)]); assert.equal(x.z.wirt, null); assert.equal(x.e('wirt')[0].geld, wirtGeld(ort));
     for (let i = 0; i < 30 * 60 && x.z.phase === 'abend'; i++) x.k.schritt(DT); assert.equal(x.e('wirt').length, 1, ort + ': nur einmal');
   } amOrt(FINALE);
 });
@@ -33,7 +33,7 @@ test('Ohne Anzahlung kommt er nicht, auch nicht im freien Spiel oder am zweiten 
 });
 test('Sechs Mal «Teurer!», und die ganze Anzahlung ist wieder da; mehr hat er nicht', () => {
   for (const ort of ['chilbi', 'ochsen']) {
-    const x = los(bezahlt(ort)), g = bisTeller(x); assert.ok(g, ort); const f = g.feil, preise = [f.preis]; f.nerven = 99; f.seit = 1e9; assert.equal(f.tasche, ANZAHLUNG[ort]); assert.ok(f.preis <= 40); for (let i = 0; i < 9 && g.feil; i++) { const sagt = teurer(x.z, f); f.seit = x.z.t - 0.1; klack(x, g); preise.push(f.preis); assert.equal(f.preis, sagt); assert.ok(f.preis <= ANZAHLUNG[ort]); } assert.equal(g.gezahlt, ANZAHLUNG[ort], preise.join(' ')); assert.ok(preise.length - 1 >= F.wirt.stufen - 1 && preise.length - 1 <= F.wirt.stufen + 1, preise.join(' ')); const v = x.e('verkauft').at(-1); assert.deepEqual([v.n, v.wirt], [ANZAHLUNG[ort], ANZAHLUNG[ort]]); assert.equal(x.k.teuerster.wirt, ANZAHLUNG[ort]);
+    const x = los(bezahlt(ort)), g = bisTeller(x); assert.ok(g, ort); const f = g.feil, preise = [f.preis]; f.nerven = 99; f.seit = 1e9; const hat = wirtGeld(ort); assert.equal(f.tasche, hat); assert.ok(hat <= ANZAHLUNG[ort] && hat >= ANZAHLUNG[ort] * 0.25 && f.preis < hat / 4); for (let i = 0; i < 9 && g.feil; i++) { const sagt = teurer(x.z, f); f.seit = x.z.t - 0.1; klack(x, g); preise.push(f.preis); assert.equal(f.preis, sagt); assert.ok(f.preis <= hat); } assert.equal(g.gezahlt, hat, preise.join(' ')); assert.ok(preise.length - 1 >= F.wirt.stufen - 1 && preise.length - 1 <= F.wirt.stufen + 1, preise.join(' ')); const v = x.e('verkauft').at(-1); assert.deepEqual([v.n, v.wirt], [hat, hat]); assert.equal(x.k.teuerster.wirt, hat);
   } amOrt(FINALE);
 });
 test('Fällt er um, weiss er von nichts mehr: Der Preis fängt unten an, und nach dem dritten Mal geht er heim, samt Geld', () => {

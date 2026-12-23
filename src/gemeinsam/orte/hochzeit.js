@@ -89,7 +89,7 @@ const DATEN = {
     sicht: 1.9,      // die Braut sieht eine Lücke, die ihr höchstens so weit (im Bogenmass) abgewandt ist
     stuecke: [0, 8, 10, 12, 12], schnittMin: 0.16, gleich: 0.3, klein: 0.55, gross: 1.6,      // so viele Stücke; ein Stück gilt als schön, wenn es höchstens 30 % vom Mass abweicht
     stueck: 9, stueckSchoen: 3, stueckKlein: 4, aufsTablett: 4, geduldTorte: 85,
-    pauschale: 60, ende: 7,      // Franken, wenn alle ihre Torte haben; Sekunden bis zur Zeitung
+    pauschale: 900, ende: 7,      // Franken von der Brautmutter, wenn alle ihre Torte haben, bei fünf Sternen (sonst entsprechend weniger); Sekunden bis zur Zeitung
     // Wackeln (rechnet der Browser dessen, der trägt): Feder, Dämpfung, wie stark Beschleunigung kippt (schub), ab welcher Neigung etwas rutscht.
     // schwelle und wirbel: so hoch schlägt es für sich allein aus, wenn man über ein Kabel fährt oder herumgewirbelt wird. stuetze: Steht ein
     // zweiter Koch so nah (nah) beim Rolltisch, wackelt die Torte um diesen Faktor weniger. tempo: Mit dem Rolltisch geht man langsamer

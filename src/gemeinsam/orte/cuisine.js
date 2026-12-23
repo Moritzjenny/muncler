@@ -11,6 +11,7 @@ export const CUISINE = {
   ankunft: 'Muncler Cuisine, seit 1897. Gestern hat der ganze Küchenstab gekündigt. Heute sind wir dran: fünf Sterne, null Erfahrung.',
   abschied: null, zurueck: false, weiter: null,
   farben: { smaragd: 0x104f35, gold: 0xe3ac3c, burgunder: 0x941f2b, porzellan: 0xfff0cd, nussbaum: 0x60331f, nacht: 0x263054 },
+  daten: { FEILSCHEN: { wucht: [70, 420] } },      // ein Teller kostet hier so viel wie an der Raststätte die halbe Speisekarte
   gaeste: GAESTE,
   gerichte: null,                 // stehen in GERICHTE in daten.js
 };

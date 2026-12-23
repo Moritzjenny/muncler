@@ -42,6 +42,7 @@ test('Allererste Schicht: Eine falsch gelieferte Kiste kommt, geht von selbst au
 });
 test('Ab der zweiten Schicht gehört er einem oder nicht', () => {
   const ohne = kueche({ stufe: 2, geraete: [] }); assert.equal(hatHummer(ohne.z), false); assert.equal(steht(ohne.z, 'luxus'), false); laufe(ohne.k, 20); assert.equal(ohne.e('lieferung').length, 0); const mit = kueche({ stufe: 2 }); assert.ok(hatHummer(mit.z) && hummerDaheim(mit.z) && steht(mit.z, 'luxus'));
+  { const alt = kueche({ stufe: 4, geraete: [] }); assert.equal(alt.z.leih, false, 'später nicht mehr'); alt.k.ausstatten({ neuling: true }); alt.k.beenden(false); alt.k.befehl('p0', { t: 'start' }); assert.ok(alt.z.leih && alt.z.hummer.kiste > 0, 'wer ihn noch nie hatte, bekommt ihn einmal'); alt.k.beenden(false); alt.k.befehl('p0', { t: 'start' }); assert.equal(alt.z.leih, false, 'aber nur einmal'); }
   const eigen = kueche({ stufe: 1 }); assert.equal(eigen.z.leih, false, 'wer schon einen hat, bekommt keinen zweiten'); for (const id of Object.values(PROBEN).map((p) => p.id)) { const p = kueche({ ort: id, abend: 1, geraete: ['kiste', 'hobel'] }); assert.equal(hatHummer(p.z), false, id); assert.equal(trueffelMal(p.z, scheiben('kartoffel', 8, 2.2)), 1); } amOrt(FINALE);
 });
 test('Er frisst in acht Bissen, und mit jedem wird der Teller teurer; ist er leer, steht der Gast wieder am Anfang, und der Hummer läuft heim', () => {

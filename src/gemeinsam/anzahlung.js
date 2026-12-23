@@ -1,11 +1,13 @@
 // Anzahlungen: Jeder Ort der Laufbahn ausser der Raststätte kostet Geld aus der gemeinsamen Kasse, und erst dann geht es dorthin weiter (Preise und Verpächter: ANZAHLUNG und WIRTE in daten.js).
 // Zustand: z.bezahlt, die Orte, die euch gehören (die Raststätte immer). Bezahlt wird in der Lagerhalle mit { t: 'anzahlen', ort } (lager.js), und die Reihenfolge ist frei.
 // Die Laufbahn hängt am Geld: Nach dem letzten Abend eines Orts geht es an den nächsten, der euch gehört. Gehört euch keiner weiter oben, bleibt ihr, wo ihr seid, und die Abende zählen dort weiter.
-import { ANZAHLUNG } from './daten.js';
+import { ANZAHLUNG, WIRTE } from './daten.js';
 import { LEITER, stufe, naechsteStufe } from './orte/index.js';
 
 /** So viel kostet dieser Ort. 0: Er ist nicht zu haben (die Raststätte gehört euch schon, der Rest ist kein Ort der Laufbahn) */
 export const preis = (ort) => (typeof ort === 'string' && Object.hasOwn(ANZAHLUNG, ort) && LEITER.some((o) => o.id === ort && o.gebaut) ? ANZAHLUNG[ort] : 0);
+/** So viel davon hat der Verpächter noch dabei, wenn er am ersten Abend essen kommt (WIRTE: rest): Den Rest hat er schon ausgegeben (weg) */
+export const wirtGeld = (ort) => Math.round((ANZAHLUNG[ort] * (WIRTE[ort]?.rest ?? 1)) / 10) * 10;
 /** Eine Liste von Orten, sauber und in der Reihenfolge der Laufbahn. Die Raststätte gehört immer dazu */
 export const eigene = (l) => LEITER.filter((o, i) => !i || (Array.isArray(l) && l.includes(o.id))).map((o) => o.id);
 export const gehoert = (z, ort) => eigene(z.bezahlt).includes(ort);
