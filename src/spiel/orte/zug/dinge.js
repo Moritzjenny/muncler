@@ -3,6 +3,7 @@
 import { Group, Mesh, SphereGeometry } from 'three';
 import { stoff } from '../../../gemeinsam/bau.js';
 import { TORTE } from '../../../gemeinsam/form.js';
+import { TEIG2, CREME, KIRSCHE } from './zier.js';
 import { bauen, glas } from '../../stoffe.js';
 import { ding } from '../../edel/dinge.js';
 import { kaffeetasse } from '../../geraete.js';
@@ -12,7 +13,7 @@ FEST_HAND.kanne = 'kaffee';      // Ich-Sicht: Die Kanne hält man in der Faust 
 
 const P2 = Math.PI / 2, GRAD = Math.PI / 180;
 const ROT = stoff(0xff5a2a, { leucht: 1.5 });
-const GLASUR = stoff(0x3a1f14, { art: 'glanz' }), TEIG = stoff(0x6a3a22), TEIG2 = stoff(0x7c4628), CREME = stoff(0xf3dcb8, { art: 'glanz' }), KIRSCHE = stoff(0xc3243a, { art: 'glanz' });
+const GLASUR = stoff(0x3a1f14, { art: 'glanz' }), TEIG = stoff(0x6a3a22);
 
 /** Die Kaffeekanne: bauchig, aus Stahl mit Messing, Deckel zu. Steht auf y = 0, der Ausguss zeigt nach −x, der Griff nach +x. HOCH: so hoch liegt die Mündung des Ausgusses */
 export const KANNE = { hoch: 0.2, aus: 0.135 };

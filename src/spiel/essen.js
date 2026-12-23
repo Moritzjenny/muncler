@@ -1,7 +1,7 @@
 // So sehen Zutaten, Sauce und Petersilie aus. Die Form kommt aus form.js, hier kommen Farbe, Bräune und Muster dazu.
 import { raumlicht } from './licht.js';
 import { BufferGeometry, BufferAttribute, Mesh, Group, MeshPhongMaterial, InstancedMesh, IcosahedronGeometry, Matrix4, Color, Object3D, MeshLambertMaterial, DoubleSide, Quaternion } from 'three';
-import { koerper, braunVon, SCHNITT, massstab, RIESE } from '../gemeinsam/form.js';
+import { koerper, braunVon, SCHNITT, massstab, RIESE, TORTE_GRAD } from '../gemeinsam/form.js';
 import { ZUTATEN, RIESIG } from '../gemeinsam/daten.js';
 import { DRECK_GITTER } from '../gemeinsam/sicht.js';
 import { bauen } from './stoffe.js';
@@ -16,6 +16,7 @@ import { krebsSitz } from '../gemeinsam/luxus.js';
 import { pfefferBild } from './muehlenbild.js';
 import { Hummer } from './figuren.js';
 import { caquelon, brotkorb, kaesefluss, rechaud, fonduegabel, CAQUELON, RECHAUD, KORB } from './orte/huette/dinge.js';      // Berghütte
+import { tortenzier } from './orte/zug/zier.js';
 
 const TYP = { steak: 1, kartoffel: 2, karotte: 3, tomate: 4, gurke: 5, zwiebel: 6 };      // was hier fehlt (Schnitzel, Wurst …), hat kein eigenes Muster: nur Farbe und Bräune
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -90,6 +91,7 @@ export function stueckNetz(st, teilen = false) {
   const m = new Mesh(geteilt && rohBlank(st) ? roheForm(E, st, k) : farbForm(E, geteilt), ESSEN); m.castShadow = m.receiveShadow = true; m.userData = { k, schluessel: k.schluessel, ecken: geteilt ? E : null };
   if (!st.s.length && ['karotte', 'tomate'].includes(st.z)) { const a = st.z === 'karotte' ? anhang('karotte', (b) => gruenzeug(b)) : anhang('tomate', (b) => stern(b)), g = massstab(st.v); a.scale.setScalar(g); if (st.z === 'karotte') a.position.x = 0.155 * [1, 0.9, 1.1][st.v % RIESE] * g; else a.position.y = 0.066 * g; m.add(a); }
   if (st.z === 'spiegelei') m.add(anhang(st.v ? 'dotterKaputt' : 'dotter', (b) => dotter(b, st.v)));      // Berghütte: das Gelbe sitzt auf dem Eiweiss; ist es geplatzt, läuft es breit, und es liegt Schale darin
+  if (st.z === 'torte') { const g = !st.s.length ? TORTE_GRAD : Math.max(2, Math.round((Math.atan2(-st.s[0], st.s[2]) * 180) / Math.PI + TORTE_GRAD / 2)); m.add(anhang('torte' + g, (b) => tortenzier(b, g))); }      // Speisewagen: So breit ist das Stück, das man abgeschnitten hat
   if (!st.s.length && MODELLE[st.z]) m.add((m.userData.modell = MODELLE[st.z]()));
   faerben(m, st); return m;
 }
