@@ -956,7 +956,7 @@ export class Kueche {
   }
   servieren(g, s) {
     const t = s.hand; s.hand = null; this.neu('sp/' + s.id); g.teller = t; g.zustand = 'schaut'; g.makel = makel(t, g, this.hat('dunkel')); luxusMakel(this, g, t); g.erfuellt = !!g.makel.wunsch?.ok; this.neu('gaeste/' + g.id); this.zaehle(s.id, 'serviert'); if (g.erfuellt) this.zaehle(t.von ?? s.id, 'erfuellt');
-    const offen = g.makel.filter((m) => m.sichtbar).sort((a, b) => GEWICHT[b.art] - GEWICHT[a.art]); g.warten = 2.4; g.kellner = s.id;
+    const offen = g.makel.filter((m) => m.sichtbar && !m.verziehen).sort((a, b) => GEWICHT[b.art] - GEWICHT[a.art]); g.warten = 2.4; g.kellner = s.id;
     this.ereignis('serviert', { g: g.id, wer: s.id, vertuscht: g.makel.filter((m) => !m.sichtbar).map((m) => m.art) }); if (D.STAMM && !g.fest) this.stammMeint(t);
     feilAuf(this, g, offen.length > 0); if (!offen.length) return;
     const frech = g.makel.zumutung, m = (frech && offen.find((o) => o.art === 'fehlt')) || offen[0], M = m.wunsch ? D.WUENSCHE[m.wunsch] : D.MAKEL[m.art], andere = Object.keys(D.MAKEL).filter((a) => a !== 'wunsch' && !offen.some((o) => o.art === a));
@@ -975,7 +975,7 @@ export class Kueche {
     const f = this.fragen[s.id]; if (!f) return; delete this.fragen[s.id]; const g = this.z.gaeste[f.gast]; if (!g || g.zustand !== 'schaut') return;
     g.warten = 1.8; const frech = f.glueck !== undefined, gut = m.i === f.richtig && (!frech || this.r() < f.glueck); this.zaehle(s.id, gut ? 'gelogen' : 'ertappt'); g.mist = !gut;
     if (frech) { if (!gut) { this.ereignis('durchschaut', { g: g.id, wer: s.id }); return this.abgelehnt(g, this.wahl(D.ENTSETZT.nein)); } g.entsetzt = false; for (const x of g.makel) if (x.art === 'fehlt' || x.art === 'falsch') x.verziehen = true; this.neu('gaeste/' + g.id); this.sagt(g, this.wahl(D.ENTSETZT.glaubt).replace('{gericht}', D.GERICHTE[g.gericht].name), 3.5); this.ereignis('ueberzeugt', { g: g.id, wer: s.id, frech: true }); feilAntwort(this, g, true); return; }
-    if (gut) g.makel.find((x) => x.art === f.art).verziehen = true;
+    if (gut) for (const x of g.makel) if (x.art === f.art) { x.verziehen = true; break; }
     this.sagt(g, gut ? this.wahl(D.UEBERZEUGT) : eins(this, D.DURCHSCHAUT), 2.5); this.ereignis(gut ? 'ueberzeugt' : 'durchschaut', { g: g.id, wer: s.id }); feilAntwort(this, g, gut);
   }
   /** Der entsetzte Gast nimmt den Teller nicht an: Er geht, ohne zu zahlen, und der Teller bleibt stehen */

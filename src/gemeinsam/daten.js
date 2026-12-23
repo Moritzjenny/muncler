@@ -140,6 +140,7 @@ export const LUXUS = {
     happen: 8, zuerst: 1.3, pause: [0.7, 3.6], gierig: 0.2, mal: [1, 1.15, 1.35, 1.6, 1.9, 2.3, 2.9, 4], weit: 1.3, kunst: 0.15, kunstMal: 2, geduld: 0.55, laeuft: 1.15, kommt: 6, geht: 14,
     kommtSagt: ['Oh. Der bewegt sich noch.', 'Ist der im Preis inbegriffen?', 'Guten Tag, Herr Hummer.', 'Und wer isst jetzt wen?'], umSagt: ['Habe ich den bestellt?', 'Der war doch eben noch drüben!', 'Ein Hummer. Einfach so.'],
     kindSagt: ['Darf ich ihn behalten?', 'Der hat mich angelacht!', 'Wie heisst er?', 'Der hat Hunger!'],
+    fremdSagt: ['Der sitzt auf meinem Platz.', 'Der gehört hier nicht zum Stammtisch.', 'Hat der auch bestellt?'],
     zwicktSagt: ['AUA! Das lebt ja noch!', 'Frischer geht es nicht. AU!', 'Er hat mich angeschaut. Und dann gebissen!', 'Nehmen Sie den Kellner weg!'],
     leerSagt: ['Da ist ja gar nichts mehr drauf.', 'War das alles?', 'Hat der da eben mein Essen gegessen?', 'Ich nehme das Gleiche. Mit Essen.'],
     kunstSagt: ['Ein leerer Teller! Das ist KUNST!', 'Endlich einer, der weglassen kann!', 'So wenig habe ich noch nie bekommen. Grossartig!'],

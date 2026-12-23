@@ -121,6 +121,7 @@ function leer(k, o) {
 }
 /** Vor ihm steht ein leerer Teller, und er hat immer noch Hunger: Der Teller geht zurück, er wartet auf einen neuen */
 export function hungrig(k, g) {
+  for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); }      // was am alten Teller fehlte, ist gegessen
   const z = k.z, L = zahlen(z).hummer, p = z.gef[g.platz], t = g.teller; delete g.feil; delete g.makel; Object.assign(g, { liegt: 0, teller: null, zustand: 'wartet', warten: 0, geduld: Math.max(g.geduld, g.geduldMax * L.geduld) });
   if (g.schiene && !g.sitzt && p && !p.teller) { p.teller = t; k.neu('gef/' + g.platz); } else k.stapeln(1); k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(L.leerSagt), 3.4);
 }
@@ -159,6 +160,7 @@ export function luxusSchritt(k, dt) {
   if (h.kiste > 0) return kiste(k, L);
   let da = false; if (h.getragen) for (const o of tellerliste(k)) if (o.t.krebs) { if (da) { delete o.t.krebs; k.neu(o.neu); continue; } da = true; if (z.t >= o.t.krebs.ab) { happen(k, o); if (z.phase !== 'abend') return; break; } k.krebsOrt = o; }      // da: Es gibt nur einen
   for (const s of Object.values(z.sp)) if (!s.da && (s.hand?.art === 'hummer' || s.hand?.krebs)) { if (s.hand.krebs) delete s.hand.krebs; else s.hand = null; k.neu('sp/' + s.id); hinunter(k, s); }
+  for (const g of Object.values(z.gaeste)) if (g.teller?.krebs && !g.feil) { const st = STATIONEN[g.tisch] || g; delete g.teller.krebs; k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(L.fremdSagt), 2.8); hinunter(k, { raum: g.raum, x: st.x, z: st.z }); }      // Am Stammtisch wird nicht gefeilscht, da hat er nichts verloren
   for (const f of k.fluege) if (f.ding.krebs) { delete f.ding.krebs; hinunter(k, f); }      // Wer nicht mehr da ist, hält ihn auch nicht mehr fest, und von einem Teller, der fliegt, fällt er hinunter: Sonst liefe er heim, und dort sässe noch einer
   // Aufpassen, dass er nie verloren geht: Der Teller ist hinuntergefallen oder weg, und niemand hat ihn
   if (h.getragen && !h.an && !da && !k.koeche.some((s) => s.hand?.art === 'hummer') && !k.fluege.some((f) => f.ding.art === 'hummer')) hinunter(k, k.krebsOrt || { raum: 'k', x: 0, z: 0 });
