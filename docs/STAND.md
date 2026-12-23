@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 23.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 24.
 
 | Teil | Stand |
 |---|---|
@@ -16,6 +16,7 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 23.
 | **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19), Versuch 3 «Halten Sie mal!» und Versuch 4 «Das war nur der Zug» (Version 21) | spielbar, von Moritz noch nicht gespielt |
 | **Gekocht wird von Hand** (Version 22): alle Minispiele, immer. Abgekürzt sind nur die Wege | fertig |
 | **Flambierbrenner, Pfeffermühle und Silberhaube** (Version 23): drei neue Geräte, die Teller teurer machen, bis etwas schiefgeht | fertig, von Moritz noch nicht gespielt |
+| **Die ersten Minuten, der Schluss, der Feuerlöscher und sieben Arten umzufallen** (Version 24) | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -36,7 +37,7 @@ Die ersten Minuten, der Schluss und der Feuerlöscher. Regeln: `docs/SPIELREGELN
 - [x] **Umfallen auf sieben Arten:** Brett, Baum, Münze, Nase im Teller, Diva, vor Schreck in die Luft, und als Ballon, dem die Luft ausgeht. Von oben sieht man es im kleinen Bild, denn dort steht die Wand davor
 - [x] **Der letzte Gast nimmt alles,** was auf einem Teller liegt, auch eine rohe Kartoffel, und zahlt das Doppelte. Danach ist sofort Schluss, und bis dahin sagt die Uhr, wer noch da ist
 - [x] **Der Hummer an der Nase:** Wirft man ihn einem Gast ins Gesicht, hält er sich dort fest. Solange sagt der Gast zu allem Ja
-- [x] **Der Feuerlöscher spritzt** auf alles, was im Weg ist: Kollegen, Gäste, Teller
+- [x] **Der Feuerlöscher spritzt** auf alles, was im Weg ist: Kollegen, Gäste, Teller. Wer Schaum im Gesicht hat, sieht den Preis nicht, und «Teurer!» geht trotzdem. Irgendwann rutscht der Schaum
 - [x] Der Reisecar bringt die Männerriege, jeder fällt mit eigenem Spruch um, und ab der Hupe darf man vorkochen
 - [x] Kleine Hilfen: Beim Werfen auf Kollegen hilft das Spiel zielen. Zu grosse Stücke tragen am Schluss ein Schild. Brennt es, lässt man am Löscher alles fallen und hat ihn in der Hand. Beim Feilschen stört kein Pfeil, kein Abfall und keine Kochmütze mehr
 - [x] Speisewagen und Muncler Cuisine kosten weniger, damit die Laufbahn trotz kürzerer Schichten gleich lang bleibt

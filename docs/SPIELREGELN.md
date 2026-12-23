@@ -314,6 +314,7 @@ wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maust
 Auf dem Handy läuft der linke Daumen und der rechte wischt den Blick. Wer hinfällt, sieht die Küche schief vom Boden; wer getragen oder
 geworfen wird, schaut von dort, wo er gerade ist. Man sieht die eigenen Hände und was sie halten. Die andern sehen am Kopf, wohin man
 schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von der Seite, an der man gerade steht.
+Steht ein Kollege zwischen einem und dem Gast, mit dem man feilscht, geht er in diesem Bild in die Knie: Das Gesicht des Gasts bleibt frei.
 
 Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasche Wein, den Hummer, den Flambierbrenner oder einen Kollegen.
 
@@ -351,13 +352,14 @@ Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Kn
   geschnitten (seit Version 15 ohne gestrichelte Linie). Der Griff zeigt immer zu einem hin, von welcher Seite man auch ans Brett tritt.
   Wer mit voller Wucht zuhaut («ZACK!»), dem springt manchmal ein Stück davon (22 %, sobald fünf Stücke daliegen, `SPRUNG`): am ehesten einem Kollegen an den Kopf, sonst in eine
   Pfanne, einen Topf, den Abfalleimer oder auf den Boden. Wer beide Hände frei hat, fängt es.
+  Sind nur noch ein bis drei Stücke zu dick für das Gericht, tragen sie ein Schild: «zu gross» (seit Version 24).
 - **Braten:** Klicken oder tippen wendet ein Stück, Ziehen schiebt es, Schwenken wirft alles hoch (auch daneben). Hitze klein, mittel, gross.
   Die Unterseite sieht man nicht, darum zeigt ein Rand, was zu tun ist: **golden = wenden, rot = gleich schwarz, grün = gar.** Ist alles
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».
   Wenden klappt fast immer (95 bis 100 %): Der Wurf wird vorausgerechnet, bis eine hellere Seite unten liegt. Schwenken bleibt Glückssache.
 - **Kochen:** umrühren und salzen, am Schluss ebenfalls «Herausnehmen». 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
 - **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht. Fertig ist der Teller erst mit «Anrichten fertig» (oder Enter). `Esc`, `E` oder «Zurück»: Man tritt nur zurück, und alles bleibt liegen.
-  Mit dem Saucenspender (gekauft) gibt es ein fünftes Werkzeug: ein Druck, eine Portion.
+  Mit dem Saucenspender (gekauft) gibt es ein fünftes Werkzeug: ein Druck, eine Portion. Nach neunzig Klecksen auf demselben Teller kommt aus der Flasche nur noch ein Geräusch.
   Liegt alles auf dem Teller, was bestellt ist, gilt er auch ohne dieses Minispiel als angerichtet.
   Oben steht, was ihm noch auffallen würde. **Das kostet hier noch nichts**, es zählt erst am Tisch.
 - **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen. Wäscht schon jemand, stellt man ihm sein Geschirr dazu.
