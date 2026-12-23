@@ -183,6 +183,12 @@ test('Mensa: Er sitzt auf dem leeren Tablett des Gasts, und niemand serviert es 
 test('Fallen fünf auf einmal um, steht es in der Zeitung, und wer sich am häufigsten selber serviert, bekommt den Titel', () => {
   const x = kueche(), g = gast(x), { k } = x; schlange(x, 7); k.plan.car = []; hinauf(x, g); k.unter.greift = 1e9; schaut(x, 5); k.befehl('p0', { t: 'buh' }); laufe(x, 2); x.fest.r = 0.1; k.beenden(false); const { zeile, titel } = x.z.ende; assert.ok(H.zeilen.some((f) => zeile === f({ n: 5, geld: 5 * kleingeld(x.z, 5), koch: 'Koch0', gast: g.name })), zeile); assert.equal(titel[0].id, 'selber');
 });
+test('Im Bild: Wer sie bei der falschen Lieferung noch im Fallen erwischt, hat sie nachher auf dem Wagen und nicht darüber', async () => {
+  const { Group } = await import('three'), { Haubenbild } = await import('../src/spiel/haubenbild.js'), still = () => {}; amOrt('ausfahrt'); const z = { ort: 'ausfahrt', haube: { wo: 'wagen' }, dabei: ['haube'], sp: { p0: { id: 'p0', farbe: 0 } }, gaeste: {} };
+  const B = new Haubenbild({ luxus: { wagen: new Group() }, szene: new Group(), gaeste: new Map(), figuren: new Map(), feil: { t: 0 }, eckbild: {}, raum: 'k', zeit: 0, wackel: 0, durch: () => 0, teilchen: { puff: still, sterne: still }, draht: { ton: { klang: still }, ui: {}, ich: { id: 'p0', raum: 'k' } } }), bilder = (n) => { while (n--) B.schritt(1 / 60, z); };
+  B.einrichten(); bilder(1); const H_ = B.daheim, y = H_.position.y; B.ereignis({ e: 'lieferung', was: 'haube', z: 'luxus' }, { z }); bilder(8); assert.ok(H_.position.y > y + 0.5, 'sie fällt noch');
+  z.haube = { wo: 'weg' }; B.ereignis({ e: 'haubeNimmt', wer: 'p0' }, { z }); bilder(1); z.haube = { wo: 'wagen' }; bilder(1); assert.ok(H_.visible); assert.deepEqual([H_.position.y, H_.rotation.x, H_.rotation.z], [y, 0, 0]);
+});
 for (const ort of WAGEN) for (const n of [1, 3]) test(`Der Blechkoch rührt sie nie an und kommt trotzdem durch die Schicht (${ort}, ${n})`, () => {
   const x = kueche({ ort, abend: 2, n, geraete: ['kiste', 'hobel', 'haube'], samen: 23 }), { k, z } = x, l = Array.from({ length: n }, (_, i) => new Anfaenger(k, 'p' + i)); for (let i = 0; i < 30 * 900 && z.phase === 'abend'; i++) { for (const a of l) a.schritt(DT); k.schritt(DT); } assert.equal(z.phase, 'ende'); assert.equal(x.e('selber').length, 0); assert.ok(z.ende.bedient > 0); assert.ok(GERICHTE);
 });
