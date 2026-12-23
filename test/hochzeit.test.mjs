@@ -198,13 +198,13 @@ test('Anschneiden: so viele Schnitte wie Gäste; gleich grosse Stücke geben Tri
   zu(k); tu(k, 'tortenplatz', 'nehmen'); assert.ok(tortig(s.hand)); assert.equal(s.hand.teile.length, F.aufsTablett); assert.equal(T.rest.length, T.n - F.aufsTablett); assert.deepEqual(knoepfe(k, 'tortenplatz'), [], 'mehr als vier haben nicht Platz');
 });
 
-test('Verteilen: Das erste Stück gehört der Braut (ein halber Stern); haben alle Torte, gibt es die Pauschale und das Fest ist aus', () => {
+test('Verteilen: Das erste Stück gehört der Braut (ein halber Stern); haben alle Torte, will die Brautmutter die Rechnung, und danach ist das Fest aus', () => {
   const { k, z, s, F, T, e, wer } = fest(); z.sterne = 8; einzug(k); laufe(k, 6); schneide(k); zu(k); assert.equal(z.sterne, 9); const braut = wer('braut'); let geld = z.geld;
   const reiche = (g) => { if (!tortig(s.hand) || !s.hand.teile.length) tu(k, 'tortenplatz', 'nehmen'); laufe(k, 4, () => { Object.assign(s, { raum: 's', ...neben(g), g: 0 }); return !g.will; }); assert.equal(g.will, null, g.name); assert.equal(g.hat, true); };
   reiche(braut); assert.equal(T.erstes, true); assert.equal(z.sterne, 10); assert.equal(e('stern').at(-1).warum, 'Das erste Stück für die Braut'); assert.equal(z.geld - geld, F.stueck + F.stueckSchoen);
-  for (const g of Object.values(z.gaeste).filter((x) => x.will === 'torte')) reiche(g); assert.equal(Object.values(z.gaeste).filter((g) => g.hat).length, T.n); assert.equal(T.rest.length, 0); laufe(k, 0.2); assert.ok(z.fest.aus > 0); assert.equal(e('prost').length, 1);
-  geld = z.geld; laufe(k, F.ende + 1); assert.equal(z.phase, 'ende'); assert.equal(z.geld - geld, F.pauschale); assert.equal(z.ende.zu, false); assert.equal(z.ende.fest.alle, true); assert.equal(z.ende.fest.krumm, 0); assert.equal(z.ende.zeile, F.zeilen.gut); assert.equal(z.ende.sterne, 10); assert.equal(z.ende.bedient, T.n);
-  assert.ok(z.t < 200, 'wer schnell ist, ist früher fertig');
+  for (const g of Object.values(z.gaeste).filter((x) => x.will === 'torte')) reiche(g); assert.equal(Object.values(z.gaeste).filter((g) => g.hat).length, T.n); assert.equal(T.rest.length, 0); laufe(k, 0.2); assert.equal(z.fest.akt, 4); assert.equal(z.fest.aus, 0); assert.equal(e('prost').length, 1);
+  geld = z.geld; laufe(k, 60); assert.equal(z.phase, 'ende'); assert.equal(z.geld - geld, F.pauschale, 'wer nichts dazuschreibt, bekommt, was abgemacht war'); assert.equal(z.ende.zu, false); assert.equal(z.ende.fest.alle, true); assert.equal(z.ende.fest.krumm, 0); assert.equal(z.ende.zeile, F.zeilen.gut); assert.equal(z.ende.sterne, 10); assert.equal(z.ende.bedient, T.n);
+  assert.ok(z.t < 230, 'wer schnell ist, ist früher fertig');
 });
 
 test('Tortenstücke am Boden kommen zurück aufs Tablett (sieht ja keiner): Den Gästen ist das gleich, der Brautmutter nicht', () => {

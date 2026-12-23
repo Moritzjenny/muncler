@@ -18,7 +18,7 @@ const E = (art, klasse = '', text) => { const e = document.createElement(art); i
 const v = new Vector3(), w = new Vector3(), UNTEN = new Vector3(0, -1, 0), q = new Quaternion(), eu = new Euler();
 const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 /** Ein Preis, den man feiert: mindestens 60 Franken, und mindestens das Doppelte von dem, was auf der Karte steht */
-const gross = (m) => m.n >= Math.max(60, 2 * GERICHTE[m.gericht].preis);
+const gross = (m) => (m.rechnung ? m.viel : m.n >= Math.max(60, 2 * GERICHTE[m.gericht].preis));
 /** So lang ist sein Arm von der Schulter bis zur Hand (im Mass der Figur) */
 const armLang = (f) => (f.armLang ||= (() => { const g = f.arme[0].children[0].geometry; if (!g.boundingBox) g.computeBoundingBox(); return -g.boundingBox.min.y * 0.86; })());
 
@@ -44,7 +44,7 @@ export class Feilbild {
   /** Was die Figur dabei tut, zusätzlich zu dem, was sie als Gast ohnehin tut (figuren.js: schritt) */
   haltung(g, z) {
     const f = g.feil, k = this.stand(g.id), P = datenVon(z.ort).FEILSCHEN, t = this.t; if (!f) return null; const art = gesicht(g.figur, P), wahr = schreck(f, t, P), zeigt = f.faellt ? 100 : art === 'stein' ? 0 : art === 'mimose' && f.n ? Math.max(80, wahr) : wahr, s = (k.s += (zeigt - k.s) * 0.2);      // den Steinernen sieht man nichts an, den Mimosen viel zu viel
-    if (f.liegt || f.auf || f.faellt) return { sitzt: !!f.faellt && !g.schiene, schaut: false, isst: false, ansteht: false, zu: !!f.liegt, staunt: !!f.faellt, sauer: false };
+    if (f.liegt || f.auf || f.faellt) return { sitzt: !!f.faellt && !g.schiene && !f.rechnung, schaut: false, isst: false, ansteht: false, zu: !!f.liegt, staunt: !!f.faellt, sauer: false };
     return { schaut: false, nick: k.ruck > 0 ? -0.12 : 0.05 + k.arm * 0.16, sauer: false, staunt: k.ruck > 0 || s > P.zittert, zittert: s > P.zittert, huepf: k.hops > 0 && !(k.hops = 0), ...(g.schiene && !g.sitzt && { y: (k.hebt = simsHoch(this.welt.gaeste.get(g.id)) * weich(0.04, 0.45, k.arm)) }) };
   }
 
@@ -55,7 +55,7 @@ export class Feilbild {
     if (!F) { if (k.teller) k.teller.visible = false; this.loslassen(f, k); if (k.tisch) { k.tisch.position.copy(k.tisch.userData.heim); k.tisch = null; } if (!k.e && !k.steif) this.l.delete(g.id); if (!(g.liegt > 0)) k.steif = 0; return; }
     const u = F.liegt || F.auf || F.faellt || F.frage ? 0 : griff(F, this.t); k.ruck = Math.max(0, k.ruck - dt); k.arm += (u - k.arm) * Math.min(1, dt * (u < k.arm ? 26 : 14));
     // Wo der Teller steht: auf dem Tablett, auf dem Tisch oder, wo es beides nicht gibt, hier gezeichnet
-    let o = null; const ab = g.schiene && !g.sitzt; if (!ab) { o = welt.tische[g.tisch]; if (o) { o.userData.heim ||= o.position.clone(); k.tisch = o; o.position.copy(o.userData.heim); } } else if (PLAN.SCHIENE.tabletts) o = welt.tabletts.get(g.id)?.g; else o = this.eigener(g, k, dx);
+    let o = null; const ab = g.schiene && !g.sitzt; if (!ab) { o = F.rechnung ? welt.fest?.rechnung.drucker : welt.tische[g.tisch]; if (o) { o.userData.heim ||= o.position.clone(); k.tisch = o; o.position.copy(o.userData.heim); } } else if (PLAN.SCHIENE.tabletts) o = welt.tabletts.get(g.id)?.g; else o = this.eigener(g, k, dx);
     if (!o) return; const ox = o.position.x, oy = o.position.y, oz = o.position.z, zx = p.x - ox, zz = p.z - oz, l = Math.hypot(zx, zz) || 1, zieht = weich(0.72, 1, k.arm) * (ab ? 0.24 : 0.1); if (!F.liegt && !F.auf) { o.position.x += (zx / l) * zieht; o.position.z += (zz / l) * zieht; if (k.arm > 0.72) o.position.y += Math.abs(Math.sin(this.t * 34)) * 0.006; }
     if (F.liegt || F.auf) { this.loslassen(f, k); return; }
     // Die Arme: von dort, wo sie von selbst hängen, zum Teller. So lang, wie es eben braucht
@@ -82,9 +82,9 @@ export class Feilbild {
     if (!weg) for (const [id, k] of this.l) {
       const g = z.gaeste[id], F = g?.feil, f = welt.gaeste.get(id); if (!F || !f?.visible || F.liegt || F.auf || f.imHand) continue;
       f.kopf.getWorldPosition(w); w.y += 0.14; const p = welt.schirm(w.x, w.y, w.z); if (!p) continue; da.add(id); const weit = welt.kamera.position.distanceTo(w), r = (welt.h * 0.3 * (f.d?.gross ?? 1)) / (Math.tan((welt.kamera.fov * Math.PI) / 360) * 2 * weit), nah = welt.ichSicht ? Math.max(0.72, Math.min(1.3, 2.3 / Math.max(0.6, weit))) : 0.86;
-      if (!k.e) { k.e = E('div', 'feil-ort'); k.z = E('div', 'feil-zettel'); k.n = E('b'); k.g = E('small'); k.b = E('i'); k.w = E('span'); k.x = E('em'); k.z.append(k.g, k.x, k.n, k.w, k.b); if (g.wirt) k.w.before(E('small', 'feil-dabei', `hat ${franken(g.wirt)} dabei`)); k.e.append(k.z); this.kasten.append(k.e); k.g.textContent = datenVon(z.ort).GERICHTE[g.gericht].name; k.preis = k.noch = k.st = k.dazu = null; k.ort = null; }
+      if (!k.e) { k.e = E('div', 'feil-ort'); k.z = E('div', 'feil-zettel'); k.n = E('b'); k.g = E('small'); k.b = E('i'); k.w = E('span'); k.x = E('em'); k.z.append(k.g, k.x, k.n, k.w, k.b); if (g.wirt) k.w.before(E('small', 'feil-dabei', `hat ${franken(g.wirt)} dabei`)); k.e.append(k.z); this.kasten.append(k.e); k.g.textContent = F.rechnung ? 'Die Rechnung' : datenVon(z.ort).GERICHTE[g.gericht].name; k.preis = k.noch = k.st = k.dazu = null; k.ort = null; }
       const dazu = zusatz(z, g.teller); if (k.dazu !== dazu) { k.dazu = dazu; k.x.textContent = dazu; k.breit = 0; }
-      const mein = !touch && taste && ziel && (ziel === g.platz || ziel === g.tisch || STATIONEN[ziel]?.pass === g.platz) && !F.frage && !F.faellt && !F.kind ? teurer(z, F) : 0; if (k.noch !== mein || k.taste !== taste) { k.noch = mein; k.taste = taste; k.w.replaceChildren(...(mein ? [E('kbd', '', taste), ` ${franken(mein)}.–`] : [])); k.breit = 0; }
+      const mein = !touch && taste && ziel && (ziel === g.platz || ziel === g.tisch || STATIONEN[ziel]?.pass === g.platz || (F.rechnung && (ziel === 'tortenplatz' || ziel === 'g:' + id))) && !F.frage && !F.faellt && !F.kind ? teurer(z, F) : 0; if (k.noch !== mein || k.taste !== taste) { k.noch = mein; k.taste = taste; k.w.replaceChildren(...(mein ? [E('kbd', '', taste), F.rechnung ? ` + ${z.rechnung.naechster}` : ` ${franken(mein)}.–`] : [])); k.breit = 0; }
       if (k.preis !== F.preis) { k.n.textContent = franken(F.preis); if (k.preis !== null) { k.z.classList.remove('feil-klack'); void k.z.offsetWidth; k.z.classList.add('feil-klack'); } k.preis = F.preis; k.breit = 0; } if (!k.breit) { k.breit = k.z.offsetWidth; k.hoch = k.z.offsetHeight; }
       const st = F.faellt ? 4 : k.s > 74 ? 3 : k.s > 50 ? 2 : k.s > 25 ? 1 : 0; if (k.st !== st) { k.st = st; k.z.dataset.st = st; } k.b.style.transform = `scaleX(${F.frage ? 0 : k.arm.toFixed(3)})`;
       // Neben das Gesicht, wo Platz ist (am Handy quer lieber links: rechts sind die Knöpfe). Ist es dafür zu schmal, über den Kopf
@@ -94,8 +94,8 @@ export class Feilbild {
   }
   /** Der Stempel, wenn er zugreift: gross der Preis, dann fliegt das Geld in die Kasse */
   stempel(k, m) {
-    if (!k?.ort || !this.kasten) return; const e = E('div', 'feil-ort'), s = E('div', 'feil-stempel' + (m.mal > 1 ? ' feil-panik' : gross(m) ? ' feil-gross' : '')); s.append(E('small', '', m.wirt && m.n >= m.wirt ? 'Alles zurück!' : m.mal > 1 ? 'Vor Schreck verkauft!' : m.satt ? 'Bezahlt, nicht gegessen!' : 'Verkauft!'), E('b', '', `${franken(m.n)} Fr.`)); e.style.transform = `translate(${k.ort.x.toFixed(1)}px, ${k.ort.y.toFixed(1)}px) scale(${k.nah.toFixed(2)})`; e.append(s); this.kasten.append(e); setTimeout(() => e.remove(), 1500);
-    const ziel = document.getElementById('kasse')?.getBoundingClientRect(); if (!ziel?.width) return; const n = Math.min(m.wirt ? 18 : 9, 2 + Math.round(m.n / 14)); for (let i = 0; i < n; i++) { const c = E('i', 'feil-muenze'); this.kasten.append(c); const x = k.ort.x + (Math.random() - 0.5) * 70, y = k.ort.y - 20 + (Math.random() - 0.5) * 40, zx = ziel.left + ziel.width / 2, zy = ziel.top + ziel.height / 2; c.animate([{ transform: `translate(${x}px, ${y}px) scale(0)`, offset: 0 }, { transform: `translate(${x + (Math.random() - 0.5) * 60}px, ${y - 50}px) scale(1)`, offset: 0.25, easing: 'ease-in' }, { transform: `translate(${zx}px, ${zy}px) scale(.55)`, offset: 1 }], { duration: 620 + i * 60, delay: i * 45, fill: 'both' }).onfinish = () => c.remove(); }
+    if (!k?.ort || !this.kasten) return; const e = E('div', 'feil-ort'), s = E('div', 'feil-stempel' + (m.mal > 1 ? ' feil-panik' : gross(m) ? ' feil-gross' : '')); s.append(E('small', '', m.wirt && m.n >= m.wirt ? 'Alles zurück!' : m.mal > 1 ? 'Vor Schreck verkauft!' : m.satt ? 'Bezahlt, nicht gegessen!' : m.rechnung ? 'Bezahlt!' : 'Verkauft!'), E('b', '', `${franken(m.n)} Fr.`)); e.style.transform = `translate(${k.ort.x.toFixed(1)}px, ${k.ort.y.toFixed(1)}px) scale(${k.nah.toFixed(2)})`; e.append(s); this.kasten.append(e); setTimeout(() => e.remove(), 1500);
+    const ziel = document.getElementById('kasse')?.getBoundingClientRect(); if (!ziel?.width) return; const n = Math.min(m.wirt || m.rechnung ? 18 : 9, 2 + Math.round(m.n / 14)); for (let i = 0; i < n; i++) { const c = E('i', 'feil-muenze'); this.kasten.append(c); const x = k.ort.x + (Math.random() - 0.5) * 70, y = k.ort.y - 20 + (Math.random() - 0.5) * 40, zx = ziel.left + ziel.width / 2, zy = ziel.top + ziel.height / 2; c.animate([{ transform: `translate(${x}px, ${y}px) scale(0)`, offset: 0 }, { transform: `translate(${x + (Math.random() - 0.5) * 60}px, ${y - 50}px) scale(1)`, offset: 0.25, easing: 'ease-in' }, { transform: `translate(${zx}px, ${zy}px) scale(.55)`, offset: 1 }], { duration: 620 + i * 60, delay: i * 45, fill: 'both' }).onfinish = () => c.remove(); }
   }
 
   // ---------- Was geschieht ----------
@@ -108,7 +108,7 @@ export class Feilbild {
       case 'kegel': this.stand(m.g).steif = 1; this.aufschlag(m.g, 0.3, m.nr); break;
       case 'verkauft': D.ui.erklaert(); { const g = z.gaeste[m.g]; if (this.vor && g && (this.vor === g.platz || this.vor === g.tisch || STATIONEN[this.vor]?.pass === g.platz)) this.sperre = t + 0.5; } if (m.wirt && m.n >= m.wirt && f?.brust) f.brust.noch = 0; this.stempel(k, m);      // sperre: Wer davorsteht und einen Augenblick zu spät drückt, soll nicht stattdessen etwas anderes tun (haupt.js)
         D.ton.klang('kasse', f?.visible ? 1 : 0.6); if (gross(m)) D.ton.klang('geld', 0.9); if (f?.visible) { T.sterne(f.position.x, 1.35, f.position.z, 8 + Math.min(16, m.n / 6)); if (m.mal > 1) f.panikBis = t + 1.6; else f.freutBis = t + 0.7; } break;
-      case 'geweckt': D.ton.klang('klatsch'); D.ton.klang('platsch', 0.6); if (f?.visible) { T.spritzer(f.position.x + Math.sin(f.w) * -0.6, 0.35, f.position.z + Math.cos(f.w) * -0.6, 0xc4262c, 22, 1.1); f.staunBis = t + 1.2; } break;
+      case 'geweckt': D.ton.klang('klatsch'); D.ton.klang('platsch', 0.6); if (f?.visible) { T.spritzer(f.position.x + Math.sin(f.w) * -0.6, 0.35, f.position.z + Math.cos(f.w) * -0.6, z.gaeste[m.g]?.feil?.rechnung ? 0xfff3e0 : 0xc4262c, 22, 1.1); f.staunBis = t + 1.2; } break;
       case 'ladenschluss': D.ton.klang('schulglocke', 0.6); break;
     }
   }

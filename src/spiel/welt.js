@@ -393,7 +393,7 @@ export class Welt {
   melde(id, farbe, t = 0) { const m = this.melder[id]; if (!m) return; m.visible = farbe !== null && !this.ichSicht; if (!m.visible) return; m.material.color.setHex(farbe); m.position.y = 1.5 + Math.sin(t * 3 + m.position.x) * 0.025; }
   zier(f, schaum, fleck, hummer, dt) {
     if (!!f.schaum !== !!schaum) { if (schaum) { f.schaum = G.schaumhaube(); f.kopf.add(f.schaum); } else { f.kopf.remove(f.schaum); f.schaum = null; } }
-    if ((f.fleckArt || null) !== fleck) { if (f.fleck) f.rumpf.remove(f.fleck); f.fleckArt = fleck; f.fleck = fleck ? G.jackenfleck(fleck === 'wein' ? 0x8a1a34 : ZUTATEN[fleck]?.schnitt ?? 0x7a3512) : null; if (f.fleck) f.rumpf.add(f.fleck); }
+    if ((f.fleckArt || null) !== fleck) { if (f.fleck) f.rumpf.remove(f.fleck); f.fleckArt = fleck; f.fleck = fleck ? G.jackenfleck(fleck === 'wein' ? 0x8a1a34 : fleck === 'rahm' ? 0xfff3e0 : ZUTATEN[fleck]?.schnitt ?? 0x7a3512) : null; if (f.fleck) f.rumpf.add(f.fleck); }
     if (!!f.zwicker !== !!hummer) { if (hummer) { const h = new Hummer(), g = new Group(); h.children[0].visible = false; g.add(h); g.position.set(0, 0.03, -0.52); g.rotation.x = -0.55; g.userData.hummer = h; f.huefte.add(g); f.zwicker = g; } else { f.huefte.remove(f.zwicker); f.zwicker = null; } }
     if (f.zwicker) { f.zwicker.userData.hummer.schritt(dt, { x: 0, y: 0, z: 0, w: 0, g: 1 }); f.zwicker.rotation.z = Math.sin(this.zeit * 15) * 0.35; }
   }

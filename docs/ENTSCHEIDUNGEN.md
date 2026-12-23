@@ -414,7 +414,7 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Am allerersten Abend kommt der Hummer als falsch gelieferte Kiste, und wer ihn noch nie hatte, bekommt ihn einmal geliehen | man soll das Beste nicht erst nach zwei Schichten Sparen sehen, und nachher weiss man, wofür man spart |
 | Der Verpächter kommt am ersten Abend essen, mit dem Geld in der Brusttasche | die Anzahlung tut weh, und zehn Minuten später kann man sie zurückholen. Weiter oben ist ein Teil schon ausgegeben, sonst zahlte sich jeder Ort von selbst |
 | Bezahlt wird aus derselben Kasse, aus der man Geräte kauft | anlegen oder weiterziehen ist die eine Entscheidung zwischen zwei Schichten. Der goldene Pfeil rät zuerst zu Geräten, die mehr einbringen, als sie kosten |
-| An der Hochzeit wird nicht gefeilscht | dort gibt es keine Teller mit Preis. Die Brautmutter zahlt dafür eine Pauschale nach Sternen |
+| An der Hochzeit wird nur einmal gefeilscht, ganz am Schluss: um die Rechnung (seit Version 21) | dort gibt es keine Teller mit Preis, und sieben Minuten Arbeit endeten mit einer Zahl in der Zeitung. Jetzt ist das Zahlen die Belohnung: Alle stehen dabei, jeder Posten ist ein Witz, und schiefgehen kann es nur auf lustige Art (weniger als abgemacht gibt es nie) |
 | Die Hummerkiste passt nicht in die Muncler Cuisine | dort wohnt der Hummer im Becken |
 
 ## Die Lagerhalle (Version 17)

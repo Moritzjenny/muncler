@@ -8,7 +8,7 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 20.
 | Laufbahn über acht Orte (Version 16): Gerüst, «Letzte Ausfahrt» (Raststätte), Chilbi, Mensa, Goldener Ochsen, Berghütte, Hochzeit am See, Speisewagen, Finale | alle acht gebaut. Raststätte von Moritz gespielt, die andern noch nicht. Solange gebaut wird, ist jeder gebaute Ort auf der Startseite wählbar |
 | Gästefiguren für die sieben neuen Orte (zweiter Agent, 56 Modelle) | geliefert; alle sieben Orte haben je acht eigene Gäste |
 | Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen, zwei in der Berghütte, zwei im Speisewagen; vierzehn Minispiele mit Physik (schneiden, braten mit Ei, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen, Fondue rühren, an der Hochzeit belegen, Torte bauen, anschneiden, im Zug Torte schneiden und Kaffee einschenken) | fertig |
-| Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
+| Hochzeit am See (Stufe 12): ein Fest in vier Akten (der vierte, «Die Rechnung», seit Version 21), drei neue Minispiele | fertig, von Moritz noch nicht gespielt |
 | Speisewagen (Stufen 13 und 14): zwei Fahrten nach Fahrplan mit Halten, Kurven, Tunnel und Kondukteur; zwei Gerichte, zwei neue Minispiele (Torte schneiden, Kaffee am Tisch einschenken), Suppe mit Pegel | fertig (Version 16.9), von Moritz noch nicht gespielt |
 | **Feilschen, Hummer und Trüffel** (Version 20): Jeder Teller wird am Tresen teurer, bis der Gast umfällt; dazu der Verpächter, der mit eurem Geld essen kommt | fertig, von Moritz noch nicht gespielt |
 | **Anzahlungen** (Version 20): Jeder Ort kostet Geld aus der Kasse | fertig, von Moritz noch nicht gespielt |
@@ -23,6 +23,11 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 20.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 21 (23.12.2026)
+
+- [x] **Die Rechnung:** Die Hochzeit am See hat einen vierten Akt. Die Brautmutter will zahlen, hinter ihr steht die ganze Gesellschaft zur Polonaise an, und mit jedem Druck
+      schreibt der Drucker einen frechen Posten mehr auf den Papierstreifen («Luft im Zelt»). Wird es ihr zu viel, fällt die ganze Polonaise um. Bild und Rechnung stehen in der Zeitung
 
 ## Neu in Version 20: Teurer! (23.12.2026)
 
@@ -310,7 +315,7 @@ Der fünfte Ort der Laufbahn (Stufen 10 und 11). Plan und Bild: `docs/ORTE.md`, 
   einem Tisch steht). Ob der zweite Tag allein zu streng ist (zwei Gondeln und Fondue), zeigt erst das Spielen.
 ## Neu in Version 16.7: die Hochzeit am See (22.12.2026, Server und Webseite)
 
-Der sechste Ort der Laufbahn (Stufe 12): ein einziges Fest in drei Akten, ganz ohne Teller. Regeln mit Zahlen in
+Der sechste Ort der Laufbahn (Stufe 12): ein einziges Fest in drei Akten (seit Version 21 sind es vier), ganz ohne Teller. Regeln mit Zahlen in
 `docs/SPIELREGELN.md` («Hochzeit am See»), Aufbau in `docs/ORTE.md` (Kapitel 6).
 
 - [x] **Akt 1, Apéro:** Häppchen belegen (neues Minispiel), mit dem Goldtablett durch die Gäste; das Tablett wackelt (Wasserwaage),

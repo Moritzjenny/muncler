@@ -8,8 +8,9 @@ import { datenVon } from '../../../gemeinsam/orte/index.js';
 import { sichtbar, stockDa, messerDa } from '../../../gemeinsam/fest.js';
 import { FARBE } from '../../teilchen.js';
 import * as D from './dinge.js';
+import { Rechnungsbild, schunkeln, rechnungZeitung } from './rechnung.js';
 
-const P2 = Math.PI / 2, AKT = ['', 'Apéro', 'Die Rede', 'Der Einzug'], zeit = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+const P2 = Math.PI / 2, AKT = ['', 'Apéro', 'Die Rede', 'Der Einzug', 'Die Rechnung'], zeit = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 /** Kreuzen sich die Strecken p→q und a→b? */
 const kreuzt = (p, q, a, b) => { const d = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]); return d(p, q, a) * d(p, q, b) < 0 && d(a, b, p) * d(a, b, q) < 0; };
 
@@ -38,17 +39,17 @@ export const HOCHZEIT = {
       if (st.art === 'messer') { const g = D.tortenmesser(); g.position.set(st.x, st.h + 0.028, st.z); g.rotation.y = P2; k.add(g); f.messer = g; }
       if (st.art === 'blech') { const g = D.goldtablett([0, 1, 2, 3, 4, 5].map((i) => ({ i, s: null }))); g.position.set(st.x - 0.05, st.h + 0.002, st.z); k.add(g); }      // das oberste Tablett auf dem Blechwagen: Davon nimmt man
     }
-    f.rig = new Group(); f.tisch = D.rolltisch(); f.kuchen = new Group(); f.kuchen.position.y = D.ROLLTISCH_H; f.rig.add(f.tisch, f.kuchen); f.rig.visible = false; k.add(f.rig);
+    f.rig = new Group(); f.tisch = D.rolltisch(); f.kuchen = new Group(); f.kuchen.position.y = D.ROLLTISCH_H; f.rig.add(f.tisch, f.kuchen); f.rig.visible = false; k.add(f.rig); f.rechnung = new Rechnungsbild(s);
   },
   uebernehmen(w, z) {
-    const f = w.fest, T = z.torte; if (!f || !T) return;
+    const f = w.fest, T = z.torte; if (!f || !T) return; f.rechnung.uebernehmen(z);
     for (const id in f.belege) { const g = z.gef[id], b = f.belege[id]; if (!g) continue; b.da = !!g.da; const sig = JSON.stringify(g.happen); if (b.sig !== sig) { b.sig = sig; b.g.userData.setze(g.happen || []); } }
     for (const o of f.kisten) o.g.visible = T.stoecke.length <= o.gr && T.wo === 'k' && !stockDa(z, o.gr);
     if (f.messer) f.messer.visible = !T.geschnitten && !messerDa(z);
     const sig = JSON.stringify([T.stoecke, T.rosen, T.luecken, T.schnitte, T.geschnitten, T.rest.length]); if (f.sig !== sig) { f.sig = sig; f.kuchen.clear(); f.torte = D.torte(T); f.kuchen.add(f.torte); }
   },
   /** Gäste: Wer tanzt, tanzt; wer etwas vom Tablett will, tritt von einem Fuss auf den andern */
-  haltung(g) { return g.zustand === 'tanzt' ? { tanzt: true } : g.will ? { ansteht: true } : null; },
+  haltung(g) { if (g.zustand === 'polonaise') return g.liegt > 0 || g.rolle === 'mutter' ? null : { traegt: true, kopfMit: true }; return g.zustand === 'tanzt' ? { tanzt: true } : g.will ? { ansteht: true } : null; },
   /** Schilder über den Köpfen: ein Ausrufezeichen bei allen, die etwas vom Tablett wollen; über der Torte, ob die Braut die Lücke sähe */
   schilder(w, l, stand, kopfOrt) {
     const z = stand.z, T = z?.torte; if (!T || z.phase !== 'abend') return;
@@ -59,7 +60,9 @@ export const HOCHZEIT = {
     const f = w.fest, T = z.torte, F = datenVon(z.ort).FEST, H = f?.hud, draht = w.draht; if (!f || !T || !F) return;
     for (const id in f.belege) f.belege[id].g.visible = f.belege[id].da && w.mini?.z !== id;
     // Anzeige: welcher Akt, wie lange noch
-    { const an = z.phase === 'abend' && !w.titel && !!z.fest, akt = z.fest?.akt || 1, bis = akt === 1 ? F.akt[0] : akt === 2 ? F.akt[1] : datenVon(z.ort).ABEND.dauer, text = an ? `${akt}. Akt · ${AKT[akt]} · ${akt === 3 && z.fest.stand ? 'Schluss in' : 'noch'} ${zeit(bis - z.t)}` : ''; if (H.akt.hidden === an) H.akt.hidden = !an; if (H.aktText !== text) { H.aktText = text; H.akt.textContent = text; } H.zuletzt = performance.now(); }
+    { const an = z.phase === 'abend' && !w.titel && !!z.fest, akt = z.fest?.akt || 1, bis = akt === 1 ? F.akt[0] : akt === 2 ? F.akt[1] : datenVon(z.ort).ABEND.dauer, text = an ? `${akt}. Akt · ${AKT[akt]}${akt === 4 ? '' : ' · '}${akt === 4 ? '' : akt === 3 && z.fest.stand ? 'Schluss in' : 'noch'} ${zeit(bis - z.t)}` : ''; if (H.akt.hidden === an) H.akt.hidden = !an; if (H.aktText !== text) { H.aktText = text; H.akt.textContent = text; } H.zuletzt = performance.now(); }
+    // Der vierte Akt: Der Streifen wird länger, und die ganze Reihe schunkelt im Takt. Nur Rosmarie nicht: Sie rechnet
+    f.rechnung.schritt(dt); if (z.rechnung && !w.feil.still) for (const [id, o] of w.gaeste) { const g = z.gaeste[id]; if (g?.zustand === 'polonaise' && o.visible && !(g.liegt > 0) && !g.feil) o.alles.rotation.z = schunkeln(w.zeit); }
     // Wo der Rolltisch steht: in der Küche, am Boden abgestellt, im Festzelt, oder vor dem, der ihn schiebt
     const s = ich?.id ? z.sp[ich.id] : null, selbst = !!s && !ich.fremd && !w.titel, P = PLAN.FEST; let ort = null, schieber = null;
     if (T.wo === 'k') { const st = STATIONEN.rolltisch; ort = ['k', st.x, st.z, 0]; } else if (T.wo === 'platz') ort = ['s', P.platz[0], P.platz[1], -P2];
@@ -100,10 +103,11 @@ export const HOCHZEIT = {
       if (was === 'wagen' && f.torte) { const cw = Math.cos(f.rig.rotation.y), sw = Math.sin(f.rig.rotation.y), lx = K.x * cw - K.z * sw, lz = K.x * sw + K.z * cw; for (const o of f.torte.userData.stoecke) o.rotation.set(lz * 0.085, 0, -lx * 0.085); }
     }
   },
-  ereignis(w, m) {
+  zeitung(e) { return rechnungZeitung(e); },
+  ereignis(w, m, stand) {
     const f = w.fest, d = w.draht; if (!f || !d) return; const { ui, ton, ich } = d, ich_ = m.wer === ich.id, T = w.teilchen, gast = m.g ? w.gaeste.get(m.g) : null;
     switch (m.e) {
-      case 'akt': ton.klang(m.n === 2 ? 'glas' : 'tusch', 0.8); if (m.n === 2) { ton.klang('glas', 0.7); ui.ansageText('2. Akt · Die Rede', 'Ruhe im Zelt! Jetzt wird die Torte gebaut: drei Stöcke, acht Rosen.', 4.5); } else ui.ansageText('3. Akt · Der Einzug', 'Die Torte kommt! Sachte über Kabel und Kanten.', 4.5); break;
+      case 'akt': ton.klang(m.n === 2 ? 'glas' : 'tusch', 0.8); if (m.n === 4) ui.ansageText('4. Akt · Die Rechnung', 'Alle stehen zur Polonaise an, und Rosmarie will zahlen. Schnell zur Torte!', 4.5); else if (m.n === 2) { ton.klang('glas', 0.7); ui.ansageText('2. Akt · Die Rede', 'Ruhe im Zelt! Jetzt wird die Torte gebaut: drei Stöcke, acht Rosen.', 4.5); } else ui.ansageText('3. Akt · Der Einzug', 'Die Torte kommt! Sachte über Kabel und Kanten.', 4.5); break;
       case 'wirbel': ton.klang('hui', ich_ ? 1 : 0.5); if (w.raum === 's') T.sterne(m.x, 1.2, m.z, 8); if (ich_) { f.wirbel = { t: 0.6, x: m.x, z: m.z, dir: Math.random() < 0.5 ? -1 : 1 }; f.ruck = ['wirbel', ich.x - m.x, ich.z - m.z]; w.wackel = Math.max(w.wackel, 0.5); ui.ruf('Hoppla!', 'schlecht'); if (m.los) ui.meldung(`Herumgewirbelt: ${m.los} ${m.los > 1 ? 'Stücke fliegen' : 'Stück fliegt'} vom Tablett. Aufheben, bevor es die Brautmutter sieht!`, 'warnung'); } break;
       case 'gerutscht': ton.klang('plumps', ich_ ? 0.8 : 0.4, m.raum); if (ich_) ui.ruf('Ups!', 'schlecht'); break;
       case 'gekippt': ton.klang('platsch', 1, m.raum); w.wackel = Math.max(w.wackel, 0.7); if (ich_) ui.ruf('Der Stock!', 'schlecht'); if (w.raum === m.raum) T.puff(f.rig.position.x, 1.1, f.rig.position.z, 14, FARBE.WEISS, 1.2); break;
@@ -117,6 +121,10 @@ export const HOCHZEIT = {
       case 'schnitt': ton.klang('hack', 0.9, 's'); break;
       case 'angeschnitten': ton.klang('gut'); for (const g of w.gaeste.values()) g.freutBis = w.zeit + 2; break;
       case 'torteDa': ton.klang('tusch', 0.6, 's'); for (const g of w.gaeste.values()) g.staunBis = w.zeit + 1.6; break;
+      case 'rechnung': ton.klang('ding', 0.9, 's'); ui.ansageText('Rosmarie will zahlen', `${ui.touch ? 'Tipp auf den Knopf' : 'Drück E'} und schreib noch etwas dazu, bevor sie nach der Rechnung greift. Aber übertreib es nicht …`, 5.5, null, true); f.rechnung.neuesFest(); break;
+      case 'klack': if (w.fest?.rechnung.da && m.n > 1) ui.erklaert(); if (w.fest?.rechnung.da) for (let i = 0; i < 4; i++) setTimeout(() => ton.klang('klick', 0.5, 's'), 90 + i * 70); break;
+      case 'umgefallen': if (stand?.z.rechnung?.wer === m.g && w.raum === 's') setTimeout(() => f.rechnung.fotografieren(w), 1150); break;      // so lange braucht der Umsturz, bis er in der Mitte der Reihe ist
+      case 'verkauft': if (m.rechnung && !f.rechnung.hatFoto && w.raum === 's') setTimeout(() => f.rechnung.hatFoto || f.rechnung.fotografieren(w), 1500); break;
       case 'prost': ton.klang('glas', 0.9, 's'); ton.klang('lacher', 0.6, 's'); for (const g of w.gaeste.values()) g.freutBis = w.zeit + 3; break;
     }
   },

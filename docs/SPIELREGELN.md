@@ -117,8 +117,8 @@ Preise und Verpächter: `ANZAHLUNG` und `WIRTE` in `daten.js`, Regeln: `src/geme
 
 ## Feilschen und Luxus
 
-Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann fängt es an. Gilt überall ausser an der Hochzeit und in den Versuchen
-(`regeln.feilschen`). Regeln: `src/gemeinsam/feilschen.js` und `luxus.js`, Zahlen: `FEILSCHEN` und `LUXUS` in `daten.js`, Bild: `src/spiel/feilbild.js` und `luxusbild.js`.
+Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann fängt es an. Gilt überall ausser in den Versuchen
+(`regeln.feilschen`); an der Hochzeit geht es nur einmal um Geld, ganz am Schluss (4. Akt, die Rechnung). Regeln: `src/gemeinsam/feilschen.js` und `luxus.js`, Zahlen: `FEILSCHEN` und `LUXUS` in `daten.js`, Bild: `src/spiel/feilbild.js` und `luxusbild.js`.
 
 - **Der Griff:** Der Gast greift nach dem Teller, das dauert rund drei Sekunden. Ist die Hand dort, zahlt er, was auf dem Zettel steht, und isst.
 - **«Teurer!»** (E, bevor die Hand dort ist): Der Preis steigt auf das 1,4-Fache, die Hand zuckt zurück, und er greift danach etwas schneller. Jedes Mal erschrickt er
@@ -623,7 +623,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   (gerührte Achten), Eierflüsterer (Eier ohne Schale aufgeschlagen), Hüttenglöckner; dazu der Röstikönig aus dem Ochsen.
 ### Hochzeit am See (Festzelt, Stufe 12)
 
-- **Ein einziges Fest** von höchstens 420 Sekunden in drei Akten. Keine Karte, keine Tische,
+- **Ein einziges Fest** von höchstens 420 Sekunden in drei Akten, und danach wird gezahlt (4. Akt). Keine Karte, keine Tische,
   kein Herd, kein Wein, kein Hummer, keine Küchenbesichtigung, kein Kritiker, keine Wünsche, keine gekauften Geräte. Im Zelt stehen das
   Brautpaar, Brautmutter Rosmarie, Noldi und 8 Gäste (ab zwei Köchen 9); dazu tanzt neben dem Brautpaar 1 Paar (zu dritt und zu
   viert 2). Der Akt und seine Zeit stehen oben rechts unter den Sternen.
@@ -677,13 +677,22 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
     dazu; ist es kleiner als 55 %, nur 4. **Das erste Stück gehört der Braut:** ein halber Stern dazu. Wer vergeblich wartet, kostet
     einen halben Stern. Ein Stück, das am Boden lag, kommt zurück aufs Tablett: Die Gäste merken nichts, Braut und Brautmutter
     schon (ein halber Stern).
-- **Das Ende:** Haben alle ihre Torte, zahlt die Brautmutter die Pauschale (1'800 Franken bei fünf Sternen, sonst entsprechend weniger), es wird angestossen, und nach 7 Sekunden erscheint der
-  «Seebote». Sind die Stücke aus und es warten noch Gäste, gehen sie leer aus (je ein halber Stern, höchstens anderthalb), und das
-  Fest ist ebenfalls aus. Spätestens nach 420 Sekunden ist Schluss: Wer dann keine Torte hat, zählt als leer ausgegangen.
+- **4. Akt, die Rechnung:** Haben alle ihre Torte, wird angestossen, und die ganze Gesellschaft stellt sich zur Polonaise auf: zuvorderst Brautmutter Rosmarie, dann das
+  Brautpaar, zuletzt Noldi. Auf dem Rolltisch steht der Rechnungsdrucker, und Rosmarie will zahlen, was abgemacht war (die Pauschale: 1'800 Franken bei fünf Sternen, sonst
+  entsprechend weniger). Gefeilscht wird wie am Tresen, nur mit Papier:
+  - **Jeder Druck ist ein Posten mehr** («Luft im Zelt», «Applaus», «Schweigen über die Torte», wenn Noldi genascht hat). Der Streifen wird länger und die Rechnung um ein
+    Fünftel teurer. Rosmarie sagt zu jedem Posten, was sie davon hält. Greift sie nach der Rechnung (4,6 Sekunden, jedes Mal etwas schneller), zahlt sie, was draufsteht.
+  - **Zu viel** (meist nach fünf bis acht Posten, jedes Fest anders): Sie fällt um, und mit ihr die ganze Polonaise. «Torte ins Gesicht!» weckt sie. In einem von vier Fällen
+    weiss sie danach von nichts mehr, und die Rechnung fängt wieder oben an.
+  - Weckt sie neun Sekunden lang niemand, oder fällt sie zum dritten Mal, zahlt der Brautvater, aber nur, was abgemacht war. Weniger als das gibt es also nie.
+  - Sie greift erst zu, wenn ein Koch bei der Torte steht. Kommt keiner, nimmt sie die Rechnung nach 14 Sekunden selbst.
+  - Danach tanzt die Polonaise 7 Sekunden davon, und der «Seebote» erscheint: mit einem Bild vom Umfallen und der ganzen Rechnung.
+- **Reicht die Torte nicht,** gehen die Wartenden leer aus (je ein halber Stern, höchstens anderthalb), und auf der Rechnung stehen nur 40 % der Pauschale. Bekam höchstens
+  die Hälfte ein Stück, gibt es gar nichts. Spätestens nach 420 Sekunden ist die Torte verteilt oder nicht; das Zahlen dauert danach höchstens noch 130 Sekunden.
 - **Wer mitten im Fest dazukommt,** steht im Küchenzelt und holt sich ein Tablett vom Blechwagen. Geht die Verbindung dessen weg, der
   die Torte schiebt, steht der Rolltisch wieder in der Küche.
-- **Die Schlagzeile** nennt das Auffälligste: die entdeckte Lücke, Gäste ohne Torte, den verlorenen Stock, die vertuschte Lücke,
-  vier und mehr Häppchen am Boden, die verspätete Torte, krumme Stücke, sonst das gelungene Fest. Die Zeitung zählt Häppchen,
+- **Die Schlagzeile** nennt das Auffälligste: die umgefallene Polonaise, die entdeckte Lücke, Gäste ohne Torte, den verlorenen Stock, die vertuschte Lücke,
+  vier und mehr Häppchen am Boden, einen frechen Posten der Rechnung, die verspätete Torte, krumme Stücke, sonst das gelungene Fest. Die Zeitung zählt Häppchen,
   Tortenstücke, wer leer ausging und was am Boden landete.
 
 ### Speisewagen (Panoramazug, Stufen 13 und 14)

@@ -1,15 +1,18 @@
-// Die Hochzeit am See: ein Fest in drei Akten statt eines Abends mit Bestellungen. Läuft im Browser und auf dem Server.
+// Die Hochzeit am See: ein Fest in vier Akten statt eines Abends mit Bestellungen. Läuft im Browser und auf dem Server.
 // kueche.js, aktionen.js und hinweis.js rufen nur hierher (ein Haken je Stelle); Zahlen und Sprüche stehen in orte/hochzeit.js (FEST).
 //
 // 1. Akt, Apéro: Goldtablett mit Böden vom Blechwagen, am Belegplatz belegen (Minispiel), hinaus zu den Gästen. Wer hungrig ist und das
 //    Tablett in Reichweite hat, nimmt sich eins. Was vom Tablett rutscht, meldet der Browser dessen, der trägt (er rechnet das Wackeln).
 // 2. Akt, die Rede: drei Stöcke aus den Kühlkisten auf den Rolltisch setzen, acht Rosen aufstecken.
 // 3. Akt, der Einzug: Rolltisch ins Festzelt, Tortenmesser holen, anschneiden, Stücke verteilen. Noldi nascht, wenn niemand bei der Torte ist.
+// 4. Akt, die Rechnung: Alle stehen zur Polonaise an, und die Brautmutter will zahlen (rechnung.js).
 //
 // z.fest: { akt, happen, boden, spaet, … }; z.torte: { wo: 'k' | 'hand' | 'boden' | 'platz', stoecke, rosen, reserve, dreh, luecken, urteil, schnitte, rest, … }
 // Die Gäste stehen von Anfang an im Zelt (z.gaeste, mit rolle: 'gast' | 'braut' | 'braeutigam' | 'mutter' | 'noldi' und will: null | 'happen' | 'torte').
 import { STATIONEN, PLAN, freihalten } from './grundriss.js';
 import { datenVon, gaesteVon } from './orte/index.js';
+import { feilSchritt } from './feilschen.js';
+import { rechnungAuf, rechnungSchritt } from './rechnung.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text }), TAU = Math.PI * 2;
 const klemm = (x, a, b) => Math.max(a, Math.min(b, x)), winkel = (w) => ((w % TAU) + TAU) % TAU, bogen = (a, b) => Math.abs(((a - b + Math.PI * 3) % TAU + TAU) % TAU - Math.PI);
@@ -31,7 +34,7 @@ const esser = (z) => Object.values(z.gaeste).filter((g) => g.torte);
 // ---------- Aufstellen ----------
 export function festAufraeumen(k) {
   const z = k.z, F = datenVon(z.ort).FEST, P = PLAN.FEST, n = k.leute;
-  z.fest = { akt: 1, happen: 0, boden: 0, spaet: 0, rede: 0, gesagt: 0, naschAb: 0, frei: 0, aus: 0, ohne: 0, paare: [] };
+  z.rechnung = k.rechnung = null; z.fest = { akt: 1, happen: 0, boden: 0, spaet: 0, rede: 0, gesagt: 0, naschAb: 0, frei: 0, aus: 0, ohne: 0, paare: [] };
   z.torte = { wo: 'k', stoecke: [], rosen: [], reserve: F.reserve, dreh: 0, luecken: [], urteil: null, schnitte: [], n: F.stuecke[n], geschnitten: false, rest: [], erstes: false, gefallen: 0, krumm: 0 };
   // teile bleibt überall leer: Das erwarten die Minispiele von jedem Gefäss. Was auf dem Tablett am Belegplatz liegt, steht in happen
   for (const id in STATIONEN) { const art = STATIONEN[id].art; if (art === 'beleg') z.gef[id] = { wer: null, da: id === 'beleg1', happen: id === 'beleg1' ? boeden(F, []) : [], klecks: 0, teile: [] }; else if (art === 'torte' || art === 'tortenplatz') z.gef[id] = { wer: null, teile: [] }; }
@@ -200,6 +203,7 @@ export function festSchritt(k, dt) {
   if (T.wo === 'hand' && !Object.values(z.sp).some((s) => s.hand?.art === 'rolltisch')) { T.wo = 'k'; k.neu('torte'); }
   // Kommt jemand mitten im Fest dazu, legt die Küche ihm sonst einen Teller auf den Stapel: Hier gibt es keine
   if (z.stapel) { z.stapel = 0; k.neu('stapel'); }
+  if (f.akt === 4) { rechnungSchritt(k, dt); const g = z.gaeste[z.rechnung.wer]; if (g.feil && !g.traeger && !g.fliegt) feilSchritt(k, g, dt); if (f.aus && t >= f.aus) festEnde(k); return; }
 
   // Akte
   if (f.akt === 1 && !f.gesagt && t > 1.5) { f.gesagt = 1; k.melden('Erster Akt, der Apéro: Häppchen belegen und mit dem Goldtablett hinaus zu den Gästen. Wer spurtet oder Haken schlägt, verliert den Lachs.', 'info'); }
@@ -280,27 +284,28 @@ export function festSchritt(k, dt) {
   if (T.geschnitten && !f.aus) {
     const offen = esser(z).filter((g) => g.will === 'torte'), unterwegs = k.koeche.some((s) => tortig(s.hand)) || Object.values(z.boden).some((b) => b.ding.art === 'happen' && b.ding.t), aus = !T.rest.length && !unterwegs;
     if (aus && offen.length) { for (const g of offen) { g.will = null; g.torte = false; g.geduld = g.geduldMax; k.neu('gaeste/' + g.id); } f.ohne += offen.length; k.zahlen.gegangen += offen.length; k.sagt(offen[0], k.wahl(S.ohne), 4); k.stern(-Math.min(3, offen.length), `Die Torte reicht nicht: ${offen.length} ${offen.length > 1 ? 'Gäste gehen' : 'Gast geht'} leer aus`); if (z.phase !== 'abend') return; }
-    if (!offen.length || aus) { f.aus = R3(t + F.ende); k.neu('fest'); for (const g of gaeste.filter((x) => x.zustand === 'apero').slice(0, 3)) k.sagt(g, k.wahl(S.prost), 4); k.ereignis('prost', {}); }
+    if (!offen.length || aus) { for (const g of gaeste.filter((x) => x.zustand === 'apero').slice(0, 3)) k.sagt(g, k.wahl(S.prost), 3); k.ereignis('prost', {}); if (esser(z).filter((g) => g.hat).length > f.ohne && rechnungAuf(k, f.ohne ? F.rechnung.halb : 1)) return; f.aus = R3(t + F.ende); k.neu('fest'); }
   }
-  if (!f.aus && t >= D.ABEND.dauer) { const ohne = esser(z).filter((g) => !g.hat).length; f.ohne += ohne; if (ohne) { k.stern(-Math.min(3, ohne), `${ohne} ${ohne > 1 ? 'Gäste gehen' : 'Gast geht'} ohne Torte heim`); if (z.phase !== 'abend') return; } festEnde(k); return; }
+  if (!f.aus && t >= D.ABEND.dauer) { const ohne = esser(z).filter((g) => !g.hat).length; f.ohne += ohne; if (ohne) { k.stern(-Math.min(3, ohne), `${ohne} ${ohne > 1 ? 'Gäste gehen' : 'Gast geht'} ohne Torte heim`); if (z.phase !== 'abend') return; } if (esser(z).filter((g) => g.hat).length > ohne && rechnungAuf(k, F.rechnung.halb)) return; festEnde(k); return; }
   if (f.aus && t >= f.aus) festEnde(k);
 }
 function festEnde(k) {
   const z = k.z, F = datenVon(z.ort).FEST, f = z.fest, T = z.torte, alle = T.geschnitten && !f.ohne && esser(z).every((g) => g.hat);
-  if (alle) { z.geld += Math.round((F.pauschale * z.sterne) / datenVon(z.ort).STERNE); k.neu('geld'); }
-  k.beenden(false); z.ende.zeile = festZeile(k); z.ende.fest = { happen: f.happen, torte: esser(z).filter((g) => g.hat).length, boden: f.boden, luecken: T.luecken.length, urteil: T.urteil, gefallen: T.gefallen, krumm: T.krumm, ohne: f.ohne, spaet: f.spaet, alle }; k.neu('ende');
+  const B = z.rechnung; if (alle && !B) { z.geld += Math.round((F.pauschale * z.sterne) / datenVon(z.ort).STERNE); k.neu('geld'); }
+  k.beenden(false); z.ende.zeile = festZeile(k); z.ende.fest = { happen: f.happen, torte: esser(z).filter((g) => g.hat).length, boden: f.boden, luecken: T.luecken.length, urteil: T.urteil, gefallen: T.gefallen, krumm: T.krumm, ohne: f.ohne, spaet: f.spaet, alle, rechnung: B && { preis: B.preis, summe: B.summe, posten: B.posten, um: B.um, von: B.von } }; k.neu('ende');
 }
 /** Die Schlagzeile im «Seeboten» */
 export function festZeile(k) {
   const z = k.z, Z = datenVon(z.ort).FEST.zeilen, f = z.fest, T = z.torte;
-  if (T.urteil === 'luecke') return Z.luecke; if (f.ohne > 1) return Z.ohne(f.ohne); if (T.gefallen) return Z.stock; if (T.urteil === 'gut' && T.luecken.length) return Z.vertuscht;
-  if (f.boden >= 4) return Z.boden(f.boden); if (f.spaet >= 2) return Z.spaet; if (T.geschnitten && T.krumm > T.n / 2) return Z.krumm; return T.urteil === 'gut' && z.sterne >= 8 ? Z.gut : Z.sonst;
+  const B = z.rechnung; if (B?.um) return Z.polonaise(B.reihe.length); if (T.urteil === 'luecke') return Z.luecke; if (f.ohne > 1) return Z.ohne(f.ohne); if (T.gefallen) return Z.stock; if (T.urteil === 'gut' && T.luecken.length) return Z.vertuscht;
+  if (f.boden >= 4) return Z.boden(f.boden); if (B?.posten.length > 4) return Z.rechnung(B.posten[1 + (B.posten.length % 3)]); if (f.spaet >= 2) return Z.spaet; if (T.geschnitten && T.krumm > T.n / 2) return Z.krumm; return T.urteil === 'gut' && z.sterne >= 8 ? Z.gut : Z.sonst;
 }
 
 // ---------- Hinweise ----------
 /** Für hinweis.js: was als Nächstes sinnvoll ist. dazu(ziel, a, text, was) */
 export function festAufgaben(z, sp, dazu, frei) {
   const F = datenVon(z.ort).FEST, T = z.torte, f = z.fest, h = sp.hand, akt = f.akt, gaeste = Object.values(z.gaeste), belege = Object.keys(STATIONEN).filter((id) => STATIONEN[id].art === 'beleg' && frei(id)), zeigt = T.wo === 'platz' && !T.geschnitten && sichtbar(z).length > 0;
+  if (akt === 4) { const g = z.gaeste[z.rechnung.wer], q = g?.feil; if (q?.liegt) dazu('tortenplatz', 'wecken', 'Torte ins Gesicht: Dann wacht sie wieder auf', 'gast'); else if (q && !q.n) dazu('tortenplatz', 'klack', 'Zur Torte! Einen Posten dazuschreiben, bevor sie die Rechnung nimmt', 'gast'); return; }
   const boden = (art, wie) => Object.values(z.boden).find((b) => b.ding.art === art && (!wie || wie(b.ding))), luecke = () => dazu('tortenplatz', T.reserve > 0 ? 'rose' : 'drehen', T.reserve > 0 ? 'Eine Rose vor die Lücke stecken' : 'Die Torte drehen, bis die Braut die Lücke nicht sieht', 'torte');
   if (h?.art === 'rolltisch') { if (T.wo === 'hand' && !torteFertig(z) && akt < 3 && sp.raum === 'k') dazu('rolltisch', 'abstellen', 'Die Torte ist noch nicht fertig: zurück damit', 'torte'); dazu('tortenplatz', 'abstellen', 'Die Torte ins Festzelt: sachte über Kabel und Kanten', 'torte'); return; }
   if (h?.art === 'stock') { if (!h.hin && h.gr === T.stoecke.length && T.wo === 'k') dazu('rolltisch', 'mini', 'Den Stock auf die Torte setzen', 'torte'); else dazu('muell', 'wegwerfen', 'Dieser Stock ist hin: weg damit', 'weg'); return; }

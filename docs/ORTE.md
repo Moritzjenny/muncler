@@ -22,7 +22,7 @@ nächste Ort bezahlt ist. Die Reihenfolge ist ein Vorschlag, überspringen darf 
 | 3 | **Mensa**, Berufsschule | 700 | 2 Mittage | schöpfen am Schöpftisch | die Uhr: um zwölf kommen alle | Sommerferien. Die Mutter des Poliers sucht einen Koch für die Beiz |
 | 4 | **Goldener Ochsen**, Dorfbeiz | 1'400 | 3 Abende | erster Tischservice | der Stammtisch | Trumpf-Rösli gewinnt beim Jassen eine Berghütte und hat keine Zeit dafür |
 | 5 | **Berghütte**, Sonnenterrasse | 2'500 | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
-| 6 | **Hochzeit am See**, Festzelt | 4'000 | 1 langes Fest | Tablett durch die Tanzenden, Torte | drei Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
+| 6 | **Hochzeit am See**, Festzelt | 4'000 | 1 langes Fest | Tablett durch die Tanzenden, Torte, Rechnung | vier Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
 | 7 | **Speisewagen**, Panoramazug | 6'000 | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
 | 8 | **Muncler Cuisine** | 8'000 | endlos | wie heute | alles auf einmal | — |
 
@@ -192,7 +192,7 @@ unter «Chilbi».
   (Feuer, Scheite, Glocken, Gondel, Caquelon auf Ofen und Tischen), `dinge.js` (Modelle), `minis.js` (Fondue rühren); das Ei und
   der Ofen ohne Knopf in `Braten` (`minispiele.js`); `test/huette.test.mjs`.
 
-### 6 · Hochzeit am See (Festzelt) — ein Abend, drei Akte
+### 6 · Hochzeit am See (Festzelt) — ein Abend, vier Akte
 
 **Gebaut.** Die Regeln mit allen Zahlen stehen in `docs/SPIELREGELN.md` unter «Hochzeit am See».
 
@@ -213,6 +213,8 @@ unter «Chilbi».
   darf die Lücke nicht sehen: die Torte drehen oder eine der zwei Reserve-Rosen davorstecken. Sie schaut erst hin, wenn jemand das
   Messer ansetzt. Anschneiden (Minispiel: Das Messer kreist, jeder Klick ist ein Schnitt, goldene Punkte zeigen gleich grosse
   Stücke), die Stücke zu viert auf dem Goldtablett verteilen: das erste der Braut.
+- **Akt 4, die Rechnung (seit Version 21):** Alle sind satt und stehen zur Polonaise an, zuvorderst die Brautmutter. Sie will zahlen, und wer schnell noch etwas dazuschreibt
+  («Luft im Zelt»), macht den Papierstreifen länger und das Fest teurer. Wird es ihr zu viel, fällt sie um, und die ganze Polonaise mit ihr. Torte ins Gesicht weckt sie.
 - **Küche:** ein Küchenzelt mit Blechwagen (Tabletts mit Böden), drei Kühlkisten, einer langen Theke mit zwei Belegplätzen und
   dem Brett fürs Tortenmesser, in der Mitte der Rolltisch. Quer vor der Tür liegt ein Kabel. Das Festzelt ist vorne offen zum
   See: Parkett in der Mitte, Rosenbogen und Steg, fünf runde Tische am Rand, Gabentisch, der Teppich für die Torte.
@@ -222,7 +224,7 @@ unter «Chilbi».
   so muss niemand im Gleichschritt laufen, und allein geht es genauso, nur heikler.
 - **Im Code:** `src/gemeinsam/orte/hochzeit.js` (Plan mit `FEST`: Tanzfläche, Stehplätze, Schwellen; Regeln; Zahlen und Sprüche
   in `daten.FEST`), `src/gemeinsam/fest.js` (alle Regeln des Fests: Die `Kueche` ruft sie an fünf Stellen, sobald ein Ort `FEST`
-  hat), `raum/hochzeit.js`, `src/spiel/orte/hochzeit/buehne.js` (Rolltisch und Torte, Tabletts, Wackeln, Wirbel, Anzeigen),
+  hat), `src/gemeinsam/rechnung.js` (der vierte Akt; im Bild: `src/spiel/orte/hochzeit/rechnung.js`), `raum/hochzeit.js`, `src/spiel/orte/hochzeit/buehne.js` (Rolltisch und Torte, Tabletts, Wackeln, Wirbel, Anzeigen),
   `dinge.js` (Modelle: Tablett, Häppchen, Stöcke, Rosen, Rolltisch, Messer), `minis.js` (Belegen, Torte bauen, Anschneiden),
   `test/hilfe/fest.mjs` (so spielt der Blechkoch die drei Minispiele), `test/hochzeit.test.mjs`.
 

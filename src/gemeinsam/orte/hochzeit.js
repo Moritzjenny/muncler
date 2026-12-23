@@ -1,5 +1,5 @@
 // Ort 6 von 8: die Hochzeit am See, Catering im Festzelt. Plan: docs/ORTE.md. Bilder: docs/bilder/orte/06-Hochzeit/.
-// Ein einziges langes Fest in drei Akten (Regeln: ../fest.js): Apéro mit dem Goldtablett, die Torte bauen, der Einzug.
+// Ein einziges langes Fest in drei Akten (Regeln: ../fest.js): Apéro mit dem Goldtablett, die Torte bauen, der Einzug. Danach kommt die Rechnung (../rechnung.js).
 // Hinten das Küchenzelt (Blechwagen, Belegplätze, Kühlkisten, Rolltisch), vorne das Festzelt mit Tanzfläche und Rosenbogen zum See.
 
 // ---------- Grundriss ----------
@@ -42,6 +42,8 @@ const PLAN = {
     tanz: TANZ, platz: PLATZ, bogen: [0, -3.0],      // bogen: Dort steht, wer die Rede hält
     // Wer bei der Torte steht, sobald sie da ist: links von ihr, damit man sie im Blick von oben sieht. Die Brautmutter passt von hinten auf
     braut: [-4.6, -1.75], braeutigam: [-4.6, -2.45], mutter: [-3.85, -2.85],
+    // Die Polonaise: eine Linie quer über das Parkett. Beim Punkt Nummer kopf steht die Brautmutter und zahlt, hinter ihr die ganze Gesellschaft; danach machen sie kehrt und tanzen hinten herum davon, damit niemand durch den Koch bei der Torte läuft
+    polonaise: { weg: [[4.0, 1.0], [2.2, 0.35], [0.3, -0.55], [-1.2, -1.15], [-2.55, -1.45], [-2.0, -1.98], [-1.0, -2.55], [0.7, -2.7], [1.7, -2.15], [1.9, -1.0], [1.2, 0.1], [0, 0.6], [-1.4, 0.5]], kopf: 4 },
     stehen: [[-3.2, 0.4], [3.1, 0.5], [-1.3, -2.7], [0, 1.55], [3.2, -1.2], [2.9, 1.9], [1.4, -2.75], [-1.5, 1.5], [3.0, -2.5], [-3.0, 1.35], [4.4, 1.0], [1.6, 1.55], [4.5, 2.2]],
     runde: [[-3.5, 1.25], [-3.05, -2.75], [0, -2.85], [3.45, -2.45], [3.65, 1.45], [0.8, 1.55]],
     // Schwellen: Strecken am Boden, über die Tablett und Torte nur sachte kommen. In der Küche ein Kabel quer vor der Tür, im Festzelt der Rand des Parketts und ein Kabel am hinteren Weg
@@ -90,6 +92,26 @@ const DATEN = {
     stuecke: [0, 8, 10, 12, 12], schnittMin: 0.16, gleich: 0.3, klein: 0.55, gross: 1.6,      // so viele Stücke; ein Stück gilt als schön, wenn es höchstens 30 % vom Mass abweicht
     stueck: 9, stueckSchoen: 3, stueckKlein: 4, aufsTablett: 4, geduldTorte: 85,
     pauschale: 1800, ende: 7,      // Franken von der Brautmutter, wenn alle ihre Torte haben, bei fünf Sternen (sonst entsprechend weniger); Sekunden bis zur Zeitung
+    // Die Rechnung (rechnung.js). sprung: so viel teurer macht sie jeder Posten; nerven: so viel hält Rosmarie aus (von … bis); griff: so lange greift sie danach; stellt: so lange stellen sich alle auf;
+    // nah, wartet, ruhe: Sie greift erst zu, wenn ein Koch so nah bei der Torte steht, oder nach so vielen Sekunden, und gönnt ihm zuerst einen Augenblick; halb: So viel gibt es, wenn die Torte nicht für alle gereicht hat;
+    // tanzt, marsch: So lange und so schnell zieht die Polonaise danach durchs Zelt; hoechstens: Länger dauert das Zahlen nie
+    rechnung: {
+      sprung: 1.2, nerven: [0.95, 2], griff: 4.6, stellt: 3.4, nah: 2.4, wartet: 14, ruhe: 1.6, halb: 0.4, tanzt: 7, marsch: 1.05, hoechstens: 130, fest: 'Ein Fest, wie besprochen',
+      fragt: ['So. Und was macht das jetzt?', 'Die Rechnung, bitte. Ich habe die Brille dabei.', 'Ich möchte zahlen. Bevor hinter mir alle losziehen.'],
+      posten: [
+        ['Luft im Zelt', 'Die LUFT? Die war schon da!'], ['Lächeln des Personals', 'Wann hat hier jemand gelächelt?'], ['Seeblick', 'Der See gehört der Gemeinde!'], ['Sonnenuntergang', 'Den hat der Herrgott gemacht!'],
+        ['Servietten falten', 'Gefaltet? Die waren zerknüllt!'], ['Parkett abgetanzt', 'Mein Schwager tanzt gar nicht. Er schwankt!'], ['Zuhören bei der Rede', 'Das verstehe ich. Das war Arbeit.'], ['Applaus', 'Geklatscht haben WIR!'],
+        ['Aufpassen auf Noldi', 'Behalten Sie ihn. Dann sind wir quitt.'], ['Gabeln, leihweise', 'Ich habe sie doch alle zurückgelegt! Fast alle.'], ['Blumen anschauen', 'Das sind MEINE Blumen!'], ['Rührung (drei Tränen)', 'Geweint habe doch nur ich!'],
+        ['Stehplätze', 'Weil es keine Stühle gab!'], ['Musik, mitgesummt', 'Ich habe nur geatmet!'],
+      ],
+      schweigen: ['Schweigen über die Torte', 'Moment. Was ist mit der Torte?'],
+      spaet: [['Papier, extralang', 'Das PAPIER zahle ich auch noch?'], ['Diese Rechnung schreiben', 'Die Rechnung kostet auch etwas?!'], ['Aufrunden', 'Aufgerundet? Worauf? Auf den Mond?'], ['Trinkgeld, freiwillig', 'Freiwillig? Seit wann bin ich freiwillig?']],
+      zahltSagt: ['Da. Und ich will eine Quittung.', 'Gut. Und jetzt wird getanzt!', 'Teurer als die Kapelle. Aber wenigstens hat es geschmeckt.'],
+      teuerSagt: ['Dafür hätte ich noch eine zweite Tochter verheiraten können!', 'Da. Mein Auto steht vor dem Zelt. Der Schlüssel steckt.', 'So. Jetzt bin ich arm. Musik!'],
+      vaterSagt: ['Lasst sie liegen. So ruhig war es seit dreissig Jahren nicht. Ich zahle.', 'Ich übernehme das. Und bitte leise, sie schläft.', 'Sie atmet. Gut. Was war abgemacht?'],
+      vergessenSagt: ['Wo bin ich? Und wer heiratet hier?', 'Schönes Fest! Von wem ist das?', 'Was kostet das? Ich habe es vergessen. Oder verdrängt.'],
+      wiederDa: ['Habe ich Rahm im Gesicht?', 'Ich habe geträumt, ich müsste zahlen.', 'Mmh. Die Torte ist wirklich gut.'],
+    },
     // Wackeln (rechnet der Browser dessen, der trägt): Feder, Dämpfung, wie stark Beschleunigung kippt (schub), ab welcher Neigung etwas rutscht.
     // schwelle und wirbel: so hoch schlägt es für sich allein aus, wenn man über ein Kabel fährt oder herumgewirbelt wird. stuetze: Steht ein
     // zweiter Koch so nah (nah) beim Rolltisch, wackelt die Torte um diesen Faktor weniger. tempo: Mit dem Rolltisch geht man langsamer
@@ -138,11 +160,14 @@ const DATEN = {
       boden: (n) => `${n} Häppchen auf dem Parkett: Die Brautmutter führt Buch`,
       spaet: 'Bräutigam redet und redet: Die Torte liess auf sich warten',
       krumm: 'Tortenstücke vom Krümel bis zum Ziegelstein: Hochzeitsgäste vergleichen ihre Teller',
+      polonaise: (n) => `Brautmutter fällt beim Zahlen um, und ${n - 1} Gäste fallen mit: Längste Polonaise am See endet am Boden`,
+      rechnung: (p) => `Hochzeitsgäste zahlen ${p.n} Franken für «${p.t}». Die Brautmutter will es rahmen lassen`,
       ohne: (n) => `Hochzeit am See: ${n} Gäste gehen ohne Torte heim. Die Brautmutter schreibt einen Brief`,
       gut: 'Ein Fest wie im Film: Torte heil, Gäste satt, Brautmutter beinahe zufrieden',
       sonst: 'Hochzeit am See: Es wurde getanzt, gegessen und nur wenig fallen gelassen',
     },
   },
+  FEILSCHEN: { verfliegt: 3.2, knapp: 0.8, schneller: 0.84, vergessen: 0.25, wucht: [1500, 3800], still: [1, 1.4], kegel: [1.1, 1.7], kegelZahl: [9, 17], kegelLiegt: 3, liegt: 9, schluss: 0, wecken: 'Torte ins Gesicht!' },      // gefeilscht wird hier nur einmal, ganz am Schluss: um die Rechnung
   ZEILEN: { zeitung: 'Seebote', zu: 'Hochzeit am See endet vor der Torte: Die Brautmutter schickt den Partyservice heim', leer: 'Hochzeit am See: Es wurde getanzt, gegessen und nur wenig fallen gelassen' },
 };
 
@@ -151,7 +176,7 @@ export const HOCHZEIT = {
   gebaut: true, plan: PLAN, regeln: REGELN, daten: DATEN,
   abende: 1, abendHeisst: 'Fest', uhr: 17,
   ausgabe: 'fest',
-  kniff: 'Ein langer Abend in drei Akten, fast alles ist vorbereitet: Häppchen auf dem Tablett durch die Tanzenden balancieren, die Torte stapeln, sie zu zweit hineintragen. Und ein Kind nascht.',
+  kniff: 'Ein langer Abend, fast alles ist vorbereitet: Häppchen auf dem Tablett durch die Tanzenden balancieren, die Torte stapeln, sie zu zweit hineintragen. Ein Kind nascht. Und wer zahlt, will die Rechnung sehen.',
   ankunft: 'Ein Festzelt am See, hundert Gäste, eine Torte mit drei Stöcken. Fast alles ist vorbereitet. Fast.',
   abschied: 'Ein Fest wie im Film. Nur stand unser Lieferwagen am Hang, und die Handbremse war nie unsere Stärke. Er liegt jetzt im See. Wir nehmen den Zug.',
   zurueck: true, weiter: 'zug',

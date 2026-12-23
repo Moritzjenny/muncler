@@ -1214,7 +1214,7 @@ export class Kueche {
       if (z.phase === 'abend') {
         if (REGEL.hummer) this.hummerSchritt(dt); if (D.CAR) this.carSchritt(); if (D.KESSEL) this.kesselSchritt(dt); if (D.TUSCH) this.tuschSchritt(); if (D.STAMM && z.stamm) this.stammSchritt(dt);
         if (D.HUETTE) { this.huetteSchritt(dt); if (z.phase !== 'abend') return; }      // Berghütte: das Feuer, das Fondue, die Gondel, die Glocke
-        if (D.FEST) { festSchritt(this, dt); if (z.phase !== 'abend') return; }      // Hochzeit am See: drei Akte statt Bestellungen
+        if (D.FEST) { festSchritt(this, dt); if (z.phase !== 'abend') return; }      // Hochzeit am See: vier Akte statt Bestellungen
         if (D.FAHRT) { fahrtSchritt(this, dt); if (z.phase !== 'abend') return; }      // Speisewagen: Fahrplan, Kurven, Tunnels, Kondukteur
         { const k = z.gef.kaffee, st = STATIONEN.kaffee; if (k?.tasse && !k.ueber && kaffeeVoll(k, z.t) >= D.KAFFEE.ueber) { k.ueber = true; this.neu('gef/kaffee'); this.pfuetze('k', st.x, st.z + 0.85, 'kaffee'); this.ereignis('kaffeeUeber', { z: 'kaffee' }); this.melden('Die Kaffeemaschine läuft über!', 'schlecht'); } }
         this.ausrutschen();

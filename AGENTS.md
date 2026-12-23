@@ -44,7 +44,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /form.js` | schneidbare Zutaten: konvexe Körper aus Ebenen; ein Schnitt ist eine weitere Ebene |
 | `… /sicht.js` | was der Gast auf dem Teller sieht, und daraus die Makel |
 | `… /tablett.js` | Mensa: Masse von Tablett und Schale, die drei Fächer, was durcheinander liegt |
-| `… /fest.js` | Hochzeit am See: alle Regeln des Fests in drei Akten (Häppchen, Goldtablett, Torte, Rolltisch, Noldi). Die `Kueche` ruft sie nur an Orten mit `daten.FEST` |
+| `… /fest.js` | Hochzeit am See: alle Regeln des Fests in vier Akten (Häppchen, Goldtablett, Torte, Rolltisch, Noldi; der vierte Akt, die Rechnung mit der Polonaise, steht in `rechnung.js` und wird mit den Regeln aus `feilschen.js` gespielt). Die `Kueche` ruft sie nur an Orten mit `daten.FEST` |
 | `… /huette.js` | Berghütte: alle Regeln, die nur dort gelten (Holzofen, Glocke, Gondel, Ei, Fondue, klebriger Käse), als `HUETTE_REGELN` für die `Kueche`; dazu `huetteAktionen` und `huetteAufgaben` |
 | `… /fahrt.js` | Speisewagen: alle Regeln der Fahrt (Fahrplan mit Halten, Kurven, Tunnel, Kondukteur; Suppe mit Pegel, Torte, Kaffee aus der Kanne). Die `Kueche` ruft sie nur an Orten mit `daten.FAHRT` |
 | `… /lager.js` | Lagerhalle: alles, was vor der Schicht gilt (kaufen, laden, bereit sein, abfahren), dazu `einsatz` (welcher Abend als Nächstes kommt) und `lagerHinweis`. Die `Kueche` ruft es nur in der Halle (`daten.LAGER`) |
@@ -60,7 +60,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `src/spiel/orte/huette/dinge.js`, `minis.js` | Berghütte: Modelle (Caquelon, Rechaud, Scheite, Kuhglocke, Gondel, Käserad) und das Minispiel «Fondue rühren» |
 | `src/spiel/feilbild.js`, `luxusbild.js` | Feilschen und Luxus im Bild: die Hand, der Zettel, das Gesicht, das Umfallen, die Banknoten; der goldene Wagen, der Hummer, der Hobel über dem Herd (Klassen `feil-` in `spiel.css`) |
 | `src/spiel/orte/buehnen.js`, `… /<id>/buehne.js` | das Bühnenbild eines Orts: was sich nur dort bewegt (Reisecar, Regen, Kaffeemaschine, Zettel). Die Küche selbst baut `welt.js` aus dem Plan |
-| `src/spiel/orte/hochzeit/dinge.js`, `minis.js` | Modelle (Goldtablett, Häppchen, Tortenstöcke, Rosen, Rolltisch) und die drei Minispiele der Hochzeit (belegen, Torte bauen, anschneiden) |
+| `src/spiel/orte/hochzeit/dinge.js`, `minis.js`, `rechnung.js` | Modelle (Goldtablett, Häppchen, Tortenstöcke, Rosen, Rolltisch) und die drei Minispiele der Hochzeit (belegen, Torte bauen, anschneiden); der Rechnungsdrucker mit dem Papierstreifen und das Bild für die Zeitung |
 | `src/spiel/orte/zug/dinge.js`, `minis.js` | Modelle (Kanne, Wärmeplatte, Torte, Glasglocke, Tasse) und die zwei Minispiele des Speisewagens (Torte schneiden, Kaffee einschenken). Die Landschaft, die vorbeizieht, steht in `buehne.js` |
 | `src/spiel/halle.js` | die Anzeige in der Lagerhalle: nächster Einsatz, Kasse, Mannschaft, Ladeliste (Taste L) und Einsatztafel |
 | `src/spiel/anzahlung.js` | was man davon sieht: Balken, Zettel des Verpächters, Stempel, Kassenzeile der Zeitung, Streifen in der Uhr (Klassen `az-` in `spiel.css`) |
