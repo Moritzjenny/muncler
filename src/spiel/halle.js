@@ -6,7 +6,7 @@ import { FARBEN, GERAETE, GERICHTE, MAX_SPIELER, WIRTE } from '../gemeinsam/date
 import { LEITER, ORTE, stufe, kulisse } from '../gemeinsam/orte/index.js';
 import { PROBEN } from '../gemeinsam/proben/index.js';
 import { FAECHER, FACH_VON } from '../gemeinsam/orte/lager.js';
-import { HALLE, aufPlatz, eingestiegen, freierPlatz, geladen, passtHin, plaetze, traegtWer, zahlbar } from '../gemeinsam/lager.js';
+import { HALLE, aufPlatz, eingestiegen, freierPlatz, geladen, lagerHinweis, passtHin, plaetze, traegtWer, zahlbar } from '../gemeinsam/lager.js';
 import { UMRISS } from './orte/lager/umrisse.js';
 import { franken, gehoert, preis, sparziel } from '../gemeinsam/anzahlung.js';
 import { gesicht, gross, kurz, sparReihe, stempel, zettel } from './anzahlung.js';
@@ -61,10 +61,10 @@ export class Halle {
     const liste = this.knopf('creme klein', 'Ladeliste', 'L', () => this.lade()); wagen.append(liste); unten.append(E('span', 'kasse', geld(z.kasse)), this.losKnopf()); k.append(ziel, ...this.sparen(), wagen, unten); { const f = this.fehlt(); if (f) k.append(E('p', 'fehlt', f)); }
     const alt = $('einsatz'); if (alt) alt.replaceWith(k); else $('schirm').append(k);
   }
-  /** Worauf gespart wird: ein Balken, und sobald das Geld reicht, der goldene Knopf. Steht ein Versuch bevor, bleibt es beim Balken: Auch der goldene Pfeil drängt dann nicht weiter */
+  /** Worauf gespart wird: ein Balken, und sobald das Geld reicht, der goldene Knopf. Steht ein Versuch bevor, bleibt es beim Balken: Auch der goldene Pfeil drängt dann nicht weiter. Und solange der Pfeil etwas anderes rät, leuchtet der Knopf ruhig (az-ruhig) */
   sparen() {
     const Z = sparziel(this.z), karte = Z && postkarte(Z.ort, 'az-klein'), war = this.war?.ort === Z?.ort ? this.war?.voll : undefined; if (!Z) return []; this.war = { ort: Z.ort, voll: Z.hat / Z.preis };
-    if (!zahlbar(this.z)) { const b = sparReihe(Z, karte, war); b.onclick = () => { this.ui.ton.klang('karte'); this.tafel(); this.zeige(Z.ort); }; return [b]; } const b = this.knopf('gold az-zahlen', '', 'B', () => this.reicht() && this.anzahlen(Z.ort)), t = E('span', '', `${kurz(Z.ort)} anzahlen`); t.append(E('small', '', `${franken(Z.preis)} Franken`)); b.prepend(karte, t); return [b];
+    if (!zahlbar(this.z)) { const b = sparReihe(Z, karte, war); b.onclick = () => { this.ui.ton.klang('karte'); this.tafel(); this.zeige(Z.ort); }; return [b]; } const b = this.knopf('gold az-zahlen', '', 'B', () => this.reicht() && this.anzahlen(Z.ort)), t = E('span', '', `${kurz(Z.ort)} anzahlen`); t.append(E('small', '', `${franken(Z.preis)} Franken`)); b.prepend(karte, t); const s = this.z.sp[this.ich?.id]; if (!s || this.ich.bereit || lagerHinweis(this.z, s)?.ort !== Z.ort) b.classList.add('az-ruhig'); return [b];
   }
   /** Reicht die Kasse für den nächsten Ort? Hat eben jemand bezahlt, heisst es kurz nein: Wer im selben Moment auch drückt (oder noch einmal), meinte diesen Ort und nicht den übernächsten */
   reicht() { return !!this.z && performance.now() > this.ruhe && !!zahlbar(this.z); }
