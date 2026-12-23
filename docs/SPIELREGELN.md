@@ -157,7 +157,7 @@ am Stammtisch, und nicht, solange der Gast etwas fragt oder feilscht.
 - **Jeden erwischt man nur einmal.** Beim nächsten Mal sagt er «Den kenne ich schon.», fällt nicht um und gibt nichts. Es braucht also neue Gäste. Kinder fallen nie um: Sie zählen als Zuschauer, klatschen und
   rufen «Nochmal!».
 - **Leise wieder hinausklettern** (Esc) darf man jederzeit. Wer umgerannt oder gepackt wird, ist auch draussen. Bleibt die Haube irgendwo liegen, rollt sie nach 20 Sekunden von selbst heim.
-- **Was es bringt** (mit Blechköchen gemessen, die frech feilschen): Wer wartet, bis vier oder fünf schauen, nimmt in dieser Zeit das 1,1- bis 1,9-Fache dessen ein, was freches Feilschen in derselben Zeit bringt, und
+- **Was es bringt** (mit Blechköchen gemessen, die frech feilschen): Wer wartet, bis vier oder fünf schauen, nimmt in dieser Zeit im Mittel das Anderthalbfache dessen ein, was freches Feilschen in derselben Zeit bringt (je nach Ort das 1,1- bis 2,1-Fache), und
   die ganze Schicht bringt meistens 15 bis 35 % mehr. Wer immer sofort springt, verdient weniger als beim Feilschen. Wer bis zum letzten Augenblick wartet, wird jedes fünfte bis achte Mal aufgedeckt und hat am Schluss
   etwa gleich viel wie jemand, der bei vieren springt.
 

@@ -102,13 +102,13 @@ function gaffen(k, g, vorne) {
 }
 /** Wer auf der Bank hinter dem Stammtisch sitzt, rutscht zuerst ihr entlang hinaus: bis hierher. null: Er sitzt vorne und steht einfach auf */
 function ausDerBank(g) { const frei = (x) => { const p = freihalten('s', { x, z: g.z }, 0.2); return Math.hypot(p.x - x, p.z - g.z) < 0.02; }; if (frei(g.x)) return null; for (let d = 0.1; d < 5; d += 0.1) for (const s of [1, -1]) if (frei(g.x + s * d)) return [R3(g.x + s * d), g.z]; return null; }
-/** Ein freier Fleck in der Traube: nah an der Haube, neben dem Gast davor statt hinter seinem Rücken, links und rechts etwa gleich viele, und niemand steht in einem andern */
+/** Ein freier Fleck in der Traube: nah an der Haube, neben dem Gast davor statt hinter seinem Rücken, links und rechts etwa gleich viele, und niemand steht in einem andern. Wo man im Bild zuschaut (haubenSeite), steht nur zuvorderst, wer sonst nirgends Platz hat */
 function fleck(k, g) {
   const z = k.z, H = zahlen(z), o = k.unter.ort, vorne = Math.atan2(o.a[0], o.a[1]), seite = (x, y) => Math.sign((x - o.x) * o.a[1] - (y - o.z) * o.a[0]), voll = [...(o.pass ? Object.values(PLAN.SCHIENE.platz) : []), ...Object.values(z.gaeste).filter((x) => x !== g && x.raum === 's').map((x) => k.gaffer[x.id]?.ziel || [x.x, x.z])];
   const frei = haubenSeite(z.haube.z), links = Object.values(k.gaffer).reduce((a, q) => a + (q.ziel ? seite(...q.ziel) : 0), 0); let best = null, wert = 1e9;
   for (const r of H.reihen) for (let i = -7; i <= 7; i++) {
     const w = vorne + i * 0.21, x = o.x + Math.sin(w) * r, y = o.z + Math.cos(w) * r, f = freihalten('s', { x, z: y }, 0.24); if (Math.hypot(f.x - x, f.z - y) > 0.03 || voll.some(([a, b]) => Math.hypot(a - x, b - y) < H.abstand)) continue;
-    const n = r * 1.3 + Math.abs(Math.abs(i) - 2.4) * 0.16 + seite(x, y) * links * 0.3 + Math.hypot(g.x - x, g.z - y) * 0.2 + (Math.abs(i) > 1 && seite(x, y) === -frei ? 1.1 : 0); if (n < wert) { wert = n; best = [R3(x), R3(y)]; }
+    const n = r * 1.3 + Math.abs(Math.abs(i) - 2.4) * 0.16 + seite(x, y) * links * 0.3 + Math.hypot(g.x - x, g.z - y) * 0.2 + (Math.abs(i) > 1 && seite(x, y) === -frei ? (r * Math.cos(i * 0.21) < 1.1 ? 3 : 1.1) : 0); if (n < wert) { wert = n; best = [R3(x), R3(y)]; }
   }
   return best;
 }

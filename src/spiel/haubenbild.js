@@ -30,6 +30,8 @@ const weich = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a)
 const E = (art, klasse = '', text) => { const e = document.createElement(art); if (klasse) e.className = klasse; if (text !== undefined) e.textContent = text; return e; };
 const SCHWARZ = new MeshBasicMaterial({ color: 0x060404 }), WEISS = new MeshBasicMaterial({ color: 0xfffdf6 });
 const schauen = (n) => (n === 1 ? '1 schaut' : `${n} schauen`);
+/** Der Fleck in der Küche, von dem aus sie auf den Wagen hüpft */
+const vorWagen = () => { const w = STATIONEN.luxus, d = w.dreh || 0; return heraus('k', { x: w.x + Math.sin(d) * 0.5, z: w.z + Math.cos(d) * 0.5 }); };
 /** Baut etwas nur einmal, je Schlüssel */
 const einmal = new Map(), je = (k, fn) => { if (!einmal.has(k)) einmal.set(k, fn()); return einmal.get(k); };
 
@@ -169,6 +171,7 @@ export class Haubenbild {
   // ---------- Je Bild ----------
   schritt(dt, z) {
     this.dt = dt; this.z = z; const h = z.haube, W = this.welt; if (this.daheim) this.daheim.visible = h?.wo === 'wagen'; if (!this.S) return; this.heimrollen(z); if (this.pranke && !(this.innen_ && h?.hand)) this.pranke.g.visible = false; if (!oben(h)) { if (this.S.visible || this.S.imEck) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; if (!this.rollt) this.D.visible = false; return; }
+    if (h.wo === 'drauf') this.voraus(h, W.feil.t - h.t);
     const S = this.sicht(h.z), da = S && !S.eck, t = W.feil.t, T = t - h.t, ich = !!W.mini?.haube && W.ichSicht, n = h.da.length, D = this.D, K = this.kipp, N = this.netz; this.S.imEck = this.D.imEck = !!S?.eck; this.S.visible = !!da; D.visible = !!da; if (!S) return; this.drehen(dt, S, T); this.vorher = h.wo;
     const o = S.o, yaw = Math.atan2(o.a[0], o.a[1]) + this.dreh, y0 = o.h + 0.03; this.S.position.set(o.x, o.h, o.z); this.S.rotation.y = yaw; D.rotation.set(0, yaw, 0); K.rotation.set(0, 0, 0); K.position.set(0, 0, 0); K.scale.setScalar(1); N.position.set(0, 0, 0); N.scale.setScalar(GROSS); N.rotation.set(0, 0, 0);
     this.innen.visible = h.wo === 'drauf' && T > 0.6 && !ich; this.garnitur.visible = h.wo !== 'drauf'; { const u = h.wo === 'drauf' ? weich(0.38, 0.5, T) : 1; this.platte.scale.setScalar(Math.max(0.01, u)); this.platte.visible = u > 0.02 && !(ich && h.wo === 'drauf'); }
@@ -202,8 +205,13 @@ export class Haubenbild {
     const dx = raum === W.raum ? null : W.durch(raum, { x, z: zz }); D.visible = raum === W.raum || dx !== null; D.imEck = false; if (dx !== null) { if (PLAN.DURCH.a === 'x') x += dx; else zz += dx; } N.scale.setScalar(m); D.position.set(x, y, zz); if (D.visible && T > 0.3 && T < L - 0.8 && W.teilchen.rate('hbroll', 9, this.dt)) W.teilchen.puff(x, 0.05, zz, 1, FARBE.HELL, 0.4);
     if (raum !== teil.raumVorher && T < L - 0.8 && T > 0.3) { if (teil.raumVorher === undefined && R.teile.length > 1 && teil === R.teile[1]) for (const t in W.tuer) W.tuer[t].v += (t === 'k' ? 7 : -7); teil.raumVorher = raum; }
   }
+  /** Ihr Heimweg braucht vier Karten, und jede rechnet einen Augenblick (feld in grundriss.js). Darum holt sie sie, solange sie noch steht, eine nach der andern: Beim Losrollen stockt dann nichts */
+  voraus(h, T) {
+    const V = this.karten?.t === h.t ? this.karten : (this.karten = { t: h.t, n: 0 }), st = STATIONEN[h.z]; if (!this.daheim || V.n > 3 || T < 1.1 + V.n * 0.12) return;
+    [vorWagen, () => wegweiser('k', st, vorWagen()), () => heraus(st.raum, st), () => st.raum === 's' && wegweiser('s', st, vorTuer('s', 0.1))][V.n++]();
+  }
   strecke(h) {
-    const [raum, x, z, hoch] = h.von, wagen = STATIONEN.luxus, dauer = h.bis - h.t, vor = heraus('k', { x: wagen.x + Math.sin(wagen.dreh || 0) * 0.5, z: wagen.z + Math.cos(wagen.dreh || 0) * 0.5 }), linie = (r, von, nach) => { const l = [[von.x, von.z]], p = { x: von.x, z: von.z }; for (let i = 0; i < 110 && Math.hypot(nach.x - p.x, nach.z - p.z) > 0.16; i++) { const [a, b] = wegweiser(r, p, nach), n = Math.hypot(a, b) || 1; p.x += (a / n) * 0.12; p.z += (b / n) * 0.12; freihalten(r, p, 0.2); l.push([p.x, p.z]); } l.push([nach.x, nach.z]); return l; };
+    const [raum, x, z, hoch] = h.von, wagen = STATIONEN.luxus, dauer = h.bis - h.t, vor = vorWagen(), linie = (r, von, nach) => { const l = [[von.x, von.z]], p = { x: von.x, z: von.z }; for (let i = 0; i < 110 && Math.hypot(nach.x - p.x, nach.z - p.z) > 0.16; i++) { const [a, b] = wegweiser(r, p, nach), n = Math.hypot(a, b) || 1; p.x += (a / n) * 0.12; p.z += (b / n) * 0.12; freihalten(r, p, 0.2); l.push([p.x, p.z]); } l.push([nach.x, nach.z]); return l; };
     const start = heraus(raum, { x, z }), teile = raum === 's' ? [{ raum: 's', weg: linie('s', start, vorTuer('s', 0.1)), ab: 0.3, bis: 1.2 }, { raum: 'k', weg: linie('k', vorTuer('k', 0.1), vor), ab: 1.2, bis: dauer - 0.8 }] : [{ raum: 'k', weg: linie('k', start, vor), ab: 0.3, bis: dauer - 0.8 }]; for (const t of teile) t.lang = t.weg.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - t.weg[i][0], p[1] - t.weg[i][1]), 0);
     return { t: h.t, dauer, von: h.von, teile, gross: hoch > 0.5 ? GROSS : KLEIN, w0: Math.atan2(start.x - x, start.z - z), w1: Math.atan2(wagen.x - vor.x, wagen.z - vor.z) };
   }
