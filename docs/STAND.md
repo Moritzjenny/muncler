@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 26.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 27.
 
 | Teil | Stand |
 |---|---|
@@ -17,7 +17,7 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 26.
 | **Gekocht wird von Hand** (Version 22): alle Minispiele, immer. Abgekürzt sind nur die Wege | fertig |
 | **Flambierbrenner, Pfeffermühle und Silberhaube** (Version 23): drei neue Geräte, die Teller teurer machen, bis etwas schiefgeht | fertig, von Moritz noch nicht gespielt |
 | **Die ersten Minuten, der Schluss, der Feuerlöscher und sieben Arten umzufallen** (Version 24) | fertig, von Moritz noch nicht gespielt |
-| **Hochwerfen und in der Luft schneiden** (Version 25), **«Hepp!»**: einander zuwerfen (Version 26) | fertig, von Moritz noch nicht gespielt |
+| **Hochwerfen und in der Luft schneiden** (Version 25), **«Hepp!»**: einander zuwerfen (Version 26), **«Gruss aus der Küche»**: der Dunstabzug (Version 27) | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -28,13 +28,23 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 26.
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu in Version 27 (23.12.2026)
+
+Regeln: `docs/SPIELREGELN.md` («Minispiele»), warum so: `docs/ENTSCHEIDUNGEN.md` («Gruss aus der Küche»).
+
+- [x] **Viel zu fest schwenken:** Leertaste halten, bis der Balken über den Rand läuft, und loslassen. Alles fliegt bis zum Dunstabzug, der schluckt ein paar Stücke, den Rest fängt man mit der Pfanne wieder auf
+- [x] **Gruss aus der Küche:** Es poltert durchs Rohr, alle schauen zur Decke, und einem Gast fällt es auf den Kopf. Schmeckt es, isst er es. Ist es roh oder schwarz, wirft er es zurück. Manche behalten es einfach auf
+- [x] Klemmt genug im Rohr, hustet der Abzug: alles auf einmal, und wer am Herd steht, ist schwarz
+- [x] Es geht an allen fünf Orten mit einer Pfanne. An der Chilbi und in der Berghütte fliegt es durch die Dachluke
+- [x] **Das kleine Bild** unter der Uhr stand falsch, wenn man noch nie im Saal war (Ochsen, Finale): behoben, auch beim Umfallen
+- [x] Eine Rösti, die aus der Pfanne gefallen war, lag manchmal kurz darauf wieder darin: behoben
+
 ## Neu in Version 26 (23.12.2026)
 
 Regeln: `docs/SPIELREGELN.md` («Minispiele»), warum so: `docs/ENTSCHEIDUNGEN.md` («Hepp!»).
 
 - [x] **«Hepp!»:** Wer eine ganze Kartoffel in der Hand hat, wirft sie dem Kollegen am Schneidebrett zu. Der zerschneidet sie in der Luft («Und hopp!»), oder er hat sie im Gesicht. Auf dem Brett liegt sie so oder so
 - [x] Es geht an allen sechs Orten mit Schneidebrett, von jedem Platz in der Küche, mit einem oder zwei Stück, am Handy mit einem eigenen Knopf
-- [ ] Noch offen: was beim Schwenken der Pfanne an der Decke kleben bleibt
 
 ## Neu in Version 25 (23.12.2026)
 

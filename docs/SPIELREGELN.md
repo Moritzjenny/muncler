@@ -372,6 +372,16 @@ Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Kn
   Die Unterseite sieht man nicht, darum zeigt ein Rand, was zu tun ist: **golden = wenden, rot = gleich schwarz, grün = gar.** Ist alles
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».
   Wenden klappt fast immer (95 bis 100 %): Der Wurf wird vorausgerechnet, bis eine hellere Seite unten liegt. Schwenken bleibt Glückssache.
+- **Viel zu fest schwenken: «Gruss aus der Küche»** (seit Version 27, `src/gemeinsam/gruss.js`, Zahlen: `GRUSS`): Nach 0,9 s ist der Balken voll, und bis dahin ist alles wie immer. Wer trotzdem weiterhält, sieht ihn über den Rand laufen
+  («Das reicht!», «Zu fest!», «Du willst es so.», 0,75 s bis zum Anschlag). Lässt er dann los, fliegt alles bis zum Dunstabzug hinauf, die Kamera fährt mit zurück, und oben wird es einen Augenblick lang ganz langsam.
+  Der Abzug schluckt 20 bis 45 % der Stücke, höchstens vier. Der Rest prallt ab und kommt wieder herunter: Man fährt mit der Pfanne darunter («Auffangen!», Maus nach links und rechts, ohne zu drücken, am Handy ziehen). Was danebengeht, liegt am Boden.
+  Knapp über dem vollen Balken reicht es noch nicht bis hinauf.
+  Dann poltert es 1,7 bis 3,2 s durchs Rohr und über die Decke. Alle Köpfe gehen mit, nur einer merkt nichts. Wer ihn gerade nicht sieht, sieht ihn im kleinen Bild unter der Uhr («Frau Hurtig ahnt nichts»). Es wird still, und dann fällt es ihm auf den Kopf und bleibt liegen.
+  **Gar:** «Oh! Ein Gruss aus der Küche!» Er isst es und wartet danach geduldiger (30 %). **Roh oder schwarz:** «Annahme verweigert!» Er wirft es dem zurück, der geschwenkt hat, wo immer der gerade steht.
+  Manche (22 %) behalten es einfach auf. Der Nachbar spricht sie darauf an, und sie gehen damit nach Hause. Das steht dann in der Zeitung.
+  Es kommt nicht jedes Mal beim Gast heraus: 26 % klemmen im Rohr, 16 % kommen beim Abzug wieder herunter, dem ins Gesicht, der davorsteht. (Bis zum ersten Treffer einer Schicht trifft es immer einen Gast, sofern einer da ist.)
+  Klemmen drei bis sechs, oder kippt drüben jemand um, oder ruft jemand «BUH!», oder spätestens nach 80 s **hustet der Abzug:** Er rattert 1,6 s, und dann kommt alles auf einmal. Jeder Gast bekommt eines, der Rest fällt in der Küche herunter, und wer am Herd steht, ist schwarz wie ein Kaminfeger.
+  An der Chilbi und in der Berghütte hängt kein Abzug, dort steht über dem Herd die Dachluke offen: Es rollt übers Dach und springt vom Rand. Mensa, Hochzeit und Speisewagen haben keine Pfanne. Es ist nie nötig, kostet keinen Stern, und in den Versuchen ist es aus.
 - **Kochen:** umrühren und salzen, am Schluss ebenfalls «Herausnehmen». 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
 - **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht. Fertig ist der Teller erst mit «Anrichten fertig» (oder Enter). `Esc`, `E` oder «Zurück»: Man tritt nur zurück, und alles bleibt liegen.
   Mit dem Saucenspender (gekauft) gibt es ein fünftes Werkzeug: ein Druck, eine Portion. Nach neunzig Klecksen auf demselben Teller kommt aus der Flasche nur noch ein Geräusch.

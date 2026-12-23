@@ -516,6 +516,23 @@ Die Fortsetzung davon für zwei: Einer wirft, der andere zerschneidet es in der 
 | Ab dem Rand des Bretts rechnet der Browser dessen, der schneidet | nur dort läuft die Zeitlupe, und nur dort weiss man, wo die Klinge ist. Übers Netz käme jeder Strich zu spät |
 | Nur ganze, saubere, rohe Zutaten | wer jemanden mit etwas Dreckigem bewirft, will ihn treffen und nicht ihm helfen, und das soll weiterhin gehen |
 
+## «Gruss aus der Küche» (Version 27)
+
+Was macht das zwanzigste Schnitzel lustig? Dieselbe Frage wie beim Schneiden, jetzt für die Pfanne.
+
+| Entscheidung | Warum |
+|---|---|
+| Wer den Knopf viel zu lange hält, schickt sein Essen in den Dunstabzug. Über dem Herd hängt ein Zettel, der genau das verbietet | ein Verbot ist die beste Einladung, und es braucht keine Erklärung dazu. Der Balken läuft über den Rand, und dreimal wird gewarnt: Es passiert niemandem aus Versehen |
+| Es kommt an einem ganz andern Ort wieder heraus: im Saal, auf einem Kopf | lustig ist nicht der Wurf, sondern die Zeit danach. Es poltert, alle schauen hinauf, dann wird es still, und einer trinkt weiter seinen Kaffee |
+| Bevor es fällt, sehen alle denselben Gast, notfalls im kleinen Bild unter der Uhr | gelacht wird nur über das, was beide im selben Augenblick sehen. Ein später Treffer ohne Vorwarnung sähe aus wie ein Fehler im Spiel |
+| Der Gast hält es für Absicht: einen Gruss aus der Küche | es passt zum ganzen Spiel: Die Küche macht Unfug, der Saal nimmt ihn ernst |
+| Roh oder schwarz kommt es zurück, und zwar zu dem, der geschwenkt hat | dann hat auch der etwas zu lachen, der nur zugeschaut hat |
+| Manche behalten es auf dem Kopf und gehen damit nach Hause | der Nachbar, der fragt, und die Antwort darauf sind zusammen lustiger als jedes Zurückwerfen |
+| Manchmal klemmt es und kommt später, alles auf einmal | sonst kennte man nach dem dritten Mal den ganzen Witz. Beim ersten Mal am Abend trifft es aber immer jemanden: Zuerst muss man sehen, wohin das führt |
+| Der grösste Teil fällt in die Pfanne zurück, und auffangen lässt sich fast alles | es darf ein paar Stücke kosten, aber keine ganze Portion. Eine Rösti ist ein einziges Stück: Die ist weg, und das ist sie wert |
+| Kein Stern weniger, kein Bonus, kein Zähler, kein Pfeil dorthin | sobald es sich lohnt, muss man es immer tun, und sobald es bestraft wird, tut es niemand |
+| Gewöhnliches Schwenken ist genau wie vorher | Braten von Hand bleibt, wie es ist |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.
