@@ -104,7 +104,7 @@ export const GERICHTE = {
 export const FEILSCHEN = {
   griff: 3, erster: 1.8, zuckt: 0.4, schneller: 0.88, kuerzest: 0.9, mal: 1.4, schreck: 12, je: 22, abKnapp: 0.68, knapp: 0.66, verfliegt: 6, zittert: 55, ertappt: 30, liegt: 8, ruht: 1.1, kegelLiegt: 2.4, steht: 0.7,
   panik: 2, duenner: 0.85, genug: 3, satt: 0.16, vergessen: 0.2, schluss: 30, hasenfuss: 0.6, nerven: [0.8, 1.3], mut: { kritiker: 1.7, chauffeur: 1.25, mantelmutter: 0.85, reisende: 1.8, gemeinderat: 1.4, abwart: 1.4, schwinger: 0.7, baron: 0.8, diva: 0.9 },
-  wucht: [14, 85], still: [0.35, 1.25], rutscht: [0.7, 4.2], weit: [1.3, 3.6], kegel: [0.95, 1.6], kegelZahl: [1, 7],      // je teurer der Teller (von … bis Franken), desto länger die Stille, desto weiter fliegt er und desto mehr reisst er mit
+  wucht: [14, 85], still: [0.35, 1.25], rutscht: [0.7, 4.2], weit: [1.3, 3.6], kegel: [0.95, 1.6], kegelZahl: [1, 7], schau: [9, 22],      // je teurer der Teller (von … bis Franken), desto länger die Stille, desto weiter fliegt er und desto mehr reisst er mit. schau: So viele Sekunden Geduld bekommt zurück, wer zusieht
   stein: ['gemeinderat', 'abwart', 'chauffeur', 'uhrmacher', 'reisende', 'kapitaen', 'krokant', 'bauer', 'bergretter', 'zeichner', 'hausdienst', 'tubist', 'jasser', 'camper', 'kritiker', 'gondelfrau'], mimose: ['mantelmutter', 'baron', 'diva', 'madame', 'graefin', 'losfee', 'floristin', 'skifahrer', 'schriftstellerin', 'studentin', 'stammkundin', 'busfahrerin', 'langlaeuferin'], stand: 1.15,      // wem man nichts ansieht, und wer schon beim ersten Mal stirbt: Beide halten etwas mehr aus, als man meint
   kinder: ['kind', 'ballonkind', 'schlittelkind'], taschengeld: 2, wecken: 'Mit Sauce wecken',
   sagt: [

@@ -83,7 +83,9 @@ function umfallen(k, g) {
   Object.assign(f, { faellt: 0, liegt: R3(z.t + P.liegt), um: f.um + 1 }); Object.assign(g, { liegt: P.liegt + 5, w: R3(Math.atan2(-dx, -dz)), rutsch: [dx * rutscht, dz * rutscht], g: 0 });
   // Die Kegel: vom Letzten zum Nächsten, der nah genug steht, jeder einen Augenblick später
   const kegel = [], um = new Set(); let x = g.x + dx * 0.9, zz = g.z + dz * 0.9; for (let i = 0; i < hoechstens; i++) { const o = steht.filter((q) => !um.has(q)).map((q) => [Math.hypot(q.x - x, q.z - zz), q]).sort((a, b) => a[0] - b[0])[0]; if (!o || o[0] > reisst) break; const q = o[1], l = Math.hypot(q.x - x, q.z - zz) || 1, a = i ? (q.x - x) / l : dx, b = i ? (q.z - zz) / l : dz; um.add(q); kegel.push({ g: q.id, ab: z.t + 0.32 + i * 0.17, dx: a, dz: b, nr: i + 1 }); x = q.x + a * 0.35; zz = q.z + b * 0.35; }
-  k.kegel = [...(k.kegel || []), ...kegel]; k.zahlen.umgefallen = (k.zahlen.umgefallen || 0) + 1 + kegel.length; k.neu('gaeste/' + g.id); k.ereignis('umgefallen', { g: g.id, n: kegel.length, um: f.um, preis: f.preis, name: g.name, u: R3(u) }); k.notiz('umgefallen', { preis: f.preis, klacks: f.n, kegel: kegel.length });
+  // Wer zuschaut, vergisst die Zeit: Eine Panne ist hier Unterhaltung
+  let schaut = 0; for (const o of Object.values(z.gaeste)) if (o !== g && !um.has(o) && o.raum === 's' && o.geduldMax > 1 && ['ansteht', 'wartet', 'bestellen'].includes(o.zustand)) { o.geduld = Math.min(o.geduldMax, o.geduld + zwischen(P.schau, u)); schaut++; }
+  k.kegel = [...(k.kegel || []), ...kegel]; k.zahlen.umgefallen = (k.zahlen.umgefallen || 0) + 1 + kegel.length; k.neu('gaeste/' + g.id); k.ereignis('umgefallen', { g: g.id, n: kegel.length, um: f.um, preis: f.preis, name: g.name, u: R3(u), schaut }); k.notiz('umgefallen', { preis: f.preis, klacks: f.n, kegel: kegel.length });
   for (const o of Object.values(z.gaeste)) if (o !== g && o.feil && !o.entsetzt && !o.feil.faellt && !o.feil.liegt && !o.feil.auf) { o.panisch = true; verkauft(k, o, P.panik); if (z.phase !== 'abend') return; sagen(k, o, P.panikSagt, 2.6); }
 }
 

@@ -66,6 +66,9 @@ test('Fällt einer um, kauft vor Schreck, wer gerade daneben vor seinem Teller s
   const x = kueche('ausfahrt', { abend: 2 }), a = gast(x); x.k.plan.gast = 0; let b; laufe(x.k, 120, () => (b = Object.values(x.z.gaeste).find((o) => o !== a && o.zustand === 'wartet' && !o.feil))); assert.ok(b, 'zwei Gäste'); x.k.plan.gast = 1e9; for (const g of [a, b]) Object.assign(g, { figur: 'x', durst: false, geduld: 1e4, geduldMax: 1e4 }); serviert(x, a); const f = serviert(x, b); f.seit = x.z.t + 50; const preis = f.preis;
   a.feil.nerven = 0.1; klack(x, a); laufe(x.k, 3, () => x.e('verkauft').length); const v = x.e('verkauft')[0]; assert.deepEqual([v.g, v.n, v.mal], [b.id, preis * F.panik, F.panik]); assert.ok(b.panisch);
 });
+test('Wer zusieht, wie einer umfällt, vergisst die Zeit und bekommt Geduld zurück', () => {
+  const x = kueche(), g = gast(x); x.k.plan.gast = 0; let b; laufe(x.k, 120, () => (b = Object.values(x.z.gaeste).find((o) => o !== g && o.zustand === 'wartet'))); assert.ok(b); b.geduldMax = 100; b.geduld = 40; const f = serviert(x, g); f.nerven = 0.1; klack(x, g); laufe(x.k, 3, () => x.e('umgefallen').length); assert.ok(b.geduld > 40 + F.schau[0] - 3, `${b.geduld}`); assert.ok(x.e('umgefallen')[0].schaut >= 1);
+});
 test('Kinder haben zwei Franken vierzig, und fallen nie um', () => {
   const x = kueche(), g = gast(x, F.kinder[0]), f = serviert(x, g); klack(x, g); assert.equal(f.preis, F.taschengeld); for (let i = 0; i < 9; i++) klack(x, g); assert.equal(f.faellt, 0); laufe(x.k, 4, () => x.e('verkauft').length); assert.equal(x.e('verkauft')[0].n, F.taschengeld);
 });
