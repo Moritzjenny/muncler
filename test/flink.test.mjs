@@ -178,6 +178,11 @@ test('Abwasch: Schmutzige Teller hinstellen fängt gleich damit an; Essen vom Bo
 test('Abräumen: Vom Tisch daneben kommt das Geschirr gleich mit, höchstens vier Teller', () => {
   const { k, z, s, e } = abend(1); still(k); for (const id of PLAN.TISCHE) Object.assign(z.tische[id], { dreckig: true, gast: null }); druecke(k, 'tisch1', 'abraeumen'); assert.equal(s.hand.dreckig, true); assert.equal(s.hand.anzahl, 2, 'Tisch 1 und 2 stehen nebeneinander'); assert.equal(e('klirr').at(-1).n, 2); assert.equal(z.tische.tisch1.dreckig, false); assert.equal(z.tische.tisch3.dreckig, true); druecke(k, 'tisch3', 'abraeumen'); assert.equal(s.hand.anzahl, 4); assert.ok(PLAN.TISCHE.every((id) => !z.tische[id].dreckig));
 });
+test('Abräumen: Wer schon Schmutziges trägt, nimmt im Vorbeigehen mit, was auf den Tischen steht; mit leeren Händen muss man zugreifen, und vier Teller sind genug', () => {
+  const { k, z, s, e } = abend(STUFE.cuisine), weit = (i, j) => Math.hypot(STATIONEN[i].x - STATIONEN[j].x, STATIONEN[i].z - STATIONEN[j].z) > FLINK.daneben[1] + 0.1, a = PLAN.TISCHE[0], b = PLAN.TISCHE.find((i) => weit(a, i)), schmutz = (i) => Object.assign(z.tische[i], { dreckig: true, gast: null }); still(k); schmutz(a); schmutz(b);
+  hin(k, b); laufe(k, 0.2); assert.equal(s.hand, null); assert.equal(z.tische[b].dreckig, true); tu(k, a, 'abraeumen'); assert.equal(s.hand.anzahl, 1); assert.equal(z.tische[b].dreckig, true, 'zu weit weg');
+  hin(k, b); laufe(k, 0.1); assert.equal(s.hand.anzahl, 2); assert.equal(z.tische[b].dreckig, false); assert.deepEqual([e('klirr').at(-1).z, e('klirr').at(-1).n, e('klirr').at(-1).vorbei], [b, 1, true]); schmutz(b); s.hand.anzahl = 4; laufe(k, 0.2); assert.equal(s.hand.anzahl, 4); assert.equal(z.tische[b].dreckig, true);
+});
 
 // ---------- Mensa ----------
 test('Mensa: Ein Druck schöpft Kelle um Kelle, was auf dem Tablett fehlt, und schiebt es hinüber; ein Schritt weg, und es hört auf', () => {

@@ -404,9 +404,7 @@ export function flinkTun(k, s, id, was, nur, fertig) {
       fertig('portion', { n: p.teile.length, zutat: p.teile[0].z, teller: neu, ...(mit.length ? { mit: mit.map((m) => m.id) } : {}) }); schliff(k); return true;
     }
     case 'abraeumen': {
-      const steht = (i) => { const t = z.tische[i]; return t?.dreckig && !t.topf && (!t.gast || z.gaeste[t.gast]?.zustand === 'stamm'); }; if (st.art !== 'tisch' || !steht(id)) return false;
-      const l = [id, ...PLAN.TISCHE.filter((i) => daneben(id, i) && steht(i))].slice(0, 4 - (h?.anzahl || 0)); for (const i of l) { Object.assign(z.tische[i], { dreckig: false, glas: STATIONEN[i].stamm ? z.tische[i].glas : 0, fleck: 0 }); k.neu('tische/' + i); }      // steht am Tisch daneben auch Geschirr, kommt es gleich mit
-      if (h) h.anzahl += l.length; else s.hand = { art: 'teller', dreckig: true, anzahl: l.length, teile: [], sauce: [] }; fertig('klirr', { n: l.length }); return true;
+      if (st.art !== 'tisch' || !geschirr(z, id)) return false; const l = raeumtAb(k, s, id); fertig('klirr', { n: l.length, tische: l }); return true;
     }
     case 'abstellen': {
       if (st.art !== 'spuele' || spuelerFrei(z, h.anzahl || 1)) return false; g.schmutzig += h.anzahl || 1; s.hand = null; fertig('klirr'); if (!g.wer) waescht(k, s, id); return true;
@@ -422,9 +420,20 @@ export function flinkTun(k, s, id, was, nur, fertig) {
   return false;
 }
 
-/** Im Vorbeigehen: Trägt jemand einen Teller, dem noch eine Beilage fehlt, an deren Schale vorbei, hüpft sie von selbst darauf (Apfelmus nicht: Da muss man sagen, wohin) */
+/** Steht auf diesem Tisch nur noch Geschirr? Am Stammtisch räumt man neben dem Gast ab */
+const geschirr = (z, i) => { const t = z.tische[i]; return !!t?.dreckig && !t.topf && (!t.gast || z.gaeste[t.gast]?.zustand === 'stamm'); };
+/** Abräumen, höchstens vier Teller auf einmal: Steht am Tisch daneben auch Geschirr, kommt es gleich mit. Ergebnis: diese Tische sind jetzt frei */
+function raeumtAb(k, s, id) {
+  const z = k.z, h = s.hand, l = [id, ...PLAN.TISCHE.filter((i) => daneben(id, i) && geschirr(z, i))].slice(0, 4 - (h?.anzahl || 0)); for (const i of l) { Object.assign(z.tische[i], { dreckig: false, glas: STATIONEN[i].stamm ? z.tische[i].glas : 0, fleck: 0 }); k.neu('tische/' + i); }
+  if (h) h.anzahl += l.length; else s.hand = { art: 'teller', dreckig: true, anzahl: l.length, teile: [], sauce: [] }; k.neu('sp/' + s.id); return l;
+}
+/**
+ * Im Vorbeigehen: Trägt jemand einen Teller, dem noch eine Beilage fehlt, an deren Schale vorbei, hüpft sie von selbst darauf (Apfelmus nicht: Da muss man sagen, wohin).
+ * Und wer schon Schmutziges trägt, nimmt mit, was auf den Tischen steht, an denen er vorbeikommt
+ */
 function imVorbeigehen(k, s) {
-  const z = k.z, h = s.hand; if (!FLINK.vorbei || h?.art !== 'teller' || h.dreckig || h.fertig || !h.teile.length || h.teile.length >= MAX_TEILE || s.mini || s.liegt > 0 || s.traeger || s.fliegt || s.raum !== 'k') return;
+  const z = k.z, h = s.hand; if (FLINK.vorbei && h?.dreckig && h.anzahl < 4 && !s.mini && !(s.liegt > 0) && !s.traeger && !s.fliegt) { const id = PLAN.TISCHE.find((i) => STATIONEN[i].raum === s.raum && geschirr(z, i) && abstand(z, s, i) < FLINK.vorbei); if (id) { const l = raeumtAb(k, s, id); k.ereignis('klirr', { z: id, wer: s.id, n: l.length, tische: l, vorbei: true }); } return; }
+  if (!FLINK.vorbei || h?.art !== 'teller' || h.dreckig || h.fertig || !h.teile.length || h.teile.length >= MAX_TEILE || s.mini || s.liegt > 0 || s.traeger || s.fliegt || s.raum !== 'k') return;
   for (const x in PLAN.VORRAT) {
     if (!ZUTATEN[x]?.fertig || ZUTATEN[x].kram || x === 'apfelmus') continue; const id = PLAN.VORRAT[x]; if (STATIONEN[id]?.art !== 'vorrat' || von(h.teile, x).length || abstand(z, s, id) > FLINK.vorbei || !steht(z, id)) continue;
     const b = planen(z).best.find((q) => q.teller?.t === h); if (!b?.offen.some((o) => o.teil.z === x)) continue; const t = neuesStueck(k.nr++, x, k.sorte(x, SORTEN[x])); legeAuf(h, [t], b.r); h.von = s.id; k.neu('sp/' + s.id); k.ereignis('portion', { z: id, wer: s.id, n: 1, zutat: x, vorbei: true }); schliff(k); return;
