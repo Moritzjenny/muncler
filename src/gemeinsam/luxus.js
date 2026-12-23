@@ -61,7 +61,7 @@ export function luxusAktionen(z, sp, id, l) {
   if (id === hummerHeim() && z.hummer.kiste > 0) return z.hummer.da && !h ? [A('kiste', 'Was ist da drin?'), ...l] : l;
   if (id === hummerHeim()) return h?.art === 'hummer' ? [A('zurueck', st.art === 'becken' ? 'Zurück ins Becken' : 'Zurück in die Kiste')] : !h && hummerDaheim(z) ? [A('hummer', 'Hummer nehmen'), ...l] : l;
   const t = tellerBei(z, id); if (h?.art === 'hummer') return taugt(t) ? [A('krebs', 'Hummer draufsetzen'), ...l] : l;
-  return !h && t?.krebs && !feilGast(z, id) ? [...l, A('krebsweg', 'Hummer herunternehmen')] : l;
+  if (h || !t?.krebs || feilGast(z, id)) return l; const reichen = l.filter((a) => a.a === 'reichen'); return [...(reichen.length ? reichen : l.filter((a) => a.a !== 'mini')), A('krebsweg', 'Hummer herunternehmen')];      // solange er frisst, richtet niemand etwas an
 }
 /** Liefert true, wenn es einer dieser Knöpfe war */
 export function luxusTun(k, s, id, was) {
