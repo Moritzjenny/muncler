@@ -4,6 +4,7 @@
 // (eckbild.js), bevor das grosse Bild gezeichnet wird: Auf dem Schirm sieht man davon nichts.
 import { CanvasTexture, PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three';
 import { KRITIKER } from '../gemeinsam/daten.js';
+import { PLAN } from '../gemeinsam/grundriss.js';
 import { FINALE, LEITER, ORTE, datenVon } from '../gemeinsam/orte/index.js';
 import { gehoert, franken } from '../gemeinsam/anzahlung.js';
 
@@ -40,8 +41,8 @@ export class Kundschaft {
   }
   /** Ein Bild von ihm, während er kippt: klein in eine Ecke der grossen Leinwand gezeichnet und abgenommen, bevor das eigentliche Bild darüberkommt */
   knipsen(q) {
-    const w = this.welt, f = w.gaeste.get(q.g); if (!f) return null; const K = this.kamera, d = w.r.getPixelRatio(), n = Math.floor(Math.min(PUNKTE, w.b, w.h)), p = w.eckbild.standort(f, this.raum);
-    f.kopf.getWorldPosition(v); K.position.set(p.x, 1.2, p.z); K.fov = Math.min(60, (2 * Math.atan(0.52 / Math.max(0.6, K.position.distanceTo(v))) * 180) / Math.PI); K.lookAt(v.x, v.y - 0.1, v.z); K.updateProjectionMatrix(); K.updateMatrixWorld();
+    const w = this.welt, f = w.gaeste.get(q.g); if (!f) return null; const K = this.kamera, d = w.r.getPixelRatio(), n = Math.floor(Math.min(PUNKTE, w.b, w.h)), p = w.eckbild.standort(f, this.raum, PLAN.DURCH && !this.raum ? 0.12 : undefined);      // an der Durchreiche einen Schritt weiter drüben, sonst ist der Sims im Bild
+    f.kopf.localToWorld(v.set(0, 0.22, 0)); K.position.set(p.x, 1.45, p.z); K.fov = Math.min(66, (2 * Math.atan(0.6 / Math.max(0.6, K.position.distanceTo(v))) * 180) / Math.PI); K.lookAt(v.x, v.y - 0.04, v.z); K.updateProjectionMatrix(); K.updateMatrixWorld();
     // Wer genau zwischen Kamera und Gesicht steht, ist auf diesem einen Bild nicht da. Alle andern dürfen im Hintergrund erschrecken
     const im = []; for (const o of w.gaeste.values()) { if (o === f || !(o.visible || o.imEck)) continue; const ax = v.x - p.x, az = v.z - p.z, u = Math.max(0, Math.min(1, ((o.position.x - p.x) * ax + (o.position.z - p.z) * az) / (ax * ax + az * az || 1))); if (Math.hypot(o.position.x - p.x - ax * u, o.position.z - p.z - az * u) < 0.5) im.push([o, o.visible, o.imEck]); }
     for (const [o] of im) o.visible = o.imEck = false; w.eckbild.malen(K, this.raum, 0, 0, n, n); for (const [o, a, b] of im) { o.visible = a; o.imEck = b; } const c = document.createElement('canvas'); c.width = c.height = PUNKTE; c.getContext('2d').drawImage(w.r.domElement, 0, 0, n * d, n * d, 0, 0, PUNKTE, PUNKTE); return c;

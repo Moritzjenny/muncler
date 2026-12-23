@@ -27,10 +27,10 @@ export class Eckbild {
     }
     const vx = Math.sin(e.w), vz = Math.cos(e.w), liegt = e.um && w.zeit > e.um + 0.1; v.set(f.position.x - (liegt ? vx * 0.7 : 0), liegt ? 0.3 : 0.85 + e.weit * 0.017, f.position.z - (liegt ? vz * 0.7 : 0)); this.hin.lerp(v, Math.min(1, dt * 7)); const nah = liegt ? 36 : 46 + e.weit; if (Math.abs(this.kamera.fov - nah) > 0.1) { this.kamera.fov += (nah - this.kamera.fov) * Math.min(1, dt * 6); this.kamera.updateProjectionMatrix(); } this.kamera.lookAt(this.hin); this.kamera.updateMatrixWorld();
   }
-  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz */
-  standort(f, fern) {
-    const w = this.welt, vx = Math.sin(f.w), vz = Math.cos(f.w), p = f.position, D = PLAN.DURCH, luke = D && !fern && w.raum === 'k' && D.offen, R = RAUM[fern || w.raum], rein = (x, a, b) => Math.max(a + 0.35, Math.min(b - 0.35, x)); let best = null;
-    for (const s of [1, -1]) { let x = p.x + vx * (luke ? 0.5 : 0.9) + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * (luke ? 0.5 : 0.9) - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z); if (!best || d > best.d) best = { d, x, z }; }
+  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz. vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen */
+  standort(f, fern, vor) {
+    const w = this.welt, vx = Math.sin(f.w), vz = Math.cos(f.w), p = f.position, D = PLAN.DURCH, luke = D && !fern && w.raum === 'k' && D.offen, R = RAUM[fern || w.raum], rein = (x, a, b) => Math.max(a + 0.35, Math.min(b - 0.35, x)), q = vor ?? (luke ? 0.5 : 0.9); let best = null;
+    for (const s of [1, -1]) { let x = p.x + vx * q + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * q - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z); if (!best || d > best.d) best = { d, x, z }; }
     return best;
   }
   weg() { this.an = null; if (this.kasten) this.kasten.hidden = true; }
