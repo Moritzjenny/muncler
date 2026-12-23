@@ -151,7 +151,7 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
   Geworfen gilt auch: Was auf dem Wagen oder im Lieferwagen landet, ist geladen. Ein Kollege mit freien Händen fängt es, den Geschirrspüler
   fängt niemand. Kaputt geht nichts, aber der Saucenspender spuckt, wenn er zu Boden fällt.
 - **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Hummerkiste und Trüffelhobel überall ausser an der Hochzeit und im Speisewagen (in der
-  Mensa nur die Kiste), an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle.
+  Mensa nur die Kiste), an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle ausser der Kiste (dort wohnt der Hummer im Becken).
 - **Vorgeladen:** Beim Ankommen steht auf dem Wagen, was zuletzt mitkam, soweit es in die nächste Küche passt.
 - **Zurückholen:** Was auf dem Wagen steht oder irgendwo am Boden liegt, holt man an seinem Fach zurück. Nur was ein Kollege in den Händen
   hat oder was gerade fliegt, bekommt man so nicht.

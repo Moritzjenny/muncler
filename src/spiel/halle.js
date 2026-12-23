@@ -9,6 +9,7 @@ import { FAECHER, FACH_VON } from '../gemeinsam/orte/lager.js';
 import { HALLE, aufPlatz, eingestiegen, freierPlatz, geladen, passtHin, plaetze, traegtWer } from '../gemeinsam/lager.js';
 import { UMRISS } from './orte/lager/umrisse.js';
 import { franken, gehoert, preis, sparziel } from '../gemeinsam/anzahlung.js';
+import { lockt } from '../gemeinsam/luxus.js';
 import { gesicht, gross, kurz, sparReihe, stempel, zettel } from './anzahlung.js';
 
 // ---------- Was auch die Bühne braucht ----------
@@ -102,7 +103,7 @@ export class Halle {
   }
   zeile(f, voll) {
     const z = this.z, g = f.geraet, G = GERAETE[g], hat = z.besitz.includes(g), wo = z.lager[g], drauf = Number.isInteger(wo), passt = passtHin(z, g), wer = traegtWer(z, g), d = E('div', 'posten' + (drauf ? ' dabei' : '') + (hat ? ' da' : '') + (passt ? '' : ' passtNicht')), im = E('img'), t = E('div'), r = E('div', 'tun');
-    im.src = this.ui.bild(g); im.alt = ''; t.append(E('b', '', G.name), E('span', '', G.text), E('i', '', G.macke)); if (G.bringt) t.append(E('em', '', `Bringt «${GERICHTE[G.bringt].name}» auf die Karte.`));
+    im.src = this.ui.bild(g); im.alt = ''; t.append(E('b', '', G.name), E('span', '', G.text), E('i', '', G.macke)); if (G.bringt) t.append(E('em', '', `Bringt «${GERICHTE[G.bringt].name}» auf die Karte.`)); const L = passt ? lockt(z.ziel, g) : null; if (L) t.append(E('em', '', `Aus «${L.name}» für ${L.preis} wird «${L.name} mit ${L.mit}» für bis zu ${L.bis}. Und dann wird erst gefeilscht.`));
     const sagt = (x) => E('small', '', x), nimm = (an, was = g) => this.sende({ t: 'laden', was, an });
     if (!hat) { const reicht = z.kasse >= G.preis, b = this.ui.knopfE(reicht ? 'gruen' : 'creme', reicht ? `Kaufen · ${geld(G.preis)}` : geld(G.preis), () => this.sende({ t: 'kaufen', was: g })); b.disabled = !reicht; r.append(b); if (!reicht) r.append(sagt(`Es fehlen noch ${geld(G.preis - z.kasse)}`)); else if (!passt) r.append(sagt('Heute kein Platz in dieser Küche')); }
     else if (drauf) r.append(E('u', 'nummer', String(wo + 1)), this.ui.knopfE('creme', 'Zurücklegen', () => nimm(false)));

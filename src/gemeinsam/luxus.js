@@ -7,7 +7,7 @@
 // Die Kueche ruft: luxusAktionen (Knöpfe), luxusTun, luxusSchritt (jedes Bild), luxusMakel und luxusMal (was es ausmacht), luxusVerkauft (er greift zu), luxusAufraeumen.
 // Zustand: teller.krebs = { n, rest, ab } (Happen bisher, so viel ist noch da, wann er wieder zubeisst). z.hummer wie immer (kueche.js), dazu kiste: Dann geht die falsch gelieferte Kiste auf. z.leih: Heute ist er geliehen
 import { STATIONEN, PLAN, RAUM, freihalten, vorTuer, wegweiser } from './grundriss.js';
-import { regeln, datenVon } from './orte/index.js';
+import { regeln, datenVon, gerichteVon } from './orte/index.js';
 import { koerper, zerteilen, punkt } from './form.js';
 import { GAR } from './daten.js';
 import { hatGeraet } from './aktionen.js';
@@ -37,6 +37,14 @@ export function trueffelMal(z, teile) {
 export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.teile);
 /** Was auf dem Zettel unter dem Namen steht */
 export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); return l.length ? 'mit ' + l.join(' und ') : ''; }
+/** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
+export const heuteAuch = (z) => (!regeln(z.ort).feilschen ? '' : [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer'].filter(Boolean).join(' und '));
+/** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, mit, bis }. null: Dort bringt es nichts */
+export function lockt(ort, geraet) {
+  const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;
+  const g = gerichteVon(ort).filter((x) => D.GERICHTE[x].ab <= 1 && (geraet === 'kiste' || D.GERICHTE[x].teile.some((t) => t.z === 'kartoffel' || t.z === 'roesti'))).sort((a, b) => D.GERICHTE[a].preis - D.GERICHTE[b].preis)[0]; if (!g) return null;
+  return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, mit: geraet === 'kiste' ? 'Hummer' : 'Trüffel', bis: Math.round(D.GERICHTE[g].preis * mal) };
+}
 /** Was er beim Servieren sieht: Schwarz ist jetzt Trüffel, und wo ein Hummer sitzt, sieht niemand mehr etwas anderes */
 export function luxusMakel(k, g, t) {
   if (trueffelMal(k.z, t.teile) > 1) { const m = g.makel; for (let i = m.length; i--;) if (m[i].art === 'verbrannt' || m[i].art === 'trocken') m.splice(i, 1); }

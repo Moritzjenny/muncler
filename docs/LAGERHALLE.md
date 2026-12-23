@@ -38,7 +38,7 @@ mitnehmen, zurücklegen. Beide Wege zeigen dieselbe Ladung.
 | Was | Regel |
 |---|---|
 | Plätze auf dem Wagen | überall 3 |
-| Was passt | `laden` des Orts (`src/gemeinsam/orte/<id>.js`): Hummerkiste und Trüffelhobel an Raststätte, Chilbi, Ochsen und Hütte (Mensa: nur die Kiste), dazu Raststätte Wecker und Spender, Chilbi, Ochsen und Hütte Wecker, Finale alle, Hochzeit und Zug nichts. Was nicht passt, sagt es am Fach und lässt sich nicht aufladen |
+| Was passt | `laden` des Orts (`src/gemeinsam/orte/<id>.js`): Hummerkiste und Trüffelhobel an Raststätte, Chilbi, Ochsen und Hütte (Mensa: nur die Kiste), dazu Raststätte Wecker und Spender, Chilbi, Ochsen und Hütte Wecker, Finale alle ausser der Kiste (dort wohnt der Hummer im Becken), Hochzeit und Zug nichts. Was nicht passt, sagt es am Fach und lässt sich nicht aufladen |
 | Preise | `GERAETE` in `daten.js`: Hummerkiste 240, Trüffelhobel 180, Wecker 120, Spender 220, Schneidemaschine 380, Fritteuse 450, Spüler 600 |
 | Fächer | 16 und zwei Reserven, die Nummer bleibt für immer. 01 bis 05, 14 (Trüffelhobel) und 16 (Hummerkiste) sind gebaut. 06 bis 12 sind geplant: Name und Umriss am Fach, ohne Preis. 13 und 15 zeigen nur den Umriss |
 | Bereit | auf der Rampe (auch liegend oder getragen) oder mit dem Knopf. Sind es alle, geht es nach 3 Sekunden los, allein sofort. Steigt einer aus, zählt es von vorn. Hängt jemand an der Tafel ein anderes Ziel hin, ist niemand mehr bereit: Zugesagt hat man für etwas anderes. Auf jemanden, dem die Verbindung abreisst, wartet der Wagen 10 Sekunden (`wartet`), dann fährt er ohne ihn. Lädt der nächste Ort bei jemandem noch (langsame Leitung), wartet er auch darauf, höchstens 20 Sekunden (`laedt`) |

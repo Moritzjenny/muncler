@@ -84,8 +84,8 @@ test('Laden: Was auf dem Wagen steht oder am Boden liegt, holt man am Fach zurü
 test('Ladeliste: kann alles auch ohne Laufen, und zeigt dieselbe Ladung', () => {
   const { k, z, a, b, e } = halle({ n: 2, besitz: ALLE, wo: { stufe: 1 } }), an = (was, x = true, wer = 'a') => k.befehl(wer, { t: 'laden', was, an: x });
   an('spender'); an('wecker'); assert.deepEqual([z.lager.spender, z.lager.wecker], [0, 1]); an('fritteuse'); assert.equal(z.lager.fritteuse, 'fach'); assert.equal(e('passtNicht').length, 1); an('spender', false); assert.equal(z.lager.spender, 'fach');
-  k.befehl('a', { t: 'ziel', stufe: F1 }); for (const g of ALLE) an(g); assert.equal(geladen(z).length, 3); assert.equal(e('wagenVoll').length, ALLE.length - 3);
-  const g = ALLE.find((x) => z.lager[x] === 'fach'); tu(k, b, FACHSTATION(g), 'nehmen:' + g); an(geladen(z)[0], false); an(g); assert.equal(z.lager[g], 'weg', 'was ein Kollege in den Händen hat, nimmt ihm die Liste nicht weg'); an(g, true, 'b'); assert.equal(b.hand, null); assert.ok(Number.isInteger(z.lager[g]), 'er selbst darf');
+  k.befehl('a', { t: 'ziel', stufe: F1 }); for (const g of ALLE) an(g); assert.equal(geladen(z).length, 3); assert.equal(e('wagenVoll').length, regeln(FINALE).laden.length - 3);
+  const g = regeln(FINALE).laden.find((x) => z.lager[x] === 'fach'); tu(k, b, FACHSTATION(g), 'nehmen:' + g); an(geladen(z)[0], false); an(g); assert.equal(z.lager[g], 'weg', 'was ein Kollege in den Händen hat, nimmt ihm die Liste nicht weg'); an(g, true, 'b'); assert.equal(b.hand, null); assert.ok(Number.isInteger(z.lager[g]), 'er selbst darf');
   for (const was of ['mixer', '__proto__', null, 3]) an(was); assert.deepEqual(Object.keys(z.lager).sort(), [...ALLE].sort());
 });
 test('Neues Ziel: Was dort nicht passt, kommt zurück ins Fach, und was zuletzt mitkam, steht wieder da', () => {
