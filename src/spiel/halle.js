@@ -97,7 +97,7 @@ export class Halle {
   /** Die Ladeliste ist auch der Katalog: jedes Gerät mit seinem Fach, was es kann, wo es steht, und was man damit tun kann */
   lade(nochmals) {
     if (!this.z) return; const z = this.z, n = plaetze(z.ziel), voll = freierPlatz(z) < 0, k = E('div', 'karte papier ladeliste'), kopf = E('header'), t = E('div'), l = E('div', 'postenliste'); t.append(E('h2', '', 'Ladeliste'), E('p', 'klein', `${this.zielName()}: ${geladen(z).length} von ${n} Plätzen belegt`)); kopf.append(postkarte(z.ziel), t, E('b', 'kasse', geld(z.kasse)));
-    for (const f of FAECHER.filter((x) => x.geraet).sort((a, b) => passtHin(z, b.geraet) - passtHin(z, a.geraet))) l.append(this.zeile(f, voll));
+    for (const f of FAECHER.filter((x) => x.geraet).sort((a, b) => passtHin(z, b.geraet) - passtHin(z, a.geraet) || !!GERAETE[b.geraet].lohnt - !!GERAETE[a.geraet].lohnt)) l.append(this.zeile(f, voll));      // zuerst, was hierher passt, und davon zuerst, was mehr einbringt, als es kostet
     const bald = E('div', 'bald'); for (const f of FAECHER.filter((x) => x.text)) { const d = E('div'), s = E('span'); s.append(E('b', '', f.name), E('em', '', f.macke)); d.append(umriss(f.nr), s); d.title = f.text; bald.append(d); }
     k.append(kopf, l, E('h3', '', 'Schon ausgemessen, noch nicht lieferbar'), bald, this.zu()); this.auf(k, 'lade', nochmals);
   }

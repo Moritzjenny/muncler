@@ -4,6 +4,7 @@ import { $, E, abendName, geld } from './oberflaeche.js';
 import { GERAETE, WIRTE } from '../gemeinsam/daten.js';
 import { LEITER, ORTE, regeln } from '../gemeinsam/orte/index.js';
 import { danach, franken, preis, sparziel } from '../gemeinsam/anzahlung.js';
+import { lockt } from '../gemeinsam/luxus.js';
 
 /** «die Chilbi» am Satzanfang */
 export const gross = (t) => t[0].toUpperCase() + t.slice(1);
@@ -32,13 +33,13 @@ export function stempel(seit = null) {
 }
 
 // ---------- In der Zeitung ----------
-/** Was in der Kasse ist, und wohin es damit geht: Das Ziel steht vorne, Geräte sind Nebensache (zuerst die, die an diesem Ort Platz haben). karte: die kleine Postkarte des Ziels */
+/** Was in der Kasse ist, und wohin es damit geht: Das Ziel steht vorne, dann die Geräte (zuerst die, die sich an diesem Ort lohnen). Reicht es für eines davon, steht da, was es aus einem Teller macht: erst anlegen oder gleich weiterziehen? karte: die kleine Postkarte des Ziels */
 export function kassenzeile(z, e, karte) {
   const Z = sparziel(z), reicht = !!Z && !Z.fehlt, ort = Z && WIRTE[Z.ort].der, da = `In der Kasse: ${franken(z.kasse)}\u00a0Franken.`, k = E('div', 'kassenzeile az-kasse' + (reicht ? ' az-reicht' : '')), t = E('div'), satz = E('p');
   if (reicht) satz.append(E('b', '', 'Das reicht:'), ` ${gross(ort)} gehört euch, sobald ihr in der Halle zahlt.`); else satz.append(E('b', '', da), Z ? ` Noch ${franken(Z.fehlt)}, dann gehört euch ${ort}.` : ' Es gehört euch schon alles, was man anzahlen kann.');
-  const hier = regeln(e.ort).laden, fehlt = Object.keys(GERAETE).filter((g) => !z.besitz.includes(g)).sort((a, b) => hier.includes(b) - hier.includes(a) || GERAETE[a].preis - GERAETE[b].preis), kann = fehlt.filter((g) => GERAETE[g].preis <= z.kasse), nenne = (g) => `${GERAETE[g].name} (${geld(GERAETE[g].preis)})`;
+  const hier = regeln(e.ort).laden, fehlt = Object.keys(GERAETE).filter((g) => !z.besitz.includes(g)).sort((a, b) => (lockt(e.ort, b)?.bis || 0) - (lockt(e.ort, a)?.bis || 0) || hier.includes(b) - hier.includes(a) || !!GERAETE[b].lohnt - !!GERAETE[a].lohnt || GERAETE[a].preis - GERAETE[b].preis), kann = fehlt.filter((g) => GERAETE[g].preis <= z.kasse), nenne = (g) => `${GERAETE[g].name} (${geld(GERAETE[g].preis)})`, L = kann.length ? lockt(e.ort, kann[0]) : null;
   t.append(satz, ...(Z ? [balken(Z.hat / Z.preis, { war: (Z.hat - e.geld) / Z.preis, heute: e.geld / Z.preis, text: e.geld > 0 ? `heute +${franken(e.geld)} Franken` : `${franken(Z.hat)} / ${franken(Z.preis)}` })] : []));
-  t.append(E('small', '', `${reicht ? da + ' ' : ''}${kann.length ? `Im Regal ginge auch: ${kann.slice(0, 3).map(nenne).join(', ')}${kann.length > 3 ? ' und mehr' : ''}.` : fehlt.length ? `Das nächste Gerät im Regal: ${nenne(fehlt[0])}.` : 'Im Regal steht schon alles, was es zu kaufen gibt.'}`)); if (Z && karte) k.append(karte(Z.ort, 'az-klein')); k.append(t); return k;
+  t.append(E('small', '', `${reicht ? da + ' ' : ''}${L ? `${reicht ? 'Oder zuerst' : 'Schon jetzt'} aus dem Regal: ${nenne(kann[0])}. Aus «${L.name}» für ${L.preis} wird «${L.name} mit ${L.mit}» für bis zu ${L.bis}.` : kann.length ? `Im Regal ginge auch: ${kann.slice(0, 3).map(nenne).join(', ')}${kann.length > 3 ? ' und mehr' : ''}.` : fehlt.length ? `Das nächste Gerät im Regal: ${nenne(fehlt[0])}.` : 'Im Regal steht schon alles, was es zu kaufen gibt.'}`)); if (Z && karte) k.append(karte(Z.ort, 'az-klein')); k.append(t); return k;
 }
 /** Wie es nach dieser Zeitung weitergeht: { ort, text }. ort: Dorthin geht es wohl (schon bezahlt, oder das Geld reicht jetzt dafür), sonst null. Der Abschied eines Orts erzählt vom Ort danach: Wer einen überspringt, bekommt ihn nicht zu lesen */
 export function wieWeiter(z, e) {
