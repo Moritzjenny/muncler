@@ -90,7 +90,12 @@ export class Brennerbild {
   eigener(z, an, heiss, faucht) {
     const w = this.welt, g = w.handHalter.children[0], H = this.H, r = this.reicht; if (!w.handAn || g?.userData.art !== 'brenner') return; const O = this.ort, wild = r * (0.002 + heiss * 0.006 + faucht * 0.012);
     O[0] = 0.215 - r * 0.02 + Math.sin(this.t * 53) * wild; O[1] = -0.235 + r * 0.05 + Math.sin(this.t * 61) * wild; O[2] = -0.56 - r * 0.05; g.userData.ort = O; w.handHalter.updateMatrixWorld(true); const o = g.children[0]; o.localToWorld(a.copy(DUESE)); const T = an ? this.tellerBild(z, z.flamme.z) : null; if (!T) { this.strahl(H, o, null, 0, 0); return; }
-    T.getWorldPosition(b); b.y += 0.04; if (!this.insHandbild(b, 0.95)) return; H.strahl(a.x, a.y, a.z, b.x, b.y, b.z, (0.032 + 0.075 * heiss) * (1 - 0.45 * faucht), heiss); H.hof(a.x, a.y, a.z, 0.07, heiss * 0.4, 0.55);
+    T.getWorldPosition(b); b.y += 0.04; if (!this.insHandbild(b, 0.95)) { this.strahl(H, o, null, 0, 0); return; } H.strahl(a.x, a.y, a.z, b.x, b.y, b.z, (0.032 + 0.075 * heiss) * (1 - 0.45 * faucht), heiss); H.hof(a.x, a.y, a.z, 0.07, heiss * 0.4, 0.55);
+  }
+  /** Worauf zeigt er, solange man drückt? Auf den Teller von eben, solange man ihn noch vor sich hat, sonst auf den, der jetzt vor einem steht: So streicht man mit der Flamme vom einen zum nächsten. null: Man schaut weg, da brennt nichts */
+  worauf(id, z, ziel) {
+    const w = this.welt, i = w.draht.ich, T = this.tellerBild(z, id), neu = ziel?.aktionen.some((x) => x.a === 'flammen') ? ziel.id : null, anderer = neu && neu !== id;
+    if (T) { T.getWorldPosition(a); const dx = a.x - i.x, dz = a.z - i.z, l = Math.hypot(dx, dz) || 1; if (w.ichSicht ? (dx * Math.sin(i.blick) + dz * Math.cos(i.blick)) / l > (anderer ? 0.8 : 0.55) : l < (anderer ? 1 : 1.7)) return id; } return neu;
   }
   /** Derselbe Punkt auf dem Bildschirm, aber auf der kleinen Bühne der Hände, so viele Meter vor den Augen */
   insHandbild(p, tief) { const k = this.welt.kamera; k.updateMatrixWorld(); p.applyMatrix4(k.matrixWorldInverse); if (p.z > -0.05) return false; const m = (tief / -p.z) * Math.tan((26 * Math.PI) / 180) / Math.tan((k.fov * Math.PI) / 360); p.set(p.x * m, p.y * m, -tief); return true; }
@@ -177,7 +182,7 @@ export class Brennerbild {
     const w = this.welt; if (!w.ichSicht) return; for (const [id, f] of w.figuren) { const s = z.sp[id]; if (id === w.draht.ich.id || !f.visible || !brennt(s, z.t) || w.eckbild?.an?.koch === id) continue; const p = w.schirm(f.position.x, 1.5, f.position.z); if (p && p.x > 20 && p.x < w.b - 20) continue; a.copy(f.position).applyMatrix4(w.kamera.matrixWorldInverse); const re = a.x > 0, quer = w.b > w.h; l.push({ id: 'flw' + id, p: w.draht.ui.touch ? { x: re ? w.b * (quer ? 0.71 : 0.72) : 90, y: w.h * (quer ? 0.22 : 0.66) } : { x: re ? w.b - 120 : 120, y: w.h * 0.42 }, klasse: 'fl-wo' + (re ? ' fl-re' : ''), text: `${s.name} brennt!` }); }
   }
   /** Wo «Flambieren» steht: in der Ich-Sicht am Teller, von oben unter den Füssen. Sonst läge der Knopf über dem Gesicht des Gasts oder über dem Preis. Am Handy steht es schon auf dem grossen Knopf */
-  knopf(z, id) { const w = this.welt, i = w.draht.ich; if (w.draht.ui.touch && w.ichSicht) return { x: 0, y: 0, weg: true }; const T = w.ichSicht && this.tellerBild(z, id); if (T) T.getWorldPosition(a); const p = !w.ichSicht ? w.schirm(i.x, 0, i.z) : T && w.schirm(a.x, a.y + 0.05, a.z); return p && { x: eng(p.x, 130, w.b - 130), y: w.ichSicht ? eng(p.y, w.h * 0.5, w.h * 0.88) : Math.min(p.y + 44, w.h - 60) }; }
+  knopf(z, id) { const w = this.welt, i = w.draht.ich; if (w.draht.ui.touch && w.ichSicht) return { x: 0, y: 0, weg: true }; const T = w.ichSicht && this.tellerBild(z, id); if (T) T.getWorldPosition(a); const p = !w.ichSicht ? w.schirm(i.x, 0, i.z) : T && w.schirm(a.x, a.y + 0.05, a.z); return p && { x: eng(p.x, 165, w.b - 165), y: w.ichSicht ? eng(p.y, w.h * 0.5, w.h * 0.88) : Math.min(p.y + 44, w.h - 60) }; }
   /** Das erste Mal, danach nie wieder */
   erklaeren() { const { ui, ladenLassen, merken } = this.welt.draht; if (ladenLassen('brennerGelernt', 0)) return; merken('brennerGelernt', 1); ui.ansageText('Der Flambierbrenner', `Vor einem Teller ${ui.touch ? 'den grossen Knopf' : 'E'} gedrückt halten: Er wird immer teurer. Irgendwann brennt dann jemand.`, 7, null, true); }
 

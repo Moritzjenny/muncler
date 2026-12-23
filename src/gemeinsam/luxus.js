@@ -111,9 +111,9 @@ function happen(k, o) {
   K.n++; K.rest = o.t.teile.length ? R3(Math.min(1, menge(o.t.teile) / k.krebsGanz)) : 0; K.ab = R3(z.t + zwischen(L.pause, k.r())); k.neu(o.neu); if (o.g) feilRechnen(k, o.g);
   k.ereignis('happs', { wo: o.neu, g: o.g?.id, n: K.n, rest: K.rest, was, gross }); if (!o.t.teile.length) leer(k, o);
 }
-/** Leer gefressen und sauber geleckt */
+/** Leer gefressen und sauber geleckt: Auch vom Flambieren ist nichts mehr da, was als Nächstes daraufkommt, fängt vorne an */
 function leer(k, o) {
-  const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; Object.assign(t, { teile: [], sauce: [], gruen: [] }); if (t.fertig) t.fertig = false; k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);
+  const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; delete t.flamme; Object.assign(t, { teile: [], sauce: [], gruen: [] }); if (t.fertig) t.fertig = false; k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);
   const kunst = !!g && !g.feil.liegt && !g.feil.faellt && k.r() < L.kunst; k.ereignis('leer', { wo: o.neu, g: g?.id, kunst, wer: g?.kellner ?? o.s?.id, name: g?.name }); k.notiz('leergefressen', { kunst, gast: !!g });
   if (kunst) { k.sagt(g, k.wahl(L.kunstSagt), 3.6); g.panisch = true; g.kunst = true; verkauft(k, g, L.kunstMal); }
   else if (g) { if (g.feil.liegt || g.feil.faellt || g.feil.auf) g.feil.leer = true; else hungrig(k, g); }
@@ -158,6 +158,8 @@ export function luxusSchritt(k, dt) {
   const z = k.z, h = z.hummer; if (!hatHummer(z)) return; const L = zahlen(z).hummer;
   if (h.kiste > 0) return kiste(k, L);
   let da = false; if (h.getragen) for (const o of tellerliste(k)) if (o.t.krebs) { if (da) { delete o.t.krebs; k.neu(o.neu); continue; } da = true; if (z.t >= o.t.krebs.ab) { happen(k, o); if (z.phase !== 'abend') return; break; } k.krebsOrt = o; }      // da: Es gibt nur einen
+  for (const s of Object.values(z.sp)) if (!s.da && (s.hand?.art === 'hummer' || s.hand?.krebs)) { if (s.hand.krebs) delete s.hand.krebs; else s.hand = null; k.neu('sp/' + s.id); hinunter(k, s); }
+  for (const f of k.fluege) if (f.ding.krebs) { delete f.ding.krebs; hinunter(k, f); }      // Wer nicht mehr da ist, hält ihn auch nicht mehr fest, und von einem Teller, der fliegt, fällt er hinunter: Sonst liefe er heim, und dort sässe noch einer
   // Aufpassen, dass er nie verloren geht: Der Teller ist hinuntergefallen oder weg, und niemand hat ihn
   if (h.getragen && !h.an && !da && !k.koeche.some((s) => s.hand?.art === 'hummer') && !k.fluege.some((f) => f.ding.art === 'hummer')) hinunter(k, k.krebsOrt || { raum: 'k', x: 0, z: 0 });
   if (!regeln(z.ort).hummer) laufen(k, L, dt);      // in der Muncler Cuisine macht das hummerSchritt (kueche.js)

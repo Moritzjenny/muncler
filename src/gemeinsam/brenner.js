@@ -41,8 +41,8 @@ export function brennerAktionen(z, sp, id, l) {
   if (h?.art !== 'brenner') return l; const t = flammbar(z, id), g = z.gaeste[z.gef[id]?.gast]; if (!t) return l;
   return [A('flammen', t.flamme >= zahlen(z).dauer ? 'Flambieren (teurer wird es nicht)' : 'Flambieren (gedrückt halten)'), ...(g?.zustand === 'wartet' && t === z.gef[id].teller ? [A('reichen', `Teller für ${g.name} hinüberschieben`)] : []), ...l];      // Tablettschiene: schieben geht auch mit einer Hand
 }
-/** Wer brennt, greift nach nichts mehr. Aber den Teller bringt er noch hin, und «Teurer!» schreien geht auch. knopf: der vom Feilschen */
-export const brennendAktionen = (sp, l, knopf) => [...(sp.hand?.art === 'teller' ? l.filter((a) => a.a === 'servieren' || a.a === 'reichen') : []), ...(knopf ? [knopf] : [])];
+/** Wer brennt, greift nach nichts mehr. Aber den Teller bringt er noch hin, und «Teurer!» schreien geht auch. knopf: der vom Feilschen. Wer eben noch flambiert hat und nichts ahnt, drückt gleich noch einmal auf dieselbe Taste: Das soll ihm nicht den Preis verderben */
+export const brennendAktionen = (sp, l, knopf, z) => z && sp.hand?.art === 'brenner' && ahnungslos(sp, z.t, zahlen(z)) ? [] : [...(sp.hand?.art === 'teller' ? l.filter((a) => a.a === 'servieren' || a.a === 'reichen') : []), ...(knopf ? [knopf] : [])];
 /** Liefert true, wenn es einer dieser Knöpfe war */
 export function brennerTun(k, s, id, was) {
   const z = k.z, dran = s.hand?.art === 'brenner';
@@ -102,6 +102,7 @@ function brand(k, s, dt, B) {
   // Was er trägt, wird mitflambiert. Und bringt er es noch hin, ist das die Schlagzeile von morgen
   const t = s.hand?.art === 'teller' && !s.hand.dreckig && s.hand.teile?.length ? s.hand : null, da = Object.values(z.gaeste).filter((g) => !g.liegt && !g.traeger && !g.fliegt && !(g.feil?.faellt) && sieht(g, s));
   if (t) { t.flamme = R3((t.flamme || 0) + dt); if (z.t - P.gemeldet > 0.16) { P.gemeldet = z.t; nurDas(k, 'sp/' + s.id, '/hand/flamme'); } }
+  if (t?.krebs && seit > B.krebs) { delete t.krebs; hinunter(k, s); k.neu('sp/' + s.id); k.ereignis('krebsHeiss', { wen: s.id, wo: 'sp/' + s.id }); }      // Dem Hummer darauf wird es auch hier zu heiss
   if (P.teller && P.teller !== t) { const g = Object.values(z.gaeste).find((q) => q.teller === P.teller); if (g) { k.gebracht = { gericht: g.gericht, gast: g.name }; if (!g.feil?.frage) k.sagt(g, k.wahl(B.bringt), 3); P.sagt = true; k.ereignis('brandBringt', { wen: s.id, g: g.id }); } } P.teller = t;
   // Zuerst sieht es, wer davorsteht, dann klatschen alle, und einer findet Worte
   if (!P.was && seit > 0.12 && seit < B.merkt) { P.was = true; const g = da.filter((q) => !q.feil?.frage).sort((a, b) => weit(a, s) - weit(b, s))[0]; if (g) k.sagt(g, k.wahl(B.daWas), 2.2); }

@@ -40,7 +40,7 @@ const einzeln = (a, l) => { const s = sorten(l); return s.length > 1 ? s.map((z)
 
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen */
 export function aktionen(z, sp, id) {
-  amOrt(z.ort); const l = uebliche(z, sp, id), f = feilKnopf(z, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; if (brennt(sp, z.t)) return brennendAktionen(sp, l, f);
+  amOrt(z.ort); const l = uebliche(z, sp, id), f = feilKnopf(z, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; if (brennt(sp, z.t)) return brennendAktionen(sp, l, f, z);
   const m = brennerAktionen(z, sp, id, luxusAktionen(z, sp, id, l)); return !f ? m : ['krebs', 'flammen'].includes(m[0]?.a) ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer oder den Brenner schon in der Hand hat, will zuerst damit etwas anstellen
 }
 function uebliche(z, sp, id) {
