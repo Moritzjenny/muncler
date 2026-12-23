@@ -219,7 +219,7 @@ export function flinkAktionen(z, sp, id, hier, g, besetzt, plan) {
     }
     case 'spuele': {
       const R = regeln(z.ort), n = g.schmutzig, wort = R.ausgabe === 'schoepftisch' ? ['Tablett', 'Tabletts'] : ['Teller', 'Teller'];
-      if (h?.art === 'teller' && h.dreckig) return R.karton || z.sp[g.wer]?.mini === id ? [] : [A('abstellen', spuelerFrei(z, h.anzahl || 1) ? 'In den Geschirrspüler' : besetzt ? 'Dazustellen' : R.flink ? 'In die Spüle und abwaschen' : 'In die Spüle')];      // Karton wäscht keiner ab
+      if (h?.art === 'teller' && h.dreckig) return R.karton ? [] : [A('abstellen', spuelerFrei(z, h.anzahl || 1) ? 'In den Geschirrspüler' : besetzt ? 'Dazustellen' : R.flink ? 'In die Spüle und abwaschen' : 'In die Spüle')];      // Karton wäscht keiner ab
       if (besetzt) return []; if (sp.tut?.art === 'waschen') return h ? [] : [A('waschen', 'Schneller!')]; if (stuecke && h.teile.some((t) => t.d > 0.05)) return [A('waschen', 'Abwaschen'), ...(passt(l, h.teile) ? [A('ablegen', 'Von Hand abwaschen')] : [])]; if (h) return [];
       if (l.length) return l.some((t) => t.d > 0.05) ? [A('waschen', 'Abwaschen'), A('mini', 'Von Hand abwaschen'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen')];
       return [...(g.sauber > 0 ? [A('ausraeumen', `Geschirrspüler ausräumen (${g.sauber})`)] : []), ...(n > 0 ? [A('waschen', `${n > 1 ? `${n} ${wort[1]}` : wort[0]} abwaschen`), A('mini', 'Von Hand abwaschen')] : [])];
@@ -400,7 +400,7 @@ function schoepft(k, s, id, auchSo) {
 
 /** Was hier passiert, wenn jemand drückt. was, nur: der Knopf («nehmen», «1»). fertig(ereignis, daten): merkt vor, was sich geändert hat, und meldet es allen. false: Das macht die Küche wie immer */
 export function flinkTun(k, s, id, was, nur, fertig) {
-  const z = k.z, st = STATIONEN[id], g = z.gef[id], h = s.hand, plan = () => planen(z); if (!st) return false;
+  const z = k.z, st = STATIONEN[id], g = z.gef[id], h = s.hand, plan = () => planen(z, s); if (!st) return false;
   switch (was) {
     case 'nehmen': {
       if (st.art !== 'vorrat' || ZUTATEN[st.zutat].sack) return false; const x = st.zutat, n = +nur || griff(z, x);

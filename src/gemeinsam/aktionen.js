@@ -40,9 +40,9 @@ export const passt = (a, b) => a.length + b.length <= MAX_TEILE, passtAuf = (tel
 const A = (a, text) => ({ a, text });
 
 /** Welcher Teller gehört zu wem, und was fehlt ihm noch? (planen in hinweis.js) Erst rechnen, wenn es jemand wissen will, und dann nur einmal */
-export const zuteilung = (z) => { let p = null; return () => (p ||= planen(z)); };
+export const zuteilung = (z, sp) => { let p = null; return () => (p ||= planen(z, sp)); };
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen. plan: wer nach mehreren Zielen fragt, gibt dieselbe zuteilung(z) mit */
-export function aktionen(z, sp, id, plan = zuteilung(z)) {
+export function aktionen(z, sp, id, plan = zuteilung(z, sp)) {
   amOrt(z.ort); const l = handarbeit(z, id, flinkPass(z, sp, id, alle(z, sp, id, plan), plan)); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; const m = luxusAktionen(z, sp, id, l), f = feilKnopf(z, id); return !f ? m : m[0]?.a === 'krebs' ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer schon in der Hand hat, will ihn zuerst loswerden
 }
 function alle(z, sp, id, plan) {
@@ -179,7 +179,7 @@ export function abstand(z, sp, id) {
 /** Das beste Ziel vor der Nase: { id, aktionen }. blick: In der Ich-Sicht zählt nur, wohin man schaut */
 export function bestesZiel(z, sp, blick = false) {
   amOrt(z.ort);
-  let best = null, wert = 1e9; const plan = zuteilung(z);
+  let best = null, wert = 1e9; const plan = zuteilung(z, sp);
   const pruefe = (id, bonus) => {
     const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return;
     const d = abstand(z, sp, id); if (d > REICHWEITE) return;

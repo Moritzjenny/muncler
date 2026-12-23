@@ -10,7 +10,7 @@ import { TABLETT, SCHALE } from '../gemeinsam/tablett.js';
 import { rezept, vorlage } from '../gemeinsam/wuensche.js';
 import { MAX_TEILE, hatGeraet, steht, bierArt } from '../gemeinsam/aktionen.js';
 import { makel, nenne } from '../gemeinsam/sicht.js';
-import { bratStand, allesGar } from '../gemeinsam/hinweis.js';
+import { bratStand, allesGar, vorstufe } from '../gemeinsam/hinweis.js';
 import { Physik, WELT } from './physik.js';
 import { PFANNE_H, GLASORT } from './welt.js';
 import { TELLERHOEHE, hatDressing, SauceNetz, saucenArt, zweiSaucen, petersilie, tellerNetz, stueckNetz, faerben, tablettNetz, aufTabletts, reibkaese } from './essen.js';
@@ -73,14 +73,20 @@ class Mini {
 // ---------- Schneiden ----------
 class Schneiden extends Mini {
   constructor(u, id) {
-    super(u, id); this.titel = 'Schneiden'; this.weit = [0.98, 0.6]; this.mitte = [0, 0.03, 0.0]; this.fest = true; this.welten = new Physik('brett'); for (const t of this.teile) this.welten.dazu(t); this.bild.h.zeige(this.teile); this.bild.m.visible = false;
+    super(u, id); this.titel = 'Schneiden'; this.weit = [0.98, 0.6]; this.mitte = [0, 0.03, 0.0]; this.fest = true; this.welten = new Physik('brett'); this.einzaeunen(); for (const t of this.teile) this.welten.dazu(t, { p: this.herein(t.p) }); this.bild.h.zeige(this.teile); this.bild.m.visible = false;
     this.messer = G.messer(); this.mGruppe = new Group(); this.mGruppe.add(this.messer); this.messer.position.x = 0.055; this.g.add(this.mGruppe); this.messer.traverse((o) => { o.castShadow = true; });
     this.x = 0.02; this.zz = 0.02; this.w = Math.PI - 1.25 - this.dreh;      // der Griff zeigt zu einem hin und etwas nach rechts, von welcher Seite man auch ans Brett tritt: So hält man ein Messer
     this.zx = this.x; this.zz2 = this.zz; this.hieb = 0; this.kraft = 0; this.still = 0; this.werkzeuge = [{ id: 'messer', text: 'Messer', bild: 'messer' }, { id: 'hand', text: 'Hand', bild: 'hand' }]; this.werkzeug = 'messer';
     this.leiste = tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden']]; this.zaehle();
   }
+  /** Rund ums Brett hört das Bild auf, und zu einem hin schon an seiner Kante. Was wegrutscht, bleibt darum davor liegen: Dort kommt die Klinge noch hin. Davonfliegen darf nur, was springt() */
+  einzaeunen() {
+    const [vx, vz] = this.vorn, X = Math.abs(vx) ? (vx > 0 ? [-0.5, 0.42] : [-0.42, 0.5]) : [-0.455, 0.455], Y = Math.abs(vz) ? (vz > 0 ? [-0.38, 0.275] : [-0.275, 0.38]) : [-0.32, 0.32], d = 0.4; this.rahmen = [X, Y];
+    this.welten.zaun([[X[0] - d, X[0], -1, 1], [X[1], X[1] + d, -1, 1], [-1, 1, Y[0] - d, Y[0]], [-1, 1, Y[1], Y[1] + d]]);
+  }
+  herein([x, y, z]) { const [X, Y] = this.rahmen, a = klemm(x, X[0] + 0.05, X[1] - 0.05), b = klemm(z, Y[0] + 0.05, Y[1] - 0.05); return a === x && b === z ? [x, y, z] : [a, Math.max(y, 0) + 0.06, b]; }
   zaehle() {
-    const n = {}; for (const t of this.teile) n[t.z] = (n[t.z] || 0) + 1; const z = this.stand.z, will = {}; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') for (const t of rezept(g).teile) if (t.stuecke > 1 && !(will[t.z]?.stuecke >= t.stuecke)) will[t.z] = t;
+    const n = {}; for (const t of this.teile) n[t.z] = (n[t.z] || 0) + 1; const z = this.stand.z, will = {}; for (const g of Object.values(z.gaeste)) if (g.zustand === 'wartet') for (const x of rezept(g).teile) { const t = vorstufe(x) || x; if (t.stuecke > 1 && !(will[t.z]?.stuecke >= t.stuecke)) will[t.z] = t; }
     this.ui.info(Object.entries(n).map(([k, v]) => `${v === 1 ? '1 ' + ZUTATEN[k].name : v + ' Stück ' + ZUTATEN[k].name}${will[k] ? ` (Wunsch: ${will[k].stuecke}${will[k].hoechst ? ', alle klein' : ''})` : ''}${v > 1 && will[k] ? this.grosse(k, will[k]) : ''}`).join(' · '), true);
   }
   grosse(k, teil) { const n = this.teile.filter((t) => t.z === k && zuGross([t], teil)).length; return n ? ` · <span class="schlecht">${n === 1 ? 'eins ist' : n + ' sind'} noch zu gross</span>` : ''; }
