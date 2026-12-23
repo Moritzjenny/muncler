@@ -18,9 +18,9 @@ const reicht = (st) => { const k = koerper(st); if (k.umkreis === undefined) { c
 export class Luft {
   /**
    * P: die Physik des Bretts. teile: die Stücke, dieselbe Liste wie im Minispiel. rahmen: [[x0, x1], [z0, z1]], so weit sieht man. L: LUFT. hoechstens: so viele dürfen je Wurf davonsegeln. neueNr(): Nummer für ein neues Stück.
-   * strahlVon(px, py): [Auge, Richtung] vom Brett aus gemessen. Gemeldet wird: geteilt(altes Stück, Ort, wie viele Treffer), prallt(Stück, voll), gleich() (gleich fliegt etwas davon), davon(Stück, Ort, Tempo), gelandet()
+   * strahlVon(px, py): [Auge, Richtung] vom Brett aus gemessen. wand: [links, rechts, hinten, vorn], dort steht eine Wand, da geht nichts hinaus. Gemeldet wird: geteilt(altes Stück, Ort, wie viele Treffer), prallt(Stück, voll), gleich() (gleich fliegt etwas davon), davon(Stück, Ort, Tempo), gelandet()
    */
-  constructor(o) { Object.assign(this, o); this.an = null; this.zug = null; this.zeit = 0; this.starr = 0; this.tempo = 1; this.oben = 0; this.schlange = []; this.finger = false; this.geduld = 1; }      // geduld: Wer es zum ersten Mal macht, bekommt mehr Zeit
+  constructor(o) { Object.assign(this, { wand: [] }, o); this.an = null; this.zug = null; this.zeit = 0; this.starr = 0; this.tempo = 1; this.oben = 0; this.schlange = []; this.finger = false; this.geduld = 1; }      // geduld: Wer es zum ersten Mal macht, bekommt mehr Zeit
 
   /** Alles, was ruhig daliegt, springt hoch. k: 0 bis 1. von: [x, z], dort ist die Klinge aufs Holz geknallt (davon weg). Gibt zurück, wie viele es sind */
   hoch(k, von = null) {
@@ -77,8 +77,8 @@ export class Luft {
   hinaus() {
     const A = this.an, [X, Y] = this.rahmen; let gesagt = false;
     for (const st of [...this.teile]) {
-      const m = schwerpunkt(st); if (m[1] < this.L.zaun || (m[0] > X[0] && m[0] < X[1] && m[2] > Y[0] && m[2] < Y[1])) continue; const { b } = this.P.koerper.get(st.i), v = xyz(b.linvel());
-      if (A.schnitte && A.weg < this.hoechstens) { if (!gesagt) { gesagt = true; this.gleich(); } A.weg++; this.P.weg(st.i); this.teile.splice(this.teile.indexOf(st), 1); if (A.weg >= this.hoechstens) this.P.obenAuf(false); this.davon(st, m, [v.x, v.y, v.z]); continue; }
+      const m = schwerpunkt(st); if (m[1] < this.L.zaun || (m[0] > X[0] && m[0] < X[1] && m[2] > Y[0] && m[2] < Y[1])) continue; const { b } = this.P.koerper.get(st.i), v = xyz(b.linvel()), W = this.wand, mauer = (W[0] && m[0] <= X[0]) || (W[1] && m[0] >= X[1]) || (W[2] && m[2] <= Y[0]) || (W[3] && m[2] >= Y[1]);
+      if (A.schnitte && A.weg < this.hoechstens && !mauer) { if (!gesagt) { gesagt = true; this.gleich(); } A.weg++; this.P.weg(st.i); this.teile.splice(this.teile.indexOf(st), 1); if (A.weg >= this.hoechstens) this.P.obenAuf(false); this.davon(st, m, [v.x, v.y, v.z]); continue; }
       const dx = klemm(m[0], X[0] + 0.04, X[1] - 0.04) - m[0], dz = klemm(m[2], Y[0] + 0.04, Y[1] - 0.04) - m[2], p = b.translation(); b.setTranslation({ x: p.x + dx, y: p.y, z: p.z + dz }, true); b.setLinvel({ x: dx ? Math.sign(dx) * Math.abs(v.x) * 0.4 : v.x, y: v.y, z: dz ? Math.sign(dz) * Math.abs(v.z) * 0.4 : v.z }, true);      // mehr geht je Wurf nicht verloren
     }
   }

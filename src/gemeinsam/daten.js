@@ -375,7 +375,7 @@ export const LUFT = {
   hieb: [2.2, 6], aus: [0.3, 0.8], holt: 0.7, kurz: 0.18, hoch: [1.6, 3.2], mitte: 0.5, weicht: 0.2, streut: 0.1, dreht: [2, 6], ruht: 0.3,
   lupe: 0.28, eilt: 0.05, lupeMax: 0.7, frist: [0.55, 0.8], danach: 0.6, hoechstens: 6, halt: 0.04,
   breit: [6, 16], klick: 80, stoss: [0.1, 0.1], hebt: 0.75, kippt: 0.25, wirbelt: [4, 9], span: 0.03, prallt: 0.6, zaun: 0.22, weg: [2, 3],
-  meldet: 0.12, haufen: 0.7, hilfe: { ich: 0.7, kollege: [0.87, 0.67], gefaess: [0.61, 0.5], weit: 4, frei: [2.2, 1.2, 4.6] },
+  meldet: 0.09, haufen: 0.7, hilfe: { ich: 0.7, kollege: [0.87, 0.67], gefaess: [0.61, 0.5], weit: 4, frei: [2.2, 1.2, 4.6] },
 };
 
 // ---------- Streiche unter Kollegen ----------

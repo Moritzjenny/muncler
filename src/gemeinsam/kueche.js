@@ -361,7 +361,7 @@ export class Kueche {
   // Ergebnis aus einem Minispiel (oder vom Setzen): Formen und Lage der Stücke
   bStand(s, m) {
     const gid = String(m.z || ''), g = this.z.gef[gid], st = STATIONEN[gid]; if (!g || !st) return;
-    const darf = s.mini === gid || (g.setzen === s.id && !g.wer); if (!darf || !Array.isArray(m.teile)) return;
+    const darf = s.mini === gid || (g.setzen === s.id && !g.wer && !m.oben); if (!darf || !Array.isArray(m.teile)) return; if (st.art === 'brett') s.oben = !!m.oben;      // oben: Es fliegt noch (luft.js). Wer nicht mehr am Brett steht, von dem gilt so etwas nicht mehr
     const ziel = g.teller || g; if (!Array.isArray(ziel.teile)) { g.setzen = null; return; }      // nichts da, dessen Lage man melden könnte (ein Pass ohne Teller)
     if (st.art === 'brett' && m.schnitt) {
       const alt = new Map(ziel.teile.map((t) => [t.i, t])), neu = [], da = new Set();
@@ -484,7 +484,7 @@ export class Kueche {
       if (f.ding.art === 'hummer' && luxusFliegt(this, f)) { f.weg = true; continue; }      // und der Hummer auf einen Teller
       const zuSchwer = f.ding.art === 'geraet' && D.LAGER.schwer[f.ding.was] > 2, fang = !zuSchwer && this.koeche.find((o) => o.raum === f.raum && !o.hand && !o.mini && !o.liegt && !o.traeger && !o.fliegt && (o.id !== f.von || f.t > 0.5) && f.y < 1.5 && streift(f, o, dt, 0.5));
       if (fang) { fang.hand = f.ding; if (f.ding.art === 'hummer') { this.z.hummer.getragen = true; this.neu('hummer'); } this.neu('sp/' + fang.id); this.ereignis('gefangen', { wer: fang.id, f: f.id, wurf: true }); f.weg = true; continue; }
-      const opfer = unfug(this.z) && f.y > 0.45 && f.y < 1.75 && this.koeche.find((o) => o.raum === f.raum && (o.hand || o.mini || zuSchwer) && !o.liegt && !o.traeger && !o.fliegt && (o.id !== f.von || f.t > 0.5) && streift(f, o, dt, 0.42));
+      const opfer = unfug(this.z) && f.y > 0.45 && f.y < (f.luft ? 1.5 : 1.75) && this.koeche.find((o) => o.raum === f.raum && (o.hand || o.mini || zuSchwer) && !o.liegt && !o.traeger && !o.fliegt && (o.id !== f.von || f.t > 0.5) && streift(f, o, dt, 0.42));
       if (opfer) { this.treffen(f, opfer); f.weg = true; continue; }      // wer keine Hand frei hat, fängt nichts: Den trifft es
       const sitzer = f.raum === 's' && !f.traf && !f.panne && this.z.phase === 'abend' && f.t > 0.12 && f.y > 0.45 && this.treffbar().find((g) => f.y < (PLAN.SCHIENE && !g.sitzt ? 1.75 : 1.45) && Math.hypot(g.x - f.x, g.z - f.z) < D.SAALWURF.treff);
       if (sitzer) { this.gastGetroffen(f, sitzer); if (this.z.phase !== 'abend') break; continue; }      // und im Saal sind Gäste im Weg: An ihnen prallt es ab und fliegt weiter

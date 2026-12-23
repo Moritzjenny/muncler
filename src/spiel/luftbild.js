@@ -22,9 +22,10 @@ export class Luftbild {
       const h = this.hiebe.get(m.wer); if (h) { h.noch = Math.min(3, m.n); if (h.hieb > 1) h.hieb = 9; }
       for (let i = 0; i < Math.min(4, m.n); i++) setTimeout(() => D.ton.klang('hack', 0.7, fern, i + 2), i * 55); if (fern || st.raum !== w.raum) return;
       const l = z.gef[m.z]?.teile.filter((t) => t.p[1] > 0.12) || []; for (const t of l.slice(0, 3)) w.teilchen.spritzer(st.x + t.p[0], st.h + t.p[1], st.z + t.p[2], ZUTATEN[t.z].schnitt ?? 0xf3e3a4, 4, 0.6, st.h);
-    } else if (m.e === 'wurf' && m.f.wen && m.wer === ich.id && m.f.wen !== ich.id && z.sp[m.f.wen] && !this.vorMir(m.f.wen)) this.ziel = { id: m.f.wen, bis: w.zeit + 1.7, text: `Achtung, ${z.sp[m.f.wen].name}!` };
+    } else if (m.e === 'wurf' && m.f.wen && m.wer === ich.id && m.f.wen !== ich.id && z.sp[m.f.wen] && !this.vorMir(m.f.wen)) this.ziel = { id: m.f.wen, f: m.f.id, bis: w.zeit + 1.7, text: `Achtung, ${z.sp[m.f.wen].name}!` };
     else if (this.ziel && m.e === 'streich' && m.art === 'klatsch' && m.wen === this.ziel.id) Object.assign(this.ziel, { bis: w.zeit + 1.3, text: `${z.sp[m.wen]?.name}: Platsch!` });
     else if (this.ziel && m.e === 'gefangen' && m.wer === this.ziel.id) Object.assign(this.ziel, { bis: w.zeit + 1.3, text: `${z.sp[m.wer]?.name}: Danke!` });
+    else if (this.ziel && ['aufschlag', 'treffer'].includes(m.e) && m.f === this.ziel.f) Object.assign(this.ziel, { bis: w.zeit + 1, text: 'Daneben!' });
   }
   /** Steht er einem ohnehin gegenüber, mitten im Bild? Dann braucht es kein kleines */
   vorMir(id) { const w = this.welt, f = w.figuren.get(id); if (!f?.visible) return false; f.kopf.getWorldPosition(M); const p = w.schirm(M.x, M.y, M.z); return !!p && p.x > w.b * 0.06 && p.x < w.b * 0.94 && p.y > w.h * 0.02 && p.y < w.h * 0.75; }

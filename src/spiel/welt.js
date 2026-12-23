@@ -227,7 +227,7 @@ export class Welt {
   // ---------- Zustand übernehmen ----------
   /** Zeigt, was in einem Gefäss ist: der Teller am Pass, die Stücke auf dem Brett, der Stapel in der Spüle */
   zeigeGef(id, g) {
-    const b = this.gef[id]; if (!b || !g) return; if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) { b.h.sanft = STATIONEN[id]?.art === 'brett' && !!g.wer; b.h.zeige(g.teile); }
+    const b = this.gef[id]; if (!b || !g) return; if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) { b.h.sanft = STATIONEN[id]?.art === 'brett' ? (g.wer ? 2 : 1) : 0; b.h.zeige(g.teile); }
     if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); const tab = aufTabletts(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const oben = i === Math.min(6, g.schmutzig) - 1, t = tab ? tablettNetz(oben) : tellerNetz(oben); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, tab ? i * STAPELHOEHE * t.scale.y - 0.014 : 0.01 + i * 0.035, 0); if (tab) t.rotation.y = (i % 3 - 1) * 0.14; else t.rotation.set(0.06 * (i % 3 - 1), i * 2, 0.05 * (i % 2)); b.t.add(t); } }
   }
   uebernehmen(stand) {
@@ -350,7 +350,7 @@ export class Welt {
     }
     if (this.raum === 's') { if (this.pianist) { const { x, z: fz, dreh, hocker } = FLUEGEL; this.pianist.schritt(dt, { x: x + Math.sin(dreh) * hocker, y: 0.08, z: fz + Math.cos(dreh) * hocker, w: dreh + Math.PI, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } } else this.beckenHummer?.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
     for (const r in this.tuer) { const d = this.tuer[r]; d.v += (-d.w * 42 - d.v * 2.6) * dt; d.w = Math.max(-1.9, Math.min(1.9, d.w + d.v * dt)); d.a.rotation.y = -d.w * d.hin; d.c.rotation.y = d.w * d.hin; }
-    this.teilchen.schritt(dt); this.kameraSchritt(echt); this.brenner.schritt(dt, z, stand, ich); this.schaeumt.schritt(dt, z, stand, ich);
+    this.teilchen.schritt(dt, this.kamIst.von); this.kameraSchritt(echt); this.brenner.schritt(dt, z, stand, ich); this.schaeumt.schritt(dt, z, stand, ich);
   }
   herd(z, dt, t) {
     { let n = 0; for (const id of [...PFANNEN, ...PLAN.TOEPFE]) { const g = z.gef[id], q = STATIONEN[id], st = g.hitze, r = q.art === 'topf' ? 0.2 : 0.235; if (g.feuer > 0 || !st || q.rost || PLAN.HOLZOFEN || (!g.teile.length && this.mini?.z !== id)) continue; for (let i = 0; i < 16; i++) { const w = (i / 16) * Math.PI * 2; hilf.position.set(q.x + Math.cos(w) * r, PFANNE_H - 0.035, q.z + Math.sin(w) * r); hilf.rotation.set(0, -w, -0.75, 'YXZ'); const h = (0.5 + st * 0.3) * (0.82 + 0.2 * Math.sin(t * 23 + i * 5.1)); hilf.scale.set(1, h, 1); hilf.updateMatrix(); this.gas.setMatrixAt(n++, hilf.matrix); } } this.gas.count = n; this.gas.instanceMatrix.needsUpdate = true; }

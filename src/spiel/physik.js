@@ -68,10 +68,10 @@ export class Physik {
     this.w.createCollider(form.setDensity(700).setFriction((o.reibung ?? 0.6) * WELT.reibung).setRestitution(o.sprung ?? 0.14), b); const gross = massstab(st.v); if (st.z === 'karotte' && !st.s.length) this.w.createCollider(R.ColliderDesc.cuboid(0.035 * gross, 0.016 * gross, 0.016 * gross).setTranslation((0.155 * [1, 0.9, 1.1][st.v % RIESE] + 0.035) * gross, 0, 0).setDensity(30).setFriction(0.4), b);      // das Kraut
     const e = { b, st, alter: 0 }; this.koerper.set(st.i, e); return e;
   }
-  /** Unsichtbare Wände: bis hierhin sieht man. l: [[x0, x1, z0, z1], …]. teilt: Ab dieser Höhe lässt sich der Zaun öffnen (obenAuf), dann segelt hinaus, was in der Luft ist (luft.js) */
+  /** Unsichtbare Wände: bis hierhin sieht man. l: [[x0, x1, z0, z1, fest], …]. teilt: Ab dieser Höhe lässt sich der Zaun öffnen (obenAuf), dann segelt hinaus, was in der Luft ist (luft.js). fest: Dort steht wirklich eine Wand, die bleibt zu */
   zaun(l, teilt = 0) {
     const wand = ([x0, x1, z0, z1], y0, y1) => this.w.createCollider(R.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2).setTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).setFriction(0.1).setRestitution(0.1), this.fest); if (!teilt) { for (const q of l) wand(q, -0.2, 0.6); return; }
-    this.oberzaun = l.map((q) => { wand(q, -0.2, teilt); return wand(q, teilt, 1.8); });
+    this.oberzaun = l.map((q) => { wand(q, -0.2, teilt); const c = wand(q, teilt, 1.8); return q[4] ? null : c; }).filter(Boolean);
   }
   obenAuf(auf) { for (const c of this.oberzaun || []) c.setEnabled(!auf); }
   weg(i) { const e = this.koerper.get(i); if (e) { this.w.removeRigidBody(e.b); this.koerper.delete(i); } }
@@ -128,8 +128,12 @@ export function setzen(art, teile, neue = teile) {
   for (const t of liste) if (!neu.has(t.i)) w.dazu(t);
   let h = 0.04; for (const t of liste) if (neu.has(t.i)) { w.dazu(t, { p: [t.p[0], t.p[1] + h, t.p[2]] }); h += 0.06; for (let i = 0; i < 9 * WELT.lang; i++) { w.w.step(); } }
   for (let i = 0; i < 110 * WELT.lang; i++) { w.w.step(); if (art === 'brett' && i % 6 === 5) { for (const e of w.koerper.values()) { e.alter += 0.1; w.lage(e); } w.heraus(); } if (i > 30 * WELT.lang && i % 10 === 0 && w.ruhig()) break; }
-  for (const e of w.koerper.values()) w.lage(e);
-  const aus = w.lagen().map((l) => (l.p[1] < -0.06 || Math.hypot(l.p[0], l.p[2]) > 0.5 ? { ...l, p: [l.p[0] * 0.2, 0.06, l.p[2] * 0.2] } : l)); w.frei(); return aus;
+  const daneben = ({ b }) => { const c = b.worldCom(); return c.y < -0.06 || Math.hypot(c.x, c.z) > 0.5; }, hinein = (e, y) => { const c = e.b.worldCom(), p = e.b.translation(); return { x: p.x - c.x * 0.8, y: p.y - c.y + y, z: p.z - c.z * 0.8 }; };      // gemessen an der Mitte des Stücks: Sein Ursprung (st.p) liegt bei einem Rand oft weit daneben oder unter dem Teller
+  for (let mal = 0; mal < 3; mal++) {      // Was danebengefallen ist, fällt noch einmal, weiter innen
+    const l = [...w.koerper.values()].filter(daneben); if (!l.length) break; l.forEach((e, n) => { e.b.setTranslation(hinein(e, 0.14 + n * 0.06), true); e.b.setLinvel({ x: 0, y: 0, z: 0 }, true); e.b.setAngvel({ x: 0, y: 0, z: 0 }, true); });
+    for (let i = 0; i < 70 * WELT.lang; i++) { w.w.step(); if (i > 24 * WELT.lang && i % 10 === 0 && w.ruhig()) break; }
+  }
+  for (const e of w.koerper.values()) { if (daneben(e)) e.b.setTranslation(hinein(e, 0.03), true); w.lage(e); } const aus = w.lagen(); w.frei(); return aus;
 }
 /** Alles einmal üben, je Gefäss eine Arbeit: Beim ersten Mal muss der Browser die Physik noch übersetzen, und das dauert dreimal so lang wie später */
 export const physikUeben = () => ['pfanne', 'teller', 'brett', 'topf', 'schuessel', 'spuele', 'tablett'].map((art) => () => { const w = new Physik(art); w.dazu(neuesStueck(1, 'kartoffel', 0), { p: [0, 0.05, 0] }); for (let i = 0; i < 12; i++) w.schritt(1 / 60); w.frei(); });
