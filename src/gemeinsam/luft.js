@@ -15,7 +15,7 @@ const R3 = (x) => Math.round(x * 1000) / 1000, klemm = (x, a, b) => Math.max(a, 
 
 /** Er wirft alles hoch. k: wie fest (0 bis 1), absicht: Er wollte das. Die andern hören es, und nebenan hüpft es mit */
 export function bHoch(k, s, m) {
-  if (STATIONEN[s.mini]?.art !== 'brett' || !regeln(k.z.ort).luft || k.uhr - (s.warf ?? -9) < 0.4) return; s.warf = k.uhr; k.zahlen.hoch = (k.zahlen.hoch || 0) + 1; if (m.absicht) k.zahlen.hochGewollt = (k.zahlen.hochGewollt || 0) + 1;
+  if (STATIONEN[s.mini]?.art !== 'brett' || !regeln(k.z.ort).luft || k.uhr - (s.warf ?? -9) < 0.4) return; s.warf = k.uhr; s.oben = true; k.zahlen.hoch = (k.zahlen.hoch || 0) + 1; if (m.absicht) k.zahlen.hochGewollt = (k.zahlen.hochGewollt || 0) + 1;
   k.ereignis('hoch', { z: s.mini, wer: s.id, k: R3(klemm(m.k, 0, 1)) });
 }
 
@@ -43,7 +43,11 @@ export function zumHaufen(k, raum, p, ding) {
   for (const t of ding.teile) { const n = l.length, w = n * 2.4, r = 0.07 + 0.014 * n, q = mitte(t); t.p = [R3(cx + Math.cos(w) * r - q[0]), R3(unten + tiefe(t)), R3(cz + Math.sin(w) * r - q[2])]; t.d = 1; delete t.salz; l.push(t); } k.neu('boden/' + h.id); return true;
 }
 
-/** Jemand wird vom Brett weggerissen (gepackt, umgehauen, Verbindung weg), und seine Stücke hängen noch in der Luft: Sein Browser lässt sie fallen, oder der eines andern (setzen) */
+/**
+ * Er hört mitten im Wurf auf oder wird weggerissen (gepackt, umgehauen, Verbindung weg), und seine Stücke sind noch oben (s.oben: bHoch, bStand). Hängen bleiben darf nichts, auch wenn nie wieder jemand etwas meldet: Darum liegt es für alle sofort tief,
+ * und gleich darauf lässt ein Browser es richtig fallen (setzen). Lieber der eines Kollegen: Vom eigenen sind noch Meldungen unterwegs, die von eben erzählen (die gelten nicht mehr, bStand)
+ */
 export function nochOben(k, s, id) {
-  const g = k.z.gef[id]; if (STATIONEN[id]?.art !== 'brett' || !g.teile.some((t) => t.p[1] > 0.2)) return; const o = s.da ? s : k.koeche.find((x) => x.da && x.id !== s.id); if (o) g.setzen = o.id; else for (const t of g.teile) t.p[1] = Math.min(t.p[1], tiefe(t));
+  if (STATIONEN[id]?.art !== 'brett' || !s.oben) return; s.oben = false; const g = k.z.gef[id], hoch = g.teile.filter((t) => t.p[1] - tiefe(t) > 0.03); if (!hoch.length) return; for (const t of hoch) t.p[1] = R3(tiefe(t));
+  const o = k.koeche.find((x) => x.id !== s.id) || (s.da ? s : null); if (o) g.setzen = o.id;
 }

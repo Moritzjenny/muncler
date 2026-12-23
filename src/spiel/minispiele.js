@@ -1,7 +1,7 @@
 // Die Minispiele. Jedes spielt am echten Ort in der Welt, mit echter Physik (physik.js). Was herauskommt, ist genau
 // das, was danach alle sehen: Form und Lage jedes Stücks gehen laufend an die anderen.
 import { Group, Mesh, InstancedMesh, BoxGeometry, MeshBasicMaterial, Object3D, Vector3, BackSide, IcosahedronGeometry, MeshPhongMaterial, CircleGeometry } from 'three';
-import { STATIONEN, THEKE, PLAN } from '../gemeinsam/grundriss.js';
+import { STATIONEN, THEKE, PLAN, RAUM } from '../gemeinsam/grundriss.js';
 import { woGast } from './oberflaeche.js';
 import { koerper, strahl, zerteilen, drehe, dreheZurueck, braunVon, MAX_SCHNITTE, drehMal, drehungUm, zuGross, neuesStueck, SORTEN } from '../gemeinsam/form.js';
 import { ZUTATEN, GAR, WEIN, GERICHTE } from '../gemeinsam/daten.js';
@@ -80,12 +80,13 @@ class Schneiden extends Mini {
     this.zx = this.x; this.zz2 = this.zz; this.hieb = 0; this.kraft = 0; this.still = 0; this.werkzeuge = [{ id: 'messer', text: 'Messer', bild: 'messer' }, { id: 'hand', text: 'Hand', bild: 'hand' }]; this.werkzeug = 'messer';
     this.luftAnfang(); this.leiste = this.messerLeiste(); this.zaehle();
   }
-  messerLeiste() { return tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden'], ...(this.luft ? [['taste', 'Leertaste halten: hochwerfen']] : [])]; }
+  messerLeiste() { return tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [...(this.luft ? [] : [['maus', 'Bewegen']]), ['klick', 'Schneiden'], ['dreh', 'Rad: Drehen'], ...(this.luft ? [['taste', 'Leertaste halten: Hochwerfen']] : [])]; }
   kamera(k, seite) { if (this.luft) this.luftKamera(k, () => super.kamera(k, seite)); else super.kamera(k, seite); }
   /** Rund ums Brett hört das Bild auf, und zu einem hin schon an seiner Kante. Was wegrutscht, bleibt darum davor liegen: Dort kommt die Klinge noch hin. Davonfliegen darf nur, was springt(), und was man selber in die Luft wirft (luft.js) */
   einzaeunen() {
-    const [vx, vz] = this.vorn, X = Math.abs(vx) ? (vx > 0 ? [-0.5, 0.42] : [-0.42, 0.5]) : [-0.455, 0.455], Y = Math.abs(vz) ? (vz > 0 ? [-0.38, 0.275] : [-0.275, 0.38]) : [-0.32, 0.32], d = 0.4; this.rahmen = [X, Y];
-    this.welten.zaun([[X[0] - d, X[0], -1, 1], [X[1], X[1] + d, -1, 1], [-1, 1, Y[0] - d, Y[0]], [-1, 1, Y[1], Y[1] + d]], regeln(this.stand.z.ort).luft ? datenVon(this.stand.z.ort).LUFT.zaun : 0);
+    const [vx, vz] = this.vorn, X = Math.abs(vx) ? (vx > 0 ? [-0.5, 0.42] : [-0.42, 0.5]) : [-0.455, 0.455], Y = Math.abs(vz) ? (vz > 0 ? [-0.38, 0.275] : [-0.275, 0.38]) : [-0.32, 0.32], d = 0.4, { x, z } = this.st, R = RAUM[this.st.raum], w = 0.015, wand = [R.x0 + w - x, R.x1 - w - x, R.z0 + w - z, R.z1 - w - z], da = [wand[0] > X[0], wand[1] < X[1], wand[2] > Y[0], wand[3] < Y[1]]; this.rahmen = [X, Y]; this.wand = da;
+    if (da[0]) X[0] = wand[0]; if (da[1]) X[1] = wand[1]; if (da[2]) Y[0] = wand[2]; if (da[3]) Y[1] = wand[3];      // Speisewagen, Chilbi: Gleich neben dem Brett steht eine Wand. Davor ist Schluss, auch in der Luft
+    this.welten.zaun([[X[0] - d, X[0], -1, 1, da[0]], [X[1], X[1] + d, -1, 1, da[1]], [-1, 1, Y[0] - d, Y[0], da[2]], [-1, 1, Y[1], Y[1] + d, da[3]]], regeln(this.stand.z.ort).luft ? datenVon(this.stand.z.ort).LUFT.zaun : 0);
   }
   herein([x, y, z]) { const [X, Y] = this.rahmen, a = klemm(x, X[0] + 0.05, X[1] - 0.05), b = klemm(z, Y[0] + 0.05, Y[1] - 0.05); return a === x && b === z ? [x, y, z] : [a, Math.max(y, 0) + 0.06, b]; }
   zaehle() {
@@ -141,7 +142,7 @@ class Schneiden extends Mini {
   /** Erschreckt oder getroffen: Es ist nicht nur ein Hüpfer, alles fliegt hoch. Der Schreck ist eine Gelegenheit */
   ruck(art, k) { const w = { schreck: 0.6, klatsch: 0.4 }[art]; if (!w || !this.hochwerfen(w)) super.ruck(art, k); }
   daneben() { for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], (Math.abs(st.p[2]) > 0.3 ? Math.sign(st.p[2]) : this.vorn[1] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(st.p[2]))); }      // es fällt dort hinunter, wo es hinausgerutscht ist, sonst vor die eigenen Füsse
-  ende() { this.luftEnde(); this.hinlegen(); this.melden({}, this.offen); super.ende(); this.bild.m.visible = true; }
+  ende() { const oben = !!this.luft?.an; this.luftEnde(); if (!oben) this.hinlegen(); this.melden(oben ? { oben: 1 } : {}, this.offen); super.ende(); this.bild.m.visible = true; }
 }
 Object.assign(Schneiden.prototype, LUFTSCHNITT);
 

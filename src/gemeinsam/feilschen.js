@@ -25,7 +25,7 @@ import { STATIONEN, PLAN, STUHL, freihalten } from './grundriss.js';
 import { regeln, datenVon } from './orte/index.js';
 import { luxusVerkauft, hungrig, zusatz } from './luxus.js';
 import { muehleNiest, muehleVerkauft } from './muehle.js';
-import { blindKlack, schaumSchritt, drohtBlind } from './loescher.js';
+import { blindKlack, schaumSchritt, drohtBlind, blindUm } from './loescher.js';
 import { franken } from './anzahlung.js';
 import { zahlerin, postenDazu, rechnungVergessen, rechnungBezahlt, rechnungVater } from './rechnung.js';
 
@@ -126,7 +126,7 @@ const sagen = (k, g, l, zeit = 2.2) => k.sagt(g, k.wahl(l).replaceAll('{n}', fra
 /** Jedes Mal fällt er anders, der Reihe nach. Wer am Tisch sitzt, kann nicht kreiseln, und für ein paar Franken kippt er einfach um. Wie es aussieht, weiss das Bild (sturz.js) */
 export const STURZARTEN = ['brett', 'baum', 'ballon', 'nase', 'kreisel', 'diva', 'rakete'];
 function sturzart(k, g, u) { if (g.feil.rechnung) return 'baum'; if (u < 0.15) return 'brett'; let a; do a = STURZARTEN[(k.stuerze++ + (k.z.abend - 1) * 3) % STURZARTEN.length]; while (a === 'kreisel' && !(g.schiene && !g.sitzt)); return a; }
-function kippen(k, g, vorher) { const z = k.z, P = zahlen(z), f = g.feil; if (vorher && !f.tasche && !f.rechnung) f.mal = vorher; const u = wucht(f.preis, P), wie = sturzart(k, g, u), dauer = Math.max(wie === 'brett' ? 0 : P.theater, zwischen(P.still, u)) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer), preis: f.preis, wie }); const hopp = g.car && datenVon(z.ort).CAR?.hopp?.[g.name.split(' ')[0]]; if (hopp) k.sagt(g, hopp, dauer + 1.4); }
+function kippen(k, g, vorher) { const z = k.z, P = zahlen(z), f = g.feil; if (vorher && !f.tasche && !f.rechnung) f.mal = vorher; blindUm(f); const u = wucht(f.preis, P), wie = sturzart(k, g, u), dauer = Math.max(wie === 'brett' ? 0 : P.theater, zwischen(P.still, u)) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer), preis: f.preis, wie }); const hopp = g.car && datenVon(z.ort).CAR?.hopp?.[g.name.split(' ')[0]]; if (hopp) k.sagt(g, hopp, dauer + 1.4); }
 
 /** Er kippt nach hinten, dorthin, wo am ehesten jemand steht. Wer ihm im Weg ist, fällt mit, und der Nächste auch */
 function umfallen(k, g) {
@@ -204,7 +204,7 @@ export function buhGast(k, s) {
   for (const g of Object.values(z.gaeste)) {
     if (g.liegt > 0 || g.traeger || g.fliegt || g.dienst || g.zustand === 'geht') continue; const st = STATIONEN[g.platz], d = g.raum === s.raum ? Math.hypot(g.x - s.x, g.z - s.z) : g.schiene && !g.sitzt && st?.raum === s.raum ? Math.hypot(st.x - s.x, st.z - s.z) : 99;
     if (d > B.nah || z.t - (k.buhte[g.id] ?? -99) < B.ruhe) continue; k.buhte[g.id] = z.t; k.zaehle(s.id, 'buh'); const f = g.feil; k.ereignis('buhGast', { g: g.id, wer: s.id });
-    if (!f) k.sagt(g, k.wahl(B.huch), 1.8); else if (!f.frage && !f.faellt && !f.liegt && !f.auf && !f.niest && !f.kind && !f.rechnung && f.gebannt === undefined) klack(k, g, s.id, false, B.mal); if (z.phase !== 'abend') return;
+    if (!f) k.sagt(g, k.wahl(B.huch), 1.8); else if (!f.frage && !f.faellt && !f.liegt && !f.auf && !f.niest && !f.kind && !f.rechnung && !f.sieht && f.gebannt === undefined) klack(k, g, s.id, false, B.mal); if (z.phase !== 'abend') return;
   }
 }
 /** Einmal je Bild: Kegel, die noch fallen müssen, wer am Boden weiterrutscht, und was jemand einem Umgefallenen an den Kopf wirft */

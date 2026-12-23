@@ -1,7 +1,7 @@
 // Der Feuerlöscher im Bild (die Regeln stehen in gemeinsam/loescher.js): ein dicker weisser Strahl, der Schaumberg auf dem Teller, der Gast mit Haube und Bart, der ins Leere tastet. Und vor allem, was danach kommt:
 // Der Schaum rutscht herunter, ein Auge geht auf, dann das andere, sie schauen einen an, sie finden den Zettel, und eine halbe Sekunde lang geschieht gar nichts. Alle wissen, was gleich kommt, nur er nicht.
 // Jeder Browser rechnet sich das selbst aus z.tank, s.strahl, g.blind, g.bart, g.wehrt, g.feil und teller.schaum; vom Server kommt nur, was geschieht. Alles Weisse sind Klumpen in vier Netzen, je ein Zeichenaufruf.
-// Die Bühne (welt.js) ruft einrichten, haltung und nach (für jeden Gast), griff (die eigenen Hände), blick (die Kamera), schritt (ganz am Schluss jedes Bilds, wenn alles steht), ereignis und leeren. haupt.js ruft schieben und knopf.
+// Die Bühne (welt.js) ruft einrichten, haltung und nach (für jeden Gast), griff (die eigenen Hände), blick (die Kamera), schritt (ganz am Schluss jedes Bilds, wenn alles steht), ereignis und leeren. haupt.js ruft drueckt (die Taste geht hinunter), schieben und knopf.
 import { CatmullRomCurve3, DynamicDrawUsage, Euler, Group, IcosahedronGeometry, InstancedMesh, MeshPhongMaterial, Object3D, Quaternion, Vector3 } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
 import { PLAN, RAUM, STATIONEN, freihalten } from '../gemeinsam/grundriss.js';
@@ -85,7 +85,7 @@ function anzeige() {
 }
 
 export class Loescherbild {
-  constructor(welt) { Object.assign(this, { w: welt, t: 0, l: new Map(), g: new Map(), zoom: 0, reicht: 0, hatte: false, spritzt: false, hat: false, voll: 1, ort: [0.24, -0.16, -0.6], lief: false, spielt: 0 }); }
+  constructor(welt) { Object.assign(this, { w: welt, t: 0, l: new Map(), g: new Map(), zoom: 0, reicht: 0, hatte: false, spritzt: false, hat: false, zuletzt: -9, ab: -9, voll: 1, ort: [0.24, -0.16, -0.6], lief: false, spielt: 0 }); }
   /** Nach jedem Umzug. Gebaut wird nur einmal, hinter dem Vorhang: Mitten in der Schicht darf nichts davon entstehen */
   einrichten() { const w = this.w; if (this.F) return; this.F = new Flocken(300); this.B = new Netz(GLATT, 240); this.H = new Netz(GLATT, 20); w.szene.add(this.F, this.B); w.handSzene.add(this.H); this.rohre = { ich: rohr(true), figur: rohr(false) }; this.blatt = anzeige(); this.auge = einAuge(); }
   leeren() { this.l.clear(); for (const K of this.g.values()) this.weg(K); this.g.clear(); this.F?.still(); this.aus(); }
@@ -100,14 +100,16 @@ export class Loescherbild {
   bild(dt, z, stand, ich) {
     const w = this.w, s = z.sp[ich.id], ton = w.draht.ton; let laut = 0; this.lief = true;
     for (const id in z.sp) {
-      const x = z.sp[id]; if (!x.da || x.hand?.art !== 'loescher') continue; const an = (x.strahl ?? null) !== null, f = w.figuren.get(id); if (id === ich.id && w.ichSicht && !w.fremdSicht) this.eigener(dt, z, x, an); else if (f?.visible) this.fremder(dt, z, x, an, f, stand.orte.sp.get(id)?.neig || 0);
+      const x = z.sp[id]; if (!x.da || x.hand?.art !== 'loescher') continue; const an = (x.strahl ?? null) !== null || (id === ich.id && this.t - this.ab < datenVon(z.ort).LOESCHER.kurz && kannSpritzen(z, x) && tank(z) > 0), f = w.figuren.get(id); if (id === ich.id && w.ichSicht && !w.fremdSicht) this.eigener(dt, z, x, an); else if (f?.visible) this.fremder(dt, z, x, an, f, stand.orte.sp.get(id)?.neig || 0);
       if (an) laut = Math.max(laut, id === ich.id ? 1 : x.raum === w.raum ? 0.95 / (1 + 0.3 * Math.hypot(x.x - ich.x, x.z - ich.z)) : 0.16);
     }
     ton.sprueht(laut); this.teller(dt, z, ich); this.uhren(z); for (const [id, K] of this.g) if (!z.gaeste[id] || w.gaeste.get(id) !== K.f) { this.weg(K); this.g.delete(id); }
     // Der Balken am Knopf und der Zeiger am Löscher: weich, vom Server kommt es nur ein paar Mal in der Sekunde
     const hat = kannSpritzen(z, s), spritzt = hat && (s.strahl ?? null) !== null; this.voll += (tank(z) - this.voll) * Math.min(1, dt * 9); this.klasse(hat, spritzt); if (hat) { const n = this.voll.toFixed(2); if (n !== this.vollSig) { this.vollSig = n; for (const x of (this.balken ||= ['knoepfe', 't-eins'].map((x) => document.getElementById(x)))) { x.style.setProperty('--ls-tank', n); x.classList.toggle('ls-leer', this.voll < 0.22); } } } if (spritzt) w.wackel = Math.max(w.wackel, 0.16);
-    const da = s?.hand?.art === 'loescher'; if (da && (!this.hatte || spritzt)) this.spielt = this.t + 12; if (da && !this.hatte && z.phase === 'abend' && regeln(z.ort).feilschen && !PLAN.HEISS.some((p) => z.gef[p]?.feuer > 0)) this.erklaeren(z); this.hatte = da;
+    const da = s?.hand?.art === 'loescher'; if (da && (!this.hatte || spritzt)) { this.spielt = this.t + 12; this.zuletzt = this.t; } if (da && !this.hatte && z.phase === 'abend' && regeln(z.ort).feilschen && !PLAN.HEISS.some((p) => z.gef[p]?.feuer > 0)) this.erklaeren(z); this.hatte = da;
   }
+  /** Gerade erst genommen oder gerade noch gespritzt, und es ist noch etwas drin: Dann heisst E auch vor dem Haken «Schaum marsch!» (spritzKnopf) */
+  eben(z) { return this.t - this.zuletzt < 2.5 && tank(z) > 0.05; }
   klasse(hat, spritzt) { const k = document.body.classList; if (hat !== this.hat) k.toggle('ls-hat', (this.hat = hat)); if (spritzt !== this.spritzt) k.toggle('ls-spritzt', (this.spritzt = spritzt)); }
   /** Der goldene Pfeil: Wer den Löscher eben erst genommen hat oder damit spielt, dem sagt niemand, er solle ihn zurückhängen. Und steht das erste Mal ein Blinder vor ihm, steht da, was jetzt geht */
   tipp(z, s, t, ich) {
@@ -139,7 +141,7 @@ export class Loescherbild {
   /** Ein Koch, den man sieht: Er hält die Düse nach vorn, solange er spritzt */
   fremder(dt, z, s, an, f, neig) {
     const g = f.hand.children[0]; if (!g) return; let N = g.userData.rohr; if (!N) { if (!an) return; N = g.userData.rohr = this.rohre.figur.clone(); N.position.set(0, 0.21, 0); N.auf = 0; g.add(N); } N.auf += ((an ? 1 : 0) - N.auf) * Math.min(1, dt * 15); N.visible = N.auf > 0.04; N.rotation.x = (1 - N.auf) * 1.3; if (!an) return;
-    f.updateMatrixWorld(true); N.localToWorld(a.copy(MUND.figur)); const T = this.ziel(s.strahl, z, b); if (!T) { const k = Math.cos(neig) * 2.1; b.set(a.x + Math.sin(f.w) * k, a.y + Math.sin(neig) * 2.1 - 0.25, a.z + Math.cos(f.w) * k); this.insFreie(s.raum === this.w.raum ? s.raum : this.w.raum, a.x, a.z); } else if (this.w.ichSicht && s.strahl === 'k:' + this.w.draht.ich.id) b.lerp(a, Math.min(0.5, 0.45 / b.distanceTo(a)));      // Einem selbst klatscht es vor die Augen und nicht hinein
+    f.updateMatrixWorld(true); N.localToWorld(a.copy(MUND.figur)); const T = this.ziel(s.strahl || '', z, b); if (!T) { const k = Math.cos(neig) * 2.1; b.set(a.x + Math.sin(f.w) * k, a.y + Math.sin(neig) * 2.1 - 0.25, a.z + Math.cos(f.w) * k); this.insFreie(s.raum === this.w.raum ? s.raum : this.w.raum, a.x, a.z); } else if (this.w.ichSicht && s.strahl === 'k:' + this.w.draht.ich.id) b.lerp(a, Math.min(0.5, 0.45 / b.distanceTo(a)));      // Einem selbst klatscht es vor die Augen und nicht hinein
     this.strahl(s.id, a, b, !!T, dt);
   }
   /** Ich-Sicht, der eigene: Er steht auf der kleinen Bühne der Hände. Die linke Hand hält die Düse, und es geht dorthin, wo das Fadenkreuz hinzeigt */
@@ -147,13 +149,18 @@ export class Loescherbild {
     const w = this.w, g = w.handHalter.children[0]; if (!w.handAn || g?.userData.art !== 'loescher') return; const r = (this.reicht += ((an ? 1 : 0) - this.reicht) * Math.min(1, dt * 16)), O = this.ort, schmal = w.haende?.scale.x ?? 1, wild = an ? 0.0035 : 0;
     if (!g.userData.rohr) { const N = (g.userData.rohr = this.rohre.ich.clone()); N.position.set(0, 0.21, 0); g.add(N); const A = (g.userData.blatt = this.blatt.clone()); A.zeiger = A.children[1]; A.position.set(-0.004, 0.235, 0.062); A.rotation.set(-0.5, -0.18, 0); g.add(A); } const N = g.userData.rohr, A = g.userData.blatt;
     O[0] = 0.24 + r * 0.03 + Math.sin(this.t * 71) * wild; O[1] = -0.16 - r * 0.035 + Math.sin(this.t * 83) * wild; O[2] = -0.6 + r * 0.02 + Math.sin(this.t * 97) * wild; g.userData.ort = O; N.visible = r > 0.04; N.rotation.x = (1 - r) * 1.2; N.scale.set(schmal, 1, 1); A.zeiger.rotation.z = 2.1 - this.voll * 4.2 + (an ? Math.sin(this.t * 40) * 0.05 : 0);
-    if (!an) return; w.handHalter.updateMatrixWorld(true); N.localToWorld(a.copy(MUND.ich)); this.ausHandbild(a, 0.5); const K = w.kamera, T = this.ziel(s.strahl, z, b); K.getWorldDirection(d); if (T) { const weit = c.copy(b).sub(K.position).dot(d); c.copy(K.position).addScaledVector(d, Math.max(0.5, weit)); b.lerp(c, 0.3); } else { const weit = Math.min(2.6, d.y < -0.05 ? (K.position.y - 0.03) / -d.y : 9); b.copy(K.position).addScaledVector(d, weit); this.insFreie(w.raum, K.position.x, K.position.z); }
+    if (!an) return; w.handHalter.updateMatrixWorld(true); N.localToWorld(a.copy(MUND.ich)); this.ausHandbild(a, 0.5); const K = w.kamera, T = this.ziel(s.strahl || '', z, b); K.getWorldDirection(d); if (T) { const weit = c.copy(b).sub(K.position).dot(d); c.copy(K.position).addScaledVector(d, Math.max(0.5, weit)); b.lerp(c, 0.3); } else { const weit = Math.min(2.6, d.y < -0.05 ? (K.position.y - 0.03) / -d.y : 9); b.copy(K.position).addScaledVector(d, weit); this.insFreie(w.raum, K.position.x, K.position.z); }
     this.strahl(s.id, a, b, !!T, dt);
   }
   /** Von der kleinen Bühne der Hände in den Raum: derselbe Punkt auf dem Bildschirm, so viele Meter vor den Augen */
   ausHandbild(p, tief) { const k = this.w.kamera, m = (tief / -p.z) * Math.tan((k.fov * PI) / 360) / Math.tan((26 * PI) / 180); k.updateMatrixWorld(); p.set(p.x * m, p.y * m, -tief).applyMatrix4(k.matrixWorld); return p; }
   /** Welche Haltung die eigenen Hände haben (haende.js) */
   griff(art) { return art === 'loescher' && this.reicht > 0.25 ? 'loescherAn' : art; }
+  /** Die Taste geht hinunter: Es kommt sofort etwas heraus, die Antwort der Küche trifft einen Augenblick später ein. Und von oben zielt niemand genau: Wer vor einem Gast steht, dreht sich zu ihm (oder zu seinem Teller, wenn der an der Reihe ist), ausser er hat schon jemanden vor der Düse. ziel: wovor er steht */
+  drueckt(z, ich, ziel) {
+    this.ab = this.t; const w = this.w, st = STATIONEN[ziel?.id], p = st && (st.art === 'tisch' ? z.tische[ziel.id] : z.gef[st.pass || ziel.id]), g = p && z.gaeste[p.gast]; if (w.ichSicht || !g || !regeln(z.ort).feilschen) return; const teller = g.feil ? g.blind > z.t || g.geschaeumt : !!p.teller, o = teller ? this.hier(st.raum, st.x, 0, st.z, a) : this.hier(g.raum, g.x, 0, g.z, a); if (!o || Math.hypot(o.x - ich.x, o.z - ich.z) > 2.5) return;
+    const hin = Math.atan2(o.x - ich.x, o.z - ich.z); for (const l of [w.figuren, w.gaeste]) for (const [id, f] of l) { const x = f.position.x - ich.x, y = f.position.z - ich.z, v = Math.atan2(x, y) - ich.w; if (id !== ich.id && f.visible && Math.hypot(x, y) < 2.4 && Math.abs(Math.atan2(Math.sin(v), Math.cos(v))) < 0.32 && !(teller && id === g.id)) return; } ich.w = hin;
+  }
   /** Rückstoss, und wen ein anderer trifft, den schiebt es weg. Beides rechnet der Browser dessen, den es bewegt (haupt.js), und nie durch Möbel. Von einem Gast, mit dem man feilscht, trägt es einen nicht aus der Reichweite: Gleich will man «Teurer!» sagen */
   schieben(dt, stand, ich) {
     const z = stand.z, s = stand.selbst; if (!s || s.mini || ich.fremd || dt <= 0 || !z?.sp) return; const L = datenVon(z.ort).LOESCHER; let x = 0, y = 0; this.druck = (s.strahl ?? null) !== null ? Math.min(1, (this.druck || 0) + dt / 1.5) : 0; let r = L.rueck * this.druck; const g = r && z.gaeste[s.strahl.slice(2)]; if (g?.feil) { const weit = Math.min(...Object.keys(STATIONEN).filter((id) => feilGast(z, id) === g).map((id) => abstand(z, ich, id))); if (weit < REICHWEITE) r *= eng((REICHWEITE - 0.08 - weit) / 0.3); } x -= Math.sin(ich.w) * r; y -= Math.cos(ich.w) * r;

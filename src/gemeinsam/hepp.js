@@ -28,7 +28,7 @@ export function zuwurf(k, f, dt) {
     const st = STATIONEN[o.mini], ziel = f.hepp === o.id, kopf = f.y > 0.45 && f.y < 1.85 && streift(f, o, dt, 0.42), brett = f.y > st.h && f.y < st.h + 1.3 && (ziel || (f.vy < 0 && f.y < st.h + 0.35)) && streift(f, st, dt, 0.43); if (!kopf && !brett) continue;      // was nicht ihm gilt, darf übers Brett hinwegfliegen, in die Pfanne nebenan
     const l = Math.hypot(f.vx, f.vz) || 1, r = [-f.vx / l, -f.vz / l], vorn = Math.round(Math.atan2(o.x - st.x, o.z - st.z) / (Math.PI / 2)) * (Math.PI / 2), hinten = kopf && r[0] * Math.sin(vorn) + r[1] * Math.cos(vorn) > 0.5, g = k.z.gef[o.mini], W = { von: f.von, wen: o.id, brett: o.mini, seit: k.uhr, hopp: false, kopf: hinten };
     for (const t of f.ding.teile) { haeufeln([t]); t.p = [R3(r[0] * 0.3), R3(t.p[1] + 0.3), R3(r[1] * 0.25)]; k.hepp.set(t.i, { W, da: false }); }
-    g.teile.push(...f.ding.teile); k.neu('gef/' + o.mini); k.zahlen.hepp = (k.zahlen.hepp || 0) + 1; k.ereignis('zuwurf', { z: o.mini, wer: o.id, von: f.von, f: f.id, r: r.map(R3), hinten, teile: f.ding.teile.map((t) => ({ ...t })) }); if (hinten) insGesicht(k, W, o, f.ding.teile[0].z, f); return true;
+    g.teile.push(...f.ding.teile); o.oben = true; k.neu('gef/' + o.mini); k.zahlen.hepp = (k.zahlen.hepp || 0) + 1; k.ereignis('zuwurf', { z: o.mini, wer: o.id, von: f.von, f: f.id, r: r.map(R3), hinten, teile: f.ding.teile.map((t) => ({ ...t })) }); if (hinten) insGesicht(k, W, o, f.ding.teile[0].z, f); return true;
   }
   return false;
 }

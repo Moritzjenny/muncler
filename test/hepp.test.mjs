@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ladeRapier } from './hilfe/rapier.mjs';
-import { neuesStueck, zerteilen, koerper } from '../src/gemeinsam/form.js';
+import { neuesStueck, zerteilen, koerper, tiefe } from '../src/gemeinsam/form.js';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { heppAn, schneidet } from '../src/gemeinsam/hepp.js';
 import { STATIONEN } from '../src/gemeinsam/grundriss.js';
@@ -45,7 +45,7 @@ test('In der Luft geteilt: Beide lesen es, einmal je Wurf, und danach fliegt nic
   const [c, d] = zerteilen(a, [0, 0, 1], t.p[2]) || []; if (c) { c.von = d.von = a.i; d.i = 1000002; x.k.befehl('p0', meldung([c, d, b, ...rest].map((q) => ({ ...q, von: q.von ?? q.i })), { luft: 1 })); } assert.equal(x.sagt('hopp').length, 1); assert.equal(x.sagt('streich').length, 0);
 });
 test('Verpasst: Es klatscht genau einmal, und die Kartoffel bleibt auf dem Brett', () => { const x = kueche(); x.k.befehl('p0', { t: 'verpasst', i: 1 }); x.wirf(); for (let i = 0; i < 3; i++) x.k.befehl('p0', { t: 'verpasst', i: x.nr }); x.k.befehl('p1', { t: 'verpasst', i: x.nr }); const l = x.sagt('streich'); assert.equal(l.length, 1); assert.deepEqual([l[0].art, l[0].wer, l[0].wen], ['klatsch', 'p1', 'p0']); assert.equal(x.s.fleck?.art, 'kartoffel'); assert.equal(x.g.teile.length, 4); });
-test('Geht er mitten im Flug weg, bleibt alles liegen', () => { const x = kueche(); x.wirf(); x.k.befehl('p0', { t: 'mini', an: false }); assert.equal(x.g.wer, null); assert.equal(x.g.setzen, 'p0'); assert.equal(x.g.teile.length, 4); assert.equal(x.k.hepp.size, 0); x.k.befehl('p0', { t: 'verpasst', i: x.nr }); assert.equal(x.sagt('streich').length, 0); });
+test('Geht er mitten im Flug weg, bleibt alles liegen', () => { const x = kueche(); x.wirf(); x.k.befehl('p0', { t: 'mini', an: false }); assert.equal(x.g.wer, null); assert.ok(x.g.setzen, 'niemand lässt es fertig fallen'); assert.equal(x.g.teile.length, 4); assert.ok(x.g.teile.every((t) => t.p[1] - tiefe(t) < 0.031), 'hängt in der Luft'); assert.equal(x.k.hepp.size, 0); x.k.befehl('p0', { t: 'verpasst', i: x.nr }); assert.equal(x.sagt('streich').length, 0); });
 test('Unsinn vom Netz richtet nichts an', () => { const x = kueche(); x.wirf(); for (const m of [{ t: 'verpasst' }, { t: 'verpasst', i: 'x' }, { t: 'verpasst', i: null }, { t: 'stand', z: 'brett1', schnitt: true, teile: [null, 3, { i: x.nr }, { von: x.nr }] }, { t: 'stand', z: 'brett1', schnitt: true, luft: 3, teile: [{}, null] }]) assert.doesNotThrow(() => x.k.befehl('p0', m)); assert.equal(x.g.teile.length, 4); });
 
 // ---------- Der Flug übers Brett ----------

@@ -1,6 +1,6 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
 export const RUHT = 6;      // so viele Sekunden ohne Schritt und ohne Handgriff, dann zählt ein Koch beim Verteilen der Arbeit nicht mehr mit (hinweis.js)
-export const VERSION = 25;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
+export const VERSION = 26;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -235,7 +235,7 @@ export const HAUBE = {
 
 // ---------- Der Feuerlöscher (loescher.js) ----------
 // Wer ihn in der Hand hat und die Taste hält, spritzt: auf Feuer, Kollegen, Gäste und Teller. weit: so viele Meter, winkel: so breit (halber Kegel in Grad), rand: so dick ist der Strahl schon an der Düse, amBoden: und so viel weiter läuft der Schaum zu einem, der umgefallen ist. gilt: So lange gilt eine Meldung des Browsers,
-// der immer wieder sagt, wohin gezielt wird. trifft: So lange muss der Strahl auf einem Gesicht stehen. rueck: So schnell schiebt er den zurück, der spritzt (m/s), schub: und den Kollegen, den er trifft.
+// der immer wieder sagt, wohin gezielt wird. trifft: So lange muss der Strahl auf einem Gesicht stehen. kurz: So lange kommt er mindestens, auch wenn jemand nur tippt. rueck: So schnell schiebt er den zurück, der spritzt (m/s), schub: und den Kollegen, den er trifft.
 // tank: Er reicht für so viele Sekunden, und an der Wand ist er nach «fuellt» Sekunden wieder voll. Für ein Feuer und für jeden, der brennt, reicht er immer. pfff: Ist er leer, macht er nur noch das, alle so viele Sekunden.
 // Wie lange ein Gast nichts sieht, steht bei STREICH (blind). bart: So lange hat er danach noch einen Bart (vom Treffer an gerechnet), steht: so lange bleibt stehen, wer gerade unterwegs war, wehrt: so lange hält er beim zweiten Mal die Hände vors Gesicht.
 // sieht: Der Schaum rutscht, die Augen gehen auf, der Blick geht zum Zettel. So lange dauert es, bis er etwas sagt: ohne ein einziges «Teurer!», und sonst von … bis, je nachdem, wie viel darauf steht.
@@ -244,7 +244,7 @@ export const HAUBE = {
 // teller: Voll Schaum ist er nach «voll» Sekunden, und nach «faellt» Sekunden ist alles wieder zusammengefallen. Mit einem ordentlichen Klecks (von … bis) kostet er mal «mal», und so («name») steht es auf dem Zettel.
 // schaut: Alle so viele Sekunden sieht der Gast nach, ob darunter etwas zum Vorschein kommt (moment) oder ob das, wonach er eben fragt, gerade verschwunden ist (weg), seife: So viel später schmeckt er es
 export const LOESCHER = {
-  weit: 2.6, winkel: 20, rand: 0.18, amBoden: 0.7, gilt: 0.45, trifft: 0.25, rueck: 0.4, schub: 1.1, tank: 6, fuellt: 12, pfff: 1.4, bart: 28, steht: 2, wehrt: 1.4, sieht: { harmlos: 0.9, sonst: [1.65, 1.95] }, abschlag: 0.45, gefasst: 0.6, kippt: 0.32, nochmal: 0.9,
+  weit: 2.6, winkel: 20, rand: 0.18, amBoden: 0.7, gilt: 0.45, trifft: 0.25, rueck: 0.4, schub: 1.1, tank: 6, fuellt: 12, pfff: 1.4, bart: 28, steht: 2, wehrt: 1.4, kurz: 0.36, sieht: { harmlos: 0.9, sonst: [1.65, 1.95] }, abschlag: 0.45, gefasst: 0.6, kippt: 0.32, nochmal: 0.9,
   teller: { voll: 1.8, faellt: 16, klecks: [0.3, 0.8], mal: 1.15, name: 'Schaum', schaut: 0.4, seife: 1.6 },
   knopf: 'Schaum marsch! (halten)', ungelesen: 'ungelesen', ecke: ['Gleich sieht {name} den Preis', '{name} nimmt es gefasst'], tipp: 'Er sieht den Preis nicht: Jetzt «Teurer!»', stellt: 'Löscher hier abstellen', nimmt: 'Feuerlöscher nehmen', karte: ['Schaum marsch!', 'Wer Schaum im Gesicht hat, sieht weder Teller noch Preis.'],
   leer: ['Pfff.', 'Mehr ist nicht drin.', 'Der ist leer. Wie ich.', 'Das war sein letzter Schnauf.'],
@@ -252,7 +252,7 @@ export const LOESCHER = {
   ort: { ausfahrt: ['Ist das die Waschanlage?'], chilbi: ['Ist das Zuckerwatte?'], mensa: ['Ist das der Kartoffelstock?'], ochsen: ['Ist schon Fasnacht?'], huette: ['LAWINE!'], hochzeit: ['Ich dachte, wir werfen Reis.', 'Ist das schon die Torte?'], zug: ['Schon wieder ein Tunnel?'] },
   wer: { kind: ['Nochmal! Nochmal!', 'Ich bin der Samichlaus!', 'Schau, ein Bart!', 'Jetzt du! Jetzt du!'], kritiker: ['Ein Hauch von Brandschutz.', 'Ich notiere: Vorspeise kam von vorn.', 'Interessant. Ich schreibe blind weiter.'], dienst: ['Ich sehe nichts. Also ist alles in Ordnung.', 'Das steht so nicht im Fahrplan.'],
     wirt: ['Das steht nicht im Pachtvertrag!', 'Für den Schaum zahle ich aber nichts!'], stamm: ['So eine Blume will ich auf meinem Bier.', 'Das gab es unter dem alten Wirt nur am Samstag.'], frage: ['Ich hatte eben noch eine Frage.', 'Was wollte ich sagen?', 'Es war etwas mit dem Teller.'] },
-  wehrtSagt: ['Nicht nochmal!', 'Einmal reicht!', 'Ich bin schon rasiert!'], fluffig: ['Fluffig.', 'Fluffig.', 'Riecht nach Essen. Nehme ich.', 'Es fühlt sich teuer an.'],
+  wehrtSagt: ['Nicht nochmal!', 'Einmal reicht!', 'Ich bin schon rasiert!'], fluffig: ['Fluffig.', 'Fluffig.', 'Riecht nach Essen. Nehme ich.', 'Es fühlt sich teuer an.'], biss: { fehlt: ['Fluffig. Wo ist der Rest?', 'Fluffig. Aber wenig.', 'Ich taste vor allem Teller.'], roh: ['Fluffig. Und es knackt.', 'Sehr al dente.', 'Es wehrt sich noch.'] },
   hoert: [['Ja, ja. Alles wird teurer.', 'Wem sagen Sie das.', 'Was ist teurer?'], ['Schlimm, diese Preise.', 'Das Benzin auch!', 'Und erst die Mieten!'], ['Der Arme, der das zahlt.', 'Wer kann sich das noch leisten?', 'Zum Glück betrifft es mich nicht.'], ['Sie sagen das mit so viel Freude.', 'Mit wem reden Sie eigentlich?', 'Mich geht das ja nichts an.', 'Sie haben eine teure Stimme.']],      // auf das erste, zweite, dritte und jedes weitere «Teurer!»
   wirtHoert: ['Die Pacht? Die wird immer teurer.', 'Ganz meine Meinung.', 'Das sage ich meinen Pächtern auch immer.', 'So spricht ein Geschäftsmann.'],      // der Verpächter
   rattert: ['Was rattert da?', 'Schreiben Sie etwas auf?', 'Das klingt nach viel Papier.', 'Ist das schon die Musik?'],
@@ -375,7 +375,7 @@ export const LUFT = {
   hieb: [2.2, 6], aus: [0.3, 0.8], holt: 0.7, kurz: 0.18, hoch: [1.6, 3.2], mitte: 0.5, weicht: 0.2, streut: 0.1, dreht: [2, 6], ruht: 0.3,
   lupe: 0.28, eilt: 0.05, lupeMax: 0.7, frist: [0.55, 0.8], danach: 0.6, hoechstens: 6, halt: 0.04,
   breit: [6, 16], klick: 80, stoss: [0.1, 0.1], hebt: 0.75, kippt: 0.25, wirbelt: [4, 9], span: 0.03, prallt: 0.6, zaun: 0.22, weg: [2, 3],
-  meldet: 0.12, haufen: 0.7, hilfe: { ich: 0.7, kollege: [0.87, 0.67], gefaess: [0.61, 0.5], weit: 4, frei: [2.2, 1.2, 4.6] },
+  meldet: 0.09, haufen: 0.7, hilfe: { ich: 0.7, kollege: [0.87, 0.67], gefaess: [0.61, 0.5], weit: 4, frei: [2.2, 1.2, 4.6] },
   // «Hepp!» (Version 26): einem Kollegen am Brett etwas zuwerfen. tempo, mindest: So schnell fliegt es hinüber (m/s) und so lange mindestens (s). von: So hoch kommt es übers Brett (m über dem Holz). gesicht: So hoch ist es, wenn es einem ins Gesicht fliegt.
   // dauer: so lange braucht es vom Rand bis dorthin (Sekunden im Flug, die Zeitlupe kommt dazu). lupe, frist: so langsam und so lange (Sekunden vor dem Bildschirm). bremst: Die Klinge nimmt ihm so viel Schwung, dass die Hälften aufs Brett fallen. gilt: So lange nach dem Wurf zählt es noch
   hepp: { tempo: 4.2, mindest: 0.35, von: 0.3, gesicht: 0.36, dauer: 0.3, lupe: 0.17, frist: 2.4, dreht: [3, 7], bremst: 0.2, prallt: 0.45, gilt: 8, ruft: ['Hepp!', 'Fang!', 'Da kommt was!', 'Achtung, fliegt!'], mehr: ['Noch eine!', 'Mehr davon!', 'Und die nächste!', 'War das alles?'] },

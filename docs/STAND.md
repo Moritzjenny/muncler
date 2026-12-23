@@ -37,7 +37,9 @@ Was macht die zwanzigste Kartoffel lustig? Regeln: `docs/SPIELREGELN.md` («Mini
 - [x] «BUH!» hinter jemandem, der schneidet, und alles fliegt
 - [x] Beide sehen es: Der andere sieht die Stücke durch die Luft gleiten, und wer schneidet, sieht im kleinen Bild, wen es trifft
 - [x] Die Klinge merkt sich einen Hieb: Wer schneller klickt, als sie ist, verliert keinen Schnitt mehr
-- [x] Der Feuerlöscher auf dem Handy: Hochkant liegt nichts mehr auf dem Preis. Der Zettel färbt sich auch, solange der Gast ihn nicht sieht
+- [x] Der Feuerlöscher auf dem Handy: Hochkant liegt nichts mehr auf dem Preis. Der Zettel färbt sich auch, solange der Gast ihn nicht sieht. Ein kurzer Tipp gibt einen ganzen Spritzer, und was roh ist oder fehlt, merkt der Gast auch unter Schaum
+- [x] **Am Handy** ging das Schneidebrett beim Loslassen des Knopfs gleich wieder zu (hochkant immer): behoben
+- [x] **Nichts schwebt mehr:** Auf Tellern blieb beim Anrichten ab und zu ein Randstück sechs Zentimeter in der Luft hängen, an allen Orten
 - [ ] Noch offen: einem Kollegen am Brett etwas zuwerfen, das er in der Luft zerschneidet, und was beim Schwenken der Pfanne an der Decke kleben bleibt
 
 ## Neu in Version 24 (23.12.2026)
