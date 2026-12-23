@@ -117,6 +117,10 @@ test('Fällt nebenan einer um, während er Luft holt, kauft er nicht vor Schreck
 test('Vom Caquelon kommt nach dem Niesen kein Teller auf den Stapel', () => {
   const x = kueche({ ort: 'huette', abend: 4 }), g = gast(x), vor = x.z.stapel; if (g.platz) x.z.gef[g.platz].gast = null; Object.assign(g, { gericht: 'fondue', sitzt: true }); x.z.tische[g.tisch].gast = g.id; const T = { art: 'caquelon', teile: teller('fondue').teile, sauce: [], gruen: [], salz: 0, von: 'p0' }; serviert(x, g, T); tu(x, 'luxus', 'muehle'); hin(x, wo(g)); bisHatschi(x, g, 3); assert.equal(x.z.stapel, vor);
 });
+test('Frisst der Hummer den gepfefferten Teller leer, ist auch der Pfeffer weggeleckt', () => {
+  const x = kueche({ geraete: ['kiste', 'muehle'], n: 2 }), g = gast(x); serviert(x, g).seit = 1e9; tu(x, 'luxus', 'muehle'); hin(x, wo(g)); dreh(x, g); Object.assign(x.k.nasen[g.id], { genug: 99, alarm: 0 }); dreh(x, g); assert.equal(g.teller.pfeffer, 2); tu(x, 'luxus', 'hummer', x.t); tu(x, wo(g), 'krebs', x.t); g.feil.seit = 1e9; x.fest.r = 0.99; laufe(x.k, 60, () => x.e('leer').length);
+  assert.equal(x.e('leer').length, 1); const p = x.z.gef[g.platz].teller; assert.deepEqual([p.teile.length, p.pfeffer, luxusMal(x.z, p)], [0, undefined, 1]);
+});
 test('Liegt sie am Boden, nimmt sie der Station daneben nicht den Knopf weg; wer vor ihr steht, kann sie trotzdem aufheben', () => {
   const x = kueche(), g = gast(x), id = wo(g), q = STATIONEN[id]; x.z.gef[id].teller = teller(g.gericht); x.z.geraete.muehle = false; hin(x, id); const vor = bestesZiel(x.z, x.s); assert.equal(vor.id, id); x.z.boden = { 7: { id: '7', raum: 'k', x: (x.s.x + q.x) / 2, z: q.z + 0.1, w: 0, ding: { art: 'muehle' } } }; for (const blick of [false, true]) assert.equal(bestesZiel(x.z, x.s, blick).id, id);
   Object.assign(x.s, { x: 0, z: 2.2, w: Math.PI / 2 }); Object.assign(x.z.boden[7], { x: 0.6, z: 2.2 }); for (const blick of [false, true]) assert.equal(bestesZiel(x.z, x.s, blick).id, 'b:7');

@@ -95,7 +95,7 @@ function hatschi(k, g, N) {
   const { kegel, stuhl } = druckwelle(k, g, u), chor = rufen(k, g, [...kegel, ...stuhl], davor.map((o) => o.s.id)); k.zahlen.hatschi = (k.zahlen.hatschi || 0) + 1; k.zaehle(N.wer, 'hatschi'); if (!(k.hatschi?.kegel >= kegel.length)) k.hatschi = { gast: g.name, n: t.pfeffer, kegel: kegel.length, preis: f.preis };
   k.ereignis('hatschi', { g: g.id, wer: N.wer, n: t.pfeffer, preis: f.preis, name: g.name, u: R3(u), stein: N.stein, wen: davor.map((o) => [o.s.id, R3(o.ab)]), raum: G.raum, dx: R3(G.dx), dz: R3(G.dz), teile, kegel: kegel.length, chor }); k.notiz('hatschi', { preis: f.preis, umdrehungen: t.pfeffer, kegel: kegel.length, getroffen: davor.length });
   for (const { s, x, z: y, ab } of davor) spaeter(k, ab, () => { if (!s.da || !steht(s)) return; const v = zwischen(L.wirft, u); s.fleck = { art: zutat, bis: R3(z.t + D.STREICH.fleck) }; if (s.hand && !['koch', 'gast'].includes(s.hand.art)) fliegen(k, s, x, y, 2.4); k.hinfallen(s, 'geniest', x * v, y * v, L.sitzt); k.neu('sp/' + s.id); });
-  if (t.krebs) krebsFliegt(k, g, st); abgeleckt(t); delete t.pfeffer; delete k.nasen[g.id]; hungrig(k, g, null); pointe(k, g, chor.length ? (istKind(z, g) ? L.kindHalt : L.haltSagt) : L.selbstSagt);
+  if (t.krebs) krebsFliegt(k, g, st); abgeleckt(t); delete k.nasen[g.id]; hungrig(k, g, null); pointe(k, g, chor.length ? (istKind(z, g) ? L.kindHalt : L.haltSagt) : L.selbstSagt);
   if (z.phase === 'abend') spaeter(k, 0.5, () => anstecken(k, G.raum, st.x, st.z, new Set(), 1));      // erst, wenn das Essen angekommen ist: Wer am Boden sitzt, steht zuerst wieder auf
 }
 /** Er sagt es doch noch, aber erst, wenn alle Gesundheit gewünscht haben */
