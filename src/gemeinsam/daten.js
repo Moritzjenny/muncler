@@ -246,7 +246,7 @@ export const HAUBE = {
 export const LOESCHER = {
   weit: 2.6, winkel: 20, rand: 0.18, amBoden: 0.7, gilt: 0.45, trifft: 0.25, rueck: 0.4, schub: 1.1, tank: 6, fuellt: 12, pfff: 1.4, bart: 28, steht: 2, wehrt: 1.4, sieht: { harmlos: 0.9, sonst: [1.65, 1.95] }, abschlag: 0.5, gefasst: 0.45, kippt: 0.32, nochmal: 0.9,
   teller: { voll: 1.8, faellt: 16, klecks: [0.3, 0.8], mal: 1.15, name: 'Schaum', schaut: 0.4, seife: 1.6 },
-  knopf: 'Schaum marsch! (halten)', stellt: 'Löscher hier abstellen', nimmt: 'Feuerlöscher nehmen', karte: ['Schaum marsch!', 'Wer Schaum im Gesicht hat, sieht weder Teller noch Preis.'],
+  knopf: 'Schaum marsch! (halten)', ungelesen: 'ungelesen', tipp: 'Er sieht den Preis nicht: Jetzt «Teurer!»', stellt: 'Löscher hier abstellen', nimmt: 'Feuerlöscher nehmen', karte: ['Schaum marsch!', 'Wer Schaum im Gesicht hat, sieht weder Teller noch Preis.'],
   leer: ['Pfff.', 'Mehr ist nicht drin.', 'Der ist leer. Wie ich.', 'Das war sein letzter Schnauf.'],
   // Was ein Gast sagt, wenn er nichts mehr sieht: SCHAUMGAST, und dazu, was ihm nur an diesem Ort einfällt oder nur einem wie ihm. frage: Er wollte eben noch etwas wissen
   ort: { ausfahrt: ['Ist das die Waschanlage?'], chilbi: ['Ist das Zuckerwatte?'], mensa: ['Ist das der Kartoffelstock?'], ochsen: ['Ist schon Fasnacht?'], huette: ['LAWINE!'], hochzeit: ['Ich dachte, wir werfen Reis.', 'Ist das schon die Torte?'], zug: ['Schon wieder ein Tunnel?'] },

@@ -158,6 +158,7 @@ export const HALTEN = {
   kaffee: { r: [0.086, 0.012, 0.09, 0.3, -0.2, 0, 0.34, 1.45, -1.1], l: null, fest: true },      // die Tasse steht in der Faust wie die Flasche, der Henkel schaut nach links
   bier: { r: [0.082, 0.045, 0.085, 0.3, -0.2, 0, 0.34, 1.45, -1.1], l: null, fest: true },      // Goldener Ochsen: Die Stange steht in der Faust wie die Tasse
   loescher: { r: [0.098, -0.085, 0.04, 0.55, 0.15, -0.15, 0.6, 0.35], l: [-0.085, -0.125, -0.03, 0.6, 0.1, -0.3, 0.55, 0.3] },
+  loescherAn: { r: [0.098, -0.085, 0.04, 0.55, 0.15, -0.15, 0.95, 0.75], l: [-0.29, -0.14, 0.02, 0.62, 0.3, -0.35, 0.8, 0.85] },      // er spritzt (loescherbild.js): Die linke Hand hält die Düse
   mopp: { r: [0.055, -0.24, 0.13, 0.5, 0.3, 0.25, 1, 0.85], l: [-0.13, -0.3, 0.2, 0.45, 0.3, 0.3, 1, 0.85] },
   hummer: { r: [0.035, -0.085, 0.05, 0.4, 0.2, OBEN + 0.2, 0.5, 0.3], l: 'angst' },
   sack: { r: [0.135, 0.07, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },      // Mensa: Der Sack steht zwischen den Händen, die Schale liegt mit ihrem Rand auf ihnen

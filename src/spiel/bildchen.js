@@ -5,6 +5,7 @@ import { stoff } from '../gemeinsam/bau.js';
 import { bauen } from './stoffe.js';
 import { stueckNetz, petersilie, TellerBild, hatDressing, tellerNetz } from './essen.js';
 import { fotoFlammen } from './flammen.js';
+import { fotoSchaum } from './loescherbild.js';
 import { Figur, Hummer } from './figuren.js';
 import * as G from './geraete.js';
 import { sammlungDa } from './edel/dinge.js';
@@ -66,4 +67,4 @@ export function bildchenVoraus(welt, ort) {
   return [...l].filter(Boolean).map((n) => () => { const da = PLAN.id; amOrt(ort); try { bildchen(welt, n); } finally { amOrt(da); } });
 }
 /** Ein servierter Teller für das Album der Zeitung, von schräg oben (so wie ihn der Gast sah) */
-export function tellerFoto(welt, teller) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); if (teller.flamme > 1) fotoFlammen(t); const b = foto(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)) }); return b; }
+export function tellerFoto(welt, teller) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); if (teller.flamme > 1) fotoFlammen(t); if (teller.schaum > 0.05) fotoSchaum(t, teller.schaum); const b = foto(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)) }); return b; }

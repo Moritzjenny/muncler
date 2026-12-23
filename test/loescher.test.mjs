@@ -50,7 +50,7 @@ function zugedeckt(gericht) { const t = teller(gericht), [m] = [...t.teile].sort
 test('Er hängt an jedem Ort voll an der Wand, und wer ihn in der Hand hat, darf spritzen', () => {
   for (const ort of HIER) {
     const x = kueche({ ort }); assert.deepEqual([wo(x), tank(x.z)], [['wand'], 1], ort); hin(x, 'loescher'); x.k.befehl('p0', { t: 'tun', z: 'loescher', a: 'nehmen' }); assert.deepEqual(wo(x), ['hand p0'], ort); assert.ok(kannSpritzen(x.z, x.s), ort);
-    assert.equal(spritzKnopf(x.z, x.s, bestesZiel(x.z, x.s)).aktionen[0].a, 'zurueck', ort + ': vor dem Haken hängt man ihn zurück'); const frei = spritzKnopf(x.z, x.s, null); assert.deepEqual([frei.id, frei.aktionen.map((a) => a.text)], [null, [L.knopf]]);
+    assert.equal(spritzKnopf(x.z, x.s, bestesZiel(x.z, x.s)).aktionen[0].a, 'zurueck', ort + ': vor dem Haken hängt man ihn zurück'); const frei = spritzKnopf(x.z, x.s, null); assert.deepEqual([frei.id, frei.aktionen.map((a) => a.text)], ['', [L.knopf]]);
     assert.ok(!aktionen(x.z, x.s, 'loescher').some((a) => a.a === 'spritzen'), 'die Blechköche sehen den Knopf nicht');
   } amOrt(FINALE);
 });
