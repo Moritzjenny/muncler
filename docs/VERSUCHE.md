@@ -69,8 +69,9 @@ Hochzeitsgesellschaft wandert?
 - Die Kartoffel der Braut platzt immer nach sieben Sekunden vor aller Augen. So hat jeder das ganze Spiel einmal gesehen, bevor er etwas tun muss.
 - Unterwegs ist eine Kartoffel mehr, als Köche da sind, und jede Minute kommt eine dazu. Der Topf wirft sie von selbst dem zu, der leere Hände hat. Die Braut
   wirft ihre rückwärts über die Schulter, und bei 2:00 kommt Tuba-Toni und schiesst seine aus der Tuba auf den nächsten Koch.
-- Eine Runde dauert vier Minuten. Bei 3:36 kommt die Fotografin, alle stellen sich auf, und bei 4:00 («KAR-TOF-FEL!») platzt, was noch unterwegs ist. Das echte
-  Hochzeitsfoto dieser Runde steht danach in der Zeitung, und «Nochmals!» fängt sofort wieder an.
+- Eine Runde dauert vier Minuten. Bei 3:36 kommt die Fotografin, alle stellen sich auf, und bei 4:00 («KAR-TOF-FEL!») platzt, was noch unterwegs ist. In die
+  Kamera schauen auch die Köche, wo immer sie gerade stehen. Das echte Hochzeitsfoto dieser Runde steht danach in der Zeitung, und «Nochmals!» fängt sofort
+  wieder an.
 - Durchgerechnet mit Blechköchen (je 24 Runden). Zu zweit, je nachdem, ab wann sie verkaufen: ab 16 Franken 2000 Franken und 23 Pannen in der Minute, ab 128
   Franken 3600 und 26, ab 256 Franken 4400 und 30, ab 512 Franken 3200 und 34. Wer nur austeilt, verdient 370 Franken und richtet am meisten an (35), wer gar
   nichts tut, sieht immer noch 13. Allein sind es 2000 Franken und 18 Pannen, zu dritt 30 Pannen und zu viert 36. Ob es lustig ist, sagt das nicht.
