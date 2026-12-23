@@ -18,6 +18,8 @@ const VOKAL = { a: [800, 1250], e: [420, 2000], i: [300, 2300], o: [450, 850], u
 
 // Je Raum: Lautstärke, wenn man drin steht; Rest durch die geschlossene Tür; wie dumpf dieser Rest ist (Hz)
 const DURCH = { k: [1.5, 0.21, 520], s: [1, 0.15, 420] };
+/** Wie laut der Galopp in der Küche und im Saal ist, gemessen neben der gewöhnlichen Musik. An der Chilbi spielen Bläser, und die sind durch die Klappe ohnehin nah */
+const GALOPP = [{ k: 0.62, s: 0.66 }, { k: 0.9, s: 0.85 }];
 
 export class Ton {
   constructor() { this.c = null; this.werte = { musik: 0.55, effekte: 0.8 }; this.wo = 's'; this.hektik = 0; this.hoch = 1; this.tempo = 1; this.eilt = 1; this.stumm = false; this.rennt = null; this.tubaZu = false; this.an = true; this.spieler = { k: null, s: null }; }
@@ -61,10 +63,10 @@ export class Ton {
   eile(mal) { if (Math.abs(mal - this.eilt) < 0.008) return; this.eilt = mal; setzeTempo(this.tempo * mal); }
   /** Mitten im Takt ist sie still, und sie bleibt es, auch wenn nebenbei jemand umfällt und danach die Musik wieder hereinliesse (setze) */
   schweigt(an) { if (this.stumm === an) return; this.stumm = an; if (an) this.setze(); }
-  /** Essensschlacht: Alle spielen den Galopp (galopp.js), bis Schluss ist */
+  /** Essensschlacht: Alle spielen den Galopp (galopp.js), bis Schluss ist. Er ist in beiden Räumen rund doppelt so laut wie die gewöhnliche Musik (gemessen). Mehr täte weh */
   galopp(an) {
     if (!this.c || !!this.rennt === an) return; const c = this.c; this.renner ||= Object.fromEntries(['k', 's'].map((q) => { const g = c.createGain(); g.gain.value = 0; g.connect(this.kanal[q].ein); return [q, g]; }));
-    this.rennt = an ? { n: 0 } : null; for (const q of ['k', 's']) this.hin(this.renner[q].gain, an ? this.werte.musik * (q === 'k' ? 0.62 : 1.05) : 0, an ? 0.004 : 0.012); if (an) this.takt.t = c.currentTime + 0.03;
+    this.rennt = an ? { n: 0 } : null; for (const q of ['k', 's']) this.hin(this.renner[q].gain, an ? this.werte.musik * GALOPP[PLAN?.id === 'chilbi' ? 1 : 0][q] : 0, an ? 0.004 : 0.012); if (an) this.takt.t = c.currentTime + 0.03;
   }
   /** Nachtzug: zuerst läutet es, dann rumpelt er mit Pfiff unter dem Haus durch */
   zug(ab, dauer) {

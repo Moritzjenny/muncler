@@ -17,7 +17,7 @@ export class Eckbild {
   /** Sieht man es ohnehin? Von oben steht an der Durchreiche die Wand davor (drueben): Wer dort umfällt, ist einfach weg */
   gesehen(id, f = this.welt.gaeste.get(id)) { return this.imBild(id, f) && !(f.drueben && !this.welt.ichSicht); }
   /** Steht er irgendwo im grossen Bild? In einem Minispiel schaut man aufs Brett */
-  imBild(id, f = this.welt.gaeste.get(id)) { const w = this.welt; if (!f?.visible || w.mini) return false; f.kopf.getWorldPosition(v); const p = w.schirm(v.x, v.y, v.z); return !!p && p.x > 60 && p.x < w.b - 60 && p.y > 10 && p.y < w.h - 40; }
+  imBild(id, f = this.welt.gaeste.get(id)) { const w = this.welt; if (!f?.visible || w.mini) return false; f.kopf.getWorldPosition(v); const p = w.schirm(v.x, v.y, v.z); const rand = Math.min(60, w.b * 0.08); return !!p && p.x > rand && p.x < w.b - rand && p.y > 10 && p.y < w.h - 40; }
   /** Ein Gast tut gleich etwas, das alle sehen sollen. id: welcher, dauer: so lange (Sekunden), weit: so viele Grad mehr sieht man (wer ausholt, hat die Hand über dem Kopf), mit: Er geht, und die Kamera geht vor ihm her. nah: dicht vor sein Gesicht ({ vor, quer, hoch, mitte, platz: so viel Platz bleibt vor seiner Nase }), immer: auch wenn man ihn sieht, nur eben klein oder von hinten (loescherbild.js) */
   zeigen(id, stand, text, dauer, weit = 0, mit = false, nah = null) { const w = this.welt, g = stand.z?.gaeste[id]; if (!g || w.titel || w.guete.schlicht || w.fremdSicht || (!nah?.immer && this.gesehen(id))) return; const f = w.gaeste.get(id); this.an = { g: id, seit: w.zeit, bis: w.zeit + dauer, u: 0, fern: g.raum !== w.raum && !f?.visible ? g.raum : null, w: null, um: 0, weit, mit, nah }; this.kamera.fov = 46 + weit; this.kamera.updateProjectionMatrix(); this.rahmen(text); }
   /** Dasselbe für einen Koch, dem die Mütze brennt (brennerbild.js ruft es in jedem Bild, solange es etwas zu sehen gibt). Die Kamera läuft mit ihm mit, auch durch die Schwingtür. Was ein Gast tut, geht vor */
@@ -55,7 +55,7 @@ export class Eckbild {
   /** Wer zwischen der Kamera (x, z) und ihm steht: der Nachbar am Tresen, ein Koch. Wer selbst schon liegt, ist nie im Weg */
   davor(f, x, z, hin, fern) {
     const w = this.welt, ax = hin.x - x, az = hin.z - z, q = ax * ax + az * az || 1, l = [];
-    for (const schar of [w.gaeste, w.figuren]) for (const o of schar.values()) { if (o === f || !(o.imEck || (!fern && o.visible))) continue; const p = o.position, u = Math.max(0, Math.min(1, ((p.x - x) * ax + (p.z - z) * az) / q)); if (Math.hypot(p.x - x - ax * u, p.z - z - az * u) < (u < 0.1 ? 0.75 : 0.5) && steht(o)) l.push(o); }
+    for (const schar of [w.gaeste, w.figuren]) for (const o of schar.values()) { if (o === f || !(o.imEck || (!fern && o.visible))) continue; const p = o.position, u = Math.max(0, Math.min(1, ((p.x - x) * ax + (p.z - z) * az) / q)); if (Math.hypot(p.x - x - ax * u, p.z - z - az * u) < (u < 0.1 ? 0.85 : 0.68 - 0.18 * u) && steht(o)) l.push(o); }      // Je näher bei der Kamera, desto breiter macht er sich
     return l;
   }
   /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite, auf der niemand davorsteht und mehr Platz ist, und nie hinter einem grossen Möbel (im Finale steht dort der Flügel). vor: so weit vor ihm; an der Durchreiche steht sie sonst gerade im Rahmen. seiten: welche in Frage kommen. quer: so weit daneben */
