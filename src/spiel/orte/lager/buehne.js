@@ -46,7 +46,7 @@ export const LAGER = {
     H.post = new Blatt(druck(postkarten), LEITER.length); H.post.masse = [4, 2]; k.add(H.post);
     for (let i = 0; i < 4; i++) { const l = new Mesh(new SphereGeometry(0.052, 18, 12), new MeshBasicMaterial({ color: 0x3a3a30 })); l.position.set(BRETT.x + (i - 1.5) * 0.24, BRETT.lampen, BRETT.z + 0.02); k.add(l); H.lampen.push(l); }
     // Hinter der Theke hängt die Kundschaft: alle, die beim Feilschen einmal umgefallen sind. Die Bilder liegen im Browser und kommen gleich nach
-    const wand = new Blatt(druck(wandBild()), 1), W = [3.3, 1.43, TOR + 0.045], leiste = bauen((b) => b.mit(stoff(0x6b3d1c)).rahmen(-WAND.b / 2, -WAND.h / 2, WAND.b / 2, WAND.h / 2, 0, 0.045, 0.035)); wand.masse = [1, 1]; wand.setze('wand', schild(...W), WAND.b, WAND.h, [0, 0, 1, 1]); wand.fertig(); leiste.position.set(...W); k.add(wand, leiste); pinnwand(w.kundschaft, wandBild());
+    const wand = new Blatt(druck(wandBild()), 1), W = [3.3, 1.43, TOR + 0.045], leiste = bauen((b) => b.mit(stoff(0x6b3d1c)).rahmen(-WAND.b / 2 - 0.032, -WAND.h / 2 - 0.032, WAND.b / 2 + 0.032, WAND.h / 2 + 0.032, 0, 0.045, 0.035)); wand.masse = [1, 1]; wand.setze('wand', schild(...W), WAND.b, WAND.h, [0, 0, 1, 1]); wand.fertig(); leiste.position.set(...W); k.add(wand, leiste); pinnwand(w.kundschaft, wandBild());
   },
   uebernehmen(w, z) {
     const H = w.halle, L = z.lager; if (!L) return; const B = H.blatt;

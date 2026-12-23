@@ -1,6 +1,7 @@
 // Das Eckbild: Kippt ein Gast um, während man selbst am Herd steht, woanders hinschaut oder gerade schneidet, sieht man es trotzdem, live und im selben Augenblick wie alle andern, in einem kleinen Bild unter der Uhr.
 // Gelacht wird nur über das, was alle sehen. Gezeichnet wird dieselbe Bühne ein zweites Mal, klein und mit einer eigenen Kamera neben dem Gast (welt.bild ruft nach dem grossen Bild zeichnen auf). Sieht man ihn ohnehin, bleibt es weg.
 import { PerspectiveCamera, Vector3 } from 'three';
+import { franken } from '../gemeinsam/anzahlung.js';
 import { HINDERNISSE, PLAN, RAUM } from '../gemeinsam/grundriss.js';
 
 const v = new Vector3(), weich = (u) => u * u * (3 - 2 * u), E = (art, klasse = '', text = '') => { const e = document.createElement(art); e.className = klasse; e.textContent = text; return e; };
@@ -14,7 +15,7 @@ export class Eckbild {
   /** Ein Gast tut gleich etwas, das alle sehen sollen. id: welcher, dauer: so lange (Sekunden), weit: so viele Grad mehr sieht man (wer ausholt, hat die Hand über dem Kopf) */
   zeigen(id, stand, text, dauer, weit = 0) { const w = this.welt, g = stand.z?.gaeste[id]; if (!g || w.titel || w.guete.schlicht || w.fremdSicht || this.gesehen(id)) return; const f = w.gaeste.get(id); this.an = { g: id, seit: w.zeit, bis: w.zeit + dauer, u: 0, fern: g.raum !== w.raum && !f?.visible ? g.raum : null, w: null, um: 0, weit }; this.kamera.fov = 46 + weit; this.kamera.updateProjectionMatrix(); this.rahmen(text); }
   ereignis(m, stand) {
-    const w = this.welt; if (m.e === 'stille') { if (m.u >= AB) this.zeigen(m.g, stand, `${stand.z?.gaeste[m.g]?.name}: ${m.preis} Franken`, m.dauer + 2.6); return; }
+    const w = this.welt; if (m.e === 'stille') { if (m.u >= AB) this.zeigen(m.g, stand, `${stand.z?.gaeste[m.g]?.name}: ${franken(m.preis)} Franken`, m.dauer + 2.6); return; }
     if (m.e === 'umgefallen' && this.an?.g === m.g) { this.an.um = w.zeit; this.an.bis = w.zeit + 2.3 + m.n * 0.3; this.schrift.textContent = m.n ? `${m.name} und ${m.n === 1 ? 'noch jemand' : m.n + ' andere'}` : `${m.name} liegt`; this.kasten.classList.add('ek-um'); }
   }
   rahmen(text) { if (!this.kasten) { this.kasten = E('div'); this.kasten.id = 'eckbild'; this.kasten.append((this.schrift = E('b'))); document.getElementById('schirm').append(this.kasten); } this.schrift.textContent = text; this.kasten.classList.remove('ek-um'); const eck = document.getElementById('eck').getBoundingClientRect(); this.kasten.style.top = `${Math.round(eck.bottom + 10)}px`; this.kasten.hidden = false; const r = this.kasten.getBoundingClientRect(), k = this.kasten.clientLeft; this.ort = { x: r.left + k, y: r.top + k, b: this.kasten.clientWidth, h: this.kasten.clientHeight - this.schrift.offsetHeight }; }
