@@ -173,11 +173,15 @@ export class Ton {
   // ---------- einzelne Klänge ----------
   ton_(t, f0, f1, dauer, laut, art = 'sine', ziel) { const c = this.c, o = c.createOscillator(), g = c.createGain(); o.type = art; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dauer); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(laut, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer); o.connect(g).connect(ziel); o.start(t); o.stop(t + dauer + 0.03); }
   glocke(t, f, dauer, laut, ziel, teile = [1, 2.76, 5.4, 8.9]) { teile.forEach((m, i) => this.ton_(t, f * m, f * m, dauer / (1 + i * 0.7), laut / (1 + i * 1.3), 'sine', ziel)); }
-  klang(name, k = 1, raum = null) {
+  klang(name, k = 1, raum = null, n = 0) {
     if (!this.c || this.c.state !== 'running' || k <= 0) return; const t = this.c.currentTime + 0.004, z = raum ? this.kanal[raum].effekt : this.nah, W = (dt, laut, f, d, q) => this.wisch(t + dt, laut * k, z, f, d, q);
     switch (name) {
       case 'klick': this.ton_(t, 900, 600, 0.04, 0.2, 'triangle', z); break;
       case 'hack': W(0, 0.9, 2300, 0.05, 0.7); this.ton_(t, 260, 90, 0.11, 0.8 * k, 'triangle', z); this.ton_(t, 510, 290, 0.064, 0.24 * k, 'triangle', z); break;
+      // Feilschen: die Etikettenzange (jedes Mal ein wenig höher), das Herz des Gasts, und wie er aufschlägt (n: der wievielte Kegel)
+      case 'klack': { const h = 1.06 ** Math.min(14, n); W(0, 0.9, 3200, 0.025, 1.6); this.ton_(t, 1150 * h, 700 * h, 0.05, 0.3 * k, 'square', z); W(0.055, 0.7, 2100, 0.03, 1.4); this.glocke(t + 0.06, 880 * h, 0.35, 0.2 * k, z, [1, 2]); break; }
+      case 'herz': this.ton_(t, 66, 44, 0.14, 0.9 * k, 'sine', z); this.ton_(t + 0.17, 58, 40, 0.16, 0.7 * k, 'sine', z); break;
+      case 'umfall': { const h = 1 + n * 0.17; this.ton_(t, 150 * h, 48 * h, 0.24, k, 'sine', z); W(0, 0.9, 320 * h, 0.14, 0.8); if (n) this.ton_(t, 520 * h, 300 * h, 0.09, 0.45 * k, 'triangle', z); else W(0.05, 0.4, 1800, 0.2, 0.6); break; }
       case 'klopf': W(0, 0.4, 900, 0.05, 1); this.ton_(t, 200, 110, 0.09, 0.5 * k, 'triangle', z); break;
       case 'legt': W(0, 0.55, 700, 0.08, 0.8); this.ton_(t, 150, 80, 0.09, 0.45 * k, 'sine', z); break;
       case 'nimmt': this.ton_(t, 330, 520, 0.08, 0.36 * k, 'triangle', z); W(0, 0.2, 3000, 0.06); break;

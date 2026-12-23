@@ -30,6 +30,7 @@ const PLAN = {
     kartoffel: { raum: 'k', art: 'vorrat', zutat: 'kartoffel', x: 0.05, z: VORN, h: 0.84 },
     zwiebel: { raum: 'k', art: 'vorrat', zutat: 'zwiebel', ab: 2, x: 0.8, z: VORN, h: 0.84 },
     spuele: { raum: 'k', art: 'spuele', x: 1.55, z: VORN + 0.02, h: 0.7 },      // ein Becken mit Kanister: Hier wäscht man nur, was am Boden lag
+    luxus: { raum: 'k', art: 'luxus', x: 2.27, z: 0.24, h: 0.8, dreh: -Math.PI / 2, breit: 0.58 },      // der goldene Wagen, auf dem die Hummerkiste steht (luxus.js)
     muell: { raum: 'k', art: 'muell', x: 2.25, z: 0.78, h: 0.55 },
     loescher: { raum: 'k', art: 'loescher', x: 2.36, z: -0.12, h: 0.55 },
     mopp: { raum: 'k', art: 'mopp', x: -2.2, z: 0.88, h: 0.6 },
@@ -44,7 +45,7 @@ const PLAN = {
   },
   HINDERNISSE: {
     k: {
-      eckig: [[-2.5, -1.15, BLOCK, 1.15], [BLOCK, -1.15, 1.52, -0.53], [BLOCK, 0.6, 1.95, 1.15]],      // links Rost und Fritteuse, hinten die Theke unter der Klappe, vorne die Kisten und das Becken
+      eckig: [[-2.5, -1.15, BLOCK, 1.15], [BLOCK, -1.15, 1.52, -0.53], [BLOCK, 0.6, 1.95, 1.15], [2.04, -0.02, 2.5, 0.5]],      // links Rost und Fritteuse, hinten die Theke unter der Klappe, vorne die Kisten und das Becken, goldener Wagen
       rund: [[2.25, 0.78, 0.22], [2.4, -0.12, 0.1]],
     },
     s: {
@@ -78,7 +79,7 @@ const PLAN = {
 const REGELN = {
   ausgabe: 'klappe', karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   karton: true,          // Kartonteller: Der Stapel geht nie aus, nichts zerbricht, und was schmutzig ist, kommt in den Kübel statt in die Spüle
-  laden: ['wecker'],          // dieses gekaufte Gerät hat hier einen Platz (neben dem Rost)
+  laden: ['hobel', 'kiste', 'wecker'],          // dieses gekaufte Gerät hat hier einen Platz (neben dem Rost)
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die an der Chilbi anders sind als in daten.js (dort steht, was sie bedeuten)

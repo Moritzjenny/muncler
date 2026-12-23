@@ -161,7 +161,7 @@ export const HALTEN = {
   scheit: { r: [0.2, -0.07, 0.06, 0.2, 0.5, -1.2, 0.2, 0.9, -1.2], l: 'spiegel' },
   // Lagerhalle: die Geräte. Alle trägt man mit beiden Händen an den Seiten, die Hände weiter unten als die Mitte
   wecker: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spender: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
-  schneider: { r: [0.205, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, fritteuse: { r: [0.18, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spueler: { r: [0.21, 0.2, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
+  schneider: { r: [0.205, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, kiste: { r: [0.15, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, fritteuse: { r: [0.18, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spueler: { r: [0.21, 0.2, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
 };
 
 export class Haende extends Group {
@@ -177,7 +177,7 @@ export class Haende extends Group {
       g.quaternion.premultiply(tablett.quaternion);
     }
   }
-  /** Zugreifen: 'eine' (die rechte greift nach vorne), 'beide' (stossen, packen), 'wurf' (beide schleudern nach vorne oben) */
+  /** Zugreifen: 'eine' (die rechte greift nach vorne), 'halt' (die rechte zeigt kurz die Handfläche: Moment, das kostet mehr!), 'beide' (stossen, packen), 'wurf' (beide schleudern nach vorne oben) */
   greifen(art = 'eine') { this.griff = { t: 0, art }; }
   /**
    * o: { ding: Art des Getragenen oder null, ort: [x, y, z] des Dings im Bild, geht: 0 | 1 | 2 (Spurt), fremd: liegt, fliegt oder wird getragen,
@@ -197,6 +197,7 @@ export class Haende extends Group {
       if (a > 0 && !o.fremd) {      // Zugreifen geht über alles: nach vorne, zupacken, zurück
         const G = this.griff, m = (x, y) => x + (y - x) * a;
         if (G.art === 'eine') { if (i && !H && o.ding !== 'koch' && o.ding !== 'gast') z = [m(z[0], 0.07), m(z[1], -0.1), m(z[2], -0.68), m(z[3], 0.2), z[4], m(z[5], 0.9), G.t > 0.42 ? 0.95 : 0.05, G.t > 0.42 ? 0.8 : 0]; }
+        else if (G.art === 'halt') { if (i && !H && o.ding !== 'koch' && o.ding !== 'gast') z = [m(z[0], 0.33), m(z[1], -0.02), m(z[2], -0.52), m(z[3], 1.2), m(z[4], 0.15), m(z[5], 1.4), 0.05, 0]; }
         else if (G.art === 'wurf') z = [m(z[0], 0.2), m(z[1], 0.0), m(z[2], -0.7), m(z[3], 0.95), z[4], m(z[5], 1.2), 0.02, 0];
         else if (!H) z = [m(z[0], 0.17), m(z[1], -0.06), m(z[2], -0.64), m(z[3], 1.2), m(z[4], 0.15), m(z[5], 1.4), 0.05, 0];      // stossen: Handflächen nach vorne, Daumen zueinander
       }

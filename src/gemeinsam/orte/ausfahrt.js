@@ -33,6 +33,7 @@ const PLAN = {
     pass3: { raum: 'k', art: 'pass', x: KX, z: PZ[2], h: 0.75 },
     teller: { raum: 'k', art: 'teller', x: KX, z: 1.4, h: 0.76 },
     spuele: { raum: 'k', art: 'spuele', x: KX + 0.06, z: -2.1, h: 0.7 },      // etwas weiter hinten: So liegt der Teller beim Abwaschen frei im Becken
+    luxus: { raum: 'k', art: 'luxus', x: 1.7, z: 0.7, h: 0.8, dreh: Math.PI / 2 },      // der goldene Wagen, auf dem die Hummerkiste steht (luxus.js)
     muell: { raum: 'k', art: 'muell', x: 2.3, z: -2.52, h: 0.55 },
     loescher: { raum: 'k', art: 'loescher', x: 1.9, z: -2.62, h: 0.55 },
     mopp: { raum: 'k', art: 'mopp', x: -3.2, z: -2.6, h: 0.6 },
@@ -48,7 +49,7 @@ const PLAN = {
   INSEL: 4,
   HINDERNISSE: {
     k: {
-      eckig: [[-2.45, -2.8, 1.75, -2.02], [-3.6, 1.05, -2.72, 2.05], [-3.6, -0.05, -2.72, 0.95], [2.85, -2.8, 3.6, ENDE], [-1.45, 0.25, 1.45, 1.15], [-3.6, -1.1, -2.8, -0.2], [-3.6, -1.95, -3.05, -1.3]],      // Herdzeile, Kühlschrank, Truhe, Theke mit Durchreiche, Insel, Kartoffeln, Schachteln
+      eckig: [[-2.45, -2.8, 1.75, -2.02], [-3.6, 1.05, -2.72, 2.05], [-3.6, -0.05, -2.72, 0.95], [2.85, -2.8, 3.6, ENDE], [-1.45, 0.25, 1.45, 1.15], [-3.6, -1.1, -2.8, -0.2], [-3.6, -1.95, -3.05, -1.3], [1.45, 0.22, 1.94, 1.18]],      // Herdzeile, Kühlschrank, Truhe, Theke mit Durchreiche, Insel, Kartoffeln, Schachteln, goldener Wagen
       rund: [[2.3, -2.52, 0.22], [1.9, -2.66, 0.14], [-3.2, -2.62, 0.16]],
     },
     s: {
@@ -76,7 +77,7 @@ const PLAN = {
 // ---------- Was hier anders gilt ----------
 const REGELN = {
   ausgabe: 'schiene', karten: false, wein: false, getraenk: 'kaffee', hummer: false, kontrolle: false, kritiker: false, wuensche: false,
-  laden: ['wecker', 'spender'],          // diese gekauften Geräte haben hier einen Platz
+  laden: ['hobel', 'kiste', 'wecker', 'spender'],          // diese gekauften Geräte haben hier einen Platz
   tagesmenue: [['portion'], ['wurstsalat', 'schnipo']],      // je Schicht, je Reisecar: Das wollen dann alle
 };
 // Zahlen und Sprüche, die an der Raststätte anders sind als in daten.js (dort steht, was sie bedeuten)

@@ -34,7 +34,7 @@ test('Entsetzt: Eine rohe Tomate statt des Steaks rettet der richtige Name nur n
 test('Entsetzt: Mit Glück schluckt er es, isst und zahlt, aber begeistert ist er nicht', () => {
   const x = kueche(), { k, z, a, e } = x, g = gast(k, a), f = serviere(x, g, teller(stueck('tomate')));
   k.r = () => ENTSETZT.chance - 0.01; k.befehl('a', { t: 'name', i: richtig(f) }); assert.equal(g.entsetzt, false); assert.equal(g.zustand, 'schaut'); assert.ok(ENTSETZT.glaubt.some((s) => s.replace('{gericht}', 'Steak Nature') === x.sagt().at(-1)));
-  assert.equal(e('ueberzeugt')[0].frech, true); lauf(k, 2.5); assert.equal(g.zustand, 'isst'); assert.ok(g.note < 8.5 && g.note >= 5, `Note ${g.note}`); assert.equal(z.sterne, 3, 'kein Stern weg, keiner dazu'); assert.ok(g.zahlt > 0 && g.zahlt < GERICHTE.steak_nature.preis);
+  assert.equal(e('ueberzeugt')[0].frech, true); lauf(k, 6); assert.equal(g.zustand, 'isst'); assert.ok(g.note < 8.5 && g.note >= 5, `Note ${g.note}`); assert.equal(z.sterne, 3, 'kein Stern weg, keiner dazu'); assert.ok(g.gezahlt > 0 && g.gezahlt < GERICHTE.steak_nature.preis * 1.4, `er zahlt, aber nicht den vollen Aufschlag: ${g.gezahlt}`);
 });
 test('Entsetzt: Der falsche Name hilft nie, Schweigen auch nicht, und beim leeren Teller ist das Glück noch kleiner', () => {
   let x = kueche(), g = gast(x.k, x.a), f = serviere(x, g, teller(stueck('gurke'), stueck('gurke', 2))); x.k.r = () => 0; x.k.befehl('a', { t: 'name', i: (richtig(f) + 1) % 3 }); assert.equal(g.zustand, 'geht', 'falscher Name'); assert.equal(x.z.sterne, 2);
@@ -87,7 +87,7 @@ test('Weinflasche: Eine volle zerplatzt und spritzt, wer nah sitzt; eine leere k
   x = kueche(); g = gast(x.k, x.a); g.gemuet = 'normal'; landet(x.k, flasche(0), g.x + 0.6, g.z + 0.5); assert.ok(!g.fleck); assert.equal(g.schreck, 1); assert.ok(SAALWURF.sieht.wein.includes(x.sagt().at(-1)));
 });
 test('Beim Essen: Wer einen Teller vor sich hat, zieht es vom Trinkgeld ab; der Kritiker bleibt sitzen und schreibt mit', () => {
-  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'normal'; const st = stueck('steak'); st.k = 1; st.b = st.b.map(() => 0.7); serviere(x, g, teller(st)); lauf(x.k, 13); assert.equal(g.zustand, 'isst'); const zahlt = g.zahlt;
+  let x = kueche(), g = gast(x.k, x.a); g.gemuet = 'normal'; const st = stueck('steak'); st.k = 1; st.b = st.b.map(() => 0.7); serviere(x, g, teller(st)); lauf(x.k, 17); assert.equal(g.zustand, 'isst'); const zahlt = g.zahlt;
   landet(x.k, essen(), g.x + 1, g.z + 0.6); assert.equal(g.abzug, SAALWURF.abzug); while (g.zustand === 'isst') x.k.schritt(1 / 30); assert.equal(g.zahlt, Math.max(0, zahlt - SAALWURF.abzug));
   x = kueche(); g = gast(x.k, x.a); g.kritiker = true; x.k.r = () => 0.01; flug(x.k, essen(), g.x, g.z); assert.equal(g.zustand, 'wartet'); assert.equal(x.z.sterne, 2); assert.ok(SAALWURF.kritiker.includes(x.sagt().at(-1)));
 });

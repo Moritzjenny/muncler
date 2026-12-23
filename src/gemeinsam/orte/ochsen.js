@@ -35,6 +35,7 @@ const PLAN = {
     mopp: { raum: 'k', art: 'mopp', x: -3.45, z: 2.3, h: 0.6 },
     brett1: { raum: 'k', art: 'brett', x: -0.95, z: 0.6, h: 0.79 },
     brett2: { raum: 'k', art: 'brett', x: 0.25, z: 0.6, h: 0.79 },
+    luxus: { raum: 'k', art: 'luxus', x: 3.32, z: 2.62, h: 0.8, dreh: Math.PI },      // der goldene Wagen, auf dem die Hummerkiste steht (luxus.js)
     muell: { raum: 'k', art: 'muell', x: 1.45, z: 0.6, h: 0.55 },
     spuele: { raum: 'k', art: 'spuele', x: 3.4, z: -1.45, h: 0.7 },
     teller: { raum: 'k', art: 'teller', x: 3.4, z: -0.6, h: 0.76 },
@@ -56,7 +57,7 @@ const PLAN = {
   },
   HINDERNISSE: {
     k: {
-      eckig: [HERD, [-3.8, -1.7, -3.0, 0.2], RECHTS, [-3.8, -3.0, -3.3, -2.15], INSEL],      // Herd und Schrank, links Harasse und Fleischkasten, rechts Spüle bis Glocke, die Holzkiste neben dem Herd, die Insel
+      eckig: [HERD, [-3.8, -1.7, -3.0, 0.2], RECHTS, [-3.8, -3.0, -3.3, -2.15], INSEL, [2.86, 2.38, 3.8, 2.9]],      // Herd und Schrank, links Harasse und Fleischkasten, rechts Spüle bis Glocke, die Holzkiste neben dem Herd, die Insel, goldener Wagen
       rund: [[1.45, 0.6, 0.22], [1.5, -2.85, 0.14], [-3.5, 2.4, 0.16]],
     },
     s: {
@@ -81,7 +82,7 @@ const PLAN = {
 const REGELN = {
   ausgabe: 'tisch', karten: false, wein: false, getraenk: 'zapf', hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   roesti: true,               // klein geschnittene Kartoffel lässt sich in der Pfanne zu einer Rösti zusammendrücken
-  laden: ['wecker'],          // dieses gekaufte Gerät hat hier einen Platz (auf dem Schrank neben dem Herd)
+  laden: ['hobel', 'kiste', 'wecker'],          // dieses gekaufte Gerät hat hier einen Platz (auf dem Schrank neben dem Herd)
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die im Ochsen anders sind als in daten.js (dort steht, was sie bedeuten)

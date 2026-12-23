@@ -14,6 +14,7 @@ import { regeln, datenVon } from './orte/index.js';
 import { huetteAufgaben } from './huette.js';
 import { festAufgaben } from './fest.js';
 import { fahrtAufgaben } from './fahrt.js';
+import { hatHummer, hummerHeim, taugt } from './luxus.js';
 
 // Was zum Kochen bereitsteht, hängt vom Ort und vom Abend ab (PLAN in grundriss.js). Gekaufte Geräte zählen mit: Die Fritteuse ist ein
 // weiterer Herd (brät von selbst), aus der Schneidemaschine nimmt man Geschnittenes wie vom Brett
@@ -82,7 +83,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   const besuch = Object.values(z.gaeste).some((g) => ['zurKueche', 'inKueche'].includes(g.zustand));
   const imWeg = Object.values(z.pfuetzen).some((p) => Math.hypot(p.x - RAUM[p.raum].tuer, p.z - RAUM[p.raum].tuerZ) < 1.5);      // Pfütze vor der Schwingtür: da fällt jeder Teller
   if (besuch || (imWeg && (!h || h.art === 'mopp')) || (!h && Object.keys(z.boden).length > 2)) putzen(z, sp, dazu, imWeg && !besuch);
-  if (h?.art === 'hummer') dazu('becken', 'zurueck', 'Hummer zurück ins Becken', 'hummer');
+  if (h?.art === 'hummer') { const g = Object.values(z.gaeste).find((x) => x.feil && !x.feil.kind && !x.feil.faellt && x.teller?.art === 'teller' && x.teller.teile.length && !x.teller.krebs); const p = hatHummer(z) && PLAN.PASS.find((id) => z.gef[id]?.teller?.fertig && taugt(z.gef[id].teller)); if (g && hatHummer(z)) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'krebs', `Hummer auf den Teller von ${g.name}`, 'hummer'); else if (p) dazu(p, 'krebs', 'Hummer auf den Teller setzen', 'hummer'); else dazu(hummerHeim(), 'zurueck', hummerHeim() === 'becken' ? 'Hummer zurück ins Becken' : 'Hummer zurück in die Kiste', 'hummer'); }
   const will = Object.values(z.gaeste).filter((g) => g.zustand === 'bestellen').sort((a, b) => a.geduld - b.geduld), wartet = plan.best.length;
   const aufnehmen = () => { for (const g of will) dazu(g.tisch, 'bestellung', STATIONEN[g.tisch].nr ? `Bestellung an Tisch ${STATIONEN[g.tisch].nr} aufnehmen` : `Bestellung von ${g.name} am Stammtisch aufnehmen`, 'bestellung'); };
   const eilig = will.some((g) => g.geduld < g.geduldMax * 0.55); if (!wartet || (eilig && !h)) aufnehmen();
@@ -169,7 +170,7 @@ function putzen(z, sp, dazu, nass) {
   const h = sp.hand, wischen = () => { const l = Object.values(z.pfuetzen), weit = (p) => Math.hypot(p.x - RAUM[p.raum].tuer, p.z - RAUM[p.raum].tuerZ) + (p.raum === sp.raum ? 0 : 1), p = l.sort((a, b) => weit(a) - weit(b))[0]; if (p) { if (h?.art === 'mopp') dazu('p:' + p.id, 'wischen', 'Pfütze aufwischen', 'putzen'); else if (!h && z.geraete.mopp) dazu('mopp', 'nehmen', 'Mopp holen, da ist es rutschig', 'putzen'); } };
   if (nass) { wischen(); return; }
   for (const b of Object.values(z.boden)) if (b.raum === sp.raum && !h) dazu('b:' + b.id, 'aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben (5-Sekunden-Regel)', 'putzen');
-  if (z.hummer.los && !h && z.hummer.raum === sp.raum) dazu('h', 'fangen', 'Hummer einfangen!', 'hummer'); wischen();
+  if (z.hummer.los && !h && z.hummer.raum === sp.raum && regeln(z.ort).hummer && !z.hummer.heim) dazu('h', 'fangen', 'Hummer einfangen!', 'hummer'); wischen();
 }
 
 /** Ein freier Platz zum Anrichten. lieber: dieser, wenn er frei ist (an der Schiene der, vor dem der Gast steht) */

@@ -95,6 +95,52 @@ export const GERICHTE = {
   carpaccio: { name: 'Carpaccio Vert', zusatz: 'Gurke in feinen Scheiben, mit Tomate', preis: 44, ab: 2, braucht: 'schneider', sauce: true, teile: [{ z: 'gurke', art: 'roh', stuecke: 10, hoechst: 0.18 }, { z: 'tomate', art: 'roh', stuecke: 4 }] },
 };
 
+// ---------- Feilschen (feilschen.js) ----------
+// Der Gast greift in «griff» Sekunden nach seinem Teller. Ein «Teurer!» davor: Preis mal «mal», die Hand zuckt zurück («zuckt» Sekunden) und kommt jedes Mal schneller wieder
+// («schneller», höchstens «kuerzest»). Dafür erschrickt er um «schreck», dazu «je» für jede Verdoppelung des ersten Preises, geteilt durch seine Nerven; ist die Hand schon fast am
+// Teller (ab «abKnapp»), nur um «knapp» davon. Je Sekunde verfliegt etwas davon. Ab «zittert» sieht man es ihm an, bei 100 fällt er um: Nach «still» Sekunden Stille (beim ersten,
+// zweiten, dritten Mal) liegt er «liegt» Sekunden da. Wer daneben vor seinem Teller steht, zahlt vor Schreck mal «panik». Geweckt hält er weniger aus («duenner»), nach «genug» Stürzen geht er heim.
+// ruht: So lange liegt er mindestens, bis man ihn wecken kann. weit: So weit weg darf der stehen, auf den er fällt, kegel: so nah der Nächste. In den letzten «schluss» Sekunden der Schicht zählt jedes «Teurer!» doppelt. hasenfuss: Der allererste Gast der Laufbahn hält so viel weniger aus.
+export const FEILSCHEN = {
+  griff: 3, erster: 1.8, zuckt: 0.4, schneller: 0.88, kuerzest: 0.9, mal: 1.4, schreck: 12, je: 22, abKnapp: 0.68, knapp: 0.66, verfliegt: 6, zittert: 55, ertappt: 30, liegt: 8, ruht: 1.1, kegelLiegt: 2.4, steht: 0.7,
+  panik: 2, duenner: 0.85, genug: 3, satt: 0.16, vergessen: 0.2, schluss: 30, hasenfuss: 0.6, nerven: [0.8, 1.3], mut: { kritiker: 1.7, chauffeur: 1.25, mantelmutter: 0.85, reisende: 1.8, gemeinderat: 1.4, abwart: 1.4, schwinger: 0.7, baron: 0.8, diva: 0.9 },
+  wucht: [14, 85], still: [0.35, 1.25], rutscht: [0.7, 4.2], weit: [1.3, 3.6], kegel: [0.95, 1.6], kegelZahl: [1, 7],      // je teurer der Teller (von … bis Franken), desto länger die Stille, desto weiter fliegt er und desto mehr reisst er mit
+  stein: ['gemeinderat', 'abwart', 'chauffeur', 'uhrmacher', 'reisende', 'kapitaen', 'krokant', 'bauer', 'bergretter', 'zeichner', 'hausdienst', 'tubist', 'jasser', 'camper', 'kritiker', 'gondelfrau'], mimose: ['mantelmutter', 'baron', 'diva', 'madame', 'graefin', 'losfee', 'floristin', 'skifahrer', 'schriftstellerin', 'studentin', 'stammkundin', 'busfahrerin', 'langlaeuferin'], stand: 1.15,      // wem man nichts ansieht, und wer schon beim ersten Mal stirbt: Beide halten etwas mehr aus, als man meint
+  kinder: ['kind', 'ballonkind', 'schlittelkind'], taschengeld: 2, wecken: 'Mit Sauce wecken',
+  sagt: [
+    ['{n} Franken? Na gut.', '{n}. Soso.', 'Vorhin stand da noch etwas anderes.', 'Feiertagszuschlag, nehme ich an.'],
+    ['{n}?!', 'Hat sich der Zettel eben bewegt?', '{n} Franken? Mit Besteck?', 'Ist das der Preis oder die Hausnummer?'],
+    ['{n}! Für {gericht}!', 'Dafür bekam ich früher ein Velo!', 'Ist der Teller inbegriffen?', 'Muss ich das verzollen?'],
+    ['{n} … Geht das auch in Raten?', 'Meine Frau darf das nie erfahren.', 'Dann verkaufe ich eben das Auto.', 'Ich nehme es. Ich nehme es ja schon!'],
+    ['Mir wird ganz anders …', 'Ich sehe ein Licht.', 'Grossmutter? Bist du das?', 'Meine Knie …', 'Wer hat das Licht gedimmt?', 'Bitte … nicht … noch …'],
+  ],
+  steinSagt: ['Aha.', 'So.', '{n}.', 'Hm.', 'Gut.', 'Ist recht.', 'Notiert.', 'Wie Sie meinen.'],
+  mimoseSagt: ['{n}?! Ich sterbe!', 'Ich sterbe schon wieder!', 'Halten Sie mich!', 'Meine Pumpe!', 'Rufen Sie meine Schwester an!', 'Ich sehe Engel. Sie haben Preisschilder.', 'Das ist mein Ende! … {n}, sagten Sie?', 'Sagen Sie den Kindern, es war {gericht}!'],
+  kindSagt: ['Ich hab 2 Franken 40.', 'Mami hat gesagt, 2 Franken 40 reichen.', 'Du redest komisch. Ich hab 2 Franken 40.'],
+  panikSagt: ['ICH NEHMS! ICH NEHMS!', 'Hier! Das Doppelte! Und kein Wort mehr!', 'Stimmt so! STIMMT SO!', 'Ich habe nichts gesehen! Behalten Sie den Rest!'],
+  sattSagt: ['Köstlich! Ich bin pappsatt. Stimmt so.', 'Das war das beste {gericht}, das ich je hatte. Glaube ich.', 'Vorzüglich! Und so leicht!'],      // er meint, er habe schon gegessen: zahlt, geht, und der Teller ist noch da
+  vergessenSagt: ['Guten Tag! Was kostet das hier?', 'Wo bin ich? {n} Franken? Das ist ja geschenkt!', 'Bin ich neu hier? Oh, {gericht}!'],      // er weiss von nichts mehr, auch nicht vom Preis
+  wiederDa: ['Wo war ich? Ah: {gericht}!', '{gericht}? Davon habe ich eben geträumt.', 'Riecht es hier nach Sauce?', 'Was kostet das noch gleich?'],
+  heimSagt: ['Ich geh heim. Mir ist nicht gut.', 'Ich esse daheim. Dort kostet es nichts.', 'Sagen Sie meiner Bank, es tut mir leid.'],
+};
+
+// ---------- Luxus (luxus.js) ----------
+// Hummer: Er sitzt auf dem Teller und frisst ihn leer (happen: in so vielen Bissen, pause: so lange kaut er, von … bis Sekunden, gierig: so oft nimmt er gleich zwei). mal: so viel teurer ist das Essen, wenn schon
+// so viele Achtel fehlen. weit: So weit springt er zum nächsten Teller. kunst: So oft gilt auch ein leerer Teller etwas. geduld: So viel davon hat, wer vor einem leeren Teller steht, mindestens wieder.
+// kommt, geht: Am allerersten Abend steht nach so vielen Sekunden eine falsch gelieferte Kiste da und geht dann von selbst auf.
+// Trüffelhobel: Was schwarz ist, heisst Trüffel. mal: gerade schwarz … bis: kurz vor dem Brand; ab: so viel davon muss schwarz sein; brand: Mit dem Hobel weiss man nie genau, wann das Fett brennt
+export const LUXUS = {
+  hummer: {
+    happen: 8, zuerst: 1.3, pause: [0.7, 3.6], gierig: 0.2, mal: [1, 1.15, 1.35, 1.6, 1.9, 2.3, 2.9, 4], weit: 1.3, kunst: 0.15, kunstMal: 2, geduld: 0.55, laeuft: 1.15, kommt: 6, geht: 14,
+    kommtSagt: ['Oh. Der bewegt sich noch.', 'Ist der im Preis inbegriffen?', 'Guten Tag, Herr Hummer.', 'Und wer isst jetzt wen?'], umSagt: ['Habe ich den bestellt?', 'Der war doch eben noch drüben!', 'Ein Hummer. Einfach so.'],
+    kindSagt: ['Darf ich ihn behalten?', 'Der hat mich angelacht!', 'Wie heisst er?', 'Der hat Hunger!'],
+    zwicktSagt: ['AUA! Das lebt ja noch!', 'Frischer geht es nicht. AU!', 'Er hat mich angeschaut. Und dann gebissen!', 'Nehmen Sie den Kellner weg!'],
+    leerSagt: ['Da ist ja gar nichts mehr drauf.', 'War das alles?', 'Hat der da eben mein Essen gegessen?', 'Ich nehme das Gleiche. Mit Essen.'],
+    kunstSagt: ['Ein leerer Teller! Das ist KUNST!', 'Endlich einer, der weglassen kann!', 'So wenig habe ich noch nie bekommen. Grossartig!'],
+  },
+  hobel: { mal: [1.4, 2.6], ab: 0.4, bis: 2.6, brand: [2.1, 2.9] },
+};
+
 // ---------- Kochen ----------
 export const HERD = {
   kern: 6400,            // Sekunden bis durch = kern × Dicke² (Dicke in Metern, siehe form.js)
@@ -150,6 +196,8 @@ export const KARTE = { gross: [0, 3, 4, 5], einfach: 2 };
 // Geräte kauft man nach dem Abend mit dem verdienten Geld (z.kasse, z.besitz). Jedes nimmt einen Handgriff ab und hat eine Macke.
 // Ein Gericht mit «braucht» kommt erst auf die Karte, wenn das Gerät in der Küche steht.
 export const GERAETE = {
+  hobel: { name: 'Trüffelhobel', preis: 180, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
+  kiste: { name: 'Hummerkiste', preis: 240, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.' },
   wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
   spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
   schneider: { name: 'Schneidemaschine', preis: 380, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
@@ -330,6 +378,14 @@ export const KAFFEE = {
 
 // ---------- Die Zeitung am Morgen danach ----------
 // zeitung: wie das Blatt heisst. Die Schlagzeile sucht sich die Küche aus (schlagzeile in kueche.js); jeder Ort hat seine eigenen
+// Schlagzeilen über den teuersten Teller der Schicht, für alle Blätter. T: { preis, was, gast }; ab: So viel muss er mindestens gekostet haben
+export const TEUER = {
+  ab: 55,
+  sonst: [(T) => `${T.preis} Franken für «${T.was}»: «Das war es mir wert», sagt ${T.gast}, seit wieder Puls da ist.`, (T) => `«${T.was}» kostet jetzt ${T.preis} Franken. Die Nationalbank spricht von einem Einzelfall.`, (T) => `${T.gast} isst für ${T.preis} Franken und weint nur kurz.`, (T) => `Bank gewährt ${T.gast} einen Kredit für «${T.was}». Zum Nachtisch reicht es erst nächstes Jahr.`],
+  hummer: [(T) => `Hummer frisst Teller fast leer, ${T.gast} zahlt ${T.preis} Franken: «Endlich feine Küche!»`, (T) => `${T.preis} Franken für das, was der Hummer übrig liess. ${T.gast}: «Man schmeckt die Auswahl.»`],
+  kunst: [(T) => `${T.gast} kauft leeren Teller für ${T.preis} Franken. Das Kunsthaus hatte weniger geboten.`],
+  panik: [(T) => `Kurz vor Schluss: ${T.gast} zahlt vor lauter Angst ${T.preis} Franken für «${T.was}».`],
+};
 export const ZEILEN = {
   zeitung: 'Le Canard Doré', zu: 'SKANDAL! Gesundheitsamt schliesst die Muncler Cuisine. Die goldene Ente schweigt.',
   leer: 'Muncler Cuisine: das erste Restaurant ganz ohne Essen. Die Kritik ist begeistert von der Ruhe.',

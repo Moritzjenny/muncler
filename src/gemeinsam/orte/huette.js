@@ -38,6 +38,7 @@ const PLAN = {
     brot: { raum: 'k', art: 'vorrat', zutat: 'brot', ab: 2, x: 1.15, z: 0.7, h: 0.88 },
     teller: { raum: 'k', art: 'teller', x: 1.0, z: -2.45, h: 0.8 },      // das Tellerbord an der Rückwand
     loescher: { raum: 'k', art: 'loescher', x: 1.9, z: -2.62, h: 0.55 },
+    luxus: { raum: 'k', art: 'luxus', x: 1.7, z: 0.7, h: 0.8, dreh: Math.PI / 2 },      // der goldene Wagen, auf dem die Hummerkiste steht (luxus.js)
     muell: { raum: 'k', art: 'muell', x: 2.3, z: -2.52, h: 0.55 },
     spuele: { raum: 'k', art: 'spuele', x: KX + 0.06, z: -2.1, h: 0.7 },
     pass1: { raum: 'k', art: 'pass', x: KX, z: PZ[0], h: 0.75 },
@@ -54,7 +55,7 @@ const PLAN = {
   INSEL: 2,
   HINDERNISSE: {
     k: {
-      eckig: [HERD, BEIGE, INSEL, THEKE, BORD, [-3.6, -0.5, -2.8, 0.4], [-3.6, 0.6, -2.8, 1.5]],      // Holzofen, Scheiterbeige, Insel, Theke mit Ausgabe, Tellerbord, Kartoffeln, Eier
+      eckig: [HERD, BEIGE, INSEL, THEKE, BORD, [-3.6, -0.5, -2.8, 0.4], [-3.6, 0.6, -2.8, 1.5], [1.45, 0.22, 1.94, 1.18]],      // Holzofen, Scheiterbeige, Insel, Theke mit Ausgabe, Tellerbord, Kartoffeln, Eier, goldener Wagen
       rund: [[2.3, -2.52, 0.22], [1.9, -2.66, 0.14], [-3.2, 2.5, 0.16]],
     },
     s: {
@@ -91,7 +92,7 @@ const PLAN = {
 const REGELN = {
   ausgabe: 'glocke', karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   roesti: true,               // wie im Ochsen: klein geschnittene Kartoffel in der Pfanne zusammendrücken
-  laden: ['wecker'],          // der Küchenwecker steht auf dem Tellerbord
+  laden: ['hobel', 'kiste', 'wecker'],          // der Küchenwecker steht auf dem Tellerbord
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die in der Hütte anders sind als in daten.js (dort steht, was sie bedeuten)

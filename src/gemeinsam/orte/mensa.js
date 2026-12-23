@@ -34,6 +34,7 @@ const PLAN = {
     pass1: { raum: 'k', art: 'pass', x: KX, z: PZ[0], h: 0.8 },
     pass2: { raum: 'k', art: 'pass', x: KX, z: PZ[1], h: 0.8 },
     spuele: { raum: 'k', art: 'spuele', x: 3.55, z: 2.35, h: 0.7 },
+    luxus: { raum: 'k', art: 'luxus', x: 1.35, z: 2.7, h: 0.8, dreh: Math.PI },      // der goldene Wagen, auf dem die Hummerkiste steht (luxus.js)
     muell: { raum: 'k', art: 'muell', x: 2.3, z: 2.55, h: 0.55 },
     loescher: { raum: 'k', art: 'loescher', x: 2.62, z: -2.86, h: 0.55 },
     mopp: { raum: 'k', art: 'mopp', x: -3.65, z: 2.72, h: 0.6 },
@@ -44,7 +45,7 @@ const PLAN = {
   },
   HINDERNISSE: {
     k: {
-      eckig: [...KES.map((x) => [x - 0.6, -3.0, x + 0.6, -1.4]), [1.3, -3.0, 2.2, -2.3], [-4.0, -3.0, -3.05, 2.35], [3.12, -1.35, 4.0, 1.35], [3.05, 1.8, 4.0, 3.0]],      // drei Kessel mit Schalenwagen, Schalenregal, Vorrat, Schöpftisch, Spüle
+      eckig: [...KES.map((x) => [x - 0.6, -3.0, x + 0.6, -1.4]), [1.3, -3.0, 2.2, -2.3], [-4.0, -3.0, -3.05, 2.35], [3.12, -1.35, 4.0, 1.35], [3.05, 1.8, 4.0, 3.0], [0.88, 2.46, 1.82, 3.0]],      // drei Kessel mit Schalenwagen, Schalenregal, Vorrat, Schöpftisch, Spüle, goldener Wagen
       rund: [[2.3, 2.55, 0.22], [2.62, -2.88, 0.12], [-3.65, 2.74, 0.16]],
     },
     s: {
@@ -77,7 +78,7 @@ const PLAN = {
 // ---------- Was hier anders gilt ----------
 const REGELN = {
   ausgabe: 'schoepftisch', karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
-  laden: [],          // hier hat noch kein gekauftes Gerät einen Platz
+  laden: ['hobel', 'kiste'],          // hier hat noch kein gekauftes Gerät einen Platz
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die in der Mensa anders sind als in daten.js (dort steht, was sie bedeuten)

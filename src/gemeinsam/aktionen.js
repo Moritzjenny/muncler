@@ -7,6 +7,8 @@ import { huetteAktionen } from './huette.js';
 import { festAktionen } from './fest.js';
 import { fahrtAktionen } from './fahrt.js';
 import { lagerAktionen, HALLE } from './lager.js';
+import { feilKnopf } from './feilschen.js';
+import { luxusAktionen, hatHummer } from './luxus.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
@@ -17,7 +19,7 @@ export const hatGeraet = (z, g) => !!(z.dabei || z.besitz)?.includes(g) && regel
 /** Wird hier gerade Unfug getrieben? Am Abend und in der Lagerhalle: plagen, treffen, erschrecken */
 export const unfug = (z) => z.phase === 'abend' || z.ort === HALLE;
 /** Gibt es diese Station heute? Manche muss man erst kaufen (geraet), manche kommen an einem Ort erst an einem späteren Abend dazu (ab) */
-export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.ab || 1) <= z.abend; };
+export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.art !== 'luxus' || hatHummer(z)) && (s.ab || 1) <= z.abend; };
 /** So voll ist die Tasse unter der Kaffeemaschine gerade (1 = voll, mehr läuft über) */
 export const kaffeeVoll = (g, t) => (g?.tasse ? Math.max(0, Math.min(KAFFEE.ueber, (t - g.seit) / KAFFEE.dauer)) : 0);
 /** Wie eine Stange ankommt (h: { voll, schaum }, B: BIER am Ort): gut (zwei Finger Schaum), recht, knapp (halb leer), schaum (mehr Hut als Bier), schal (keine Krone) */
@@ -35,9 +37,11 @@ const sorten = (l) => [...new Set(l.map((t) => t.z))];
 /** Liegt Verschiedenes durcheinander, darf man sich eine Sorte herauspicken: 'nehmen:tomate' */
 const einzeln = (a, l) => { const s = sorten(l); return s.length > 1 ? s.map((z) => A(`${a}:${z}`, `Nur ${ZUTATEN[z].name}`)) : []; };
 
-/** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel */
+/** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen */
 export function aktionen(z, sp, id) {
-  amOrt(z.ort);
+  amOrt(z.ort); const l = uebliche(z, sp, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; const m = luxusAktionen(z, sp, id, l), f = feilKnopf(z, id); return !f ? m : m[0]?.a === 'krebs' ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer schon in der Hand hat, will ihn zuerst loswerden
+}
+function uebliche(z, sp, id) {
   const h = sp.hand, hier = STATIONEN[id];
   if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return [];      // mit dem Hummer am Hintern hat man andere Sorgen
   { const f = festAktionen(z, sp, id, hier); if (f) return f; }      // Hochzeit am See: eigene Stationen (fest.js); null heisst: es gilt das Übliche

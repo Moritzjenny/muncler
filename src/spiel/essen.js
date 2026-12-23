@@ -12,6 +12,8 @@ import { TABLETT } from '../gemeinsam/tablett.js';
 import { stoff as baustoff } from '../gemeinsam/bau.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
 import { regeln, datenVon } from '../gemeinsam/orte/index.js';
+import { krebsSitz } from '../gemeinsam/luxus.js';
+import { Hummer } from './figuren.js';
 import { caquelon, brotkorb, kaesefluss, rechaud, fonduegabel, CAQUELON, RECHAUD, KORB } from './orte/huette/dinge.js';      // Berghütte
 
 const TYP = { steak: 1, kartoffel: 2, karotte: 3, tomate: 4, gurke: 5, zwiebel: 6 };      // was hier fehlt (Schnitzel, Wurst …), hat kein eigenes Muster: nur Farbe und Bräune
@@ -192,10 +194,19 @@ export class CaquelonBild extends Group {
   }
 }
 const VOLL_KAESE = 0.00055;      // so viel Käse (in Kubikmetern) füllt das Caquelon bis zum Strich: etwa ein Keil vom Rad
+/** Teller, an denen gerade ein Hummer sitzt (luxusbild.js bewegt ihn jedes Bild) */
+export const KREBSE = new Set();
 /** Ein Teller mit allem darauf. In der Mensa (t.tablett) ist es ein Tablett mit drei Fächern, und statt Petersilie liegt Reibkäse darauf */
 export class TellerBild extends Group {
   constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); this.hoch = TELLERHOEHE; }
+  /** Der Hummer sitzt am Rand und frisst (luxus.js). Je mehr er hatte, desto runder ist er, und desto näher sitzt er an der Mitte */
+  krebsAn(an) { if (!an) { this.remove(this.tier); this.tier = null; KREBSE.delete(this); return; } const h = (this.tier = new Hummer()); h.children[0].visible = false; h.rest = 1; h.satt = h.beisst = 0; h.scale.setScalar(0.66); this.add(h); KREBSE.add(this); this.krebsSchritt(0.001); }
+  krebsSchritt(dt) {
+    const h = this.tier, [sx, sz] = krebsSitz(this.tablett), u = (h.satt += (1 - h.rest - h.satt) * Math.min(1, dt * 5)), b = (h.beisst = Math.max(0, h.beisst - dt * 2.4)), vor = Math.sin(Math.min(1, b) * Math.PI), r = (this.tablett ? 0.33 : 0.36) - u * 0.13 - vor * 0.09, w = Math.atan2(-sx, -sz); if (dt < 0.01) h.w = w;
+    h.schritt(dt, { x: sx * r, y: u * 0.012, z: sz * r, w, g: b > 0 ? 1 : 0 }); h.k.scale.set(1 + 0.5 * u, 1 + 0.55 * u, 1 + 0.1 * u); h.k.position.y = 0.07 + 0.03 * u + Math.abs(Math.sin(h.t * 8)) * 0.006; h.k.rotation.x = vor * 0.55 + Math.sin(h.t * 8) * 0.05;
+  }
   zeige(t, dressing = false) {
+    if (!!t.krebs !== !!this.tier) this.krebsAn(!!t.krebs); if (this.tier) this.tier.rest = t.krebs.rest;
     if ((t.art === 'caquelon') !== !!this.topf) { if (this.topf) { this.remove(this.topf); this.topf = null; this.haufen.visible = this.gruen.visible = true; } else { this.topf = new CaquelonBild(); this.add(this.topf); if (this.teller) { this.remove(this.teller); this.teller = null; } for (const s of [this.sauce, this.sauce2, this.suppe]) if (s) this.remove(s); this.sauce = this.sauce2 = this.suppe = null; this.sauceStand = this.gruenStand = null; this.haufen.leeren(); this.gruen.clear(); this.haufen.visible = this.gruen.visible = false; } }      // Berghütte: Statt eines Tellers steht da ein Caquelon
     if (this.topf) { this.topf.zeige(t); return; }
     const d = !!t.dreckig, tab = !!t.tablett, kt = karton(); if (!this.teller || this.dreckig !== d || this.tablett !== tab || this.karton !== kt) { if (this.teller) this.remove(this.teller); this.teller = tab ? tablettNetz(d) : tellerNetz(d); this.dreckig = d; this.tablett = tab; this.karton = kt; this.add(this.teller); this.hoch = tab ? TABLETT.dick : TELLERHOEHE; this.haufen.position.y = this.gruen.position.y = this.hoch; for (const s of [this.sauce, this.sauce2]) if (s) s.position.y = this.hoch; this.gruenStand = null; }

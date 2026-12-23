@@ -1,0 +1,98 @@
+// Feilschen: «Teurer!», bis der Gast umfällt (src/gemeinsam/feilschen.js)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Kueche } from '../src/gemeinsam/kueche.js';
+import { FEILSCHEN as F, GERICHTE } from '../src/gemeinsam/daten.js';
+import { LEITER, FINALE, ORTE, regeln, stufe } from '../src/gemeinsam/orte/index.js';
+import { PROBEN } from '../src/gemeinsam/proben/index.js';
+import { amOrt, PLAN, STATIONEN } from '../src/gemeinsam/grundriss.js';
+import { aktionen } from '../src/gemeinsam/aktionen.js';
+import { griff, schreck, teurer, wucht, gesicht, feilGast, feilTun, verkauft } from '../src/gemeinsam/feilschen.js';
+import { Anfaenger } from './hilfe/roboter.mjs';
+import { teller } from './hilfe/teller.mjs';
+
+const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 / 30;
+/** Die Raststätte in der zweiten Schicht (in der ersten sind alle Hasenfüsse, und der Hummer kommt). fest.r: Steht dort eine Zahl, würfelt die Küche nur noch diese */
+function kueche(ort = 'ausfahrt', { n = 1, samen = 7, abend = 2 } = {}) {
+  const aus = [], fest = { r: null }, zf = zufall(samen), k = new Kueche({ r: () => fest.r ?? zf(), senden: (an, m) => aus.push(m) }); for (let i = 0; i < n; i++) k.beitreten('p' + i, 'Koch' + i, i);
+  k.einstellen({ ort, abend, stufe: 0 }); k.los([]); return { k, z: k.z, s: k.z.sp.p0, aus, fest, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
+}
+const laufe = (k, sek, bis = () => false) => { for (let i = 0; i < sek * 30 && k.z.phase === 'abend' && !bis(); i++) k.schritt(DT); };
+/** Ein Gast wartet auf sein Essen, und sonst kommt niemand mehr. figur: Wer er ist */
+function gast(x, figur = 'reisende_ohne_namen', platz = null) {
+  const { k, z } = x; let g; laufe(k, 90, () => (g = Object.values(z.gaeste).find((o) => o.zustand === 'wartet' && !o.feil && (!platz || o.platz === platz)))); assert.ok(g, 'niemand wartet'); k.plan.gast = 1e9; g.figur = figur; g.durst = false; delete g.wunsch; g.geduld = g.geduldMax = 1e4; return g;
+}
+/** Er hat seinen Teller vor sich und wird gleich zugreifen */
+function serviert(x, g, t = teller(g.gericht)) { x.s.hand = t; x.k.servieren(g, x.s); x.k.fragen = {}; if (g.feil) g.feil.frage = false; return g.feil; }
+const klack = (x, g) => feilTun(x.k, x.s, g.schiene && !g.sitzt ? g.platz : g.tisch, 'klack');
+
+test('Feilschen: Es gilt an allen acht Orten, nicht aber in den Versuchen', () => { for (const o of LEITER) assert.equal(regeln(o.id).feilschen, true, o.id); for (const p of Object.values(PROBEN)) assert.equal(regeln(p.id).feilschen, false, p.id); });
+test('Sagt niemand etwas, greift der Gast zu und zahlt, was auf dem Zettel steht; das Trinkgeld kommt später', () => {
+  const x = kueche(), g = gast(x), f = serviert(x, g), t0 = x.z.t; assert.equal(f.preis, GERICHTE[g.gericht].preis); assert.equal(griff(f, x.z.t), 0, 'erst schaut er'); laufe(x.k, 1.9); assert.ok(griff(f, x.z.t) > 0.3 && griff(f, x.z.t) < 0.9, 'dann greift er');
+  laufe(x.k, 9, () => x.e('verkauft').length); assert.deepEqual([x.e('verkauft')[0].n, x.e('verkauft')[0].klacks, x.z.geld], [GERICHTE[g.gericht].preis, 0, GERICHTE[g.gericht].preis]); assert.ok(x.z.t - t0 < 4.5, `${x.z.t - t0} s`); assert.equal(g.feil, undefined); assert.equal(g.gezahlt, GERICHTE[g.gericht].preis);
+  const vorher = x.z.geld; laufe(x.k, 60, () => x.e('zahlt').length); assert.ok(x.z.geld - vorher < 20, 'nur noch Trinkgeld, der Preis wird nicht zweimal bezahlt');
+});
+test('«Teurer!»: Der Preis steigt um zwei Fünftel, die Hand zuckt zurück, und der Gast erschrickt jedes Mal mehr', () => {
+  const x = kueche(), g = gast(x), f = serviert(x, g), id = g.platz; f.nerven = 9; Object.assign(x.s, { x: STATIONEN[id].x - 0.7, z: STATIONEN[id].z }); laufe(x.k, 2.2); const vor = griff(f, x.z.t); assert.ok(vor > 0.3);
+  const soll = teurer(x.z, f), a = aktionen(x.z, x.s, id)[0]; assert.deepEqual([a.a, a.text], ['klack', `Teurer! ${soll} Franken`], 'der Knopf sagt, was es dann kostet'); x.k.befehl('p0', { t: 'tun', z: id, a: 'klack' });
+  assert.equal(f.preis, soll); assert.equal(soll, Math.round(GERICHTE[g.gericht].preis * F.mal)); assert.equal(griff(f, x.z.t), 0); let letzter = schreck(f, x.z.t, F), stoss = letzter; assert.ok(letzter > 0);
+  for (let i = 0; i < 3; i++) { klack(x, g); const s = schreck(f, x.z.t, F); assert.ok(s - letzter > stoss - 0.01, `${i}: ${s - letzter} nach ${stoss}`); stoss = s - letzter; letzter = s; } assert.equal(f.preis, Math.round(GERICHTE[g.gericht].preis * F.mal ** 4)); laufe(x.k, 2); assert.ok(schreck(f, x.z.t, F) < letzter, 'mit der Zeit beruhigt er sich'); assert.equal(x.z.geld, 0);
+});
+test('Wer bis zum letzten Augenblick wartet, erschreckt ihn weniger', () => {
+  const stoss = (warten) => { const x = kueche(), g = gast(x), f = serviert(x, g); f.nerven = 1; laufe(x.k, 20, () => griff(f, x.z.t) >= warten); klack(x, g); return f.schreck; }; assert.ok(stoss(0.85) < stoss(0.2) * 0.75);
+});
+test('Zu viel: Die Musik setzt aus, er fällt um, und wer ihn liegen lässt, bekommt nichts', () => {
+  const x = kueche(), g = gast(x), f = serviert(x, g), teile = g.teller.teile.length, id = g.platz; f.nerven = 1; for (let i = 0; i < 12 && !f.faellt; i++) klack(x, g); assert.ok(f.faellt > x.z.t, 'zuerst ist es einen Augenblick lang still'); assert.equal(x.e('stille').length, 1); assert.equal(g.liegt > 0, false);
+  laufe(x.k, 3, () => f.liegt); assert.ok(g.liegt > 0); assert.equal(x.e('umgefallen').length, 1); assert.equal(f.preis, x.e('umgefallen')[0].preis); klack(x, g); assert.equal(x.e('klack').length, x.e('klack').at(-1).n, 'am Boden feilscht man nicht'); assert.equal(aktionen(x.z, Object.assign(x.s, { x: STATIONEN[id].x - 0.7, z: STATIONEN[id].z }), id)[0].a, 'wecken');
+  laufe(x.k, F.liegt + 1, () => x.e('heim').length); assert.equal(x.e('heim').length, 1); assert.equal(x.z.geld, 0); assert.equal(g.zustand, 'geht'); assert.equal(x.z.sterne, 10, 'einen Stern kostet das nicht'); assert.equal(x.z.gef[id].teller.teile.length, teile, 'der Teller steht noch da, für den Nächsten');
+});
+test('Wecken mit Sauce: Meist will er seinen Teller doch noch, manchmal weiss er den Preis nicht mehr, und manchmal zahlt er und meint, er habe schon gegessen', () => {
+  const nach = (r) => { const x = kueche(), g = gast(x), f = serviert(x, g), id = g.platz; f.nerven = 1; for (let i = 0; i < 12 && !f.faellt; i++) klack(x, g); laufe(x.k, 3, () => f.liegt); const preis = f.preis; feilTun(x.k, x.s, id, 'wecken'); assert.ok(f.liegt, 'gleich nach dem Aufprall schläft er noch'); laufe(x.k, F.ruht + 0.1); x.fest.r = r; feilTun(x.k, x.s, id, 'wecken'); assert.equal(f.liegt, 0); assert.equal(g.fleck.art, 'sauce'); laufe(x.k, 6, () => !g.feil || (!f.auf && !g.g)); return { x, g, f, preis, id }; };
+  { const { g, f, preis } = nach(0.9); assert.ok(g.feil); assert.equal(f.preis, preis, 'der Preis steht noch'); assert.equal(f.um, 1); }
+  { const { x, g, f, preis } = nach(F.satt + 0.05); assert.ok(g.feil && f.preis < preis, 'er weiss von nichts'); assert.equal(f.preis, GERICHTE[g.gericht].preis); assert.equal(x.e('vergessen').length, 1); }
+  { const { x, g, preis, id } = nach(F.satt / 2); assert.equal(g.feil, undefined); assert.equal(x.z.geld, preis); assert.equal(g.zustand, 'geht'); assert.ok(x.z.gef[id].teller?.teile.length, 'und der Teller steht noch da'); assert.deepEqual([x.e('verkauft')[0].satt, x.e('verkauft')[0].teller, x.e('verkauft').length], [true, true, 1]); }
+});
+test('Drei Mal ist genug: Danach geht er heim, auch wenn man ihn weckt', () => {
+  const x = kueche(), g = gast(x), f = serviert(x, g); x.fest.r = 0.9; for (let i = 0; i < F.genug; i++) { f.nerven = 0.2; klack(x, g); laufe(x.k, 3, () => f.liegt); laufe(x.k, F.ruht + 0.1); feilTun(x.k, x.s, g.platz, 'wecken'); laufe(x.k, 6, () => !g.feil || (!f.auf && !g.g)); } assert.equal(x.e('umgefallen').length, F.genug); assert.equal(x.e('heim').length, 1); assert.equal(x.z.geld, 0);
+});
+test('Je teurer der Teller, desto weiter fliegt er, und desto mehr Leute in der Schlange fallen mit', () => {
+  const kegel = (preis) => {
+    const x = kueche(), g = gast(x), f = serviert(x, g), [px, pz] = PLAN.SCHIENE.platz[g.platz], hinten = -Math.sin(PLAN.SCHIENE.blick); for (let i = 0; i < 6; i++) { const o = JSON.parse(JSON.stringify(g)); delete o.feil; Object.assign(o, { id: 'q' + i, zustand: 'ansteht', teller: null, platz: null, warten: 1e9, x: px + hinten * (0.95 + i * 0.8), z: pz + (i % 2) * 0.1, w: PLAN.SCHIENE.blick, liegt: 0 }); x.z.gaeste[o.id] = o; }
+    f.grund = preis; f.mal = 1; f.preis = preis; f.nerven = 0.1; const alt = F.mal; klack(x, g); assert.equal(alt, F.mal); const wo = g.x; laufe(x.k, 4, () => x.e('umgefallen').length); const n = x.e('umgefallen')[0].n; laufe(x.k, 2); return { n, gefallen: x.e('kegel').length, weit: Math.abs(g.x - wo), still: x.e('stille')[0].dauer };
+  };
+  const wenig = kegel(9), viel = kegel(90); assert.ok(viel.n >= 4 && viel.n > wenig.n + 2, `${wenig.n} und ${viel.n}`); assert.ok(viel.gefallen >= 4); assert.ok(viel.weit > wenig.weit + 0.4, `${wenig.weit} m und ${viel.weit} m`); assert.ok(viel.still > wenig.still * 2); assert.equal(wucht(5, F), 0); assert.equal(wucht(500, F), 1);
+});
+test('Fällt einer um, kauft vor Schreck, wer gerade daneben vor seinem Teller steht: zum Doppelten, sofort', () => {
+  const x = kueche('ausfahrt', { abend: 2 }), a = gast(x); x.k.plan.gast = 0; let b; laufe(x.k, 120, () => (b = Object.values(x.z.gaeste).find((o) => o !== a && o.zustand === 'wartet' && !o.feil))); assert.ok(b, 'zwei Gäste'); x.k.plan.gast = 1e9; for (const g of [a, b]) Object.assign(g, { figur: 'x', durst: false, geduld: 1e4, geduldMax: 1e4 }); serviert(x, a); const f = serviert(x, b); f.seit = x.z.t + 50; const preis = f.preis;
+  a.feil.nerven = 0.1; klack(x, a); laufe(x.k, 3, () => x.e('verkauft').length); const v = x.e('verkauft')[0]; assert.deepEqual([v.g, v.n, v.mal], [b.id, preis * F.panik, F.panik]); assert.ok(b.panisch);
+});
+test('Kinder haben zwei Franken vierzig, und fallen nie um', () => {
+  const x = kueche(), g = gast(x, F.kinder[0]), f = serviert(x, g); klack(x, g); assert.equal(f.preis, F.taschengeld); for (let i = 0; i < 9; i++) klack(x, g); assert.equal(f.faellt, 0); laufe(x.k, 4, () => x.e('verkauft').length); assert.equal(x.e('verkauft')[0].n, F.taschengeld);
+});
+test('Kurz vor Ladenschluss zählt jedes «Teurer!» doppelt', () => {
+  const x = kueche(), g = gast(x), f = serviert(x, g); x.z.t = 1e4; Object.assign(f, { seit: x.z.t + 0.4, nerven: 9 }); laufe(x.k, 0.1); assert.equal(x.e('ladenschluss').length, 1); klack(x, g); assert.equal(f.preis, Math.round(GERICHTE[g.gericht].preis * F.mal ** 2));
+});
+test('Die einen sehen einem alles an, die andern gar nichts, und jeder hat jeden Tag etwa dieselben Nerven', () => {
+  assert.ok(!F.stein.some((s) => F.mimose.includes(s)), 'niemand ist beides'); assert.equal(gesicht(F.stein[0], F), 'stein'); assert.equal(gesicht(F.mimose[0], F), 'mimose'); assert.equal(gesicht('sonst wer', F), null); for (const k of F.kinder) assert.equal(gesicht(k, F), null, k);
+  const n = (figur, samen) => { const x = kueche('ausfahrt', { samen }), g = gast(x, figur); return serviert(x, g).nerven; }; for (const figur of ['camper', 'mantelmutter', 'chauffeur']) { const l = [3, 5, 8, 13].map((s) => n(figur, s)); assert.ok(Math.max(...l) - Math.min(...l) <= 0.21, `${figur}: ${l}`); }
+});
+test('Eine gute Ausrede macht aus der Panne eine Spezialität, eine schlechte erschreckt ihn', () => {
+  for (const gut of [true, false]) { const x = kueche(), g = gast(x); x.s.hand = teller(g.gericht, { braun: 2.4, sauce: false }); x.k.servieren(g, x.s); const q = x.k.fragen.p0; assert.ok(q && g.feil.frage, 'erst will er etwas wissen'); const preis = g.feil.preis; laufe(x.k, 1); assert.equal(griff(g.feil, x.z.t), 0, 'solange greift er nicht'); x.k.befehl('p0', { t: 'name', i: gut ? q.richtig : (q.richtig + 1) % 3 }); assert.equal(g.feil.frage, false); if (gut) { assert.ok(g.feil.preis > preis); assert.equal(g.feil.schreck, 0); } else assert.ok(schreck(g.feil, x.z.t, F) > 15); }
+});
+test('Am Tisch und mit der Glocke wird genauso gefeilscht', () => {
+  for (const ort of ['ochsen', 'huette', 'chilbi', 'mensa', 'zug', FINALE]) {
+    const x = kueche(ort, { abend: 1 }); let g; laufe(x.k, 150, () => { for (const o of Object.values(x.z.gaeste)) if (o.zustand === 'bestellen') x.k.bestellen(o, x.s); return (g = Object.values(x.z.gaeste).find((o) => o.zustand === 'wartet' && !o.fest && !o.dienst && GERICHTE[o.gericht] !== undefined || (o.zustand === 'wartet' && !o.dienst && !['fondue', 'tomatensuppe', 'schoggitorte'].includes(o.gericht)))); });
+    assert.ok(g, ort); amOrt(ort); const st = STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch]; assert.ok(st, ort); x.k.plan.gast = 1e9; Object.assign(g, { durst: false, geduld: 1e4, geduldMax: 1e4 }); g.teller = { art: 'teller', teile: [], sauce: [], gruen: [], salz: 0 }; g.zustand = 'schaut'; g.makel = []; g.kellner = 'p0';
+    x.s.hand = teller(g.gericht); x.k.servieren(g, x.s); x.k.fragen = {}; if (!g.feil) continue; g.feil.frage = false; g.feil.nerven = 5; const id = g.schiene && !g.sitzt ? g.platz : g.tisch, preis = g.feil.preis; assert.equal(feilGast(x.z, id), g, ort); feilTun(x.k, x.s, id, 'klack'); if (!g.feil.kind) assert.ok(g.feil.preis > preis, ort); laufe(x.k, 12, () => x.e('verkauft').length); assert.equal(x.e('verkauft').length, 1, ort); assert.equal(x.z.phase, 'abend');
+  }
+  amOrt(FINALE);
+});
+test('Wer nie etwas sagt, verdient am wenigsten, wer es übertreibt, kaum mehr; frech lohnt sich, und es fällt öfter jemand um', () => {
+  // Drei Köche mit denselben Händen. scheu: sagt nie «Teurer!». frech: bis es zittert. gierig: immer weiter
+  const schicht = (art, samen) => {
+    const k = new Kueche({ r: zufall(samen * 977 + 11), senden: (an, m) => { if (m.t === 'e' && m.e === 'umgefallen') um++; } }); let um = 0, t = 0; k.beitreten('a', 'A', 0); k.einstellen({ stufe: 2 }); k.los([]); const R = new Anfaenger(k, 'a'), z = k.z;
+    while (z.phase === 'abend' && t < 700) { t += DT; R.schritt(DT); k.schritt(DT); if (art !== 'scheu') for (const g of Object.values(z.gaeste)) { const f = g.feil; if (!f || f.frage || f.faellt || f.auf) continue; const id = g.schiene && !g.sitzt ? g.platz : g.tisch; if (f.liegt) feilTun(k, z.sp.a, id, 'wecken'); else if (art === 'gierig' ? griff(f, z.t) > 0.05 : griff(f, z.t) > 0.55 && schreck(f, z.t, F) < 70 && !(f.um && f.n > 1)) feilTun(k, z.sp.a, id, 'klack'); } }
+    return { geld: z.geld, um };
+  }, summe = (art) => [1, 2, 3].map((s) => schicht(art, s)).reduce((a, b) => ({ geld: a.geld + b.geld, um: a.um + b.um })), scheu = summe('scheu'), frech = summe('frech'), gierig = summe('gierig');
+  assert.ok(frech.geld > scheu.geld * 1.4, `frech ${frech.geld}, scheu ${scheu.geld}`); assert.ok(gierig.geld < frech.geld * 0.7, `gierig ${gierig.geld}, frech ${frech.geld}`); assert.equal(scheu.um, 0); assert.ok(frech.um >= 3, `${frech.um} umgefallen`);
+});

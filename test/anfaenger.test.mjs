@@ -23,7 +23,8 @@ test('Beim Anrichten geht nie ein Stern verloren, erst wenn der Gast den Teller 
   z.gef.pass1.teller = { art: 'teller', teile: [steak, ...kohle], sauce: [], salz: 0, gruen: [] }; Object.assign(s, { raum: 'k', x: 3.7, z: 0.2 });      // zwei Pannen: verbrannt und ohne Sauce
   k.befehl('a', { t: 'mini', an: true, z: 'pass1' }); assert.equal(s.mini, 'pass1'); lauf(k, 20); k.befehl('a', { t: 'mini', an: false, fertig: true }); lauf(k, 5); assert.equal(e('stern').length, 0, 'anrichten kostet nichts'); assert.equal(z.sterne, 10);
   s.hand = z.gef.pass1.teller; z.gef.pass1.teller = null; k.servieren(g, s); let wann = null; lauf(k, 40, (t) => { if (wann === null && e('stern').length) { wann = t; assert.equal(g.zustand, 'isst', 'er hat den Teller gesehen und isst gerade'); } });
-  assert.equal(e('stern').length, 1, 'und genau einmal'); assert.ok(wann < 12, `Urteil nach ${wann} s`); const m = e('stern')[0]; assert.equal(m.n, -1); assert.match(m.warum, new RegExp(`^Tisch ${nr} hat es gemerkt: Kartoffel verbrannt, ohne Sauce$`));
+  assert.equal(e('stern').length, 1, 'und genau einmal'); assert.ok(wann < 16, `Urteil nach ${wann} s`);      // erst greift er zu und zahlt (feilschen.js), dann schmeckt er es
+  const m = e('stern')[0]; assert.equal(m.n, -1); assert.match(m.warum, new RegExp(`^Tisch ${nr} hat es gemerkt: Kartoffel verbrannt, ohne Sauce$`));
 });
 test('Wer bestellen will, meldet sich auch in der Küche, bevor er geht; ohne Bestellung kostet es nur einen halben Stern', () => {
   for (const bestellt of [false, true]) {

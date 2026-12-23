@@ -58,7 +58,7 @@ test('Kaufen: Am Fach, mit genug Geld, jedes Gerät einmal; danach steht es dort
   k.befehl('a', { t: 'kaufen', was: 'spender' }); assert.deepEqual([z.besitz, z.kasse, z.lager.spender], [['wecker', 'spender'], 60, 'fach'], 'in der Liste geht es von überall aus');
   for (const was of ['mixer', '06', '__proto__', 'constructor', null, 7]) k.befehl('a', { t: 'kaufen', was }); assert.deepEqual(z.besitz, ['wecker', 'spender']);
 });
-test('Kaufen: Geplante und geheime Fächer bieten nichts an', () => { const { k, a } = halle({ kasse: 9999 }); for (const id of ['regal3', 'regal4', 'regal5', 'regal6', 'feld2', 'feld3', 'feld4', 'feld5', 'feld6']) assert.deepEqual(texte(k, a, id), [], id); });
+test('Kaufen: Geplante und geheime Fächer bieten nichts an', () => { const { k, a } = halle({ kasse: 9999 }); for (const id of ['regal3', 'regal6', 'feld2', 'feld3', 'feld4', 'feld5', 'feld6']) assert.deepEqual(texte(k, a, id), [], id); for (const id of ['regal4', 'regal5']) assert.equal(texte(k, a, id).length, 1, id + ': darunter steht noch nichts'); });
 test('Zwei Fächer übereinander: Wer hinunterschaut, meint zuerst das untere', () => {
   const { k, z, a } = halle({ besitz: ['wecker', 'schneider'] }); hin(k, a, 'regal1'); a.n = -0.1; assert.equal(aktionen(z, a, 'regal1')[0].a, 'nehmen:wecker'); a.n = -0.7; assert.equal(aktionen(z, a, 'regal1')[0].a, 'nehmen:schneider');
 });
@@ -84,7 +84,7 @@ test('Laden: Was auf dem Wagen steht oder am Boden liegt, holt man am Fach zurü
 test('Ladeliste: kann alles auch ohne Laufen, und zeigt dieselbe Ladung', () => {
   const { k, z, a, b, e } = halle({ n: 2, besitz: ALLE, wo: { stufe: 1 } }), an = (was, x = true, wer = 'a') => k.befehl(wer, { t: 'laden', was, an: x });
   an('spender'); an('wecker'); assert.deepEqual([z.lager.spender, z.lager.wecker], [0, 1]); an('fritteuse'); assert.equal(z.lager.fritteuse, 'fach'); assert.equal(e('passtNicht').length, 1); an('spender', false); assert.equal(z.lager.spender, 'fach');
-  k.befehl('a', { t: 'ziel', stufe: F1 }); for (const g of ALLE) an(g); assert.equal(geladen(z).length, 3); assert.equal(e('wagenVoll').length, 2);
+  k.befehl('a', { t: 'ziel', stufe: F1 }); for (const g of ALLE) an(g); assert.equal(geladen(z).length, 3); assert.equal(e('wagenVoll').length, ALLE.length - 3);
   const g = ALLE.find((x) => z.lager[x] === 'fach'); tu(k, b, FACHSTATION(g), 'nehmen:' + g); an(geladen(z)[0], false); an(g); assert.equal(z.lager[g], 'weg', 'was ein Kollege in den Händen hat, nimmt ihm die Liste nicht weg'); an(g, true, 'b'); assert.equal(b.hand, null); assert.ok(Number.isInteger(z.lager[g]), 'er selbst darf');
   for (const was of ['mixer', '__proto__', null, 3]) an(was); assert.deepEqual(Object.keys(z.lager).sort(), [...ALLE].sort());
 });
