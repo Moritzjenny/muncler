@@ -4,6 +4,7 @@
 // Was der Browser dazu zeigt und tut, steht in src/spiel/proben/. Ein Versuch, der nicht zündet, wird mit seinen Dateien wieder gelöscht.
 import { SCHWAMM } from './schwamm.js';
 import { SCHNITZEL } from './schnitzel.js';
+import { AUSREDE } from './ausrede.js';
 
 /** Alle Versuche, in der Reihenfolge, in der sie an der Tafel hängen */
-export const PROBEN = [SCHWAMM, SCHNITZEL];
+export const PROBEN = [SCHWAMM, SCHNITZEL, AUSREDE];
