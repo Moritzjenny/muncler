@@ -9,7 +9,9 @@ const VERHAELTNIS = 1.45, AB = 0.1;      // AB: so viel muss auf dem Spiel stehe
 export class Eckbild {
   constructor(welt) { this.welt = welt; this.an = null; this.kamera = new PerspectiveCamera(50, VERHAELTNIS, 0.05, 60); this.hin = new Vector3(); this.merke = []; }
   /** Der Raum, der dafür mitlaufen muss, obwohl man ihn von hier aus nicht sieht (Orte ohne Durchreiche) */
-  get raum() { return this.an?.fern || null; }
+  get raum() { return this.an?.fern || (this.versatz('s') !== null ? 's' : null); }
+  /** hinaus: Man steht in der Küche und schaut im kleinen Bild von der Seite der Gäste her auf die Durchreiche. Alle stehen dann so weit verschoben, wie man sie durch die Öffnung sieht, auch wer dort eigentlich hinter der Wand verschwände */
+  versatz(raum) { return this.an?.hinaus && raum === 's' && this.welt.raum === 'k' && PLAN.DURCH ? PLAN.DURCH.d : null; }
   /** Sieht man es ohnehin? In einem Minispiel schaut man aufs Brett */
   gesehen(id, f = this.welt.gaeste.get(id)) { const w = this.welt; if (!f?.visible || w.mini) return false; f.kopf.getWorldPosition(v); const p = w.schirm(v.x, v.y, v.z); return !!p && p.x > 60 && p.x < w.b - 60 && p.y > 10 && p.y < w.h - 40; }
   /** Ein Gast tut gleich etwas, das alle sehen sollen. id: welcher, dauer: so lange (Sekunden), weit: so viele Grad mehr sieht man (wer ausholt, hat die Hand über dem Kopf), mit: Er geht, und die Kamera geht vor ihm her */
@@ -28,7 +30,7 @@ export class Eckbild {
   rahmen(text) { if (!this.kasten) { this.kasten = E('div'); this.kasten.id = 'eckbild'; this.kasten.append((this.schrift = E('b'))); document.getElementById('schirm').append(this.kasten); } this.schrift.textContent = text; this.kasten.classList.remove('ek-um'); const [eck, q] = ['eck', 'hinweis'].map((i) => document.getElementById(i).getBoundingClientRect()), flach = innerHeight <= 520 && innerWidth > innerHeight; this.kasten.style.right = flach ? `${Math.round(innerWidth - eck.left + 10)}px` : ''; this.kasten.style.top = `${Math.round(flach ? 52 : Math.max(eck.bottom + 10, q.height && q.top < eck.bottom + 40 ? q.bottom + 8 : 0))}px`; this.kasten.hidden = false; const r = this.kasten.getBoundingClientRect(), k = this.kasten.clientLeft; this.ort = { x: r.left + k, y: r.top + k, b: this.kasten.clientWidth, h: this.kasten.clientHeight - this.schrift.offsetHeight }; }
   schritt(dt) {
     const e = this.an; if (!e) return; const w = this.welt, f = (e.koch ? w.figuren : w.gaeste).get(e.g); if (!f || w.zeit > e.bis || w.raum === e.fern || w.fremdSicht) { this.weg(); return; }
-    if (e.um && w.zeit > e.um + 0.3 && this.gesehen(e.g)) e.bis = Math.min(e.bis, w.zeit + 0.2); e.u = Math.min(1, e.u + dt * 7); this.kasten.style.transform = `scale(${(0.6 + 0.4 * weich(e.u)).toFixed(3)})`; this.kasten.style.opacity = e.u.toFixed(2); if (e.koch) { this.mitlaufen(f, e, dt); return; }
+    if (e.um && w.zeit > e.um + 0.3 && this.gesehen(e.g)) e.bis = Math.min(e.bis, w.zeit + 0.2); e.u = Math.min(1, e.u + dt * 7); this.kasten.style.transform = `scale(${(0.6 + 0.4 * weich(e.u)).toFixed(3)})`; this.kasten.style.opacity = e.u.toFixed(2); if (e.koch) { this.mitlaufen(f, e, dt); return; } if (e.blick) { e.w ??= f.w; e.blick(this.kamera); return; }      // blick: eine eigene Kamera (haubenbild.js)
     // Die Kamera steht schräg neben ihm: So sieht man ihn der Länge nach umfallen. An der Durchreiche schaut sie durch die Öffnung hinaus
     if (e.w === null) {
       e.w = f.w; const p = f.position, o = this.standort(f, e.fern, e.mit ? 1.5 : undefined); e.s = o.s; this.kamera.position.set(o.x, 1.5, o.z); this.hin.set(p.x, 0.85 + e.weit * 0.017, p.z);
@@ -57,8 +59,9 @@ export class Eckbild {
   /** Die Bühne mit einer anderen Kamera in ein Rechteck der Leinwand (Punkte von links oben). fern: ein anderer Raum als der, in dem man steht */
   malen(kamera, fern, x, y, b, h) {
     const w = this.welt, r = w.r, S = w.szene, alt = w.raum, M = this.merke; M.length = 0;
+    const D = this.versatz('s') !== null ? PLAN.DURCH : null, G = w.raeume.s, K = w.raeume.k; if (D) { G.position[D.a] = D.d; G.visible = true; K.visible = false; for (const c of S.children) if (c.imEck && !c.visible) { M.push(c); c.visible = true; } }
     if (fern) { for (const c of S.children) if (!c.isLight) { const soll = c === w.raeume[fern] || !!c.imEck; if (c.visible !== soll) { M.push(c); c.visible = soll; } } w.raum = fern; w.licht(); }
     const schatten = r.shadowMap.autoUpdate, pfeil = w.pfeil.visible, ring = w.ring.visible; r.shadowMap.autoUpdate = false; w.pfeil.visible = w.ring.visible = false; r.setScissorTest(true); r.setScissor(x, w.h - y - h, b, h); r.setViewport(x, w.h - y - h, b, h); r.render(S, kamera);
-    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; w.pfeil.visible = pfeil; w.ring.visible = ring; if (fern) { for (const c of M) c.visible = !c.visible; w.raum = alt; w.licht(); }
+    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; if (D) { G.position[D.a] = 0; G.visible = false; K.visible = true; } w.pfeil.visible = pfeil; w.ring.visible = ring; for (const c of M) c.visible = !c.visible; if (fern) { w.raum = alt; w.licht(); }
   }
 }

@@ -189,6 +189,32 @@ export const BRENNER = {
   zeile: { bringt: [(T) => `Koch brennt, ${T.was} pünktlich.`, (T) => `«Ist das der Koch oder das Dessert?» ${T.gast} nahm beides.`], sonst: [(T) => `${T.koch} am Tisch flambiert. Die Gäste verlangen Nachschlag.`, (T) => `Mütze brennt, Publikum tobt. ${T.koch}: «Das muss so.»`] },
 };
 
+// ---------- Die Silberhaube (haube.js) ----------
+// Ein Koch serviert sich selber. steigt: So lange klettert er auf den Tresen, zuerst: so viel später schaut der Gast davor, kommt: alle so viele Sekunden (von … bis) einer mehr, höchstens so viele zusammen.
+// greift: Nach so vielen Sekunden (von … bis, niemand weiss es vorher) hebt der Gast die Hand; kennt: Hat er den Koch schon einmal gesehen, geht es um so viel schneller. hand: So lange braucht sie bis zum Knauf,
+// gnade: So viel zu spät darf ein «BUH!» noch ankommen (die Leitung braucht auch ihre Zeit). geld: So viel lässt jeder fallen, gemessen am Durchschnitt der Karte: der Erste allein, und dazu für jeden, der noch zuschaut.
+// faellt, reihe: Der Erste fällt so viel später um, die andern der Reihe nach. liegt: so lange, wirft: so weit. steht: So lange steht der Koch mit offenen Armen da, dann kommt die Haube wieder herunter.
+// starrt: So lange schauen ihn alle an, wenn er aufgedeckt wird, purzelt: so lange liegt er danach. weniger: So viel seiner Geduld verliert der Gast dabei. heim: So lange rollt die Haube zurück auf den Wagen,
+// boden: So lange lässt sie sich bitten, wenn sie irgendwo am Boden liegt. reihen, abstand: In so weiten Bögen stehen die Neugierigen, und so weit auseinander. tempo: so eilig haben sie es
+// bleibt: Berghütte: So lange bleibt an der Ausgabe stehen, wer bestellt hat, wenn der Koch vor ihm die Haube trägt
+// vorbei: Schaut drinnen schon jeder, kommen Leute von draussen hereingerannt (tempo), bis so viele davorstehen (bis). Sie schauen, lassen Kleingeld fallen wie alle und gehen wieder
+export const HAUBE = {
+  steigt: 0.7, zuerst: 0.5, kommt: [0.8, 1.7], hoechstens: 6, greift: [4.5, 11], kennt: 0.6, hand: 1.1, gnade: 0.15, geld: [0.25, 0.25], faellt: 0.1, reihe: 0.15, liegt: 2.4, wirft: 1.8, steht: 2.3,
+  starrt: 1.5, purzelt: 1.6, weniger: 0.2, heim: 2.8, boden: 20, reihen: [0.95, 1.3, 1.65, 2], abstand: 0.44, tempo: 2.1, bleibt: 6,
+  vorbei: { bis: 5, tempo: 3.2, sagt: ['Da stehen Leute! Da muss etwas sein.', 'Ich wollte nur aufs WC. Was ist das?', 'Ich bin nur auf der Durchreise. Was gibt es?', 'Von draussen sah es gratis aus.', 'Lasst mich auch schauen!'], geht: ['Und ich wollte nur aufs WC.', 'Das glaubt mir daheim niemand.', 'Ich komme wieder. Mit Kissen.', 'Wo wollte ich eigentlich hin?'], verpasst: ['Habe ich etwas verpasst?', 'Warum liegen hier alle?', 'Falsche Tür. Entschuldigung.'] },
+  vorne: ['Was ist denn da drin?', 'Das habe ich nicht bestellt. Aber ich will es.', 'Bewegt sich das?', 'Es hat geblinzelt.', 'Endlich. Eine anständige Portion.', 'Guten Tag. Sind Sie das Essen?'],
+  kommtSagt: ['Was gibt es da?', 'Das nehme ich auch.', 'Es atmet!', 'Riecht nach Koch.', 'Pst. Es hört uns.', 'Ich tippe auf Braten.', 'Ist das der Hummer?', 'Bei mir daheim ist das kleiner.', 'Lassen Sie mich durch, ich bin hungrig.', 'Hat es eben gekichert?'],
+  stammSagt: ['Dafür stehe ich auf. Zum ersten Mal seit 1987.', 'Halt meine Karten. Und nicht schauen!', 'Rück mal, ich sehe nichts.', 'Das gab es unter dem alten Wirt nie.'],
+  bleibtSagt: ['Und was ist DAS?', 'Ist das für mich?', 'Ich warte noch kurz.'],
+  greiftSagt: ['Nur ein kleiner Blick …', 'Ich halte das nicht mehr aus …', 'Es schaut ja niemand …', 'Ich mache das jetzt auf …'],
+  aufSagt: ['Oh. Nur Personal.', 'Zurück in die Küche damit.', 'Ist der überhaupt durch?', 'Den habe ich nicht bestellt.', 'Gibt es den auch ohne Schürze?', 'Auf dem Bild war er grösser.'],
+  kenntVorher: ['Ach. Der schon wieder.', 'Ich weiss, was da drin ist.', 'Soll ich so tun, als wäre ich überrascht?'], kenntSagt: ['Den kenne ich schon.', 'Den kenne ich schon. Trotzdem schön.', 'Buh, ja. Und mein Essen?'],
+  kindSagt: ['NOCHMAL!', 'Nochmal! Nochmal!', 'Noch höher!', 'Darf ich auch drunter?'], wieder: ['Genau das nehme ich.', 'Mein Herz! … Nochmal.', 'Einpacken, bitte.', 'So frisch bekommt man das sonst nirgends.', 'Fünf Sterne. Und einen Stuhl.', 'Ich hatte die Suppe.'],
+  rufe: ['Die kennen dich schon.', 'Einer.', 'Zwei auf einen Schreck!', 'Drei auf einen Schreck!', 'Vier auf einen Schreck!', 'Fünf auf einen Schreck!', 'Alle sechs auf einen Schreck!'],      // so viele liegen
+  // Schlagzeile, wenn so viele auf einmal umgefallen sind. T: { koch, gast, n, geld }
+  zeileAb: 5, zeilen: [(T) => `Überraschungsgang: ${T.koch} serviert sich selber, ${T.n} Gäste gehen zu Boden.`, (T) => `«Das Beste an der Karte war der Koch»: ${T.gast} und ${T.n - 1} andere wieder bei Bewusstsein.`, (T) => `${T.n} Gäste fallen um, ${T.geld} Franken Kleingeld bleiben liegen. Bestellt hatte das niemand.`],
+};
+
 // ---------- Kochen ----------
 export const HERD = {
   kern: 6400,            // Sekunden bis durch = kern × Dicke² (Dicke in Metern, siehe form.js)
@@ -249,6 +275,7 @@ export const GERAETE = {
   hobel: { name: 'Trüffelhobel', preis: 180, lohnt: true, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
   brenner: { name: 'Flambierbrenner', preis: 520, lohnt: true, text: 'Flambiert jeden Teller, bis der Preis stimmt.', macke: 'Unterscheidet nicht zwischen Dessert und Personal.' },
   muehle: { name: 'Pfeffermühle', preis: 320, lohnt: true, text: '1,60 Meter Nussbaum. Der Gast sagt, wann genug ist.', macke: 'Er sagt es nie.' },
+  haube: { name: 'Silberhaube', preis: 160, lohnt: true, text: 'Darunter passt genau ein Koch.', macke: 'Früher oder später schaut einer nach.' },
   wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
   spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
   schneider: { name: 'Schneidemaschine', preis: 380, lohnt: true, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
@@ -428,6 +455,7 @@ export const TITEL = {
   serviert: { titel: 'Oberkellner', text: (n) => `${n} Teller serviert`, mal: 4.5 },
   boden: { titel: 'Fünf-Sekunden-Regel', text: (n) => `${n}× etwas vom Boden aufgehoben`, mal: 2.5 },
   hummer: { titel: 'Hummerflüsterer', text: (n) => `${n}× den Hummer überredet`, mal: 0.9 },
+  selber: { titel: 'Der Überraschungsgang', text: (n) => (n > 1 ? `${n}× sich selber serviert` : 'Sich selber serviert, mit Petersilie'), mal: 1.5 },
   weg: { titel: 'Marathonkoch', text: (n) => `${(n / 1000).toFixed(1).replace('.', ',')} km gelaufen`, mal: 750 },
   plagt: { titel: 'Plagegeist', text: (n) => (n > 1 ? `${n} Streiche gespielt` : 'Einen Streich gespielt, einen guten'), mal: 2.4 },
   gebrannt: { titel: 'Flambé des Hauses', text: (n) => (n > 1 ? `${n}× gebrannt und trotzdem weitergekocht` : 'Einmal gebrannt, schön gleichmässig'), mal: 1.5 },

@@ -14,6 +14,7 @@ import { hatGeraet } from './aktionen.js';
 import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
 import { flammMal, hatBrenner, schwarzGilt } from './brenner.js';
 import { pfefferMal } from './muehle.js';
+import { haubeLockt } from './haube.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
 const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - a) * u;
@@ -23,8 +24,8 @@ const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - 
 export const hatHummer = (z) => regeln(z.ort).feilschen && (!!z.leih || regeln(z.ort).hummer || hatGeraet(z, 'kiste'));      // ohne Feilschen (in den Versuchen) wüsste niemand, was er mit ihm soll
 /** Wo er wohnt: in seiner Kiste oder, in der Muncler Cuisine, im Becken */
 export const hummerHeim = () => (STATIONEN.becken ? 'becken' : 'luxus');
-/** Steht der goldene Wagen heute da? Für den Hummer (wo er nicht im Becken wohnt) und für alles, was sonst daran hängt */
-export const wagenSteht = (z) => (hatHummer(z) && hummerHeim() === 'luxus') || hatBrenner(z);
+/** Steht der goldene Wagen heute da? Für den Hummer (wo er nicht im Becken wohnt) und für alles, was sonst daran hängt oder darauf steht (Flambierbrenner, Silberhaube) */
+export const wagenSteht = (z) => (hatHummer(z) && hummerHeim() === 'luxus') || hatBrenner(z) || hatGeraet(z, 'haube');
 /** Sitzt er gerade daheim? */
 export const hummerDaheim = (z) => !z.hummer.los && !z.hummer.getragen && !z.hummer.an && !(z.hummer.kiste > 0);
 const menge = (l) => l.reduce((a, t) => a + koerper(t).anteil, 0);
@@ -44,8 +45,9 @@ export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l
 const aufzaehlen = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0] || '');
 /** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
 export function heuteAuch(z) { const l = [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer', hatGeraet(z, 'muehle') && 'frischem Pfeffer'].filter(Boolean); return !regeln(z.ort).feilschen ? '' : [l.length && 'mit ' + aufzaehlen(l), hatBrenner(z) && 'flambiert'].filter(Boolean).join(', '); }
-/** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, als, bis }. null: Dort bringt es nichts */
+/** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, als, bis }, oder als ganzer Satz: { sagt, bis }. null: Dort bringt es nichts */
 export function lockt(ort, geraet) {
+  if (geraet === 'haube') return haubeLockt(ort);
   const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : geraet === 'brenner' ? D.BRENNER.mal : geraet === 'muehle' ? D.LUXUS.muehle.hoechstens : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;
   const g = gerichteVon(ort).filter((x) => D.GERICHTE[x].ab <= 1 && (geraet !== 'hobel' || D.GERICHTE[x].teile.some((t) => t.z === 'kartoffel' || t.z === 'roesti'))).sort((a, b) => D.GERICHTE[a].preis - D.GERICHTE[b].preis)[0]; if (!g) return null;
   return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, als: `${D.GERICHTE[g].name} ${geraet === 'brenner' ? 'flambiert' : { kiste: 'mit Hummer', muehle: 'mit Pfeffer' }[geraet] || 'mit Trüffel'}`, bis: Math.round(D.GERICHTE[g].preis * mal) };

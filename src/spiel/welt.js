@@ -27,6 +27,7 @@ import { Brennerbild } from './brennerbild.js';
 import { brennerDing } from './flammen.js';
 import { Muehlenbild, muehleBild } from './muehlenbild.js';
 import { traegtMuehle } from '../gemeinsam/muehle.js';
+import { Haubenbild, KLEIN } from './haubenbild.js';
 import { HERD, WEIN, STREICH, ZUTATEN, GAR, KRITIKER } from '../gemeinsam/daten.js';
 import * as G from './geraete.js';
 import { Haende, HALTEN } from './haende.js';
@@ -49,9 +50,9 @@ const TRAGEN = [-0.12, -0.46, -0.8];
 // Ich-Sicht: wo das Getragene im Bild ist (rechts, unten, nach vorne)
 const HAND = { kaffee: [0.17, -0.21, -0.56], bier: [0.18, -0.25, -0.56], stuecke: [0.15, -0.2, -0.56], teller: [0.13, -0.225, -0.56], loescher: [0.24, -0.16, -0.6], mopp: [0.27, -0.02, -0.7], wein: [0.21, -0.17, -0.62], hummer: [0.2, -0.2, -0.56], scherben: [0.15, -0.21, -0.56], sack: [0, -0.33, -0.62], schale: [0, -0.222, -0.67], tablett: [0, -0.235, -0.68],
   caquelon: [0.05, -0.25, -0.66], scheit: [0, -0.27, -0.62],      // Berghütte
-  wecker: [0.17, -0.235, -0.56], spender: [0.17, -0.27, -0.58], hobel: [0.17, -0.2, -0.56], brenner: [0.2, -0.215, -0.56], kiste: [0, -0.31, -0.64], schneider: [0, -0.33, -0.66], fritteuse: [0, -0.34, -0.66], spueler: [0, -0.5, -0.78] };      // Lagerhalle: die Geräte
+  wecker: [0.17, -0.235, -0.56], spender: [0.17, -0.27, -0.58], hobel: [0.17, -0.2, -0.56], brenner: [0.2, -0.215, -0.56], kiste: [0, -0.31, -0.64], haube: [0, -0.16, -0.8], schneider: [0, -0.33, -0.66], fritteuse: [0, -0.34, -0.66], spueler: [0, -0.5, -0.78] };      // Lagerhalle: die Geräte
 /** Ich-Sicht: Was man mit beiden Händen hält, bleibt auch im Hochformat zwischen ihnen. GROSS: so gross ist es im Bild (sonst 0.62) */
-const BEIDE = new Set(['schale', 'tablett', 'caquelon', 'scheit', 'schneider', 'fritteuse', 'spueler', 'kiste']), GROSS = { wein: 0.8, kaffee: 0.9, bier: 0.9, wecker: 0.74, spender: 0.7 };
+const BEIDE = new Set(['schale', 'tablett', 'caquelon', 'scheit', 'schneider', 'fritteuse', 'spueler', 'kiste', 'haube']), GROSS = { wein: 0.8, kaffee: 0.9, bier: 0.9, wecker: 0.74, spender: 0.7 };
 
 const QA = new Quaternion(), QB = new Quaternion(), EU = new Euler();
 /** Ich-Sicht: Die Flasche steht fest in der Faust (HALTEN.wein in haende.js). Dreht sich die Hand nach innen (kipp), dreht sie sich starr mit */
@@ -72,6 +73,7 @@ export function dingBild(ding) {
   else if (ding.art === 'scheit') { const o = scheite(ding.n); o.position.y = -0.05; g.add(o); }      // Berghütte
   else if (ding.art === 'brenner') g.add(brennerDing());      // Flambierbrenner
   else if (ding.art === 'geraet') { const o = G.geraetBild(ding.was); o.position.set(0, -0.12, G.GERAETETIEFE[ding.was] - 0.1); g.add(o); g.userData.anziehen = o.userData.anziehen; }      // Lagerhalle: ein Küchengerät
+  else if (ding.art === 'haube') { const o = G.geraetBild('haube'); o.scale.setScalar(KLEIN); o.position.set(0, -0.14, 0.13); g.add(o); }      // die Silberhaube (haubenbild.js)
   festDing(ding, g);      // Hochzeit am See: Goldtablett, Tortenstock, Tortenmesser (orte/hochzeit/dinge.js)
   zugDing(ding, g);      // Speisewagen: die Kaffeekanne (orte/zug/dinge.js)
   return g;
@@ -100,7 +102,7 @@ export class Welt {
     this.szene = new Scene(); this.szene.background = new Color(HINTERGRUND); this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
     this.himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.1); this.sonne = new DirectionalLight(0xfff0d4, 2.3); this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.radius = 3.5; this.sonne.shadow.bias = -0.0008; this.sonne.shadow.normalBias = 0.004; Object.assign(this.sonne.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.3, far: 5 }); this.sonne.shadow.intensity = 0; this.szene.add(this.himmel, this.sonne, this.sonne.target);
     this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.raum = 'k'; this.ort = this.planOrt = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
-    this.teilchen = new Teilchen(); this.szene.add(this.teilchen); this.feil = new Feilbild(this); this.eckbild = new Eckbild(this); this.kundschaft = new Kundschaft(this); this.schuld = new Schuldbild(this); this.luxus = new Luxusbild(this); this.brenner = new Brennerbild(this); this.muehle = new Muehlenbild(this);
+    this.teilchen = new Teilchen(); this.szene.add(this.teilchen); this.feil = new Feilbild(this); this.eckbild = new Eckbild(this); this.kundschaft = new Kundschaft(this); this.schuld = new Schuldbild(this); this.luxus = new Luxusbild(this); this.brenner = new Brennerbild(this); this.muehle = new Muehlenbild(this); this.haube = new Haubenbild(this);
     this.figuren = new Map(); this.gaeste = new Map(); this.tabletts = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.hilfQ = new Quaternion(); this.angekommen = null; this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
     this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.verrueckt = []; this.zuglicht = 0; this.sonnenschein = 1;
     // Ich-Sicht: Blick aus den eigenen Augen. Was man trägt, wird über das fertige Bild gezeichnet (eigene kleine Bühne), damit es nie in einer Wand steckt
@@ -138,14 +140,14 @@ export class Welt {
   ausraeumen() { const B = new Set(Object.values(this.bauten[this.ort] || {}).flatMap((m) => [m, ...m.userData.dazu])); for (const r of ['k', 's']) { for (const x of this.raeume[r].children) if (!B.has(x)) freigeben(x, this.einzug); this.raeume[r].clear(); } }
   /** Umzug: Die Bühne steht ab jetzt an diesem Ort. Alles Eingerichtete wird nach dessen Grundriss neu gebaut, die gebackenen Räume kommen dazu (sobald sie geladen sind) */
   ortWechseln(ort) {
-    const p = amOrt(ort); if (p.id === this.planOrt) return false; this.buehne?.weg?.(this); this.feil.leeren(); this.luxus.leeren(); this.brenner.leeren(); this.muehle.leeren(); this.ausraeumen(); this.planOrt = p.id; this.ort = kulisse(p.id);      // ein Versuch spielt in den Räumen eines anderen Orts
+    const p = amOrt(ort); if (p.id === this.planOrt) return false; this.buehne?.weg?.(this); this.feil.leeren(); this.luxus.leeren(); this.brenner.leeren(); this.muehle.leeren(); this.haube.leeren(); this.ausraeumen(); this.planOrt = p.id; this.ort = kulisse(p.id);      // ein Versuch spielt in den Räumen eines anderen Orts
     this.sonnenschein = 1; for (const o of this.boeden.values()) { o.h.removeFromParent(); freigeben(o.g, this.einzug); } this.boeden.clear(); this.pfuetzen.clear(); for (const b of this.flugbilder.values()) { this.szene.remove(b.g); freigeben(b.g, this.einzug); } this.flugbilder.clear(); for (const b of this.tabletts.values()) b.g.removeFromParent();
     this.stapelN = this.spuelerN = -1; this.mini = null; this.einrichten(); this.bautenAn(); this.zeigeRaum(this.raum, true); return true;
   }
   /** Ich-Sicht an oder aus: Decke und Vorderwand gibt es nur von innen, und die Saaltür ist dann mannshoch */
   set sicht(ich) { this.ichSicht = !!ich; this.ichNah = 0; this.sichtAn(); }
   /** Im Titelbild schaut man von vorne in den Saal wie im Blick von oben: also ohne Vorderwand und mit der halbhohen Tür */
-  sichtAn() { const an = (this.ichSicht || !!this.fremd) && !this.istTitel, B = this.bauten[this.ort] || {}; this.licht(); for (const r in this.nurIch) { this.nurIch[r].visible = an; this.dazuAn(this.nurIch[r], an); } for (const r of ['k', 's']) for (const x of B[r]?.userData.dazu || []) for (const y of x.children) if (y.userData.ich) y.visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.quer ? 999 : RAUM.s.tuer; const t = this.tuer.s; if (t) { for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; } }
+  sichtAn() { const an = (this.ichSicht || !!this.fremd || !!this.mini?.ganz) && !this.istTitel, B = this.bauten[this.ort] || {}; this.licht(); for (const r in this.nurIch) { this.nurIch[r].visible = an; this.dazuAn(this.nurIch[r], an); } for (const r of ['k', 's']) for (const x of B[r]?.userData.dazu || []) for (const y of x.children) if (y.userData.ich) y.visible = an; this.stoff.s.uniforms.vorne.value = an ? 99 : RAUM.s.z1 + 0.16; this.stoff.s.uniforms.mitte.value = RAUM.s.quer ? 999 : RAUM.s.tuer; const t = this.tuer.s; if (t) { for (const f of t.halb) f.visible = !an; for (const f of t.ganz) f.visible = an; } }
   /** Für einen Moment durch fremde Augen schauen (proben/stille.js): { gast: wessen Augen (die Figur selbst sieht man dann nicht), von, nach, fov }. Danach wieder null: Es ist ein harter Schnitt, die Kamera fliegt nicht */
   set fremdSicht(v) { const neu = !v !== !this.fremd; this.fremd = v; if (neu) { this.schnitt = true; this.sichtAn(); } }
   get fremdSicht() { return this.fremd || null; }
@@ -198,7 +200,7 @@ export class Welt {
       this.ring = new Mesh(new RingGeometry(0.34, 0.4, 28), new MeshBasicMaterial({ color: 0xffe7a8, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.02; this.ring.visible = false; this.szene.add(this.ring);
       this.schattenfang = new Mesh(new PlaneGeometry(3, 3), new ShadowMaterial({ color: 0x2a0f04, opacity: 0.5 })); this.schattenfang.rotation.x = -Math.PI / 2; this.schattenfang.receiveShadow = true; this.schattenfang.visible = false; this.schattenfang.renderOrder = 1; this.szene.add(this.schattenfang);
     }
-    this.luxus.einrichten(k); this.brenner.einrichten(); this.muehle.einrichten(); this.buehne?.einrichten(this, k, s);
+    this.luxus.einrichten(k); this.brenner.einrichten(); this.muehle.einrichten(); this.haube.einrichten(); this.buehne?.einrichten(this, k, s);
   }
   zeigeRaum(raum, hart) {
     if (raum === this.raum && !hart) return; this.raum = raum; this.raeume.k.visible = raum === 'k'; this.raeume.s.visible = raum === 's'; this.licht(); if (this.ichSicht && !this.titel) this.ichNah = 1;
@@ -213,7 +215,7 @@ export class Welt {
     this.schein = this.bauten[this.ort]?.[this.raum]?.userData.schein; const proben = scheinAn(this.schein) && !this.guete.schlicht; if (this.guete.schlicht) LICHT.fensterZahl.value = 0;
     const k = this.raum === 'k', m = this.mond, L = PLAN.LICHT || {}; this.himmel.intensity = k ? 2.1 : 1.75; this.sonne.intensity = k ? 2.3 : 1.9; this.himmel.color.set(m ? 0xd6e2ff : L.himmel ?? 0xffe6c8); this.himmel.groundColor.set(m ? 0x5a5f96 : L.boden ?? 0x9a5c38); this.sonne.color.set(m ? 0xe6ecff : L.sonne ?? (k ? 0xfff0d4 : 0xffdcae));      // LICHT: An anderen Orten fällt anderes Licht auf Figuren und Essen (passend zum gebackenen Raum)
     // Köche, Gäste und lose Dinge nehmen das gebackene Licht ihres Standorts an (licht.js). Dunkel wird es nur im Tunnel (orte/zug/buehne.js)
-    { const f = (a) => 0.3 * a.r + 0.55 * a.g + 0.15 * a.b; LICHT.duester.value = 0; this.probenKraft = !proben ? 0 : m ? 0.45 : 0.85; LICHT.sondenKraft.value = this.probenKraft * (this.mini ? 0.3 : 1); LICHT.sondenHell.value = this.himmel.intensity * (f(this.himmel.color) + f(this.himmel.groundColor)) * 0.5 * 1.12; this.sonneAn(); }
+    { const f = (a) => 0.3 * a.r + 0.55 * a.g + 0.15 * a.b; LICHT.duester.value = 0; this.probenKraft = !proben ? 0 : m ? 0.45 : 0.85; LICHT.sondenKraft.value = this.probenKraft * (this.mini && !this.mini.ganz ? 0.3 : 1); LICHT.sondenHell.value = this.himmel.intensity * (f(this.himmel.color) + f(this.himmel.groundColor)) * 0.5 * 1.12; this.sonneAn(); }
     this.handLicht[0].intensity = 2.2; this.handLicht[1].intensity = 2.1; this.handLicht[0].color.copy(this.himmel.color); this.handLicht[1].color.copy(this.sonne.color);
     const h = m ? NACHT : L.grund ?? HINTERGRUND; this.szene.background.set(m || !this.ichSicht || this.istTitel ? h : L.ferne ?? h); this.blende.material.color.set(h); for (const r of ['k', 's']) { const u = this.stoff[r].uniforms; u.dunkel.value = 0; u.grund.value.set((h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255); }      // ferne: Wer in der Ich-Sicht steil durchs Fenster hinaufschaut, sieht über die Kulisse hinaus: dort Himmel, nicht Schwarz
   }
@@ -322,25 +324,26 @@ export class Welt {
         const s = z.sp[id], o = stand.orte.sp.get(id); if (!s) { f.imRaum = false; continue; } const selbst = id === ich?.id; let p = o ? stand.ort(o) : { x: s.x, y: 0, z: s.z, w: s.w }, l = o?.l || 0, g = o?.g || 0, raum = o?.raum || s.raum; if (selbst && !ich.fremd) { p = { x: ich.x, y: 0, z: ich.z, w: ich.w }; g = ich.g; raum = s.raum; l = 0; }
         if (s.traeger) { const tr = this.figuren.get(s.traeger); if (tr) { p = this.getragen(tr, s.traeger, ich); l = 2; raum = z.sp[s.traeger]?.raum || raum; } } this.umhaengen(f, p.hand || 0);
         const dx = this.durch(raum, p); p = this.versetzt(p, dx);      // an der Durchreiche sieht man die Kollegen auch von der anderen Seite
-        f.imRaum = (raum === this.raum || dx !== null) && s.da; f.visible = f.imRaum && !(this.mini && selbst) && !(this.ichSicht && selbst && !this.fremd) && !(this.mini?.imWeg && !selbst && this.mini.imWeg(raum, p)); f.imEck = raum !== this.raum && dx === null && this.nebenan === raum; if (!f.visible && raum !== this.raum && !f.imEck) continue;      // imEck: Man sieht ihn nur im kleinen Bild unter der Uhr (eckbild.js)
-       
+        f.imRaum = (raum === this.raum || dx !== null) && s.da; f.visible = f.imRaum && !(this.mini && selbst) && !(this.ichSicht && selbst && !this.fremd) && !(this.mini?.imWeg && !selbst && this.mini.imWeg(raum, p)); f.imEck = raum !== this.raum && dx === null && this.nebenan === raum;
+        const H = this.haube.koch(id, s, p, raum, dx, z, f); if (H) { p = H.p; f.imRaum = H.da; f.visible = H.da && !H.eck && !(selbst && this.ichSicht); f.imEck = H.da && H.eck; }      // auf dem Tresen, unter der Silberhaube (haubenbild.js)
+        if (!f.visible && raum !== this.raum && !f.imEck) continue;      // imEck: Man sieht ihn nur im kleinen Bild unter der Uhr (eckbild.js)
         this.zier(f, s.schaum > z.t, s.fleck?.bis > z.t ? s.fleck.art : null, z.hummer.an === id, dt); const hops = f.hopsBis > t; if (hops) f.hopsBis = 0;      // ein Hopser ist ein einzelner Stoss
-        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini || s.tut?.bis > z.t, panik: f.panikBis > t || s.zwick > z.t, schwankt: s.schwips > z.t, huepf: hops, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.verrueckt.includes('espresso') || s.wach > z.t, neig: selbst || l || s.mini ? 0 : o?.neig || 0, ziel: nah(p.x, p.z, id, 3.2) }); if (l === 3) f.alles.position.y = 0.42; if (l < 10 && !p.hand) f.position.y = hoehe(p.x, p.z); this.muehle.koch(id, f, z, dt, ich);
+        f.schritt(dt, { ...p, geht: g > 0, rennt: g === 2, traegt: f.traegt, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, arbeitet: !!s.mini || s.tut?.bis > z.t, panik: f.panikBis > t || s.zwick > z.t, schwankt: s.schwips > z.t, huepf: hops, freut: f.freutBis > t, redet: f.redetBis > t, staunt: f.staunBis > t, mond: this.mond, zittert: this.verrueckt.includes('espresso') || s.wach > z.t, neig: selbst || l || s.mini ? 0 : o?.neig || 0, ziel: nah(p.x, p.z, id, 3.2), ...H?.o }); if (H?.o) this.haube.kochNach(f, z); if (l === 3) f.alles.position.y = 0.42; if (l < 10 && !p.hand) f.position.y = hoehe(p.x, p.z); this.muehle.koch(id, f, z, dt, ich);
         if (g === 2 && this.teilchen.rate('s' + id, 14, dt)) this.teilchen.puff(p.x, 0.06, p.z, 1, FARBE.HELL, 0.5);
       }
       for (const [id, f] of this.gaeste) {
         const g = z.gaeste[id], o = stand.orte.ga.get(id); if (!g) continue; let p = o ? stand.ort(o) : g, l = o?.l || 0, raum = o?.raum || g.raum; if (g.traeger) { const tr = this.figuren.get(g.traeger); if (tr) { p = this.getragen(tr, g.traeger, ich); l = 2; raum = z.sp[g.traeger]?.raum || raum; } } this.umhaengen(f, p.hand || 0);
-        const dx = this.durch(raum, p, l === 1); p = this.versetzt(p, dx); f.visible = (raum === this.raum || dx !== null) && this.fremd?.gast !== id; if (PLAN.SCHIENE) this.tablettVon(id, g, p, f, dx); f.imEck = raum !== this.raum && dx === null && this.nebenan === raum;
+        const dx = this.durch(raum, p, l === 1 || !!g.gafft); p = this.versetzt(p, dx ?? this.eckbild.versatz(raum)); f.visible = (raum === this.raum || dx !== null) && this.fremd?.gast !== id; if (PLAN.SCHIENE) this.tablettVon(id, g, p, f, dx); f.imEck = raum !== this.raum && dx === null && this.nebenan === raum;
         if (!f.visible && !f.imEck) { if (g.feil) this.feil.stand(id); continue; } const sitzt = g.schiene ? !!g.sitzt : ['bestellen', 'wartet', 'schaut', 'isst', 'stamm'].includes(g.zustand); this.zier(f, g.blind > z.t, g.fleck?.bis > z.t ? g.fleck.art : null, false, dt);
-        f.schritt(this.feil.still ? 0 : dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.verrueckt.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt, ...(g.feil && this.feil.haltung(g, z)), ...this.schuld.haltung(g, p, sitzt), ...this.buehne?.haltung?.(g) }); this.feil.nach(g, f, p, dx, this.feil.still ? 0 : dt, z); if (!this.feil.still) this.schuld.nach(g, f); this.muehle.gast(id, g, f, this.feil.still ? 0 : dt);      // feilbild.js: Er greift nach dem Teller
+        f.schritt(this.feil.still ? 0 : dt, { ...p, y: (p.y || 0) + (sitzt ? 0.44 * (1 - (f.d?.gross ?? 1)) : 0), geht: (o?.g || 0) > 0, sitzt, tablett: !!f.mitTablett, ansteht: g.zustand === 'ansteht' || (!!g.schiene && g.zustand === 'wartet'), isst: g.zustand === 'isst', schaut: g.zustand === 'schaut', sauer: ((o?.ged ?? 100) < 35 && sitzt && g.zustand !== 'isst') || !!g.entsetzt || f.sauerBis > t, liegt: l === 1 || l === 3, getragen: l === 2, fliegt: l >= 10, dreh: t * 11, redet: f.redetBis > t, freut: f.freutBis > t, blick: p.blick ?? (g.zustand === 'inKueche' ? Math.sin(t * 2.4) * 0.8 : 0), staunt: f.staunBis > t, mond: this.mond, zittert: this.verrueckt.includes('espresso'), ziel: nah(p.x, p.z, null, 3), kopfMit: sitzt, ...(g.feil && this.feil.haltung(g, z)), ...this.schuld.haltung(g, p, sitzt), ...this.haube.haltung(g, p, sitzt, z), ...this.buehne?.haltung?.(g) }); this.feil.nach(g, f, p, dx, this.feil.still ? 0 : dt, z); if (!this.feil.still) this.schuld.nach(g, f); this.muehle.gast(id, g, f, this.feil.still ? 0 : dt); this.haube.nach(g, f, this.feil.still ? 0 : dt, z);      // feilbild.js: Er greift nach dem Teller
       }
       for (const [id, b] of this.flugbilder) { const o = stand.orte.f.get(id); if (!o) { if (t - b.seit > 0.35) { this.szene.remove(b.g); freigeben(b.g, this.einzug); this.flugbilder.delete(id); } continue; } const dx = this.durchFlug(o.raum, stand.ort(o)), p = this.versetzt(stand.ort(o), dx || null); b.g.visible = dx !== null; if (dt > 0 && b.g.visible) b.v.set((p.x - b.g.position.x) / dt, (p.y - b.g.position.y) / dt, (p.z - b.g.position.z) / dt); b.g.position.set(p.x, p.y, p.z); b.g.rotation.x += dt * 9; b.g.rotation.z += dt * 4; ueberBoden(b.g); if ((b.wein || b.kaffee) && b.g.visible && Math.random() < dt * 34) this.teilchen.spritzer(p.x, p.y, p.z, b.wein ? 0x8a1a34 : 0x4a2a14, 1, 0.4); }
       for (const o of this.boeden.values()) { if (o.flug) this.liegenBleiben(o, dt); const d = this.durch(o.raum, o); if (o.d !== d) { o.d = d; (d === null ? this.raeume[o.raum] : this.szene).add(o.h); o.h.position.set(0, 0, 0); if (d !== null) o.h.position[PLAN.DURCH.a] = d; } }      // was drüben vor der Durchreiche fliegt, sieht man durch sie hindurch (um dx verschoben); die offene Flasche verliert im Flug Wein
       const h = stand.orte.h; this.hummer.visible = !!h && h.raum === this.raum; if (this.hummer.visible) this.hummer.schritt(dt, { ...stand.ort(h), g: h.g });
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
-      this.ichHand(this.ichSicht && ich && !this.mini && !this.titel && !this.fremd ? z.sp[ich.id] : null, dt, ich);
+      this.ichHand(this.ichSicht && ich && (!this.mini || this.mini.haende) && !this.titel && !this.fremd ? z.sp[ich.id] : null, dt, ich);
       this.flink.schritt(dt, z); if (this.raum === 'k') this.herd(z, dt, t);
-      this.luxus.schritt(dt, z, stand); this.muehle.schritt(dt, z); this.eckbild.schritt(echt); this.kundschaft.schritt(z.t); this.buehne?.schritt?.(this, echt, z, t, stand, ich);
+      this.luxus.schritt(dt, z, stand); this.muehle.schritt(dt, z); this.haube.schritt(dt, z); this.eckbild.schritt(echt); this.kundschaft.schritt(z.t); this.buehne?.schritt?.(this, echt, z, t, stand, ich);
     }
     if (this.raum === 's') { if (this.pianist) { const { x, z: fz, dreh, hocker } = FLUEGEL; this.pianist.schritt(dt, { x: x + Math.sin(dreh) * hocker, y: 0.08, z: fz + Math.cos(dreh) * hocker, w: dreh + Math.PI, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } } else this.beckenHummer?.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
     for (const r in this.tuer) { const d = this.tuer[r]; d.v += (-d.w * 42 - d.v * 2.6) * dt; d.w = Math.max(-1.9, Math.min(1.9, d.w + d.v * dt)); d.a.rotation.y = -d.w * d.hin; d.c.rotation.y = d.w * d.hin; }
@@ -422,8 +425,8 @@ export class Welt {
     const gold = ding?.art === 'gold';
     H.scale.x = gold ? this.haende.scale.x : 1;
     if (breit && g && !gold) g.scale.x = g.scale.y * this.haende.scale.x;
-    this.haende.schritt(dt, { ding: pf || (gold ? 'gold' : art) || null, ort: g ? (({ x, y, z }) => [x / this.haende.scale.x, y, z])(pf ? this.muehle.griff : g.position) : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd || this.brenner.rudert, wild: this.brenner.rennt, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: breit || this.stoss > 0 || (pf && pf !== 'muehle') });
-    const geht = ich.g ? 1 : 0; this.handGang = (this.handGang || 0) + (geht - (this.handGang || 0)) * Math.min(1, dt * 8); H.position.set(Math.sin(this.zeit * 5.8) * 0.006 * this.handGang, Math.abs(Math.sin(this.zeit * 5.8)) * -0.012 * this.handGang - (1 - this.ichNah) * 0.5, 0); this.haende.position.copy(H.position);
+    this.haende.schritt(dt, { ding: this.mini?.haende || (pf || (gold ? 'gold' : art) || null), ort: g ? (({ x, y, z }) => [x / this.haende.scale.x, y, z])(pf ? this.muehle.griff : g.position) : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd || this.brenner.rudert, wild: this.brenner.rennt, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: breit || this.stoss > 0 || (pf && pf !== 'muehle') });
+    const geht = ich.g ? 1 : 0; this.handGang = (this.handGang || 0) + (geht - (this.handGang || 0)) * Math.min(1, dt * 8); H.position.set(Math.sin(this.zeit * 5.8) * 0.006 * this.handGang, Math.abs(Math.sin(this.zeit * 5.8)) * -0.012 * this.handGang - (this.mini ? 0 : 1 - this.ichNah) * 0.5, 0); this.haende.position.copy(H.position);
   }
   /** Punkt in der Welt → Bildschirm (in Pixeln); hinter der Kamera: null */
   schirm(x, y, z) { const v = (this.v ||= new Vector3()).set(x, y, z).project(this.kamera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.b, y: (-v.y * 0.5 + 0.5) * this.h }; }
@@ -435,7 +438,7 @@ export class Welt {
     this.haendeZeichnen(); this.eckbild.zeichnen();
   }
   haendeZeichnen() {
-    if (!this.handAn || !this.ichSicht || this.mini) return;
+    if (!this.handAn || !this.ichSicht || (this.mini && !this.mini.haende)) return;
     // Die eigenen Hände stehen auf ihrer eigenen kleinen Bühne: Damit auch sie das Licht des Raums bekommen, sagt zumRaum, wo diese Bühne im Raum steht (vor den Augen)
     LICHT.zumRaum.value.copy(this.kamera.matrixWorld); this.r.autoClear = false; this.r.clearDepth(); this.r.render(this.handSzene, this.handKamera); this.r.autoClear = true; LICHT.zumRaum.value.identity();
   }
@@ -448,7 +451,7 @@ export class Welt {
   figur(m) { return m.wer ? this.figuren.get(m.wer) : m.g ? this.gaeste.get(m.g) : null; }
   ereignis(m, stand) {
     const t = this.zeit, T = this.teilchen, f = this.figur(m), q = STATIONEN[m.z], hier = q && q.raum === this.raum, y = q ? q.h + 0.05 : 0, p = f?.visible && !f.imHand ? f.position : null;
-    this.buehne?.ereignis?.(this, m, stand); this.eckbild.ereignis(m, stand); this.kundschaft.ereignis(m, stand); this.schuld.ereignis(m, stand); this.feil.ereignis(m, stand); this.luxus.ereignis(m, stand); this.flink.ereignis(m, stand); this.brenner.ereignis(m, stand); this.muehle.ereignis(m, stand);
+    this.buehne?.ereignis?.(this, m, stand); this.eckbild.ereignis(m, stand); this.kundschaft.ereignis(m, stand); this.schuld.ereignis(m, stand); this.feil.ereignis(m, stand); this.luxus.ereignis(m, stand); this.haube.ereignis(m, stand); this.flink.ereignis(m, stand); this.brenner.ereignis(m, stand); this.muehle.ereignis(m, stand);
     switch (m.e) {
       case 'tuer': for (const r in this.tuer) this.tuer[r].v += (m.raum === r ? 7.5 : -7.5) * (m.wucht || 1); break;
       case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = hinlegen(m.f.ding, true); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t, raum: m.f.raum, v: new Vector3(m.f.vx, m.f.vy, m.f.vz), wein: m.f.ding.art === 'wein' && m.f.ding.rest > 0, kaffee: m.f.ding.art === 'kaffee' && m.f.ding.voll > 0.1 }); } break;

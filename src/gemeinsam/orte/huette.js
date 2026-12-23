@@ -92,7 +92,7 @@ const PLAN = {
 const REGELN = {
   ausgabe: 'glocke', wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   roesti: true,               // wie im Ochsen: klein geschnittene Kartoffel in der Pfanne zusammendrücken
-  laden: ['kiste', 'hobel', 'brenner', 'muehle', 'wecker'],          // der Küchenwecker steht auf dem Tellerbord
+  laden: ['kiste', 'hobel', 'brenner', 'muehle', 'haube', 'wecker'],          // der Küchenwecker steht auf dem Tellerbord
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die in der Hütte anders sind als in daten.js (dort steht, was sie bedeuten)
@@ -102,6 +102,7 @@ const DATEN = {
   ABEND: { dauer: 300, tische: [0, 2, 3, 4, 4], pause: [0, 48, 30, 21, 16], zweiter: [0, 66, 42, 28, 20], atem: 0.2, geduldBestellen: [0, 150, 120, 100, 90], geduldEssen: [0, 225, 200, 180, 170], ungeduldig: 0.35, essen: 12, teller: [0, 5, 6, 7, 8], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
   FEILSCHEN: { wucht: [34, 220] },
+  HAUBE: { geld: [0.2, 0.2] },      // Silberhaube: Hier oben ist ein Teller am teuersten. Mit einem Viertel wäre man alleine lieber unter der Haube als am Herd
   // Die Hütte. bestellt: So lange bleibt der Gast nach dem Bestellen noch an der Ausgabe stehen, dann setzt er sich. gerufen: Wem geläutet wurde, der hat mindestens
   // noch so viel Geduld. keinTeller: Steht er an der Ausgabe und sein Teller ist weg, kostet das so viel Geduld
   HUETTE: { bestellt: 2.2, gerufen: 30, keinTeller: 20, sagt: { keinTeller: ['Es hat doch geläutet? Wo ist mein Teller?', 'Fehlalarm? Ich bin extra aufgestanden!'], platz: ['Ich sitz dann draussen in der Sonne.', 'Läuten Sie, wenn es so weit ist!', 'Ich warte auf der Terrasse.'], voll: ['Kein Platz frei? Dann ess ich im Stehen.'] } },

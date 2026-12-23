@@ -86,6 +86,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   const l = [], h = sp.hand, dazu = (ziel, a, text, was, sonst) => l.push({ ziel, a, text, was, sonst }), frei = (id) => !z.gef[id].wer || z.gef[id].wer === sp.id;
   if (z.phase !== 'abend') return l; if (h?.art === 'koch' || h?.art === 'gast') return l;
   if (h?.art === 'muehle') return muehleAufgaben(z, dazu), l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a));
+  if (h?.art === 'haube') { dazu('luxus', 'haubeheim', 'Selber servieren oder zurück auf den Wagen', 'haube'); return geht(z, sp, l, plan); }      // Der Pfeil zeigt immer zum Wagen: Ob und wo man sich serviert, entscheidet man selbst (haube.js)
   if (regeln(z.ort).ausgabe === 'fest') { festAufgaben(z, sp, dazu, frei); return geht(z, sp, l, plan); }      // Hochzeit am See (fest.js)
   if (regeln(z.ort).ausgabe === 'schoepftisch') { mensa(z, sp, dazu, frei); return geht(z, sp, l, plan); }
   huetteAufgaben(z, sp, dazu, frei, false, (id, n) => schnittplatz(z, id, n), () => bretterRaeumen(z, plan, dazu, frei));      // Berghütte: was drängt (das Feuer, das Fondue)

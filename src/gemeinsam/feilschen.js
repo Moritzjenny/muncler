@@ -102,7 +102,11 @@ function umfallen(k, g) {
   // Wer zuschaut, vergisst die Zeit: Eine Panne ist hier Unterhaltung
   let schaut = 0; for (const o of Object.values(z.gaeste)) if (o !== g && !um.has(o) && o.raum === 's' && o.geduldMax > 1 && ['ansteht', 'wartet', 'bestellen'].includes(o.zustand)) { o.geduld = Math.min(o.geduldMax, o.geduld + zwischen(P.schau, u)); schaut++; }
   k.kegel = [...(k.kegel || []), ...kegel]; k.zahlen.umgefallen = (k.zahlen.umgefallen || 0) + 1 + kegel.length; if (f.rechnung) { z.rechnung.um++; k.neu('rechnung'); } k.neu('gaeste/' + g.id); k.ereignis('umgefallen', { g: g.id, n: kegel.length, um: f.um, preis: f.preis, name: g.name, u: R3(u), schaut }); k.notiz('umgefallen', { preis: f.preis, klacks: f.n, kegel: kegel.length });
-  for (const o of Object.values(z.gaeste)) if (o !== g && o.feil && !o.entsetzt && !o.feil.faellt && !o.feil.liegt && !o.feil.auf && !o.feil.niest) { o.panisch = true; verkauft(k, o, P.panik); if (z.phase !== 'abend') return; sagen(k, o, P.panikSagt, 2.6); }      // wer gerade Luft holt, merkt nichts davon: Der niest zuerst
+  panik(k, g);
+}
+/** Es hat gekracht (ein Umfallen, oder ein Koch ist aus der Silberhaube gesprungen, haube.js): Wer gerade vor seinem Teller steht, kauft vor Schreck sofort, zum Doppelten. ausser: um den geht es gerade */
+export function panik(k, ausser = null) {
+  const z = k.z, P = zahlen(z); for (const o of Object.values(z.gaeste)) if (o !== ausser && o.feil && !o.entsetzt && !o.feil.faellt && !o.feil.liegt && !o.feil.auf && !o.feil.niest) { o.panisch = true; verkauft(k, o, P.panik); if (z.phase !== 'abend') return; sagen(k, o, P.panikSagt, 2.6); }      // wer gerade Luft holt, merkt nichts davon: Der niest zuerst
 }
 
 /** Er steht wieder auf, mit einem Fleck auf der Stirn, und weiss von nichts */
@@ -156,7 +160,7 @@ export function feilAntwort(k, g, gut) {
 /** Einmal je Bild: Kegel, die noch fallen müssen, wer am Boden weiterrutscht, und was jemand einem Umgefallenen an den Kopf wirft */
 export function feilWelt(k, dt) {
   const z = k.z, P = zahlen(z);
-  if (k.kegel?.length) k.kegel = k.kegel.filter((q) => { if (z.t < q.ab) return true; const o = z.gaeste[q.g]; if (!o || o.liegt > 0 || o.traeger || o.fliegt) return false; Object.assign(o, { liegt: P.kegelLiegt, w: R3(Math.atan2(-q.dx, -q.dz)), rutsch: [q.dx * 1.6, q.dz * 1.6] }); k.neu('gaeste/' + o.id); k.ereignis('kegel', { g: o.id, nr: q.nr }); return false; });
+  if (k.kegel?.length) k.kegel = k.kegel.filter((q) => { if (z.t < q.ab) return true; const o = z.gaeste[q.g]; if (!o || o.liegt > 0 || o.traeger || o.fliegt) return false; const v = q.wirft || 1.6; Object.assign(o, { liegt: q.liegt || P.kegelLiegt, w: R3(Math.atan2(-q.dx, -q.dz)), rutsch: [q.dx * v, q.dz * v], g: 0 }); k.neu('gaeste/' + o.id); k.ereignis('kegel', { g: o.id, nr: q.nr }); q.dann?.(); return false; });      // dann: was dabei noch geschieht (haube.js)
   for (const g of Object.values(z.gaeste)) if (g.rutsch) { const v = Math.hypot(...g.rutsch); if (v < 0.25 || !(g.liegt > 0)) { delete g.rutsch; k.neu('gaeste/' + g.id); continue; } const p = freihalten('s', { x: g.x + g.rutsch[0] * dt, z: g.z + g.rutsch[1] * dt }, 0.3), m = Math.max(0, v - 5.5 * dt) / v; g.x = R3(p.x); g.z = R3(p.z); g.rutsch = [R3(g.rutsch[0] * m), R3(g.rutsch[1] * m)]; }
   for (const f of k.fluege) if (f.raum === 's' && f.y < 0.9 && f.vy < 0) { const g = Object.values(z.gaeste).find((o) => o.feil?.liegt && Math.hypot(o.x - f.x, o.z - f.z) < 0.75); if (g) { k.zaehle(f.von, 'geweckt'); wecken(k, g, f.ding.teile?.[0]?.z || 'sauce', f.von); k.ereignis('gasttreffer', { g: g.id, wer: f.von, ding: f.ding.art, zutat: f.ding.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) }); } }
   if (!k.schlussGesagt && ladenschluss(z)) { k.schlussGesagt = true; if (regeln(z.ort).feilschen) k.ereignis('ladenschluss', { in: P.schluss }); }

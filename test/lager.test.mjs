@@ -58,7 +58,7 @@ test('Kaufen: Am Fach, mit genug Geld, jedes Gerät einmal; danach steht es dort
   k.befehl('a', { t: 'kaufen', was: 'spender' }); assert.deepEqual([z.besitz, z.kasse, z.lager.spender], [['wecker', 'spender'], 60, 'fach'], 'in der Liste geht es von überall aus');
   for (const was of ['mixer', '06', '__proto__', 'constructor', null, 7]) k.befehl('a', { t: 'kaufen', was }); assert.deepEqual(z.besitz, ['wecker', 'spender']);
 });
-test('Kaufen: Geplante und geheime Fächer bieten nichts an', () => { const { k, a } = halle({ kasse: 9999 }); for (const id of ['regal3', 'feld2', 'feld3', 'feld4', 'feld5', 'feld6']) assert.deepEqual(texte(k, a, id), [], id); for (const id of ['regal4', 'regal6']) assert.equal(texte(k, a, id).length, 1, id + ': darunter steht noch nichts'); });
+test('Kaufen: Geplante und geheime Fächer bieten nichts an', () => { const { k, a } = halle({ kasse: 9999 }); for (const id of ['regal3', 'feld2', 'feld3', 'feld4', 'feld5', 'feld6']) assert.deepEqual(texte(k, a, id), [], id); for (const [id, n] of [['regal4', 2], ['regal6', 1]]) assert.equal(texte(k, a, id).length, n, id + ': unter der Hummerkiste steht die Silberhaube, unter der Pfeffermühle noch nichts'); });
 test('Zwei Fächer übereinander: Wer hinunterschaut, meint zuerst das untere', () => {
   const { k, z, a } = halle({ besitz: ['wecker', 'schneider'] }); hin(k, a, 'regal1'); a.n = -0.1; assert.equal(aktionen(z, a, 'regal1')[0].a, 'nehmen:wecker'); a.n = -0.7; assert.equal(aktionen(z, a, 'regal1')[0].a, 'nehmen:schneider');
 });
