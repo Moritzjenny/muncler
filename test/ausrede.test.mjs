@@ -106,6 +106,11 @@ test('Ausrede: Was auch geschieht, es bleibt heil', () => {
     JSON.stringify(z);
   }
 });
+test('Ausrede: Im Raum steht nur, was man braucht, und wer durch die Luke fliegt, kommt überall wieder weg', () => {
+  amOrt('probe-ausrede'); assert.ok(!STATIONEN.luxus && Object.keys(STATIONEN).length > 20, 'kein Wagen für den Hummer'); assert.ok(!PLAN.HINDERNISSE.k.eckig.some(([a, b, c, d]) => a < 1.7 && c > 1.7 && b < 0.7 && d > 0.7), 'und kein Platz dafür');
+  // zwischen zwei Hockern und dem Tisch und beim Automaten: Von dort muss man in irgendeine Richtung hinauslaufen können (so, wie sich die Figur im Browser bewegt)
+  for (const [x, z] of [[-0.58, -0.2], [2.24, -0.1], [3.93, 1.85], [3.93, 2.63]]) { const von = freihalten('s', { x, z }); let weit = 0; for (let a = 0; a < 8; a++) { const p = { ...von }, w = [Math.sin((a * Math.PI) / 4) * 3.5, Math.cos((a * Math.PI) / 4) * 3.5]; let vx = 0, vz = 0; for (let i = 0; i < 60; i++) { vx += ((w[0] - vx) * 13) / 60; vz += ((w[1] - vz) * 13) / 60; const x1 = p.x + vx / 60, z1 = p.z + vz / 60, q = freihalten('s', { x: x1, z: z1 }), kx = q.x - x1, kz = q.z - z1, l = Math.hypot(kx, kz), v = l > 1e-4 ? -(vx * kx + vz * kz) / l : 0; if (v > 0) { vx += (kx / l) * v; vz += (kz / l) * v; } p.x = q.x; p.z = q.z; } weit = Math.max(weit, Math.hypot(p.x - von.x, p.z - von.z)); } assert.ok(weit > 0.35, `bei ${x}/${z} sitzt man fest`); }
+});
 test('Ausrede: Jede hat alles, was sie braucht, und niemand muss viel lesen', () => {
   for (const [id, a] of Object.entries(AUSREDEN)) { for (const f of ['tafel', 'sagt', 'dann', 'zeile']) assert.ok(a[f], `${id}.${f}`); assert.ok(a.sagt.length <= 44, `«${a.sagt}» ist zu lang`); assert.ok(a.tafel.length <= 17, a.tafel); if (!a.welt) assert.ok(a.fragt.length >= 3 && a.sonst); } for (const a of Object.values(ANTWORTEN)) assert.ok(a.sagt.length <= 44 && a.zeile); assert.equal(WELT.length + ARBEIT.length, Object.keys(AUSREDEN).length); assert.ok(!JSON.stringify([AUSREDEN, ANTWORTEN]).includes('ß'));
 });
