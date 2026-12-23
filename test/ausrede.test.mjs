@@ -15,7 +15,7 @@ const tun = (k, id, z, a) => { const q = STATIONEN[z] || k.z.boden[z.slice(2)], 
 /** Jemand sagt diese Ausrede, und sie wird wahr */
 const sagen = (k, was, id = 'p0') => { k.z.frage = { n: 0, g: Object.keys(k.z.gaeste)[0], name: 'Gast', art: 'krach', was: null, text: '', grund: '', l: [was], ab: 0, bis: 1e9 }; k.befehl(id, { t: 'name', i: 0 }); assert.equal(k.z.frage, null); assert.ok(laufe(k, 12, () => k.z.gesagt.includes(was)), was); };
 /** So etwas hätte jemand in der Hand */
-const pack = (art, n = 5, b = 1, d = 0) => ({ art, teile: Array.from({ length: n }, (_, i) => Object.assign(pommes(9000 + i, false), { b: [b, b, b, b, b, b], d })) });
+const pack = (art, n = 5, b = 1, d = 0) => ({ art, teile: Array.from({ length: n }, (_, i) => Object.assign(pommes(9000 + i, false), { b: [b, b, b, b, b, b], d })), ...(art === 'teller' ? { sauce: [], salz: 0, gruen: [] } : {}) });
 
 test('Ausrede: Nach vier Sekunden kracht der Stapel, Röbi fragt, und noch vor Sekunde 14 bebt es wirklich', () => {
   const { k, z, e } = neu(); assert.equal(Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').length, 3); assert.equal(Object.keys(z.gaeste).length, W.gaeste); assert.ok(Math.abs(z.sp.p0.x - z.sp.p1.x) < 0.3 && Math.abs(z.sp.p0.z - z.sp.p1.z) > 0.6, 'nebeneinander: Keiner steht dem andern im Bild'); laufe(k, 3.9); assert.equal(z.frage, null); laufe(k, 0.2); assert.equal(e('arStapel').length, 1); assert.equal(e('arFrage').length, 1);
