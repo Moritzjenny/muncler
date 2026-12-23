@@ -51,8 +51,8 @@ export function muehleTun(k, s, id, was) {
 
 /** Der goldene Pfeil für den, der sie trägt: zu dem, der gerade zugreift, sonst zurück damit. Von selbst schickt er niemanden nach ihr, und darum rühren auch die Blechköche sie nicht an */
 export function muehleAufgaben(z, dazu) {
-  const g = Object.values(z.gaeste).find(({ feil: f }) => f && !f.kind && !f.frage && !f.faellt && !f.liegt && !f.auf && !(f.nase > 1)), p = PLAN.PASS.find((id) => z.gef[id]?.teller?.fertig && z.gaeste[z.gef[id].gast]?.zustand === 'wartet');
-  if (g) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'mahlen', `${g.name} hätte gern Pfeffer`, 'pfeffer'); if (p) dazu(p, 'reichen', 'Teller hinüberschieben', 'servieren'); dazu('luxus', 'muehleweg', 'Pfeffermühle zurückstellen', 'weg');
+  const g = Object.values(z.gaeste).filter(({ feil: f }) => f && !f.kind && !f.frage && !f.faellt && !f.liegt && !f.auf).sort((a, b) => (a.feil.nase || 0) - (b.feil.nase || 0))[0], p = PLAN.PASS.find((id) => z.gef[id]?.teller?.fertig && z.gaeste[z.gef[id].gast]?.zustand === 'wartet');
+  if (g) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'mahlen', g.feil.niest ? 'Luft anhalten!' : g.feil.nase > 1 ? 'Da zuckt doch etwas. Noch eine?' : `${g.name} hätte gern Pfeffer`, 'pfeffer'); if (p) dazu(p, 'reichen', 'Teller hinüberschieben', 'servieren'); dazu('luxus', 'muehleweg', 'Pfeffermühle zurückstellen', 'weg');
 }
 
 // ---------- Mahlen ----------
@@ -79,21 +79,21 @@ export function muehleNiest(k, g) {
 }
 
 // ---------- HATSCHI ----------
-/** Wo sein Gesicht ist und wohin er niest, in den Massen des Raums, in dem der Koch vor ihm steht: an der Durchreiche die Küche, am Tisch der Saal */
+/** Wo sein Gesicht ist und wohin er niest, in den Massen des Raums, in dem der Koch vor ihm steht: an der Durchreiche die Küche (dafür beugt er sich vor, auch über die Schienen der Mensa), am Tisch der Saal */
 function gesichtVon(g) {
-  const L = PLAN.DURCH; if (g.schiene && !g.sitzt && L) { const x = L.a === 'x'; return { raum: 'k', x: g.x + (x ? L.d : 0), z: g.z + (x ? 0 : L.d), dx: x ? -L.vor : 0, dz: x ? 0 : -L.vor }; }
+  const L = PLAN.DURCH, p = STATIONEN[g.platz]; if (g.schiene && !g.sitzt && L) { const x = L.a === 'x'; return { raum: 'k', x: x ? p.x + L.vor * 0.8 : g.x, z: x ? g.z : p.z + L.vor * 0.8, dx: x ? -L.vor : 0, dz: x ? 0 : -L.vor }; }
   const q = STATIONEN[g.tisch], l = Math.hypot(q.x - g.x, q.z - g.z) || 1; return { raum: 's', x: g.x, z: g.z, dx: (q.x - g.x) / l, dz: (q.z - g.z) / l };
 }
 function hatschi(k, g, N) {
   const z = k.z, L = zahlen(z), D = datenVon(z.ort), f = g.feil, t = g.teller, u = wucht(f.preis, D.FEILSCHEN), G = gesichtVon(g), zutat = t.teile[0]?.z || 'sauce', teile = t.teile.map((x) => x.z), st = STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch];
   // Er niest dorthin, wo der steht, der gemahlen hat. Wer davorsteht, hat das Essen im Gesicht, rutscht zurück und sitzt erst einmal da, und die Mühle fliegt hinterher
   const sieht = k.koeche.filter((s) => s.raum === G.raum && steht(s)).map((s) => { const x = s.x - G.x, y = s.z - G.z, d = Math.hypot(x, y) || 0.01; return { s, d, x: x / d, z: y / d }; }).filter((o) => o.d < zwischen(L.trifft, u)), m = sieht.find((o) => o.s.id === N.wer && (G.raum === 's' || o.x * G.dx + o.z * G.dz > 0.5)); if (m) { G.dx = m.x; G.dz = m.z; }
-  const davor = sieht.filter((o) => o.x * G.dx + o.z * G.dz > 0.8);
+  const davor = sieht.filter((o) => o.x * G.dx + o.z * G.dz > 0.8).map((o) => ({ ...o, ab: 0.08 + o.d * 0.11 }));      // ab: So lange fliegt es bis zu ihm
   const { kegel, stuhl } = druckwelle(k, g, u), chor = rufen(k, g, [...kegel, ...stuhl], davor.map((o) => o.s.id)); k.zahlen.hatschi = (k.zahlen.hatschi || 0) + 1; k.zaehle(N.wer, 'hatschi'); if (!(k.hatschi?.kegel >= kegel.length)) k.hatschi = { gast: g.name, n: t.pfeffer, kegel: kegel.length, preis: f.preis };
-  k.ereignis('hatschi', { g: g.id, wer: N.wer, n: t.pfeffer, preis: f.preis, name: g.name, u: R3(u), stein: N.stein, wen: davor.map((o) => o.s.id), raum: G.raum, dx: R3(G.dx), dz: R3(G.dz), teile, kegel: kegel.length, chor }); k.notiz('hatschi', { preis: f.preis, umdrehungen: t.pfeffer, kegel: kegel.length, getroffen: davor.length });
-  for (const { s, x, z: y } of davor) { const v = zwischen(L.wirft, u); s.fleck = { art: zutat, bis: R3(z.t + D.STREICH.fleck) }; if (s.hand && !['koch', 'gast'].includes(s.hand.art)) fliegen(k, s, x, y, 2.4); k.hinfallen(s, 'geniest', x * v, y * v, L.sitzt); k.neu('sp/' + s.id); }
+  k.ereignis('hatschi', { g: g.id, wer: N.wer, n: t.pfeffer, preis: f.preis, name: g.name, u: R3(u), stein: N.stein, wen: davor.map((o) => [o.s.id, R3(o.ab)]), raum: G.raum, dx: R3(G.dx), dz: R3(G.dz), teile, kegel: kegel.length, chor }); k.notiz('hatschi', { preis: f.preis, umdrehungen: t.pfeffer, kegel: kegel.length, getroffen: davor.length });
+  for (const { s, x, z: y, ab } of davor) spaeter(k, ab, () => { if (!s.da || !steht(s)) return; const v = zwischen(L.wirft, u); s.fleck = { art: zutat, bis: R3(z.t + D.STREICH.fleck) }; if (s.hand && !['koch', 'gast'].includes(s.hand.art)) fliegen(k, s, x, y, 2.4); k.hinfallen(s, 'geniest', x * v, y * v, L.sitzt); k.neu('sp/' + s.id); });
   if (t.krebs) krebsFliegt(k, g, st); Object.assign(t, { teile: [], sauce: [], gruen: [] }); delete t.pfeffer; if (t.fertig) t.fertig = false; delete k.nasen[g.id]; hungrig(k, g, null); pointe(k, g, chor.length ? (istKind(z, g) ? L.kindHalt : L.haltSagt) : L.selbstSagt);
-  if (z.phase === 'abend') anstecken(k, G.raum, st.x, st.z, new Set(), 1);
+  if (z.phase === 'abend') spaeter(k, 0.5, () => anstecken(k, G.raum, st.x, st.z, new Set(), 1));      // erst, wenn das Essen angekommen ist: Wer am Boden sitzt, steht zuerst wieder auf
 }
 /** Er sagt es doch noch, aber erst, wenn alle Gesundheit gewünscht haben */
 const pointe = (k, g, saetze) => spaeter(k, zahlen(k.z).pointe, () => { if (k.z.gaeste[g.id] === g && steht(g) && !g.feil) k.sagt(g, k.wahl(saetze), 3.2); });
@@ -113,10 +113,11 @@ function druckwelle(k, g, u) {
   }
   k.zahlen.umgefallen = (k.zahlen.umgefallen || 0) + kegel.length + stuhl.length; return { kegel, stuhl };
 }
-/** Im Chor, leicht versetzt: jeder, der noch steht oder sitzt, auch die Köche. Einer ist immer zu spät. [[wer, wann], …] */
+/** Im Chor, leicht versetzt: jeder, der noch steht oder sitzt, auch die Köche. Einer ist immer zu spät, und steht keiner mehr, kommt es vom Boden. [[wer, wann, liegt er dabei?], …] */
 function rufen(k, g, um, nass) {
   const z = k.z, l = Object.values(z.gaeste).filter((o) => o !== g && o.raum === 's' && steht(o) && !um.includes(o.id)).map((o) => [Math.hypot(o.x - g.x, o.z - g.z), o.id]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(([, id]) => id);
-  for (const s of k.koeche) if (steht(s) && !nass.includes(s.id)) l.push(s.id); return l.map((id, i) => [id, R3(0.5 + (l.length > 2 && i === l.length - 1 ? 1 : i * 0.07 + k.r() * 0.12))]);
+  for (const s of k.koeche) if (steht(s) && !nass.includes(s.id)) l.push(s.id);
+  return [...l.map((id, i) => [id, R3(0.5 + (l.length > 2 && i === l.length - 1 ? 1 : i * 0.07 + k.r() * 0.12))]), ...(l.length < 2 ? um.slice(0, 2).map((id, i) => [id, R3(1.25 + i * 0.4), 1]) : [])];
 }
 /** Er hat schon bezahlt, und jetzt kommt es doch noch: Kosten kann es nichts mehr, umfallen tun sie trotzdem */
 function spaetNiesen(k, g) {

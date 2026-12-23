@@ -13,6 +13,7 @@ import { stoff as baustoff } from '../gemeinsam/bau.js';
 import { PLAN } from '../gemeinsam/grundriss.js';
 import { regeln, datenVon } from '../gemeinsam/orte/index.js';
 import { krebsSitz } from '../gemeinsam/luxus.js';
+import { pfefferBild } from './muehlenbild.js';
 import { Hummer } from './figuren.js';
 import { caquelon, brotkorb, kaesefluss, rechaud, fonduegabel, CAQUELON, RECHAUD, KORB } from './orte/huette/dinge.js';      // Berghütte
 
@@ -215,6 +216,7 @@ export class TellerBild extends Group {
     if (this.suppe && t.pegel !== undefined) { const p = Math.max(0, Math.min(1, t.pegel)); this.suppe.scale.set(0.62 + 0.38 * p, 0.45 + 0.55 * p, 0.62 + 0.38 * p); this.suppe.visible = p > 0.03; }      // Speisewagen: So viel Suppe ist noch im Teller
     const s = JSON.stringify(t.sauce || []); if (s !== this.sauceStand) { this.sauceStand = s; const art = saucenArt(dressing); if (this.sauce && this.sauceArt !== art) { this.remove(this.sauce); this.sauce = null; } if (!this.sauce && t.sauce?.length) { this.sauce = new SauceNetz(art); this.sauceArt = art; this.sauce.position.y = this.hoch; this.add(this.sauce); } const [eins, zwei] = zweiSaucen(t.sauce || []); this.sauce?.zeige(eins);
       if (zwei.length && this.sauce2?.art !== PLAN.TUNKE2?.art) { if (this.sauce2) this.remove(this.sauce2); this.sauce2 = new SauceNetz(PLAN.TUNKE2.art); this.sauce2.art = PLAN.TUNKE2.art; this.sauce2.position.y = this.hoch; this.add(this.sauce2); } this.sauce2?.zeige(zwei); }
+    if ((t.pfeffer || 0) !== (this.pfefferN || 0)) { this.pfefferN = t.pfeffer || 0; if (this.pfeffer) this.remove(this.pfeffer); this.pfeffer = t.pfeffer ? pfefferBild(t.pfeffer) : null; if (this.pfeffer) { this.pfeffer.position.y = this.hoch; this.add(this.pfeffer); } }      // Pfeffermühle: zuerst ein paar Körner, dann ein Berg
     const g = JSON.stringify(t.gruen || []); if (g !== this.gruenStand) { this.gruenStand = g; this.gruen.clear(); for (const [x, y, z, w] of t.gruen || []) { const p = tab ? reibkaese() : petersilie(); p.position.set(x / 1000, y / 1000, z / 1000); p.rotation.y = w / 100; this.gruen.add(p); } }
   }
 }
