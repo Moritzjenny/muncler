@@ -3,13 +3,13 @@
 // Die Regel heisst zielhilfe (orte/index.js); in den Versuchen ist sie aus, dort wird nach Gästen und Pfannen geworfen.
 const WEIT = 6.5, NAH = 0.45, BRUST = 1.15, TEMPO = 5.4;
 // seitlich, winkel: So weit darf man danebenzielen (Meter ganz nah, Bogen weiter weg). Bei Essen weniger: Das soll oft in die Pfanne neben ihm
-const HILFE = { essen: { seitlich: 0.34, winkel: 0.15 }, sonst: { seitlich: 0.6, winkel: 0.3 } };
+const HILFE = { essen: { seitlich: 0.34, winkel: 0.15 }, sonst: { seitlich: 0.6, winkel: 0.3 }, brett: { seitlich: 0.5, winkel: 0.2 } };
 
-/** Auf wen zielt er? Der Kollege, der am ehesten in der Wurfrichtung w steht, oder null */
-export function wurfziel(k, s, w, art) {
-  const H = HILFE[art === 'stuecke' ? 'essen' : 'sonst'], sx = Math.sin(w), sz = Math.cos(w); let best = null, wert = 1;
-  for (const o of k.koeche) {
-    if (o === s || !o.da || o.raum !== s.raum || o.liegt > 0 || o.traeger || o.fliegt) continue; const dx = o.x - s.x, dz = o.z - s.z, vor = dx * sx + dz * sz; if (vor < NAH || vor > WEIT) continue;
+/** Auf wen zielt er? Der Kollege, der am ehesten in der Wurfrichtung w steht, oder null. koeche: alle, amBrett(o): Dem kann man es übers Schneidebrett werfen (hepp.js), dort darf man etwas grosszügiger zielen */
+export function wurfziel(koeche, s, w, art, amBrett = () => false) {
+  const sx = Math.sin(w), sz = Math.cos(w); let best = null, wert = 1;
+  for (const o of koeche) {
+    if (o.id === s.id || !o.da || o.raum !== s.raum || o.liegt > 0 || o.traeger || o.fliegt) continue; const dx = o.x - s.x, dz = o.z - s.z, vor = dx * sx + dz * sz; if (vor < NAH || vor > WEIT) continue; const H = HILFE[art !== 'stuecke' ? 'sonst' : amBrett(o) ? 'brett' : 'essen'];
     const u = Math.abs(dx * sz - dz * sx) / Math.max(H.seitlich, vor * H.winkel); if (u < wert) { wert = u; best = o; }
   }
   return best;

@@ -376,6 +376,9 @@ export const LUFT = {
   lupe: 0.28, eilt: 0.05, lupeMax: 0.7, frist: [0.55, 0.8], danach: 0.6, hoechstens: 6, halt: 0.04,
   breit: [6, 16], klick: 80, stoss: [0.1, 0.1], hebt: 0.75, kippt: 0.25, wirbelt: [4, 9], span: 0.03, prallt: 0.6, zaun: 0.22, weg: [2, 3],
   meldet: 0.12, haufen: 0.7, hilfe: { ich: 0.7, kollege: [0.87, 0.67], gefaess: [0.61, 0.5], weit: 4, frei: [2.2, 1.2, 4.6] },
+  // «Hepp!» (Version 26): einem Kollegen am Brett etwas zuwerfen. tempo, mindest: So schnell fliegt es hinüber (m/s) und so lange mindestens (s). von: So hoch kommt es übers Brett (m über dem Holz). gesicht: So hoch ist es, wenn es einem ins Gesicht fliegt.
+  // dauer: so lange braucht es vom Rand bis dorthin (Sekunden im Flug, die Zeitlupe kommt dazu). lupe, frist: so langsam und so lange (Sekunden vor dem Bildschirm). bremst: Die Klinge nimmt ihm so viel Schwung, dass die Hälften aufs Brett fallen. gilt: So lange nach dem Wurf zählt es noch
+  hepp: { tempo: 4.2, mindest: 0.35, von: 0.3, gesicht: 0.36, dauer: 0.3, lupe: 0.17, frist: 2.4, dreht: [3, 7], bremst: 0.2, prallt: 0.45, gilt: 8, ruft: ['Hepp!', 'Fang!', 'Da kommt was!', 'Achtung, fliegt!'], mehr: ['Noch eine!', 'Mehr davon!', 'Und die nächste!', 'War das alles?'] },
 };
 
 // ---------- Streiche unter Kollegen ----------

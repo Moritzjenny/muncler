@@ -14,7 +14,7 @@ export const LUFTSCHNITT = {
   luftAnfang() {
     const z = this.stand.z; Object.assign(this, { luft: null, holt: 0, sicht: 0, gipfel: 0, mittel: 0, geteilte: 0, offen: false, schwung: 0, zeigt: [1, 0], klick: 0 }); if (!regeln(z.ort).luft) return;
     const L = (this.L = datenVon(z.ort).LUFT), leute = Object.values(z.sp).filter((s) => s.da).length;
-    this.luft = new Luft({ P: this.welten, teile: this.teile, rahmen: this.rahmen, L, hoechstens: L.weg[leute > 1 ? 1 : 0], neueNr, strahlVon: (x, y) => this.strahlVon(x, y), geteilt: (...a) => this.luftGeteilt(...a), prallt: (st, voll) => this.luftPrallt(voll), gleich: () => this.offen && this.meldeSchnitt(), davon: (...a) => this.luftDavon(...a), gelandet: () => this.luftGelandet() });
+    this.luft = new Luft({ P: this.welten, teile: this.teile, rahmen: this.rahmen, L, hoechstens: L.weg[leute > 1 ? 1 : 0], neueNr, strahlVon: (x, y) => this.strahlVon(x, y), geteilt: (...a) => this.luftGeteilt(...a), prallt: (st, voll) => this.luftPrallt(voll), gleich: () => this.offen && this.meldeSchnitt(), davon: (...a) => this.luftDavon(...a), gesicht: (st) => { this.sende({ t: 'verpasst', i: st.i }); this.welt.wackel = Math.max(this.welt.wackel, 0.9); }, gelandet: () => this.luftGelandet() });
     this.gelernt = this.welt.draht.ladenLassen('luftGelernt', 0); this.luft.geduld = this.gelernt < 2 ? 2.4 : 1; this.ui.knopf('Hochwerfen', { halten: (an) => this.ausholen(an) });
   },
 
@@ -29,6 +29,13 @@ export const LUFTSCHNITT = {
   hochwerfen(k, von = null, absicht = false) {
     if (!this.luft?.hoch(k, von)) return false; if (this.werkzeug === 'hand') this.ui.werkzeugSetzen('messer'); this.hand = null; if (this.gedrueckt) { this.gedrueckt = false; this.luft.zeiger('runter', ...this.maus); }
     if (this.gelernt < 2) { this.ui.ruf('Jetzt schneiden!', 'lu'); this.rief = this.zeit + 0.6; } this.bewegt = true; this.ton.dumpf(true); this.ton.klang('klopf', 0.7 + k * 0.3); this.ton.klang('wusch', 0.5 + k * 0.5); this.welt.wackel = Math.max(this.welt.wackel, 0.25 + k * 0.4); this.sende({ t: 'hoch', k: R4(k), ...(absicht ? { absicht: 1 } : {}) }); return true;
+  },
+
+  /** «Hepp!»: Ein Kollege hat etwas herübergeworfen (hepp.js), und hier kommt es an. m: das Ereignis */
+  zugeworfen(m) {
+    const neu = this.luft ? m.teile.filter((t) => !this.teile.some((x) => x.i === t.i)).map((t) => ({ ...t, p: [...t.p], q: [...t.q], s: [...t.s], b: [...t.b] })) : []; if (!neu.length) return;
+    this.teile.push(...neu); this.luft.herein(neu, m.r, this.vorn, m.hinten); if (this.holt) { this.holt = 0; this.ui.kraft(0); } if (this.werkzeug === 'hand') this.ui.werkzeugSetzen('messer'); this.hand = null; this.danach = null; if (this.gedrueckt) { this.gedrueckt = false; this.luft.zeiger('runter', ...this.maus); }
+    this.bewegt = this.zeigen = true; this.ton.dumpf(true); this.ton.klang('hui', 0.9); if (this.gelernt < 2) { this.ui.ruf('Jetzt schneiden!', 'lu'); this.rief = this.zeit + 0.6; }
   },
 
   // ---------- Schneiden ----------

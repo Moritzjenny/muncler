@@ -25,6 +25,7 @@ import { bHoch, davongeflogen, zumHaufen, nochOben } from './luft.js';
 import { danach, eigene, franken, wirtGeld } from './anzahlung.js';
 import { leihen, kenntAus, hinschauen } from './leihgabe.js';
 import { wurfziel, anflug, streift } from './wurf.js';
+import { schneidet, heppBogen, zuwurf, behalten, bVerpasst, heppVorbei } from './hepp.js';
 import { HALLE, einsatz, lagerAufraeumen, lagerBefehl, lagerTun, lagerSchritt, insLager, hallenwand, geraetFliegt, geraetFaellt } from './lager.js';
 
 // Zahlen, Texte und Regeln des Orts, an dem die Küche steht, die gerade rechnet (umgestellt wird ganz unten, vor jeder Methode)
@@ -66,7 +67,7 @@ export class Kueche {
   /** senden(spielerId | null für alle, nachricht, ausser) · r: Zufall · notiz(ereignis, daten): für die Statistik */
   constructor({ senden, r = Math.random, notiz = () => {} }) {
     this.senden = senden; this.r = r; this.notiz = notiz;
-    this.nr = 1; this.offen = new Set(); this.uhr = 0; this.garUhr = 0; this.ortUhr = 0; this.fluege = []; this.fort = {};      // fort: seit wann jemand die Verbindung verloren hat
+    this.nr = 1; this.offen = new Set(); this.uhr = 0; this.garUhr = 0; this.ortUhr = 0; this.fluege = []; this.hepp = new Map(); this.fort = {};      // fort: seit wann jemand die Verbindung verloren hat
     this.wuensche = []; this.werke = {};      // welche Wünsche schon da waren, was jeder Koch heute angestellt hat
     this.neuGekauft = []; this.neuDa = []; this.letzte = [];
     this.gehabt = new WeakMap(); this.geuebt = new Set(); this.lehren = {};      // wer schon einmal «Teurer!» gesagt hat, und wie oft ein Gast für jemanden gewartet hat, der es noch nie tat (feilschen.js)
@@ -108,7 +109,7 @@ export class Kueche {
     z.tische = Object.fromEntries(TISCHE.map((t) => [t, { gast: null, dreckig: false, wer: null, glas: 0, neben: 0, fleck: 0 }]));      // wer: schenkt hier gerade ein, glas: so voll ist das Glas, neben: so viel ging gerade daneben, fleck: so gross ist der Fleck im Tischtuch
     Object.assign(z, { car: null, stamm: null, boden: {}, pfuetzen: {}, gaeste: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: -3.5, z: -2.2, w: 0 }, stapel: D.ABEND.teller[this.leute], zwoelf: D.MITTAG ? D.MITTAG.vor[this.leute] : 0, tuerAuf: !D.MITTAG, kebab: 0, kommen: D.MITTAG ? this.mittagSoll() : 0 });      // zwoelf: Bis zu dieser Spielzeit wird in der Mensa vorgekocht, dann geht die Tür auf
     for (const s of Object.values(z.sp)) Object.assign(s, { hand: null, mini: null, regt: this.uhr, ruht: false, liegt: 0, rutsch: null, traeger: null, fliegt: null, eimer: false, schaum: 0, schwips: 0, zwick: 0, schonung: {}, fleck: null, tut: null });      // schaum, schwips, zwick: bis zu dieser Zeit (z.t), schonung: { Streich: bis }, fleck: { art, bis }, tut: { art, z, bis }: mitten in einem Handgriff (flink.js)
-    const H = D.ABEND.hummer; this.fluege = []; this.plan = { gast: z.stufe === 1 ? 1 : 4, draussen: [], kontrolle: D.ABEND.kontrolleNach, hummer: H.ab + this.r() * H.dazu, hummerMal: H.mal[this.leute], ersatz: [], car: D.CAR ? (D.CAR.zeiten[Math.min(z.abend, D.CAR.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.CAR.streuung) : [], tusch: D.TUSCH ? (D.TUSCH.zeiten[Math.min(z.abend, D.TUSCH.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.TUSCH.streuung) : [], tuschAn: false }; this.werke = {}; this.carMal = 0; this.danach = {}; this.schliffUhr = 0;      // danach: was jemand schon gedrückt hat, während er noch beschäftigt war
+    const H = D.ABEND.hummer; this.fluege = []; this.hepp.clear(); this.plan = { gast: z.stufe === 1 ? 1 : 4, draussen: [], kontrolle: D.ABEND.kontrolleNach, hummer: H.ab + this.r() * H.dazu, hummerMal: H.mal[this.leute], ersatz: [], car: D.CAR ? (D.CAR.zeiten[Math.min(z.abend, D.CAR.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.CAR.streuung) : [], tusch: D.TUSCH ? (D.TUSCH.zeiten[Math.min(z.abend, D.TUSCH.zeiten.length - 1)] || []).map((t) => t + (this.r() * 2 - 1) * D.TUSCH.streuung) : [], tuschAn: false }; this.werke = {}; this.carMal = 0; this.danach = {}; this.schliffUhr = 0;      // danach: was jemand schon gedrückt hat, während er noch beschäftigt war
     this.gekommen = 0; this.zahlen = { bedient: 0, gegangen: 0, vertuscht: 0, entdeckt: 0, erfuellt: 0, trinkgeld: 0, braende: 0, wein: 0, car: 0, kebab: 0, tusch: 0 }; this.ohneTisch = 0; this.album = []; this.kontrollen = 0; this.fragen = {}; schuldAufraeumen(this); this.ausschank = {}; this.stammPlan = null; this.leerGelaeutet = 0;      // car: so viele aus dem Reisecar wurden satt
     if (D.HUETTE) this.huetteAufraeumen();      // Berghütte: Holzofen, Scheiterbeige, Caquelon und der Fahrplan der Gondel (huette.js)
     leihen(this); feilAufraeumen(this); luxusAufraeumen(this); letzterAufraeumen(this); muehleAufraeumen(this); haubeAufraeumen(this); if (D.FEST) festAufraeumen(this);      // Hochzeit am See: Die Gesellschaft steht schon im Zelt (fest.js)
@@ -141,7 +142,7 @@ export class Kueche {
   miniZu(s) {
     if (!s.mini) return; const id = s.mini, g = this.z.gef[id], t = this.z.tische[id]; s.mini = null; s.gepumpt = 0; this.neu('sp/' + s.id);
     if (this.z.haube) haubeZu(this, s);
-    if (g) { g.wer = null; nochOben(this, s, id); this.neu('gef/' + id); } else if (t) { t.wer = null; this.neu('tische/' + id); this.weinUrteil(s, id); }      // am Tisch wurde eingeschenkt: Jetzt schaut der Gast ins Glas
+    if (g) { g.wer = null; heppVorbei(this, id); nochOben(this, s, id); this.neu('gef/' + id); } else if (t) { t.wer = null; this.neu('tische/' + id); this.weinUrteil(s, id); }      // am Tisch wurde eingeschenkt: Jetzt schaut der Gast ins Glas
   }
 
   // ---------- Wünsche der Spieler ----------
@@ -154,7 +155,7 @@ export class Kueche {
     if (muehleBefehl(this, s, m)) return;      // Pfeffermühle: Beim Umdrehen räumt sie jemanden ab ({ t: 'schwenk' }, muehle.js)
     if (loescherBefehl(this, s, m)) return;      // Feuerlöscher: Solange die Taste gedrückt ist, spritzt er ({ t: 'spritzen' }, loescher.js)
     if (m.t === 'halle') { if (this.z.phase === 'ende') this.inDieHalle(); return; }      // die Zeitung ist gelesen: zurück in die Lagerhalle
-    const f = { o: this.bOrt, tuer: this.bTuer, tun: this.bTun, wurf: this.bWurf, mini: this.bMini, stand: this.bStand, weg: this.bWeg, hoch: this.bHoch, hitze: this.bHitze, name: this.bName, ruf: this.bRuf, start: this.bStart, sturz: this.bSturz, sauber: this.bSauber, packen: this.bPacken, zappeln: this.bZappeln, rempeln: this.bRempeln, plagen: this.bPlagen, schenken: this.bSchenken, kaufen: this.bKaufen, spender: this.bSpender, schoepfen: this.bSchoepfen, roesti: this.bRoesti, zapfen: this.bZapfen }[m.t];
+    const f = { o: this.bOrt, tuer: this.bTuer, tun: this.bTun, wurf: this.bWurf, mini: this.bMini, stand: this.bStand, weg: this.bWeg, hoch: this.bHoch, verpasst: this.bVerpasst, hitze: this.bHitze, name: this.bName, ruf: this.bRuf, start: this.bStart, sturz: this.bSturz, sauber: this.bSauber, packen: this.bPacken, zappeln: this.bZappeln, rempeln: this.bRempeln, plagen: this.bPlagen, schenken: this.bSchenken, kaufen: this.bKaufen, spender: this.bSpender, schoepfen: this.bSchoepfen, roesti: this.bRoesti, zapfen: this.bZapfen }[m.t];
     if (D.HUETTE && typeof m.t === 'string' && Object.hasOwn(HUETTE_BEFEHLE, m.t)) return this[HUETTE_BEFEHLE[m.t]](s, m);      // Berghütte: das Ei aufschlagen, im Fondue eine Acht rühren
     if (m.t !== 'o') s.regt = this.uhr; if (f) f.call(this, s, m);
   }
@@ -370,7 +371,7 @@ export class Kueche {
         if (!Array.isArray(n.s) || n.s.length % 4 || n.s.length > MAX_SCHNITTE * 4 || n.s.some((x) => !Number.isInteger(x) || Math.abs(x) > 20000)) continue;
         const t = { ...von, i: n.i, s: n.s.slice(), b: [...von.b] }; if (koerper(t).anteil < 0.004) continue; lage(t, n, 1.6); neu.push(t);
       }
-      if (neu.length) { if (neu.length > ziel.teile.length) this.zaehle(s.id, 'schnitte'); ziel.teile = neu; if (m.luft > 0) { const n = Math.min(9, Math.round(m.luft)); this.zahlen.luft = (this.zahlen.luft || 0) + n; this.ereignis('hackt', { z: gid, wer: s.id, n }); } }      // luft: so viele Treffer in der Luft seit der letzten Meldung
+      if (neu.length) { behalten(this, s, ziel.teile, m.teile, neu, m.luft > 0); if (neu.length > ziel.teile.length) this.zaehle(s.id, 'schnitte'); ziel.teile = neu; if (m.luft > 0) { const n = Math.min(9, Math.round(m.luft)); this.zahlen.luft = (this.zahlen.luft || 0) + n; this.ereignis('hackt', { z: gid, wer: s.id, n }); } }      // luft: so viele Treffer in der Luft seit der letzten Meldung
     } else { const alt = new Map(ziel.teile.map((t) => [t.i, t])); for (const n of m.teile.slice(0, 40)) { if (!n || typeof n !== 'object') continue; const t = alt.get(n.i); if (t) lage(t, n, st.art === 'brett' ? 1.6 : 0.7); } }
     if (g.teller && s.mini === gid) {      // Sauce: [x, y, z, r] in Millimetern; ein fünfter Wert 1 heisst: aus der zweiten Flasche (Chilbi: Ketchup)
       const liste = (l, n, k, auch = k) => (Array.isArray(l) ? l.slice(0, n).filter((x) => Array.isArray(x) && (x.length === k || x.length === auch) && x.every(Number.isFinite)).map((x) => x.map((y) => Math.round(zahl(y, -999, 999)))) : null);
@@ -380,6 +381,7 @@ export class Kueche {
     g.setzen = null; this.neu('gef/' + gid);
   }
   bHoch(s, m) { bHoch(this, s, m); }
+  bVerpasst(s, m) { bVerpasst(this, s, m); }
   bWeg(s, m) {                          // ein Stück ist vom Brett gefallen oder aus der Pfanne geflogen
     const gid = s.mini, g = this.z.gef[gid], st = STATIONEN[gid]; if (!g) return;
     const ziel = g.teller || g, i = ziel.teile.findIndex((t) => t.i === m.i); if (i < 0) return;
@@ -464,7 +466,7 @@ export class Kueche {
     if (!s.hand || s.mini || s.liegt > 0 || s.traeger || !Number.isFinite(m.w)) return;
     const d = s.hand, person = d.art === 'koch' || d.art === 'gast', v = (person ? 6.2 : d.art === 'geraet' ? D.LAGER.wurf[D.LAGER.schwer[d.was]] : 4.6) * (this.hat('mond') ? 0.72 : 1); s.hand = null; this.neu('sp/' + s.id); if (person) { this.zaehle(s.id, 'wirft'); if (d.art === 'koch') this.zaehle(d.id, 'geflogen'); }      // bei Vollmond fliegt alles dreimal so lang
     const f = { id: this.id(), ding: d, raum: s.raum, x: s.x, y: (person ? 1.25 : 0.85) + grund(s), z: s.z, vx: Math.sin(m.w) * v, vy: person ? 3.3 : 3.1, vz: Math.cos(m.w) * v, von: s.id, t: 0 };
-    { const o = REGEL.zielhilfe && !person && d.art !== 'geraet' && wurfziel(this, s, m.w, d.art); if (o) Object.assign(f, anflug(s, o, f.y - grund(s), 9.8)); }      // ungefähr auf einen Kollegen gezielt heisst: getroffen (wurf.js)
+    { const o = REGEL.zielhilfe && !person && d.art !== 'geraet' && wurfziel(this.koeche, s, m.w, d.art, (x) => schneidet(this.z, x, d)); if (o) Object.assign(f, schneidet(this.z, o, d) ? heppBogen(this.z, s, o, f.y) : anflug(s, o, f.y - grund(s), 9.8)); }      // ungefähr auf einen Kollegen gezielt heisst: getroffen (wurf.js)
     if (person) { const o = d.art === 'koch' ? this.z.sp[d.id] : this.z.gaeste[d.id]; if (!o) return; o.traeger = null; o.fliegt = f.id; o.w = R3(m.w); this.neu((d.art === 'koch' ? 'sp/' : 'gaeste/') + d.id); this.ereignis('geworfen', { wer: s.id, wen: d.id }); if (klappe() && s.raum === 'k') this.staunen(); }
     this.fluege.push(f); this.ereignis('wurf', { f: { ...f }, wer: s.id });
   }
@@ -482,6 +484,7 @@ export class Kueche {
       if (person) { this.personFliegt(f, r); continue; }
       if (f.ding.art === 'geraet' && geraetFliegt(this, f)) { f.weg = true; continue; }      // auf den Ladewagen geworfen
       if (f.ding.art === 'hummer' && luxusFliegt(this, f)) { f.weg = true; continue; }      // und der Hummer auf einen Teller
+      if (f.ding.art === 'stuecke' && zuwurf(this, f, dt)) { f.weg = true; continue; }      // jemandem übers Schneidebrett: Ab hier rechnet sein Browser (hepp.js)
       const zuSchwer = f.ding.art === 'geraet' && D.LAGER.schwer[f.ding.was] > 2, fang = !zuSchwer && this.koeche.find((o) => o.raum === f.raum && !o.hand && !o.mini && !o.liegt && !o.traeger && !o.fliegt && (o.id !== f.von || f.t > 0.5) && f.y < 1.5 && streift(f, o, dt, 0.5));
       if (fang) { fang.hand = f.ding; if (f.ding.art === 'hummer') { this.z.hummer.getragen = true; this.neu('hummer'); } this.neu('sp/' + fang.id); this.ereignis('gefangen', { wer: fang.id, f: f.id, wurf: true }); f.weg = true; continue; }
       const opfer = unfug(this.z) && f.y > 0.45 && f.y < 1.75 && this.koeche.find((o) => o.raum === f.raum && (o.hand || o.mini || zuSchwer) && !o.liegt && !o.traeger && !o.fliegt && (o.id !== f.von || f.t > 0.5) && streift(f, o, dt, 0.42));

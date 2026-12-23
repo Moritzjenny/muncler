@@ -18,9 +18,9 @@ const reicht = (st) => { const k = koerper(st); if (k.umkreis === undefined) { c
 export class Luft {
   /**
    * P: die Physik des Bretts. teile: die Stücke, dieselbe Liste wie im Minispiel. rahmen: [[x0, x1], [z0, z1]], so weit sieht man. L: LUFT. hoechstens: so viele dürfen je Wurf davonsegeln. neueNr(): Nummer für ein neues Stück.
-   * strahlVon(px, py): [Auge, Richtung] vom Brett aus gemessen. Gemeldet wird: geteilt(altes Stück, Ort, wie viele Treffer), prallt(Stück, voll), gleich() (gleich fliegt etwas davon), davon(Stück, Ort, Tempo), gelandet()
+   * strahlVon(px, py): [Auge, Richtung] vom Brett aus gemessen. Gemeldet wird: geteilt(altes Stück, Ort, wie viele Treffer), prallt(Stück, voll), gleich() (gleich fliegt etwas davon), davon(Stück, Ort, Tempo), gesicht(Stück) (ein herübergeworfenes ist nicht aufgehalten worden), gelandet()
    */
-  constructor(o) { Object.assign(this, o); this.an = null; this.zug = null; this.zeit = 0; this.starr = 0; this.tempo = 1; this.oben = 0; this.schlange = []; this.finger = false; this.geduld = 1; }      // geduld: Wer es zum ersten Mal macht, bekommt mehr Zeit
+  constructor(o) { Object.assign(this, o); this.an = null; this.zug = null; this.zeit = 0; this.starr = 0; this.tempo = 1; this.oben = 0; this.schlange = []; this.finger = false; this.geduld = 1; this.fremd = new Map(); }      // geduld: Wer es zum ersten Mal macht, bekommt mehr Zeit
 
   /** Alles, was ruhig daliegt, springt hoch. k: 0 bis 1. von: [x, z], dort ist die Klinge aufs Holz geknallt (davon weg). Gibt zurück, wie viele es sind */
   hoch(k, von = null) {
@@ -30,6 +30,20 @@ export class Luft {
       b.setLinvel({ x: -p.x * L.mitte + (dx / d) * L.weicht * k + Z(-L.streut, L.streut), y: auf * Z(0.92, 1.08), z: -p.z * L.mitte + (dz / d) * L.weicht * k + Z(-L.streut, L.streut) }, true); b.setAngvel({ x: Z(-dreht, dreht), y: Z(-dreht, dreht) * 0.6, z: Z(-dreht, dreht) }, true);
     }
     if (!n) return 0; this.an ||= { seit: 0, frist: 0, lupe: L.lupe, treffer: 0, schnitte: 0, weg: 0, letzter: -9, mal: new Map() }; this.an.frist = this.an.seit + L.frist[this.finger ? 1 : 0] * this.geduld; return n;
+  }
+
+  /**
+   * «Hepp!»: Ein Kollege wirft etwas herüber (l: die Stücke, in der Physik sind sie noch nicht). r: [x, z], aus dieser Richtung kommt es, vorn: [x, z], dort steht man selber. Es segelt im Bogen übers Brett auf einen zu: Wer es nicht zerschneidet, hat es im Gesicht (gesicht).
+   * kopf: Es hat einen von hinten am Kopf erwischt und fällt von dort aufs Brett. Auch was über die Schulter kommt, fliegt einem nicht mehr ins Gesicht
+   */
+  herein(l, r, vorn, kopf) {
+    const L = this.L, H = L.hepp, g = WELT.g; kopf ||= r[0] * vorn[0] + r[1] * vorn[1] > 0.15; const rand = (a, b) => { const [X, Y] = this.rahmen, q = (c, [u, v]) => (Math.abs(c) < 0.01 ? 9 : (c > 0 ? v : u) / c); return Math.min(q(a, X), q(b, Y)); }, weg = rand(...r) - 0.09, bis = rand(...vorn) - 0.04;
+    l.forEach((st, i) => {
+      const quer = (i - (l.length - 1) / 2) * 0.15, T = H.dauer * (1 + 0.22 * i), s = [r[0] * weg - r[1] * quer, (kopf ? H.gesicht : H.von) + i * 0.05, r[1] * weg + r[0] * quer], z = kopf ? [-r[0] * 0.08 - r[1] * quer, 0.05, -r[1] * 0.08 + r[0] * quer] : [vorn[0] * bis - vorn[1] * quer * 0.6, H.gesicht, vorn[1] * bis + vorn[0] * quer * 0.6];
+      const nah = s[0] * vorn[0] + s[2] * vorn[1] + 0.06; if (!kopf && nah > 0) { s[0] -= vorn[0] * nah; s[2] -= vorn[1] * nah; }      // von der Seite: nicht gleich vor der Nase
+      const e = this.P.dazu(st, { p: s }); if (!e) return; e.b.setLinvel({ x: (z[0] - s[0]) / T, y: (z[1] - s[1]) / T + 0.5 * g * T, z: (z[2] - s[2]) / T }, true); const w = Z(...H.dreht); e.b.setAngvel({ x: -r[1] * w, y: Z(-1, 1), z: r[0] * w }, true); this.fremd.set(st.i, { vorn, bis, kopf });
+    });
+    this.an ||= { seit: 0, frist: 0, lupe: 0, treffer: 0, schnitte: 0, weg: 0, letzter: -9, mal: new Map() }; this.an.lupe = H.lupe; this.an.frist = this.an.seit + H.frist; this.tempo = Math.min(this.tempo, 0.6);
   }
 
   // ---------- Der Strich ----------
@@ -60,7 +74,7 @@ export class Luft {
   schneide(st, { a, b, w, S }) {
     const L = this.L, A = this.an, e = this.P.koerper.get(st.i); if (!e) return; const welt = (p) => { const q = drehe(st.q, p); return [q[0] + st.p[0], q[1] + st.p[1], q[2] + st.p[2]]; }, [o] = this.strahlVon(0, 0), p = welt(a); let d = minus(welt(b), p); if (lang(d) < 0.01) { if (!w) return; d = w; }
     const n = kreuz(minus(p, o), d), l = lang(n), dl = lang(d); if (l < 1e-7 || dl < 1e-7) return; for (let i = 0; i < 3; i++) { n[i] /= l; d[i] /= dl; }
-    const voll = this.teile.length >= MAX_TEILE, z = voll || st.s.length / 4 >= MAX_SCHNITTE ? null : zerteilen(st, n, punkt(n, o), L.span), v = { ...xyz(e.b.linvel()) }, om = { ...xyz(e.b.angvel()) }; A.letzter = this.zeit; if (!S.hat) { S.hat = true; A.treffer++; A.lupe = Math.min(L.lupeMax, A.lupe + L.eilt); }
+    const voll = this.teile.length >= MAX_TEILE, z = voll || st.s.length / 4 >= MAX_SCHNITTE ? null : zerteilen(st, n, punkt(n, o), L.span), v = { ...xyz(e.b.linvel()) }, om = { ...xyz(e.b.angvel()) }; if (this.fremd.delete(st.i)) { v.x *= L.hepp.bremst; v.z *= L.hepp.bremst; } A.letzter = this.zeit; if (!S.hat) { S.hat = true; A.treffer++; A.lupe = Math.min(L.lupeMax, A.lupe + L.eilt); }
     if (!z) { e.b.setLinvel({ x: v.x * 0.5 + d[0] * L.prallt, y: Math.max(v.y, 0) + 0.3 + Math.max(0, d[1]) * L.prallt, z: v.z * 0.5 + d[2] * L.prallt }, true); e.b.setAngvel({ x: Z(-12, 12), y: Z(-8, 8), z: Z(-12, 12) }, true); this.starr = L.halt * 0.6; this.prallt(st, voll); return; }      // zu klein oder kein Platz mehr: Die Klinge schlägt es nur weg
     const [x, y] = z, g = (A.mal.get(st.i) || 0) + 1, ort = schwerpunkt(st); y.i = this.neueNr(); x.von = st.von ?? st.i; y.von = x.von; this.P.weg(st.i); this.teile.splice(this.teile.indexOf(st), 1, x, y);
     for (const [t, s] of [[x, -1], [y, 1]]) {
@@ -76,6 +90,10 @@ export class Luft {
   /** Was in der Luft über den Rand des Bilds hinaus ist, gehört nicht mehr zum Brett */
   hinaus() {
     const A = this.an, [X, Y] = this.rahmen; let gesagt = false;
+    for (const [i, q] of this.fremd) {      // herübergeworfen und nicht erwischt: Gleich ist es da, wo man selber ist
+      const st = this.teile.find((t) => t.i === i), m = st && schwerpunkt(st); if (!st) { this.fremd.delete(i); continue; } if (q.kopf || m[1] < this.L.zaun || m[0] * q.vorn[0] + m[2] * q.vorn[1] < q.bis - 0.06) continue; q.kopf = true;
+      const { b } = this.P.koerper.get(i), k = this.L.hepp.prallt; b.setLinvel({ x: -q.vorn[0] * k + Z(-0.15, 0.15), y: 1.3, z: -q.vorn[1] * k + Z(-0.15, 0.15) }, true); b.setAngvel({ x: Z(-6, 6), y: Z(-4, 4), z: Z(-6, 6) }, true); this.gesicht?.(st, m);
+    }
     for (const st of [...this.teile]) {
       const m = schwerpunkt(st); if (m[1] < this.L.zaun || (m[0] > X[0] && m[0] < X[1] && m[2] > Y[0] && m[2] < Y[1])) continue; const { b } = this.P.koerper.get(st.i), v = xyz(b.linvel());
       if (A.schnitte && A.weg < this.hoechstens) { if (!gesagt) { gesagt = true; this.gleich(); } A.weg++; this.P.weg(st.i); this.teile.splice(this.teile.indexOf(st), 1); if (A.weg >= this.hoechstens) this.P.obenAuf(false); this.davon(st, m, [v.x, v.y, v.z]); continue; }
@@ -92,7 +110,7 @@ export class Luft {
     if ((!this.oben && A.seit > 0.3) || A.seit > L.hoechstens + 2) { this.schluss(); this.gelandet(); }
   }
   /** Es liegt alles wieder, oder jemand hat aufgehört */
-  schluss() { this.an = null; this.zug = null; this.schlange.length = 0; this.starr = 0; this.oben = 0; this.tempo = this.P.mass = 1; this.P.obenAuf(false); }
+  schluss() { this.an = null; this.zug = null; this.fremd.clear(); this.schlange.length = 0; this.starr = 0; this.oben = 0; this.tempo = this.P.mass = 1; this.P.obenAuf(false); }
 }
 /** Rapier gibt bei jedem Zugriff dasselbe Ding zurück: abschreiben */
 const xyz = (v) => ({ x: v.x, y: v.y, z: v.z });
