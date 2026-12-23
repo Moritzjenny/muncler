@@ -61,7 +61,7 @@ const ZEILEN = [
   [(e) => e.voll === e.von, (e) => `${e.voll} von ${e.von}: Auf dem Hochzeitsbild ist niemand mehr zu erkennen. Alle zufrieden.`],
   [(e) => e.teuerste >= 9, (e) => `Eine Kartoffel geht durch ${WORT[e.teuerste]} Hände und kostet ${preis(e.teuerste)} Franken: echte Handarbeit.`],
   [(e) => e.platzt >= 30, (e) => `Festzelt meldet ${e.platzt} Knalle. Die Küche spricht von Schaum.`],
-  [(e) => e.geld < 200, () => 'Alle halten Kartoffeln, niemand isst. Die Stimmung war trotzdem warm.'],
+  [(e) => e.geld < 200, (e) => `Alle halten Kartoffeln, ${e.satt ? 'kaum jemand' : 'niemand'} isst. Die Stimmung war trotzdem warm.`],
   [(e) => e.geld >= 3000, (e) => `Köche verdienen ${e.geld} Franken mit ${WORT[e.kartoffeln]} Kartoffeln. Die Bauern fragen nach dem Rezept.`],
   [(e) => e.voll < e.von, (e) => `Hochzeitsfoto: ${e.voll} von ${e.von} unter Kartoffelstock. Die Braut trug ohnehin Weiss.`],
   [() => true, () => 'Torte kommt nicht. Es hat niemand gefragt.'],
