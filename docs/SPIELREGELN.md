@@ -159,7 +159,7 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
 Er kommt von Hand oder geworfen auf irgendeinen Teller und frisst ihn in acht Happen leer, jeder nach einer anderen Pause (0,7 bis 3,6 Sekunden). Mit jedem Happen steigt
 der Preis, bis auf das Vierfache. Solange er da sitzt, fragt niemand nach Sauce oder Farbe. Greift der Gast zu, wird er gezwickt, und der Hummer fliegt im Bogen in die
 Küche zurück. Ist der Teller leer, zahlt keiner mehr, ausser er hält es für Kunst (15 %, dann das Doppelte). Danach steigt der Hummer auf den nächsten Teller um oder läuft heim.
-Trägt jemand einen vollen Teller an ihm vorbei, kann man ihn auch gleich dort daraufsetzen.
+Wer mit einem vollen Teller vor seiner Kiste steht, kann ihn auch gleich daraufsetzen und beide hinübertragen.
 
 **Der Hummer an der Nase** (seit Version 24, `src/gemeinsam/nase.js`): Wirft man ihn einem Gast ins Gesicht, hält er sich fest, dort, wo es am meisten absteht. Knapp vier Sekunden lang schielt der Gast auf die eigene Nase, redet wie bei
 Schnupfen und sieht nichts anderes mehr: Er nimmt jeden Teller, auf dem etwas liegt, und zu einem «Teurer!» sagt er Ja, ohne zu erschrecken. Dann lässt der Hummer los und krabbelt heim, und jetzt erschrickt der Gast. Wer schwache Nerven hat, geht.
@@ -382,7 +382,7 @@ hat ein Feuer. Allein hat man für alles am meisten Zeit:
 | Sekunden, bis das Feuer auf die Nachbarplatte springt | 32 | 20 | 15 | 13 |
 
 Ein vergessenes Steak brennt damit bei mittlerer Hitze nach rund 67 s (allein) bis 48 s (zu viert), bei grosser nach 38 bis 27 s.
-Löschen: Löscher neben der Schwingtür holen und Knopf halten. Wer gerade etwas trägt, kann am Löscher alles fallen lassen und ihn mit demselben Druck nehmen. Oder einen Kollegen darüberwerfen, das geht auch.
+Löschen: Löscher neben der Schwingtür holen und Knopf halten. Wer gerade etwas trägt, kann am Löscher alles fallen lassen und ihn mit demselben Druck nehmen. Zurückhängen lässt er sich erst, wenn nichts mehr brennt. Oder einen Kollegen darüberwerfen, das geht auch.
 **Gelöscht ist gelöscht:** Die Platte ist danach aus, und das Verkohlte fängt nicht von selbst wieder an. Sie geht wieder an, sobald man
 etwas Neues hineinlegt oder weiterbrät.
 

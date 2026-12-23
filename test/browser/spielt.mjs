@@ -20,6 +20,7 @@ import { LEITER, FINALE, regeln, datenVon } from '../../src/gemeinsam/orte/index
 import { MUSTER } from '../../src/gemeinsam/bau.js';
 import { PROBEN } from '../../src/gemeinsam/proben/index.js';
 import { inDerHalle, losfahren } from './halle.mjs';
+import { teller } from '../hilfe/teller.mjs';
 
 const W = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), WEB = join(W, 'build/web'), PAKET = join(W, 'build/server/muncler-server.mjs');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' };
@@ -70,6 +71,17 @@ async function tellerNehmen(p) {
   return p.evaluate(() => { const r = (x) => Math.round(x * 100) / 100, f = document.getElementById('fenster'); return JSON.stringify({ ziel: M.ziel?.id ?? null, aktionen: M.ziel?.aktionen.map((a) => a.a), fenster: f && !f.hidden ? f.textContent.replace(/\s+/g, ' ').slice(0, 60) : null, mausGefangen: !!document.pointerLockElement, fokus: document.hasFocus(), ichSicht: M.welt.ichSicht, raum: M.ich.raum, x: r(M.ich.x), z: r(M.ich.z), w: r(M.ich.w), blick: r(M.ich.blick), hand: M.stand.selbst?.hand?.art ?? null, mini: !!M.mini, phase: M.stand.z.phase, pause: !!M.netz?.pause, t: r(M.stand.z.t) }); });
 }
 
+/** Feilschen, bis der Gast umfällt, ihn wecken, und weiter geht es: Zettel, sinkender Preis, Album und kleines Bild haben je ihren eigenen Teil im Bild, und jeder davon könnte einen Fehler werfen.
+ *  Der Teller kommt fertig aus der Hand, sonst dauerte es zu lange. Gibt true zurück, sonst, woran es lag */
+async function feilschen(p) {
+  const T = { ...teller('portion'), sauce: [[0, 60, 0, 40], [40, 55, 20, 34], [-40, 55, -20, 34]] }, da = (f, was) => bis(p.waitForFunction(f, null, { timeout: 60000 }), 'Feilschen: ' + was), feil = "Object.values(M.netz.kueche.z.gaeste).find((q) => q.probe)?.feil";
+  await da(() => Object.values(M.netz.kueche.z.gaeste).some((g) => g.zustand === 'wartet' && !g.feil), 'Es kommt kein Gast');
+  await p.evaluate((T) => { const K = M.netz.kueche, z = K.z, s = z.sp.ich, g = Object.values(z.gaeste).find((q) => q.zustand === 'wartet' && !q.feil), st = M.STATIONEN[g.platz]; K.plan.gast = 1e9; K.r = () => 0.5; g.probe = true; g.gericht = 'portion'; delete g.wunsch; Object.assign(M.ich, { raum: 'k', x: st.x - 0.8, z: st.z, w: Math.PI / 2, blick: Math.PI / 2, neig: 0 }); Object.assign(s, { raum: 'k', x: st.x - 0.8, z: st.z, hand: T }); K.neu('sp/ich'); K.servieren(g, s); Object.assign(g.feil, { nerven: 1, schreck: 99, am: z.t + 99, dauer: 99 }); K.neu('gaeste/' + g.id); }, T);
+  await da(() => !!document.querySelector('.feil-zettel'), 'Kein Preiszettel'); const tun = (a) => p.evaluate((a) => { const K = M.netz.kueche, g = Object.values(K.z.gaeste).find((q) => q.probe); K.befehl('ich', { t: 'tun', z: g.platz, a }); }, a);
+  await tun('klack'); await da(`!!(${feil})?.liegt && !!document.querySelector('.feil-liegt')`, 'Er fällt nicht um'); await p.evaluate(() => { const K = M.netz.kueche, g = Object.values(K.z.gaeste).find((q) => q.probe); g.feil.liegt = K.z.t + 5; }); await tun('wecken');
+  await da(`!!(${feil}) && !(${feil}).liegt && !(${feil}).auf && !!document.querySelector('.feil-zettel') && !document.querySelector('.feil-liegt')`, 'Er steht nicht wieder da'); return p.evaluate(() => M.welt.kundschaft && Object.values(M.netz.kueche.z.gaeste).find((q) => q.probe).feil.um === 1);
+}
+
 /** Zahlt mit dem goldenen Knopf links oben den nächsten Ort an: Die Tafel geht auf, der Stempel knallt auf die Karte, der nächste Einsatz ist dort, und der Browser merkt es sich */
 async function anzahlen(p, o) {
   const lies = () => p.evaluate((id) => ({ ziel: M.stand.z.ziel, abend: M.stand.z.abend, kasse: M.stand.z.kasse, bezahlt: M.stand.z.bezahlt.includes(id), gemerkt: (JSON.parse(localStorage.getItem('mc.bezahlt')) || []).includes(id), zettel: !!document.querySelector(`.post[data-ort="${id}"] .az-zettel button`) }), o.id), vor = await lies();
@@ -100,6 +112,7 @@ try {
     for (const fein of [0, 1]) for (const q of [...muster.map((n) => s.fuer(n, true)), s.bild('moebel', true)]) { const m = q.clone(); m.defines = { ...q.defines, FEIN: fein, SONNE: fein }; buehne.add(new f.constructor(f.geometry, m)); alle.push([m, `Muster ${m.defines.MUSTER}${fein ? '' : ' schlicht'}`]); }
     w.r.compile(buehne, w.kamera); const aus = alle.filter(([m]) => !gl.getProgramParameter(w.r.properties.get(m).currentProgram.program, gl.LINK_STATUS)).map((x) => x[1]); for (const [m] of alle) m.dispose(); return aus;
   }, Object.values(MUSTER)); pruefe(!kaputt.length, `Jedes Raumprogramm lässt sich übersetzen, mit Relief und schlicht${kaputt.length ? ': nicht ' + kaputt.join(', ') : ''}`);
+  pruefe(await feilschen(a) && !fehler.length, 'Allein: Mit dem ersten Gast gefeilscht, bis er umfiel, ihn geweckt, und er feilscht weiter');
   // Zurück ins Menü: Das Titelbild spielt im Finale, dorthin muss das Bild vom ersten Ort zurückwechseln
   // Ist die Maus eingefangen (Linux), kommt kein Klick beim Menüknopf an: Dann gibt man sie frei wie mit Escape, und das Spiel macht das Menü selbst auf
   const verlassen = a.locator('#fenster button:has-text("Küche verlassen")'), warFrei = await a.evaluate(() => { if (!document.pointerLockElement) return true; document.exitPointerLock(); return false; });

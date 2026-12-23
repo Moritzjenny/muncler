@@ -130,7 +130,7 @@ function alle(z, sp, id, plan) {
     case 'becken': return h?.art === 'hummer' ? [A('zurueck', 'Zurück ins Becken')] : [];
     case 'loescher': case 'mopp':
       if (!h) return z.geraete[hier.art] ? [A('nehmen', hier.art === 'mopp' ? 'Mopp nehmen' : 'Feuerlöscher nehmen')] : [];
-      return h.art === hier.art ? [A('zurueck', 'Zurückhängen')] : hier.art === 'loescher' && z.geraete.loescher && brennts(z) && !['koch', 'gast', 'haube'].includes(h.art) ? [A('hinwerfen', 'Alles fallen lassen, Löscher nehmen')] : [];
+      return h.art === hier.art ? (h.art === 'loescher' && brennts(z) ? [] : [A('zurueck', 'Zurückhängen')]) : hier.art === 'loescher' && z.geraete.loescher && brennts(z) && !['koch', 'gast', 'haube'].includes(h.art) ? [A('hinwerfen', 'Alles fallen lassen, Löscher nehmen')] : [];
     case 'wein':
       if (!h) return [A('nehmen', 'Weinflasche nehmen')];
       return h.art === 'wein' ? [A('zurueck', h.rest > 0 ? 'Zurückstellen' : 'Leere Flasche abstellen')] : [];
