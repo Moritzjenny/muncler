@@ -9,6 +9,7 @@ import { PLAN, RAUM, STATIONEN, heraus, freihalten, vorTuer, wegweiser } from '.
 import { datenVon } from '../gemeinsam/orte/index.js';
 import { istKind } from '../gemeinsam/feilschen.js';
 import { HAUBENSEITE, haubenOrt, haubenSeite, kleingeld } from '../gemeinsam/haube.js';
+import { hatHummer, hummerHeim } from '../gemeinsam/luxus.js';
 import { ding } from './edel/dinge.js';
 import { petersilie } from './essen.js';
 import { armLang } from './feilbild.js';
@@ -52,9 +53,14 @@ const schuhe = () => bauen((b) => { for (const s of [-1, 1]) b.bei(s * 0.13, 0.0
 export class Haubenbild {
   constructor(welt) { this.welt = welt; this.l = new Map(); this.S = null; this.daheim = null; this.ab = null; this.rollt = null; this.zuletzt = null; this.geist = null; this.lacht = null; this.dreh = 0; }
   leeren() { for (const id of this.l.keys()) this.entspannt(this.welt.gaeste.get(id), this.l.get(id)); this.l.clear(); this.daheim = this.ab = this.rollt = this.zuletzt = this.lacht = null; if (this.S) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; }
-  /** Nach jedem Umzug: Auf dem goldenen Wagen steht sie rechts, links bleibt Platz für die Hummerkiste */
+  /** Nach jedem Umzug: Sie gehört auf den goldenen Wagen (wo genau: stellen) */
   einrichten() {
-    const st = STATIONEN.luxus, W = this.welt.luxus.wagen; if (!st || !W) return; const H = (this.daheim = ding('luxus/haube')); H.scale.setScalar(st.breit ? 0.95 : KLEIN); H.position.set(HAUBENSEITE, DECK, 0); H.visible = false; W.add(H); if (!this.S) this.bauen();
+    const st = STATIONEN.luxus, W = this.welt.luxus.wagen; if (!st || !W) return; const H = (this.daheim = ding('luxus/haube')); H.visible = false; W.add(H); if (!this.S) this.bauen();
+  }
+  /** Auf dem Wagen steht sie rechts. Ist auch die Hummerkiste dabei, macht sie sich etwas kleiner, und auf dem schmalen Wagen der Chilbi lehnt sie an der Kiste */
+  stellen(z) {
+    const H = this.daheim, schmal = STATIONEN.luxus.breit, eng = hatHummer(z) && hummerHeim() === 'luxus', k = schmal ? 0.95 : eng ? 1.05 : KLEIN; if (H.scale.x === k && H.eng === eng) return; H.eng = eng; H.scale.setScalar(k);
+    if (schmal && eng) { H.position.set(0.031, DECK + 0.265, 0); H.rotation.z = -1.37; } else { H.position.set(eng ? 0.19 : HAUBENSEITE, DECK, 0); H.rotation.z = 0; }
   }
   bauen() {
     const S = (this.S = new Group()), D = (this.D = new Group()), auge = () => { const g = new Group(), p = new Mesh(new SphereGeometry(0.036, 12, 10), SCHWARZ), g2 = new Mesh(new SphereGeometry(0.011, 8, 6), WEISS); g.add(new Mesh(new SphereGeometry(0.074, 18, 14), WEISS), p); g2.position.set(0.012, 0.014, 0.031); p.add(g2); g.p = p; return g; };
@@ -172,7 +178,7 @@ export class Haubenbild {
 
   // ---------- Je Bild ----------
   schritt(dt, z) {
-    this.dt = dt; this.z = z; const h = z.haube, W = this.welt; if (this.daheim) this.daheim.visible = h?.wo === 'wagen'; if (!this.S) return; this.heimrollen(z); if (this.pranke && !(this.innen_ && h?.hand)) this.pranke.g.visible = false; if (!oben(h)) { if (this.S.visible || this.S.imEck) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; if (!this.rollt) this.D.visible = false; return; }
+    this.dt = dt; this.z = z; const h = z.haube, W = this.welt; if (this.daheim) { this.daheim.visible = h?.wo === 'wagen'; this.stellen(z); } if (!this.S) return; this.heimrollen(z); if (this.pranke && !(this.innen_ && h?.hand)) this.pranke.g.visible = false; if (!oben(h)) { if (this.S.visible || this.S.imEck) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; if (!this.rollt) this.D.visible = false; return; }
     if (h.wo === 'drauf') this.voraus(h, W.feil.t - h.t);
     const S = this.sicht(h.z), da = S && !S.eck, t = W.feil.t, T = t - h.t, ich = !!W.mini?.haube && W.ichSicht, n = h.da.length, D = this.D, K = this.kipp, N = this.netz; this.S.imEck = this.D.imEck = !!S?.eck; this.S.visible = !!da; D.visible = !!da; if (!S) return; this.drehen(dt, S, T); this.vorher = h.wo;
     const o = S.o, yaw = Math.atan2(o.a[0], o.a[1]) + this.dreh, y0 = o.h + 0.03; this.S.position.set(o.x, o.h, o.z); this.S.rotation.y = yaw; D.rotation.set(0, yaw, 0); K.rotation.set(0, 0, 0); K.position.set(0, 0, 0); K.scale.setScalar(1); N.position.set(0, 0, 0); N.scale.setScalar(GROSS); N.rotation.set(0, 0, 0);
@@ -199,8 +205,8 @@ export class Haubenbild {
   /** Sie springt vom Tresen, rollt auf ihrem Rand um die Möbel herum bis zum Wagen, hüpft hinauf und dreht sich dort aus wie eine Münze. Der Weg wird einmal gerechnet, wenn sie losrollt */
   heimrollen(z) {
     const h = z.haube, W = this.welt, D = this.D; if (h?.wo !== 'heim' || !this.daheim) { this.rollt = null; return; } if (this.rollt?.t !== h.t) this.rollt = this.strecke(h);
-    const R = this.rollt, T = W.feil.t - h.t, N = this.netz, K = this.kipp, L = R.dauer, teil = R.teile.find((x) => T < x.bis) || R.teile.at(-1), wagen = STATIONEN.luxus; N.rotation.set(0, 0, 0); N.position.set(0, 0, 0); K.position.set(0, 0, 0); K.scale.setScalar(1);
-    let raum = teil.raum, x, y, zz, m = lerp(R.gross, KLEIN, weich(0.1, L - 0.8, T)) * (wagen.breit && T > L - 0.8 ? 0.95 / KLEIN : 1), r = 0.2845 * m;
+    const R = this.rollt, T = W.feil.t - h.t, N = this.netz, K = this.kipp, L = R.dauer, teil = R.teile.find((x) => T < x.bis) || R.teile.at(-1); N.rotation.set(0, 0, 0); N.position.set(0, 0, 0); K.position.set(0, 0, 0); K.scale.setScalar(1);
+    let raum = teil.raum, x, y, zz, m = lerp(R.gross, KLEIN, weich(0.1, L - 0.8, T)) * (T > L - 0.8 ? this.daheim.scale.x / KLEIN : 1), r = 0.2845 * m;
     if (T < 0.3 && R.von[3] > 0.1) { const u = Math.max(0, T / 0.3), a = teil.weg[0]; raum = R.von[0]; x = lerp(R.von[1], a[0], u); zz = lerp(R.von[2], a[1], u); y = lerp(R.von[3], r, u * u) + Math.sin(u * PI) * 0.35; D.rotation.set(0, R.w0, 0); K.rotation.set(0, 0, u * PI / 2); }
     else if (T < L - 0.8) { const u = weich(teil.ab - 0.12, teil.bis + 0.1, T), s = u * teil.lang, [a, b, w0] = this.punkt(teil, s); x = a; zz = b; y = r + Math.abs(Math.sin(s * 5)) * 0.035; D.rotation.set(0, w0, 0); K.rotation.set(0, 0, PI / 2 + Math.sin(s * 3) * 0.16); N.rotation.y = -s / r; raum = teil.raum; }
     else { const g = this.daheim.getWorldPosition(v); raum = 'k'; const a = R.teile.at(-1).weg.at(-1), u = klemm((T - L + 0.8) / 0.36, 0, 1); if (u < 1) { x = lerp(a[0], g.x, u); zz = lerp(a[1], g.z, u); y = lerp(r, DECK, u) + Math.sin(u * PI) * 0.55; D.rotation.set(0, R.w1, 0); K.rotation.set(0, 0, (1 - u) * PI / 2); } else { const k = klemm((T - L + 0.44) / 0.44, 0, 1), n = (1 - k) * 0.42, a_ = k * 17; if (!R.oben) { R.oben = true; W.draht?.ton.klang('haubeAus', W.raum === 'k' ? 0.8 : 0.3); if (W.raum === 'k') W.teilchen.puff(g.x, DECK, g.z, 6, FARBE.HELL, 0.5); } x = g.x; zz = g.z; y = DECK + Math.sin(n) * r; D.rotation.set(0, 0, 0); K.rotation.set(Math.sin(a_) * n, STATIONEN.luxus.dreh || 0, Math.cos(a_) * n); } }

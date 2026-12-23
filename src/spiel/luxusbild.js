@@ -4,7 +4,7 @@
 import { Group, Vector3 } from 'three';
 import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
 import { ZUTATEN } from '../gemeinsam/daten.js';
-import { hatHaube, HAUBENSEITE } from '../gemeinsam/haube.js';
+import { hatHaube } from '../gemeinsam/haube.js';
 import { hatHummer, hummerDaheim, hummerHeim, luxusMal, trueffelMal, krebsSitz } from '../gemeinsam/luxus.js';
 import { hatGeraet } from '../gemeinsam/aktionen.js';
 import { regeln } from '../gemeinsam/orte/index.js';
@@ -33,8 +33,8 @@ export class Luxusbild {
     this.t += dt; const t = this.t, h = z.hummer;
     for (const b of KREBSE) { let x = b; while (x.parent) x = x.parent; if (!x.isScene) KREBSE.delete(b); else b.krebsSchritt(dt); }      // weggeräumte Teller vergessen
     if (this.wagen) {
-      const zu = h.kiste > 0, da = hatHummer(z) && hummerHeim() === 'luxus' && (!zu || h.da), K = this.kiste; if (da && !K.visible) this.fall = zu ? 1 : 0; K.visible = da; K.position.x = hatHaube(z) ? -HAUBENSEITE - 0.03 : 0;
-      if (da) { this.fall = Math.max(0, this.fall - dt * 2.6); const f = this.fall, u = zu ? Math.min(1, Math.max(0, 1 - (h.kiste - stand.z.t) / 8)) : 0, r = zu ? 0.35 + u : 0; K.position.y = DECK + f * f * 1.6 + Math.max(0, Math.sin(t * 9)) * Math.max(0, Math.sin(t * 2.3)) * 0.035 * r; K.rotation.set(Math.sin(t * 31) * 0.03 * r, Math.sin(t * 7) * 0.05 * r, Math.sin(t * 27) * 0.05 * r); }
+      const zu = h.kiste > 0, da = hatHummer(z) && hummerHeim() === 'luxus' && (!zu || h.da), K = this.kiste, eng = hatHaube(z); if (da && !K.visible) this.fall = zu ? 1 : 0; K.visible = da; K.position.x = eng ? (STATIONEN.luxus.breit ? -0.11 : -0.27) : 0;      // Neben der Silberhaube steht sie quer: Sonst steckten die beiden ineinander
+      if (da) { this.fall = Math.max(0, this.fall - dt * 2.6); const f = this.fall, u = zu ? Math.min(1, Math.max(0, 1 - (h.kiste - stand.z.t) / 8)) : 0, r = zu ? 0.35 + u : 0; K.position.y = DECK + f * f * 1.6 + Math.max(0, Math.sin(t * 9)) * Math.max(0, Math.sin(t * 2.3)) * 0.035 * r; K.rotation.set(Math.sin(t * 31) * 0.03 * r, (eng ? -Math.PI / 2 : 0) + Math.sin(t * 7) * 0.05 * r, Math.sin(t * 27) * 0.05 * r); }
       this.tier.visible = da && (zu || hummerDaheim(z)); if (this.tier.visible) this.tier.schritt(dt, { x: 0, y: zu ? STROH - 0.055 : STROH, z: 0, w: 1.45 + Math.sin(t * 0.5) * 0.12, g: zu ? 1 : 0 });
     }
     if (this.hobel) this.hobeln(dt, z, t);
