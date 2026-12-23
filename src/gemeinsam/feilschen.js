@@ -86,7 +86,7 @@ function klack(k, g, wer, umsonst) {
 const sagen = (k, g, l, zeit = 2.2) => k.sagt(g, k.wahl(l).replaceAll('{n}', franken(g.feil?.preis ?? g.gezahlt)).replaceAll('{gericht}', datenVon(k.z.ort).GERICHTE[g.gericht].name), zeit);
 
 /** Zu viel: Einen Augenblick lang geschieht gar nichts */
-function kippen(k, g) { const z = k.z, P = zahlen(z), f = g.feil, u = wucht(f.preis, P), dauer = zwischen(P.still, u) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer) }); }
+function kippen(k, g) { const z = k.z, P = zahlen(z), f = g.feil, u = wucht(f.preis, P), dauer = zwischen(P.still, u) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer), preis: f.preis }); }
 
 /** Er kippt nach hinten, dorthin, wo am ehesten jemand steht. Wer ihm im Weg ist, fällt mit, und der Nächste auch */
 function umfallen(k, g) {

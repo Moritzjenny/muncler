@@ -107,7 +107,7 @@ export class Oberflaeche {
     for (const [id, k] of this.schilder) if (!da.has(id)) { k.e.remove(); this.schilder.delete(id); }
   }
   /** Rechts oben hängt die Uhr: Was dort hineinragt (breit: halbe Breite, hoch: Höhe über p.y), rutscht darunter */
-  unterDerUhr(x, y, breit, hoch) { const j = performance.now(); if (!this.uhrEck || j - this.uhrEck.seit > 800) { const r = $('uhr').hidden ? null : $('uhr').getBoundingClientRect(); this.uhrEck = { seit: j, l: r ? r.left - 6 : 1e9, u: r ? r.bottom + 6 : 0 }; } const E_ = this.uhrEck; return x + breit > E_.l && y - hoch < E_.u ? E_.u + hoch : y; }
+  unterDerUhr(x, y, breit, hoch) { const j = performance.now(); if (!this.uhrEck || j - this.uhrEck.seit > 800) { const r = $('uhr').hidden ? null : $('eck').getBoundingClientRect(); this.uhrEck = { seit: j, l: r ? r.left - 6 : 1e9, u: r ? r.bottom + 6 : 0 }; } const E_ = this.uhrEck; return x + breit > E_.l && y - hoch < E_.u ? E_.u + hoch : y; }
   blasenSchritt(ort) { const jetzt = performance.now(); this.blasen = this.blasen.filter((b) => { if (jetzt > b.bis) { b.e.remove(); return false; } const p = ort(b.wer); b.e.style.display = p ? '' : 'none'; if (p) { const x = Math.max(110, Math.min(innerWidth - 110, p.x)), y = Math.max(70, this.meldUnten && Math.abs(p.x - innerWidth / 2) < 330 ? this.meldUnten + b.hoch + 12 : 0, p.y); b.e.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${this.unterDerUhr(x, y, 105, b.hoch + 8).toFixed(1)}px)`; } return true; }); }
 
   // ---------- Minispiel ----------
