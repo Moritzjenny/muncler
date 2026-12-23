@@ -13,7 +13,8 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 20.
 | **Feilschen, Hummer und Trüffel** (Version 20): Jeder Teller wird am Tresen teurer, bis der Gast umfällt; dazu der Verpächter, der mit eurem Geld essen kommt | fertig, von Moritz noch nicht gespielt |
 | **Anzahlungen** (Version 20): Jeder Ort kostet Geld aus der Kasse | fertig, von Moritz noch nicht gespielt |
 | **Lagerhalle** (Version 17): Lobby zum Herumlaufen, sieben Küchengeräte kaufen, drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
-| **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19) | spielbar, von Moritz noch nicht gespielt |
+| **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19), Versuch 3 «Halten Sie mal!» und Versuch 4 «Das war nur der Zug» (Version 21) | spielbar, von Moritz noch nicht gespielt |
+| **Flinke Küche** (Version 21): Ein Druck ist ein ganzer Handgriff, die Minispiele sind freiwillig | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -24,7 +25,20 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 20.
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
-## Neu in Version 21 (23.12.2026)
+## Neu in Version 21: ZACK! (23.12.2026)
+
+Weniger Handarbeit, mehr Unfug: Bis zum Teller geht es jetzt schnell, und was danach kommt, hat mehr Platz. Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
+
+- [x] **Flinke Küche:** Ein Druck auf `E` ist ein ganzer Handgriff. Ein Hieb («ZACK!») schneidet alles auf einmal, ein Griff in die Kiste reicht für zwei bis drei Teller, ein Druck wendet
+      die ganze Pfanne, und auf den Teller kommt genau eine Portion. Von Hand geht alles weiterhin, als zweiter Knopf. Dazu Klang, Splitter und Spritzer zu jedem Handgriff
+- [x] **Dichtere Schichten:** An der Raststätte und an der Chilbi sind sie kürzer, die Gäste kommen schneller, und warten mehr, als ihr Köche seid, lassen sich die nächsten Zeit
+- [x] **«Das war Ada!»:** Fragt der Gast, was das auf dem Teller soll, kann man es zu zweit einem Kollegen in die Schuhe schieben. Der Gast wirft ihm das Stück an den Kopf, und wer im Weg steht, bekommt es ab
+- [x] **Das Eckbild:** Kippt ein Gast um, während man wegschaut, sieht man es in einem kleinen Bild unter der Uhr
+- [x] **Versuch 3 «Halten Sie mal!»** und **Versuch 4 «Das war nur der Zug»** in der Versuchsküche (`docs/VERSUCHE.md`)
+- [x] **Anzahlungen neu gerechnet:** Wer frech feilscht, ist nach rund 17 Schichten im Finale, wer nur Pommes verkauft, nach rund 50 (gemessen mit den Blechköchen)
+- [x] Hummerkiste, Trüffelhobel und goldener Wagen aus der Nähe nachgebessert; der Trüffel fährt jetzt wirklich über die Klinge
+- [x] Behoben: Wen man durch die Durchreiche wirft, der landet immer dort, wo er auch wieder herauskommt. Sprechblasen und Schilder stehen nicht mehr über der Uhr, Knöpfe nicht mehr
+      über dem Gesicht des Gasts. Zwei Rufe im selben Augenblick stehen untereinander
 
 - [x] **Die Rechnung:** Die Hochzeit am See hat einen vierten Akt. Die Brautmutter will zahlen, hinter ihr steht die ganze Gesellschaft zur Polonaise an, und mit jedem Druck
       schreibt der Drucker einen frechen Posten mehr auf den Papierstreifen («Luft im Zelt»). Wird es ihr zu viel, fällt die ganze Polonaise um. Bild und Rechnung stehen in der Zeitung

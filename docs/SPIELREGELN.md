@@ -140,6 +140,9 @@ Küche zurück. Ist der Teller leer, zahlt keiner mehr, ausser er hält es für 
 **Der Trüffelhobel:** Sind mindestens 40 % eines Tellers schwarz, heisst er «mit Trüffel» und kostet das 1,4- bis 2,6-Fache, je schwärzer, desto mehr. Mit dem Hobel über dem
 Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
 
+**Das Eckbild** (seit Version 21, `src/spiel/eckbild.js`): Kippt ein Gast um, während man am Herd steht, woanders hinschaut oder ein Minispiel spielt, sieht man es im selben Augenblick wie alle andern,
+in einem kleinen Bild unter der Uhr. Ebenso, wenn einer gleich etwas nach jemandem wirft. Um ein paar Franken (unter einem Zehntel des Teuersten, was dieser Ort hergibt) bleibt es weg, auf schwachen Geräten auch.
+
 In der Zeitung steht der **teuerste Teller** der Schicht mit Bild, und der Browser merkt sich den Rekord.
 
 ## Die Lagerhalle
@@ -297,6 +300,12 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
 
 - Fällt ihm etwas auf, fragt er den, der serviert hat. Drei feine Namen stehen zur Wahl, einer passt («Röstung Vésuve» für
   verbrannt). Richtig: nur noch 0.5 Abzug. Falsch: 1 Punkt zusätzlich weg. Zeit: 10 s.
+- **«Das war Ada!»** (seit Version 21, ab zwei Köchen, überall ausser an der Hochzeit und in den Versuchen; Regeln: `src/gemeinsam/schuld.js`, Zahlen: `SCHULD` in `daten.js`): die vierte
+  Antwort. Sie zeigt auf den, der den Teller gemacht hat, sonst auf den, der bisher am wenigsten schuld war. Der Gast holt aus (0.9 s), nimmt das Stück vom Teller und wirft es nach ihm, durch
+  die Durchreiche oder durch die Schwingtür. Er ist versöhnt (nur noch 0.5 Abzug), und das Feilschen geht weiter. Wen es trifft, der fällt um und verliert, was er trägt; wer gerade ein Minispiel spielt, hat es nur
+  auf der Jacke. **Wer einen Haken schlägt, dem weicht es aus** (der Gast hält vor, wer geradeaus läuft, wird getroffen), und **wer in der Bahn steht, hat es selbst im Gesicht**, auch wer gepetzt hat.
+  Liegen höchstens zwei Stücke auf dem Teller, hat der Gast eine eigene Kartoffel dabei. War es gar nicht das Bestellte, fliegt der ganze Teller, und er will jetzt sein Essen (60 % Geduld, kein Stern weg).
+  Ein zweites Mal glaubt er es einem erst, wenn man selbst verpetzt worden ist. Kritiker und Verpächter fallen nicht darauf herein.
 - **Geld:** ab Note 8 voller Preis, darunter 25 % plus 7 % je Punkt. **Trinkgeld:** 6 je vertuschtem Makel, 8 ab Note 9, 14 für einen erfüllten
   Wunsch, bis 6 für Tempo. Alles mal den Zuschlag des Abends.
 - **Sterne:** ab 8.5 +½, ab 6 nichts, ab 3 −½, darunter −1. Sie ändern sich genau dann, wenn der Gast den Teller angeschaut hat (rund

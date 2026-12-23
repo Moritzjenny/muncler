@@ -417,6 +417,20 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | An der Hochzeit wird nur einmal gefeilscht, ganz am Schluss: um die Rechnung (seit Version 21) | dort gibt es keine Teller mit Preis, und sieben Minuten Arbeit endeten mit einer Zahl in der Zeitung. Jetzt ist das Zahlen die Belohnung: Alle stehen dabei, jeder Posten ist ein Witz, und schiefgehen kann es nur auf lustige Art (weniger als abgemacht gibt es nie) |
 | Die Hummerkiste passt nicht in die Muncler Cuisine | dort wohnt der Hummer im Becken |
 
+## Flinke Küche, dichtere Schichten und Petzen (Version 21)
+
+| Entscheidung | Warum |
+|---|---|
+| Ein Druck ist ein ganzer Handgriff: Ein Hieb schneidet alles, ein Griff in die Kiste reicht für mehrere Teller | der spannende Augenblick ist der Gast vor seinem Teller. Bis dahin waren es zu viele gleiche Handgriffe, und beim zehnten Teller war es Arbeit |
+| Die Minispiele bleiben, als zweiter Knopf («Von Hand …») | sie sind gut, solange man sie will. Für schöne Teller, Sonderwünsche und den Hobel braucht es sie weiterhin |
+| Jeder Handgriff knallt: Splitter, Spritzer, ein eigener Klang, und was man nimmt, fliegt einem in die Hand | was schnell geht, darf nicht nach nichts aussehen. Ein Hieb soll Spass machen, auch der hundertste |
+| Kürzere Schichten mit mehr Gästen an den ersten zwei Orten, und Aufschub, sobald mehr warten, als Köche da sind (`ABEND.atem`) | die schnelle Küche stand sonst die halbe Zeit herum. Der Aufschub hält es für Ungeübte spielbar, ohne dass Geübte etwas davon merken |
+| Die Anzahlungen steigen steiler (300 bis 15'000 Franken) | mit der schnellen Küche verdient man mehr. Gemessen wird immer dasselbe: Freche Köche sollen drei Mal so schnell oben sein wie jemand, der nur Pommes verkauft |
+| Dem Kollegen die Schuld geben ist eine Antwort wie die andern, aber sie kostet etwas, das man sieht: Der Gast wirft | zu zweit lacht man am meisten übereinander. Der Verrat ist klein, sofort sichtbar und hat eine Antwort (ausweichen), und die Rache ist eingebaut: Wieder petzen darf erst, wer selbst verpetzt worden ist |
+| Der Wurf fliegt eine feste Bahn und trifft den Ersten, der darin steht | so trifft es oft den, der gepetzt hat. Das versteht jeder ohne Erklärung, und beim zweiten Mal springen beide zur Seite |
+| Das Eckbild zeigt, was der andere gerade anrichtet, live und klein | gelacht wird nur über das, was beide im selben Augenblick sehen, und einer steht immer am Herd |
+| In den Versuchen gilt nichts davon ausser den schnellen Handgriffen | ein Versuch soll eine Frage beantworten, nicht drei |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.
