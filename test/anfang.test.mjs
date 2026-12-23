@@ -109,3 +109,10 @@ test('Wer einen Kaffee oder einen feinen Teller trägt, dem drängt sich weder A
     }
   } assert.ok(geprueft > 0, 'ganz ohne Nachbarn geht Wegwerfen weiterhin');
 });
+
+// ---------- Feuer ----------
+test('Es brennt, und man hat die Hände voll: Der Pfeil sagt es, und am Löscher geht das mit einem Druck', () => {
+  const x = kueche(), g = gast(x), { z, s, k } = x, id = PLAN.HEISS.find((q) => z.gef[q]); s.hand = teller(g.gericht); vor(s, 'loescher'); assert.ok(!aktionen(z, s, 'loescher').some((a) => a.a === 'hinwerfen'), 'ohne Feuer nicht'); z.gef[id].feuer = 0.6; z.gef[id].teile = teller('portion').teile;
+  const h = hinweis(z, s); assert.equal(h?.a, 'hinwerfen', JSON.stringify(h)); assert.equal(h.ziel, 'loescher'); k.befehl('p0', { t: 'tun', z: 'loescher', a: 'hinwerfen' }); assert.equal(s.hand?.art, 'loescher'); assert.equal(z.geraete.loescher, false); assert.ok(Object.values(z.boden).length > 0, 'der Teller liegt am Boden'); assert.equal(hinweis(z, s)?.a, 'loeschen');
+});
+test('Hat ihn schon jemand, lässt niemand sonst etwas fallen', () => { const x = kueche({ n: 2 }), g = gast(x), { z, s, o } = x, id = PLAN.HEISS.find((q) => z.gef[q]); s.hand = teller(g.gericht); o.hand = { art: 'loescher' }; z.geraete.loescher = false; z.gef[id].feuer = 0.6; assert.notEqual(hinweis(z, s)?.a, 'hinwerfen'); });

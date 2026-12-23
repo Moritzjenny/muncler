@@ -15,6 +15,7 @@ export const CUISINE = {
   daten: {
     FEILSCHEN: { wucht: [70, 420] },      // ein Teller kostet hier so viel wie an der Raststätte die halbe Speisekarte
     HAUBE: { geld: [0.2, 0.2] },      // Silberhaube: ein Fünftel statt ein Viertel, wie in der Berghütte. Beide Orte haben die teuersten Teller
+    LOESCHER: { teller: { mal: 1.3, name: 'Espuma' }, sahne: ['Espuma!', 'Endlich. Espuma.', 'Espuma! Wie in Barcelona!'] },      // Feuerlöscher: Schaum auf dem Teller ist hier grosse Kunst
     GRIFF: { kartoffel: 2 },      // 13 Gerichte auf zwei Brettern: Vom selben Gemüse bleibt lieber weniger liegen
   },
   gaeste: GAESTE,

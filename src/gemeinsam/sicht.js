@@ -6,9 +6,10 @@ import { GAR, ZUTATEN } from './daten.js';
 import { hier } from './orte/index.js';
 import { rezept, pruefe } from './wuensche.js';
 import { durcheinander } from './tablett.js';
+import { schaumKugeln } from './schaum.js';
 
 export const TELLER_R = 0.27;
-const N = 30, BLICK = [0, -0.83, 0.558];       // der Gast sitzt hinten (−z) und schaut schräg hinunter
+const N = 30, OHNE = new Float64Array(0), BLICK = [0, -0.83, 0.558];       // der Gast sitzt hinten (−z) und schaut schräg hinunter
 
 /** Muster der Dreckflecken auf einem Stück: rechnet genau gleich wie die Grafikkarte (siehe essen.js). */
 export const DRECK_GITTER = 0.024;
@@ -22,13 +23,13 @@ export function dreckig(ort, d) {
 
 /** Beim Anrichten läuft das zweimal in der Sekunde, mitten im Spiel: Darum entsteht hier je Strahl kein einziges neues Ding (der Browser hielte sonst an, um sie wegzuräumen) */
 export function sicht(teller) {
-  const aus = { strahlen: 0, frei: 0, sauce: 0, gruen: 0, stuecke: {}, verbrannt: {}, dreck: {}, blass: {} };      // sauce: beide Flaschen zusammen
-  const T = teller.teile.map((st) => strahlen(st, BLICK)), S = teller.sauce, G = teller.gruen, [bx, by, bz] = BLICK, sy = by * 1.6, sa = bx * bx + sy * sy + bz * bz;
+  const aus = { strahlen: 0, frei: 0, sauce: 0, gruen: 0, schaum: 0, stuecke: {}, verbrannt: {}, dreck: {}, blass: {} };      // sauce: beide Flaschen zusammen
+  const T = teller.teile.map((st) => strahlen(st, BLICK)), S = teller.sauce, G = teller.gruen, W = teller.schaum > 0 ? schaumKugeln(teller.schaum) : OHNE, [bx, by, bz] = BLICK, sy = by * 1.6, sa = bx * bx + sy * sy + bz * bz;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const x = ((i + 0.5) / N - 0.5) * 2 * TELLER_R, z = ((j + 0.5) / N - 0.5) * 2 * TELLER_R;
     if (x * x + z * z > TELLER_R * TELLER_R) continue;
     aus.strahlen++;
-    const ox = x - bx * 0.6, oy = -by * 0.6, oz = z - bz * 0.6; let best = 0.6, was = 0, stueck = null;      // was: 0 der Teller, 1 ein Stück, 2 Sauce, 3 Petersilie
+    const ox = x - bx * 0.6, oy = -by * 0.6, oz = z - bz * 0.6; let best = 0.6, was = 0, stueck = null;      // was: 0 der Teller, 1 ein Stück, 2 Sauce, 3 Petersilie, 4 Schaum aus dem Feuerlöscher
     for (let k = 0; k < T.length; k++) { const t = T[k].trifft(ox, oy, oz); if (t > 0 && t < best) { best = t; was = 1; stueck = T[k]; } }
     for (let k = 0; k < S.length; k++) {      // Sauce liegt als flacher Klecks auf
       const s = S[k], ax = ox - s[0] / 1000, ay = (oy - s[1] / 1000) * 1.6, az = oz - s[2] / 1000, R = s[3] / 1000, b = ax * bx + ay * sy + az * bz, d = b * b - sa * (ax * ax + ay * ay + az * az - R * R);
@@ -38,7 +39,11 @@ export function sicht(teller) {
       const g = G[k], ax = ox - g[0] / 1000, ay = oy - g[1] / 1000 - 0.02, az = oz - g[2] / 1000, b = ax * bx + ay * by + az * bz, d = b * b - (ax * ax + ay * ay + az * az - 0.048 * 0.048);
       if (d > 0 && -b - Math.sqrt(d) < best) { best = -b - Math.sqrt(d); was = 3; }
     }
-    if (!was) aus.frei++; else if (was === 2) aus.sauce++; else if (was === 3) aus.gruen++;
+    for (let k = 0; k < W.length; k += 4) {      // der Schaumberg (schaum.js): dieselben Kugeln, die man sieht
+      const r = W[k + 3]; if (!r) continue; const ax = ox - W[k], ay = oy - W[k + 1], az = oz - W[k + 2], b = ax * bx + ay * by + az * bz, d = b * b - (ax * ax + ay * ay + az * az - r * r);
+      if (d > 0 && -b - Math.sqrt(d) < best) { best = -b - Math.sqrt(d); was = 4; }
+    }
+    if (!was) aus.frei++; else if (was === 2) aus.sauce++; else if (was === 3) aus.gruen++; else if (was === 4) aus.schaum++;
     else {
       const st = stueck.st, z2 = st.z, f = stueck.flaechen[stueck.welche], br = braunVon(st.b, f.n);
       aus.stuecke[z2] = (aus.stuecke[z2] || 0) + 1;
@@ -78,6 +83,7 @@ export function makel(teller, gast, dunkel = false) {
     if (x.b.some((v) => v > GAR.verbrannt)) dazu('verbrannt', x.z, (s.verbrannt[x.z] || 0) > ab[1]);
     if (x.d > 0.1) dazu('dreck', x.z, (s.dreck[x.z] || 0) > ab[2]);
   }
+  if (s.schaum > s.strahlen * 0.3 && teile.length && !dunkel && !Object.values(s.stuecke).some((n) => n > ab[0])) dazu('schaum', null, true);      // vor lauter Schaum kein Essen mehr (loescher.js)
   if (teller.geschieden) dazu('geschieden', 'kaese', true);      // Berghütte: Dem Fondue sieht man an, dass niemand gerührt hat
   if (teller.salz > 46) dazu('salz', null, true); else if (g.salz && teller.salz < 4) dazu('fad', null, true);
   // Was sonst ein Makel wäre, kann genau der Wunsch sein

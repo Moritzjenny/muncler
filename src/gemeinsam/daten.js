@@ -233,6 +233,36 @@ export const HAUBE = {
   zeileAb: 5, zeilen: [(T) => `Überraschungsgang: ${T.koch} serviert sich selber, ${T.n} Gäste gehen zu Boden.`, (T) => `«Das Beste an der Karte war der Koch»: ${T.gast} und ${T.n - 1} andere wieder bei Bewusstsein.`, (T) => `${T.n} Gäste fallen um, ${T.geld} Franken Kleingeld bleiben liegen. Bestellt hatte das niemand.`],
 };
 
+// ---------- Der Feuerlöscher (loescher.js) ----------
+// Wer ihn in der Hand hat und die Taste hält, spritzt: auf Feuer, Kollegen, Gäste und Teller. weit: so viele Meter, winkel: so breit (halber Kegel in Grad), rand: so dick ist der Strahl schon an der Düse, amBoden: und so viel weiter läuft der Schaum zu einem, der umgefallen ist. gilt: So lange gilt eine Meldung des Browsers,
+// der immer wieder sagt, wohin gezielt wird. trifft: So lange muss der Strahl auf einem Gesicht stehen. rueck: So schnell schiebt er den zurück, der spritzt (m/s), schub: und den Kollegen, den er trifft.
+// tank: Er reicht für so viele Sekunden, und an der Wand ist er nach «fuellt» Sekunden wieder voll. Für ein Feuer und für jeden, der brennt, reicht er immer. pfff: Ist er leer, macht er nur noch das, alle so viele Sekunden.
+// Wie lange ein Gast nichts sieht, steht bei STREICH (blind). bart: So lange hat er danach noch einen Bart (vom Treffer an gerechnet), steht: so lange bleibt stehen, wer gerade unterwegs war, wehrt: so lange hält er beim zweiten Mal die Hände vors Gesicht.
+// sieht: Der Schaum rutscht, die Augen gehen auf, der Blick geht zum Zettel. So lange dauert es, bis er etwas sagt: ohne ein einziges «Teurer!», und sonst von … bis, je nachdem, wie viel darauf steht.
+// abschlag: Um so viel weniger erschrickt er auf einmal, als wenn er jedes «Teurer!» einzeln gehört hätte: Vier Mal hält fast jeder aus, fünf Mal kaum einer. kippt: Ist es zu viel, steht er noch so lange. Sonst zögert er so lange (nochmal), bevor er wieder zugreift,
+// und wer «Na gut» gesagt hat, ist gefasst: So viel vom Schreck bleibt noch, und es lässt sich weiter feilschen.
+// teller: Voll Schaum ist er nach «voll» Sekunden, und nach «faellt» Sekunden ist alles wieder zusammengefallen. Mit einem ordentlichen Klecks (von … bis) kostet er mal «mal», und so («name») steht es auf dem Zettel.
+// schaut: Alle so viele Sekunden sieht der Gast nach, ob darunter etwas zum Vorschein kommt (moment) oder ob das, wonach er eben fragt, gerade verschwunden ist (weg), seife: So viel später schmeckt er es
+export const LOESCHER = {
+  weit: 2.6, winkel: 20, rand: 0.18, amBoden: 0.7, gilt: 0.45, trifft: 0.25, rueck: 0.4, schub: 1.1, tank: 6, fuellt: 12, pfff: 1.4, bart: 28, steht: 2, wehrt: 1.4, sieht: { harmlos: 0.9, sonst: [1.65, 1.95] }, abschlag: 0.5, gefasst: 0.45, kippt: 0.32, nochmal: 0.9,
+  teller: { voll: 1.8, faellt: 16, klecks: [0.3, 0.8], mal: 1.15, name: 'Schaum', schaut: 0.4, seife: 1.6 },
+  knopf: 'Schaum marsch! (halten)', stellt: 'Löscher hier abstellen', nimmt: 'Feuerlöscher nehmen', karte: ['Schaum marsch!', 'Wer Schaum im Gesicht hat, sieht weder Teller noch Preis.'],
+  leer: ['Pfff.', 'Mehr ist nicht drin.', 'Der ist leer. Wie ich.', 'Das war sein letzter Schnauf.'],
+  // Was ein Gast sagt, wenn er nichts mehr sieht: SCHAUMGAST, und dazu, was ihm nur an diesem Ort einfällt oder nur einem wie ihm. frage: Er wollte eben noch etwas wissen
+  ort: { ausfahrt: ['Ist das die Waschanlage?'], chilbi: ['Ist das Zuckerwatte?'], mensa: ['Ist das der Kartoffelstock?'], ochsen: ['Ist schon Fasnacht?'], huette: ['LAWINE!'], hochzeit: ['Ich dachte, wir werfen Reis.', 'Ist das schon die Torte?'], zug: ['Schon wieder ein Tunnel?'] },
+  wer: { kind: ['Nochmal! Nochmal!', 'Ich bin der Samichlaus!', 'Schau, ein Bart!', 'Jetzt du! Jetzt du!'], kritiker: ['Ein Hauch von Brandschutz.', 'Ich notiere: Vorspeise kam von vorn.', 'Interessant. Ich schreibe blind weiter.'], dienst: ['Ich sehe nichts. Also ist alles in Ordnung.', 'Das steht so nicht im Fahrplan.'],
+    wirt: ['Das steht nicht im Pachtvertrag!', 'Für den Schaum zahle ich aber nichts!'], stamm: ['So eine Blume will ich auf meinem Bier.', 'Das gab es unter dem alten Wirt nur am Samstag.'], frage: ['Ich hatte eben noch eine Frage.', 'Was wollte ich sagen?', 'Es war etwas mit dem Teller.'] },
+  wehrtSagt: ['Nicht nochmal!', 'Einmal reicht!', 'Ich bin schon rasiert!'], fluffig: ['Fluffig.', 'Fluffig.', 'Riecht nach Essen. Nehme ich.', 'Es fühlt sich teuer an.'],
+  hoert: [['Ja, ja. Alles wird teurer.', 'Wem sagen Sie das.', 'Was ist teurer?'], ['Schlimm, diese Preise.', 'Das Benzin auch!', 'Und erst die Mieten!'], ['Der Arme, der das zahlt.', 'Wer kann sich das noch leisten?', 'Zum Glück betrifft es mich nicht.'], ['Sie sagen das mit so viel Freude.', 'Mit wem reden Sie eigentlich?', 'Mich geht das ja nichts an.', 'Sie haben eine teure Stimme.']],      // auf das erste, zweite, dritte und jedes weitere «Teurer!»
+  wirtHoert: ['Die Pacht? Die wird immer teurer.', 'Ganz meine Meinung.', 'Das sage ich meinen Pächtern auch immer.', 'So spricht ein Geschäftsmann.'],      // der Verpächter
+  rattert: ['Was rattert da?', 'Schreiben Sie etwas auf?', 'Das klingt nach viel Papier.', 'Ist das schon die Musik?'],
+  harmlos: ['Ah. Da ist es ja.', 'So. Wo waren wir?', 'Erfrischend.', 'Bin ich schon dran?'], naGut: ['{zahl}?! … Na gut.', '{zahl}?! … Na gut.', '{zahl}?! … Blind war es billiger.', '{zahl}?! … Vorhin waren es {vorher}.', '{zahl}?! … Ist der Schaum inbegriffen?'], steinGut: ['{zahl}. … Aha.', '{zahl}. … So, so.'],
+  traum: ['Ich habe geträumt, es koste {n} Franken.', 'Im Traum kostete es {n} Franken. Haha.', 'Ich hatte einen furchtbaren Traum. Darin kam ein Preis vor.'],
+  sahne: ['Oh. Sahne.', 'Das wäre doch nicht nötig gewesen.', 'Ist der Schaum inbegriffen?'], moment: ['Moment.', 'Halt.', 'Moment mal.'], weg: ['… Welche Stellen?', 'Eben war da noch etwas.', 'Habe ich mir wohl eingebildet.'], seifeSagt: ['Schmeckt nach Seife. Sehr modern.', 'Im Abgang etwas Notausgang.', 'Es schäumt beim Kauen. Interessant.'],
+  // Schlagzeile, wenn so viele Gäste gleichzeitig einen Bart hatten. T: { n, koch }
+  zeileAb: 3, zeilen: [(T) => `Brandschutz geht vor: ${T.n} Gäste gleichzeitig mit Vollbart.`, (T) => `«Ist das Sahne?» ${T.n} Gäste mit weissen Bärten, gebrannt hat es nirgends.`, (T) => `${T.koch} schäumt: ${T.n} Gäste sahen nichts und zahlten trotzdem.`],
+};
+
 // ---------- Kochen ----------
 export const HERD = {
   kern: 6400,            // Sekunden bis durch = kern × Dicke² (Dicke in Metern, siehe form.js)
@@ -342,9 +372,9 @@ export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schon
   brenner: { art: 'brand', text: 'anzünden', schonung: 14 } };      // die Schonung gilt auch, wenn die Flamme von selbst überspringt (brenner.js)
 // weit: so nah muss man stehen. schaum: Sekunden Schaum vor den Augen, schwips: so lange schwankt alles, zwick: so lange hängt der Hummer am Hintern,
 // fleck: so lange sieht man, was einen getroffen hat. schreck: so nah muss man für «BUH!» stehen, ruhe: so lange erschrickt jemand danach nicht
-// noch einmal. blind: so lange sieht ein eingeschäumter Gast in der Küche nichts (kostet einen halben Stern). pause: so lange kann derselbe Koch nicht nochmals plagen
+// noch einmal. blind: so lange sieht ein eingeschäumter Gast nichts (kostet einen halben Stern, loescher.js). pause: so lange kann derselbe Koch nicht nochmals plagen
 export const STREICH = { weit: 1.5, pause: 1.2, schaum: 7, schwips: 14, zwick: 4, fleck: 40, schreck: 1.9, ruhe: 7, blind: 6 };
-export const SCHAUMGAST = ['ICH SEHE NICHTS!', 'Ist das SAHNE?', 'Mein Monokel!'];
+export const SCHAUMGAST = ['ICH SEHE NICHTS!', 'Ist das SAHNE?', 'Mein Monokel!', 'Wer hat das Licht ausgemacht?', 'Ist das der Gruss aus der Küche?'];
 
 // ---------- Verrückte Welt ----------
 // Das gibt es nur in der Versuchsküche: In «Das war nur der Zug» wird wahr, was der Koch dem Gast erzählt (z.verrueckt, src/spiel/abend.js). Die Überraschungskarten, die daraus
@@ -388,6 +418,7 @@ export const MAKEL = {
   gruen: { was: 'Petersilien-Wald', frage: ['Ist das ein Gericht oder ein Gebüsch?'], namen: ['Jardin sauvage', 'Waldspaziergang', 'Forêt du persil'] },
   gemischt: { was: 'im falschen Fach', frage: ['Warum liegt das alles durcheinander?', 'Wozu hat das Tablett Fächer?'], namen: ['Fusion-Küche', 'Eintopf, flach serviert', 'Alles kommt am selben Ort an'] },      // Mensa: Das Tablett hat Fächer
   kaese: { was: 'ohne Käse', frage: ['Und der Käse?'], namen: ['Käse separat', 'Vegan interpretiert', 'Käse auf Wunsch unsichtbar'] },
+  schaum: { was: 'nur Schaum', frage: ['Haben Sie mir eine Wolke serviert?', 'Und wo ist das Essen?', 'Ist darunter noch etwas?'], namen: ['Espuma', 'Nuage de la maison', 'Luftige Küche'] },      // vor lauter Schaum aus dem Feuerlöscher sieht er kein Essen mehr (loescher.js)
   wunsch: { was: 'Sonderwunsch vergessen', frage: ['Und mein Sonderwunsch?'], namen: ['Überraschung ohne Überraschung', 'Wunsch, schwebend'] },      // der genaue Text kommt aus WUENSCHE
 };
 
@@ -481,6 +512,7 @@ export const TITEL = {
   plagt: { titel: 'Plagegeist', text: (n) => (n > 1 ? `${n} Streiche gespielt` : 'Einen Streich gespielt, einen guten'), mal: 2.4 },
   gebrannt: { titel: 'Flambé des Hauses', text: (n) => (n > 1 ? `${n}× gebrannt und trotzdem weitergekocht` : 'Einmal gebrannt, schön gleichmässig'), mal: 1.5 },
   angezuendet: { titel: 'Der Brandstifter', text: (n) => (n > 1 ? `${n}× das Personal flambiert` : 'Einen Kollegen flambiert, auf den Punkt'), mal: 1.1 },
+  schaeumt: { titel: 'Der Schaumschläger', text: (n) => (n > 1 ? `${n} Leute eingeschäumt` : 'Jemanden eingeschäumt, gründlich'), mal: 1.9 },
   geplagt: { titel: 'Blitzableiter', text: (n) => `${n}× etwas abbekommen`, mal: 2.4 },
   wein: { titel: 'Sommelier', text: (n) => `${n} ${n > 1 ? 'Gläser' : 'Glas'} genau richtig eingeschenkt`, mal: 1.6 },
   pfeffer: { titel: 'Der Pfefferfürst', text: (n) => `${n} Umdrehungen, und keiner sagte halt`, mal: 30 },
