@@ -37,7 +37,7 @@ export const ladenschluss = (z) => { const D = datenVon(z.ort); return D.FEILSCH
 /** Was auf dem Zettel stünde, wenn jetzt jemand «Teurer!» sagt */
 export const teurer = (z, f) => Math.min(f.tasche || Infinity, Math.max(f.preis + 1, Math.round(f.grund * f.mal * (f.sprung || zahlen(z).mal) ** (ladenschluss(z) ? 2 : 1))));
 /** Mit wem man an dieser Station feilschen kann: wer am Pass oder an der Durchreiche davorsteht oder am Tisch sitzt, mit einem Teller vor sich */
-export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id[0] === 'g' && zahlerin(z)?.id === id.slice(2) ? zahlerin(z) : null) : st.art === 'pass' || st.art === 'luke' ? z.gaeste[z.gef[st.pass || id]?.gast] : st.art === 'tisch' ? z.gaeste[z.tische[id]?.gast] : st.art === 'tortenplatz' ? zahlerin(z) : null; return g?.feil && g.raum === 's' ? g : null; };
+export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id?.[0] === 'g' && zahlerin(z)?.id === id.slice(2) ? zahlerin(z) : null) : st.art === 'pass' || st.art === 'luke' ? z.gaeste[z.gef[st.pass || id]?.gast] : st.art === 'tisch' ? z.gaeste[z.tische[id]?.gast] : st.art === 'tortenplatz' ? zahlerin(z) : null; return g?.feil && g.raum === 's' ? g : null; };
 
 /** Der Knopf dazu, zuvorderst an Pass und Tisch. null: Hier gibt es gerade nichts zu feilschen */
 export function feilKnopf(z, id) {
