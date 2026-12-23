@@ -37,7 +37,7 @@ export const LAGER = {
     for (const g in FACH_VON) { const o = geraetBild(g); o.userData.anziehen?.(w.r); o.visible = false; o.traverse((x) => { x.castShadow = true; }); k.add(o); H.stueck[g] = { o, wo: undefined, fall: 0 }; }
     // Gedrucktes: die 18 Tafeln, Preisschilder, Nummern mit Haken, goldene Wagennummern. Die Tafel unter dem Umriss (Emaille mit vier Schrauben) ist ein Ding; steht das Gerät da, ist sie weg
     H.blatt = new Blatt(druck(blattBild(matchMedia('(pointer: coarse)').matches)), 96); k.add(H.blatt);
-    for (const f of FAECHER) { const T = tafelOrt(f); if (f.imRaum) H.tafel[f.geraet] = {}; else if (f.geraet) { const t = ding('lager/schild'); t.position.set(T.x, T.y, T.z); t.rotation.set(-T.neig, T.dreh, 0, 'YXZ'); k.add(t); H.tafel[f.geraet] = t; } else H.blatt.setze('t' + f.nr, schild(T.x, T.y, T.z, T.dreh, T.neig, 0, MITTE, 0.013), ...TAFEL, FELD['t' + f.nr]); }
+    for (const f of FAECHER) { const T = tafelOrt(f); if (f.imRaum) H.tafel[f.geraet] = {}; else if (f.geraet && !f.lehnt) { const t = ding('lager/schild'); t.position.set(T.x, T.y, T.z); t.rotation.set(-T.neig, T.dreh, 0, 'YXZ'); k.add(t); H.tafel[f.geraet] = t; } else H.blatt.setze('t' + f.nr, schild(T.x, T.y, T.z, T.dreh, T.neig, 0, MITTE, 0.013), ...TAFEL, FELD['t' + f.nr]); }
     WAGEN.x.forEach((x, i) => H.blatt.setze('w' + i, schild(x, WAGEN.deck - 0.055, WAGEN.z + WAGEN.tiefe / 2 + 0.012), 0.1, 0.1, FELD['g' + (i + 1)]));
     // Leuchtende Felder: dahin darf, was man gerade trägt
     for (const x of WAGEN.x) { const f = new Group(), m = new MeshBasicMaterial({ color: 0xffd65a, transparent: true, opacity: 0.8, depthWrite: false }); for (const [a, b, c, d] of [[0, -0.31, 0.7, 0.045], [0, 0.31, 0.7, 0.045], [-0.33, 0, 0.045, 0.6], [0.33, 0, 0.045, 0.6]]) { const q = new Mesh(new PlaneGeometry(c, d), m); q.rotation.x = -Math.PI / 2; q.position.set(a, 0, b); f.add(q); } f.position.set(x, WAGEN.deck + 0.008, WAGEN.z); f.visible = false; k.add(f); H.felder.push(f); }
@@ -51,10 +51,10 @@ export const LAGER = {
   uebernehmen(w, z) {
     const H = w.halle, L = z.lager; if (!L) return; const B = H.blatt;
     for (const g in H.stueck) {
-      const q = H.stueck[g], f = FACH_VON[g], wo = L[g], T = tafelOrt(f), G = geraetOrt(f); H.tafel[g].visible = wo !== 'fach';
-      if (wo !== q.wo) { const da = wo === 'fach' || Number.isInteger(wo); if (da && q.wo !== undefined) q.fall = 0.34; q.wo = wo; q.o.visible = da; if (wo === 'fach') { q.o.position.set(G.x, G.y, G.z); q.o.rotation.y = G.dreh; } else if (da) { q.o.position.set(WAGEN.x[wo], WAGEN.deck + 0.004, WAGEN.z); q.o.rotation.y = 0; } q.boden = q.o.position.y; }
+      const q = H.stueck[g], f = FACH_VON[g], wo = L[g], T = tafelOrt(f), G = geraetOrt(f); if (H.tafel[g]) H.tafel[g].visible = wo !== 'fach';
+      if (wo !== q.wo) { const da = wo === 'fach' || Number.isInteger(wo); if (da && q.wo !== undefined) q.fall = 0.34; q.wo = wo; q.o.visible = da; if (wo === 'fach') { q.o.position.set(G.x, G.y, G.z); q.o.rotation.set(0, G.dreh, -(G.neig || 0), 'ZYX'); } else if (da) { q.o.position.set(WAGEN.x[wo], WAGEN.deck + 0.004, WAGEN.z); q.o.rotation.set(0, 0, 0); } q.boden = q.o.position.y; }
       // Tafel mit Umriss, solange das Gerät nicht dasteht; ist es heute dabei, hängt daran die goldene Nummer seines Platzes. Am Brett darunter: der Preis, und wenn es da steht, Nummer und grüner Haken
-      const da = wo === 'fach', regal = f.y > 0.2, kante = schild(Math.sign(f.x) * (regal ? 3.87 : 3.925), regal ? f.y - 0.052 : f.y - 0.06, f.z, -Math.sign(f.x) * Math.PI / 2, 0.25); B.setze('t' + f.nr, schild(T.x, T.y, T.z, T.dreh, T.neig, 0, MITTE, 0.013), ...TAFEL, da ? null : FELD['t' + f.nr], wo === undefined ? HELL : BLASS);
+      const da = wo === 'fach', regal = f.y > 0.2, kante = schild(Math.sign(f.x) * (regal ? 3.87 : 3.925), regal ? f.y - 0.052 : f.y - 0.06, f.z, -Math.sign(f.x) * Math.PI / 2, 0.25); B.setze('t' + f.nr, schild(T.x, T.y, T.z, T.dreh, T.neig, 0, MITTE, 0.013), ...TAFEL, da && !f.lehnt ? null : FELD['t' + f.nr], wo === undefined ? HELL : BLASS);
       B.setze('p' + f.nr, kante, 0.33, 0.126, wo === undefined ? FELD['p' + f.nr] : null, z.kasse >= GERAETE[g].preis ? HELL : BLASS);
       B.setze('g' + f.nr, schild(T.x, T.y, T.z, T.dreh, T.neig, 0.17, 0.1, 0.03), 0.2, 0.2, Number.isInteger(wo) ? FELD['g' + (wo + 1)] : null);
       B.setze('n' + f.nr, kante, 0.21, 0.11, da ? FELD['n' + f.nr] : null);

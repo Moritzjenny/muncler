@@ -13,6 +13,7 @@ import { GAR } from './daten.js';
 import { hatGeraet } from './aktionen.js';
 import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
 import { flammMal, hatBrenner, schwarzGilt } from './brenner.js';
+import { pfefferMal } from './muehle.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
 const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - a) * u;
@@ -37,16 +38,17 @@ export function trueffelMal(z, teile) {
   for (const t of teile) { const a = koerper(t).anteil, b = Math.max(...t.b); ganz += a; if (b >= GAR.verbrannt) { schwarz += a; tief += a * b; } }
   return schwarz < ganz * L.ab ? 1 : R3(zwischen(L.mal, Math.max(0, Math.min(1, (tief / schwarz - GAR.verbrannt) / (L.bis - GAR.verbrannt)))));
 }
-export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.teile) * flammMal(z, t);
+export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.teile) * flammMal(z, t) * pfefferMal(t, zahlen(z));
 /** Was auf dem Zettel unter dem Namen steht */
-export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); return [l.length && 'mit ' + l.join(' und '), t?.flamme > 0.4 && 'flambiert'].filter(Boolean).join(', '); }
+export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); if (t?.pfeffer) l.push('Pfeffer'); return [l.length && 'mit ' + aufzaehlen(l), t?.flamme > 0.4 && 'flambiert'].filter(Boolean).join(', '); }
+const aufzaehlen = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0] || '');
 /** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
-export function heuteAuch(z) { const l = [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer'].filter(Boolean); return !regeln(z.ort).feilschen ? '' : [l.length && 'mit ' + l.join(' und '), hatBrenner(z) && 'flambiert'].filter(Boolean).join(', '); }
+export function heuteAuch(z) { const l = [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer', hatGeraet(z, 'muehle') && 'frischem Pfeffer'].filter(Boolean); return !regeln(z.ort).feilschen ? '' : [l.length && 'mit ' + aufzaehlen(l), hatBrenner(z) && 'flambiert'].filter(Boolean).join(', '); }
 /** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, als, bis }. null: Dort bringt es nichts */
 export function lockt(ort, geraet) {
-  const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : geraet === 'brenner' ? D.BRENNER.mal : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;
+  const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : geraet === 'brenner' ? D.BRENNER.mal : geraet === 'muehle' ? D.LUXUS.muehle.hoechstens : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;
   const g = gerichteVon(ort).filter((x) => D.GERICHTE[x].ab <= 1 && (geraet !== 'hobel' || D.GERICHTE[x].teile.some((t) => t.z === 'kartoffel' || t.z === 'roesti'))).sort((a, b) => D.GERICHTE[a].preis - D.GERICHTE[b].preis)[0]; if (!g) return null;
-  return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, als: `${D.GERICHTE[g].name} ${geraet === 'brenner' ? 'flambiert' : geraet === 'kiste' ? 'mit Hummer' : 'mit Trüffel'}`, bis: Math.round(D.GERICHTE[g].preis * mal) };
+  return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, als: `${D.GERICHTE[g].name} ${geraet === 'brenner' ? 'flambiert' : { kiste: 'mit Hummer', muehle: 'mit Pfeffer' }[geraet] || 'mit Trüffel'}`, bis: Math.round(D.GERICHTE[g].preis * mal) };
 }
 /** Was er beim Servieren sieht: Schwarz ist jetzt Trüffel oder flambiert, und wo ein Hummer sitzt, sieht niemand mehr etwas anderes */
 export function luxusMakel(k, g, t) {
@@ -111,19 +113,21 @@ function happen(k, o) {
   K.n++; K.rest = o.t.teile.length ? R3(Math.min(1, menge(o.t.teile) / k.krebsGanz)) : 0; K.ab = R3(z.t + zwischen(L.pause, k.r())); k.neu(o.neu); if (o.g) feilRechnen(k, o.g);
   k.ereignis('happs', { wo: o.neu, g: o.g?.id, n: K.n, rest: K.rest, was, gross }); if (!o.t.teile.length) leer(k, o);
 }
+/** Auf diesem Teller ist nichts mehr, auch kein Salz, keine Brühe und kein Pfeffer: Sonst wäre die nächste Portion darauf versalzen oder schon fertig gepfeffert */
+export function abgeleckt(t) { Object.assign(t, { teile: [], sauce: [], gruen: [], salz: 0 }); delete t.bruehe; delete t.pfeffer; delete t.flamme; if (t.fertig) t.fertig = false; }
 /** Leer gefressen und sauber geleckt: Auch vom Flambieren ist nichts mehr da, was als Nächstes daraufkommt, fängt vorne an */
 function leer(k, o) {
-  const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; delete t.flamme; Object.assign(t, { teile: [], sauce: [], gruen: [] }); if (t.fertig) t.fertig = false; k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);
+  const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; abgeleckt(t); k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);
   const kunst = !!g && !g.feil.liegt && !g.feil.faellt && k.r() < L.kunst; k.ereignis('leer', { wo: o.neu, g: g?.id, kunst, wer: g?.kellner ?? o.s?.id, name: g?.name }); k.notiz('leergefressen', { kunst, gast: !!g });
   if (kunst) { k.sagt(g, k.wahl(L.kunstSagt), 3.6); g.panisch = true; g.kunst = true; verkauft(k, g, L.kunstMal); }
   else if (g) { if (g.feil.liegt || g.feil.faellt || g.feil.auf) g.feil.leer = true; else hungrig(k, g); }
   if (z.phase === 'abend') weiter(k, o);
 }
 /** Vor ihm steht ein leerer Teller, und er hat immer noch Hunger: Der Teller geht zurück, er wartet auf einen neuen */
-export function hungrig(k, g) {
+export function hungrig(k, g, saetze) {      // saetze: was er dazu sagt (null: nichts)
   for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); }      // was am alten Teller fehlte, ist gegessen
   const z = k.z, L = zahlen(z).hummer, p = z.gef[g.platz], t = g.teller; delete g.feil; delete g.makel; Object.assign(g, { liegt: 0, teller: null, zustand: 'wartet', warten: 0, geduld: Math.max(g.geduld, g.geduldMax * L.geduld) });
-  if (g.schiene && !g.sitzt && p && !p.teller) { p.teller = t; k.neu('gef/' + g.platz); } else k.stapeln(1); k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(L.leerSagt), 3.4);
+  if (g.schiene && !g.sitzt && p && !p.teller) { p.teller = t; k.neu('gef/' + g.platz); } else if (t?.art === 'teller') k.stapeln(1); k.neu('gaeste/' + g.id); if (saetze !== null) k.sagt(g, k.wahl(saetze || L.leerSagt), 3.4);
 }
 /** Er hat noch nicht genug: der nächste Teller in der Nähe, sonst geht er heim */
 function weiter(k, von) {
@@ -158,7 +162,7 @@ export function luxusFliegt(k, f) {
 export function luxusSchritt(k, dt) {
   const z = k.z, h = z.hummer; if (!hatHummer(z)) return; const L = zahlen(z).hummer;
   if (h.kiste > 0) return kiste(k, L);
-  let da = false; if (h.getragen) for (const o of tellerliste(k)) if (o.t.krebs) { if (da) { delete o.t.krebs; k.neu(o.neu); continue; } da = true; if (z.t >= o.t.krebs.ab) { happen(k, o); if (z.phase !== 'abend') return; break; } k.krebsOrt = o; }      // da: Es gibt nur einen
+  let da = false; if (h.getragen) for (const o of tellerliste(k)) if (o.t.krebs) { if (da) { delete o.t.krebs; k.neu(o.neu); continue; } da = true; if (z.t >= o.t.krebs.ab && !o.g?.feil?.niest) { happen(k, o); if (z.phase !== 'abend') return; break; } k.krebsOrt = o; }      // da: Es gibt nur einen
   for (const s of Object.values(z.sp)) if (!s.da && (s.hand?.art === 'hummer' || s.hand?.krebs)) { if (s.hand.krebs) delete s.hand.krebs; else s.hand = null; k.neu('sp/' + s.id); hinunter(k, s); }
   for (const g of Object.values(z.gaeste)) if (g.teller?.krebs && !g.feil) { const st = STATIONEN[g.tisch] || g; delete g.teller.krebs; k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(L.fremdSagt), 2.8); hinunter(k, { raum: g.raum, x: st.x, z: st.z }); }      // Am Stammtisch wird nicht gefeilscht, da hat er nichts verloren
   for (const f of k.fluege) if (f.ding.krebs) { delete f.ding.krebs; hinunter(k, f); }      // Wer nicht mehr da ist, hält ihn auch nicht mehr fest, und von einem Teller, der fliegt, fällt er hinunter: Sonst liefe er heim, und dort sässe noch einer

@@ -78,7 +78,7 @@ const PLAN = {
 // ---------- Was hier anders gilt ----------
 const REGELN = {
   ausgabe: 'schoepftisch', wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
-  laden: ['kiste'],          // hier hat noch kein gekauftes Gerät einen Platz
+  laden: ['kiste', 'muehle'],          // was auf dem goldenen Wagen und daneben steht
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die in der Mensa anders sind als in daten.js (dort steht, was sie bedeuten)

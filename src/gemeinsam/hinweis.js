@@ -17,6 +17,7 @@ import { festAufgaben } from './fest.js';
 import { fahrtAufgaben } from './fahrt.js';
 import { hatHummer, hummerHeim, taugt as hummertauglich } from './luxus.js';
 import { brennerAufgabe } from './brenner.js';
+import { muehleAufgaben } from './muehle.js';
 
 // Was zum Kochen bereitsteht, hängt vom Ort und vom Abend ab (PLAN in grundriss.js). Gekaufte Geräte zählen mit: Die Fritteuse ist ein
 // weiterer Herd (brät von selbst), aus der Schneidemaschine nimmt man Geschnittenes wie vom Brett
@@ -84,6 +85,7 @@ function geht(z, sp, l, plan) {
 export function aufgaben(z, sp, plan = planen(z)) {
   const l = [], h = sp.hand, dazu = (ziel, a, text, was, sonst) => l.push({ ziel, a, text, was, sonst }), frei = (id) => !z.gef[id].wer || z.gef[id].wer === sp.id;
   if (z.phase !== 'abend') return l; if (h?.art === 'koch' || h?.art === 'gast') return l;
+  if (h?.art === 'muehle') return muehleAufgaben(z, dazu), l.filter((x) => aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel).some((a) => a.a === x.a));
   if (regeln(z.ort).ausgabe === 'fest') { festAufgaben(z, sp, dazu, frei); return geht(z, sp, l, plan); }      // Hochzeit am See (fest.js)
   if (regeln(z.ort).ausgabe === 'schoepftisch') { mensa(z, sp, dazu, frei); return geht(z, sp, l, plan); }
   huetteAufgaben(z, sp, dazu, frei, false, (id, n) => schnittplatz(z, id, n), () => bretterRaeumen(z, plan, dazu, frei));      // Berghütte: was drängt (das Feuer, das Fondue)
@@ -98,7 +100,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   if (h?.art === 'kaffee') { if (kaffee.length) dazu(kaffee[0].platz, 'kaffee', `Kaffee für ${kaffee[0].name} hinstellen`, 'wein'); else dazu('kaffee', 'trinken', 'Den Kaffee will niemand mehr: selber trinken', 'weg'); }
   const besuch = Object.values(z.gaeste).some((g) => ['zurKueche', 'inKueche'].includes(g.zustand));
   const imWeg = Object.values(z.pfuetzen).some((p) => Math.hypot(p.x - RAUM[p.raum].tuer, p.z - RAUM[p.raum].tuerZ) < 1.5);      // Pfütze vor der Schwingtür: da fällt jeder Teller
-  if (besuch || (imWeg && (!h || h.art === 'mopp')) || (!h && Object.keys(z.boden).length > 2)) putzen(z, sp, dazu, imWeg && !besuch);
+  if (besuch || (imWeg && (!h || h.art === 'mopp')) || (!h && Object.values(z.boden).filter((b) => b.ding.art !== 'muehle').length > 2)) putzen(z, sp, dazu, imWeg && !besuch);
   if (h?.art === 'hummer') { const g = Object.values(z.gaeste).find((x) => x.feil && !x.feil.kind && !x.feil.faellt && x.teller?.art === 'teller' && x.teller.teile.length && !x.teller.krebs); const p = hatHummer(z) && PLAN.PASS.find((id) => z.gef[id]?.teller?.fertig && hummertauglich(z.gef[id].teller)); if (g && hatHummer(z)) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'krebs', `Hummer auf den Teller von ${g.name}`, 'hummer'); else if (p) dazu(p, 'krebs', 'Hummer auf den Teller setzen', 'hummer'); else dazu(hummerHeim(), 'zurueck', hummerHeim() === 'becken' ? 'Hummer zurück ins Becken' : 'Hummer zurück in die Kiste', 'hummer'); }
   if (h?.art === 'brenner') brennerAufgabe(z, dazu);
   const will = Object.values(z.gaeste).filter((g) => g.zustand === 'bestellen').sort((a, b) => a.geduld - b.geduld), wartet = plan.best.length;
@@ -201,7 +203,7 @@ function putzen(z, sp, dazu, nass) {
   if (nass) { wischen(); return; }
   const besuch = Object.values(z.gaeste).some((g) => ['zurKueche', 'inKueche'].includes(g.zustand)), egal = (b) => besuch || (!z.fahrt && b.ding.art === 'stuecke' && menge(b.ding.teile) < 0.3 && (!regeln(z.ort).kontrolle || Object.keys(z.boden).length < 4));      // Ein Stäbchen, das vom Brett gesprungen ist, stört erst, wenn jemand in die Küche schaut (dann gilt einsammeln)
   if (besuch) einsammeln(z, sp, dazu);
-  for (const b of Object.values(z.boden)) if (b.raum === sp.raum && !h && !egal(b)) dazu('b:' + b.id, 'aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben (5-Sekunden-Regel)', 'putzen');
+  for (const b of Object.values(z.boden)) if (b.raum === sp.raum && !h && !egal(b) && b.ding.art !== 'muehle') dazu('b:' + b.id, 'aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : 'Vom Boden aufheben (5-Sekunden-Regel)', 'putzen');
   if (z.hummer.los && !h && z.hummer.raum === sp.raum && regeln(z.ort).hummer && !z.hummer.heim) dazu('h', 'fangen', 'Hummer einfangen!', 'hummer'); wischen();
 }
 

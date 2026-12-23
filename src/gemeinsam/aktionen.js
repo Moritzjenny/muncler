@@ -12,6 +12,7 @@ import { luxusAktionen, wagenSteht } from './luxus.js';
 import { flinkAktionen, flinkPass, handarbeit } from './flink.js';
 import { planen } from './hinweis.js';
 import { brennerAktionen, brennendAktionen, brennt } from './brenner.js';
+import { muehleAktionen } from './muehle.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
@@ -22,7 +23,7 @@ export const hatGeraet = (z, g) => !!(z.dabei || z.besitz)?.includes(g) && regel
 /** Wird hier gerade Unfug getrieben? Am Abend und in der Lagerhalle: plagen, treffen, erschrecken */
 export const unfug = (z) => z.phase === 'abend' || z.ort === HALLE;
 /** Gibt es diese Station heute? Manche muss man erst kaufen (geraet), manche kommen an einem Ort erst an einem späteren Abend dazu (ab) */
-export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.art !== 'luxus' || wagenSteht(z)) && (s.ab || 1) <= z.abend; };
+export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.art !== 'luxus' || wagenSteht(z) || hatGeraet(z, 'muehle')) && (s.ab || 1) <= z.abend; };
 /** So voll ist die Tasse unter der Kaffeemaschine gerade (1 = voll, mehr läuft über) */
 export const kaffeeVoll = (g, t) => (g?.tasse ? Math.max(0, Math.min(KAFFEE.ueber, (t - g.seit) / KAFFEE.dauer)) : 0);
 /** Wie eine Stange ankommt (h: { voll, schaum }, B: BIER am Ort): gut (zwei Finger Schaum), recht, knapp (halb leer), schaum (mehr Hut als Bier), schal (keine Krone) */
@@ -43,7 +44,7 @@ export const zuteilung = (z) => { let p = null; return () => (p ||= planen(z)); 
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen. plan: wer nach mehreren Zielen fragt, gibt dieselbe zuteilung(z) mit */
 export function aktionen(z, sp, id, plan = zuteilung(z)) {
   amOrt(z.ort); const l = handarbeit(z, id, flinkPass(z, sp, id, alle(z, sp, id, plan), plan)), f = feilKnopf(z, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; if (brennt(sp, z.t)) return brennendAktionen(sp, l, f, z);
-  const m = brennerAktionen(z, sp, id, luxusAktionen(z, sp, id, l)); return !f ? m : ['krebs', 'flammen'].includes(m[0]?.a) ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer oder den Brenner schon in der Hand hat, will zuerst damit etwas anstellen
+  const m = muehleAktionen(z, sp, id, brennerAktionen(z, sp, id, luxusAktionen(z, sp, id, l))); return !f ? m : ['krebs', 'flammen', 'mahlen', 'pfefferwecken'].includes(m[0]?.a) ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer, den Brenner oder die Mühle schon in der Hand hat, will zuerst damit etwas anstellen
 }
 function alle(z, sp, id, plan) {
   const h = sp.hand, hier = STATIONEN[id];
@@ -152,7 +153,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
   const h = sp.hand, art = id[0], nr = id.slice(2);
   if (art === 'b') {
     const b = z.boden[nr]; if (!b || b.raum !== sp.raum) return [];
-    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : b.ding.art === 'geraet' ? `${GERAETE[b.ding.was].name} aufheben` : 'Aufheben')];
+    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : b.ding.art === 'geraet' || b.ding.art === 'muehle' ? `${GERAETE[b.ding.was || 'muehle'].name} aufheben` : 'Aufheben')];
     if (b.ding.art !== 'stuecke') return [];
     if (h.art === 'stuecke' && passt(h.teile, b.ding.teile)) return [A('aufheben', 'Auch aufheben')];
     return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];
@@ -188,7 +189,7 @@ export function bestesZiel(z, sp, blick = false) {
     const a = aktionen(z, sp, id, plan); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
   for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, 0);
-  for (const id in z.boden) pruefe('b:' + id, 0.12);
+  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben
   for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
   for (const id in z.gaeste) pruefe('g:' + id, 0.8);
   if (z.hummer.los) pruefe('h', 0.5);

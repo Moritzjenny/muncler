@@ -108,7 +108,7 @@ function regal(b, s) {
 function paletten(b, s) {
   for (const z of [0.5, 1.5, 2.5]) b.bei(s * 4.35, 0, z, () => { b.drehY(P2); b.mass(1, 0.14 / 0.12, 1); b.modell('gastro/palette'); });
   // Die Tafeln der Geräte, die es noch nicht gibt. Ihr Bild legt die Bühne darauf (orte/lager/blatt.js)
-  for (const f of FAECHER) if (!f.geraet && Math.sign(f.x) === s) { const t = tafelOrt(f); b.bei(t.x, t.y, t.z, () => { b.drehY(t.dreh).drehX(-t.neig); b.modell('lager/schild'); }); }
+  for (const f of FAECHER) if ((!f.geraet || f.lehnt) && Math.sign(f.x) === s) { const t = tafelOrt(f); b.bei(t.x, t.y, t.z, () => { b.drehY(t.dreh).drehX(-t.neig); b.modell('lager/schild'); }); }
 }
 
 // ---------- Einsatztafel und Einkauf ----------

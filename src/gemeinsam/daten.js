@@ -147,6 +147,27 @@ export const LUXUS = {
     kunstSagt: ['Ein leerer Teller! Das ist KUNST!', 'Endlich einer, der weglassen kann!', 'So wenig habe ich noch nie bekommen. Grossartig!'],
   },
   hobel: { mal: [1.4, 2.6], ab: 0.4, bis: 2.6, brand: [2.1, 2.9] },
+  // Pfeffermühle (muehle.js). mal: So viel teurer macht jede Umdrehung (zusammen nie mehr als hoechstens), schaut: so lange ruht seine Hand danach, takt: schneller dreht niemand. nase: bei der wievielten Umdrehung einer niest
+  // (von … bis), kinder: bei ihnen früher. trug: Um so viele Umdrehungen zuckt die Nase zu früh oder zu spät, bei den Mimosen dazu um frueh zu früh. alarm: So oft geht es vorher einmal gut. holt: so lange dauert das «Haaa …»,
+  // stein: bei denen, die sich nichts anmerken lassen. trifft: So weit fliegt das Essen, wirft: so heftig rutscht der Koch davor zurück, sitzt: so lange bleibt er sitzen. weit: So weit reicht die Druckwelle, stuhl: so lange liegt,
+  // wer vom Stuhl plumpst (wie viele umfallen, steht in FEILSCHEN: kegelZahl). pointe: So viel später sagt er doch noch halt. steckt: So nah muss man stehen, um auch zu niesen, danach: so viel später, runden: über so viele Köche geht es weiter.
+  // spaet: So oft niest einer erst, wenn er schon bezahlt hat (je weiter die Nase war, desto eher), spaetNach: so viel später, spaetHolt: so lange holt er dann Luft. fad: So oft findet er sein Essen fad. streich: Taste Q, so lange kitzelt es den Kollegen.
+  // leiter: Wer sich mit ihr umdreht, räumt ab, was höchstens so weit weg steht (weit), denselben erst nach schont Sekunden wieder; gast: So lange liegt ein Gast davon
+  muehle: {
+    mal: 1.1, hoechstens: 2.5, schaut: 0.95, takt: 0.13, nase: [4, 16], kinder: [2, 6], trug: 2, frueh: 3, alarm: 0.4, holt: [1, 1.7], stein: 0.35, trifft: [1.9, 2.6], wirft: [2.9, 4], sitzt: 1.15, weit: [1.6, 4.4], stuhl: 1.7, pointe: 1.7,
+    steckt: 2.5, danach: [0.8, 2], runden: 3, spaet: 0.6, spaetNach: [1.6, 5], spaetHolt: 1, fad: 0.4, streich: 2, leiter: { weit: 1.55, pause: 0.3, schont: 5, gast: 1.9, wucht: 3.2 },
+    erstSagt: ['Gern.', 'Nur zu.', 'Einen Hauch.', 'Ich sage dann halt.'],
+    sagt: ['Mehr.', 'Noch.', 'Weiter.', 'Ich sage dann schon.', 'Hat das schon angefangen?', 'Ich spüre noch nichts.', 'Ist die überhaupt gefüllt?'],
+    vielSagt: ['Ich sehe das Essen noch.', 'Da ist noch eine helle Stelle.', 'Nicht aufhören.', 'Weiter. Ich habe Zeit.', 'Langsam kommt es hin. Mehr.'],
+    steinSagt: ['Mehr.', 'Weiter.', 'Noch.', 'Hm.'], mimoseSagt: ['Ich spüre jedes Korn!', 'Es kitzelt! Weiter!', 'Ich bin allergisch. Mehr.', 'Meine arme Nase!'], kindSagt: ['Das kitzelt!', 'Mehr! Mehr! Mehr!', 'Darf ich auch mal?', 'Schneit es?'],
+    gehtSagt: ['… Geht wieder.', '… Doch nicht. Weiter.', '… Weg. Wo waren wir?', '… Nein. Mehr.'],
+    haltSagt: ['Halt.', 'Halt. Das reicht.', 'So. Halt.', 'Schmeckt nach nichts.', 'Da fehlt noch Pfeffer.', 'Pardon. Heuschnupfen.'], kindHalt: ['NOCHMAL!', 'Nochmal! Nochmal!'], selbstSagt: ['Gesundheit. … Danke.'],      // selbst: Es ist niemand da, der es ihm wünschen könnte
+    spaetSagt: ['Halt.', 'Ah. Jetzt spüre ich ihn.', 'Der kommt aber spät, der Pfeffer.'], fadSagt: ['Fehlt nur etwas Pfeffer.', 'Angenehm mild.', 'Gut. Etwas fad vielleicht.'],
+    lehntSagt: ['Ist das ein Fernrohr?', 'Kommt da noch ein Dach drauf?', 'Erwarten wir ein Schiff?', 'Ist das mein Besteck?'], umSagt: ['Passen Sie doch auf mit Ihrem Baum!', 'Ist hier eine Baustelle?', 'Wer trägt denn hier ein Treppengeländer?', 'Ich wollte nur etwas essen.'],
+    // Schlagzeilen über den schönsten Nieser der Schicht. T: { gast, n (Umdrehungen), kegel, preis, bis }
+    zeilen: { kegel: [(T) => `${T.gast} niest, die Schlange fällt: «Gesundheit!» hört man bis ${T.bis}.`, (T) => `Hatschi! ${T.kegel > 1 ? `${T.kegel} Gäste liegen` : 'Ein Gast liegt'} am Boden, ${T.gast} hätte gern noch etwas Pfeffer.`], sonst: [(T) => `${T.gast} niest sein Essen weg und verlangt nach mehr Pfeffer. «Gesundheit!» hört man bis ${T.bis}.`, (T) => `«Er hat nie halt gesagt»: Koch nach Nieser von ${T.gast} wieder bei Bewusstsein.`] },
+    bis: { ausfahrt: 'auf die Gegenfahrbahn', chilbi: 'zuoberst aufs Riesenrad', mensa: 'ins Lehrerzimmer', ochsen: 'in die Kirche', huette: 'hinunter ins Tal', cuisine: 'in die Oper nebenan' },
+  },
 };
 
 // ---------- Der Flambierbrenner (brenner.js) ----------
@@ -227,6 +248,7 @@ export const GERAETE = {
   kiste: { name: 'Hummerkiste', preis: 240, lohnt: true, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.' },
   hobel: { name: 'Trüffelhobel', preis: 180, lohnt: true, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
   brenner: { name: 'Flambierbrenner', preis: 520, lohnt: true, text: 'Flambiert jeden Teller, bis der Preis stimmt.', macke: 'Unterscheidet nicht zwischen Dessert und Personal.' },
+  muehle: { name: 'Pfeffermühle', preis: 320, lohnt: true, text: '1,60 Meter Nussbaum. Der Gast sagt, wann genug ist.', macke: 'Er sagt es nie.' },
   wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
   spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
   schneider: { name: 'Schneidemaschine', preis: 380, lohnt: true, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
@@ -270,7 +292,7 @@ export const SPRUNG = { kraft: 0.75, chance: 0.22, ab: 5, kollege: 3, gefaess: 2
 // text: was auf dem Knopf steht. Dazu kommen: Geworfenes trifft, wer keine Hand frei hat (klatsch), und «BUH!» erschreckt, wer nah steht (schreck).
 // schonung: So viele Sekunden lang kann man demselben Kollegen denselben Streich nicht nochmals spielen (sonst liegt einer dauernd am Boden oder sieht nie mehr etwas).
 // Ein anderer Streich geht sofort: Schaum, dann Mopp, dann Hummer ist erlaubtes Chaos
-export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schonung: 14 }, mopp: { art: 'wisch', text: 'die Füsse wegwischen', schonung: 5 }, wein: { art: 'schwips', text: 'Wein einflössen', schonung: 4 }, hummer: { art: 'zwick', text: 'den Hummer ansetzen', schonung: 7 },
+export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schonung: 14 }, mopp: { art: 'wisch', text: 'die Füsse wegwischen', schonung: 5 }, wein: { art: 'schwips', text: 'Wein einflössen', schonung: 4 }, hummer: { art: 'zwick', text: 'den Hummer ansetzen', schonung: 7 }, muehle: { art: 'pfeffer', text: 'Pfeffer in die Nase blasen', schonung: 8 },
   brenner: { art: 'brand', text: 'anzünden', schonung: 14 } };      // die Schonung gilt auch, wenn die Flamme von selbst überspringt (brenner.js)
 // weit: so nah muss man stehen. schaum: Sekunden Schaum vor den Augen, schwips: so lange schwankt alles, zwick: so lange hängt der Hummer am Hintern,
 // fleck: so lange sieht man, was einen getroffen hat. schreck: so nah muss man für «BUH!» stehen, ruhe: so lange erschrickt jemand danach nicht
@@ -412,6 +434,9 @@ export const TITEL = {
   angezuendet: { titel: 'Der Brandstifter', text: (n) => (n > 1 ? `${n}× das Personal flambiert` : 'Einen Kollegen flambiert, auf den Punkt'), mal: 1.1 },
   geplagt: { titel: 'Blitzableiter', text: (n) => `${n}× etwas abbekommen`, mal: 2.4 },
   wein: { titel: 'Sommelier', text: (n) => `${n} ${n > 1 ? 'Gläser' : 'Glas'} genau richtig eingeschenkt`, mal: 1.6 },
+  pfeffer: { titel: 'Der Pfefferfürst', text: (n) => `${n} Umdrehungen, und keiner sagte halt`, mal: 30 },
+  hatschi: { titel: 'Gesundheit!', text: (n) => (n > 1 ? `${n} Gäste zum Niesen gebracht` : 'Einen Gast zum Niesen gebracht'), mal: 1.6 },
+  leiter: { titel: 'Der Leitermann', text: (n) => `${n}× jemanden abgeräumt, ohne hinzusehen`, mal: 1.4 },
   faul: { titel: 'Dekoration', text: (n) => `${Math.round(n / 6) / 10 < 1.5 ? `${Math.round(n)} Sekunden` : `${Math.round(n / 60)} Minuten`} herumgestanden`.replace('.', ','), mal: 130 },
 };
 

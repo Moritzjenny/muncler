@@ -92,7 +92,7 @@ const PLAN = {
 const REGELN = {
   ausgabe: 'glocke', wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   roesti: true,               // wie im Ochsen: klein geschnittene Kartoffel in der Pfanne zusammendrücken
-  laden: ['kiste', 'hobel', 'brenner', 'wecker'],          // der Küchenwecker steht auf dem Tellerbord
+  laden: ['kiste', 'hobel', 'brenner', 'muehle', 'wecker'],          // der Küchenwecker steht auf dem Tellerbord
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die in der Hütte anders sind als in daten.js (dort steht, was sie bedeuten)

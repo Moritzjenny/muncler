@@ -82,7 +82,7 @@ const PLAN = {
 const REGELN = {
   ausgabe: 'tisch', wein: false, getraenk: 'zapf', hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   roesti: true,               // klein geschnittene Kartoffel lässt sich in der Pfanne zu einer Rösti zusammendrücken
-  laden: ['kiste', 'hobel', 'brenner', 'wecker'],          // dieses gekaufte Gerät hat hier einen Platz (auf dem Schrank neben dem Herd)
+  laden: ['kiste', 'hobel', 'brenner', 'muehle', 'wecker'],          // dieses gekaufte Gerät hat hier einen Platz (auf dem Schrank neben dem Herd)
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die im Ochsen anders sind als in daten.js (dort steht, was sie bedeuten)

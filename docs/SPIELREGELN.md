@@ -74,6 +74,7 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 | **Hummerkiste** | 240 | bringt den Hummer: Er macht aus jedem Teller «… mit Hummer», und der Preis steigt, solange er frisst (siehe «Feilschen und Luxus») | leerer Teller: Dann zahlt keiner mehr. Und er zwickt |
 | **Trüffelhobel** | 180 | hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
 | **Flambierbrenner** | 520 | hängt am goldenen Wagen: Solange man die Flamme auf einen Teller hält, wird er fliessend teurer, nach 7 Sekunden kostet er das Doppelte (siehe «Feilschen und Luxus») | irgendwann springt sie über, auf die Mütze des nächsten Kochs |
+| **Pfeffermühle** | 320 | 1,60 Meter Nussbaum, steht neben dem goldenen Wagen. Vor einem Gast, der nach dem Teller greift: Jede Umdrehung macht ihn teurer, und so lange ruht seine Hand | Halt sagt er nie. Irgendwann niest er |
 | Küchenwecker | 120 | klingelt, wenn in einer Pfanne etwas gewendet werden muss, fertig ist oder gleich schwarz wird (nur wenn niemand daran arbeitet) | er klingelt jedes Mal, und man hört ihn bis in den Saal |
 | Saucenspender | 220 | beim Anrichten das fünfte Werkzeug: ein Druck auf die Pumpe, eine saubere Portion Sauce genau in die Mitte | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
 | Schneidemaschine | 380 | hineinlegen, 2.2 s später liegen acht Scheiben da. Schon Geschnittenes (bis drei Stücke) wird halbiert. Bringt Carpaccio Vert | sie schneidet alles, auch das Steak |
@@ -109,7 +110,7 @@ Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerich
   zusammen, reicht es zum ersten Mal, sagt es eine Meldung), in der Zeitung, was heute dazukam. Gespart wird auf den billigsten Ort, der noch fehlt.
 - **Bezahlt ist bezahlt:** Der Browser merkt sich die Orte (`mc.bezahlt`). Wer in einer fremden Küche mitspielt, verliert nie etwas und nimmt mit, was
   dort bezahlt ist. Bei Spielständen von früher gilt alles bis zum erspielten Ort als bezahlt.
-- **Der goldene Pfeil** rät zuerst zu den Geräten, die mehr einbringen, als sie kosten (Hummerkiste, Trüffelhobel, Flambierbrenner, Schneidemaschine, Fritteuse), solange
+- **Der goldene Pfeil** rät zuerst zu den Geräten, die mehr einbringen, als sie kosten (Hummerkiste, Trüffelhobel, Flambierbrenner, Pfeffermühle, Schneidemaschine, Fritteuse), solange
   sie weniger kosten als der nächste Ort. Zu allem anderen rät er nur, wenn das Geld danach noch für den Ort reicht. Dann führt er zur Tafel. Steht der erste Abend an einem neuen Ort bevor, drängt er nicht schon zum übernächsten.
 
 - **Der Verpächter kommt essen:** Am ersten Abend an einem frisch bezahlten Ort ist der zweite Gast der, dem ihr das Geld gegeben habt. Es steckt noch in seiner
@@ -146,6 +147,25 @@ Küche zurück. Ist der Teller leer, zahlt keiner mehr, ausser er hält es für 
 **Der Trüffelhobel:** Sind mindestens 40 % eines Tellers schwarz, heisst er «mit Trüffel» und kostet das 1,4- bis 2,6-Fache, je schwärzer, desto mehr. Mit dem Hobel über dem
 Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
 
+**Die Pfeffermühle:** «Pfeffer? Sagen Sie halt.» Sie steht neben dem goldenen Wagen und ist grösser als er. Man nimmt sie, stellt sich vor einen Gast, der gerade nach dem Teller greift, und hält `E` (am Handy den grossen Knopf).
+
+- **Mahlen:** Jede Umdrehung macht den Teller um 10 % teurer, zusammen höchstens auf das Zweieinhalbfache. Der Gast schaut zu, und seine Hand bleibt stehen; knapp eine Sekunde nach der letzten
+  Umdrehung greift er dort weiter, wo er war. Er erschrickt nicht, und ein Kollege darf gleichzeitig «Teurer!» rufen.
+- **Die Nase** ist die Zündschnur: Jeder niest nach 4 bis 16 Umdrehungen, Kinder nach 2 bis 6, und keiner weiss, wann. Sie wird rot und zuckt, aber bis zu zwei Umdrehungen zu früh oder zu spät.
+  Dann «Ha … haaa …», und alle halten den Atem an. Mancher holt vorher schon einmal umsonst Luft («… Geht wieder.»). Den Steinernen sieht man nichts an, bei den Mimosen zuckt sie viel zu früh.
+- **HATSCHI!** Alles, was auf dem Teller lag, hat im Gesicht, wer davorsteht: Er rutscht zurück und sitzt, die Mühle fliegt ihm nach, der Hummer im Bogen in die Küche. Wer gemahlen hat, bekommt es
+  immer ab, ausser er ist schon davongelaufen (2,6 Meter). Die Schlange fällt um (je teurer der Teller, desto mehr), am Tisch kippen die Nachbarn vom Stuhl. Dann rufen alle im Chor «Gesundheit!»,
+  und erst jetzt sagt der Gast: «Halt.» Er hat wieder Hunger und wartet auf einen neuen Teller. Das kostet keinen Stern und kein Geld aus der Kasse.
+- **Ansteckend:** Der Pfeffer bleibt in der Luft. Köche im Umkreis von 2,5 Metern niesen 0,8 bis 2 Sekunden später auch, und was sie tragen, fliegt ihnen aus den Händen. Von da steckt sich noch je einer
+  an, jeder höchstens einmal.
+- **Zu spät:** War die Nase schon weit, niest mancher erst, wenn er bezahlt hat und mit dem Teller davongeht. Das Geld bleibt, die Schlange liegt.
+- **Die Leiter-Nummer:** Getragen wird sie quer über der Schulter. Wer sich damit schnell umdreht, räumt mit beiden Enden ab, wer um ihn herum steht (bis 1,55 Meter): Kollegen und stehende Gäste, nur
+  nicht den, um dessen Teller gerade gefeilscht wird. Im Blick von oben zählt nur, wer wirklich kehrtmacht. Der Kollege am Boden liest, wer sich da umgedreht hat, und hat danach fünf Sekunden Ruhe.
+- **Mit dem Flambierbrenner zusammen:** Einer hält die Flamme, einer dreht, und am selben Teller zählt beides. Niest der Gast in die Flamme, brennt, wer den Brenner hält.
+- **Dazu:** Man kann sie an der Durchreiche oder am Tisch anlehnen, bis der Nächste kommt, einen fertigen Teller mit ihr hinüberschieben und einen Umgefallenen mit Pfeffer wecken (danach niest er).
+  Wo man die Teller an den Tisch trägt, lehnt sie am besten schon dort, bevor das Essen kommt: Der goldene Pfeil sagt, bei wem.
+- Regeln: `src/gemeinsam/muehle.js`, Zahlen und Sprüche: `LUXUS.muehle` in `daten.js`, Bild: `src/spiel/muehlenbild.js`.
+
 **Das Eckbild** (seit Version 21, `src/spiel/eckbild.js`): Kippt ein Gast um, während man am Herd steht, woanders hinschaut oder ein Minispiel spielt, sieht man es im selben Augenblick wie alle andern,
 in einem kleinen Bild unter der Uhr. Ebenso, wenn einer gleich etwas nach jemandem wirft. Um ein paar Franken (unter einem Zehntel des Teuersten, was dieser Ort hergibt) bleibt es weg, auf schwachen Geräten auch.
 
@@ -175,12 +195,12 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
 `src/gemeinsam/orte/lager.js`, Konzept: `docs/LAGERHALLE.md`). Man bewegt sich wie in der Küche: laufen, packen, werfen, plagen.
 
 - **Kaufen:** am Fach eines Geräts oder an der roten Theke, aus der gemeinsamen Kasse. Zwei Fächer liegen übereinander: Wer hinunterschaut,
-  meint das untere. Fünfzehn Fächer haben einen Namen, acht davon gibt es schon zu kaufen.
+  meint das untere. Fünfzehn Fächer haben einen Namen, acht davon gibt es schon zu kaufen. Die Pfeffermühle passt in keines und lehnt in der Ecke am Regal.
 - **Laden:** ein Gerät nehmen und auf den gelben Wagen vor dem Tor stellen, **drei Plätze**, egal, wohin es geht. Ist der Platz besetzt, tauscht man.
   Geworfen gilt auch: Was auf dem Wagen oder im Lieferwagen landet, ist geladen. Ein Kollege mit freien Händen fängt es, den Geschirrspüler
   fängt niemand. Kaputt geht nichts, aber der Saucenspender spuckt, wenn er zu Boden fällt.
-- **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Hummerkiste und Trüffelhobel überall ausser an der Hochzeit und im Speisewagen (in der
-  Mensa nur die Kiste), der Flambierbrenner überall, wo es auch den Hobel gibt, an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle ausser der Kiste (dort wohnt der Hummer im Becken).
+- **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Hummerkiste, Trüffelhobel und Pfeffermühle überall ausser an der Hochzeit und im Speisewagen (in der
+  Mensa ohne den Hobel), der Flambierbrenner überall, wo es auch den Hobel gibt, an der Raststätte dazu Küchenwecker und Saucenspender, an Chilbi, Ochsen und Berghütte der Küchenwecker, im Finale alle ausser der Kiste (dort wohnt der Hummer im Becken).
 - **Vorgeladen:** Beim Ankommen steht auf dem Wagen, was zuletzt mitkam, soweit es in die nächste Küche passt.
 - **Zurückholen:** Was auf dem Wagen steht oder irgendwo am Boden liegt, holt man an seinem Fach zurück. Nur was ein Kollege in den Händen
   hat oder was gerade fliegt, bekommt man so nicht.
@@ -216,7 +236,7 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 ## Zeitung und Titel
 
 Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
-mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier», «Der Brandstifter»). Es gibt 25, und jeder Browser sammelt
+mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier», «Der Brandstifter»). Es gibt 31, und jeder Browser sammelt
 die eigenen. Dazu steht da, was morgen neu ist, was in der Kasse liegt und welches Gerät dafür zu haben
 ist. Dazu rechnet sie vor, was bis zum nächsten Ort noch fehlt. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
 
@@ -435,7 +455,7 @@ Daneben und darüber ist Wand. Wer zu weit weg steht, trifft nur noch die Theke.
 
 Dieselbe Taste wie Packen und Werfen (`Q`, rechte Maustaste, am Handy «Plagen»): Steht ein Kollege nah genug (1.15 m, in der Ich-Sicht
 muss man ihn ansehen), tut man ihm mit dem, was man trägt, etwas an. Der Knopf sagt, was. Zwischen zwei Streichen liegen 1.2 s.
-Denselben Streich kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s, Brenner 14 s),
+Denselben Streich kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s, Brenner 14 s, Pfeffer 8 s),
 ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 | In der Hand | Streich | Was dem Opfer passiert |
@@ -445,6 +465,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 | Weinflasche | Wein einflössen (kostet ein Glas) | 14 s Schwips: Das Bild schwankt, man läuft Bögen, hat Schluckauf, und im Minispiel zittert die Flasche |
 | Hummer | den Hummer ansetzen | er hängt 4 s am Hintern: Man rennt im Zickzack, das Minispiel geht zu. Danach lässt er los und ist frei |
 | Flambierbrenner | anzünden | seine Mütze brennt: Er rennt und kann nicht stehen bleiben, bis er Wasser findet (siehe «Feilschen und Luxus»). Brennt er schon, hilft nur noch der Löscher, und solange lässt sich im selben Raum auch kein Brenner vom Wagen nehmen |
+| Pfeffermühle | Pfeffer in die Nase blasen | er merkt es, kann nichts dagegen tun, und zwei Sekunden später niest er und lässt fallen, was er trägt |
 | nichts nötig | «BUH!» rufen (`T`, dann `7`) | wer näher als 1.9 m steht, erschrickt: Ein Stück hüpft aus der Hand oder vom Teller; im Minispiel hüpft alles, und die Flasche kippt |
 | etwas werfen | treffen | wer keine Hand frei hat, fängt nicht: Essen und Wein geben 40 s einen Fleck auf der Jacke, Teller, Löscher und Mopp hauen um, der Hummer beisst sich fest, der Flambierbrenner zündet an |
 
@@ -538,7 +559,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Ein Mittag hat zwei Teile.** Die Uhr steht auf halb zwölf, und bis zwölf wird vorgekocht: allein 100 Sekunden, zu zweit 90, zu
   dritt 82, zu viert 76. Dann läutet die Schulglocke, die gelbe Tür geht auf, und in 205 Sekunden (bis ein Uhr) kommen 9 Leute
   (zu zweit 14, zu dritt 16, zu viert 18; am zweiten Mittag 1 mehr, ab drei Köchen 2), allein alle 14 Sekunden einer, zu viert alle 7. Kein Wein, keine
-  Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passt nur die Hummerkiste. Vor der Durchreiche wartet man allein 120, zu viert 96 Sekunden, vor dem leeren Tablett 84 bis 68. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
+  Küchenbesichtigung, kein Kritiker; von den gekauften Geräten passen nur die Hummerkiste und die Pfeffermühle. Vor der Durchreiche wartet man allein 120, zu viert 96 Sekunden, vor dem leeren Tablett 84 bis 68. Die Lernenden sind nicht heikel: Ein Makel wiegt nur 70 %.
 - **Kessel:** Einen Sack vom Vorrat in einen der drei Kippkessel leeren: Das gibt 16 Portionen. Gar nach 15 Sekunden (Erbsen), 20
   (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
   13, Erbsen nie; danach brennt es in 10 Sekunden an (die Lampe am Kessel blinkt orange). Ist es gar (Lampe grün), hält der Kessel

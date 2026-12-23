@@ -161,6 +161,9 @@ export const HALTEN = {
   tablett: { r: [0.196, -0.024, 0.108, 0, 0.735, -1.467, 0.09, 0.99, -1.4], l: 'spiegel' },
   caquelon: { r: [0.15, -0.03, 0.06, 0.25, 0.2, -0.2, 0.3, 0.8, -0.8], l: 'spiegel' },      // Berghütte: Das Caquelon hält man mit beiden Händen am Bauch, die Scheite liegen auf den Unterarmen
   scheit: { r: [0.2, -0.07, 0.06, 0.2, 0.5, -1.2, 0.2, 0.9, -1.2], l: 'spiegel' },
+  // Pfeffermühle: Auf der Schulter greift die rechte Hand von aussen über den Hals (der Ort ist dort, wo sie zupackt), beim Mahlen fassen beide um den Schaft
+  muehle: { r: [0.065, 0.065, 0, -0.25, 1.2, P2, 0.65, 0.8], l: null }, mahlen: { r: [0.05, -0.13, 0.05, 0.35, 0.35, 0.1, 0.62, 0.9], l: [-0.06, 0.02, 0.04, 0.3, 0.2, 0.2, 0.62, 0.9] },
+  mahlenEng: { r: null, l: [-0.06, 0.02, 0.04, 0.3, 0.2, 0.2, 0.62, 0.9] },      // Handy hochkant: Der rechte Arm ginge quer über das Gesicht des Gasts
   // Lagerhalle: die Geräte. Alle trägt man mit beiden Händen an den Seiten, die Hände weiter unten als die Mitte
   wecker: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spender: { r: [0.085, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },
   schneider: { r: [0.205, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, kiste: { r: [0.15, 0.05, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, fritteuse: { r: [0.18, 0.06, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' }, spueler: { r: [0.21, 0.2, 0.03, 0.35, 0.2, 0.25, 0.4, 0.5], l: 'spiegel' },

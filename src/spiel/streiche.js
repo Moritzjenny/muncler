@@ -3,10 +3,10 @@
 import { STREICH } from '../gemeinsam/daten.js';
 
 /** Was alle lesen, wenn jemand jemanden plagt. # ist der Name des Opfers */
-export const STREICHTEXT = { schaum: 'schäumt # ein', wisch: 'wischt # die Füsse weg', schwips: 'flösst # Wein ein', zwick: 'setzt # den Hummer an', schreck: 'erschreckt #', klatsch: 'trifft # mitten auf die Jacke' };
+export const STREICHTEXT = { schaum: 'schäumt # ein', wisch: 'wischt # die Füsse weg', schwips: 'flösst # Wein ein', zwick: 'setzt # den Hummer an', schreck: 'erschreckt #', klatsch: 'trifft # mitten auf die Jacke', pfeffer: 'bläst # Pfeffer in die Nase' };
 /** Was man selbst liest, wenn es einen erwischt */
-export const ERWISCHT = { schaum: 'Eingeschäumt!', wisch: 'Weggewischt!', schwips: 'Prost! Hicks.', zwick: 'AUA! Der Hummer!', schreck: 'Huch!', klatsch: 'Volltreffer!' };
-export const STREICHKLANG = { schaum: 'sprueh', wisch: 'schrubb', schwips: 'schluck', zwick: 'schnapp', schreck: 'buh', klatsch: 'klatsch' };
+export const ERWISCHT = { schaum: 'Eingeschäumt!', wisch: 'Weggewischt!', schwips: 'Prost! Hicks.', zwick: 'AUA! Der Hummer!', schreck: 'Huch!', klatsch: 'Volltreffer!', pfeffer: 'Pfeffer! Ha …' };
+export const STREICHKLANG = { schaum: 'sprueh', wisch: 'schrubb', schwips: 'schluck', zwick: 'schnapp', schreck: 'buh', klatsch: 'klatsch', pfeffer: 'sprueh' };
 
 export class Streiche {
   constructor(welt, ton, ui) { Object.assign(this, { welt, ton, ui, t: 0, hicks: {}, schaum: document.getElementById('schaum'), schaumAn: false, schwips: 0, zwick: false }); }
