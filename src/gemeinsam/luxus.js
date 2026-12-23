@@ -12,6 +12,7 @@ import { koerper, zerteilen, punkt } from './form.js';
 import { GAR } from './daten.js';
 import { hatGeraet } from './aktionen.js';
 import { feilGast, feilRechnen, verkauft, istKind } from './feilschen.js';
+import { flammMal, hatBrenner, schwarzGilt } from './brenner.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, A = (a, text) => ({ a, text });
 const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - a) * u;
@@ -21,6 +22,8 @@ const zahlen = (z) => datenVon(z.ort).LUXUS, zwischen = ([a, b], u) => a + (b - 
 export const hatHummer = (z) => regeln(z.ort).feilschen && (!!z.leih || regeln(z.ort).hummer || hatGeraet(z, 'kiste'));      // ohne Feilschen (in den Versuchen) wüsste niemand, was er mit ihm soll
 /** Wo er wohnt: in seiner Kiste oder, in der Muncler Cuisine, im Becken */
 export const hummerHeim = () => (STATIONEN.becken ? 'becken' : 'luxus');
+/** Steht der goldene Wagen heute da? Für den Hummer (wo er nicht im Becken wohnt) und für alles, was sonst daran hängt */
+export const wagenSteht = (z) => (hatHummer(z) && hummerHeim() === 'luxus') || hatBrenner(z);
 /** Sitzt er gerade daheim? */
 export const hummerDaheim = (z) => !z.hummer.los && !z.hummer.getragen && !z.hummer.an && !(z.hummer.kiste > 0);
 const menge = (l) => l.reduce((a, t) => a + koerper(t).anteil, 0);
@@ -34,20 +37,20 @@ export function trueffelMal(z, teile) {
   for (const t of teile) { const a = koerper(t).anteil, b = Math.max(...t.b); ganz += a; if (b >= GAR.verbrannt) { schwarz += a; tief += a * b; } }
   return schwarz < ganz * L.ab ? 1 : R3(zwischen(L.mal, Math.max(0, Math.min(1, (tief / schwarz - GAR.verbrannt) / (L.bis - GAR.verbrannt)))));
 }
-export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.teile);
+export const luxusMal = (z, t) => krebsMal(t, zahlen(z)) * trueffelMal(z, t?.teile) * flammMal(z, t);
 /** Was auf dem Zettel unter dem Namen steht */
-export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); return l.length ? 'mit ' + l.join(' und ') : ''; }
+export function zusatz(z, t) { const l = []; if (trueffelMal(z, t?.teile) > 1) l.push('Trüffel'); if (t?.krebs) l.push('Hummer'); return [l.length && 'mit ' + l.join(' und '), t?.flamme > 0.4 && 'flambiert'].filter(Boolean).join(', '); }
 /** Was heute ausser der Karte zu haben ist, für die Meldung am Anfang der Schicht. Vom geliehenen Hummer weiss noch niemand etwas */
-export const heuteAuch = (z) => (!regeln(z.ort).feilschen ? '' : [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer'].filter(Boolean).join(' und '));
-/** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, mit, bis }. null: Dort bringt es nichts */
+export function heuteAuch(z) { const l = [hatGeraet(z, 'hobel') && 'Trüffel', !z.leih && hatHummer(z) && 'Hummer'].filter(Boolean); return !regeln(z.ort).feilschen ? '' : [l.length && 'mit ' + l.join(' und '), hatBrenner(z) && 'flambiert'].filter(Boolean).join(', '); }
+/** Was dieses Gerät dort aus dem billigsten Teller macht, für die Ladeliste: { name, preis, als, bis }. null: Dort bringt es nichts */
 export function lockt(ort, geraet) {
-  const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;
-  const g = gerichteVon(ort).filter((x) => D.GERICHTE[x].ab <= 1 && (geraet === 'kiste' || D.GERICHTE[x].teile.some((t) => t.z === 'kartoffel' || t.z === 'roesti'))).sort((a, b) => D.GERICHTE[a].preis - D.GERICHTE[b].preis)[0]; if (!g) return null;
-  return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, mit: geraet === 'kiste' ? 'Hummer' : 'Trüffel', bis: Math.round(D.GERICHTE[g].preis * mal) };
+  const D = datenVon(ort), mal = geraet === 'kiste' ? Math.max(...D.LUXUS.hummer.mal) : geraet === 'hobel' ? D.LUXUS.hobel.mal[1] : geraet === 'brenner' ? D.BRENNER.mal : 0; if (!mal || !regeln(ort).feilschen || !regeln(ort).laden.includes(geraet)) return null;
+  const g = gerichteVon(ort).filter((x) => D.GERICHTE[x].ab <= 1 && (geraet !== 'hobel' || D.GERICHTE[x].teile.some((t) => t.z === 'kartoffel' || t.z === 'roesti'))).sort((a, b) => D.GERICHTE[a].preis - D.GERICHTE[b].preis)[0]; if (!g) return null;
+  return { name: D.GERICHTE[g].name, preis: D.GERICHTE[g].preis, als: `${D.GERICHTE[g].name} ${geraet === 'brenner' ? 'flambiert' : geraet === 'kiste' ? 'mit Hummer' : 'mit Trüffel'}`, bis: Math.round(D.GERICHTE[g].preis * mal) };
 }
-/** Was er beim Servieren sieht: Schwarz ist jetzt Trüffel, und wo ein Hummer sitzt, sieht niemand mehr etwas anderes */
+/** Was er beim Servieren sieht: Schwarz ist jetzt Trüffel oder flambiert, und wo ein Hummer sitzt, sieht niemand mehr etwas anderes */
 export function luxusMakel(k, g, t) {
-  if (trueffelMal(k.z, t.teile) > 1) { const m = g.makel; for (let i = m.length; i--;) if (m[i].art === 'verbrannt' || m[i].art === 'trocken') m.splice(i, 1); }
+  if (trueffelMal(k.z, t.teile) > 1 || schwarzGilt(t)) { const m = g.makel; for (let i = m.length; i--;) if (m[i].art === 'verbrannt' || m[i].art === 'trocken') m.splice(i, 1); }
   if (t.krebs) abgelenkt(k, g);
 }
 function abgelenkt(k, g) { for (const m of g.makel || []) m.verziehen = true; if (g.makel) delete g.makel.zumutung; g.entsetzt = false; if (g.feil) g.feil.frage = false; for (const s in k.fragen) if (k.fragen[s].gast === g.id) { delete k.fragen[s]; k.senden(s, { t: 'frageWeg', g: g.id }); } }
@@ -127,7 +130,7 @@ function weiter(k, von) {
   if (n) return draufsetzen(k, n, null, 'umgestiegen'); hinunter(k, von);
 }
 /** Er springt vom Teller und läuft davon: heim in seine Kiste */
-function hinunter(k, o) {
+export function hinunter(k, o) {
   const z = k.z, r = o.raum, m = [(RAUM[r].x0 + RAUM[r].x1) / 2, (RAUM[r].z0 + RAUM[r].z1) / 2], d = Math.hypot(m[0] - o.x, m[1] - o.z) || 1, p = freihalten(r, { x: o.x + ((m[0] - o.x) / d) * 0.75, z: o.z + ((m[1] - o.z) / d) * 0.75 }, 0.16);
   Object.assign(z.hummer, { los: true, getragen: false, an: null, raum: r, x: R3(p.x), z: R3(p.z), seit: R3(z.t), ziel: null, heim: true }); k.neu('hummer');
 }
@@ -135,7 +138,11 @@ function hinunter(k, o) {
 /** Er nimmt den Teller, und der Hummer sitzt noch darauf: Er wird gezwickt, und der Hummer fliegt im Bogen zurück in die Küche */
 export function luxusVerkauft(k, g) {
   const t = g.teller, z = k.z; if (!t?.krebs) return; delete t.krebs; const an = g.schiene && !g.sitzt ? g.platz : g.tisch, st = STATIONEN[an]; if (istKind(z, g)) { k.sagt(g, k.wahl(zahlen(z).hummer.kindSagt), 2.8); return hinunter(k, { raum: st.raum, x: st.x, z: st.z }); }      // Kinder zwickt er nicht
-  k.sagt(g, k.wahl(zahlen(z).hummer.zwicktSagt), 2.8); g.panisch = true; k.ereignis('gezwickt', { g: g.id });
+  k.sagt(g, k.wahl(zahlen(z).hummer.zwicktSagt), 2.8); g.panisch = true; k.ereignis('gezwickt', { g: g.id }); krebsFliegt(k, g, st);
+}
+/** Vom Teller dieses Gasts im Bogen zurück in die Küche. st: wo der Teller steht */
+export function krebsFliegt(k, g, st) {
+  const z = k.z; delete g.teller.krebs;
   if (st.raum !== 'k') return hinunter(k, { raum: 's', x: st.x, z: st.z });      // am Tisch hüpft er nur hinunter: Quer durch den Saal fliegend träfe er den Nächsten
   const nah = k.koeche.filter((s) => s.raum === 'k').sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z))[0], m = [(RAUM.k.x0 + RAUM.k.x1) / 2 - st.x, (RAUM.k.z0 + RAUM.k.z1) / 2 - st.z], w = Math.atan2(m[0], m[1]) + (k.r() - 0.5) * 0.7, v = 2.1 + k.r() * 0.9, f = { id: k.id(), ding: { art: 'hummer' }, raum: 'k', x: st.x + Math.sin(w) * 0.2, y: 1.32, z: st.z + Math.cos(w) * 0.2, vx: Math.sin(w) * v, vy: 3.9, vz: Math.cos(w) * v, von: nah?.id ?? null, t: 0 };      // von: Über den, der davorsteht, fliegt er hinweg. Wer dahinter steht, fängt ihn oder wird gezwickt
   k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, wer: null });

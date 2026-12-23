@@ -16,6 +16,7 @@ import { huetteAufgaben } from './huette.js';
 import { festAufgaben } from './fest.js';
 import { fahrtAufgaben } from './fahrt.js';
 import { hatHummer, hummerHeim, taugt as hummertauglich } from './luxus.js';
+import { brennerAufgabe } from './brenner.js';
 
 // Was zum Kochen bereitsteht, hängt vom Ort und vom Abend ab (PLAN in grundriss.js). Gekaufte Geräte zählen mit: Die Fritteuse ist ein
 // weiterer Herd (brät von selbst), aus der Schneidemaschine nimmt man Geschnittenes wie vom Brett
@@ -94,6 +95,7 @@ export function aufgaben(z, sp, plan = planen(z)) {
   const imWeg = Object.values(z.pfuetzen).some((p) => Math.hypot(p.x - RAUM[p.raum].tuer, p.z - RAUM[p.raum].tuerZ) < 1.5);      // Pfütze vor der Schwingtür: da fällt jeder Teller
   if (besuch || (imWeg && (!h || h.art === 'mopp')) || (!h && Object.keys(z.boden).length > 2)) putzen(z, sp, dazu, imWeg && !besuch);
   if (h?.art === 'hummer') { const g = Object.values(z.gaeste).find((x) => x.feil && !x.feil.kind && !x.feil.faellt && x.teller?.art === 'teller' && x.teller.teile.length && !x.teller.krebs); const p = hatHummer(z) && PLAN.PASS.find((id) => z.gef[id]?.teller?.fertig && hummertauglich(z.gef[id].teller)); if (g && hatHummer(z)) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'krebs', `Hummer auf den Teller von ${g.name}`, 'hummer'); else if (p) dazu(p, 'krebs', 'Hummer auf den Teller setzen', 'hummer'); else dazu(hummerHeim(), 'zurueck', hummerHeim() === 'becken' ? 'Hummer zurück ins Becken' : 'Hummer zurück in die Kiste', 'hummer'); }
+  if (h?.art === 'brenner') brennerAufgabe(z, dazu);
   const will = Object.values(z.gaeste).filter((g) => g.zustand === 'bestellen').sort((a, b) => a.geduld - b.geduld), wartet = plan.best.length;
   const aufnehmen = () => { for (const g of will) dazu(g.tisch, 'bestellung', STATIONEN[g.tisch].nr ? `Bestellung an Tisch ${STATIONEN[g.tisch].nr} aufnehmen` : `Bestellung von ${g.name} am Stammtisch aufnehmen`, 'bestellung'); };
   const eilig = will.some((g) => g.geduld < g.geduldMax * 0.55); if (!wartet || (eilig && !h)) aufnehmen();

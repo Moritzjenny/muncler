@@ -26,10 +26,11 @@ export class Streiche {
   aus() { if (this.schaumAn) { this.schaumAn = false; this.schaum.hidden = true; } this.schwips = 0; this.zwick = false; this.welt.schwank = 0; this.hicks = {}; }
   /** Wohin die eigene Figur wirklich läuft: Mit Schwips zieht es einen im Bogen zur Seite, mit dem Hummer am Hintern im Zickzack */
   lenken(x, z) {
+    if (this.welt.brenner.rennt) return this.welt.brenner.lenken(x, z);      // wem die Mütze brennt
     const s = this.schwips, w = s * (Math.sin(this.t * 0.9) * 0.42 + Math.sin(this.t * 2.3) * 0.16) + (this.zwick ? Math.sin(this.t * 9) * 0.8 : 0); if (!w && !s) return [x, z]; const c = Math.cos(w), si = Math.sin(w);
     let nx = x * c - z * si, nz = x * si + z * c; if (s && Math.hypot(x, z) < 0.1) { nx += Math.sin(this.t * 1.3) * 0.2 * s; nz += Math.cos(this.t * 1.7) * 0.14 * s; }      // und stehen bleiben geht auch nicht ganz
     return [nx, nz];
   }
   /** Mit dem Hummer am Hintern rennt man */
-  get tempo() { return this.zwick ? 1.4 : 1; }
+  get tempo() { return this.zwick || this.welt.brenner.rennt ? 1.4 : 1; }
 }
