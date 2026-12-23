@@ -100,7 +100,7 @@ function umfallen(k, g) {
   // Wer zuschaut, vergisst die Zeit: Eine Panne ist hier Unterhaltung
   let schaut = 0; for (const o of Object.values(z.gaeste)) if (o !== g && !um.has(o) && o.raum === 's' && o.geduldMax > 1 && ['ansteht', 'wartet', 'bestellen'].includes(o.zustand)) { o.geduld = Math.min(o.geduldMax, o.geduld + zwischen(P.schau, u)); schaut++; }
   k.kegel = [...(k.kegel || []), ...kegel]; k.zahlen.umgefallen = (k.zahlen.umgefallen || 0) + 1 + kegel.length; if (f.rechnung) { z.rechnung.um++; k.neu('rechnung'); } k.neu('gaeste/' + g.id); k.ereignis('umgefallen', { g: g.id, n: kegel.length, um: f.um, preis: f.preis, name: g.name, u: R3(u), schaut }); k.notiz('umgefallen', { preis: f.preis, klacks: f.n, kegel: kegel.length });
-  for (const o of Object.values(z.gaeste)) if (o !== g && o.feil && !o.entsetzt && !o.feil.faellt && !o.feil.liegt && !o.feil.auf) { o.panisch = true; verkauft(k, o, P.panik); if (z.phase !== 'abend') return; sagen(k, o, P.panikSagt, 2.6); }
+  for (const o of Object.values(z.gaeste)) if (o !== g && o.feil && !o.entsetzt && !o.feil.faellt && !o.feil.liegt && !o.feil.auf && !o.feil.niest) { o.panisch = true; verkauft(k, o, P.panik); if (z.phase !== 'abend') return; sagen(k, o, P.panikSagt, 2.6); }      // wer gerade Luft holt, merkt nichts davon: Der niest zuerst
 }
 
 /** Er steht wieder auf, mit einem Fleck auf der Stirn, und weiss von nichts */

@@ -189,7 +189,7 @@ export function bestesZiel(z, sp, blick = false) {
     const a = aktionen(z, sp, id, plan); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
   for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, 0);
-  for (const id in z.boden) pruefe('b:' + id, 0.12);
+  for (const id in z.boden) pruefe('b:' + id, z.boden[id].ding.art === 'muehle' ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben
   for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
   for (const id in z.gaeste) pruefe('g:' + id, 0.8);
   if (z.hummer.los) pruefe('h', 0.5);

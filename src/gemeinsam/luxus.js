@@ -113,9 +113,11 @@ function happen(k, o) {
   K.n++; K.rest = o.t.teile.length ? R3(Math.min(1, menge(o.t.teile) / k.krebsGanz)) : 0; K.ab = R3(z.t + zwischen(L.pause, k.r())); k.neu(o.neu); if (o.g) feilRechnen(k, o.g);
   k.ereignis('happs', { wo: o.neu, g: o.g?.id, n: K.n, rest: K.rest, was, gross }); if (!o.t.teile.length) leer(k, o);
 }
+/** Auf diesem Teller ist nichts mehr, auch kein Salz, keine Brühe und kein Pfeffer: Sonst wäre die nächste Portion darauf versalzen oder schon fertig gepfeffert */
+export function abgeleckt(t) { Object.assign(t, { teile: [], sauce: [], gruen: [], salz: 0 }); delete t.bruehe; delete t.pfeffer; if (t.fertig) t.fertig = false; }
 /** Leer gefressen und sauber geleckt */
 function leer(k, o) {
-  const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; Object.assign(t, { teile: [], sauce: [], gruen: [] }); if (t.fertig) t.fertig = false; k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);
+  const z = k.z, L = zahlen(z).hummer, t = o.t, g = o.g; delete t.krebs; abgeleckt(t); k.zahlen.leergefressen = (k.zahlen.leergefressen || 0) + 1; k.neu(o.neu);
   const kunst = !!g && !g.feil.liegt && !g.feil.faellt && k.r() < L.kunst; k.ereignis('leer', { wo: o.neu, g: g?.id, kunst, wer: g?.kellner ?? o.s?.id, name: g?.name }); k.notiz('leergefressen', { kunst, gast: !!g });
   if (kunst) { k.sagt(g, k.wahl(L.kunstSagt), 3.6); g.panisch = true; g.kunst = true; verkauft(k, g, L.kunstMal); }
   else if (g) { if (g.feil.liegt || g.feil.faellt || g.feil.auf) g.feil.leer = true; else hungrig(k, g); }
@@ -124,7 +126,7 @@ function leer(k, o) {
 /** Vor ihm steht ein leerer Teller, und er hat immer noch Hunger: Der Teller geht zurück, er wartet auf einen neuen */
 export function hungrig(k, g, saetze) {      // saetze: was er dazu sagt (null: nichts)
   const z = k.z, L = zahlen(z).hummer, p = z.gef[g.platz], t = g.teller; delete g.feil; delete g.makel; Object.assign(g, { liegt: 0, teller: null, zustand: 'wartet', warten: 0, geduld: Math.max(g.geduld, g.geduldMax * L.geduld) });
-  if (g.schiene && !g.sitzt && p && !p.teller) { p.teller = t; k.neu('gef/' + g.platz); } else k.stapeln(1); k.neu('gaeste/' + g.id); if (saetze !== null) k.sagt(g, k.wahl(saetze || L.leerSagt), 3.4);
+  if (g.schiene && !g.sitzt && p && !p.teller) { p.teller = t; k.neu('gef/' + g.platz); } else if (t?.art === 'teller') k.stapeln(1); k.neu('gaeste/' + g.id); if (saetze !== null) k.sagt(g, k.wahl(saetze || L.leerSagt), 3.4);
 }
 /** Er hat noch nicht genug: der nächste Teller in der Nähe, sonst geht er heim */
 function weiter(k, von) {

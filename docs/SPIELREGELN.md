@@ -147,16 +147,17 @@ Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
   Umdrehung greift er dort weiter, wo er war. Er erschrickt nicht, und ein Kollege darf gleichzeitig «Teurer!» rufen.
 - **Die Nase** ist die Zündschnur: Jeder niest nach 4 bis 16 Umdrehungen, Kinder nach 2 bis 6, und keiner weiss, wann. Sie wird rot und zuckt, aber bis zu zwei Umdrehungen zu früh oder zu spät.
   Dann «Ha … haaa …», und alle halten den Atem an. Mancher holt vorher schon einmal umsonst Luft («… Geht wieder.»). Den Steinernen sieht man nichts an, bei den Mimosen zuckt sie viel zu früh.
-- **HATSCHI!** Alles, was auf dem Teller lag, hat im Gesicht, wer davorsteht: Er rutscht zurück und sitzt, die Mühle fliegt ihm nach, der Hummer im Bogen in die Küche. Die Schlange fällt um (je
-  teurer der Teller, desto mehr), am Tisch kippen die Nachbarn vom Stuhl. Dann rufen alle im Chor «Gesundheit!», und erst jetzt sagt der Gast: «Halt.» Er hat wieder Hunger und wartet auf einen neuen
-  Teller. Das kostet keinen Stern und kein Geld aus der Kasse.
+- **HATSCHI!** Alles, was auf dem Teller lag, hat im Gesicht, wer davorsteht: Er rutscht zurück und sitzt, die Mühle fliegt ihm nach, der Hummer im Bogen in die Küche. Wer gemahlen hat, bekommt es
+  immer ab, ausser er ist schon davongelaufen (2,6 Meter). Die Schlange fällt um (je teurer der Teller, desto mehr), am Tisch kippen die Nachbarn vom Stuhl. Dann rufen alle im Chor «Gesundheit!»,
+  und erst jetzt sagt der Gast: «Halt.» Er hat wieder Hunger und wartet auf einen neuen Teller. Das kostet keinen Stern und kein Geld aus der Kasse.
 - **Ansteckend:** Der Pfeffer bleibt in der Luft. Köche im Umkreis von 2,5 Metern niesen 0,8 bis 2 Sekunden später auch, und was sie tragen, fliegt ihnen aus den Händen. Von da steckt sich noch je einer
   an, jeder höchstens einmal.
 - **Zu spät:** War die Nase schon weit, niest mancher erst, wenn er bezahlt hat und mit dem Teller davongeht. Das Geld bleibt, die Schlange liegt.
 - **Die Leiter-Nummer:** Getragen wird sie quer über der Schulter. Wer sich damit schnell umdreht, räumt mit beiden Enden ab, wer um ihn herum steht (bis 1,55 Meter): Kollegen und stehende Gäste, nur
-  nicht den, um dessen Teller gerade gefeilscht wird.
+  nicht den, um dessen Teller gerade gefeilscht wird. Im Blick von oben zählt nur, wer wirklich kehrtmacht. Der Kollege am Boden liest, wer sich da umgedreht hat, und hat danach fünf Sekunden Ruhe.
 - **Mit dem Flambierbrenner zusammen:** Einer hält die Flamme, einer dreht, und am selben Teller zählt beides. Niest der Gast in die Flamme, brennt, wer den Brenner hält.
 - **Dazu:** Man kann sie an der Durchreiche oder am Tisch anlehnen, bis der Nächste kommt, einen fertigen Teller mit ihr hinüberschieben und einen Umgefallenen mit Pfeffer wecken (danach niest er).
+  Wo man die Teller an den Tisch trägt, lehnt sie am besten schon dort, bevor das Essen kommt: Der goldene Pfeil sagt, bei wem.
 - Regeln: `src/gemeinsam/muehle.js`, Zahlen und Sprüche: `LUXUS.muehle` in `daten.js`, Bild: `src/spiel/muehlenbild.js`.
 
 **Das Eckbild** (seit Version 21, `src/spiel/eckbild.js`): Kippt ein Gast um, während man am Herd steht, woanders hinschaut oder ein Minispiel spielt, sieht man es im selben Augenblick wie alle andern,

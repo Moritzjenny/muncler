@@ -5,7 +5,7 @@ import { Kueche } from '../src/gemeinsam/kueche.js';
 import { LUXUS, FEILSCHEN as F, GERICHTE, GERAETE, STREICHE } from '../src/gemeinsam/daten.js';
 import { LEITER, FINALE, regeln } from '../src/gemeinsam/orte/index.js';
 import { amOrt, PLAN, STATIONEN, freihalten } from '../src/gemeinsam/grundriss.js';
-import { aktionen, steht, plagbar } from '../src/gemeinsam/aktionen.js';
+import { aktionen, steht, plagbar, bestesZiel } from '../src/gemeinsam/aktionen.js';
 import { hinweis, aufgaben } from '../src/gemeinsam/hinweis.js';
 import { luxusMal, zusatz, lockt, heuteAuch, hummerDaheim } from '../src/gemeinsam/luxus.js';
 import { feilTun, griff, schreck } from '../src/gemeinsam/feilschen.js';
@@ -105,8 +105,29 @@ test('Mit ihr auf der Schulter schiebt man den fertigen Teller hinüber, und wer
   const x = kueche(), g = gast(x), id = wo(g); x.z.gef[id].teller = { ...teller(g.gericht), fertig: true }; tu(x, 'luxus', 'muehle'); tu(x, id, 'reichen'); assert.ok(g.feil && g.teller.teile.length); assert.equal(x.s.hand.art, 'muehle'); x.k.fragen = {}; g.feil.frage = false; assert.equal(aktionen(x.z, x.s, id)[0].a, 'mahlen');
   Object.assign(g.feil, { liegt: x.z.t + F.liegt }); g.liegt = 9; assert.deepEqual(aktionen(x.z, x.s, id).map((a) => a.a), ['pfefferwecken', 'wecken']); x.k.befehl('p0', { t: 'tun', z: id, a: 'pfefferwecken' }); assert.equal(x.e('geweckt').length, 1); laufe(x.k, 1.5); assert.ok(x.e('hatschi')[0]?.spaet);
 });
+test('Den, der gemahlen hat, trifft es auch für wenig Geld und wenn er schräg davorsteht; und auf dem Teller bleibt auch kein Salz', () => {
+  const x = kueche(), g = gast(x), q = STATIONEN[wo(g)]; g.gericht = 'portion'; const T = teller('portion'); Object.assign(T, { salz: 12, bruehe: true }); serviert(x, g, T); tu(x, 'luxus', 'muehle'); hin(x, wo(g)); Object.assign(x.s, { x: q.x - 1.23, z: q.z + 0.16 }); const m = bisHatschi(x, g, 2); assert.ok(m.u < 0.1, 'das war ein teurer Teller'); assert.deepEqual(m.wen.map((w) => w[0]), ['p0']);
+  const p = x.z.gef[g.platz].teller; assert.deepEqual([p.teile.length, p.salz, p.bruehe, p.pfeffer, p.fertig], [0, 0, undefined, undefined, false]);
+});
+test('Fällt nebenan einer um, während er Luft holt, kauft er nicht vor Schreck, sondern niest; und wer mit Pfeffer weckt, dem gehört der Nieser', () => {
+  const x = kueche({ n: 2 }), g = gast(x); serviert(x, g).seit = 1e9; tu(x, 'luxus', 'muehle'); hin(x, wo(g)); dreh(x, g); Object.assign(x.k.nasen[g.id], { genug: 2, alarm: 0 }); dreh(x, g); assert.ok(g.feil.niest);
+  const o = { ...structuredClone(g), id: 'o1', name: 'Nachbar', platz: undefined, schiene: false, tisch: PLAN.TISCHE[0], x: 0, z: 0 }; x.z.gaeste.o1 = o; x.z.tische[o.tisch].gast = 'o1'; o.feil = { ...structuredClone(o.feil), niest: undefined, faellt: x.z.t + 0.05, schreck: 100 }; laufe(x.k, 0.5); assert.ok(o.feil?.liegt, 'der Nachbar ist nicht umgefallen'); assert.equal(x.e('verkauft').length, 0); laufe(x.k, 3); assert.equal(x.e('hatschi').length, 1);
+  o.feil.liegt = x.z.t + F.liegt - 2; delete x.k.nasen.o1; x.s.hand = { art: 'muehle' }; x.z.boden = {}; x.z.geraete.muehle = false; Object.assign(x.s, { raum: 's', liegt: 0 }); hin(x, o.tisch); x.k.befehl('p0', { t: 'tun', z: o.tisch, a: 'pfefferwecken' }); assert.equal(x.e('geweckt').at(-1)?.wer, 'p0'); laufe(x.k, 2); assert.equal(x.e('hatschi').at(-1).wer, 'p0'); assert.ok(x.e('hatschi').at(-1).spaet);
+});
+test('Vom Caquelon kommt nach dem Niesen kein Teller auf den Stapel', () => {
+  const x = kueche({ ort: 'huette', abend: 4 }), g = gast(x), vor = x.z.stapel; if (g.platz) x.z.gef[g.platz].gast = null; Object.assign(g, { gericht: 'fondue', sitzt: true }); x.z.tische[g.tisch].gast = g.id; const T = { art: 'caquelon', teile: teller('fondue').teile, sauce: [], gruen: [], salz: 0, von: 'p0' }; serviert(x, g, T); tu(x, 'luxus', 'muehle'); hin(x, wo(g)); bisHatschi(x, g, 3); assert.equal(x.z.stapel, vor);
+});
+test('Frisst der Hummer den gepfefferten Teller leer, ist auch der Pfeffer weggeleckt', () => {
+  const x = kueche({ geraete: ['kiste', 'muehle'], n: 2 }), g = gast(x); serviert(x, g).seit = 1e9; tu(x, 'luxus', 'muehle'); hin(x, wo(g)); dreh(x, g); Object.assign(x.k.nasen[g.id], { genug: 99, alarm: 0 }); dreh(x, g); assert.equal(g.teller.pfeffer, 2); tu(x, 'luxus', 'hummer', x.t); tu(x, wo(g), 'krebs', x.t); g.feil.seit = 1e9; x.fest.r = 0.99; laufe(x.k, 60, () => x.e('leer').length);
+  assert.equal(x.e('leer').length, 1); const p = x.z.gef[g.platz].teller; assert.deepEqual([p.teile.length, p.pfeffer, luxusMal(x.z, p)], [0, undefined, 1]);
+});
+test('Liegt sie am Boden, nimmt sie der Station daneben nicht den Knopf weg; wer vor ihr steht, kann sie trotzdem aufheben', () => {
+  const x = kueche(), g = gast(x), id = wo(g), q = STATIONEN[id]; x.z.gef[id].teller = teller(g.gericht); x.z.geraete.muehle = false; hin(x, id); const vor = bestesZiel(x.z, x.s); assert.equal(vor.id, id); x.z.boden = { 7: { id: '7', raum: 'k', x: (x.s.x + q.x) / 2, z: q.z + 0.1, w: 0, ding: { art: 'muehle' } } }; for (const blick of [false, true]) assert.equal(bestesZiel(x.z, x.s, blick).id, id);
+  Object.assign(x.s, { x: 0, z: 2.2, w: Math.PI / 2 }); Object.assign(x.z.boden[7], { x: 0.6, z: 2.2 }); for (const blick of [false, true]) assert.equal(bestesZiel(x.z, x.s, blick).id, 'b:7');
+});
 test('Der goldene Pfeil schickt niemanden nach ihr, zeigt aber dem, der sie trägt, wohin; und am Boden lässt er sie liegen', () => {
   const x = kueche(), g = gast(x); assert.ok(!aufgaben(x.z, x.s).some((a) => a.a === 'muehle')); x.k.fallen(x.s, { art: 'muehle' }, 0, 2.2); x.z.geraete.muehle = false; assert.ok(!aufgaben(x.z, x.s).some((a) => a.a === 'aufheben')); x.z.boden = {}; x.s.hand = { art: 'muehle' }; assert.deepEqual([hinweis(x.z, x.s).ziel, hinweis(x.z, x.s).a], ['luxus', 'muehleweg']); x.s.hand = null; serviert(x, g); x.s.hand = { art: 'muehle' }; assert.deepEqual([hinweis(x.z, x.s).ziel, hinweis(x.z, x.s).a], [wo(g), 'mahlen']);
+  const y = kueche({ ort: 'ochsen' }), h = gast(y); y.z.geraete.muehle = false; y.s.hand = { art: 'muehle' }; assert.deepEqual([hinweis(y.z, y.s).ziel, hinweis(y.z, y.s).a], [h.tisch, 'anlehnen'], 'wo man die Teller an den Tisch trägt, wartet sie dort'); tu(y, h.tisch, 'anlehnen'); serviert(y, h); assert.ok(aktionen(y.z, y.s, h.tisch).some((a) => a.a === 'muehle'));
 });
 test('Steht sie nur da, ändert sich nichts: dieselben Würfel, derselbe Abend', () => {
   const abend = (geraete) => { const x = kueche({ geraete, n: 2, samen: 3 }), R = ['p0', 'p1'].map((id) => new Anfaenger(x.k, id)); for (let i = 0; i < 30 * 150 && x.z.phase === 'abend'; i++) { for (const r of R) r.schritt(DT); x.k.schritt(DT); } return { n: x.fest.n, geld: x.z.geld, sterne: x.z.sterne, z: JSON.stringify([x.z.gaeste, x.z.gef]).replace(/"i":\d+/g, '') }; };      // die Nummern der Stücke zählen über alle Küchen hinweg
