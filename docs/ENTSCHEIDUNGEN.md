@@ -401,6 +401,22 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Speisewagen: Im Tunnel liegt von oben ein dunkles Tuch über der Kappe um den Wagen | die Lichtinseln der Lampen hellen sonst auch die Kappe auf, und sie hob sich als Fläche vom Hintergrund ab |
 | Speisewagen: keine neuen Klänge in `ton.js`; Schienenstösse, Kurve, Halt und Tunnel nehmen vorhandene (`klopf`, `hui`, `zisch`, `wusch`, `hupe`) | `ton.js` gehört mit dem Block `STIMME` dem zweiten Agenten und wurde zugleich für die Berghütte gebraucht. Ein eigenes Fahrgeräusch und ein richtiges Quietschen in der Kurve sind offen |
 
+## Feilschen, Luxus und Anzahlungen (Version 20)
+
+| Entscheidung | Warum |
+|---|---|
+| Der Teller ist nicht fertig, wenn er vor dem Gast steht: Dann beginnt das Feilschen | bis Version 19 war das Servieren das Ende einer Kette von Handgriffen. Jetzt ist es der Augenblick, auf den alles hinausläuft, und jeder Teller ist eine eigene kleine Wette |
+| Überall dieselbe Regel: Je länger, desto teurer, bis es knallt, und keine Zündschnur ist zweimal gleich lang (Gast, Hummer, Fett) | eine Regel, die man einmal versteht und an drei Dingen wiedererkennt. Feste Längen könnte man auswendig lernen, dann wäre es ein Handgriff mehr |
+| Zittern und Schweiss sagen ungefähr, wie es um den Gast steht, aber nie genau. Einige bleiben steinern, andere «sterben» schon beim ersten Mal | ein verlässliches Haltesignal machte aus der Wette eine Ampel |
+| Der Unfall ist eine Belohnung: Wer zuschaut, vergisst die Zeit, und wer gerade daneben steht, kauft vor Schreck zum doppelten Preis | Pannen waren sonst Sackgassen. Wer frech spielt, soll mehr Unfälle **und** mehr Geld haben als wer vorsichtig ist (gemessen mit den Blechköchen: vorsichtig bringt höchstens zwei Drittel) |
+| Der Hummer frisst den Teller leer, statt ihn zu schmücken | «Je weniger drauf ist, desto teurer» kennt jeder aus feinen Lokalen, man sieht es ohne ein Wort, und es zählt von selbst herunter |
+| Gerichte mit Hummer und Trüffel sind keine eigenen Rezepte, sondern ein Zusatz auf jedem Teller | so gibt es an jedem Ort «… mit Hummer», ohne neue Handgriffe zu lernen. Anbrennen, bisher nur ein Fehler, ist mit dem Hobel ein Geschäft |
+| Am allerersten Abend kommt der Hummer als falsch gelieferte Kiste, und wer ihn noch nie hatte, bekommt ihn einmal geliehen | man soll das Beste nicht erst nach zwei Schichten Sparen sehen, und nachher weiss man, wofür man spart |
+| Der Verpächter kommt am ersten Abend essen, mit dem Geld in der Brusttasche | die Anzahlung tut weh, und zehn Minuten später kann man sie zurückholen. Weiter oben ist ein Teil schon ausgegeben, sonst zahlte sich jeder Ort von selbst |
+| Bezahlt wird aus derselben Kasse, aus der man Geräte kauft | anlegen oder weiterziehen ist die eine Entscheidung zwischen zwei Schichten. Der goldene Pfeil rät zuerst zu Geräten, die mehr einbringen, als sie kosten |
+| An der Hochzeit wird nicht gefeilscht | dort gibt es keine Teller mit Preis. Die Brautmutter zahlt dafür eine Pauschale nach Sternen |
+| Die Hummerkiste passt nicht in die Muncler Cuisine | dort wohnt der Hummer im Becken |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.
@@ -409,7 +425,7 @@ Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten A
 |---|---|
 | Die Halle ist Version 17, die Überfahrt kommt später und bekommt dann ihre eigene Nummer | nach 16.9 ist hinter dem Punkt keine Zahl mehr frei (16.10 ist für den Rechner 16.1), und die Halle ist ein eigenes Vorhaben, das Regeln und Nachrichten ändert |
 | Man ist immer zuerst in der Halle, auch allein, und kommt nach jeder Zeitung dorthin zurück. Der Wartebildschirm und der Laden in der Zeitung sind weg | Moritz: vor jeder Schicht dort warten, Geräte sehen statt eine Liste lesen. Warten heisst jetzt: herumlaufen, packen, werfen |
-| Zwei Geräte kommen mit, ins Finale drei. Was nicht passt, sagt es schon am Fach | Moritz: «2 oder 3» wählen. Im Finale stehen alle fünf zur Wahl, sonst höchstens zwei: Dort wäre ein dritter Platz nie eine Entscheidung |
+| Zwei Geräte kommen mit, ins Finale drei (seit Version 20 überall drei). Was nicht passt, sagt es schon am Fach | Moritz: «2 oder 3» wählen. Im Finale standen alle fünf zur Wahl, sonst höchstens zwei. Seit es Hummer und Trüffel gibt, passen an die meisten Orte drei oder vier |
 | Alles geht auf zwei Wegen: mit den Händen (nehmen, aufladen, werfen) und mit der Ladeliste, ohne zu laufen | wer es eilig hat oder am Handy spielt, soll nicht laufen müssen; wer zu viert wartet, will Unfug treiben. Beide Wege zeigen dieselbe Ladung |
 | Was zuletzt mitkam, steht beim Ankommen schon auf dem Wagen. Was am letzten Ort keinen Platz hatte, gilt nicht als abgewählt | dieselbe Wahl vor jeder Schicht neu zu treffen wäre Arbeit, keine Entscheidung |
 | Bereit ist, wer eingestiegen ist oder den Knopf drückt; dann drei Sekunden Zeit. Allein fährt der Wagen sofort | so kann man Trödler hineintragen oder hineinwerfen, und niemand wird aus Versehen mitgenommen |

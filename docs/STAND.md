@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 19.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 20.
 
 | Teil | Stand |
 |---|---|
@@ -10,7 +10,9 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 19.
 | Dreizehn Gerichte im Finale (sechs einfache für den ersten Abend), vier an der Raststätte, drei an der Chilbi, zwei in der Mensa, drei im Ochsen, zwei in der Berghütte, zwei im Speisewagen; vierzehn Minispiele mit Physik (schneiden, braten mit Ei, kochen, anrichten, schöpfen, abwaschen, einschenken, zapfen, Fondue rühren, an der Hochzeit belegen, Torte bauen, anschneiden, im Zug Torte schneiden und Kaffee einschenken) | fertig |
 | Hochzeit am See (Stufe 12): ein Fest in drei Akten, drei neue Minispiele | fertig (Version 16.7), von Moritz noch nicht gespielt |
 | Speisewagen (Stufen 13 und 14): zwei Fahrten nach Fahrplan mit Halten, Kurven, Tunnel und Kondukteur; zwei Gerichte, zwei neue Minispiele (Torte schneiden, Kaffee am Tisch einschenken), Suppe mit Pegel | fertig (Version 16.9), von Moritz noch nicht gespielt |
-| **Lagerhalle** (Version 17): Lobby zum Herumlaufen, fünf Küchengeräte kaufen, zwei oder drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
+| **Feilschen, Hummer und Trüffel** (Version 20): Jeder Teller wird am Tresen teurer, bis der Gast umfällt; dazu der Verpächter, der mit eurem Geld essen kommt | fertig, von Moritz noch nicht gespielt |
+| **Anzahlungen** (Version 20): Jeder Ort kostet Geld aus der Kasse | fertig, von Moritz noch nicht gespielt |
+| **Lagerhalle** (Version 17): Lobby zum Herumlaufen, sieben Küchengeräte kaufen, drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
 | **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19) | spielbar, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
@@ -21,6 +23,24 @@ Stand: 22.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 19.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 20: Teurer! (23.12.2026)
+
+Nach einer Idee von Moritz: Geräte machen Gerichte möglich, die unverschämt viel kosten, und mit dem Geld zahlt man den nächsten Ort an. Regeln:
+`docs/SPIELREGELN.md` («Anzahlungen», «Feilschen und Luxus»), warum so: `docs/ENTSCHEIDUNGEN.md`.
+
+- [x] **Feilschen:** Steht der Teller vor dem Gast, greift er danach, und bis die Hand dort ist, kann man den Preis hochtreiben. Zu viel, und er fällt um wie ein Brett,
+      samt den Leuten in der Schlange. Überall ausser an der Hochzeit und in den Versuchen
+- [x] **Hummerkiste:** Der Hummer sitzt auf dem Teller und frisst ihn leer. Je weniger noch daliegt, desto teurer wird er, und ist er leer, zahlt keiner mehr (oder es ist Kunst).
+      Am allerersten Abend wird er falsch geliefert
+- [x] **Trüffelhobel:** Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer, bis das Fett brennt
+- [x] **Der Verpächter:** Am ersten Abend an einem neuen Ort kommt essen, wem ihr eben das Geld gegeben habt. Es steckt noch in seiner Brusttasche
+- [x] **Anzahlungen:** Chilbi 300, Mensa 700 … Muncler Cuisine 10'000. Wer nicht zahlt, bleibt. Solange gebaut wird, lassen sich trotzdem alle Orte wählen
+- [x] Zeitung: der teuerste Teller der Schicht mit Bild und Rekord, was das Geld als Nächstes kann, und «Gleich noch eine Schicht!» ohne den Umweg über die Halle
+- [x] Startseite: «Von vorn anfangen» (fragt nach; Name, Titel und Rekorde bleiben)
+- [x] Preise weiter oben angehoben: Ein Teller im Finale kostet jetzt 50 bis 145 Franken, die Brautmutter zahlt eine richtige Pauschale
+- [x] Neue Sammlung `luxus` aus Blender: goldener Servierwagen, Hummerkiste, Trüffelhobel und Trüffel (Flambierbrenner, Silberhaube, Pfeffermühle und Tischglocke
+      sind auch schon gebaut, haben aber noch keine Aufgabe)
 
 ## Neu in Version 19: Das Wanderschnitzel (22.12.2026)
 

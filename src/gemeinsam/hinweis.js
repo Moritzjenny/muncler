@@ -229,7 +229,7 @@ function kochen(z, plan, dazu, frei) {
       else if (PFANNEN.includes(q.wo) && teil.vor) { if (!zuGross(q.l, teil)) dazu(q.wo, 'mini', `${N(teil.vor)}: die Kartoffel in der Pfanne zu einem Kuchen zusammendrücken`, 'kochen'); else if (platz(z, frei, q.l.length)) dazu(q.wo, 'nehmen' + nur(z, q, b, false), `${N(teil.z)} ist zu grob für eine ${N(teil.vor)}: zurück aufs Brett`, 'nehmen'); }
       else if (PFANNEN.includes(q.wo)) dazu(q.wo, 'mini', ZUTATEN[teil.z].aus ? `${N(teil.z)} braten: mit Schwung wenden, sobald sie golden leuchtet` : `${N(teil.z)} ${STATIONEN[q.wo].rost ? 'grillieren' : 'braten'}: wenden, sobald es golden leuchtet`, 'kochen');
       else if (zuGross(q.l, teil) && z.gef[q.wo].teile.length < MAX_TEILE) dazu(q.wo, 'mini', q.l.length >= teil.stuecke ? `${N(teil.z)}: Ein Stück ist noch viel zu gross` : `${N(teil.z)} in ${teil.stuecke} Stücke schneiden`, 'schneiden');
-      else if (herdFrei(z, frei, teil, q.l)) dazu(q.wo, 'nehmen' + nur(z, q, b, false), `${N(teil.z)} nehmen`, 'nehmen');
+      else if (herdFrei(z, frei, teil, q.l)) dazu(q.wo, 'nehmen' + (nur(z, q, b, false) || (herdFrei(z, frei, teil, z.gef[q.wo].teile) ? '' : ':' + q.z)), `${N(teil.z)} nehmen`, 'nehmen');      // Hat im Topf nicht mehr alles Platz, was daliegt, dann nur die eine Sorte: Sonst legte man es gleich wieder hin
     }
     for (const f of spaeter.splice(0)) f();
   }
