@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 24.
+Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 25.
 
 | Teil | Stand |
 |---|---|
@@ -17,6 +17,7 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 24.
 | **Gekocht wird von Hand** (Version 22): alle Minispiele, immer. Abgekürzt sind nur die Wege | fertig |
 | **Flambierbrenner, Pfeffermühle und Silberhaube** (Version 23): drei neue Geräte, die Teller teurer machen, bis etwas schiefgeht | fertig, von Moritz noch nicht gespielt |
 | **Die ersten Minuten, der Schluss, der Feuerlöscher und sieben Arten umzufallen** (Version 24) | fertig, von Moritz noch nicht gespielt |
+| **Hochwerfen und in der Luft schneiden** (Version 25) | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -26,6 +27,18 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 24.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 25 (23.12.2026)
+
+Was macht die zwanzigste Kartoffel lustig? Regeln: `docs/SPIELREGELN.md` («Minispiele»), warum so: `docs/ENTSCHEIDUNGEN.md` («Hochwerfen und in der Luft schneiden»).
+
+- [x] **Hochwerfen:** Mit Schwung daneben, oder Leertaste beziehungsweise «Hochwerfen» halten und loslassen: Alles auf dem Brett fliegt hoch, die Zeit wird zäh, und jeder Strich schneidet in der Luft weiter
+- [x] **Was davonsegelt,** trifft einen Kollegen am Kopf, landet in dessen Topf oder im eigenen Gesicht. Wer die Hände frei hat, fängt es
+- [x] «BUH!» hinter jemandem, der schneidet, und alles fliegt
+- [x] Beide sehen es: Der andere sieht die Stücke durch die Luft gleiten, und wer schneidet, sieht im kleinen Bild, wen es trifft
+- [x] Die Klinge merkt sich einen Hieb: Wer schneller klickt, als sie ist, verliert keinen Schnitt mehr
+- [x] Der Feuerlöscher auf dem Handy: Hochkant liegt nichts mehr auf dem Preis. Der Zettel färbt sich auch, solange der Gast ihn nicht sieht
+- [ ] Noch offen: einem Kollegen am Brett etwas zuwerfen, das er in der Luft zerschneidet, und was beim Schwenken der Pfanne an der Decke kleben bleibt
 
 ## Neu in Version 24 (23.12.2026)
 

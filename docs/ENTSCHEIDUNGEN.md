@@ -487,6 +487,21 @@ Lustige kommt erst danach.
 | Je Gast nur einmal, der Tank reicht 6 Sekunden, jeder Gast kostet einen halben Stern | sonst täte man den ganzen Abend nichts anderes. Über eine Schicht bringt es im Mittel etwa gleich viel wie freches Feilschen (Raststätte ein Viertel mehr, Finale ein Fünftel weniger): Man macht es, weil es lustig ist |
 | Der Schaum auf dem Teller sind sechzehn feste Kugeln (`schaum.js`), dieselben im Bild und in dem, was der Gast sieht | er soll wirklich verdecken und nicht nur so aussehen. Ausrede, nicht Abkürzung: Was fehlt, fehlt auch darunter |
 
+## Hochwerfen und in der Luft schneiden (Version 25)
+
+Die Frage war: Was macht die zwanzigste Kartoffel lustig, wenn von Hand geschnitten wird und das so bleibt? Vier Entwürfe, ein Urteil, und ein spielbarer Versuch, bevor etwas ins Spiel kam.
+
+| Entscheidung | Warum |
+|---|---|
+| Wer mit Schwung danebenhaut, dem fliegt alles um die Ohren, und wer will, macht es absichtlich | ein Missgeschick, das man danach wiederholen möchte, ist der beste Lehrer. Niemand muss etwas lesen |
+| In der Luft wird weitergeschnitten, in Zeitlupe | die Handarbeit bleibt dieselbe (ein Strich ist ein Schnitt), sie sieht nur jedes Mal anders aus. Es ist ein Spielzeug und keine neue Aufgabe |
+| Kein Zähler, keine Punkte, kein Pfeil dorthin, und schneller ist man damit auch nicht | sobald es sich lohnt, muss man es immer tun, und dann ist es wieder Arbeit |
+| Ohne Schnitt in der Luft geht nie etwas verloren, danach mit jedem Strich eher | sonst wäre Hochwerfen eine Strafe. So entscheidet man selber, wie weit man es treibt: noch einer oder aufhören |
+| Was davonsegelt, fliegt wirklich durch die Küche, mit Zielhilfe auf Kollegen, das eigene Gesicht und offene Töpfe | ohne Hilfe träfe eines von zwanzig, und der Rest wäre Putzen. Es fliegt in hohem Bogen: Man sieht es kommen und kann ausweichen oder es fangen |
+| Wer schneidet, sieht im kleinen Bild, wen es trifft | gelacht wird nur über das, was beide im selben Augenblick sehen |
+| Am Boden sammelt sich alles auf einem Haufen | drei Stücke einzeln aufzuheben, ist kein Witz mehr |
+| Die Zeitlupe rechnet der Browser dessen, der schneidet, nur über seinem Brett | für alle andern läuft die Küche weiter, und ihre Uhr auch |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.

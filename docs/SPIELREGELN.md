@@ -354,6 +354,15 @@ Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Kn
   Wer mit voller Wucht zuhaut («ZACK!»), dem springt manchmal ein Stück davon (22 %, sobald fünf Stücke daliegen, `SPRUNG`): am ehesten einem Kollegen an den Kopf, sonst in eine
   Pfanne, einen Topf, den Abfalleimer oder auf den Boden. Wer beide Hände frei hat, fängt es.
   Sind nur noch ein bis drei Stücke zu dick für das Gericht, tragen sie ein Schild: «zu gross» (seit Version 24).
+- **Hochwerfen und in der Luft schneiden** (seit Version 25, Zahlen: `LUFT`): Trifft ein schneller Strich nichts als Holz (ab 2,2 m/s, das ist ein kräftiges Wischen), springt alles auf dem Brett hoch. Wer es darauf anlegt, hält die
+  Leertaste oder den Knopf «Hochwerfen» und lässt los: Nach 0,7 s ist der Balken voll. Kurz angetippt ist die Leertaste ein gewöhnlicher Schnitt.
+  Über dem Brett vergeht die Zeit dann nur noch 0,28-mal so schnell, und jeder Strich teilt, was er im Bild kreuzt, schräg, von unten, hin und her. Ein blosser Klick genügt auch. Mit jedem Strich, der trifft, wird die Zeit etwas schneller
+  (bis 0,7), und jeder Schnitt stösst die Hälften weiter auseinander als der letzte. Wer 0,55 s nichts tut, dem fällt alles wieder aufs Brett (in den ersten zwei Würfen bleibt mehr Zeit).
+  **Wer nicht schneidet, verliert nie etwas.** Nach dem ersten Treffer kann etwas über den Rand segeln: bei drei bis vier Strichen in jedem vierten Wurf, bei acht in jedem zweiten, höchstens zwei Stücke, zu mehreren drei. Es fliegt in die Richtung
+  weiter, in die es flog, mit etwas Zielhilfe: ins eigene Gesicht (dann springt vor Schreck alles noch einmal hoch), einem Kollegen an den Kopf (zwei von drei; mit freien Händen fängt er es, wer einen Schritt zur Seite macht, dem geht es am Ohr vorbei),
+  in Pfanne, Topf, Kübel oder auf das andere Brett, sonst auf den Boden. Dort kommt alles im Umkreis von 0,7 m zu einem Haufen zusammen. Gäste trifft es nie, und es kostet keine Sterne.
+  Wer schneidet, sieht im kleinen Bild unter der Uhr, wen es trifft. Wer am Brett erschreckt («BUH!») oder getroffen wird, dem fliegt ebenfalls alles hoch, und wirft einer daneben mit aller Kraft, hüpft es auch bei einem selbst.
+  Es ist nie nötig und bringt nichts ein: Ein Strich in der Luft teilt ein bis zwei Stücke, einer auf dem Brett oft mehr.
 - **Braten:** Klicken oder tippen wendet ein Stück, Ziehen schiebt es, Schwenken wirft alles hoch (auch daneben). Hitze klein, mittel, gross.
   Die Unterseite sieht man nicht, darum zeigt ein Rand, was zu tun ist: **golden = wenden, rot = gleich schwarz, grün = gar.** Ist alles
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».
