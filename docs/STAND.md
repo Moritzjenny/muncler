@@ -26,6 +26,20 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 23.
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
 
+## Neu in Version 24 (23.12.2026)
+
+Die ersten Minuten, der Schluss und der Feuerlöscher. Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md` («Die ersten Minuten»).
+
+- [x] **Die allererste Schicht:** Die Silberhaube wird falsch geliefert und scheppert auf den goldenen Wagen, noch bevor der erste Gast dasteht. Gleich danach kann man das erste Mal «BUH!» rufen
+- [x] **Zur Probe:** In jeder Schicht steht ein Gerät da, das die Mannschaft noch nie hatte, geliehen für diesen einen Tag. Danach steht in der Zeitung, was es kostet
+- [x] **Feilschen:** Rot auf dem Zettel ist eine Wette. Wer am Boden liegt, vergisst den Preis, und man sieht ihn sinken: schnell wecken! «BUH!» hinter einem Gast ist auch ein «Teurer!». Beim allerersten Mal wartet die Hand, bis man die Karte gelesen hat
+- [x] **Der letzte Gast nimmt alles,** was auf einem Teller liegt, auch eine rohe Kartoffel, und zahlt das Doppelte. Danach ist sofort Schluss, und bis dahin sagt die Uhr, wer noch da ist
+- [x] **Der Hummer an der Nase:** Wirft man ihn einem Gast ins Gesicht, hält er sich dort fest. Solange sagt der Gast zu allem Ja
+- [x] **Der Feuerlöscher spritzt** auf alles, was im Weg ist: Kollegen, Gäste, Teller
+- [x] Der Reisecar bringt die Männerriege, jeder fällt mit eigenem Spruch um, und ab der Hupe darf man vorkochen
+- [x] Kleine Hilfen: Beim Werfen auf Kollegen hilft das Spiel zielen. Zu grosse Stücke tragen am Schluss ein Schild. Brennt es, lässt man am Löscher alles fallen und hat ihn in der Hand. Beim Feilschen stört kein Pfeil, kein Abfall und keine Kochmütze mehr
+- [x] Speisewagen und Muncler Cuisine kosten weniger, damit die Laufbahn trotz kürzerer Schichten gleich lang bleibt
+
 ## Neu in Version 23 (23.12.2026)
 
 Regeln: `docs/SPIELREGELN.md` («Feilschen und Luxus»), warum so: `docs/ENTSCHEIDUNGEN.md`.

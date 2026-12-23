@@ -262,7 +262,9 @@ const halle = new Halle(ui, { sende, los: aufbrechen, link: () => `${location.or
 /** Der Zustand kommt ganz neu, vielleicht von einem anderen Ort: Dann wird die Bühne umgebaut, und fehlen die Räume noch, werden sie geholt */
 function umziehen(st) {
   if (st.z.ort !== welt.planOrt) miniZu(false);      // zuerst: Danach gibt es seine Station nicht mehr
-  const ort = amOrt(st.z.ort).id, reist = ort !== welt.planOrt && !document.body.classList.contains('fahrt') && ich.id; if (reist) vorhangZu(ort, true); if (welt.ortWechseln(ort)) { ich.raum = null; ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); } if (bereiteOrte[raumOrt(ort)]?.fertig) { vorhangAuf(); return; }
+  const ort = amOrt(st.z.ort).id, reist = ort !== welt.planOrt && !document.body.classList.contains('fahrt') && ich.id; if (reist) vorhangZu(ort, true); if (welt.ortWechseln(ort)) { ich.raum = null; ui.ansageWeg(); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); }      // was am alten Ort erklärt wurde, gilt hier nicht mehr
+  if (st.z.phase === 'abend' && !st.z.t) ich.raum = null;      // Die Schicht fängt an: Alle stehen und schauen dorthin, wo die Regeln sie hinstellen. Über die Leitung kommt das erst nach dem Umzug an, und dazwischen hat das Bild schon die alten Plätze übernommen
+  if (bereiteOrte[raumOrt(ort)]?.fertig) { vorhangAuf(); return; }
   vorhangZu(ort, true, 'Es wird eingerichtet …'); welt.waermer.eilig = welt.verhuellt = true; welt.schaerfe(true); ortBereit(ort).finally(() => { if (st === stand) welt.waermer.eilig = welt.verhuellt = false; }).then(() => { if (st !== stand) return; vorhangAuf(); ui.zettelSchritt({ gaeste: {}, gef: {}, sp: {} }); }, () => { if (netz?.allein) netz.pause = true; ui.verbindung('Das Laden hat nicht geklappt. Bitte die Seite neu laden.'); });
 }
 let zeitungAb = 0;      // Ab dann darf die Zeitung aufgehen (bild). Aufgehen kann sie erst, wenn auch das Ende selbst angekommen ist: Auf einem langsamen Rechner dauert ein einzelnes Bild manchmal länger als die kurze Pause davor

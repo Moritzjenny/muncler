@@ -455,6 +455,26 @@ Moritz wollte Geräte, mit denen Teller «krasse Preise» bekommen, damit man sc
 | Unter der Haube zählt jeder Zuschauer für alle: fünf bringen viel mehr als fünfmal einer | sonst wäre es am besten, immer gleich zu springen. So lohnt sich das Warten, und das Warten ist der Witz |
 | Jeden erschreckt man mit der Haube nur einmal | der Witz wird sonst zur Arbeit. Es braucht neue Gesichter |
 
+## Die ersten Minuten (Version 24)
+
+Probespieler ohne Vorwissen haben die ersten Schichten gespielt, allein, zu zweit und am Handy (KI-Agenten, die nur sahen, was auch ein Mensch sieht). Alle fanden dasselbe: Die ersten hundert Sekunden schneidet und brät man, und das
+Lustige kommt erst danach.
+
+| Entscheidung | Warum |
+|---|---|
+| In der allerersten Schicht fällt zuerst die Silberhaube vom Himmel, dann wird gekocht | für «BUH!» braucht es kein Essen, kein Geld und nur einen Gast, der hinschaut. Der erste Lacher kommt so nach gut 15 Sekunden statt nach 100, und danach weiss man, wozu man kocht |
+| Was man noch nie hatte, bekommt man eine Schicht lang geliehen, jedes Gerät genau einmal | ein Preisschild sagt nichts. Wer die Pfeffermühle einmal in der Hand hatte, weiss, worauf er spart |
+| Dreieinhalb Sekunden nachdem der Letzte bezahlt hat, ist Schluss | vorher wartete man 20 bis 31 Sekunden (im Speisewagen 87), bis alle aufgegessen hatten. Der Schluss ist der teuerste Teller des Abends und nicht das Warten danach |
+| Der letzte Gast nimmt alles, was auf einem Teller liegt | niemand will nach Feierabend noch einmal von vorn anfangen. Eine rohe Kartoffel für 52 Franken ist der bessere Witz als die zehnte Portion Pommes |
+| **Rot auf dem Zettel ist eine Wette und kein Stoppschild** | gemessen: Vorher fiel bei Rot fast jeder um (82 bis 94 %) und bei Orange fast niemand. Dann ist «Teurer!» eine Regel, die man befolgt. Jetzt fallen bei Rot zwei von drei, bei Orange einer von zehn, und zu zweit kann man darüber streiten |
+| Wer am Boden liegt, vergisst den Preis, und wer ihn schnell weckt, rettet das meiste | Umfallen soll lustig sein, aber nicht die beste Rechnung. Nachgerechnet: bis Orange hochtreiben bringt im Schnitt das 2,9-Fache, umhauen, wecken und noch einmal drücken das 3,2-Fache, zweimal umhauen und dann bis Orange nur noch das 1,9-Fache, immer weiterdrücken 0,8 |
+| Beim allerersten «Teurer!» wartet die Hand | wer den Zettel noch liest, hat sonst schon für 9 Franken verkauft und das Spiel im Spiel nicht bemerkt |
+| `E` gehört dem, der gerade zahlt | in der Eile traf `E` am Pass den Abfall, die Pfütze oder den Teller daneben |
+| Beim Werfen auf Kollegen hilft das Spiel zielen, auf Gäste nicht | beide laufen, und ein Wurf, der einen Meter davor zu Boden fällt, ist nur halb so lustig. Ausweichen kann man trotzdem: Es fliegt dorthin, wo er stand |
+| Der Hummer hält sich an der Nase fest, bei jedem Gast nur einmal | vorher prallte er ab wie eine Kartoffel. Einmal ist es eine Überraschung, beim dritten Mal wäre es ein Werkzeug |
+| Steht in der Ich-Sicht ein Kollege zwischen einem und dem Gast, mit dem man feilscht, geht er in die Knie | das Gesicht des Gasts ist der ganze Witz, und davor stand eine Kochmütze |
+| Speisewagen und Muncler Cuisine kosten 9'000 und 12'000 statt 11'000 und 15'000 | die Schichten sind kürzer geworden. Mit Blechköchen nachgemessen: Wer frech feilscht, ist allein nach 16 bis 19 Schichten im Finale (gut anderthalb Stunden), zu zweit nach 14 bis 15, wer vorsichtig ist nach 28, mit nichts als Pommes nach 53 |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.

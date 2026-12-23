@@ -87,7 +87,8 @@ export class Oberflaeche {
   /** Grosse Ansage über dem Bild: was an einem Ort gerade geschieht (Ankunft, Reisecar). bild: ein Bildchen, wenn eines passt */
   ansageText(titel, text, zeit = 4, bild = null, unten = false) { const a = $('ansage'); a.classList.toggle('feil-unten', unten); const im = bild ? E('img') : null, d = E('div'); if (im) im.src = this.bild(bild); d.append(E('b', '', titel), E('span', '', text)); a.replaceChildren(...(im ? [im] : []), d); a.classList.toggle('ohne', !im); a.hidden = false; a.classList.remove('da'); void a.offsetWidth; a.classList.add('da'); a.style.setProperty('--zeit', zeit + 's'); clearTimeout(this.ansageUhr); this.ansageUhr = setTimeout(() => { a.hidden = true; }, zeit * 1000 + 350); }
   /** Die Erklärung neben dem Gesicht verschwindet, sobald sie sich erledigt hat: Wer schon am Boden liegt, greift nicht mehr */
-  erklaert() { const a = $('ansage'); if (a.classList.contains('feil-unten')) { clearTimeout(this.ansageUhr); a.hidden = true; } }
+  erklaert() { if ($('ansage').classList.contains('feil-unten')) this.ansageWeg(); }
+  ansageWeg() { clearTimeout(this.ansageUhr); $('ansage').hidden = true; }
   hinweis(text) { const h = $('hinweis'); if (this.hinweisText === text) return; this.hinweisText = text; h.hidden = !text; h.textContent = text || ''; }
   tasten(an) { if (!this.touch) $('tasten').hidden = !an; }
 
@@ -96,7 +97,7 @@ export class Oberflaeche {
   blass(an) { $('knoepfe').classList.toggle('fk-blass', an); }
   knoepfe(p, aktionen, daumen = p ? aktionen : []) {      // daumen: was am Handy auf den zwei grossen Knöpfen steht
     const k = $('knoepfe'), sig = p && !p.weg ? aktionen.map((a) => a.a + a.text + (a.taste || '')).join('|') : ''; if (sig !== this.knopfSig) { this.knopfSig = sig; k.classList.toggle('da', !!sig); if (sig) k.replaceChildren(...aktionen.slice(0, 4).map((a, i) => { const b = E('button'); b.append(E('kbd', '', a.taste || TASTEN[i]), E('span', '', a.text)); b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.klick?.(a, true); }; b.onpointerup = b.onpointerleave = () => this.klick?.(a, false); return b; })); this.knopfHalb = k.offsetWidth / 2; this.knopfHoch = k.offsetHeight; }
-    if (p) { const x = Math.max(90, Math.min(innerWidth - 90, p.x)); k.style.transform = `translate(-50%, -100%) translate(${x.toFixed(0)}px, ${this.ueberDenTasten(x, this.unterDerUhr(x, Math.max(90, Math.min(innerHeight - 60, p.y)), this.knopfHalb || 90, this.knopfHoch || 40)).toFixed(0)}px)`; }
+    if (p) { const rand = Math.min(innerWidth / 2, Math.max(90, (this.knopfHalb || 0) + 8)), x = Math.max(rand, Math.min(innerWidth - rand, p.x)); k.style.transform = `translate(-50%, -100%) translate(${x.toFixed(0)}px, ${this.ueberDenTasten(x, this.unterDerUhr(x, Math.max(90, this.meldUnten ? Math.min(innerHeight / 2, this.meldUnten + (this.knopfHoch || 40) + 6) : 0, Math.min(innerHeight - 60, p.y)), this.knopfHalb || 90, this.knopfHoch || 40)).toFixed(0)}px)`; }
     if (this.touch) { const [a, b] = daumen; this.daumen('t-eins', a); this.daumen('t-zwei', b); }
   }
   /** Links unten steht, welche Taste was tut: Ein Knopf, der dort läge, rückt darüber (wer am Tresen hinunterschaut, weil da einer liegt, sähe sonst nicht, womit man ihn weckt) */
