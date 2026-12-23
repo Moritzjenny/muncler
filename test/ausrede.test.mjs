@@ -32,7 +32,7 @@ test('Ausrede: Von den verrückten gelten nur die zwei jüngsten, die gesparte A
 });
 test('Ausrede: Es gibt immer zwei Zettel zur Wahl, solange noch zwei Ausreden übrig sind', () => {
   for (const schon of [[], WELT.filter((x) => x !== 'blas'), WELT]) {
-    const { k, z } = neu(1, 4), gesehen = new Set(); let arbeit = 0; for (const id of schon.filter((x) => x !== 'band')) { z.gesagt.push(id); k.ar.quelle[id] = { id, wer: 'p0', name: 'Koch 0', farbe: 0, seit: 0, stuerze: 0 }; }
+    const { k, z } = neu(1, 4), gesehen = new Set(); let arbeit = 0; if (schon.length) k.arSchon = []; for (const id of schon.filter((x) => x !== 'band')) { z.gesagt.push(id); k.ar.quelle[id] = { id, wer: 'p0', name: 'Koch 0', farbe: 0, seit: 0, stuerze: 0 }; }
     laufe(k, 150, () => { const f = z.frage; if (!f || gesehen.has(f.n)) return false; gesehen.add(f.n); const rest = moegliche(1).filter((x) => !z.gesagt.includes(x)); assert.equal(f.l.length, Math.min(2, rest.length), `${f.text} ${f.l}`); assert.equal(new Set(f.l).size, f.l.length); assert.ok(f.l.every((x) => rest.includes(x))); if (f.l.length === 2 && f.l.every((x) => ARBEIT.includes(x))) arbeit++; return false; });
     assert.ok(gesehen.size >= 4, `${gesehen.size} Fragen`); assert.ok(!schon.length || arbeit > 0, 'auch ohne verrückte bleibt eine Wahl');
   }
