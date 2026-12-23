@@ -107,7 +107,7 @@ function brand(k, s, dt, B) {
   if (!P.sagt && seit > B.merkt + 1.5) { const l = da.filter((g) => !g.feil?.frage); if (l.length) { P.sagt = true; k.sagt(k.wahl(l), k.wahl(B.klatscht), 3); } }
   if (seit < B.merkt || s.traeger || s.fliegt || s.liegt > 0) return;
   const p = Object.values(z.pfuetzen).find((q) => q.raum === s.raum && q.art !== 'kaese' && weit(q, s) < q.r + 0.1); if (p) { delete z.pfuetzen[p.id]; k.neu('pfuetzen/' + p.id); return loeschen(k, s, 'pfuetze', { x: p.x, z: p.z }); }      // danach ist er nass und der Boden trocken
-  const nass = ['spuele', 'becken'].find((id) => STATIONEN[id] && abstand(z, s, id) < B.spuele); if (nass) return loeschen(k, s, 'spuele', { z: nass });
+  const nass = ['spuele', 'becken'].find((id) => STATIONEN[id] && abstand(z, s, id) < B.spuele[t ? 1 : 0]); if (nass) return loeschen(k, s, 'spuele', { z: nass });
   if (seit < B.weiterAb) return; const o = k.koeche.find((x) => x !== s && x.raum === s.raum && !x.mini && faengt(z, x) && weit(x, s) < B.weiter); if (o) { loeschen(k, s, 'weiter'); kochAnzuenden(k, o, s, 'weiter'); }      // Fangis: Wen er berührt, dem gehört das Feuer jetzt
 }
 

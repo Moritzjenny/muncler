@@ -3,7 +3,7 @@
 // Die Bühne (welt.js) ruft einrichten, schritt (ganz am Schluss jedes Bilds, wenn Figuren, Hände und Kamera stehen), ereignis und leeren. haupt.js ruft schilder und brennerTipp, streiche.js fragt rennt und lenken.
 import { BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Quaternion, Raycaster, Vector3 } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
-import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
+import { PLAN, RAUM, STATIONEN, hinterTuer, nebenTuer } from '../gemeinsam/grundriss.js';
 import { datenVon, regeln } from '../gemeinsam/orte/index.js';
 import { hatBrenner, brennt, ahnungslos, flammMal } from '../gemeinsam/brenner.js';
 import { feilGast } from '../gemeinsam/feilschen.js';
@@ -129,7 +129,9 @@ export class Brennerbild {
   lenken(x, z) { const zick = Math.sin(this.t * 8.5) * 0.28; if (this.welt.ichSicht) return [x * 0.6 + zick, -1]; if (Math.hypot(x, z) > 0.25) this.lauf = Math.atan2(x, z); return [Math.sin(this.lauf + zick), Math.cos(this.lauf + zick)]; }
   /** Kommt er nicht vom Fleck, ist da eine Wand oder ein Tisch: Er prallt ab. Von oben gesehen dreht er dabei um */
   prallen(dt, ich) {
-    const v = this.vorher, w = this.welt; this.prall = Math.max(0, this.prall - dt); if (v && dt > 0.002) { const weg = Math.hypot(ich.x - v[0], ich.z - v[1]) / dt; this.steckt = weg < 1.5 ? (this.steckt || 0) + dt : 0; if (this.steckt > 0.12 && !this.prall && Math.hypot(ich.vx, ich.vz) > 1.5) { this.prall = 0.5; this.steckt = 0; const u = Math.atan2(ich.vx, ich.vz); ich.vx = Math.sin(u) * -4.2; ich.vz = Math.cos(u) * -4.2; if (!w.ichSicht) this.lauf = u + Math.PI + (Math.random() - 0.5) * 1.8; w.draht.ton.klang('bonk', 0.45); w.wackel = Math.max(w.wackel, 0.6); if (!w.ichSicht) w.teilchen.sterne(ich.x + Math.sin(u) * 0.3, 1.2, ich.z + Math.cos(u) * 0.3, 4); } } this.vorher = [ich.x, ich.z];
+    const v = this.vorher, w = this.welt; this.prall = Math.max(0, this.prall - dt); if (this.raumWar !== ich.raum) { this.raumWar = ich.raum; this.prall = Math.max(this.prall, 0.6); this.steckt = 0; }      // eben erst durch die Schwingtür: nicht gleich rückwärts wieder hinaus
+    const T = RAUM[ich.raum], seit = nebenTuer(ich.raum, ich), rand = Math.abs(seit) - T.tuerBreite * 0.5; if (hinterTuer(ich.raum, ich) < 0.75 && rand > -0.2 && rand < 0.45) { ich[T.quer ? 'z' : 'x'] -= Math.sign(seit) * dt * 2.6; this.steckt = 0; }      // am Türrahmen bleibt niemand hängen: Er rutscht daran entlang hinein
+    if (v && dt > 0.002) { const weg = Math.hypot(ich.x - v[0], ich.z - v[1]) / dt; this.steckt = weg < 1.5 ? (this.steckt || 0) + dt : 0; if (this.steckt > 0.12 && !this.prall && Math.hypot(ich.vx, ich.vz) > 1.5) { this.prall = 0.5; this.steckt = 0; ich.tuer = performance.now() / 1000; const u = Math.atan2(ich.vx, ich.vz); ich.vx = Math.sin(u) * -4.2; ich.vz = Math.cos(u) * -4.2; if (!w.ichSicht) this.lauf = u + Math.PI + (Math.random() - 0.5) * 1.8; w.draht.ton.klang('bonk', 0.45); w.wackel = Math.max(w.wackel, 0.6); if (!w.ichSicht) w.teilchen.sterne(ich.x + Math.sin(u) * 0.3, 1.2, ich.z + Math.cos(u) * 0.3, 4); } } this.vorher = [ich.x, ich.z];
   }
   /** Der Augenblick, in dem sie überspringt: eine Feuerzunge vom Teller zur Mütze */
   springen(dt) {

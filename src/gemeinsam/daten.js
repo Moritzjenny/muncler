@@ -151,12 +151,12 @@ export const LUXUS = {
 // Solange die Flamme auf einem Teller steht, wird er teurer: nach «dauer» Sekunden mal «mal», und die letzten Sekunden bringen am meisten («steil»). Dem Gast bleibt die Hand stehen, danach zögert er noch «nach» Sekunden.
 // lunte: Nach so vielen Sekunden Feuer (von … bis, über alle Teller zusammen) springt sie über: auf die nächste Mütze im Umkreis von «springt» Metern, sonst auf die eigene. Vorher hustet der Brenner alle «hustet» Sekunden,
 // und das letzte Mal «kurz» davor. Wer brennt, merkt es erst nach «merkt» Sekunden und rennt dann (mal «tempo»), bis «brennt» Sekunden um sind, ihn jemand einschäumt, er durch eine Pfütze läuft oder an die Spüle kommt
-// (so nah: «spuele»). Wen er berührt («weiter»), dem gibt er es weiter. Was er trägt, wird mitflambiert. raucht, russ: So lange sieht man es ihm danach noch an. Wer zuschaut, klatscht: Er bekommt «geduld» Sekunden zurück
+// (so nah: «spuele», mit einem Teller in den Händen erst ganz dicht davor: Der will noch zum Gast, und mancher Weg führt an der Spüle vorbei). Wen er berührt («weiter»), dem gibt er es weiter. Was er trägt, wird mitflambiert. raucht, russ: So lange sieht man es ihm danach noch an. Wer zuschaut, klatscht: Er bekommt «geduld» Sekunden zurück
 // und wirft beim ersten Mal einen Batzen (dieser Teil von dem, was sein Teller kostet).
 // halten: So lange brennt sie weiter, wenn die Taste los ist. krebs: So lange hält es der Hummer darunter aus. genug: Ab so viel Feuer schickt einen der goldene Pfeil wieder heim
 export const BRENNER = {
   mal: 2, dauer: 7, steil: 1.3, nach: 0.5, halten: 0.45, genug: 5, krebs: 1.3, lunte: [2, 8], hustet: [1.4, 3.4], kurz: [0.35, 1], springt: 2.4,
-  brennt: 6, merkt: 0.9, tempo: 1.4, weiter: 0.7, weiterAb: 2.4, spuele: 0.5, schaum: 2.5, raucht: 6, russ: 30, geduld: 14, batzen: 0.3,
+  brennt: 6, merkt: 0.9, tempo: 1.4, weiter: 0.7, weiterAb: 2.4, spuele: [0.5, 0.2], schaum: 2.5, raucht: 6, russ: 30, geduld: 14, batzen: 0.3,
   staunt: ['Oh! Feuer!', 'Wie schön das tanzt …', 'Näher! Noch näher!', 'Ich habe ganz vergessen, was ich wollte.', 'Nicht aufhören.', 'Wer braucht schon Augenbrauen.'],
   daWas: ['Sie haben da was.', 'Verzeihung. Ihre Mütze.', 'Weiter oben. Noch weiter oben.', 'Gehört die Kerze zur Uniform?', 'Riecht es hier nach Hut?'],
   klatscht: ['Ah! Am Tisch flambiert!', 'Ist das der Koch oder das Dessert?', 'Bei uns brennt nur die Kerze.', 'Endlich einer mit Feuer!', 'Bravo! Noch einen!', 'Den hätte ich gern medium.', 'Kommt der auch an unseren Tisch?', 'So frisch sieht man das selten.'],
