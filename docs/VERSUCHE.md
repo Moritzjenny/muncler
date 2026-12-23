@@ -51,6 +51,32 @@ Die Fragen: Lachen zwei Leute über denselben Augenblick? Und spielt man gleich 
 
 `src/gemeinsam/proben/stille.js` und `src/spiel/proben/stille.js` sind ein Baustein: Jeder Versuch kann die Stille mit drei Zeilen übernehmen.
 
+## Versuch 4: Das war nur der Zug
+
+**Es kracht, ein Gast fragt, einer von uns schwindelt, und zwei Sekunden später ist die Ausrede wahr.**
+Die Frage: Schreien zwei Leute, wenn sie sich die Überraschungen mitten im Handgriff selbst einbrocken und der andere sie mit ausbaden muss? Ja, wenn
+beim zweiten Spielen jemand «Nicht den Zug!» ruft. Nein, wenn die Karten still gelesen und weggedrückt werden.
+
+- Schauplatz ist die Raststätte. Ihre Durchreiche ist offen: Köche und Gäste sehen einander, und Pommes, Teller und Kollegen passen hindurch.
+- Vier Handgriffe, sie stehen auf Schildern an den Stationen: Pommes nehmen, frittieren (nach drei Sekunden golden, schwarz werden sie nie), Teller,
+  hinüber. Gezählt wird nur, wie viele **bedient** sind: Wer Pommes hat, zählt 1, wer umfällt, zählt 2. Eine Panne kostet nie etwas.
+- **Die Frage:** Kracht es, oder stimmt etwas mit dem Essen nicht, geht oben eine Karte mit zwei Ausreden auf, für alle dieselbe. Zwei Sekunden lang
+  sind die Tasten gesperrt, damit man streiten kann (allein eine), dann gilt der erste Druck. Sagt acht Sekunden lang niemand etwas, erklärt es sich
+  der Gast selbst. Danach sind neun Sekunden Ruhe. Die erste Frage kommt nach vier Sekunden, weil ein Tellerstapel umfällt, den niemand berührt hat.
+- **Sieben Ausreden machen die Welt verrückt:** Zug, Bohnerwachs, Vollmond, starker Kaffee, unzertrennlich (ab zwei Köchen), Blasmusik, grosse
+  Kartoffeln. Es gelten nur die zwei jüngsten: Mit der dritten ist die älteste vorbei.
+- **Sieben schaffen einen Handgriff ab,** bis zum Schluss: Roh ist Rohkost, Teller sind von gestern, Dreck ist Meersalz, eine Pommes ist eine Portion,
+  Geworfenes ist Luftpost, wer wartet, darf sich in der Küche selbst bedienen, und der Chef serviert persönlich (man wirft ihn hinüber, ab zwei Köchen).
+  Schlechte Arbeit lohnt sich also.
+- Ist gerade keine Frage dran, wirft der Gast zurück, was ihm nicht passt, und zwar genau dorthin, wo der Koch steht. Beim zweiten Mal isst er es.
+- An der Tafel steht, was gerade wahr ist, wer es gesagt hat und wie viele deswegen schon gestürzt sind.
+- **Die Schlussminute:** Nach 2:45 ist alles auf einmal wahr, was in dieser Runde gesagt wurde, und aus dem Car steigen zwölf Leute, die nach drei Sekunden
+  wieder Hunger haben. Nach 50 Sekunden steht mit einem Schlag alles still, und einer fragt höflich: «Und sonst? Alles in Ordnung?» Die Antwort wird
+  die Schlagzeile, darunter stehen alle Ausreden der Runde als Tatsachen, mit Quelle.
+- Eine Runde dauert gut dreieinhalb Minuten. Beim «Nochmals!» kommen zuerst die Ausreden dran, die eben gefehlt haben.
+- Durchgerechnet mit Blechköchen (je zehn Runden): Anfänger bedienen allein 47 und zu zweit 68 Gäste, Könner 117 und 165. Wer nur Unfug macht, kommt zu
+  zweit auch auf 177, liegt dafür aber ein Viertel der Zeit am Boden. Ob es lustig ist, sagt das nicht.
+
 ## Einen Versuch bauen
 
 1. `src/gemeinsam/proben/<name>.js`: `versuch(ORT, { id: 'probe-<name>', name, art, kurz, ankunft, speisen, haken, regeln, daten })`. `haken` lenkt einzelne
@@ -59,4 +85,5 @@ Die Fragen: Lachen zwei Leute über denselben Augenblick? Und spielt man gleich 
 2. `src/spiel/proben/<name>.js`: was der Browser dazu zeigt, gebaut wie die Bühne eines Orts (`einrichten`, `schritt`, `ereignis`, `haltung`, `schilder`, `weg`).
    Ton, Oberfläche und Leitung stehen in `welt.draht`.
    Dazu, wenn nötig: `starr` (niemand darf sich rühren), `tempo` (wie schnell man läuft), `knopf` (wo ein Knopf schwebt), `zeitung` (was die Zeitung noch zeigt).
-3. Beide in `index.js` daneben eintragen. «Nochmals!» und einen eigenen Rekord bekommt jeder Versuch von selbst. `test/proben.test.mjs` und die Probe im Browser spielen ihn dann von selbst an.
+3. Beide in `index.js` daneben eintragen. «Nochmals!» und einen eigenen Rekord bekommt jeder Versuch von selbst (`regeln: { blosseZahl: true }`: Es sind keine Franken).
+   `test/proben.test.mjs` und die Probe im Browser spielen ihn dann von selbst an.

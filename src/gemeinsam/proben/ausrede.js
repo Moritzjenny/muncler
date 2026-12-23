@@ -29,6 +29,7 @@ GERICHTE[SPEISE] = { ort: ID, ab: 1, einfach: true, name: 'Pommes', zusatz: 'ein
 // ---------- Wer hier isst, und wo sie stehen ----------
 const ROEBI = { name: 'Chauffeur Röbi Vollgas', figur: 'chauffeur' }, KOEBI = { name: 'Turnvater Köbi', figur: 'reisegast' }, HURTIG = { name: 'Frau Hurtig', figur: 'mantelmutter' };
 const LEUTE = [ROEBI, KOEBI, HURTIG, { name: 'Pannenhelfer Dragan', figur: 'pannenhilfe' }, { name: 'Töff-Trudi', figur: 'bikerin' }, { name: 'Camper Wisi', figur: 'camper' }, { name: 'Linienbus-Lydia', figur: 'busfahrerin' }];
+const ANDERE = [{ name: 'Frau Eilig', figur: 'mantelmutter' }, { name: 'Pannenhelfer Urs', figur: 'pannenhilfe' }, { name: 'Töff-Vreni', figur: 'bikerin' }, { name: 'Camper Röschu', figur: 'camper' }, { name: 'Postauto-Priska', figur: 'busfahrerin' }];
 const RIEGE = ['Sepp', 'Ruedi', 'Hausi', 'Fredi', 'Walti', 'Godi', 'Bärti', 'Chrigel', 'Ueli', 'Res', 'Toni'].map((n) => ({ name: `${n} von der Männerriege`, figur: 'reisegast' }));
 const PLATZ = { pass1: [-3.05, -1.0], pass2: [-3.05, -0.15], pass3: [-3.05, 0.7] }, VORN = Object.keys(PLATZ), BLICK = -Math.PI / 2, HEREIN = [[3.3, -3.7], [3.3, -2.4]], BEISEITE = -2.3;      // an der Durchreiche, der Weg herein, und wohin tritt, wer schon hat und noch auf eine Antwort wartet
 const STAND = [[0.1, -0.35], [0, -1.15], [-0.9, -0.4], [-0.9, -1.2]];      // hier fangen die Köche an, mit Blick zur Durchreiche: Dort stehen die Gäste, und daneben kracht gleich der erste Stapel
@@ -198,8 +199,8 @@ function anrechnen(k) {
 
 // ---------- Was kommt und geht ----------
 function gast(k, wer, mehr = {}) { const id = k.id(); k.neu('gaeste/' + id); return (k.z.gaeste[id] = { id, name: wer.name, figur: wer.figur, zeichen: 'A', gericht: SPEISE, schiene: true, sitzt: false, tablett: false, platz: null, zustand: 'kommt', raum: 's', x: EINGANG[0][0], z: EINGANG[0][1], w: BLICK, geduld: 100, geduldMax: 100, weg: HEREIN.map((q) => [...q]), tempo: W.kommt, ...mehr }); }
-/** Möglichst jemand, der gerade nicht da ist. Röbi kommt nur zu Beginn und mit dem Car */
-function wer(k) { const da = Object.values(k.z.gaeste).map((g) => g.name), l = [...LEUTE.slice(1), ...RIEGE].filter((x) => !da.includes(x.name)); return waehlt(k, l.length ? l : RIEGE); }
+/** Möglichst jemand, der gerade nicht da ist. Röbi kommt nur zu Beginn und mit dem Car, die Männerriege erst am Schluss: Zwölf gleiche Männer auf einmal sieht man vorher nicht */
+function wer(k) { const da = Object.values(k.z.gaeste).map((g) => g.name), l = [...LEUTE.slice(1), ...ANDERE].filter((x) => !da.includes(x.name)); return waehlt(k, l.length ? l : RIEGE); }
 function vorn(k, g, p) { g.platz = p; k.z.gef[p].gast = g.id; k.neu('gef/' + p); }
 /** Der Tusch: Was man hält, fliegt senkrecht hoch (wer stehen bleibt, fängt es wieder), und die Fritteusen spucken aus */
 function tusch(k) {
