@@ -63,25 +63,26 @@ test('Karte: Was ein neu gekauftes Gerät bringt, steht am nächsten Abend siche
 test('Schneidemaschine: acht Scheiben aus allem, was man hineinlegt, auch aus dem Steak; solange sie läuft, kommt keiner dran', () => {
   const { k, z, a, e } = kueche(['schneider']);
   for (const zutat of ['kartoffel', 'gurke', 'karotte', 'kuehlschrank']) {
-    tu(k, a, zutat, 'nehmen'); const roh = a.hand.teile[0].z; tu(k, a, 'schneider', 'ablegen'); assert.equal(a.hand, null); const g = z.gef.schneider, l = g.teile.map((t) => koerper(t).anteil);
+    tu(k, a, zutat, 'nehmen:1'); assert.equal(a.hand.teile.length, 1); const roh = a.hand.teile[0].z; tu(k, a, 'schneider', 'ablegen'); assert.equal(a.hand, null); const g = z.gef.schneider, l = g.teile.map((t) => koerper(t).anteil);
     assert.equal(l.length, GERAET.schneider.scheiben, zutat); assert.ok(Math.abs(l.reduce((x, y) => x + y, 0) - 1) < 0.01, 'nichts geht verloren'); assert.ok(Math.max(...l) < 0.3, 'keine Scheibe ist ein Klotz'); assert.ok(g.teile.every((t) => t.z === roh));
     assert.deepEqual(aktionen(z, a, 'schneider'), [], 'sie läuft noch'); lauf(k, GERAET.schneider.dauer + 0.2); tu(k, a, 'schneider', 'nehmen'); assert.equal(a.hand.teile.length, GERAET.schneider.scheiben); tu(k, a, 'muell', 'weg'); assert.equal(a.hand, null);
   }
   assert.equal(e('schneidet').length, 4);
-  tu(k, a, 'tomate', 'nehmen'); tu(k, a, 'schneider', 'ablegen'); lauf(k, 2.5); tu(k, a, 'schneider', 'nehmen'); hin(k, a, 'schneider'); assert.deepEqual(aktionen(z, a, 'schneider'), [], 'acht Scheiben passen nicht mehr hinein');
+  tu(k, a, 'gurke', 'nehmen'); assert.equal(a.hand.teile.length, 2, 'ein Griff sind zwei Gurken'); tu(k, a, 'schneider', 'ablegen'); assert.equal(z.gef.schneider.teile.length, GERAET.schneider.scheiben * 2, 'acht Scheiben aus jeder'); lauf(k, 2.5); tu(k, a, 'schneider', 'nehmen'); tu(k, a, 'muell', 'weg');
+  tu(k, a, 'tomate', 'nehmen:1'); tu(k, a, 'schneider', 'ablegen'); lauf(k, 2.5); tu(k, a, 'schneider', 'nehmen'); hin(k, a, 'schneider'); assert.deepEqual(aktionen(z, a, 'schneider'), [], 'acht Scheiben passen nicht mehr hinein');
   a.hand.teile = a.hand.teile.slice(0, GERAET.schneider.platz); tu(k, a, 'schneider', 'ablegen'); lauf(k, 2.5); assert.equal(z.gef.schneider.teile.length, GERAET.schneider.platz * 2, 'Geschnittenes wird noch einmal halbiert');
 });
 
 // ---------- Fritteuse ----------
 test('Fritteuse: bräunt ohne Wenden rundherum, klingelt von selbst, und wer sie vergisst, hat brennendes Fett', () => {
-  const { k, z, a, e } = kueche(['schneider', 'fritteuse']), f = z.gef.fritteuse; tu(k, a, 'kartoffel', 'nehmen'); tu(k, a, 'schneider', 'ablegen'); lauf(k, 2.5); tu(k, a, 'schneider', 'nehmen'); tu(k, a, 'fritteuse', 'ablegen'); assert.equal(f.teile.length, 8); hin(k, a, 'tomate');
+  const { k, z, a, e } = kueche(['schneider', 'fritteuse']), f = z.gef.fritteuse; tu(k, a, 'kartoffel', 'nehmen:1'); tu(k, a, 'schneider', 'ablegen'); lauf(k, 2.5); tu(k, a, 'schneider', 'nehmen'); tu(k, a, 'fritteuse', 'ablegen'); assert.equal(f.teile.length, 8); hin(k, a, 'tomate');
   lauf(k, 12); for (const t of f.teile) { assert.ok(Math.min(...t.b) > GAR.blass, 'jede Seite hat Farbe'); assert.ok(Math.max(...t.b) < GAR.verbrannt, 'nichts ist schwarz'); assert.ok(t.k >= GAR.roh, 'innen gar'); }
   assert.ok(e('wecker').some((m) => m.z === 'fritteuse'), 'sie hat geklingelt, auch ohne Küchenwecker'); assert.equal(f.feuer, 0);
   lauf(k, 20); assert.ok(f.teile.some((t) => Math.max(...t.b) > GAR.verbrannt), 'nach einer halben Minute ist es Kohle'); lauf(k, 16); assert.ok(f.feuer > 0, 'und dann brennt das Fett');
   a.hand = { art: 'loescher' }; hin(k, a, 'fritteuse'); assert.ok(aktionen(z, a, 'fritteuse').some((x) => x.a === 'loeschen'));
 });
 test('Fritteuse: Gold heraus und auf den Teller, das gibt Pommes ohne Makel beim Braten', () => {
-  const { k, z, a } = kueche(['schneider', 'fritteuse']); tu(k, a, 'kartoffel', 'nehmen'); tu(k, a, 'schneider', 'ablegen'); lauf(k, 2.5); tu(k, a, 'schneider', 'nehmen'); tu(k, a, 'fritteuse', 'ablegen'); hin(k, a, 'tomate'); lauf(k, 11);
+  const { k, z, a } = kueche(['schneider', 'fritteuse']); tu(k, a, 'kartoffel', 'nehmen:1'); tu(k, a, 'schneider', 'ablegen'); lauf(k, 2.5); tu(k, a, 'schneider', 'nehmen'); tu(k, a, 'fritteuse', 'ablegen'); hin(k, a, 'tomate'); lauf(k, 11);
   tu(k, a, 'fritteuse', 'nehmen'); assert.equal(a.hand.teile.length, 8); assert.equal(z.gef.fritteuse.teile.length, 0); assert.ok(a.hand.teile.every((t) => t.k >= GAR.roh && Math.max(...t.b) < GAR.verbrannt));
 });
 
@@ -93,9 +94,9 @@ test('Geschirrspüler: schmutzige Teller hinein, nach zwanzig Sekunden sauber, a
   hin(k, a, 'spuele'); assert.ok(aktionen(z, a, 'spuele').some((x) => x.a === 'ausraeumen')); k.befehl('a', { t: 'tun', z: 'spuele', a: 'ausraeumen' }); assert.equal(z.stapel, vor + 3); assert.equal(sp.sauber, 0);
 });
 test('Geschirrspüler: Ohne ihn kommen die Teller wie bisher ins Becken; er fasst sechs', () => {
-  const ohne = kueche([]); ohne.a.hand = { art: 'teller', dreckig: true, anzahl: 2, teile: [], sauce: [] }; hin(ohne.k, ohne.a, 'spuele'); assert.deepEqual(aktionen(ohne.z, ohne.a, 'spuele').map((x) => x.text), ['In die Spüle']);
+  const ohne = kueche([]); ohne.a.hand = { art: 'teller', dreckig: true, anzahl: 2, teile: [], sauce: [] }; hin(ohne.k, ohne.a, 'spuele'); assert.deepEqual(aktionen(ohne.z, ohne.a, 'spuele').map((x) => x.text), ['In die Spüle und abwaschen']);
   const { k, z, a } = kueche(['spueler']); a.hand = { art: 'teller', dreckig: true, anzahl: GERAET.spueler.platz, teile: [], sauce: [] }; tu(k, a, 'spuele', 'abstellen'); assert.equal(z.gef.spuele.drin, GERAET.spueler.platz);
-  a.hand = { art: 'teller', dreckig: true, anzahl: 1, teile: [], sauce: [] }; hin(k, a, 'spuele'); assert.deepEqual(aktionen(z, a, 'spuele').map((x) => x.text), ['In die Spüle'], 'voll: der nächste Teller kommt ins Becken');
+  a.hand = { art: 'teller', dreckig: true, anzahl: 1, teile: [], sauce: [] }; hin(k, a, 'spuele'); assert.deepEqual(aktionen(z, a, 'spuele').map((x) => x.text), ['In die Spüle und abwaschen'], 'voll: der nächste Teller kommt ins Becken');
 });
 test('Geschirrspüler: Über die offene Klappe stolpert, wer rennt', () => {
   const { k, z, a, e } = kueche(['spueler']), q = STATIONEN.spuele; a.hand = { art: 'teller', dreckig: true, anzahl: 2, teile: [], sauce: [] }; tu(k, a, 'spuele', 'abstellen'); lauf(k, 21); assert.equal(z.gef.spuele.sauber, 2);
@@ -105,7 +106,7 @@ test('Geschirrspüler: Über die offene Klappe stolpert, wer rennt', () => {
 // ---------- Küchenwecker und Saucenspender ----------
 test('Küchenwecker: klingelt, wenn in einer Pfanne etwas gewendet werden muss, aber nur, wenn man ihn hat', () => {
   for (const besitz of [[], ['wecker']]) {
-    const { k, z, a, e } = kueche(besitz); tu(k, a, 'kuehlschrank', 'nehmen'); tu(k, a, 'pfanne1', 'ablegen'); assert.equal(z.gef.pfanne1.teile.length, 1); hin(k, a, 'tomate'); lauf(k, 40);
+    const { k, z, a, e } = kueche(besitz); tu(k, a, 'kuehlschrank', 'nehmen:1'); tu(k, a, 'pfanne1', 'ablegen'); assert.equal(z.gef.pfanne1.teile.length, 1); hin(k, a, 'tomate'); lauf(k, 40);
     assert.equal(e('wecker').some((m) => m.z === 'pfanne1'), besitz.length > 0, besitz.length ? 'er klingelt' : 'ohne Wecker bleibt es still');
   }
 });

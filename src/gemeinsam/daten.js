@@ -12,17 +12,18 @@ export const FARBEN = [                  // die vier Köche aus den Konzeptbilde
 
 // ---------- Zutaten ----------
 // In der Pfanne: braun = so schnell bräunt es (1 = wie HERD.braun), kern = so viel länger braucht es innen
+// hand: so viele Stücke greift man auf einmal aus dem Vorrat (ohne Angabe: eines). Es soll für zwei bis drei Teller reichen
 export const ZUTATEN = {
-  steak: { fleisch: true, name: 'Steak', mehr: 'Steaks', ein: 'ein Steak', braun: 0.9, kern: 1, haut: 0xb5322c, schnitt: 0xc43a34, gar: 0x8d5238, farbe: '#b5322c' },
-  kartoffel: { name: 'Kartoffel', mehr: 'Kartoffeln', ein: 'eine Kartoffel', braun: 0.6, kern: 1.35, haut: 0xc98c42, schnitt: 0xf6dc6a, gar: 0xf7cf45, farbe: '#c98c42' },
-  karotte: { name: 'Karotte', mehr: 'Karotten', ein: 'eine Karotte', braun: 0.6, kern: 1.35, haut: 0xf07f22, schnitt: 0xffa040, gar: 0xf57a14, farbe: '#f07f22' },
-  tomate: { name: 'Tomate', mehr: 'Tomaten', ein: 'eine Tomate', braun: 1, kern: 1, haut: 0xd92f20, schnitt: 0xf0604a, gar: 0xc04028, farbe: '#d92f20' },
-  gurke: { name: 'Gurke', mehr: 'Gurken', ein: 'eine Gurke', braun: 1, kern: 1, haut: 0x3f7d33, schnitt: 0xd3e7a2, gar: 0xb4c070, farbe: '#4f9a3b' },
-  zwiebel: { name: 'Zwiebel', mehr: 'Zwiebeln', ein: 'eine Zwiebel', braun: 0.6, kern: 1.2, haut: 0xd39a4a, schnitt: 0xf6ecdd, gar: 0xe8cf95, farbe: '#d39a4a' },
+  steak: { hand: 2, fleisch: true, name: 'Steak', mehr: 'Steaks', ein: 'ein Steak', braun: 0.9, kern: 1, haut: 0xb5322c, schnitt: 0xc43a34, gar: 0x8d5238, farbe: '#b5322c' },
+  kartoffel: { hand: 3, name: 'Kartoffel', mehr: 'Kartoffeln', ein: 'eine Kartoffel', braun: 0.6, kern: 1.35, haut: 0xc98c42, schnitt: 0xf6dc6a, gar: 0xf7cf45, farbe: '#c98c42' },
+  karotte: { hand: 2, name: 'Karotte', mehr: 'Karotten', ein: 'eine Karotte', braun: 0.6, kern: 1.35, haut: 0xf07f22, schnitt: 0xffa040, gar: 0xf57a14, farbe: '#f07f22' },
+  tomate: { hand: 2, name: 'Tomate', mehr: 'Tomaten', ein: 'eine Tomate', braun: 1, kern: 1, haut: 0xd92f20, schnitt: 0xf0604a, gar: 0xc04028, farbe: '#d92f20' },
+  gurke: { hand: 2, name: 'Gurke', mehr: 'Gurken', ein: 'eine Gurke', braun: 1, kern: 1, haut: 0x3f7d33, schnitt: 0xd3e7a2, gar: 0xb4c070, farbe: '#4f9a3b' },
+  zwiebel: { hand: 2, name: 'Zwiebel', mehr: 'Zwiebeln', ein: 'eine Zwiebel', braun: 0.6, kern: 1.2, haut: 0xd39a4a, schnitt: 0xf6ecdd, gar: 0xe8cf95, farbe: '#d39a4a' },
   // Raststätte (Version 16). fertig: liegt schon zubereitet bereit und kommt so auf den Teller, wie man es aus der Schale nimmt.
   // fleisch: gehört in die Pfanne (nicht in die Fritteuse) und wird trocken, wenn es zu lange brät
-  schnitzel: { fleisch: true, name: 'Schnitzel', mehr: 'Schnitzel', ein: 'ein Schnitzel', braun: 0.8, kern: 4.4, haut: 0xe6cc98, schnitt: 0xeadcc4, gar: 0xd8b070, farbe: '#d9a441' },
-  wurst: { fleisch: true, name: 'Bratwurst', mehr: 'Bratwürste', ein: 'eine Bratwurst', braun: 0.75, kern: 1.8, haut: 0xecd8c6, schnitt: 0xf0e2d4, gar: 0xd9b48c, farbe: '#d9b48c' },
+  schnitzel: { hand: 2, fleisch: true, name: 'Schnitzel', mehr: 'Schnitzel', ein: 'ein Schnitzel', braun: 0.8, kern: 4.4, haut: 0xe6cc98, schnitt: 0xeadcc4, gar: 0xd8b070, farbe: '#d9a441' },
+  wurst: { hand: 2, fleisch: true, name: 'Bratwurst', mehr: 'Bratwürste', ein: 'eine Bratwurst', braun: 0.75, kern: 1.8, haut: 0xecd8c6, schnitt: 0xf0e2d4, gar: 0xd9b48c, farbe: '#d9b48c' },
   zitrone: { name: 'Zitronenschnitz', mehr: 'Zitronenschnitze', ein: 'einen Zitronenschnitz', braun: 1, kern: 1, haut: 0xf4d23a, schnitt: 0xf8eba0, gar: 0xd8c060, farbe: '#f4d23a', fertig: true },
   buerli: { name: 'Bürli', mehr: 'Bürli', ein: 'ein Bürli', braun: 1, kern: 1, haut: 0xc48a44, schnitt: 0xf3e3c2, gar: 0xa8702f, farbe: '#c48a44', fertig: true },      // Chilbi: aus dem Brotkorb, so wie es ist
   kartoffelsalat: { name: 'Kartoffelsalat', mehr: 'Kellen Kartoffelsalat', ein: 'eine Kelle Kartoffelsalat', braun: 1, kern: 1, haut: 0xf0e0a2, schnitt: 0xf4e8b8, gar: 0xe0cc88, farbe: '#eedc9a', fertig: true },
@@ -35,15 +36,15 @@ export const ZUTATEN = {
   // Goldener Ochsen (Version 16.6). Die Rösti gibt es in keinem Vorrat: Sie entsteht in der Pfanne. aus: Dort drückt man diese Zutat zu einem Kuchen zusammen
   // (z). stuecke: In so viele Stücke schneidet man sie dafür (das sagt der Hinweis). hoechst: Grösser darf keines sein (in ganzen Kartoffeln; ein Viertel
   // geht durch, eine halbe hält nicht zusammen). menge: So viel braucht es zusammen mindestens.
-  // hand: so viele Stücke greift man auf einmal aus dem Vorrat. topf: so viel länger braucht es im Topf (so Kleines wäre sonst sofort verkocht)
+  // portion: so viele Stücke gehören auf einen Teller (Magronen zählt man). topf: so viel länger braucht es im Topf (so Kleines wäre sonst sofort verkocht)
   roesti: { name: 'Rösti', mehr: 'Rösti', ein: 'eine Rösti', braun: 0.6, kern: 3, haut: 0xf3dc8c, schnitt: 0xf6e6a8, gar: 0xeab84c, farbe: '#e0a83c', aus: { z: 'kartoffel', stuecke: 6, hoechst: 0.3, menge: 0.6 } },
   // Berghütte: Das Spiegelei entsteht in der Pfanne aus dem Ei, das man am Rand aufschlägt (aus.schlag: wie fest, misst das Minispiel; EI in orte/huette.js).
   // Käse und Brot werden gewürfelt: Der Käse schmilzt im Caquelon, das Brot kommt ins Körbchen daneben
-  ei: { name: 'Ei', mehr: 'Eier', ein: 'ein Ei', braun: 0.2, kern: 6, haut: 0xe6c79c, schnitt: 0xf6d75a, gar: 0xe6c79c, farbe: '#e6c79c' },
+  ei: { hand: 2, name: 'Ei', mehr: 'Eier', ein: 'ein Ei', braun: 0.2, kern: 6, haut: 0xe6c79c, schnitt: 0xf6d75a, gar: 0xe6c79c, farbe: '#e6c79c' },
   spiegelei: { name: 'Spiegelei', mehr: 'Spiegeleier', ein: 'ein Spiegelei', braun: 0.3, kern: 17, haut: 0xf3efe2, schnitt: 0xfbf7ea, gar: 0xffffff, farbe: '#f6d75a', aus: { z: 'ei', stuecke: 1, schlag: true } },
   kaese: { name: 'Käse', mehr: 'Käsewürfel', ein: 'ein Stück Käse', braun: 0.6, kern: 1, haut: 0xd9a23c, schnitt: 0xf4d873, gar: 0xf6d264, farbe: '#f0c850' },
   brot: { name: 'Brot', mehr: 'Brotwürfel', ein: 'ein Stück Brot', braun: 0.8, kern: 1, haut: 0xb0703a, schnitt: 0xf1dfb6, gar: 0xe8cf9a, farbe: '#c98e4e' },
-  hoernli: { name: 'Magronen', mehr: 'Magronen', ein: 'eine Magrone', braun: 1, kern: 1, topf: 8, hand: 6, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260' },
+  hoernli: { name: 'Magronen', mehr: 'Magronen', ein: 'eine Magrone', braun: 1, kern: 1, topf: 8, hand: 6, portion: 6, haut: 0xf2dc92, schnitt: 0xf2dc92, gar: 0xecc260, farbe: '#ecc260' },
   apfelmus: { name: 'Apfelmus', mehr: 'Kellen Apfelmus', ein: 'eine Kelle Apfelmus', braun: 1, kern: 1, haut: 0xe6c460, schnitt: 0xecd27c, gar: 0xd9b050, farbe: '#e3c05a', fertig: true },
   // Speisewagen (Version 16). Das Brötli liegt im Korb. Die Torte gibt es in keinem Vorrat: Unter der Glasglocke schneidet man ein Stück ab (fahrt.js),
   // und wie breit es geraten ist, sieht man ihm an
@@ -159,7 +160,26 @@ export const GERAETE = {
 // fritteuse: braun = Sekunden je Bräunungsstufe (golden ab 0.6, schwarz ab 1.65), kern = so viel schneller gart es als in der Pfanne, brand = ab dieser Bräune brennt das Fett,
 // platz = so viele Stücke fasst der Korb. schneider: so viele Scheiben je ganzem Stück, so lange rattert sie, so viele Stücke aufs Mal.
 // spueler: so lange läuft er, so viele Teller passen hinein, so nah an der offenen Klappe stolpert man
-export const GERAET = { fritteuse: { braun: 15, kern: 1.3, brand: 2.6, feuer: 0.8, platz: 14 }, schneider: { scheiben: 8, dauer: 2.2, platz: 3 }, spueler: { dauer: 20, platz: 6, klappe: 0.5 } };
+export const GERAET = { fritteuse: { braun: 15, kern: 1.3, brand: 2.6, feuer: 0.8, platz: 26 }, schneider: { scheiben: 8, dauer: 2.2, platz: 3 }, spueler: { dauer: 20, platz: 6, klappe: 0.5 } };
+
+// ---------- Die flinke Küche (flink.js) ----------
+// Ein Druck, ein Handgriff, und jeder knallt. Die Handarbeit (die Minispiele) bleibt überall als zweiter Knopf.
+// GRIFF: Hier kann ein Ort oder ein Versuch sagen, dass man bei ihm mehr oder weniger auf einmal aus dem Vorrat greift als üblich (ZUTATEN.hand)
+export const GRIFF = {};
+// ZACK: Ein Hieb am Brett teilt jedes ganze Stück auf einmal. Je Achse des Stücks (x ist seine Länge) die Stellen, an denen die Klinge durchgeht, von 0 bis 1.
+// Sie liegen so, dass alle Teile etwa gleich schwer werden (die Karotte ist vorne dünn), und so eng, dass sie für jedes Gericht klein genug sind.
+// Noch ein Hieb halbiert jedes Stück. Was hier nicht steht und in keinem Vorrat liegt, wird der Länge nach in Streifen geteilt
+export const ZACK = {
+  kartoffel: { y: [0.504], z: [0.32, 0.494, 0.667] },      // acht Stäbe
+  karotte: { x: [0.412, 0.586, 0.722, 0.84] }, tomate: { x: [0.295, 0.438, 0.568, 0.712] }, gurke: { x: [0.22, 0.375, 0.505, 0.635, 0.785] },      // Scheiben
+  zwiebel: { x: [0.505], z: [0.491] }, kaese: { x: [0.543, 0.801], z: [0.5] }, brot: { x: [0.493], z: [0.508] },      // Viertel und Würfel
+  steak: { x: [0.287, 0.485, 0.694], z: [0.481] }, schnitzel: { x: [0.313, 0.506, 0.701] }, wurst: { x: [0.252, 0.42, 0.58, 0.748] },
+};
+// hieb, wenden, drauf, kelle: So viele Sekunden ist man mit dem Handgriff beschäftigt. doppelt: So kurz danach zählt ein zweiter Druck am selben Ort nicht.
+// springt: ab so vielen Stücken hüpft bei einem Hieb manchmal eines vom Brett. menge: So viel (in ganzen Kartoffeln) gehört mindestens zu einer Portion, auch wenn die Stücke
+// klein sind; bleibt weniger als dieser Anteil einer Portion übrig (krumen), kommt es mit. pfanne: so viel Grundfläche (m²) hat darin nebeneinander Platz. salz: so viel kommt in den Topf oder auf den Teller,
+// kleckse: so viel Sauce ist genau richtig. ei: so fest schlägt man es am Pfannenrand auf. waschen: Sekunden je Teller, höchstens für den ganzen Stapel, und wer so weit weggeht, hört auf
+export const FLINK = { hieb: 0.4, wenden: 0.3, drauf: 0.4, kelle: 0.45, doppelt: 0.22, springt: { ab: 8, chance: 0.25 }, menge: 0.48, krumen: 0.6, pfanne: 0.125, salz: 12, kleckse: 16, ei: 0.55, waschen: { je: 0.8, hoechst: 2.5, schritt: 0.3 } };
 
 // ---------- Streiche unter Kollegen ----------
 // Mit dem, was man trägt, lässt sich am Kollegen nebenan etwas anstellen (dieselbe Taste wie Packen und Werfen). art: was dann passiert,

@@ -13,4 +13,5 @@ export const CUISINE = {
   farben: { smaragd: 0x104f35, gold: 0xe3ac3c, burgunder: 0x941f2b, porzellan: 0xfff0cd, nussbaum: 0x60331f, nacht: 0x263054 },
   gaeste: GAESTE,
   gerichte: null,                 // stehen in GERICHTE in daten.js
+  daten: { GRIFF: { kartoffel: 2 } },      // 13 Gerichte auf zwei Brettern: Vom selben Gemüse bleibt lieber weniger liegen
 };

@@ -17,6 +17,8 @@ export const inHuette = (z) => regeln(z.ort).ausgabe === 'glocke';
 /** Wie das Feuer im Holzofen steht: 0 aus, 1 schwach, 2 gut, 3 zu heiss. o: z.gef.ofen, O: OFEN, t: Spielzeit */
 export const feuerStufe = (o, O, t) => (!(o.holz > 0) ? 0 : t < o.kalt || o.holz <= O.stufen[0] ? 1 : o.holz <= O.stufen[1] ? 2 : 3);
 export const FEUER = ['aus', 'schwach', 'gut', 'zu heiss'];
+/** So viele Scheite legt ein Druck nach: was dem Feuer guttut, mindestens eines */
+const nachlegen = (o, h, O) => Math.max(1, Math.min(h.n, Math.floor(O.stufen[1] - o.holz)));
 /** Wie weit der Käse im Caquelon geschmolzen ist (0 bis 1), nach Menge gewichtet */
 export function geschmolzen(l, F) { let v = 0, s = 0; for (const t of l) { const a = koerper(t).volumen; v += a; s += a * Math.min(1, t.k / F.fertig); } return v ? s / v : 0; }
 /** So weit neben dem Caquelon steht das Körbchen mit dem Brot (auch auf dem Tisch) */
@@ -159,7 +161,7 @@ export const HUETTE_REGELN = {
     switch (st.art) {
       case 'ofen': {
         if (was !== 'nachlegen') return false; const o = z.gef.ofen, vor = feuerStufe(o, O, z.t); if (!(o.holz > 0)) o.kalt = R3(z.t + O.kalt);      // war es aus, muss das Feuer erst wieder ziehen
-        o.holz = R3(o.holz + 1); if (--h.n < 1) s.hand = null; o.stufe = feuerStufe(o, O, z.t); this.huette.holz = o.holz; this.zaehle(s.id, 'holz');
+        const b = z.gef.scheite, von = h || b, n = nachlegen(o, von, O); o.holz = R3(o.holz + n); von.n -= n; if (!h) this.neu('gef/scheite'); else if (h.n < 1) s.hand = null; o.stufe = feuerStufe(o, O, z.t); this.huette.holz = o.holz; this.zaehle(s.id, 'holz', n);
         if (o.stufe === 3 && vor < 3) this.melden('Zu viel Holz: Der Ofen glüht. Jetzt brennt alles schneller an!', 'warnung'); return fertig('nachgelegt', { stufe: o.stufe });
       }
       case 'scheite': { const b = z.gef.scheite; if (was === 'nehmen') { b.n--; s.hand = { art: 'scheit', n: 1 }; return fertig('nimmt'); } if (was === 'ablegen') { b.n += h.n; s.hand = null; return fertig('legt'); } return false; }
@@ -196,7 +198,7 @@ export const HUETTE_REGELN = {
     const vor = o.holz; o.holz = Math.max(0, o.holz - dt / O.brennt[n]);
     if (vor > 0 && !o.holz) { this.melden('Das Feuer ist aus! Ein Scheit nachlegen, sonst bleibt alles roh.', 'schlecht'); this.ereignis('feuerAus', {}); } else if (vor > O.warnung && o.holz <= O.warnung) { this.melden('Das Feuer wird schwach: ein Scheit nachlegen!', 'warnung'); this.ereignis('feuerSchwach', {}); }
     const stufe = feuerStufe(o, O, z.t); if (stufe !== o.stufe || Math.abs(o.holz - U.holz) >= 0.1) { o.stufe = stufe; U.holz = o.holz = R3(o.holz); this.neu('gef/ofen'); }
-    for (const id of [...PFANNEN, 'caquelon']) { const g = z.gef[id]; if (g.hitze !== stufe && !(g.feuer > 0)) { g.hitze = stufe; this.neu('gef/' + id); } }
+    for (const id of [...PFANNEN, 'caquelon']) { const g = z.gef[id]; const soll = g.warm === 2 ? 0 : stufe; if (g.hitze !== soll && !(g.feuer > 0)) { g.hitze = soll; this.neu('gef/' + id); } }      // was warm gehalten wird, steht neben dem Feuer
     // Das Fondue: Der Käse schmilzt (Würfel schnell, ein ganzer Keil kaum). Ist es halb geschmolzen und rührt niemand in Achten, scheidet es
     if (c.teile.length) {
       for (const t of c.teile) { const d = Math.max(0.012, koerper(t).dicke); t.k = Math.min(F.voll, t.k + dt * F.tempo * F.hitze[stufe] * Math.min(F.fein, (F.mass / d) ** 2)); }
@@ -249,7 +251,7 @@ export function huetteAktionen(z, sp, id, hier, g, besetzt) {
   if (!inHuette(z)) return null;
   const h = sp.hand, D = datenVon(z.ort), O = D.OFEN, scheit = h?.art === 'scheit', topf = h?.art === 'caquelon';
   switch (hier.art) {
-    case 'ofen': { const o = z.gef.ofen, wie = FEUER[feuerStufe(o, O, z.t)]; if (!scheit) return []; return o.holz + 1 > O.voll ? [] : [A('nachlegen', `Scheit nachlegen (das Feuer ist ${wie})`)]; }
+    case 'ofen': { const o = z.gef.ofen, b = z.gef.scheite, wie = FEUER[feuerStufe(o, O, z.t)]; if (!scheit && (h || b.n < 1 || o.holz + 1 > O.stufen[1])) return []; const n = nachlegen(o, h || b, O); return o.holz + 1 > O.voll ? [] : [A('nachlegen', `${n > 1 ? `${n} Scheite` : 'Scheit'} nachlegen (das Feuer ist ${wie})`)]; }      // Die Beige steht daneben: Mit leeren Händen nimmt man gleich eines von dort
     case 'scheite': { const b = z.gef.scheite; if (scheit) return b.n + h.n <= O.beigeVoll ? [A('ablegen', h.n > 1 ? 'Scheite auf die Beige legen' : 'Scheit zurück auf die Beige')] : []; return !h && b.n > 0 ? [A('nehmen', 'Ein Scheit nehmen')] : []; }
     case 'holz': return !h ? [A('nehmen', 'Einen Arm voll Scheite nehmen')] : scheit ? [A('zurueck', 'Zurücklegen')] : [];
     case 'caquelon': {
@@ -298,11 +300,11 @@ export function huetteAufgaben(z, sp, dazu, frei, spaet) {
     if (h.leer) dazu('caquelon', 'zurueck', 'Leeres Caquelon zurück auf den Ofen', 'weg'); else if (wirt) dazu(wirt.tisch, 'servieren', `Fondue für ${wirt.name} an den Tisch tragen (nicht rennen!)`, 'servieren'); else dazu('muell', 'weg', 'Das Fondue will niemand mehr: ausleeren', 'weg');
     return;
   }
-  if (!h && !brand && o.holz < O.nachlegen && !holzKommt) { if (beige.n > 0) dazu('scheite', 'nehmen', o.holz > 0 ? 'Das Feuer wird schwach: ein Scheit holen' : 'Das Feuer ist aus: ein Scheit holen!', 'kochen'); else dazu('holz', 'nehmen', 'Kein Scheit mehr am Ofen: draussen im Schnee Holz holen', 'holen'); }
+  if (!h && !brand && o.holz < O.nachlegen && !holzKommt) { if (beige.n > 0) dazu('ofen', 'nachlegen', o.holz > 0 ? 'Das Feuer wird schwach: ein Scheit nachlegen' : 'Das Feuer ist aus: ein Scheit nachlegen!', 'kochen'); else dazu('holz', 'nehmen', 'Kein Scheit mehr am Ofen: draussen im Schnee Holz holen', 'holen'); }
   if (!gaeste.length && !c.teile.length && !c.brot.length) return;      // heute will (noch) niemand Fondue
   if (h?.art === 'stuecke' && h.teile.every((t) => t.z === 'kaese' || t.z === 'brot')) {      // würfeln, dann hinein: der Käse ins Caquelon, das Brot ins Körbchen
-    const grob = ['kaese', 'brot'].some((x) => { const l = h.teile.filter((t) => t.z === x); return l.length && zuGross(l, teilVon(x)); }), bretter = PLAN.BRETTER.filter((id) => frei(id) && z.gef[id].teile.length + h.teile.length < MAX - 3), brett = bretter.find((id) => !z.gef[id].teile.length) || bretter[0], wort = D.ZUTATEN[h.teile[0].z].name;
-    if (grob) { if (brett) dazu(brett, 'ablegen', `${wort} aufs Brett: würfeln`, 'ablegen'); } else if (frei('caquelon')) dazu('caquelon', 'ablegen', h.teile[0].z === 'brot' ? 'Brotwürfel ins Körbchen beim Caquelon' : 'Käsewürfel ins Caquelon', 'ablegen');
+    const grob = ['kaese', 'brot'].some((x) => { const l = h.teile.filter((t) => t.z === x); return l.length && zuGross(l, teilVon(x)); }), brett = PLAN.BRETTER.find(frei), wort = D.ZUTATEN[h.teile[0].z].name;
+    if (grob) { if (brett) dazu(brett, 'zack', `ZACK! ${wort} würfeln`, 'schneiden'); } else if (frei('caquelon')) dazu('caquelon', 'ablegen', h.teile[0].z === 'brot' ? 'Brotwürfel ins Körbchen beim Caquelon' : 'Käsewürfel ins Caquelon', 'ablegen');
     return;
   }
   if (h || brand) return;
@@ -312,7 +314,7 @@ export function huetteAufgaben(z, sp, dazu, frei, spaet) {
   for (const [x, wo] of [['kaese', c.teile], ['brot', c.brot]]) {
     const teil = teilVon(x), wort = D.ZUTATEN[x].name; if (menge(wo, x) >= 0.85 || koeche.some((s) => s.hand?.art === 'stuecke' && s.hand.teile.some((t) => t.z === x))) continue;
     const b = PLAN.BRETTER.map((id) => ({ id, l: z.gef[id].teile.filter((t) => t.z === x) })).find((q) => q.l.length);
-    if (b) { if (!frei(b.id)) continue; if (b.l.length < teil.stuecke || zuGross(b.l, teil)) dazu(b.id, 'mini', `${wort} würfeln: ${teil.stuecke} Stücke`, 'schneiden'); else dazu(b.id, 'nehmen' + (z.gef[b.id].teile.every((t) => t.z === x) ? '' : ':' + x), `${wort}würfel nehmen`, 'nehmen'); continue; }
+    if (b) { if (!frei(b.id)) continue; if (b.l.length < teil.stuecke || zuGross(b.l, teil)) dazu(b.id, 'zack', `ZACK! ${wort} würfeln`, 'schneiden'); else dazu(b.id, 'nehmen' + (z.gef[b.id].teile.every((t) => t.z === x) ? '' : ':' + x), `${wort}würfel nehmen`, 'nehmen'); continue; }
     if (PLAN.BRETTER.some((id) => frei(id) && z.gef[id].teile.length < MAX - 8)) dazu(PLAN.VORRAT[x], 'nehmen', x === 'kaese' ? 'Käse vom Rad holen' : 'Brot holen', 'holen');
   }
 }

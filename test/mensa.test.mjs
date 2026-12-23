@@ -134,7 +134,7 @@ test('Mensa: Um zwölf geht die Tür auf. Jeder nimmt ein Tablett, sagt sein Men
   const { k, z, e, gast, pass } = mitGast(), D = datenVon('mensa'), s = z.sp.p0, t = z.gef[pass].teller;
   assert.equal(e('zwoelf').length, 1); assert.equal(z.tuerAuf, true); assert.ok(t?.tablett && !t.teile.length, 'sein leeres Tablett liegt auf der Bahn'); assert.equal(z.stapel, D.ABEND.teller[1] - 1 - Object.values(z.gaeste).filter((g) => g !== gast && g.platz).length); assert.equal(gast.gericht, 'menu1');
   z.gef.schale1.schale = voll('stock'); z.gef.schale2.schale = voll('erbse'); z.gef.schale3.schale = voll('hackball', 0.4); for (const id of ['schale1', 'schale2', 'schale3']) k.neu('gef/' + id);
-  hin(k, pass); assert.deepEqual(aktionen(z, s, pass).map((a) => a.a), ['mini']); k.befehl('p0', { t: 'mini', z: pass, an: true }); assert.equal(s.mini, pass);
+  hin(k, pass); assert.deepEqual(aktionen(z, s, pass).map((a) => a.a), ['schoepfen', 'mini'], 'mit einem Druck oder von Hand'); k.befehl('p0', { t: 'mini', z: pass, an: true }); assert.equal(s.mini, pass);
   kelle(k, 'schale1', 0); assert.equal(t.teile.length, 1); assert.equal(z.gef.schale1.schale.n, 7); assert.equal(t.teile[0].z, 'stock'); assert.ok(Math.abs(t.teile[0].k - 0.9) < 0.01, 'so gar wie die Schale');
   kelle(k, 'schale2', 1, 30); assert.equal(t.teile.length, 1 + ZUTATEN.erbse.kelle, 'eine Kelle fasst nie mehr als eine Kelle'); assert.equal(z.gef.schale2.schale.n, 7);
   kelle(k, 'schale3', 2); assert.equal(t.teile.filter((x) => x.z === 'hackball').length, 0, 'aus einer leeren Schale kommt nichts'); k.befehl('p0', { t: 'schoepfen', z: 'kessel1', teile: [{ i: nr++, p: [0, 0, 0], q: [0, 0, 0, 1] }] }); assert.equal(t.teile.length, 8, 'geschöpft wird nur aus dem Schöpftisch');
