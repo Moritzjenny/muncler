@@ -13,7 +13,7 @@
 // kurve: { seite, ab, bis, an } (seite: dorthin zieht es, −1 nach links im Bild, 1 nach rechts). tunnel: { ab, bis, an }.
 // z.gef.kuchen = { wer, rest, teile: [] } (so viel Grad Torte sind übrig), z.gef.kanne = { da }, z.gef.tasseN = { wer, voll, neben, fuer, teile: [] }.
 import { STATIONEN, PLAN, EINGANG, freihalten, vorTuer } from './grundriss.js';
-import { ORTE, datenVon, gaesteVon } from './orte/index.js';
+import { ORTE, datenVon, gaesteVon, regeln } from './orte/index.js';
 import { FLINK } from './daten.js';
 import { tortenstueck, koerper, TORTE_GRAD } from './form.js';
 import { steht, MAX_TEILE } from './aktionen.js';
@@ -213,6 +213,7 @@ export function fahrtTun(k, s, id, was, fertig) {
     const stueck = t.teile.find((x) => x.z === 'torte'); if (stueck && koerper(stueck).anteil * TORTE_GRAD > F.torte.dick) k.sagt(g, k.wahl(F.sagt.dick), 3.5); else if (dunkel) k.sagt(g, k.wahl(F.sagt.dunkel), 3);
     return true;
   }
+  if (st?.art === 'kuchen' && was === 'hand') { k.stapeln(-1); s.hand = leererTeller(); fertig('klirr'); k.bMini(s, { z: id, an: true }); return true; }      // einen Teller vom Stapel und gleich das Messer in die Hand
   if (st?.art === 'kuchen' && was === 'abschneiden') { if (!s.hand) { k.stapeln(-1); s.hand = leererTeller(); } const [a, b] = F.torte.rasch; schnitt(k, s, a + k.r() * (b - a)); beschaeftigt(k, s, 'schneiden', id, FLINK.hieb); return true; }      // mit einem Druck: Ungefähr stimmt es
   if (st?.art !== 'kanne') return false;
   if (was === 'nehmen') { s.hand = { art: 'kanne', rest: F.kaffee.tassen }; z.gef[id].da = false; fertig('nimmt'); return true; }
@@ -224,7 +225,7 @@ export function fahrtTun(k, s, id, was, fertig) {
 export function fahrtAktionen(z, sp, id, hier) {
   const F = datenVon(z.ort).FAHRT; if (!F || !z.fahrt || !hier) return null; const h = sp.hand, g = z.gef[id], besetzt = g?.wer && g.wer !== sp.id;
   if (hier.art === 'kuchen') {
-    if (!steht(z, id) || besetzt) return []; if (!h) return z.stapel > 0 ? [A('abschneiden', 'Ein Stück Torte auf einen Teller')] : []; if (h.art !== 'teller' || h.dreckig) return []; const da = h.teile.filter((t) => t.z === 'torte').reduce((a, t) => a + koerper(t).anteil, 0); return da < 0.35 && h.teile.length < MAX_TEILE ? [A('abschneiden', da ? 'Noch ein Stück dazu (das erste ist zu dünn)' : 'Ein Stück Torte auf den Teller'), A('mini', 'Von Hand abschneiden')] : [];
+    if (!steht(z, id) || besetzt) return []; if (!h) return z.stapel > 0 ? [A('abschneiden', 'Ein Stück Torte auf einen Teller'), ...(regeln(z.ort).flink ? [] : [A('hand', 'Von Hand abschneiden')])] : []; if (h.art !== 'teller' || h.dreckig) return []; const da = h.teile.filter((t) => t.z === 'torte').reduce((a, t) => a + koerper(t).anteil, 0); return da < 0.35 && h.teile.length < MAX_TEILE ? [A('abschneiden', da ? 'Noch ein Stück dazu (das erste ist zu dünn)' : 'Ein Stück Torte auf den Teller'), A('mini', 'Von Hand abschneiden')] : [];
   }      // ein hauchdünnes Stück lässt sich retten: noch eines dazu
   if (hier.art === 'kanne') { if (!steht(z, id)) return []; if (!h) return g.da ? [A('nehmen', 'Kaffeekanne nehmen')] : []; return h.art === 'kanne' ? [A('zurueck', h.rest < F.kaffee.tassen - 0.05 ? 'Kanne zurückstellen (wird aufgefüllt)' : 'Kanne zurückstellen')] : []; }
   if (hier.art === 'tasse') { const gast = z.gaeste[z.tische[hier.tisch]?.gast]; return steht(z, id) && !besetzt && h?.art === 'kanne' && h.rest > 0.05 && willKaffee(gast) ? [A('mini', `Kaffee einschenken für ${gast.name}`)] : []; }

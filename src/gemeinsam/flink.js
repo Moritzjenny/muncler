@@ -1,7 +1,8 @@
-// Die flinke Küche: Ein Druck ist ein ganzer Handgriff, und jeder knallt.
+// Die Handgriffe in der Küche: weniger laufen und tragen, aber gekocht wird von Hand.
 //
-// Vorrat, Brett, Pfanne, Topf, Fritteuse, Spüle und das Letzte am Pass (Sauce, Salz, Käse) gehen mit einem Druck. Das Minispiel dazu bleibt, als
-// zweiter Knopf («Von Hand …»). Hier steht beides: was man gerade drücken kann (flinkAktionen, flinkPass: reine Funktionen über den Zustand, im Browser
+// Mehrere Kartoffeln auf einmal nehmen, eine Portion samt Teller vom Herd holen, Beilagen im Vorbeigehen: Das geht mit einem Druck. Schneiden, braten, rühren, anrichten, schöpfen
+// und abwaschen sind Minispiele mit echter Physik, denn genau das ist lustig (handarbeit). Mit regeln.flink ginge auch das mit einem Druck («ZACK!»), und das Minispiel wäre der
+// zweite Knopf («Von Hand …»). Das ist nirgends an. Hier steht beides: was man gerade drücken kann (flinkAktionen, flinkPass: reine Funktionen über den Zustand, im Browser
 // und auf dem Server), und was dann geschieht (flinkTun, flinkSchritt; k ist die Küche). Die Zahlen dazu: GRIFF, ZACK und FLINK in daten.js.
 import { STATIONEN, PLAN } from './grundriss.js';
 import { ZUTATEN, GERICHTE, GAR, ZACK, FLINK, WUNSCH } from './daten.js';
@@ -19,7 +20,7 @@ export const leererTeller = () => ({ art: 'teller', teile: [], sauce: [], salz: 
 
 // ---------- Der Griff in den Vorrat ----------
 /** So viele Stücke greift man hier auf einmal (ZUTATEN.hand, oder was der Ort will: GRIFF) */
-export const griff = (z, x) => datenVon(z.ort).GRIFF[x] ?? ZUTATEN[x].hand ?? 1;
+export const griff = (z, x) => { const n = datenVon(z.ort).GRIFF[x] ?? ZUTATEN[x].hand ?? 1; return regeln(z.ort).flink || ZUTATEN[x].portion ? n : Math.min(n, z.motto?.includes('riesen') && x !== 'steak' ? 1 : 2); };      // von Hand geschnitten haben mehr als zwei auf dem Brett keinen Platz (MAX_TEILE), vom Riesengemüse nur eines
 
 // ---------- ZACK ----------
 const teilungen = new Map();
@@ -52,6 +53,8 @@ export function hieb(l, nr) {
   return { teile, schnitte };
 }
 /** Ist das, was der Plan aus diesem Haufen nimmt, noch zu grob dafür? (Tatar, «fein geschnitten») */
+/** Ist auf diesem Brett noch Platz, um von Hand zu schneiden? Jeder Schnitt gibt ein Stück mehr, und mehr als MAX_TEILE haben nicht Platz. neu: was erst noch dazukommt */
+export const schnittplatz = (z, id, neu = 0) => regeln(z.ort).flink || z.gef[id].teile.length + neu < MAX_TEILE - 3;
 const zuGrob = (plan, wo, wer) => plan().best.some((b) => b.offen.some((o) => o.q?.wo === wo && (wo !== 'hand' || o.q.wer === wer) && zuGross(o.l, o.teil)));
 
 // ---------- Portionen ----------
@@ -61,12 +64,12 @@ export const hat = (t, teil) => menge(von(t.teile, teil.z)) >= 0.35;
 export const reicht = (l, teil) => (ZUTATEN[teil.z].portion ? l.length >= ZUTATEN[teil.z].portion * 0.6 : menge(l) >= (ZUTATEN[teil.vor]?.aus.menge || 0.35));
 /** Ist dieses Stück so weit, dass es für diesen Teil des Rezepts auf den Teller darf? heiss: Es brät noch, dann soll es auch golden sein. Schwarzes darf immer: dafür gibt es Sauce. Eine Vorstufe (rohe Kartoffel für die Rösti) nie */
 export const soweit = (t, teil, heiss) => !teil.vor && (teil.art === 'roh' ? !zuGross([t], teil) : (istGar(t, teil.art) && (!heiss || t.z === 'spiegelei' || braunst(t) > GAR.wenden)) || braunst(t) > 1.3);
-/** Genau eine Portion aus diesem Haufen: so viele Stücke, wie das Rezept verlangt, aber nie ein kümmerliches Häufchen. Zuerst, was gar ist, das Braunste davon. Bleibt danach zu wenig für den Nächsten, kommt der Rest mit */
-export function eine(l, teil) {
+/** Genau eine Portion aus diesem Haufen: so viele Stücke, wie das Rezept verlangt, aber nie ein kümmerliches Häufchen. Zuerst, was gar ist, das Braunste davon. Bleibt danach zu wenig für den Nächsten, kommt der Rest mit (noch: Auf den wartet schon jemand, und für ihn reicht er) */
+export function eine(l, teil, noch) {
   const rang = (t) => (soweit(t, teil) ? (braunst(t) > GAR.eilt ? 1 : 0) : 2), da = von(l, teil.z).map((t) => ({ t, m: koerper(t).anteil, r: rang(t), b: braunst(t) })), n = ZUTATEN[teil.z].portion, viele = teil.stuecke > 1, aus = [];
   da.sort((a, b) => a.r - b.r || (viele ? 0 : b.m - a.m) || b.b - a.b); if (n) return da.slice(0, n).map((x) => x.t);
   const genug = teil.vor ? ZUTATEN[teil.vor].aus.menge || 0.85 : FLINK.menge; let m = 0; for (const x of da) { if (viele ? (aus.length >= teil.stuecke && m >= genug) || m >= 0.98 : m >= 0.85) break; aus.push(x); m += x.m; }
-  const rest = da.slice(aus.length); if (viele && rest.length && rest.reduce((a, x) => a + x.m, 0) < m * FLINK.krumen && rest.every((x) => x.r === aus[0].r)) aus.push(...rest); return aus.map((x) => x.t);
+  const rest = da.slice(aus.length); if (viele && rest.length && !(noch && reicht(rest.map((x) => x.t), teil)) && rest.reduce((a, x) => a + x.m, 0) < m * FLINK.krumen && rest.every((x) => x.r === aus[0].r)) aus.push(...rest); return aus.map((x) => x.t);
 }
 /**
  * Für wen ist eine Portion von hier? l: was dort liegt, t: der Teller, auf den sie soll (null: ein neuer). Gehört der Teller schon zu einer Bestellung, zählt nur
@@ -77,7 +80,7 @@ export function portionFuer(z, plan, t, l, id) {
   const art = STATIONEN[id]?.art, herd = ['pfanne', 'topf', 'fritteuse'].includes(art), heiss = herd && art !== 'topf' && z.gef[id].hitze > 0, leer = !t?.teile.length;
   const wo = art === 'pass' ? 'hand' : id, holen = (g, r, b) => {
     const teile = [], ohne = []; let nochRoh = false;
-    for (const teil of r.teile) { if (!leer && hat(t, teil)) continue; const p = herd && (art === 'topf') !== (teil.art === 'gekocht') ? [] : eine(l, teil), gut = p.length > 0 && p.every((x) => soweit(x, teil, heiss)); if (!p.length || (!gut && (!herd || b?.offen.some((o) => o.teil.z === teil.z && o.q && o.q.wo !== wo)))) { ohne.push(teil); continue; } teile.push(...p); if (!gut) nochRoh = true; }
+    for (const teil of r.teile) { if (!leer && hat(t, teil)) continue; const seins = b?.offen.find((o) => o.teil.z === teil.z && o.q?.wo === wo && o.l.length && o.l.every((x) => l.includes(x)))?.l, p = herd && (art === 'topf') !== (teil.art === 'gekocht') ? [] : seins || eine(l, teil), gut = p.length > 0 && p.every((x) => soweit(x, teil, heiss)); if (!p.length || (!gut && (!herd || b?.offen.some((o) => o.teil.z === teil.z && o.q && o.q.wo !== wo)))) { ohne.push(teil); continue; } teile.push(...p); if (!gut) nochRoh = true; }
     const eilig = nochRoh && heiss ? teile.filter((x) => soweit(x, r.teile.find((teil) => teil.z === x.z), true)) : []; if (eilig.some((x) => braunst(x) > GAR.eilt)) return { g, r, teile: eilig, roh: false, ganz: false };      // Eines davon wird gleich schwarz: Das wartet nicht auf den Rest
     return teile.length ? { g, r, teile, roh: nochRoh, ganz: ohne.every((teil) => ZUTATEN[teil.z].fertig) } : null;
   };
@@ -119,7 +122,7 @@ export function hinein(z, plan, sp, id, l) {
   const art = STATIONEN[id].art, da = z.gef[id].teile, topf = art === 'topf'; if (art === 'fritteuse') return l.slice(0, Math.max(0, datenVon(z.ort).GERAET.fritteuse.platz - da.length));
   if (wirdKuchen(z, id, l)) { const teil = alsKuchen(), aus = []; for (let n = 1, p; belegt(da) + n * KUCHEN <= FLINK.pfanne && reicht((p = l.filter((t) => !aus.includes(t))), teil); n++) aus.push(...eine(p, teil)); const uebrig = l.filter((t) => !aus.includes(t)); return aus.length && !reicht(uebrig, teil) ? l : aus; }      // was für keine weitere Rösti reicht, kommt mit hinein
   const garArt = topf ? 'gekocht' : 'gebraten', mein = (o) => o.q?.wo === 'hand' && o.q.wer === sp.id && o.teil.art === garArt, offen = plan.best.flatMap((b) => b.offen).filter(mein).map((o) => o.teil), aus = []; let rest = l;
-  const spaeter = !topf ? 0 : plan.best.filter((b) => b.offen.some(mein)).flatMap((b) => b.offen).filter((o) => o.teil.art === 'gekocht' && !mein(o) && o.q?.wo !== id).reduce((a, o) => a + o.teil.stuecke, 0);      // Der Topf fasst nicht alles: Für das, was noch in denselben Eintopf gehört, bleibt Platz
+  const spaeter = !topf ? 0 : plan.best.flatMap((b) => b.offen).filter((o) => o.teil.art === 'gekocht' && !mein(o) && o.q?.wo !== id).reduce((a, o) => a + (o.l.length || o.teil.stuecke), 0);      // Der Topf fasst nicht alles: Für das, was die anderen noch brauchen, bleibt Platz
   const passtHier = (x) => von(offen, x).length > 0 || aufDerKarte(z, x, garArt), s = sorten(l).filter(passtHier); if (!s.length) aus.push(...l);      // steht in keinem Rezept: alles hinein. Sonst nur, was hierher gehört
   for (const x of s) {
     const fuer = von(offen, x), karte = aufDerKarte(z, x, garArt);
@@ -143,6 +146,8 @@ export function fehlt(t, g) {
   if (r.salz && t.salz < 4) was.push('salz'); if (r.kaese && w !== 'ohnekaese' && t.gruen.length < r.kaese) was.push('kaese');
   return { was, hand: !t.fertig && (HANDWERK.includes(w) || ((w === 'drauf' || w === 'daneben') && !pruefe(t, g).ok) || t.teile.some((x) => braunst(x) > GAR.verbrannt || x.d > 0.1)) };
 }
+/** Dasselbe für den Knopf und den Pfeil: Wer einen Teller von Hand fertig gemacht hat, darf ihn auch so servieren */
+export const nochZuTun = (z, t, g) => (t.fertig && !regeln(z.ort).flink ? { was: [], hand: false } : fehlt(t, g));
 /** Eine Bestellung, wie sie zu diesem Teller passt, wenn ihn noch niemand bestellt hat: das Gericht des Abends, von dem schon alles drauf ist */
 const nachKarte = (z, t) => ({ gericht: z.karte.filter((x) => vollstaendig(t, GERICHTE[x])).sort((a, b) => GERICHTE[b].teile.length - GERICHTE[a].teile.length)[0] });
 /** Heisst wie die Flasche am Ort: «Ketchup und Salz drauf» */
@@ -162,10 +167,10 @@ function aufEinenTeller(z, plan, l, id, wer) {
   if (!(z.stapel > 0) || !l.length) return null; const p = portionFuer(z, plan(), null, l, id); if (!p || p.roh || !(p.g || !plan().best.some((b) => b.offen.some((o) => o.q?.wo === id)))) return null;
   const mit = zusammen(p, dazuVon(z, plan(), p, null, id, wer)); return A('tellern', `${mit ? `${mit} auf` : p.teile.length < l.length ? 'Eine Portion auf' : 'Auf'} einen ${regeln(z.ort).karton ? 'Kartonteller' : 'Teller'}`);
 }
-/** Vom Haufen auf dem Brett: die Portion, auf die jemand wartet (zuerst, was auf den Herd kann: Rohes nimmt man gleich mit dem Teller), sonst nach der Karte. Hat eine zweite auf dem Herd daneben Platz, kommt sie gleich mit. Ergebnis: { l, n } oder null: Damit weiss gerade niemand etwas anzufangen */
+/** Vom Haufen auf dem Brett: die Portion, auf die jemand wartet (zuerst, was auf den Herd kann: Rohes nimmt man gleich mit dem Teller), sonst nach der Karte. Hat eine zweite auf dem Herd oder im Korb daneben Platz, kommt sie gleich mit. Ergebnis: { l, n } oder null: Damit weiss gerade niemand etwas anzufangen */
 function vomBrett(z, plan, sp, l, id) {
   const P = plan(), hier = P.best.flatMap((b) => b.offen).filter((x) => x.q?.wo === id), frei = (i) => !z.gef[i].wer || z.gef[i].wer === sp.id, o = hier.find((x) => !x.l.every((t) => soweit(t, x.teil)) && herdFrei(z, P, frei, x.teil, x.l)) || hier[0], teil = o?.teil || sorten(l).map((x) => aufDerKarte(z, x)).find(Boolean); if (!teil) return null;
-  const aus = o ? o.l : eine(l, teil), rest = l.filter((t) => !aus.includes(t) && t.k >= GAR.roh === aus[0].k >= GAR.roh), p = teil.art !== 'roh' && reicht(von(rest, teil.z), teil) ? eine(rest, teil) : []; return p.length && (teil.art === 'gekocht' || teil.vor || belegt([...aus, ...p]) <= FLINK.pfanne) ? { l: [...aus, ...p], n: 2 } : { l: aus, n: 1 };
+  const aus = o ? o.l : eine(l, teil), rest = l.filter((t) => !aus.includes(t) && t.k >= GAR.roh === aus[0].k >= GAR.roh), p = teil.art !== 'roh' && reicht(von(rest, teil.z), teil) ? eine(rest, teil) : []; const korb = teil.art === 'gebraten' && !ZUTATEN[teil.z].fleisch && PLAN.FRITTEUSEN.some((i) => steht(z, i) && frei(i) && z.gef[i].teile.length + aus.length + p.length <= datenVon(z.ort).GERAET.fritteuse.platz); return p.length && (teil.art === 'gekocht' || teil.vor || korb || belegt([...aus, ...p]) <= FLINK.pfanne) ? { l: [...aus, ...p], n: 2 } : { l: aus, n: 1 };
 }
 const wieBraun = (l) => { const b = Math.max(...l.map(braunst)); return b > GAR.verbrannt ? ' (verkohlt)' : b > GAR.eilt ? ': schnell!' : b > GAR.wenden ? ': goldbraun!' : ' (noch blass)'; };
 
@@ -179,7 +184,7 @@ export function flinkAktionen(z, sp, id, hier, g, besetzt, plan) {
       return [A('nehmen', `${n} ${Z.mehr} nehmen`), A('nehmen:1', `Nur ${Z.ein}`)];
     }
     case 'brett': {
-      if (besetzt) return []; const mehr = (t) => t.length < MAX_TEILE || t.some(heil), zack = (t, soll) => { const ganz = t.filter((x) => heil(x) && hackbar(x)); return A('zack', ganz.length ? `ZACK! ${heisst(ganz)} schneiden` : soll ? 'ZACK! Das muss feiner sein' : 'ZACK! Noch feiner'); };
+      if (besetzt) return []; const mehr = (t) => t.length < MAX_TEILE || t.some(heil), zack = (t, soll) => { const ganz = t.filter((x) => heil(x) && hackbar(x)); return A('zack', ganz.length ? `ZACK! ${heisst(ganz)} schneiden` : soll ? 'ZACK! Feiner schneiden' : 'ZACK! Noch feiner schneiden'); };
       const soll = (t, wo) => t.some(hackbar) && mehr(t) && (t.some((x) => heil(x) && hackbar(x) && !ZUTATEN[x.z].fleisch) || zuGrob(plan, wo, sp.id));      // Das gehört zerlegt. Fleisch bleibt ganz, ausser jemand will Tatar
       if (!h) {
         if (!l.length) return []; const s = sorten(l).length > 1, nehmen = A('nehmen', s ? 'Alles nehmen' : 'Nehmen'), hand = A('mini', 'Von Hand schneiden'), rest = einzeln('nehmen', l), kann = l.some(hackbar) && mehr(l);
@@ -188,7 +193,7 @@ export function flinkAktionen(z, sp, id, hier, g, besetzt, plan) {
       }
       if (stuecke) {
         const auf = z.stapel > 0 && !h.teile.some(heil) && passt(l, h.teile) ? portionFuer(z, plan(), null, [...h.teile, ...l], id) : null; if (auf?.g && auf.ganz && !auf.roh) return [A('tellern', auf.teile.length < h.teile.length + l.length ? 'Teller her, eine Portion drauf' : 'Teller her und drauf'), A('ablegen', 'Aufs Brett')];      // Rohes ist nach dem Hieb fertig: Was nicht auf den Teller gehört, bleibt auf dem Brett
-        const kann = h.teile.some(hackbar) && mehr(h.teile), ab = passt(l, h.teile) ? [A('ablegen', 'Aufs Brett')] : [], hand = ab.length ? [A('hand', 'Von Hand schneiden')] : []; return !kann ? ab : soll(h.teile, 'hand') ? [zack(h.teile, true), ...hand, ...ab] : [...ab, zack(h.teile), ...hand]; }
+        const kann = h.teile.some(hackbar) && mehr(h.teile), ab = passt(l, h.teile) ? [A('ablegen', 'Aufs Brett')] : [], hand = ab.length && schnittplatz(z, id, h.teile.length) ? [A('hand', 'Von Hand schneiden')] : []; return !kann ? ab : soll(h.teile, 'hand') ? [zack(h.teile, true), ...hand, ...ab] : [...ab, zack(h.teile), ...hand]; }
       return teller ? aufDenTeller(z, plan, sp, l, id) : [];
     }
     case 'pfanne': case 'topf': {
@@ -200,7 +205,7 @@ export function flinkAktionen(z, sp, id, hier, g, besetzt, plan) {
         const gut = l.every((t) => (pf ? ['gut', 'schwarz'].includes(bratStand(t)) : istGar(t, 'gekocht'))), salz = !pf && salzlos(z, g), dreht = !pf ? [A('ruehren', salz ? 'Umrühren und salzen' : 'Umrühren')] : l.some((t) => t.z !== 'spiegelei') ? [A('wenden', 'Wenden')] : [], auf = aufEinenTeller(z, plan, l, id, sp.id), draengt = pf && l.some((t) => ['wenden', 'eilt'].includes(bratStand(t)));      // Ein Spiegelei wendet man nicht
         return gut && !salz ? [...(auf ? [auf] : []), nehmen, ...dreht, hand, ...rest] : auf && !draengt && !salz ? [auf, ...dreht, nehmen, hand, ...rest] : [...dreht, ...(auf ? [auf] : []), nehmen, hand, ...rest];
       }
-      if (stuecke) { const n = hinein(z, plan(), sp, id, h.teile), teil = n.length < h.teile.length, ei = pf && n.some((t) => t.z === 'ei'), kuchen = wirdKuchen(z, id, n); return n.length ? [A('ablegen', ei ? 'Ei in die Pfanne schlagen' : kuchen ? 'Als Rösti in die Pfanne drücken' : teil ? `Eine Portion ${wo}` : wo[0].toUpperCase() + wo.slice(1)), ...((ei || kuchen) && !teil ? [A('hand', ei ? 'Von Hand aufschlagen' : 'Von Hand zusammendrücken')] : []), ...(teil && passt(l, h.teile) ? [A('ablegen:alles', `Alles ${wo}`)] : [])] : []; }
+      if (stuecke) { const n = hinein(z, plan(), sp, id, h.teile), teil = n.length < h.teile.length, ei = pf && n.some((t) => t.z === 'ei'), kuchen = wirdKuchen(z, id, n); if ((ei || kuchen) && !teil && !regeln(z.ort).flink) return [A('hand', ei ? 'Ei in die Pfanne schlagen' : 'Als Rösti in die Pfanne drücken')]; return n.length ? [A('ablegen', ei ? 'Ei in die Pfanne schlagen' : kuchen ? 'Als Rösti in die Pfanne drücken' : teil ? `Eine Portion ${wo}` : wo[0].toUpperCase() + wo.slice(1)), ...((ei || kuchen) && !teil ? [A('hand', ei ? 'Von Hand aufschlagen' : 'Von Hand zusammendrücken')] : []), ...(teil && passt(l, h.teile) ? [A('ablegen:alles', `Alles ${wo}`)] : [])] : []; }
       return teller ? aufDenTeller(z, plan, sp, l, id) : [];
     }
     case 'fritteuse': {      // brät von selbst, rundum gleichmässig. Wer sie vergisst, hat einen Fettbrand
@@ -214,8 +219,8 @@ export function flinkAktionen(z, sp, id, hier, g, besetzt, plan) {
     }
     case 'spuele': {
       const R = regeln(z.ort), n = g.schmutzig, wort = R.ausgabe === 'schoepftisch' ? ['Tablett', 'Tabletts'] : ['Teller', 'Teller'];
-      if (h?.art === 'teller' && h.dreckig) return R.karton || z.sp[g.wer]?.mini === id ? [] : [A('abstellen', spuelerFrei(z, h.anzahl || 1) ? 'In den Geschirrspüler' : besetzt ? 'Dazustellen' : 'In die Spüle und abwaschen')];      // Karton wäscht keiner ab
-      if (besetzt) return []; if (sp.tut?.art === 'waschen') return h ? [] : [A('waschen', 'Schneller!')]; if (stuecke && h.teile.some((t) => t.d > 0.05)) return [A('waschen', 'Abwaschen'), ...(l.length ? [] : [A('ablegen', 'Von Hand abwaschen')])]; if (h) return [];
+      if (h?.art === 'teller' && h.dreckig) return R.karton || z.sp[g.wer]?.mini === id ? [] : [A('abstellen', spuelerFrei(z, h.anzahl || 1) ? 'In den Geschirrspüler' : besetzt ? 'Dazustellen' : R.flink ? 'In die Spüle und abwaschen' : 'In die Spüle')];      // Karton wäscht keiner ab
+      if (besetzt) return []; if (sp.tut?.art === 'waschen') return h ? [] : [A('waschen', 'Schneller!')]; if (stuecke && h.teile.some((t) => t.d > 0.05)) return [A('waschen', 'Abwaschen'), ...(passt(l, h.teile) ? [A('ablegen', 'Von Hand abwaschen')] : [])]; if (h) return [];
       if (l.length) return l.some((t) => t.d > 0.05) ? [A('waschen', 'Abwaschen'), A('mini', 'Von Hand abwaschen'), A('nehmen', 'Nehmen')] : [A('nehmen', 'Nehmen')];
       return [...(g.sauber > 0 ? [A('ausraeumen', `Geschirrspüler ausräumen (${g.sauber})`)] : []), ...(n > 0 ? [A('waschen', `${n > 1 ? `${n} ${wort[1]}` : wort[0]} abwaschen`), A('mini', 'Von Hand abwaschen')] : [])];
     }
@@ -236,9 +241,26 @@ export function flinkPass(z, sp, id, l, plan) {
   const t = h ? (h.art === 'teller' && !h.dreckig ? h : null) : g.teller; if (!t?.teile.length) return l;
   const m = l.map((a) => (a.a === 'mini' ? A('mini', 'Von Hand anrichten') : a)), zuerst = (...x) => [...x.flatMap((y) => m.filter((a) => a.a === y)), ...m.filter((a) => !x.includes(a.a))], b = plan().best.find((x) => x.teller?.t === t);
   if (!b || !vollstaendig(t, b.r)) { const l = h ? m : zuerst('nehmen', 'mini'), v = !b && l.length ? fehlt(t, nachKarte(z, t)).was : []; return v.length ? [l[0], A('drauf', draufText(t, v)), ...l.slice(1)] : l; }      // Fehlt noch etwas, holt man es am schnellsten mit dem Teller in der Hand. Hat ihn noch niemand bestellt, darf man ihn auf Vorrat fertig machen
-  const f = fehlt(t, b.g);
-  return f.hand ? zuerst('mini', 'abstellen', 'nehmen') : [...(f.was.length ? [A('drauf', draufText(t, f.was))] : []), ...zuerst('reichen', 'nehmen', 'abstellen').map((a) => (a.a === 'abstellen' && !f.was.length && R.ausgabe === 'glocke' ? A('abstellen', 'Auf die Ausgabe stellen') : a))];
+  const f = nochZuTun(z, t, b.g), selbst = !R.flink && h && (f.hand || f.was.length) && m.some((a) => a.a === 'abstellen') ? [A('hand', 'Von Hand anrichten')] : [];      // selbst: den Teller hinstellen und gleich anrichten
+  return f.hand ? [...selbst, ...zuerst('mini', 'abstellen', 'nehmen')] : [...(f.was.length ? [A('drauf', draufText(t, f.was))] : []), ...selbst, ...zuerst('reichen', 'nehmen', 'abstellen').map((a) => (a.a === 'abstellen' && !f.was.length && R.ausgabe === 'glocke' ? A('abstellen', 'Auf die Ausgabe stellen') : a))];
 }
+
+// ---------- Kochen ist Handarbeit ----------
+/** Was mit einem Druck ginge, obwohl es dafür ein Minispiel gibt, je Art der Station */
+const EINDRUCK = { brett: ['zack'], pfanne: ['wenden', 'schlagen', 'druecken'], topf: ['ruehren'], spuele: ['waschen'], pass: ['drauf', 'schoepfen', 'hinueber'], beleg: ['belegen'], kuchen: ['abschneiden'] };
+const gross = (t) => t[0].toUpperCase() + t.slice(1), ohneHand = (t) => (t.startsWith('Von Hand ') ? gross(t.slice(9)) : t);
+/** So heisst der Knopf, der das Minispiel öffnet: nach dem, was dort zu tun ist */
+const handText = (hand, rasch) => (!rasch || ['wenden', 'hinueber'].includes(rasch.a) ? ohneHand(hand.text) : rasch.a === 'drauf' ? `Anrichten: ${rasch.text}` : rasch.text.replace('ZACK! ', ''));
+/** Die Knöpfe einer Station, wo von Hand gekocht wird: An der Stelle des schnellen Handgriffs steht das Minispiel, und beides gibt es nur einmal. hinweis.js führt mit HANDWEG dorthin */
+export function handarbeit(z, id, l) {
+  const weg = !regeln(z.ort).flink && EINDRUCK[STATIONEN[id]?.art]; if (!weg) return l;
+  const rasch = l.find((a) => weg.includes(a.a)), hand = l.find((a) => a.a === 'mini' || a.a === 'hand' || a.text.startsWith('Von Hand')), neu = []; for (const a of l) { const x = weg.includes(a.a) ? hand : a; if (x && !neu.includes(x)) neu.push(x); }
+  return neu.map((a) => (a === hand ? { ...a, text: handText(a, rasch) } : a));
+}
+/** Welcher Knopf statt des schnellen Handgriffs gemeint ist */
+export const HANDWEG = { zack: ['mini', 'hand'], wenden: ['mini'], ruehren: ['mini'], schlagen: ['mini'], druecken: ['mini'], waschen: ['mini', 'ablegen'], drauf: ['mini', 'hand'], schoepfen: ['mini'], belegen: ['mini', 'hand'], abschneiden: ['mini', 'hand'], ablegen: ['hand'] };
+/** Was der goldene Pfeil dazu sagt */
+export const handHinweis = (z, x) => (regeln(z.ort).flink ? x.text : x.a === 'drauf' ? `Anrichten: ${x.text.replace(', am Pass', '')}` : ohneHand(x.text.replace('ZACK! ', '')));
 
 // ---------- Anordnen, ohne Physik ----------
 /** Wie hoch liegt hier etwas? (x, z im Gefäss) */
@@ -337,8 +359,8 @@ export function flinkWarte(k, s, m) { const t = s.tut; if (!t || t.je || !(k.z.t
 function hoertAuf(k, s) { const id = s.tut.z, g = k.z.gef[id]; s.tut = null; k.neu('sp/' + s.id); if (g?.wer === s.id && s.mini !== id) { g.wer = null; k.neu('gef/' + id); } }
 /** Etwas aus einem Gefäss nehmen. Was auf dem Herd zurückbleibt, wird warm gehalten (warmHalten) */
 function heraus(g, l) { g.teile = g.teile.filter((t) => !l.includes(t)); if (!('hitze' in g)) return; if (g.teile.length) { g.warm = 1; warmHalten(g); return; } Object.assign(g, { warm: 0, hitze: 2, ...('glut' in g ? { glut: 0 } : {}), ...('salz' in g ? { salz: 0 } : {}) }); }
-/** Hat jemand eine Portion genommen, geht die Platte von selbst aus (der Korb hängt ab), sobald der Rest gar ist. So wird er nicht schwarz, bis der Nächste ihn will. Was noch niemand angerührt hat, brät weiter, und wer es vergisst, hat ein Feuer. warm: 1 heisst, das kommt noch, 2, der Rest steht warm (in der Berghütte neben dem Feuer) */
-function warmHalten(g) { if (g.warm !== 1 || !g.teile.every((t) => ('salz' in g ? istGar(t, 'gekocht') : istGar(t, 'gebraten') && (braunst(t) > GAR.wenden || t.z === 'spiegelei')))) return false; g.hitze = 0; g.warm = 2; return true; }
+/** Hat jemand eine Portion genommen, geht die Platte von selbst aus (der Korb hängt ab), sobald der Rest gar ist. So wird er nicht schwarz, bis der Nächste ihn will. Was noch niemand angerührt hat, brät weiter, und wer es vergisst, hat ein Feuer. warm: 1 heisst, das kommt noch, 2, der Rest steht warm (in der Berghütte neben dem Feuer). Solange jemand davorsteht und von Hand brät oder rührt (wer), stellt niemand ab */
+function warmHalten(g) { if (g.wer || g.warm !== 1 || !g.teile.every((t) => ('salz' in g ? istGar(t, 'gekocht') : istGar(t, 'gebraten') && (braunst(t) > GAR.wenden || t.z === 'spiegelei')))) return false; g.hitze = 0; g.warm = 2; return true; }
 /** Vom Brett springt manchmal ein Stück davon, seitwärts und nach hinten: Es fliegt wie geworfen und kann einen Kollegen treffen */
 function springt(k, s, st, l) {
   const [t] = l.splice(Math.floor(k.r() * l.length), 1), w = Math.atan2(s.x - st.x, s.z - st.z) + (k.r() < 0.5 ? -1 : 1) * (0.7 + k.r() * 0.7), v = 1.6 + k.r() * 0.8;
@@ -378,12 +400,15 @@ export function flinkTun(k, s, id, was, nur, fertig) {
       const hand = h?.art === 'stuecke', l = hand ? h.teile : g.teile, { teile, schnitte } = hieb(l, () => k.nr++), S = FLINK.springt, n = teile.length; if (!hand) g.teile = []; k.zaehle(s.id, 'schnitte', schnitte);
       if (n >= S.ab && k.r() < S.chance) springt(k, s, st, teile); haeufeln(teile, [], [0, 0], 0.09, 0.13); s.hand = { ...(hand ? h : { art: 'stuecke' }), teile }; beschaeftigt(k, s, 'zack', id, FLINK.hieb); fertig('zack', { n, zutaten: sorten(l) }); return true;
     }
-    case 'hand': k.hinein(id, h.teile, s.id); s.hand = null; fertig(st.art === 'brett' ? 'legt' : 'zisch'); k.bMini(s, { z: id, an: true }); return true;
+    case 'hand': {      // hinlegen, was man trägt, und gleich das Minispiel dazu
+      if (h.art === 'teller') { g.teller = h; g.setzen = null; s.hand = null; fertig('klirr'); } else { k.hinein(id, h.teile, s.id); s.hand = null; fertig(st.art === 'brett' ? 'legt' : 'zisch'); }
+      k.bMini(s, { z: id, an: true }); return true;
+    }
     case 'holen': { const p = vomBrett(z, plan, s, g.teile, id)?.l; if (p) { heraus(g, p); s.hand = { art: 'stuecke', teile: p }; haeufeln(p); fertig('nimmt', { n: p.length }); } return true; }
     case 'ablegen': {
       if (!['pfanne', 'topf', 'fritteuse'].includes(st.art)) return false; const neu = nur ? h.teile : hinein(z, plan(), s, id, h.teile), rest = h.teile.filter((t) => !neu.includes(t)), kuchen = !nur && wirdKuchen(z, id, neu), ei = st.art === 'pfanne' && neu.some((t) => t.z === 'ei'); s.hand = rest.length ? { ...h, teile: rest } : null;
       if (st.art === 'fritteuse') { g.warm = 0; g.hitze = 2; for (const t of neu) t.q = flach(t); k.verteilen(neu, g.teile.length, 0.085); neu.forEach((t, i) => { t.p[1] = R4(t.p[1] + ((g.teile.length + i) % 5) * 0.013); }); g.teile.push(...neu); g.von = s.id; } else k.hinein(id, neu, s.id);
-      fertig(st.art === 'topf' ? 'platsch' : 'zisch', { n: neu.length }); if (kuchen || ei) formen(k, s, id); return true;
+      fertig(st.art === 'topf' ? 'platsch' : 'zisch', { n: neu.length }); if ((kuchen || ei) && regeln(z.ort).flink) formen(k, s, id); return true;
     }
     case 'druecken': case 'schlagen': formen(k, s, id); return true;
     case 'wenden': {
@@ -407,7 +432,7 @@ export function flinkTun(k, s, id, was, nur, fertig) {
       if (st.art !== 'tisch' || !geschirr(z, id)) return false; const l = raeumtAb(k, s, id); fertig('klirr', { n: l.length, tische: l }); return true;
     }
     case 'abstellen': {
-      if (st.art !== 'spuele' || spuelerFrei(z, h.anzahl || 1)) return false; g.schmutzig += h.anzahl || 1; s.hand = null; fertig('klirr'); if (!g.wer) waescht(k, s, id); return true;
+      if (st.art !== 'spuele' || spuelerFrei(z, h.anzahl || 1) || !regeln(z.ort).flink) return false; g.schmutzig += h.anzahl || 1; s.hand = null; fertig('klirr'); if (!g.wer) waescht(k, s, id); return true;
     }
     case 'waschen': {
       if (s.tut?.je) { s.tut.bis = R3(z.t); return true; } const l = h ? h.teile : g.teile; if (!l.length) { waescht(k, s, id); return true; }

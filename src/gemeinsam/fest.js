@@ -10,7 +10,7 @@
 // z.fest: { akt, happen, boden, spaet, … }; z.torte: { wo: 'k' | 'hand' | 'boden' | 'platz', stoecke, rosen, reserve, dreh, luecken, urteil, schnitte, rest, … }
 // Die Gäste stehen von Anfang an im Zelt (z.gaeste, mit rolle: 'gast' | 'braut' | 'braeutigam' | 'mutter' | 'noldi' und will: null | 'happen' | 'torte').
 import { STATIONEN, PLAN, freihalten } from './grundriss.js';
-import { datenVon, gaesteVon } from './orte/index.js';
+import { datenVon, gaesteVon, regeln } from './orte/index.js';
 import { feilSchritt } from './feilschen.js';
 import { rechnungAuf, rechnungSchritt } from './rechnung.js';
 import { beschaeftigt } from './flink.js';
@@ -67,7 +67,7 @@ export function festAktionen(z, sp, id, hier) {
   switch (hier.art) {
     case 'blech': if (!h) return [A('nehmen', 'Goldtablett mit Böden nehmen')]; if (h.art !== 'gold' || tortig(h)) return []; return [...(h.teile.length < F.boeden ? [A('fuellen', 'Böden nachlegen')] : []), A('zurueck', h.teile.length ? 'Tablett samt Häppchen zurückstellen' : 'Tablett zurückstellen')];
     case 'beleg': {
-      if (besetzt) return []; if (sp.tut?.art === 'belegen') return [A('belegen', 'Schneller!')]; if (!g.da) return h?.art === 'gold' && !tortig(h) ? [...(h.teile.some((p) => p.s == null) ? [A('belegen', 'Häppchen belegen')] : []), A('abstellen', 'Tablett abstellen')] : [];
+      if (besetzt) return []; if (sp.tut?.art === 'belegen') return [A('belegen', 'Schneller!')]; if (!g.da) return h?.art === 'gold' && !tortig(h) ? [...(h.teile.some((p) => p.s == null) ? [A('belegen', 'Häppchen belegen'), ...(regeln(z.ort).flink ? [] : [A('hand', 'Von Hand belegen')])] : []), A('abstellen', 'Tablett abstellen')] : [];
       const nackt = g.happen.some((p) => p.s == null), l = []; if (nackt) l.push(A('belegen', 'Häppchen belegen'), A('mini', 'Von Hand belegen')); if (!h) l.push(A('nehmen', nackt && g.happen.some((p) => p.s != null) ? 'Tablett halb belegt nehmen' : 'Tablett nehmen')); return l;
     }
     case 'kiste': return !h && T.stoecke.length === hier.gr && T.wo === 'k' && !stockDa(z, hier.gr) ? [A('nehmen', `Den ${STOCK[hier.gr]} Tortenstock nehmen`)] : [];
@@ -105,6 +105,7 @@ export function festTun(k, s, id, was, fertig) {
     case 'blech:fuellen': h.teile = boeden(F, h.teile); fertig('legt'); return true;
     case 'blech:zurueck': s.hand = null; fertig('legt'); return true;
     case 'beleg:abstellen': g.da = true; g.happen = h.teile; s.hand = null; fertig('legt'); return true;
+    case 'beleg:hand': g.da = true; g.happen = h.teile; s.hand = null; fertig('legt'); k.bMini(s, { z: id, an: true }); return true;      // hinstellen und gleich belegen
     case 'beleg:belegen': if (s.tut?.je) { s.tut.bis = R3(z.t); return true; } if (h && !g.da) { g.da = true; g.happen = h.teile; s.hand = null; } g.wer = s.id; beschaeftigt(k, s, 'belegen', id, F.rasch.je, F.rasch.je); fertig('legt'); return true;
     case 'beleg:nehmen': s.hand = { art: 'gold', teile: g.happen }; g.da = false; g.happen = []; g.klecks = 0; fertig('nimmt'); return true;
     case 'kiste:nehmen': s.hand = { art: 'stock', gr: st.gr }; fertig('nimmt'); return true;

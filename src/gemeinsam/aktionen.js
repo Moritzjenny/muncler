@@ -9,7 +9,7 @@ import { fahrtAktionen } from './fahrt.js';
 import { lagerAktionen, HALLE } from './lager.js';
 import { feilKnopf } from './feilschen.js';
 import { luxusAktionen, hatHummer } from './luxus.js';
-import { flinkAktionen, flinkPass } from './flink.js';
+import { flinkAktionen, flinkPass, handarbeit } from './flink.js';
 import { planen } from './hinweis.js';
 
 export const MAX_TEILE = 26;
@@ -41,7 +41,7 @@ const A = (a, text) => ({ a, text });
 export const zuteilung = (z) => { let p = null; return () => (p ||= planen(z)); };
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen. plan: wer nach mehreren Zielen fragt, gibt dieselbe zuteilung(z) mit */
 export function aktionen(z, sp, id, plan = zuteilung(z)) {
-  amOrt(z.ort); const l = flinkPass(z, sp, id, alle(z, sp, id, plan), plan); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; const m = luxusAktionen(z, sp, id, l), f = feilKnopf(z, id); return !f ? m : m[0]?.a === 'krebs' ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer schon in der Hand hat, will ihn zuerst loswerden
+  amOrt(z.ort); const l = handarbeit(z, id, flinkPass(z, sp, id, alle(z, sp, id, plan), plan)); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; const m = luxusAktionen(z, sp, id, l), f = feilKnopf(z, id); return !f ? m : m[0]?.a === 'krebs' ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer schon in der Hand hat, will ihn zuerst loswerden
 }
 function alle(z, sp, id, plan) {
   const h = sp.hand, hier = STATIONEN[id];
