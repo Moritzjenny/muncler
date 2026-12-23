@@ -5,16 +5,17 @@ Lagerhalle», und die Koordinaten in `Orte.json`, `nr: 0`).
 
 ## In einem Satz
 
-Vor jeder Schicht steht die Mannschaft in der eigenen Halle: Geräte kaufen, zwei oder drei auf den Wagen stellen, einander
-herumwerfen, und wer bereit ist, steigt in den Lieferwagen.
+Vor jeder Schicht steht die Mannschaft in der eigenen Halle: Geräte kaufen, bis zu drei auf den Wagen stellen, den nächsten Ort
+anzahlen, einander herumwerfen, und wer bereit ist, steigt in den Lieferwagen.
 
 ## Warum
 
 - **Kein Wartebildschirm mehr.** Bisher wartete man vor einer Karte mit dem Code, und gekauft wurde in einer Liste in der Zeitung.
   Jetzt ist beides ein Ort, in dem man sich schon bewegt, packt und wirft.
-- **Eine Entscheidung statt einer Sammlung.** Bisher stand jedes gekaufte Gerät für immer in der Küche. Jetzt passen nur zwei auf den
-  Wagen (ins Fünfsternhaus drei). Was mitkommt, bestimmt den Abend.
-- **Man sieht, was man geschafft hat:** volle Regale, die Postkarten der Einsätze, und wo noch ein «?» hängt.
+- **Eine Entscheidung statt einer Sammlung.** Bisher stand jedes gekaufte Gerät für immer in der Küche. Jetzt passen nur drei auf den
+  Wagen. Was mitkommt, bestimmt den Abend.
+- **Man sieht, was man geschafft hat:** volle Regale, die Postkarten der Einsätze, und auf welchen schon der Stempel «Gehört uns» sitzt.
+- **Ein Ziel vor Augen:** An jeder Postkarte, die euch noch nicht gehört, hängt ein Preis. Links oben steht, wie viel bis zum nächsten Ort fehlt.
 
 ## Ablauf
 
@@ -23,9 +24,11 @@ herumwerfen, und wer bereit ist, steigt in den Lieferwagen.
 2. **Einkaufen.** Am Fach oder an der roten Theke, aus der gemeinsamen Kasse. Danach steht das Gerät an seinem festen Platz im Regal.
 3. **Laden.** Ein Gerät nehmen und auf den gelben Wagen stellen. Wer es wirft, darf auch treffen. Kaputt geht nichts. Was zuletzt auf
    dem Wagen stand, steht beim nächsten Mal wieder dort, wenn es in die neue Küche passt.
-4. **Einsteigen.** Wer auf der Rampe steht, ist bereit. Wer trödelt, wird hineingetragen oder hineingeworfen. Sind alle drin, zählt
+4. **Anzahlen.** Reicht die Kasse für den nächsten Ort, wird aus dem Balken links oben ein goldener Knopf. Beim Zahlen geht die Tafel auf, der
+   Stempel knallt auf die Karte, der Verpächter bedankt sich, und der nächste Einsatz ist der erste Abend dort.
+5. **Einsteigen.** Wer auf der Rampe steht, ist bereit. Wer trödelt, wird hineingetragen oder hineingeworfen. Sind alle drin, zählt
    der Wagen von drei herunter und fährt ab. Dasselbe tut der Knopf «Ich bin bereit» (allein: «Schicht starten», Taste Enter).
-5. **Zurück.** Nach der Zeitung geht es wieder in die Halle, und an der Tafel hängt der nächste Einsatz.
+6. **Zurück.** Nach der Zeitung geht es wieder in die Halle, und an der Tafel hängt der nächste Einsatz.
 
 **Abkürzung (Handy, allein, eilig):** Die Ladeliste (Taste L, Knopf, oder an der Theke) kann alles auch ohne Laufen: kaufen,
 mitnehmen, zurücklegen. Beide Wege zeigen dieselbe Ladung.
@@ -34,20 +37,18 @@ mitnehmen, zurücklegen. Beide Wege zeigen dieselbe Ladung.
 
 | Was | Regel |
 |---|---|
-| Plätze auf dem Wagen | 2, ins Fünfsternhaus 3. Das dritte Feld ist sonst abgedeckt |
+| Plätze auf dem Wagen | überall 3 |
 | Was passt | `laden` des Orts (`src/gemeinsam/orte/<id>.js`): Raststätte Wecker und Spender, Chilbi, Ochsen und Hütte Wecker, Finale alle fünf, Mensa, Hochzeit und Zug nichts. Was nicht passt, sagt es am Fach und lässt sich nicht aufladen |
 | Preise | wie bisher (`GERAETE` in `daten.js`): Wecker 120, Spender 220, Schneidemaschine 380, Fritteuse 450, Spüler 600 |
 | Fächer | 16 und zwei Reserven, die Nummer bleibt für immer. 01 bis 05 sind gebaut. 06 bis 12 sind geplant: Name und Umriss am Fach, ohne Preis. 13 bis 16 zeigen nur den Umriss |
 | Bereit | auf der Rampe (auch liegend oder getragen) oder mit dem Knopf. Sind es alle, geht es nach 3 Sekunden los, allein sofort. Steigt einer aus, zählt es von vorn. Hängt jemand an der Tafel ein anderes Ziel hin, ist niemand mehr bereit: Zugesagt hat man für etwas anderes. Auf jemanden, dem die Verbindung abreisst, wartet der Wagen 10 Sekunden (`wartet`), dann fährt er ohne ihn. Lädt der nächste Ort bei jemandem noch (langsame Leitung), wartet er auch darauf, höchstens 20 Sekunden (`laedt`) |
-| Goldener Pfeil | nennt den nächsten sinnvollen Schritt, und am Regal tut E genau das (von zwei Fächern übereinander zuerst das gemeinte). Wer schon eingestiegen oder bereit ist, bekommt keinen Pfeil mehr |
-| Einsatztafel | acht Postkarten. Wo man schon war und der nächste Einsatz: mit Bild. Alles dahinter: «?» |
+| Anzahlung | Chilbi 300, Mensa 700, Ochsen 1'400, Hütte 2'500, Hochzeit 4'000, Speisewagen 6'000, Muncler Cuisine 10'000 (`ANZAHLUNG` in `daten.js`). Alles dazu: `docs/SPIELREGELN.md`, «Anzahlungen» |
+| Goldener Pfeil | nennt den nächsten sinnvollen Schritt (abstellen, laden, kaufen, was weniger kostet als der nächste Ort, anzahlen, einsteigen), und am Regal tut E genau das (von zwei Fächern übereinander zuerst das gemeinte). Wer schon eingestiegen oder bereit ist, bekommt keinen Pfeil mehr |
+| Einsatztafel | acht Postkarten. Was euch gehört, trägt den Stempel. Am Rest klebt der Zettel des Verpächters mit seinem Gesicht, seinem Satz und dem Preis. An der Tafel in der Halle ist die Karte dunkler, bis sie bezahlt ist, und das Preisschild leuchtet, sobald das Geld reicht |
 | Zurückholen | am Fach, auch vom Wagen oder vom Boden. Nicht, solange es jemand trägt oder es noch fliegt. Verliert jemand die Verbindung, fällt es ihm sofort aus den Händen |
 | Was am Boden liegt | Geräte, die bei der Abfahrt am Boden liegen, bleiben in der Halle und stehen beim nächsten Mal wieder im Regal. Was jemand im Lieferwagen noch in den Händen hält, kommt mit, solange Platz ist |
 
-Solange gebaut wird (`ALLES_OFFEN`), lassen sich auch die Orte hinter einem «?» wählen, mit dem Vermerk «zum Ausprobieren offen».
-
-**Offen, dazu will Moritz noch mehr sagen:** was hinter der Tafel steckt (bisherige Einsätze, Fortschritt, Spannung). Gebaut ist
-vorerst nur das Nötigste davon.
+Solange gebaut wird (`ALLES_OFFEN`), lassen sich auch Orte wählen, die noch nicht bezahlt sind. Das steht unter den Karten.
 
 ## Beide Sichten
 
@@ -63,14 +64,15 @@ vorerst nur das Nötigste davon.
 |---|---|
 | `src/gemeinsam/orte/lager.js` | Grundriss, Fächer, Texte. Die Halle ist ein Ort wie die andern (`z.ort = 'lager'`), zählt aber nicht zur Laufbahn (`LEITER`) |
 | `src/gemeinsam/lager.js` | die Regeln: `lagerAktionen`, `lagerTun`, `lagerBefehl`, `lagerSchritt`. Die `Kueche` ruft sie nur in der Halle |
-| Zustand | `z.ziel` (der Ort des nächsten Einsatzes, `z.stufe` und `z.abend` gehören dazu), `z.lager` { Gerät: `'fach'`, Platz 0 bis 2 auf dem Wagen, oder `'weg'` (jemand trägt es, oder es liegt am Boden) }, `z.bereit` { Koch: true }, `z.laedt` { Koch: seit wann sein Browser den nächsten Ort holt }, `z.ab` (Sekunden bis zur Abfahrt), `z.vorliebe` (was zuletzt mitkam), `z.dabei` (was heute in der Küche steht) |
-| Nachrichten | `start`, `bereit` { an }, `laedt` { an } (schickt der Browser von selbst), `ziel` { stufe } oder { ort, abend }, `kaufen` { was }, `laden` { was, an } (Ladeliste), `halle` (nach der Zeitung zurück) |
-| Ereignisse | `gekauft`, `mitgebracht`, `nimmt`, `steht`, `geladen`, `passtNicht`, `wagenVoll`, `bereit`, `ziel`, `geraetBoden`, `wagenFaehrt` { in }, `wagenWartet` |
+| Zustand | `z.ziel` (der Ort des nächsten Einsatzes, `z.stufe` und `z.abend` gehören dazu), `z.lager` { Gerät: `'fach'`, Platz 0 bis 2 auf dem Wagen, oder `'weg'` (jemand trägt es, oder es liegt am Boden) }, `z.bereit` { Koch: true }, `z.laedt` { Koch: seit wann sein Browser den nächsten Ort holt }, `z.ab` (Sekunden bis zur Abfahrt), `z.vorliebe` (was zuletzt mitkam), `z.dabei` (was heute in der Küche steht), `z.bezahlt` (die Orte, die euch gehören, in der Reihenfolge der Laufbahn) |
+| Nachrichten | `start`, `bereit` { an }, `laedt` { an } (schickt der Browser von selbst), `ziel` { stufe } oder { ort, abend }, `kaufen` { was }, `laden` { was, an } (Ladeliste), `anzahlen` { ort }, `halle` (nach der Zeitung zurück) |
+| Ereignisse | `angezahlt` { ort, wer }, `gekauft`, `mitgebracht`, `nimmt`, `steht`, `geladen`, `passtNicht`, `wagenVoll`, `bereit`, `ziel`, `geraetBoden`, `wagenFaehrt` { in }, `wagenWartet` |
 | `raum/lager.js` | der gebackene Raum. Er bleibt, wie er ist: Tor, Lieferwagen, Regale, Theke, Einsatztafel, auch die Tafeln der Geräte, die es noch nicht gibt |
-| `src/spiel/orte/lager/` | was sich ändert. `buehne.js`: Geräte, Preise, Postkarten, die vier Lampen der Tafel, die Plane über dem dritten Platz. `blatt.js`: alles Gedruckte auf einer Leinwand und in einem Netz. `umrisse.js`: die Umrisse der Geräte |
+| `src/spiel/orte/lager/` | was sich ändert. `buehne.js`: Geräte, Preise, Postkarten mit Preisschild oder Stempel, die vier Lampen der Tafel. `blatt.js`: alles Gedruckte auf einer Leinwand und in einem Netz. `umrisse.js`: die Umrisse der Geräte |
 | `src/spiel/halle.js` | die Anzeige: Einsatz, Kasse, Ladeliste, Tafel, Knopf |
+| `src/gemeinsam/anzahlung.js`, `src/spiel/anzahlung.js` | Anzahlungen: was ein Ort kostet, worauf gespart wird (`sparziel`) und wohin es danach geht (`danach`); im Browser der Balken, der Zettel, der Stempel, die Kassenzeile der Zeitung und der Streifen in der Uhr |
 | `modelle/blender/orte/lager.py` | Regal, Wagen, Lieferwagen, Theke, Tafel, Schilder … aus Blender |
-| `test/lager.test.mjs` | kaufen, laden, bereit sein, abfahren, zurückkommen, zu viert |
+| `test/lager.test.mjs`, `test/anzahlung.test.mjs` | kaufen, laden, bereit sein, abfahren, zurückkommen, zu viert; Orte anzahlen und weiterziehen |
 
 Der Zielort wird im Hintergrund geladen und vorgewärmt, solange man in der Halle ist. Hängt jemand mehrmals schnell hintereinander um, wird nur
 das letzte Ziel geholt. Fährt der Wagen ab, ist er bereit. Damit dabei nichts

@@ -48,10 +48,10 @@ test('Unsinnige Wünsche ändern nichts und werfen nichts um', () => {
   for (const m of boese) assert.doesNotThrow(() => k.befehl('p0', m), JSON.stringify(m)); k.befehl('gibtsnicht', { t: 'tuer' }); for (let i = 0; i < 60; i++) k.schritt(1 / 30); assert.equal(Object.keys(z).join(), vorher); assert.ok(Number.isFinite(z.sp.p0.x) && Number.isFinite(z.sp.p0.z)); assert.ok([1, 2, 3].includes(z.gef.pfanne1.hitze)); JSON.stringify(z);
 });
 test('Ich-Sicht: Es zählt, wohin man schaut', () => {
-  const { k, z } = neu(2), s = z.sp.p0, st = STATIONEN.kartoffel;
+  const { k, z } = neu(2), s = z.sp.p0, st = STATIONEN.zwiebel, kiste = STATIONEN.kartoffel;
   // mit dem Rücken zur Kiste: Von oben gesehen reicht die Nähe, in der Ich-Sicht nicht
-  hin(k, 'p0', st.x + 0.75, st.z, Math.PI / 2); assert.equal(bestesZiel(z, s)?.id, 'kartoffel'); assert.equal(bestesZiel(z, s, true), null);
-  hin(k, 'p0', st.x + 0.75, st.z, -Math.PI / 2); assert.equal(bestesZiel(z, s, true)?.id, 'kartoffel');
+  hin(k, 'p0', st.x + 0.75, st.z, Math.PI / 2); assert.equal(bestesZiel(z, s)?.id, 'zwiebel'); assert.equal(bestesZiel(z, s, true), null);
+  hin(k, 'p0', st.x + 0.75, st.z, -Math.PI / 2); assert.equal(bestesZiel(z, s, true)?.id, 'zwiebel'); hin(k, 'p0', kiste.x + 0.75, kiste.z, -Math.PI / 2); assert.equal(bestesZiel(z, s, true)?.id, 'kartoffel');
   // zwischen zwei Pfannen gewinnt die, auf die man schaut, auch wenn die andere näher liegt
   k.befehl('p0', { t: 'tun', z: 'kartoffel', a: 'nehmen' }); assert.equal(s.hand?.art, 'stuecke');
   const a = STATIONEN.pfanne1, b = STATIONEN.pfanne2, x = a.x + (b.x - a.x) * 0.42, zz = a.z + 0.95; hin(k, 'p0', x, zz, Math.atan2(b.x - x, b.z - zz)); assert.equal(bestesZiel(z, s, true)?.id, 'pfanne2'); hin(k, 'p0', x, zz, Math.atan2(a.x - x, a.z - zz)); assert.equal(bestesZiel(z, s, true)?.id, 'pfanne1');

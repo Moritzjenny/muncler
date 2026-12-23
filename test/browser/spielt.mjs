@@ -14,7 +14,8 @@ import { spawn } from 'node:child_process';
 import { join, extname, resolve, dirname, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { VERSION } from '../../src/gemeinsam/daten.js';
+import { ANZAHLUNG, VERSION } from '../../src/gemeinsam/daten.js';
+import { orteBis } from '../../src/gemeinsam/anzahlung.js';
 import { LEITER, FINALE, regeln, datenVon } from '../../src/gemeinsam/orte/index.js';
 import { MUSTER } from '../../src/gemeinsam/bau.js';
 import { PROBEN } from '../../src/gemeinsam/proben/index.js';
@@ -69,6 +70,14 @@ async function tellerNehmen(p) {
   return p.evaluate(() => { const r = (x) => Math.round(x * 100) / 100, f = document.getElementById('fenster'); return JSON.stringify({ ziel: M.ziel?.id ?? null, aktionen: M.ziel?.aktionen.map((a) => a.a), fenster: f && !f.hidden ? f.textContent.replace(/\s+/g, ' ').slice(0, 60) : null, mausGefangen: !!document.pointerLockElement, fokus: document.hasFocus(), ichSicht: M.welt.ichSicht, raum: M.ich.raum, x: r(M.ich.x), z: r(M.ich.z), w: r(M.ich.w), blick: r(M.ich.blick), hand: M.stand.selbst?.hand?.art ?? null, mini: !!M.mini, phase: M.stand.z.phase, pause: !!M.netz?.pause, t: r(M.stand.z.t) }); });
 }
 
+/** Zahlt mit dem goldenen Knopf links oben den nächsten Ort an: Die Tafel geht auf, der Stempel knallt auf die Karte, der nächste Einsatz ist dort, und der Browser merkt es sich */
+async function anzahlen(p, o) {
+  const lies = () => p.evaluate((id) => ({ ziel: M.stand.z.ziel, abend: M.stand.z.abend, kasse: M.stand.z.kasse, bezahlt: M.stand.z.bezahlt.includes(id), gemerkt: (JSON.parse(localStorage.getItem('mc.bezahlt')) || []).includes(id), zettel: !!document.querySelector(`.post[data-ort="${id}"] .az-zettel button`) }), o.id), vor = await lies();
+  pruefe(!vor.bezahlt && !vor.gemerkt && vor.ziel === ERSTER.id, `${o.name}: Wer neu ist, hat sie noch nicht bezahlt und kocht am ersten Ort`); await bis(p.click('#einsatz .az-zahlen', { timeout: 15000 }), `${o.name}: Der goldene Knopf zum Anzahlen fehlt`);
+  await bis(p.waitForFunction((id) => M.stand.z.bezahlt.includes(id) && !!document.querySelector(`.post[data-ort="${id}"] .az-stempel`), o.id, { timeout: 15000 }), `${o.name}: Nach dem Zahlen kein Stempel an der Einsatztafel`); await warte(400); const nach = await lies(), gut = nach.ziel === o.id && nach.abend === 1 && nach.gemerkt && nach.kasse === vor.kasse - ANZAHLUNG[o.id];
+  pruefe(gut, `${o.name}: Angezahlt mit ${ANZAHLUNG[o.id]} Franken aus der Kasse, der nächste Einsatz ist dort` + (gut ? '' : ' ' + JSON.stringify(nach)));
+}
+
 try {
   console.log(`Probe im Browser (Version ${VERSION})`);
   await paketStartet();
@@ -99,11 +108,15 @@ try {
   // und am Schluss muss die Zeitung erscheinen (sie ist das Einzige, was aus dem Ende einer Schicht wieder hinausführt), auch mit einem Sonderwunsch im Album.
   // Ohne Grafikkarte (GitHub) dauert das: Die Zeitung zeichnet Teller und Geräte, und jedes neue Material wird dort langsam übersetzt. Der Lauf zu 54dbac2 riss
   // in der Mensa die Frist von 20 Sekunden. Darum 60, und wenn es doch nicht klappt, steht dabei, wie weit die Seite kam
+  // An den zweiten Ort kommt die Probe wie ein Mensch: Sie fängt vorne an und zahlt ihn an. Alle andern sind Spielstände aus der Zeit vor den Anzahlungen: Was dort schon erspielt war, gilt als bezahlt
   for (const [o, ab] of [...ALLE, ...PROBEN.map((o) => [o, 1])]) {      // auch jeden Versuch aus der Versuchsküche: Den wählt man an der Einsatztafel
-    const p = await seite(browser, 'Bruno', adresse, { 'mc.stufe': ab, 'mc.stufeWahl': ab }); await p.click('#k-allein'); await halle(p); if (o.probe) { await p.evaluate((id) => M.netz.sende({ t: 'ziel', ort: id, abend: 1 }), o.id); await bis(p.waitForFunction((id) => M.stand.z.ziel === id, o.id, { timeout: 15000 }), `${o.name}: Der Versuch lässt sich nicht wählen`); } await losfahren(p); await imAbend(p); const v = await lage(p), dort = v.ort === o.id && v.bild === o.id; pruefe(dort, `${o.name}: Der Einsatz beginnt dort, wenn man ${o.probe ? 'den Versuch' : 'die Stufe ' + ab} wählt` + (dort ? '' : ` Regeln: ${v.ort}, Bild: ${v.bild}`));
+    const zahlt = o === ALLE[1][0], p = await seite(browser, 'Bruno', adresse, zahlt ? { 'mc.stufe': 1, 'mc.stufeWahl': 1, 'mc.kasse': ANZAHLUNG[o.id] + 41 } : { 'mc.stufe': ab, 'mc.stufeWahl': ab }); await p.click('#k-allein'); await halle(p);
+    if (zahlt) await anzahlen(p, o); else { const b = await p.evaluate(() => M.stand.z.bezahlt); if (b.join() !== orteBis(ab).join()) throw new Error(`${o.name}: Ein alter Spielstand auf Stufe ${ab} hat nicht alles bis hierher bezahlt, sondern ${b.join(', ')}`); }
+    if (o.probe) { await p.evaluate((id) => M.netz.sende({ t: 'ziel', ort: id, abend: 1 }), o.id); await bis(p.waitForFunction((id) => M.stand.z.ziel === id, o.id, { timeout: 15000 }), `${o.name}: Der Versuch lässt sich nicht wählen`); } await losfahren(p); await imAbend(p); const v = await lage(p), dort = v.ort === o.id && v.bild === o.id; pruefe(dort, `${o.name}: Der Einsatz beginnt dort, wenn man ${o.probe ? 'den Versuch' : 'die Stufe ' + ab} wählt` + (dort ? '' : ` Regeln: ${v.ort}, Bild: ${v.bild}`));
     const geht = await p.waitForFunction(([t, n]) => M.stand.z.t > t + 0.5 && M.welt.r.info.render.frame > n + 6, [v.t, v.bilder], { timeout: 30000 }).then(() => true, () => false); pruefe(geht, `${o.name}: Die Zeit läuft und es wird gezeichnet`);
     const wunsch = regeln(o.id).wuensche ? Object.keys(datenVon(o.id).WUENSCHE).at(-1) : null; await p.evaluate((w) => { const K = M.netz.kueche; if (K.z.karte[0]) K.album.push({ teller: { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] }, gericht: K.z.karte[0], gast: 'Probe', note: 4, makel: [], wunsch: w, erfuellt: true }); K.beenden(false); }, wunsch);
     const zeitung = await bis(p.waitForFunction(() => { const f = document.getElementById('fenster'); return f && !f.hidden && !!f.querySelector('.zeitung'); }, null, { timeout: 60000 }), `${o.name}: Die Zeitung erscheint nicht`).then(() => true, async (e) => { throw new Error(e.message + ' ' + (await p.evaluate(() => JSON.stringify({ phase: M.stand.z.phase, ende: !!M.stand.z.ende, fenster: !document.getElementById('fenster').hidden, inhalt: document.getElementById('fenster').textContent.slice(0, 80), bilder: M.welt.r.info.render.frame, t: Math.round(M.stand.z.t) })).catch(() => '(die Seite antwortet nicht)')) + (fehler.length ? ' Fehler auf der Seite: ' + fehler.slice(-3).join(' | ') : ' (keine Fehler auf der Seite)')); }); pruefe(zeitung, `${o.name}: Am Schluss erscheint die Zeitung` + (wunsch ? ` (mit dem Wunsch «${datenVon(o.id).WUENSCHE[wunsch].kurz}» im Album)` : ''));
+    if (zahlt) { const t = await p.evaluate(() => document.querySelector('.zeitung .az-kasse')?.textContent || ''), Z = ALLE[2][0]; pruefe(t.includes(Z.name) && t.includes('In der Kasse'), `${o.name}: Die Zeitung rechnet vor, was bis «${Z.name}» noch fehlt` + (t.includes(Z.name) ? '' : `: «${t}»`)); }
     pruefe(!fehler.length, `${o.name}: keine Fehler auf der Seite`); await p.context().close();
   }
 

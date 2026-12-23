@@ -48,6 +48,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `… /huette.js` | Berghütte: alle Regeln, die nur dort gelten (Holzofen, Glocke, Gondel, Ei, Fondue, klebriger Käse), als `HUETTE_REGELN` für die `Kueche`; dazu `huetteAktionen` und `huetteAufgaben` |
 | `… /fahrt.js` | Speisewagen: alle Regeln der Fahrt (Fahrplan mit Halten, Kurven, Tunnel, Kondukteur; Suppe mit Pegel, Torte, Kaffee aus der Kanne). Die `Kueche` ruft sie nur an Orten mit `daten.FAHRT` |
 | `… /lager.js` | Lagerhalle: alles, was vor der Schicht gilt (kaufen, laden, bereit sein, abfahren), dazu `einsatz` (welcher Abend als Nächstes kommt) und `lagerHinweis`. Die `Kueche` ruft es nur in der Halle (`daten.LAGER`) |
+| `… /anzahlung.js` | Anzahlungen: Jeder Ort der Laufbahn kostet Geld aus der Kasse (`ANZAHLUNG`, `WIRTE` in `daten.js`). `z.bezahlt`: die Orte, die euch gehören, `sparziel(z)`: worauf gespart wird, `danach(z)`: wohin es nach der Schicht geht |
 | `… /wuensche.js` | Sonderwünsche der Gäste (Turm, Herz, Monogramm …): ob der Teller sie erfüllt, und das Rezept einer Bestellung (`rezept(g)`) |
 | `… /hinweis.js` | was als Nächstes sinnvoll ist (goldener Pfeil); danach spielen auch die Blechköche in den Prüfungen |
 | `… /grundriss.js` | wo alles steht, Hindernisse, Schwingtür und Eingang (im Finale ist die Tür in der Küche oben im Bild, im Saal unten; an der Raststätte sitzt sie in der Seitenwand neben der Durchreiche: `quer`). Je Ort ein Plan: `amOrt(id)` schaltet um, `PLAN`, `RAUM`, `STATIONEN` … zeigen auf den Ort, der gerade gilt |
@@ -59,6 +60,7 @@ Kein Godot mehr. JavaScript-Module, Three.js fürs Bild, Rapier für die Physik,
 | `src/spiel/orte/hochzeit/dinge.js`, `minis.js` | Modelle (Goldtablett, Häppchen, Tortenstöcke, Rosen, Rolltisch) und die drei Minispiele der Hochzeit (belegen, Torte bauen, anschneiden) |
 | `src/spiel/orte/zug/dinge.js`, `minis.js` | Modelle (Kanne, Wärmeplatte, Torte, Glasglocke, Tasse) und die zwei Minispiele des Speisewagens (Torte schneiden, Kaffee einschenken). Die Landschaft, die vorbeizieht, steht in `buehne.js` |
 | `src/spiel/halle.js` | die Anzeige in der Lagerhalle: nächster Einsatz, Kasse, Mannschaft, Ladeliste (Taste L) und Einsatztafel |
+| `src/spiel/anzahlung.js` | was man davon sieht: Balken, Zettel des Verpächters, Stempel, Kassenzeile der Zeitung, Streifen in der Uhr (Klassen `az-` in `spiel.css`) |
 | `src/spiel/orte/lager/` | was sich in der Halle ändert. `buehne.js`: Geräte im Regal und auf dem Wagen, Preise, Postkarten, Lampen; `blatt.js`: alles Gedruckte auf einer Leinwand und in einem Netz; `umrisse.js`: Umrisse der Geräte, die es noch nicht gibt |
 | `src/spiel/orte/<id>/figuren.js` | die Figuren der Gäste eines Orts: **gehört dem zweiten Agenten**, wie `figuren.js` und die Stimmen in `ton.js` |
 | `src/spiel/` | der Browserteil: Bild, Figuren, Minispiele, Oberfläche, Ton |

@@ -273,7 +273,7 @@ test('Ochsen: Der Hinweis führt zum Zapfhahn und an den Stammtisch, und aus der
 });
 
 test('Ochsen: Nach dem dritten Abend geht die Laufbahn weiter, und die Zeitung kündigt an, was morgen kommt', () => {
-  const dann = naechsteStufe(9), wo = stufe(dann); assert.ok(dann > 9 && ORTE[wo.ort].gebaut); const { k, z } = ochsen(1, 3); k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.ende.weiter, wo.ort);
+  const dann = naechsteStufe(9), wo = stufe(dann); assert.ok(dann > 9 && ORTE[wo.ort].gebaut); const { k, z } = ochsen(1, 3); k.ausstatten({ bezahlt: [wo.ort] }); k.beenden(false); assert.equal(z.phase, 'ende'); assert.equal(z.ende.weiter, wo.ort);
   assert.ok(ORTE.ochsen.morgen[2] && ORTE.ochsen.morgen[3], 'was am zweiten und dritten Abend neu ist, steht in der Zeitung des Vorabends'); assert.ok(ORTE.ochsen.ankunft && ORTE.ochsen.kniff);
 });
 

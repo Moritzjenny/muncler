@@ -196,8 +196,8 @@ export const KARTE = { gross: [0, 3, 4, 5], einfach: 2 };
 // Geräte kauft man nach dem Abend mit dem verdienten Geld (z.kasse, z.besitz). Jedes nimmt einen Handgriff ab und hat eine Macke.
 // Ein Gericht mit «braucht» kommt erst auf die Karte, wenn das Gerät in der Küche steht.
 export const GERAETE = {
-  hobel: { name: 'Trüffelhobel', preis: 180, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
   kiste: { name: 'Hummerkiste', preis: 240, text: 'Ein Hummer, lebend. Auf den Teller damit: Er frisst ihn leer, und je weniger noch daliegt, desto teurer ist es.', macke: 'Ist der Teller leer, zahlt keiner mehr. Und er zwickt.' },
+  hobel: { name: 'Trüffelhobel', preis: 180, text: 'Hängt über dem Herd. Was schwarz ist, heisst jetzt Trüffel, und je schwärzer, desto teurer.', macke: 'Kurz vor dem besten Preis brennt es.' },
   wecker: { name: 'Küchenwecker', preis: 120, text: 'Klingelt, sobald in einer Pfanne etwas gewendet werden oder heraus muss. Man hört ihn bis in den Saal.', macke: 'Er klingelt wirklich JEDES Mal.' },
   spender: { name: 'Saucenspender', preis: 220, text: 'Beim Anrichten: ein Druck auf die Pumpe, eine saubere Portion Sauce.', macke: 'Wer zweimal drückt, wischt danach den Boden.' },
   schneider: { name: 'Schneidemaschine', preis: 380, text: 'Gemüse hinein, acht saubere Scheiben heraus. Ganz ohne Messer.', macke: 'Sie schneidet alles, was man hineinlegt. Auch das Steak.', bringt: 'carpaccio' },
@@ -374,6 +374,20 @@ export const TITEL = {
 export const KAFFEE = {
   dauer: 6, nehmen: 0.3, gut: [0.75, 1.15], ueber: 1.6, chance: [0, 0.3, 0.4, 0.45, 0.5], preis: 4, trinkgeld: 3, geduld: 25, durstig: 3, wach: 20, tempo: 1.3, zittern: 0.55,      // tempo, zittern: so viel schneller geht, wer selbst einen trinkt, und so stark zittert die Hand (1 = wie bei «Fünf Espresso»)
   sagt: { bestellt: ['Und einen Kaffee!', 'Dazu einen Kaffee, schwarz.', 'Und Kaffee. Viel Kaffee.'], gut: ['Der weckt Tote!', 'So muss Kaffee!', 'Merci, den brauch ich.'], knapp: ['Ist das ein Espresso?', 'Halb leer. Oder halb voll?'], voll: ['Randvoll! Den trag ich wie ein rohes Ei.', 'Hoppla, der schwappt.'], durstig: ['Und mein Kaffee?', 'Ohne Kaffee fahr ich in den Graben.'] },
+};
+
+// ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------
+// Jeder Ort der Laufbahn ausser der Raststätte gehört noch jemandem, und der will Geld sehen: Franken aus der gemeinsamen Kasse, bezahlt wird in der Lagerhalle (anzahlung.js)
+export const ANZAHLUNG = { chilbi: 300, mensa: 700, ochsen: 1400, huette: 2500, hochzeit: 4000, zug: 6000, cuisine: 10000 };
+/** Wem der Ort bis dahin gehört. figur: sein Gesicht (figuren.js), will: steht auf dem Zettel an der Postkarte, danke: sagt er, sobald bezahlt ist, der: der Ort mit Artikel, für ganze Sätze, kurz: wo der Platz knapp ist (in der Uhr) */
+export const WIRTE = {
+  chilbi: { der: 'die Chilbi', name: 'Tuba-Toni', figur: 'tubist', will: 'Den Wurstwagen gibt es zum Preis einer neuen Tuba. In der alten steckt seit Samstag eine Bratwurst.', danke: 'Die neue Tuba ist bestellt! Die alte bekommt ihr dazu. Samt Wurst.' },
+  mensa: { der: 'die Mensa', name: 'Abwart Hugentobler', figur: 'abwart', will: 'Kaution für die drei Kessel. Beim letzten Küchenteam waren es am Schluss noch zwei.', danke: 'Drei Kessel, drei Deckel. Ich habe sie gezählt, nummeriert und fotografiert.' },
+  ochsen: { der: 'der Goldene Ochsen', kurz: 'Ochsen', name: 'Mutter Brechbühl', figur: 'stammkundin', will: 'Die Küche bekommt ihr, sobald der Bierdeckel meines Sohnes bezahlt ist. Er läuft seit 1987.', danke: 'Der Deckel ist bezahlt! Mein Sohn hat zur Feier gleich einen neuen angefangen.' },
+  huette: { der: 'die Berghütte', name: 'Trumpf-Rösli', figur: 'jasserin', will: 'Die Hütte habe ich beim Jassen gewonnen. Den Schlüssel gebe ich euch. Über das Schloss reden wir noch.', danke: 'Da ist der Schlüssel. Wenn er klemmt: Ich bin immer durchs Fenster.' },
+  hochzeit: { der: 'die Hochzeit am See', kurz: 'Hochzeit', name: 'Brautmutter Rosmarie', figur: 'brautmutter', will: 'Kaution auf die Torte, und zwar bar. Handschlag nehme ich keinen, ich habe eure Hände gesehen.', danke: 'Es stimmt, ich habe zweimal gezählt. Und jetzt: Hände waschen. Alle.' },
+  zug: { der: 'der Speisewagen', name: 'Kondukteur Pünktli', figur: 'kondukteur', will: 'Ein Kollektivbillett samt Küche. Ein Retourbillett hat noch niemand verlangt.', danke: 'Billett geknipst. Einsteigen, Türen schliessen, Suppe festhalten.' },
+  cuisine: { der: 'die Muncler Cuisine', kurz: 'Cuisine', name: 'Amalie Muncler', figur: 'reisende', will: 'Der Lohn, den der alte Küchenstab nie bekam. Dafür gehören euch die Schürzen. Die meisten sind gewaschen.', danke: 'Das Haus gehört euch. Der Schlüssel liegt unter der goldenen Ente. Sie beisst.' },
 };
 
 // ---------- Die Zeitung am Morgen danach ----------

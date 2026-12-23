@@ -59,11 +59,12 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 - Was ein Abend einbringt, kommt am Schluss in die **Kasse** (`z.kasse`), auch wenn der Abend mit 0 Sternen endet. Sie bleibt im Browser
   gespeichert.
 - **Gekauft wird in der Lagerhalle**, vor jeder Schicht, jedes Gerät einmal. Danach steht es für immer in seinem Fach.
-- **In die Küche kommt nur, was auf dem Wagen steht:** zwei Geräte, im Finale drei. Die Gerichte, die ein Gerät bringt, kommen nur auf die
+- **In die Küche kommt nur, was auf dem Wagen steht:** höchstens drei Geräte, an jedem Ort. Die Gerichte, die ein Gerät bringt, kommen nur auf die
   Karte, wenn es dabei ist.
 - **Die Küche gehört dem, der sie aufmacht:** Wer allein spielt oder die Küche für Freunde öffnet, bringt Kasse und Geräte mit. Wer
   dazukommt, bringt seine Geräte mit (nicht mitten im Abend), aber nicht sein Geld. Was in einer fremden Halle steht, nimmt jeder
-  als eigenes Gerät mit nach Hause; die Kasse behält der Gastgeber.
+  als eigenes Gerät mit nach Hause; die Kasse behält der Gastgeber. Auch die bezahlten Orte (siehe
+  Anzahlungen) sind die des Gastgebers, und wer mitspielt, nimmt sie mit nach Hause.
 
 | Gerät | Preis | Was es tut | Macke |
 |---|---|---|---|
@@ -76,6 +77,36 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 Fritteuse und Schneidemaschine stehen links neben dem Herd. In der Sicht von oben schwebt über ihnen ein Meldelicht (orange: läuft,
 grün: fertig, rot blinkend: gleich schwarz), und der Knopf der Fritteuse sagt, wie weit es ist. Zahlen: `GERAETE`, `GERAET` in `daten.js`.
 
+## Anzahlungen: Der nächste Ort kostet Geld
+
+Dafür ist das Geld da: Jeder Ort ausser der Raststätte will eine Anzahlung aus der gemeinsamen Kasse, und erst dann geht es dorthin weiter.
+Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerichte bringt, ist schneller dort.
+
+| Ort | Anzahlung | Bei wem |
+|---|---|---|
+| Letzte Ausfahrt | gehört euch schon | |
+| Chilbi | 300 | Tuba-Toni |
+| Mensa | 700 | Abwart Hugentobler |
+| Goldener Ochsen | 1'400 | Mutter Brechbühl |
+| Berghütte | 2'500 | Trumpf-Rösli |
+| Hochzeit am See | 4'000 | Brautmutter Rosmarie |
+| Speisewagen | 6'000 | Kondukteur Pünktli |
+| Muncler Cuisine | 10'000 | Amalie Muncler |
+
+- **Bezahlt wird in der Lagerhalle,** mit dem goldenen Knopf links oben (Taste `B`), an der Einsatztafel oder auf dem Zettel an der Postkarte.
+  Danach hängt der erste Abend an diesem Ort als nächster Einsatz da. Jeder in der Halle darf zahlen, solange der Wagen nicht abfährt.
+- **Die Reihenfolge ist frei:** Wer genug hat, darf einen Ort überspringen und ihn später nachholen.
+- **Nicht bezahlt? Dann bleibt man.** Der letzte Abend eines Orts kommt wieder, und der Abend zählt weiter («Schicht 3»). Wer früher zahlen kann, zieht
+  früher weiter, auch schon nach der ersten Schicht.
+- **Was man sieht:** links oben in der Halle, wie viel noch fehlt, während der Schicht ein Streifen unten in der Uhr (Kasse und heutige Einnahmen
+  zusammen, reicht es zum ersten Mal, sagt es eine Meldung), in der Zeitung, was heute dazukam. Gespart wird auf den billigsten Ort, der noch fehlt.
+- **Bezahlt ist bezahlt:** Der Browser merkt sich die Orte (`mc.bezahlt`). Wer in einer fremden Küche mitspielt, verliert nie etwas und nimmt mit, was
+  dort bezahlt ist. Bei Spielständen von früher gilt alles bis zum erspielten Ort als bezahlt.
+- **Der goldene Pfeil** führt zur Tafel, sobald das Geld reicht, aber erst nach dem Laden und nie, solange ein Gerät fehlt, das passt und weniger
+  kostet als der Ort. Steht der erste Abend an einem neuen Ort bevor, drängt er nicht schon zum übernächsten.
+
+Preise und Verpächter: `ANZAHLUNG` und `WIRTE` in `daten.js`, Regeln: `src/gemeinsam/anzahlung.js`.
+
 ## Die Lagerhalle
 
 Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `src/gemeinsam/lager.js`, Zahlen: `LAGER` in
@@ -83,7 +114,7 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
 
 - **Kaufen:** am Fach eines Geräts oder an der roten Theke, aus der gemeinsamen Kasse. Zwei Fächer liegen übereinander: Wer hinunterschaut,
   meint das untere. Zwölf Fächer haben einen Namen, fünf davon gibt es schon zu kaufen.
-- **Laden:** ein Gerät nehmen und auf den gelben Wagen vor dem Tor stellen, **zwei Plätze, ins Finale drei**. Ist der Platz besetzt, tauscht man.
+- **Laden:** ein Gerät nehmen und auf den gelben Wagen vor dem Tor stellen, **drei Plätze**, egal, wohin es geht. Ist der Platz besetzt, tauscht man.
   Geworfen gilt auch: Was auf dem Wagen oder im Lieferwagen landet, ist geladen. Ein Kollege mit freien Händen fängt es, den Geschirrspüler
   fängt niemand. Kaputt geht nichts, aber der Saucenspender spuckt, wenn er zu Boden fällt.
 - **Was passt,** hängt vom nächsten Einsatz ab (`regeln.laden` des Orts): Raststätte Küchenwecker und Saucenspender, Chilbi, Ochsen und
@@ -92,8 +123,8 @@ Hier wartet die Mannschaft vor jeder Schicht, allein und mit Freunden (Regeln: `
 - **Zurückholen:** Was auf dem Wagen steht oder irgendwo am Boden liegt, holt man an seinem Fach zurück. Nur was ein Kollege in den Händen
   hat oder was gerade fliegt, bekommt man so nicht.
 - **Die Ladeliste** (Taste `L`, Knopf links oben oder die Theke) kann dasselbe ohne Laufen: kaufen, mitnehmen, zurücklegen.
-- **Die Einsatztafel** zeigt acht Postkarten: wo man schon war und den nächsten Einsatz. Dahinter hängt ein «?». Wer eine wählt, ändert den Einsatz für alle,
-  und wer schon bereit war, muss neu zusagen.
+- **Die Einsatztafel** zeigt acht Postkarten. Was euch gehört, trägt den Stempel «Gehört uns». Am Rest klebt der Zettel des Verpächters mit dem Preis, und an der
+  Tafel in der Halle hängt ein Preisschild. Wer einen Einsatz wählt oder einen Ort anzahlt, ändert ihn für alle, und wer schon bereit war, muss neu zusagen.
 - **Losfahren:** Wer auf der Rampe oder im Lieferwagen steht (auch liegend oder getragen), ist bereit, ebenso wer «Ich bin bereit» drückt
   (Eingabetaste). Sind es alle, zählt es **drei Sekunden** herunter. Steigt einer aus, steht der Wagen wieder. Reisst jemandem
   die Verbindung ab, wartet der Wagen **10 Sekunden** auf ihn, dann fährt er ohne ihn. Holt
@@ -144,7 +175,7 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
 mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier»). Es gibt 23, und jeder Browser sammelt
 die eigenen. Dazu steht da, was morgen neu ist, was in der Kasse liegt und welches Gerät dafür zu haben
-ist. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
+ist. Dazu rechnet sie vor, was bis zum nächsten Ort noch fehlt. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
 
 ## Wege und Knöpfe
 
@@ -355,11 +386,12 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 ## Die Laufbahn und ihre Orte
 
 - **Stufe:** `z.stufe` zählt die Abende über alle Orte (Leiter und Geschichte: `docs/ORTE.md`). Wer neu ist, beginnt auf Stufe 1 an der
-  Raststätte. Nach dem letzten Abend eines Orts sagt die Zeitung, warum es weitergeht, und an der Einsatztafel der Halle
-  hängt der nächste Ort. Orte, die noch nicht gebaut sind, werden übersprungen. Stufe 0 ist das freie Spiel (ohne Laufbahn, immer am selben Ort).
+  Raststätte. **An den nächsten Ort geht es erst, wenn er bezahlt ist** (siehe Anzahlungen): Bis dahin wiederholt sich der letzte Abend, `z.abend` zählt weiter.
+  Reicht das Geld, sagt die Zeitung, warum es weitergeht. Orte, die noch nicht gebaut sind, werden übersprungen. Stufe 0 ist das freie Spiel (ohne Laufbahn,
+  immer am selben Ort).
 - **Null Sterne:** Das Lokal wird geschlossen, und derselbe Abend kommt noch einmal.
-- **Auf der Startseite** («Wo geht es weiter?») und an der Einsatztafel lässt sich jede schon erreichte Stufe wählen (solange gebaut wird: jeder
-  gebaute Ort, siehe `docs/ORTE.md`). Wer dazukommt, spielt dort mit.
+- **Auf der Startseite** («Wo geht es weiter?») und an der Einsatztafel lässt sich jede schon erreichte Stufe an einem bezahlten Ort wählen (solange gebaut
+  wird: jeder gebaute Ort, auch unbezahlt, siehe `docs/ORTE.md`). Wer dazukommt, spielt dort mit.
 - **Kasse und Geräte** reisen mit. Ein gekauftes Gerät kommt aber nur an Orte mit, an denen es einen Platz hat (`regeln.laden`).
 - **Je Ort umschaltbar** (`regeln` in der Datei des Orts): wie das Essen zum Gast kommt (`ausgabe`), Überraschungskarten, Wein oder ein
   anderes Getränk, Hummer, Küchenbesichtigung, Kritiker, Sonderwünsche. Zahlen und Sprüche legt `daten` über die aus `daten.js`.

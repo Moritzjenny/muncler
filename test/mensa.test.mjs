@@ -212,7 +212,7 @@ test('Mensa: Auch Anfänger bringen beide Mittage zu Ende, und die Mensa bleibt 
 });
 
 test('Laufbahn: Von der Chilbi geht es in die Mensa und von dort weiter; die Zeitung weiss, wohin', () => {
-  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.einstellen({ stufe: ERSTE - 1 }); k.los([]); assert.equal(z.ort, 'chilbi'); k.beenden(false); assert.equal(z.ende.weiter, 'mensa');
+  const aus = [], k = new Kueche({ r: zufall(8), senden: (an, m) => aus.push(m) }), z = k.z; k.beitreten('a', 'A', 0); k.ausstatten({ bezahlt: ['mensa', stufe(naechsteStufe(ERSTE + 1)).ort] }); k.einstellen({ stufe: ERSTE - 1 }); k.los([]); assert.equal(z.ort, 'chilbi'); k.beenden(false); assert.equal(z.ende.weiter, 'mensa');
   aus.length = 0; k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe, z.phase], ['mensa', 1, ERSTE, 'abend']); assert.ok(aus.some((m) => m.t === 'alles' && m.z.ort === 'mensa'), 'alle erfahren vom Umzug'); assert.ok(z.gef.kessel1 && z.gef.schale1 && !z.gef.pfanne1, 'in der Mensa stehen Kessel statt Pfannen');
   k.beenden(false); assert.equal(z.ende.weiter, null, 'noch ein Mittag am selben Ort'); k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend, z.stufe], ['mensa', 2, ERSTE + 1]);
   k.beenden(false); const dann = stufe(naechsteStufe(ERSTE + 1)); assert.equal(z.ende.weiter, dann.ort); k.befehl('a', { t: 'start' }); assert.equal(z.ort, dann.ort); assert.ok(!z.gef.kessel1, 'nach der Mensa sind die Kessel weg');

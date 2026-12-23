@@ -15,8 +15,8 @@ const zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, lauf = 
 const frei = (raum, x, z, r) => { const p = freihalten(raum, { x, z }, r); return Math.hypot(p.x - x, p.z - z) < 0.01; };
 const ALLE = Object.keys(GERAETE), F1 = LEITER.slice(0, -1).reduce((a, o) => a + o.abende, 0) + 1;      // F1: die Stufe des ersten Abends im Fünfsternhaus
 /** Eine Mannschaft in der Halle. wo: der nächste Einsatz, besitz und wagen: was sie hat und zuletzt dabeihatte */
-function halle({ n = 1, wo = { stufe: 1 }, besitz = [], wagen = [], kasse = 0, samen = 11 } = {}) {
-  const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push({ ...m, an }) }); k.inDieHalle(wo); k.ausstatten({ kasse, besitz, wagen }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.z.boden = {};
+function halle({ n = 1, wo = { stufe: 1 }, besitz = [], wagen = [], kasse = 0, bezahlt = [], samen = 11 } = {}) {
+  const aus = [], k = new Kueche({ r: zufall(samen), senden: (an, m) => aus.push({ ...m, an }) }); k.inDieHalle(wo); k.ausstatten({ kasse, besitz, wagen, bezahlt }); for (let i = 0; i < n; i++) k.beitreten('abcd'[i], 'Koch ' + i, i); k.z.boden = {};
   return { k, z: k.z, a: k.z.sp.a, b: k.z.sp.b, c: k.z.sp.c, d: k.z.sp.d, aus, e: (was) => aus.filter((m) => m.t === 'e' && m.e === was) };
 }
 /** Stellt jemanden vor eine Station: dorthin, wo man wirklich stehen kann */
@@ -71,9 +71,9 @@ test('Laden: nehmen, aufladen, tauschen, zurück ins Fach', () => {
   tu(k, a, 'regal2', 'nehmen:spender'); assert.deepEqual(texte(k, a, 'platz2'), ['Gegen Küchenwecker tauschen']); tu(k, a, 'platz2', 'tauschen'); assert.deepEqual([a.hand.was, z.lager], ['wecker', { wecker: 'weg', spender: 1 }]);
   tu(k, a, 'regal1', 'zurueck:wecker'); assert.deepEqual([a.hand, z.lager.wecker], [null, 'fach']); assert.deepEqual(texte(k, a, 'platz2'), ['Saucenspender nehmen']); tu(k, a, 'platz2', 'nehmen'); assert.deepEqual([a.hand.was, z.lager.spender], ['spender', 'weg']);
 });
-test('Laden: Zwei Plätze, im Fünfsternhaus drei; was am Ziel keinen Platz hat, bleibt da', () => {
-  for (const o of LEITER) assert.equal(plaetze(o.id), o.id === FINALE ? 3 : 2);
-  const r = halle({ besitz: ALLE }); assert.deepEqual(ALLE.filter((g) => passtHin(r.z, g)), regeln('ausfahrt').laden); tu(r.k, r.a, 'regal2', 'nehmen:fritteuse'); assert.deepEqual(texte(r.k, r.a, 'platz1'), ['Heute kein Platz in dieser Küche']); tu(r.k, r.a, 'platz1', 'nein'); assert.equal(r.a.hand.was, 'fritteuse'); assert.equal(r.e('passtNicht').at(-1).geraet, 'fritteuse'); assert.deepEqual(texte(r.k, r.a, 'platz3'), [], 'der dritte Platz ist abgedeckt');
+test('Laden: Überall drei Plätze; was am Ziel keinen Platz hat, bleibt da', () => {
+  for (const o of LEITER) assert.equal(plaetze(o.id), 3, o.id);
+  const r = halle({ besitz: ALLE }); assert.deepEqual(ALLE.filter((g) => passtHin(r.z, g)), regeln('ausfahrt').laden); tu(r.k, r.a, 'regal2', 'nehmen:fritteuse'); assert.deepEqual(texte(r.k, r.a, 'platz1'), ['Heute kein Platz in dieser Küche']); tu(r.k, r.a, 'platz1', 'nein'); assert.equal(r.a.hand.was, 'fritteuse'); assert.equal(r.e('passtNicht').at(-1).geraet, 'fritteuse'); assert.deepEqual(texte(r.k, r.a, 'platz3'), ['Heute kein Platz in dieser Küche'], 'der dritte Platz ist offen wie die andern');
   const f = halle({ besitz: ALLE, wo: { stufe: F1 } }); assert.equal(f.z.ziel, FINALE); for (const [i, g] of ['fritteuse', 'schneider', 'spueler'].entries()) { tu(f.k, f.a, FACHSTATION(g), 'nehmen:' + g); tu(f.k, f.a, 'platz' + (i + 1), 'laden'); } assert.deepEqual(geladen(f.z), ['fritteuse', 'schneider', 'spueler']); assert.equal(freierPlatz(f.z), -1);
 });
 test('Laden: Was auf dem Wagen steht oder am Boden liegt, holt man am Fach zurück; was ein Kollege trägt, nicht', () => {
@@ -188,10 +188,11 @@ test('Auf der Karte steht nur, was die mitgebrachten Geräte können', () => {
 test('Nach der Zeitung zurück in die Halle: Der nächste Einsatz hängt an der Tafel, nach einem Skandal derselbe noch einmal', () => {
   const { k, z, e } = halle({ kasse: 50, besitz: ['wecker'], wagen: ['wecker'] }); k.befehl('a', { t: 'start' }); k.befehl('a', { t: 'halle' }); assert.equal(z.phase, 'abend', 'mitten im Abend geht niemand heim'); z.geld = 90; k.beenden(true); assert.equal(z.kasse, 140); k.befehl('a', { t: 'halle' }); assert.deepEqual([z.ort, z.phase, z.ziel, z.stufe, z.ende], [HALLE, 'warten', 'ausfahrt', 1, undefined]); assert.equal(z.lager.wecker, 0);
   tu(k, z.sp.a, 'regal1', 'heim:wecker'); k.befehl('a', { t: 'start' }); assert.deepEqual(z.dabei, []); k.beenden(false); k.befehl('a', { t: 'halle' }); assert.deepEqual([z.ziel, z.stufe, z.abend], ['ausfahrt', 2, 2]); assert.equal(z.lager.wecker, 'fach', 'was man abgeladen hat, bleibt abgeladen');
-  k.befehl('a', { t: 'start' }); k.beenden(false); k.befehl('a', { t: 'halle' }); const s = stufe(naechsteStufe(2)); assert.deepEqual([z.ziel, z.abend], [s.ort, s.abend]); assert.equal(e('start').length, 3);
+  k.befehl('a', { t: 'start' }); k.beenden(false); k.befehl('a', { t: 'halle' }); assert.deepEqual([z.ziel, z.stufe, z.abend], ['ausfahrt', 2, 3], 'der nächste Ort ist noch nicht bezahlt: Man bleibt');
+  const s = stufe(naechsteStufe(2)); k.ausstatten({ bezahlt: [s.ort] }); k.befehl('a', { t: 'start' }); assert.deepEqual([z.ort, z.abend], ['ausfahrt', 3]); k.beenden(false); k.befehl('a', { t: 'halle' }); assert.deepEqual([z.ziel, z.abend], [s.ort, s.abend]); assert.equal(e('start').length, 4);
 });
 test('Was unterwegs keinen Platz hatte, ist nicht abgewählt', () => {
-  const vorChilbi = LEITER[0].abende, { k, z } = halle({ besitz: ['wecker', 'spender'], wagen: ['spender', 'wecker'], wo: { stufe: vorChilbi } }); assert.deepEqual(geladen(z).sort(), ['spender', 'wecker']); k.befehl('a', { t: 'start' }); k.beenden(false); k.befehl('a', { t: 'halle' }); assert.equal(z.ziel, 'chilbi'); assert.deepEqual(geladen(z), regeln('chilbi').laden.filter((g) => ['wecker', 'spender'].includes(g)));
+  const vorChilbi = LEITER[0].abende, { k, z } = halle({ besitz: ['wecker', 'spender'], wagen: ['spender', 'wecker'], wo: { stufe: vorChilbi }, bezahlt: ['chilbi'] }); assert.deepEqual(geladen(z).sort(), ['spender', 'wecker']); k.befehl('a', { t: 'start' }); k.beenden(false); k.befehl('a', { t: 'halle' }); assert.equal(z.ziel, 'chilbi'); assert.deepEqual(geladen(z), regeln('chilbi').laden.filter((g) => ['wecker', 'spender'].includes(g)));
   k.befehl('a', { t: 'start' }); k.beenden(true); k.befehl('a', { t: 'ziel', stufe: 1 }); k.befehl('a', { t: 'halle' }); k.befehl('a', { t: 'ziel', stufe: 1 }); assert.deepEqual(geladen(z).sort(), ['spender', 'wecker'], 'an der Raststätte steht der Spender wieder auf dem Wagen');
 });
 test('Im Finale kommen nach der Abfahrt zuerst die drei Karten, und die Geräte sind auch danach noch da', () => {
@@ -213,8 +214,8 @@ test('Unsinnige Nachrichten bringen die Halle nicht durcheinander', () => {
 
 // ---------- Eine Schicht mit allem Drum und Dran ----------
 for (const n of [1, 2, 4]) test(`Der Blechkoch in der Halle (${n}): Er kauft ein, belädt den Wagen und steigt ein, dann fährt der Wagen`, () => {
-  const { k, z, e } = halle({ n, besitz: ['spueler'], kasse: 420, samen: 9 + n }), l = Object.keys(z.sp).map((id) => new Roboter(k, id)); let t = 0; for (; t < 60 && z.phase === 'warten'; t += 1 / 30) { for (const r of l) r.schritt(1 / 30); k.schritt(1 / 30); }
-  assert.equal(z.phase, 'abend', `nach ${t.toFixed(0)} s noch in der Halle: ${l.map((r) => r.log.join(', ')).join(' | ')}`); assert.equal(z.ort, 'ausfahrt'); assert.equal(e('gekauft').length >= 1, true); assert.equal(z.dabei.length, plaetze('ausfahrt'), 'der Wagen ist voll: ' + z.dabei); assert.ok(t < 45, `${t.toFixed(0)} s`);
+  const { k, z, e } = halle({ n, besitz: ['spueler'], kasse: 700, samen: 9 + n }), l = Object.keys(z.sp).map((id) => new Roboter(k, id)); let t = 0; for (; t < 60 && z.phase === 'warten'; t += 1 / 30) { for (const r of l) r.schritt(1 / 30); k.schritt(1 / 30); }
+  assert.equal(z.phase, 'abend', `nach ${t.toFixed(0)} s noch in der Halle: ${l.map((r) => r.log.join(', ')).join(' | ')}`); assert.equal(z.ort, 'ausfahrt'); assert.equal(e('gekauft').length >= 1, true); assert.equal(z.dabei.length, Math.min(plaetze('ausfahrt'), regeln('ausfahrt').laden.length), 'der Wagen ist voll: ' + z.dabei); assert.ok(t < 45, `${t.toFixed(0)} s`);
 });
 test('Der Blechkoch: Halle, ganze Schicht, Zeitung, Halle, nächste Schicht', () => {
   const { k, z } = halle({ besitz: ['wecker', 'spender'], wagen: ['wecker', 'spender'], samen: 5 }); k.befehl('a', { t: 'start' }); const r = new Roboter(k, 'a', { kennt: true }); for (let i = 0; i < 30 * 700 && z.phase === 'abend'; i++) { r.schritt(1 / 30); k.schritt(1 / 30); } assert.equal(z.phase, 'ende'); assert.ok(z.ende.bedient >= 1, `${z.ende.bedient} bedient`);

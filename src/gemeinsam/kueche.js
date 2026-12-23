@@ -7,12 +7,13 @@ import * as BASIS from './daten.js';
 import { makel, nenne } from './sicht.js';
 import { aktionen, abstand, ortVon, MAX_TEILE, hatGeraet, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierArt, unfug } from './aktionen.js';
 import { bratStand, istGar } from './hinweis.js';
-import { FINALE, ORTE, gaesteVon, regeln, datenVon, gerichteVon, stufe, naechsteStufe } from './orte/index.js';
+import { FINALE, ORTE, gaesteVon, regeln, datenVon, gerichteVon } from './orte/index.js';
 import { HUETTE_REGELN, HUETTE_BEFEHLE } from './huette.js';
 import { festAufraeumen, festBefehl, festTun, festFallen, festSchritt } from './fest.js';
 import { fahrtAufraeumen, fahrtBefehl, fahrtTun, fahrtSchritt } from './fahrt.js';
 import { feilAuf, feilTun, feilSchritt, feilWelt, feilAntwort, feilAufraeumen, verkauft } from './feilschen.js';
 import { luxusTun, luxusSchritt, luxusMakel, luxusMal, luxusFliegt, luxusAufraeumen } from './luxus.js';
+import { danach, eigene } from './anzahlung.js';
 import { HALLE, einsatz, lagerAufraeumen, lagerBefehl, lagerTun, lagerSchritt, insLager, hallenwand, geraetFliegt, geraetFaellt } from './lager.js';
 
 // Zahlen, Texte und Regeln des Orts, an dem die Küche steht, die gerade rechnet (umgestellt wird ganz unten, vor jeder Methode)
@@ -58,6 +59,7 @@ export class Kueche {
     this.neuGekauft = []; this.neuDa = []; this.letzte = [];
     amOrt(FINALE); D = datenVon(FINALE); REGEL = regeln(FINALE);      // stufe: der wievielte Abend der Laufbahn (0: freies Spiel an einem festen Ort), abend: der wievielte an diesem Ort
     this.z = { phase: 'warten', ort: FINALE, stufe: 0, abend: 1, car: null, kasse: 0, besitz: [], karte: [], motto: [], karten: null, stimmen: {}, gewaehlt: null, t: 0, sterne: D.STERNE, geld: 0, sp: {}, gef: {}, boden: {}, pfuetzen: {}, gaeste: {}, tische: {}, geraete: { loescher: true, mopp: true }, hummer: { los: false, raum: 'k', x: 0, z: 0, w: 0 }, stapel: 4, ziel: null, lager: {}, bereit: {}, laedt: {}, ab: 0, vorliebe: [], dabei: null };      // ab ziel: die Lagerhalle (lager.js)
+    this.z.bezahlt = eigene([]);      // die Orte, die euch gehören (anzahlung.js)
     this.aufraeumen();
   }
   neu(pfad) { this.offen.add(pfad); }
@@ -145,6 +147,7 @@ export class Kueche {
     if (!d || typeof d !== 'object') return; const z = this.z;
     if (!dazu && Number.isFinite(d.kasse)) { z.kasse = Math.max(0, Math.min(99999, Math.round(d.kasse))); this.neu('kasse'); }
     if (!dazu && Array.isArray(d.wagen)) { z.vorliebe = Object.keys(D.GERAETE).filter((g) => d.wagen.slice(0, 40).includes(g)).sort((a, b) => d.wagen.indexOf(a) - d.wagen.indexOf(b)); this.neu('vorliebe'); }      // was zuletzt auf dem Ladewagen stand
+    if (!dazu && Array.isArray(d.bezahlt)) { z.bezahlt = eigene(d.bezahlt.slice(0, 40)); this.neu('bezahlt'); }      // Orte gehören wie die Kasse dem, der aufmacht. Wer dazukommt, bekommt sie in seinem Browser dazu (haupt.js)
     if (!Array.isArray(d.besitz) || d.besitz.length > 40 || (dazu && z.phase === 'abend')) return;
     const mehr = Object.keys(D.GERAETE).filter((g) => d.besitz.includes(g) && !z.besitz.includes(g)); if (!mehr.length) return;
     z.besitz = Object.keys(D.GERAETE).filter((g) => mehr.includes(g) || z.besitz.includes(g)); this.neu('besitz'); if (D.LAGER) insLager(this, mehr, !dazu); if (dazu) { this.neuGekauft.push(...mehr); this.ereignis('mitgebracht', { was: mehr }); }
@@ -201,11 +204,11 @@ export class Kueche {
   }
   /** In die Lagerhalle: Hier wartet die Mannschaft vor jeder Schicht (lager.js). wo: der nächste Einsatz, wie bei einstellen. Ohne: der, der jetzt dran ist (nach einem Skandal derselbe noch einmal) */
   inDieHalle(wo) {
-    const z = this.z; if (z.phase === 'abend' || z.phase === 'wahl') return; const dazu = z.phase === 'ende' && !this.geschlossen ? 1 : 0, e = einsatz(wo || { stufe: z.stufe && z.stufe + dazu, ort: z.gastOrt || z.ziel || z.ort, abend: z.abend + dazu });
+    const z = this.z; if (z.phase === 'abend' || z.phase === 'wahl') return; const e = einsatz(wo || (z.phase === 'ende' && !this.geschlossen ? danach(z) : { stufe: z.stufe, ort: z.gastOrt || z.ziel || z.ort, abend: z.abend }));
     Object.assign(z, { phase: 'warten', ziel: e.ort, stufe: e.stufe, abend: e.abend, gastOrt: e.gastOrt }); delete z.ende; this.umziehen(HALLE);
   }
-  /** Der nächste Abend: im freien Spiel am selben Ort, in der Laufbahn eine Stufe weiter, vielleicht an einem neuen Ort */
-  weiter() { const z = this.z; if (!z.stufe) { z.abend++; return; } z.stufe = naechsteStufe(z.stufe); const s = stufe(z.stufe); z.abend = s.abend; this.neu('stufe'); this.umziehen(s.ort); }
+  /** Der nächste Abend: im freien Spiel am selben Ort, in der Laufbahn eine Stufe weiter, vielleicht an einem neuen Ort, wenn der bezahlt ist (danach in anzahlung.js) */
+  weiter() { const z = this.z, n = danach(z); z.abend = n.abend; if (!z.stufe) return; z.stufe = n.stufe; this.neu('stufe'); this.umziehen(n.ort); }
   /** An einen anderen Ort: Dort gilt ein anderer Grundriss, und alle stehen wieder in der Küche */
   umziehen(ort) {
     const z = this.z; if (ort === z.ort) return; z.ort = ort; amOrt(ort); D = datenVon(ort); REGEL = regeln(ort); z.motto = []; this.aufraeumen();
@@ -1242,7 +1245,7 @@ export class Kueche {
     const z = this.z, titel = this.titel(); z.phase = 'ende'; this.geschlossen = zu; for (const s of Object.values(z.sp)) { this.miniZu(s); Object.assign(s, { hand: null, schaum: 0, schwips: 0, zwick: 0, schonung: {} }); this.neu('sp/' + s.id); }
     if (z.hummer.an) { Object.assign(z.hummer, { an: null, los: false, getragen: false }); this.neu('hummer'); }      // die Spielzeit steht ab jetzt still: Von selbst liefe nichts mehr ab
     if (!ORTE[z.ort].probe) z.kasse += z.geld; this.neu('kasse');      // was man in einem Versuch verdient, zählt nicht
-    const st = z.stufe ? stufe(z.stufe) : null, weiter = st?.letzter && !zu ? stufe(naechsteStufe(z.stufe)).ort : null;      // weiter: Nach diesem Abend zieht die Muncler AG an diesen Ort
+    const dann = z.stufe && !zu ? danach(z).ort : null, weiter = dann !== z.ort ? dann : null;      // weiter: Nach diesem Abend zieht die Muncler AG an diesen Ort (er ist schon bezahlt)
     z.ende = { zu, ort: z.ort, stufe: z.stufe, weiter, abend: z.abend, sterne: z.sterne, geld: z.geld, kasse: z.kasse, motto: z.motto, ...this.zahlen, ...(z.stamm ? { stamm: { ...z.stamm } } : {}), teuerster: this.teuerster, album: this.album, titel, zeile: schlagzeile(this) }; this.neu('ende'); this.neu('phase');
     this.notiz('abendEnde', { abend: z.abend, ort: z.ort, sterne: z.sterne, geld: z.geld, motto: z.motto.join('+'), titel: titel.map((t) => t.id), zu, ...this.zahlen }); this.kritikerDa = false; this.ereignis('ende', { zu });
   }
