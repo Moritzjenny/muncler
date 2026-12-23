@@ -167,10 +167,11 @@ export class Brennerbild {
     const p = wo[0], e = E('div', 'feil-ort'), s = E('div', 'fl-batzen', `+${n}`); e.style.transform = `translate(${eng(p.x, 60, w.b - 60).toFixed(0)}px, ${eng(p.y, 90, w.h - 90).toFixed(0)}px)`; e.append(s); k.append(e); setTimeout(() => e.remove(), 1500); if (!ziel?.width) return; const zx = ziel.left + ziel.width / 2, zy = ziel.top + ziel.height / 2;
     for (let i = 0; i < Math.min(12, Math.max(wo.length * 2, n / 2)); i++) { const { x, y } = wo[i % wo.length], m = E('i', 'feil-muenze'), dx = (Math.random() - 0.5) * 120; k.append(m); m.animate([{ transform: `translate(${x}px, ${y}px) scale(0)`, offset: 0 }, { transform: `translate(${x + dx}px, ${y - 90 - Math.random() * 60}px) scale(1.2)`, offset: 0.35, easing: 'ease-in' }, { transform: `translate(${zx}px, ${zy}px) scale(.55)`, offset: 1 }], { duration: 760 + i * 50, delay: i * 60, fill: 'both' }).onfinish = () => m.remove(); }
   }
-  /** Solange er brennt, steht am Teller, den er trägt, was das Feuer schon ausmacht */
+  /** Solange er brennt, steht am Teller, den er trägt, was das Feuer schon ausmacht. Und flambiert jemand am Pass, wo noch kein Preis steht, wächst dasselbe Schild gross über der Flamme */
   schilder(l, z) {
-    this.wo(l, z);
-    const w = this.welt; if (!hatBrenner(z)) return; for (const [id, f] of w.figuren) { const s = z.sp[id], t = s?.hand; if (t?.art !== 'teller' || !(t.flamme > 0.3) || !brennt(s, z.t)) continue; let p = null; if (f.visible) { f.hand.getWorldPosition(a); p = w.schirm(a.x, a.y - 0.12, a.z); } else if (id === w.draht.ich.id && w.ichSicht) p = { x: w.b * 0.62, y: w.h * 0.66 }; l.push({ id: 'fl' + id, p, klasse: 'feil-mal fl-mal', text: `× ${flammMal(z, t).toFixed(1)}` }); }
+    this.wo(l, z); const w = this.welt; if (!hatBrenner(z)) return;
+    const an = z.flamme && !feilGast(z, z.flamme.z) && (STATIONEN[z.flamme.z]?.pass || z.flamme.z), M = an && l.find((x) => x.id === 'mal' + an), Q = STATIONEN[an], P = M && w.schirm(Q.x, Q.h + 0.44, Q.z); if (P) Object.assign(M, { klasse: 'feil-mal fl-mal fl-gross', p: { x: eng(P.x + (z.gef[an].gast ? w.h * 0.27 : 0), 90, w.b - 90), y: Math.max(120, P.y) } });      // neben dem Gesicht, wenn dort schon jemand wartet
+    for (const [id, f] of w.figuren) { const s = z.sp[id], t = s?.hand; if (t?.art !== 'teller' || !(t.flamme > 0.3) || !brennt(s, z.t)) continue; let p = null; if (f.visible) { f.hand.getWorldPosition(a); p = w.schirm(a.x, a.y - 0.12, a.z); } else if (id === w.draht.ich.id && w.ichSicht) p = { x: w.b * 0.62, y: w.h * 0.66 }; l.push({ id: 'fl' + id, p, klasse: 'feil-mal fl-mal', text: `× ${flammMal(z, t).toFixed(1)}` }); }
   }
   /** Brennt er in einem anderen Raum oder hinter einem, sieht man ihn im kleinen Bild unter der Uhr (eckbild.js), bis er wieder etwas sagt: Gelacht wird nur über das, was alle sehen */
   ecke(id, s, f, t, B) {
