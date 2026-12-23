@@ -101,6 +101,11 @@ test('ZACK: Manchmal springt ein Stück davon, trifft vielleicht einen Kollegen 
 });
 
 // ---------- Portionen ----------
+test('Krümel: Was beim Hieb davonspringt, ist dem Pfeil egal, bis jemand in die Küche schaut; dann zeigt er es auch dem, der im Saal steht, und alles kommt in einem Gang weg', () => {
+  const { k, z, s, gast } = mitGast(STUFE.cuisine, 'tomaten'), kruemel = (id, x, i, d) => { z.boden[id] = { id, raum: 'k', x, z: i, ding: { art: 'stuecke', teile: [{ ...zerhackt(d, 1)[0], d: 1 }] } }; }; for (const id in z.boden) delete z.boden[id]; kruemel('91', 0.3, 0, 'karotte'); kruemel('92', 0.9, 0.1, 'zwiebel'); kruemel('93', -0.4, 0.1, 'kartoffel');
+  hin(k, gast.tisch); assert.ok(!hinweis(z, s)?.ziel.startsWith('b:')); Object.assign(gast, { zustand: 'zurKueche', warten: 60, alarm: 60 }); const weg = []; for (let i = 0, h; i < 6 && (h = hinweis(z, s)); i++) { weg.push(h.a); if (h.ziel.startsWith('b:')) { Object.assign(s, { raum: 'k', x: z.boden[h.ziel.slice(2)].x, z: z.boden[h.ziel.slice(2)].z + 0.4 }); k.befehl('p0', { t: 'tun', z: h.ziel, a: h.a }); s.tut = null; } else { druecke(k, h.ziel, h.a); s.tut = null; } }
+  assert.deepEqual(weg.slice(0, 4), ['aufheben', 'aufheben', 'aufheben', 'weg']); assert.equal(Object.keys(z.boden).length, 0); assert.equal(s.hand, null);
+});
 test('Portion: Aus dem Korb kommt genau, was die Bestellung braucht; der Rest hängt warm, bis der Nächste ihn will', () => {
   for (const [gericht, n] of [['portion', 8], ['schnipo', 6]]) {
     const { k, z, s, fest, e } = mitGast(1, gericht), f = z.gef.fritteuse; fest.r = 0.9; tu(k, 'kartoffel', 'nehmen'); tu(k, 'brett1', 'zack'); assert.equal(text(k, 'fritteuse', 'ablegen'), 'In die Fritteuse', 'der Korb fasst 26'); tu(k, 'fritteuse', 'ablegen'); assert.equal(f.teile.length, 24); assert.equal(s.hand, null);
@@ -123,6 +128,15 @@ test('Portion: Was gleich daneben für dieselbe Bestellung fertig ist, kommt mit
 test('Vom Brett auf den Teller: Rohes ist nach dem Hieb fertig, ein Druck und die Portion liegt da; vom Brett in die Pfanne nimmt man, was hineinpasst', () => {
   const { k, z, s, gast } = mitGast(STUFE.cuisine, 'crudites'); for (const x of ['karotte', 'gurke']) { s.hand = null; tu(k, x, 'nehmen'); tu(k, 'brett1', 'zack'); if (x === 'karotte') tu(k, 'brett1', 'ablegen'); } assert.equal(bietet(k, 'brett1')[0], 'tellern'); tu(k, 'brett1', 'tellern');
   for (const teil of GERICHTE.crudites.teile) { const l = s.hand.teile.filter((t) => t.z === teil.z); assert.ok(l.length >= teil.stuecke && !zuGross(l, teil), teil.z); } assert.ok(z.gef.brett1.teile.length > 0, 'der Rest wartet auf dem Brett'); assert.deepEqual(makel({ ...s.hand, sauce: [[0, 40, 0, 24]] }, gast).map((x) => x.art), []);
+});
+test('Gemischtes Brett: Wer die Zwiebeln für die Pfanne holt, bekommt nur die Zwiebeln; für die Karte gibt es keinen Teller, solange jemand darauf wartet, und der Pfeil widerspricht sich nie', () => {
+  for (const tatar of [false, true]) {
+    const { k, z, s, gast } = mitGast(STUFE.cuisine, 'pfanne'), roh = (x) => zerhackt(x, 1).map((t) => ({ ...t })); z.karte = ['pfanne', 'tatar']; z.gef.brett1.teile = [{ ...roh('zwiebel')[0], ...gar }, ...roh('zwiebel'), ...roh('kartoffel')]; z.gef.pfanne2.teile = roh('kartoffel').slice(0, 4).map((t) => ({ ...t, ...gar })); z.gef.pfanne3.teile = roh('karotte').map((t) => ({ ...t, ...gar }));
+    if (tatar) { z.gaeste.zwei = { ...gast, id: 'zwei', name: 'Zwei', gericht: 'tatar', tisch: null, seit: (gast.seit || 0) + 5 }; s.hand = null; } const h = hinweis(z, hin(k, 'brett1')), l = bietet(k, 'brett1');
+    if (!tatar) { assert.equal(l[0], 'holen', 'nicht «auf einen Teller», nur weil auch Tatar auf der Karte steht'); assert.deepEqual([h.ziel, h.a], ['brett1', 'holen']); } assert.ok(l.includes(h.a) || h.ziel !== 'brett1');
+    const weg = []; let alt = null; for (let i = 0; i < 12; i++) { const x = hinweis(z, s, alt); if (!x) break; alt = x; weg.push(x.ziel + ' ' + x.a); tu(k, x.ziel, x.a); if (s.mini) break; if (s.hand?.art === 'stuecke' && x.ziel === 'brett1') assert.equal(new Set(s.hand.teile.map((t) => t.z)).size, 1, 'nur eine Sorte in der Hand: ' + weg.join(', ')); if (s.hand?.art === 'teller' && s.hand.teile.some((t) => t.z === 'kartoffel')) assert.ok(s.hand.teile.every((t) => t.k > GAR.roh), 'nichts Rohes auf dem Teller: ' + weg.join(', ')); if (!s.hand && z.gef.pfanne1.teile.some((t) => t.z === 'zwiebel')) break; }
+    assert.ok(z.gef.pfanne1.teile.some((t) => t.z === 'zwiebel') || s.hand?.art === 'teller', weg.join(', ')); assert.equal(new Set(weg).size, weg.length, 'nichts zweimal: ' + weg.join(', '));
+  }
 });
 
 // ---------- Wenden, Umrühren ----------

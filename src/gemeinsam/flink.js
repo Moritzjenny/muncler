@@ -157,9 +157,9 @@ function aufDenTeller(z, plan, sp, l, id) {
   const t = sp.hand; if (!l.length) return []; const p = portionFuer(z, plan(), t, l, id), mit = p ? zusammen(p, dazuVon(z, plan(), p, t, id, sp.id), t) : null, teil = p && (mit || p.teile.length < l.length) && passt(t.teile, p.teile), roh = p?.roh ? ' (noch nicht gar)' : '';
   return [...(teil ? [A('portion', mit ? `${mit} auf den Teller` : `Eine Portion auf den Teller${roh}`)] : []), ...(passt(t.teile, l) ? [A('auflegen', teil ? (mit ? 'Nur das von hier' : 'Alles auf den Teller') : `Auf den Teller${roh}`), ...einzeln('auflegen', l)] : [])];
 }
-/** Mit leeren Händen vor etwas Fertigem: ein Teller vom Stapel und gleich eine Portion darauf. null: Nichts ist so weit, oder es wartet schon ein Teller darauf */
+/** Mit leeren Händen vor etwas Fertigem: ein Teller vom Stapel und gleich eine Portion darauf. null: Nichts ist so weit, oder es wartet schon jemand anders darauf */
 function aufEinenTeller(z, plan, l, id, wer) {
-  if (!(z.stapel > 0) || !l.length) return null; const p = portionFuer(z, plan(), null, l, id); if (!p || p.roh || !(p.g || !plan().best.some((b) => b.teller && b.offen.some((o) => o.q?.wo === id)))) return null;
+  if (!(z.stapel > 0) || !l.length) return null; const p = portionFuer(z, plan(), null, l, id); if (!p || p.roh || !(p.g || !plan().best.some((b) => b.offen.some((o) => o.q?.wo === id)))) return null;
   const mit = zusammen(p, dazuVon(z, plan(), p, null, id, wer)); return A('tellern', `${mit ? `${mit} auf` : p.teile.length < l.length ? 'Eine Portion auf' : 'Auf'} einen ${regeln(z.ort).karton ? 'Kartonteller' : 'Teller'}`);
 }
 /** Vom Haufen auf dem Brett: die Portion, auf die jemand wartet (zuerst, was auf den Herd kann: Rohes nimmt man gleich mit dem Teller), sonst nach der Karte. Hat eine zweite auf dem Herd daneben Platz, kommt sie gleich mit. Ergebnis: { l, n } oder null: Damit weiss gerade niemand etwas anzufangen */
