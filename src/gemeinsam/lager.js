@@ -149,10 +149,10 @@ export function lagerSchritt(k, dt, L) {
   if (!k.abBis) { k.abBis = k.uhr + dauer; k.ereignis('wagenFaehrt', { in: dauer }); }
   const rest = k.abBis - k.uhr; if (rest <= 0) return abfahren(k); const n = Math.ceil(rest); if (n !== z.ab) { z.ab = n; k.neu('ab'); }
 }
-/** Türen zu, los. Was auf dem Wagen steht, kommt mit, und was jemand im Lieferwagen noch in den Händen hält, auch, wenn dafür Platz ist */
+/** Türen zu, los. Was auf dem Wagen steht, kommt mit. Was noch jemand in den Händen hält oder was im Lieferwagen am Boden liegt, auch, wenn dafür Platz ist */
 function abfahren(k) {
   const z = k.z, ort = z.ziel;
-  for (const s of k.koeche) if (s.hand?.art === 'geraet' && eingestiegen(s) && passtHin(z, s.hand.was)) { const i = freierPlatz(z); if (i >= 0) z.lager[s.hand.was] = i; }
+  for (const g of [...k.koeche.filter((s) => s.hand?.art === 'geraet').map((s) => s.hand.was), ...Object.values(z.boden).filter((b) => b.ding.art === 'geraet' && b.z < TOR && Math.abs(b.x) < LADERAUM.halb).map((b) => b.ding.was)]) if (passtHin(z, g)) { const i = freierPlatz(z); if (i >= 0) z.lager[g] = i; }
   const dabei = geladen(z); z.vorliebe = [...dabei, ...z.vorliebe.filter((g) => !dabei.includes(g) && !passtHin(z, g))]; z.dabei = dabei;      // was hier nicht hineinpasst, ist nicht abgewählt: Beim übernächsten Ort steht es wieder auf dem Wagen
   Object.assign(z, { bereit: {}, laedt: {}, ab: 0, ziel: null }); k.abBis = 0; k.umziehen(ort); k.los();
 }

@@ -83,7 +83,7 @@ const PLAN = {
   HOLZOFEN: true,      // der Herd ohne Drehknopf: Die Hitze kommt vom Feuer (z.gef.ofen)
   HERD, BEIGE, INSEL_ORT: INSEL, THEKE, BORD, HOLZ, SIMS, SKI, BAENKE, BANK: { sitz: SITZ, breit: BREIT, tief: TIEF, vorn: VORN }, SCHIRM, FASS, THEKE_ENDE: ENDE,
   SEIL: { x: [-9.5, 7.2], y: [0.3, 3.35], z: -7.2 },      // das Seil der Gondel hinter dem Geländer: von links unten nach rechts oben zur Bergstation (dort steigt man aus und kommt von rechts auf die Terrasse)
-  ABZUG: { luke: true, x: [-2.5, -1.02], z: [-2.68, -2.12], y: 2.71, ende: -2.12, zettel: [-2.83, 1.5, -2.78] }, KANTE: { x: -3.75, y: 2.98 }, DECKE: 2.9,      // KANTE: die Traufe über der Terrasse. Das verschneite Dach ist eine Schanze
+  ABZUG: { luke: true, x: [-2.5, -1.02], z: [-2.68, -2.12], y: 2.71, ende: -2.12, zettel: [-2.83, 1.5, -2.78] }, HOBEL: [-1.62, -2.24, 2.68], KANTE: { x: -3.75, y: 2.98 }, DECKE: 2.9,      // KANTE: die Traufe über der Terrasse. Das verschneite Dach ist eine Schanze
   STELLPLATZ: { wecker: [1.37, -2.56] }, KAMERA: { k: 0.86, s: 0.9 }, TUER: { blatt: 0xd5332c, stahl: true, glas: [0xbfe0f4, 0xf2d6a8] }, EIMER: 0x315c79,
   LICHT: { himmel: 0xf3f7ff, boden: 0xa9a6a2, sonne: 0xfff3da, grund: 0x161a22, ferne: 0x86bdee },      // ferne: der Winterhimmel, wenn man in der Ich-Sicht steil hinaufschaut
   DRAUSSEN: true,

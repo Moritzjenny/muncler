@@ -20,7 +20,7 @@ export const H = {
   heiss: 1.5, schwer: 0.3,      // eine pfeifende hält ein Koch höchstens so lange und kommt damit kaum vom Fleck
   hungerAb: 11.5, hunger: [0, 14, 10, 8, 7], hungrige: 2, isst: 2.2,      // ab dann bekommt je nach Zahl der Köche alle so viele Sekunden jemand Hunger, höchstens so viele zugleich
   hebt: 1.5, holt: 1.6, liegt: 1.4, rutscht: 0.33, davon: 2.4,      // so lange liegt eine am Boden, bis sie jemand holt und wie schnell; so lange liegt ein Ausgerutschter, und so weit fliegt ihm seine davon
-  zielt: { weit: 4, winkel: 0.62, hunger: 0.35 }, reicht: 2.2,      // Würfe finden freie Hände, die so nah und so nah an der Blickrichtung sind, Hungrige zuerst
+  zielt: { weit: 4, genau: 0.13, fern: 7, winkel: 0.62, hunger: 0.35 }, reicht: 2.2,      // Würfe finden freie Hände, die so nah und so nah an der Blickrichtung sind, Hungrige zuerst. Wen man genau anschaut und wer Hunger hat, darf weiter weg stehen (fern)
   toni: 120, tuba: 1.2, schuss: [8.75, 2],      // dann kommt Tuba-Toni; so lange steckt sie in der Tuba, so schnell kommt sie heraus (nach vorn, nach oben)
   foto: 216, still: 237,      // die Fotografin kommt, alle stellen sich auf; ab dann hält jeder still und lächelt
   reden: 2,      // so viele reden höchstens zugleich
@@ -266,7 +266,7 @@ function moeglich(z, sp, id) {
 }
 /** Wohin ein Wurf gemeint war: freie Hände, möglichst genau in Blickrichtung, Hungrige zuerst */
 function gemeint(k, s, w) {
-  let best = null; const Z = H.zielt; for (const o of [...k.koeche.filter((x) => x !== s && kochFrei(x)), ...gaeste(k).filter(frei)]) { const d = weit(o, s), u = Math.abs(dreh(w, hin(s, o))); if (d > Z.weit || d < 0.6 || u > Z.winkel) continue; const g = u + d * 0.05 - (o.hunger ? Z.hunger : 0); if (!best || g < best.g) best = { g, o, d }; } return best;
+  let best = null; const Z = H.zielt; for (const o of [...k.koeche.filter((x) => x !== s && kochFrei(x)), ...gaeste(k).filter(frei)]) { const d = weit(o, s), u = Math.abs(dreh(w, hin(s, o))); if (d > (o.hunger || u < Z.genau ? Z.fern : Z.weit) || d < 0.6 || u > Z.winkel) continue; const g = u + d * 0.05 - (o.hunger ? Z.hunger : 0); if (!best || g < best.g) best = { g, o, d }; } return best;
 }
 
 export const HALTEN = versuch(HOCHZEIT, {

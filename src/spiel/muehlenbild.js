@@ -3,7 +3,8 @@
 // Die Bühne (welt.js) ruft einrichten, schritt, koch und gast (nach dem Bild jeder Figur), imBild (was man in der Ich-Sicht selbst trägt), blick (Kamera), ereignis und leeren; haupt.js ruft schwenk und schilder.
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, Quaternion, Vector3, Euler } from 'three';
 import { stoff } from '../gemeinsam/bau.js';
-import { PLAN, RAUM, STATIONEN } from '../gemeinsam/grundriss.js';
+import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
+import { muehlenplatz } from '../gemeinsam/blick.js';
 import { ZUTATEN } from '../gemeinsam/daten.js';
 import { feilGast } from '../gemeinsam/feilschen.js';
 import { muehleDa, muehleWo, traegtMuehle } from '../gemeinsam/muehle.js';
@@ -79,10 +80,7 @@ export class Muehlenbild {
   /** Nach jedem Umzug: Sie steht neben dem goldenen Wagen und ist grösser als er */
   einrichten() { this.heim = null; if (!STATIONEN.luxus || !regeln(PLAN.id).laden.includes('muehle')) return; const m = ding('luxus/muehle'); this.heim = new Group(); this.heim.add(m, bodenschatten(0.13)); this.heim.visible = false; this.wo = null; }
   hinstellen(wo) {
-    const H = this.heim, st = STATIONEN[wo === true ? 'luxus' : wo]; if (!st) return; this.welt.raeume[st.raum].add(H); let x = st.x, z = st.z, zx = 0, zz = 0, neig = 0.1;      // zx, zz: dorthin lehnt sie
-    if (wo === true) { const [dx, dz] = st.muehle || [0.52, -0.1], c = Math.cos(st.dreh || 0), s = Math.sin(st.dreh || 0); x += dx * c + dz * s; z += dz * c - dx * s; zx = -dx * c; zz = dx * s; neig = 0.045; }
-    else if (st.art === 'tisch') { x += 0.5; z += 0.42; zx = -0.77; zz = -0.64; neig = 0.15; }
-    else { const L = PLAN.DURCH, R = RAUM[st.raum], vor = L?.vor ?? (Math.sign(st.z - (R.z0 + R.z1) / 2) || -1); if (L?.a === 'x') { x -= vor * 0.46; z += 0.33; zx = vor; } else { z -= vor * 0.46; x += 0.33; zz = vor; } }
+    const H = this.heim, m = muehlenplatz(wo); if (!m) return; this.welt.raeume[m.raum].add(H); const { x, z, zx, zz, neig } = m;      // zx, zz: dorthin lehnt sie
     const l = Math.hypot(zx, zz) || 1; H.position.set(x, 0, z); H.children[0].quaternion.setFromUnitVectors(OBEN, v.set((zx / l) * Math.sin(neig), Math.cos(neig), (zz / l) * Math.sin(neig)));
   }
   schritt(dt, z) {

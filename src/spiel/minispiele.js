@@ -11,6 +11,7 @@ import { rezept, vorlage } from '../gemeinsam/wuensche.js';
 import { MAX_TEILE, hatGeraet, steht, bierArt } from '../gemeinsam/aktionen.js';
 import { makel, nenne } from '../gemeinsam/sicht.js';
 import { bratStand, allesGar, vorstufe } from '../gemeinsam/hinweis.js';
+import { trueffelMal } from '../gemeinsam/luxus.js';
 import { Physik, WELT } from './physik.js';
 import { PFANNE_H, GLASORT } from './welt.js';
 import { TELLERHOEHE, hatDressing, SauceNetz, saucenArt, zweiSaucen, petersilie, tellerNetz, stueckNetz, faerben, tablettNetz, aufTabletts, reibkaese } from './essen.js';
@@ -203,6 +204,7 @@ class Braten extends Mini {
     if (this.holz && !this.hitze && this.teile.length) { this.ui.info('<b class="schlecht">Das Feuer ist aus!</b> Ein Scheit nachlegen, sonst bleibt alles roh.', true); return; }
     if (this.holz && !gar && !zahl.eilt && !zahl.wenden && this.teile.some((t) => t.z === 'spiegelei') && !kuchen.length) { this.ui.info('Das Spiegelei brät … <b>nicht wenden</b>. Fertig ist es, wenn das Eiweiss fest ist.', true); return; }
     if (kuchen.length && !zahl.eilt && !gar) { const dran = kuchen.some((x) => this.staende.get(x.i) === 'wenden'); this.ui.info(dran ? '<b class="achtung">Unten goldbraun: schwenken!</b> Halten, loslassen: halbe Kraft wendet sie genau einmal.' : 'Die Rösti brät … Gewendet wird mit Schwung, als Ganzes.', true); this.ui.hitzeRat(false); return; }
+    if (zahl.schwarz || zahl.eilt) { const m = trueffelMal(this.stand.z, this.teile); if (m > 1) { this.ui.info(`Das ist nicht verbrannt. Das ist <b class="gut">Trüffel × ${m.toFixed(1)}</b>. Je schwärzer, desto teurer, bis es brennt.`, true); this.ui.hitzeRat(false); return; } if (hatGeraet(this.stand.z, 'hobel') && zahl.eilt) { this.ui.info('<b class="achtung">Gleich schwarz …</b> Mit dem Trüffelhobel heisst das Trüffel.', true); this.ui.hitzeRat(false); return; } }
     this.ui.info(!this.teile.length ? (this.rost ? 'Der Rost ist leer.' : 'Die Pfanne ist leer.') : zahl.eilt ? `<b class="schlecht">Gleich schwarz! ${gar ? 'Raus damit!' : this.holz ? (this.hitze > 2 ? 'Der Ofen glüht: raus damit oder wenden!' : 'Schnell wenden!') : this.hitze > 1 ? 'Wenden oder Hitze kleiner' : 'Schnell wenden!'}</b>` : gar ? `<b class="gut">Alles gar: ${this.rost ? 'runter vom Rost' : 'raus aus der Pfanne'}!</b>` : zahl.wenden ? '<b class="achtung">Unten goldbraun: jetzt wenden!</b>' : 'Brutzelt … Sobald es golden leuchtet: wenden', true); this.ui.hitzeRat(zahl.eilt && !gar && this.hitze > 1 && !this.holz);
   }
   imBild(st) { const o = this.g.position, c = drehe(st.q, koerper(st).mitte); return this.welt.schirm(o.x + st.p[0] + c[0], o.y + st.p[1] + c[1], o.z + st.p[2] + c[2]); }

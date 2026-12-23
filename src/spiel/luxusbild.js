@@ -1,7 +1,8 @@
 // Luxus im Bild (die Regeln stehen in gemeinsam/luxus.js): der goldene Wagen mit der Hummerkiste, der Hummer, der auf dem Teller sitzt und frisst, der Trüffelhobel über allem, was schwarz geworden ist,
 // und die kleinen goldenen Schilder, um wie viel es gerade teurer ist. Den Hummer am Teller zeichnet das Tellerbild selbst (essen.js, krebsAn): So sitzt er am Pass, in der Hand, vor dem Gast und in der Zeitung.
 // Die Bühne (welt.js) ruft einrichten, schritt, ereignis und leeren, haupt.js ruft schilder.
-import { Group, Vector3 } from 'three';
+import { Euler, Group, Quaternion, Vector3 } from 'three';
+import { stoff } from '../gemeinsam/bau.js';
 import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
 import { ZUTATEN } from '../gemeinsam/daten.js';
 import { hatHaube } from '../gemeinsam/haube.js';
@@ -10,24 +11,25 @@ import { hatGeraet } from '../gemeinsam/aktionen.js';
 import { regeln } from '../gemeinsam/orte/index.js';
 import { Hummer } from './figuren.js';
 import { KREBSE } from './essen.js';
+import { bauen } from './stoffe.js';
 import { ding } from './edel/dinge.js';
 import { FARBE } from './teilchen.js';
 
-const DECK = 0.802, STROH = 0.085, v = new Vector3(), mal = (m) => `× ${m.toFixed(1)}`;
+const DECK = 0.802, STROH = 0.085, HAENGT = 1.62, v = new Vector3(), v2 = new Vector3(), q1 = new Quaternion(), q2 = new Quaternion(), e1 = new Euler(), mal = (m) => `× ${m.toFixed(1)}`;
 /** Sieht man es gerade? (Es hängt irgendwo in der Bühne, und nichts darüber ist ausgeblendet) */
 export const zuSehen = (o, szene) => { let x = o; for (; x.parent; x = x.parent) if (!x.visible) return false; return x === szene; };
 
 export class Luxusbild {
   constructor(welt) { this.welt = welt; this.t = 0; this.fall = 0; this.takt = 0; this.wagen = this.hobel = null; }
-  leeren() { KREBSE.clear(); this.wagen = this.hobel = null; }
-  /** Nach jedem Umzug: der Wagen, wo der Grundriss einen Platz dafür hat (STATIONEN.luxus), und der Hobel, wo es Fett und Pfannen gibt */
+  leeren() { KREBSE.clear(); this.wagen = this.hobel = this.kette = null; }
+  /** Nach jedem Umzug: der Wagen, wo der Grundriss einen Platz dafür hat (STATIONEN.luxus), und der Hobel, wo es Fett und Pfannen gibt. PLAN.HOBEL sagt, wo er an seiner goldenen Kette über dem Herd hängt: [x, z, wie hoch die Kette festgemacht ist, 1: Er schaut nach rechts] */
   einrichten(k) {
     const q = STATIONEN.luxus;
     if (q) {
       const g = (this.wagen = new Group()), w = ding('luxus/wagen'), tier = (this.tier = new Hummer()); this.kiste = new Group(); this.kiste.position.y = DECK; tier.children[0].visible = false; tier.scale.setScalar(0.6); this.kiste.add(ding('luxus/kiste'), tier); this.kiste.visible = false;
       if (q.breit) w.scale.x = q.breit; g.position.set(q.x, 0, q.z); g.rotation.y = q.dreh || 0; g.add(w, this.kiste); k.add(g);
     }
-    if (regeln(PLAN.id).laden.includes('hobel')) { const h = (this.hobel = new Group()); this.knolle = ding('luxus/trueffel'); h.add(ding('luxus/hobel'), this.knolle); h.visible = false; k.add(h); }
+    if (regeln(PLAN.id).laden.includes('hobel')) { const h = (this.hobel = new Group()); this.knolle = ding('luxus/trueffel'); h.add(ding('luxus/hobel'), this.knolle); h.visible = false; k.add(h); this.an = 0; const [hx, hz, oben] = PLAN.HOBEL, lang = oben - HAENGT - 0.17; this.kette = bauen((b) => { b.mit(stoff(0xe3ac35, { art: 'metall' })); for (let i = 0; i * 0.036 < lang; i++) b.bei(0, HAENGT + 0.17 + i * 0.036, 0, () => { b.drehY(i % 2 ? Math.PI / 2 : 0); b.rohr([[0, 0, 0], [0.009, 0.012, 0], [0.009, 0.032, 0], [0, 0.044, 0], [-0.009, 0.032, 0], [-0.009, 0.012, 0], [0, 0, 0]], 0.0032, 4, false); }); }, false); this.kette.position.set(hx, 0, hz); this.kette.visible = false; k.add(this.kette); }
   }
   schritt(dt, z, stand) {
     this.t += dt; const t = this.t, h = z.hummer;
@@ -39,13 +41,13 @@ export class Luxusbild {
     }
     if (this.hobel) this.hobeln(dt, z, t);
   }
-  /** Der Hobel lebt: Sobald im Fett etwas schwarz ist, kommt er herbei und hobelt darüber */
+  /** Der Hobel hängt an seiner goldenen Kette über dem Herd, damit jeder sieht, was er gekauft hat. Und er lebt: Sobald im Fett etwas schwarz ist, kommt er herbei und hobelt darüber */
   hobeln(dt, z, t) {
     if ((this.takt -= dt) < 0) { this.takt = 0.2; this.schwarz = null; if (hatGeraet(z, 'hobel') && this.welt.raum === 'k') for (const id of PLAN.HEISS) { const g = z.gef[id]; if (g?.teile?.length && !(g.feuer > 0) && this.welt.mini?.z !== id) { const m = trueffelMal(z, g.teile); if (m > 1 && !(this.schwarz?.m > m)) this.schwarz = { id, m }; } } }
-    const S = this.schwarz, H = this.hobel; this.an = (this.an || 0) + ((S ? 1 : 0) - (this.an || 0)) * Math.min(1, dt * 7); H.visible = this.an > 0.02; if (!H.visible) return; if (S) { const q = STATIONEN[S.id]; this.wo = [q.x, q.h + 0.62, q.z]; }
-    const [x, y, zz] = this.wo, a = this.an, hin = Math.sin(t * 13); H.scale.setScalar(a); H.position.set(x, y + (1 - a) * 0.5 + Math.sin(t * 2.6) * 0.025, zz); H.rotation.set(0.5, Math.sin(t * 1.1) * 0.3, 0.12); this.knolle.position.set(-0.065 + 0.03 * hin, 0.018, 0);      // über der Klinge, nicht über dem Griff
+    const S = this.schwarz, H = this.hobel; this.an += ((S ? 1 : 0) - this.an) * Math.min(1, dt * 7); H.visible = this.kette.visible = hatGeraet(z, 'hobel') && !this.welt.mini; if (!H.visible) return; if (S) { const q = STATIONEN[S.id]; this.wo = [q.x, q.h + 0.62, q.z]; } const [hx, hz, , rechts] = PLAN.HOBEL; this.wo ||= [hx, HAENGT, hz];
+    const [x, y, zz] = this.wo, a = this.an, hin = Math.sin(t * 13) * a, weit = Math.sin(a * Math.PI) * 0.1; H.scale.setScalar(1.35 - 0.35 * a); H.position.set(hx, HAENGT, hz).lerp(v2.set(x, y + Math.sin(t * 2.6) * 0.025, zz), a); H.position.y += weit; q1.setFromEuler(e1.set(0, rechts ? Math.PI : Math.PI / 2, Math.PI / 2 + Math.sin(t * 1.7) * 0.05, 'YXZ')); q2.setFromEuler(e1.set(0.5, Math.sin(t * 1.1) * 0.3, 0.12, 'XYZ')); H.quaternion.slerpQuaternions(q1, q2, a); this.knolle.visible = a > 0.05; this.knolle.position.set(-0.065 + 0.03 * hin, 0.018, 0);      // über der Klinge, nicht über dem Griff
     this.knolle.rotation.y = t * 2;
-    if (S && dt > 0 && this.welt.teilchen.rate('hobel', 9, dt)) this.welt.teilchen.spritzer(x + (Math.random() - 0.5) * 0.12, y - 0.06, zz + (Math.random() - 0.5) * 0.12, Math.random() < 0.5 ? 0x2b1d12 : 0xd8c39a, 1, 0.25);
+    if (S && a > 0.6 && dt > 0 && this.welt.teilchen.rate('hobel', 9, dt)) this.welt.teilchen.spritzer(x + (Math.random() - 0.5) * 0.12, y - 0.06, zz + (Math.random() - 0.5) * 0.12, Math.random() < 0.5 ? 0x2b1d12 : 0xd8c39a, 1, 0.25);
   }
   /** Was in der Küche schon mehr wert ist, als es aussieht: am Pass und im Fett */
   schilder(l, z) {

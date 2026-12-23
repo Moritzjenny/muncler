@@ -32,7 +32,7 @@ const PLAN = {
     spuele: { raum: 'k', art: 'spuele', x: 1.55, z: VORN + 0.02, h: 0.7 },      // ein Becken mit Kanister: Hier wäscht man nur, was am Boden lag
     luxus: { raum: 'k', art: 'luxus', x: 2.27, z: 0.24, h: 0.8, dreh: -Math.PI / 2, breit: 0.58 },      // der goldene Wagen, auf dem die Hummerkiste steht (luxus.js)
     muell: { raum: 'k', art: 'muell', x: 2.25, z: 0.78, h: 0.55 },
-    loescher: { raum: 'k', art: 'loescher', x: 2.36, z: -0.12, h: 0.55 },
+    loescher: { raum: 'k', art: 'loescher', x: 2.36, z: -0.46, h: 0.55 },      // ein Stück weg vom goldenen Wagen: Dort hängt der Flambierbrenner, und der sieht ihm ähnlich
     mopp: { raum: 'k', art: 'mopp', x: -2.2, z: 0.88, h: 0.6 },
     // Festplatz: dieselben Teller wie auf pass1 und pass2, von draussen
     luke1: { raum: 's', art: 'luke', pass: 'pass1', x: PX[0], z: GZ, h: 0.79 },
@@ -46,7 +46,7 @@ const PLAN = {
   HINDERNISSE: {
     k: {
       eckig: [[-2.5, -1.15, BLOCK, 1.15], [BLOCK, -1.15, 1.52, -0.53], [BLOCK, 0.6, 1.95, 1.15], [2.04, -0.02, 2.5, 0.5]],      // links Rost und Fritteuse, hinten die Theke unter der Klappe, vorne die Kisten und das Becken, goldener Wagen
-      rund: [[2.25, 0.78, 0.22], [2.4, -0.12, 0.1]],
+      rund: [[2.25, 0.78, 0.22], [2.4, -0.46, 0.1]],
     },
     s: {
       eckig: [[-2.5, WAND, TX - TB / 2 - 0.05, 2.35], [TX + TB / 2 + 0.05, WAND, 2.5, 2.35]],      // der Wagen: seine Rückwand mit der Klappe, daneben die Tür
@@ -69,7 +69,7 @@ const PLAN = {
   },
   START: (i) => [-1.2 + i * 0.8, 0.04],
   // Nur fürs Bild
-  ABZUG: { luke: true, nacht: true, x: [-2.4, -1.76], z: [-0.04, 0.42], y: 2.45, ende: 0.42, zettel: [-2.455, 1.3, -0.12, 1] }, KANTE: { z: 0.83, y: 2.1 }, DECKE: 2.6,      // KANTE: vom vorderen Rand der Markise springt, was übers Dach rollt
+  ABZUG: { luke: true, nacht: true, x: [-2.4, -1.76], z: [-0.04, 0.42], y: 2.45, ende: 0.42, zettel: [-2.455, 1.3, -0.12, 1] }, HOBEL: [-1.82, -0.06, 2.24, 1], KANTE: { z: 0.83, y: 2.1 }, DECKE: 2.6,      // KANTE: vom vorderen Rand der Markise springt, was übers Dach rollt
   STELLPLATZ: { wecker: [-2.37, -0.1] }, KAMERA: { k: 0.6, s: 0.9, vor: -0.25 }, DRAUSSEN: true, BLOCK, KAMIN: [1.2, 2.8, 0], BUEHNE: { x: 0, z: -5.1, h: 0.38 }, TUBA: { x: -1.49, y: 1.53, z: -4.62, breit: 1.8, steckt: [1.8, 3.2], gast: 0.6 }, RIESENRAD: { x: 3.7, y: 6.7, z: -13.5, r: 5.4 },      // BUEHNE: Dort steht die Blasmusik. TUBA: Was gegen die Bühne fliegt (so weit links und rechts der Mitte), verschwindet darin, steckt so lange fest und trifft danach so oft einen Gast (schlacht.js). RIESENRAD: Nabe und Radius
   TUER: { blatt: 0x11766f, glas: [0xffedc3, 0xf3d9a4] }, EIMER: 0xda4038,
   TUNKE: { art: 'senf', name: 'Senf', farbe: 0xd9a320 }, TUNKE2: { art: 'ketchup', name: 'Ketchup', farbe: 0xb3261e },      // zwei Flaschen: Was das Gericht verlangt, steht bei ihm (tunke: 2 = die zweite)
