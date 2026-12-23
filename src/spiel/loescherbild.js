@@ -6,6 +6,8 @@ import { CatmullRomCurve3, DynamicDrawUsage, Euler, Group, IcosahedronGeometry, 
 import { stoff } from '../gemeinsam/bau.js';
 import { PLAN, RAUM, STATIONEN, freihalten } from '../gemeinsam/grundriss.js';
 import { datenVon, regeln } from '../gemeinsam/orte/index.js';
+import { abstand, REICHWEITE } from '../gemeinsam/aktionen.js';
+import { feilGast } from '../gemeinsam/feilschen.js';
 import { kannSpritzen, tank } from '../gemeinsam/loescher.js';
 import { KUGELN, schaumKugeln } from '../gemeinsam/schaum.js';
 import { franken } from '../gemeinsam/anzahlung.js';
@@ -152,9 +154,9 @@ export class Loescherbild {
   ausHandbild(p, tief) { const k = this.w.kamera, m = (tief / -p.z) * Math.tan((k.fov * PI) / 360) / Math.tan((26 * PI) / 180); k.updateMatrixWorld(); p.set(p.x * m, p.y * m, -tief).applyMatrix4(k.matrixWorld); return p; }
   /** Welche Haltung die eigenen Hände haben (haende.js) */
   griff(art) { return art === 'loescher' && this.reicht > 0.25 ? 'loescherAn' : art; }
-  /** Rückstoss, und wen ein anderer trifft, den schiebt es weg. Beides rechnet der Browser dessen, den es bewegt (haupt.js), und nie durch Möbel */
+  /** Rückstoss, und wen ein anderer trifft, den schiebt es weg. Beides rechnet der Browser dessen, den es bewegt (haupt.js), und nie durch Möbel. Von einem Gast, mit dem man feilscht, trägt es einen nicht aus der Reichweite: Gleich will man «Teurer!» sagen */
   schieben(dt, stand, ich) {
-    const z = stand.z, s = stand.selbst; if (!s || s.mini || ich.fremd || dt <= 0 || !z?.sp) return; const L = datenVon(z.ort).LOESCHER; let x = 0, y = 0; this.druck = (s.strahl ?? null) !== null ? Math.min(1, (this.druck || 0) + dt / 1.5) : 0; x -= Math.sin(ich.w) * L.rueck * this.druck; y -= Math.cos(ich.w) * L.rueck * this.druck;
+    const z = stand.z, s = stand.selbst; if (!s || s.mini || ich.fremd || dt <= 0 || !z?.sp) return; const L = datenVon(z.ort).LOESCHER; let x = 0, y = 0; this.druck = (s.strahl ?? null) !== null ? Math.min(1, (this.druck || 0) + dt / 1.5) : 0; let r = L.rueck * this.druck; const g = r && z.gaeste[s.strahl.slice(2)]; if (g?.feil) { const weit = Math.min(...Object.keys(STATIONEN).filter((id) => feilGast(z, id) === g).map((id) => abstand(z, ich, id))); if (weit < REICHWEITE) r *= eng((REICHWEITE - 0.08 - weit) / 0.3); } x -= Math.sin(ich.w) * r; y -= Math.cos(ich.w) * r;
     for (const id in z.sp) if (id !== s.id && z.sp[id].strahl === 'k:' + s.id) { const f = this.w.figuren.get(id); if (!f?.visible) continue; const dx = ich.x - f.position.x, dz = ich.z - f.position.z, n = Math.hypot(dx, dz) || 1; x += (dx / n) * L.schub; y += (dz / n) * L.schub; } if (!x && !y) return; ich.x += x * dt; ich.z += y * dt; freihalten(ich.raum, ich);
   }
 
@@ -179,15 +181,15 @@ export class Loescherbild {
     if (L === 'blind') return { zu: true, schaut: false, sauer: false, freut: false, ansteht: false, zittert: false, nick: -0.13 + nick, blick: Math.sin(t * 1.35 + K.q) * 0.46 };      // Er lauscht, wo es wohl herkommt
     if (L === 'rutscht') return { zu: t - K.rut < K.zeiten[0], schaut: false, sauer: false, freut: false, staunt: false, zittert: false, nick: -0.06, blick: 0.001 };
     if (L === 'schaut') return { zu: K.n > 0 && t - K.rut > K.zeiten[1] + 0.13 && t - K.rut < K.zeiten[1] + 0.21, schaut: false, sauer: false, staunt: false, zittert: false, nick: -0.03 };      // Er schaut einen an. Noch weiss er von nichts
-    if (L === 'liest') { const ziel = this.zettel(g, K); return { schaut: false, sauer: false, staunt: false, redet: false, zittert: false, freut: false, nick: 0.02, ziel, kopfMit: false, blick: t - K.rut > K.zeiten[2] + 0.26 ? this.wende(K.f, ziel) : 0.001 }; }
+    if (L === 'liest') { const ziel = this.zettel(g, K); return { schaut: false, sauer: false, staunt: false, redet: false, zittert: false, freut: false, nick: K.hinauf ? -0.15 : 0.02, ziel, kopfMit: false, blick: t - K.rut > K.zeiten[2] + 0.26 ? this.wende(K.f, ziel) : 0.001 }; }
     if (t < K.bis) { const ziel = this.zettel(g, K); return { schaut: false, sauer: false, ziel, kopfMit: false, blick: this.wende(K.f, ziel) }; } return null;
   }
   /** Wie er zu einer Kamera steht. zu: 1, er schaut hinein, -1, man sieht seinen Rücken. rechts: 1, er schaut nach rechts aus dem Bild */
   stehtZu(f, k) { const m = k.matrixWorld.elements, vx = Math.sin(f.w), vz = Math.cos(f.w), n = Math.hypot(m[8], m[10]) || 1; return { m, n, zu: (vx * m[8] + vz * m[10]) / n, rechts: vx * m[0] + vz * m[2] }; }
   /** Wo sein Preiszettel hängt, als Ort im Raum: neben dem Gesicht, auf der Seite, auf der man ihn sieht. Dorthin gehen die Augen. Steht er seitlich da, dreht er den Kopf ein wenig zu einem her */
   zettel(g, K) {
-    const w = this.w, E = w.eckbild, eck = E?.an?.g === g.id && !E.an.koch, { m, n, zu, rechts } = this.stehtZu(K.f, eck ? E.kamera : w.kamera), seitlich = Math.abs(zu) < 0.62, s = eck ? this.eckSeite(rechts) : w.feil.l.get(g.id)?.seite === 'l' ? -1 : 1, A = (seitlich ? 0.5 : 0.75) * s, B = (seitlich ? 0.55 : 0.35) / n;
-    K.f.kopf.getWorldPosition(a); (K.wo ||= [0, 0, 0])[0] = a.x + m[0] * A + m[8] * B; K.wo[1] = a.y + 0.1; K.wo[2] = a.z + m[2] * A + m[10] * B; return K.wo;
+    const w = this.w, E = w.eckbild, eck = E?.an?.g === g.id && !E.an.koch, { m, n, zu, rechts } = this.stehtZu(K.f, eck ? E.kamera : w.kamera), seitlich = Math.abs(zu) < 0.62, q = w.feil.l.get(g.id), s = eck ? this.eckSeite(rechts) : q?.seite === 'l' ? -1 : 1; K.hinauf = !eck && !!q?.e && !q.seite; const A = K.hinauf ? 0 : (seitlich ? 0.5 : 0.75) * s, B = (K.hinauf ? 0.6 : seitlich ? 0.55 : 0.35) / n;
+    K.f.kopf.getWorldPosition(a); (K.wo ||= [0, 0, 0])[0] = a.x + m[0] * A + m[8] * B; K.wo[1] = a.y + (K.hinauf ? 0.8 : 0.1); K.wo[2] = a.z + m[2] * A + m[10] * B; return K.wo;      // hinauf: Am Handy hochkant hängt er über dem Kopf
   }
   /** So weit dreht er den Kopf mit */
   wende(f, ziel) { const x = ziel[0] - f.position.x, z = ziel[2] - f.position.z, s = Math.sin(f.w), c = Math.cos(f.w); return eng(Math.atan2(x * c - z * s, x * s + z * c) * 0.36, -0.36, 0.36) || 0.001; }
