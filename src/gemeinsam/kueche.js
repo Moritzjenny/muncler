@@ -1,7 +1,7 @@
 // Alle Spielregeln eines Abends in der Muncler Cuisine.
 // Läuft auf dem Server (eine Küche je Runde) und beim Alleinspielen direkt im Browser.
 // z ist der ganze Zustand als einfache Daten; was sich ändert, wird mit neu('pfad') vorgemerkt und verschickt.
-import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, PLAN, freihalten, vorTuer, hinterTuer, nebenTuer, tuerBlick, wegweiser, HINDERNISSE, amOrt } from './grundriss.js';
+import { STATIONEN, RAUM, TISCHE, PFANNEN, STUHL, THEKE, EINGANG, PLAN, freihalten, heraus, vorTuer, hinterTuer, nebenTuer, tuerBlick, wegweiser, HINDERNISSE, amOrt } from './grundriss.js';
 import { koerper, neuesStueck, dreheZurueck, braeunen, braunVon, SORTEN, MAX_SCHNITTE, tiefe, RIESE, drehungUm, zerteilen, ecken } from './form.js';
 import * as BASIS from './daten.js';
 import { makel, nenne } from './sicht.js';
@@ -428,7 +428,7 @@ export class Kueche {
   }
   /** Eine geworfene oder fallengelassene Person kommt am Boden an */
   absetzen(ding, raum, x, z, vx, vz, wie = 'plumps', zeit) {
-    const p = freihalten(raum, { x, z }, 0.27);
+    const p = heraus(raum, freihalten(raum, { x, z }, 0.27));
     if (ding.art === 'koch') { const o = this.z.sp[ding.id]; if (!o) return; Object.assign(o, { raum, x: R3(p.x), z: R3(p.z), traeger: null, fliegt: null, liegt: 0 }); if (Math.hypot(vx, vz) > 0.5) o.w = R3(Math.atan2(-vx, -vz)); this.hinfallen(o, wie, vx, vz, zeit); return; }
     const g = this.z.gaeste[ding.id]; if (!g) return;
     Object.assign(g, { raum, x: R3(p.x), z: R3(p.z), traeger: null, fliegt: null, liegt: 1.8, zustand: 'geht', tempo: 2.1, weg: raum === 'k' ? [[...ort(vorTuer('k', 0.45)), 0, 's'], ...hinaus(...ort(vorTuer('s', 1)))] : hinaus(R3(p.x), R3(p.z)) }); this.neu('gaeste/' + g.id); this.ereignis(wie, { g: g.id, raum });
@@ -445,7 +445,7 @@ export class Kueche {
   }
   bZappeln(s) {                         // wer getragen wird, kann sich losstrampeln
     if (!s.traeger || this.uhr - (s.zapp ?? -9) < 0.09) return; s.zapp = this.uhr; s.zappel++; if (s.zappel % 3 === 0) this.ereignis('zappelt', { wer: s.id });
-    if (s.zappel >= 9) { const t = this.z.sp[s.traeger]; if (t) { t.hand = null; this.neu('sp/' + t.id); } const p = freihalten(s.raum, { x: s.x + 0.55, z: s.z + 0.2 }, 0.27); Object.assign(s, { traeger: null, x: R3(p.x), z: R3(p.z) }); this.neu('sp/' + s.id); this.ereignis('frei', { wer: s.id }); }
+    if (s.zappel >= 9) { const t = this.z.sp[s.traeger]; if (t) { t.hand = null; this.neu('sp/' + t.id); } const p = heraus(s.raum, freihalten(s.raum, { x: s.x + 0.55, z: s.z + 0.2 }, 0.27)); Object.assign(s, { traeger: null, x: R3(p.x), z: R3(p.z) }); this.neu('sp/' + s.id); this.ereignis('frei', { wer: s.id }); }
   }
   bRempeln(s, m) {                      // mit Anlauf in jemanden hinein
     const versehen = this.uhr - (s.spurt ?? -9) > 0.6;      // ohne Anlauf: nur, wer rutscht, rennt oder gezogen wird
@@ -925,6 +925,8 @@ export class Kueche {
     const alle = c.bedient >= c.n; z.car = null; this.neu('car'); this.ereignis('carWeg', { alle, n: c.n, bedient: c.bedient });
     if (alle) { z.geld += C.dank; this.neu('geld'); this.melden(`Der Reisecar fährt weiter: alle ${c.n} satt. Der Chauffeur legt ${C.dank} Franken drauf.`, 'gut'); this.stern(1, 'Der ganze Reisecar ist satt'); } else this.melden(`Der Reisecar fährt weiter. ${c.n - c.bedient} von ${c.n} sind hungrig wieder eingestiegen.`, 'schlecht');
   }
+  /** So viele warten gerade aufs Essen. Sind es mehr als Köche, lassen sich die nächsten Zeit (ABEND.atem): Wer flink ist, hat mehr zu tun, wer noch übt, wird nicht überrannt */
+  hungrige() { let n = 0; for (const g of Object.values(this.z.gaeste)) if (g.zustand === 'wartet' || g.zustand === 'bestellen') n++; return n; }
   /** Sekunden bis zum nächsten Gast */
   bisNaechster() {
     const n = this.leute, P = D.ABEND; if (this.gruppe) return 1.3;
@@ -1223,7 +1225,7 @@ export class Kueche {
         this.plan.ersatz = this.plan.ersatz.filter((t) => { if (z.t < t) return true; z.stapel++; this.neu('stapel'); return false; });
         this.plan.draussen = this.plan.draussen.filter((d) => { if (z.t < d.t) return true; z.gef.spuele.schmutzig++; this.neu('gef/spuele'); this.ereignis('rueckgabe', { g: d.g, name: d.name }); return false; });      // Wer draussen isst, bringt den Teller erst zurück, wenn er fertig ist (Moritz: Er war sofort wieder in der Spüle)
         if (this.hat('zug')) this.zugSchritt(dt); for (const s of this.koeche) if (!s.g && !s.mini && !s.liegt && !s.traeger && !s.fliegt) this.zaehle(s.id, 'faul', dt);
-        if (!z.car) this.plan.gast -= dt;      // solange der Reisecar da ist, kommt sonst niemand
+        if (!z.car) this.plan.gast -= dt * (D.ABEND.atem && this.hungrige() > this.leute ? D.ABEND.atem : 1);      // solange der Reisecar da ist, kommt sonst niemand
         const da = Object.values(z.gaeste).filter((g) => !g.heim).length + (z.car ? 1 : 0);
         if (D.MITTAG) this.mittagSchritt(da); else {
           if (z.t < D.ABEND.dauer && (this.plan.gast <= 0 || (!da && this.plan.gast > 6))) { if (!da) this.plan.gast = Math.min(this.plan.gast, 4); if (this.plan.gast <= 0) this.plan.gast = this.neuerGast() ? this.bisNaechster() : 3; }

@@ -19,12 +19,12 @@ nächste Ort bezahlt ist. Die Reihenfolge ist ein Vorschlag, überspringen darf 
 |---|---|---|---|---|---|---|
 | 1 | **Letzte Ausfahrt**, Raststätte | keine | 2 Schichten | Tablettschiene an der Durchreiche | der Reisecar | Die Ausfahrt wird gesperrt. **Schritt zurück:** Die Blasmusik aus dem Car leiht uns ihren Wurstwagen |
 | 2 | **Chilbi**, Imbisswagen | 300 | 2 Abende | durch die Klappe in die Hand | 2 m², und der Gast schaut zu | Der Schulabwart stand jeden Abend an: Seine Mensaköchin hat im Lotto gewonnen |
-| 3 | **Mensa**, Berufsschule | 700 | 2 Mittage | schöpfen am Schöpftisch | die Uhr: um zwölf kommen alle | Sommerferien. Die Mutter des Poliers sucht einen Koch für die Beiz |
-| 4 | **Goldener Ochsen**, Dorfbeiz | 1'400 | 3 Abende | erster Tischservice | der Stammtisch | Trumpf-Rösli gewinnt beim Jassen eine Berghütte und hat keine Zeit dafür |
-| 5 | **Berghütte**, Sonnenterrasse | 2'500 | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
-| 6 | **Hochzeit am See**, Festzelt | 4'000 | 1 langes Fest | Tablett durch die Tanzenden, Torte, Rechnung | vier Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
-| 7 | **Speisewagen**, Panoramazug | 6'000 | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
-| 8 | **Muncler Cuisine** | 8'000 | endlos | wie heute | alles auf einmal | — |
+| 3 | **Mensa**, Berufsschule | 900 | 2 Mittage | schöpfen am Schöpftisch | die Uhr: um zwölf kommen alle | Sommerferien. Die Mutter des Poliers sucht einen Koch für die Beiz |
+| 4 | **Goldener Ochsen**, Dorfbeiz | 2'000 | 3 Abende | erster Tischservice | der Stammtisch | Trumpf-Rösli gewinnt beim Jassen eine Berghütte und hat keine Zeit dafür |
+| 5 | **Berghütte**, Sonnenterrasse | 4'000 | 2 Tage | Glocke läuten, Fondue an den Tisch | Holzofen und Gondel | Heiratsantrag über dem Fondue: «Die machen das Essen» |
+| 6 | **Hochzeit am See**, Festzelt | 7'000 | 1 langes Fest | Tablett durch die Tanzenden, Torte, Rechnung | vier Akte, fast alles vorbereitet | **Schritt zurück:** Der Lieferwagen rollt in den See. Wir nehmen den Zug |
+| 7 | **Speisewagen**, Panoramazug | 11'000 | 2 Fahrten | Tischservice im fahrenden Zug | Kurven und Halte | Amalie Muncler sitzt im Wagen. Ihrem Haus ist der Küchenstab davongelaufen |
+| 8 | **Muncler Cuisine** | 15'000 | endlos | wie heute | alles auf einmal | — |
 
 Die Pointe des Namens: Das Haus heisst seit 1897 «Muncler Cuisine», die Firma heisst zufällig auch so. Mehr braucht Amalie nicht.
 

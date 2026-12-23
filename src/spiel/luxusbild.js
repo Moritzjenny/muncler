@@ -42,7 +42,8 @@ export class Luxusbild {
   hobeln(dt, z, t) {
     if ((this.takt -= dt) < 0) { this.takt = 0.2; this.schwarz = null; if (hatGeraet(z, 'hobel') && this.welt.raum === 'k') for (const id of PLAN.HEISS) { const g = z.gef[id]; if (g?.teile?.length && !(g.feuer > 0) && this.welt.mini?.z !== id) { const m = trueffelMal(z, g.teile); if (m > 1 && !(this.schwarz?.m > m)) this.schwarz = { id, m }; } } }
     const S = this.schwarz, H = this.hobel; this.an = (this.an || 0) + ((S ? 1 : 0) - (this.an || 0)) * Math.min(1, dt * 7); H.visible = this.an > 0.02; if (!H.visible) return; if (S) { const q = STATIONEN[S.id]; this.wo = [q.x, q.h + 0.62, q.z]; }
-    const [x, y, zz] = this.wo, a = this.an, hin = Math.sin(t * 13); H.scale.setScalar(a); H.position.set(x, y + (1 - a) * 0.5 + Math.sin(t * 2.6) * 0.025, zz); H.rotation.set(0.5, Math.sin(t * 1.1) * 0.3, 0.12); this.knolle.position.set(0, 0.035, 0.07 * hin); this.knolle.rotation.y = t * 2;
+    const [x, y, zz] = this.wo, a = this.an, hin = Math.sin(t * 13); H.scale.setScalar(a); H.position.set(x, y + (1 - a) * 0.5 + Math.sin(t * 2.6) * 0.025, zz); H.rotation.set(0.5, Math.sin(t * 1.1) * 0.3, 0.12); this.knolle.position.set(-0.065 + 0.03 * hin, 0.018, 0);      // über der Klinge, nicht über dem Griff
+    this.knolle.rotation.y = t * 2;
     if (S && dt > 0 && this.welt.teilchen.rate('hobel', 9, dt)) this.welt.teilchen.spritzer(x + (Math.random() - 0.5) * 0.12, y - 0.06, zz + (Math.random() - 0.5) * 0.12, Math.random() < 0.5 ? 0x2b1d12 : 0xd8c39a, 1, 0.25);
   }
   /** Was in der Küche schon mehr wert ist, als es aussieht: am Pass und im Fett */

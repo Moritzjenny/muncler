@@ -55,7 +55,7 @@ test('Zahlen: Nur in der Halle, nicht unterwegs, nicht bei der Zeitung und nicht
   const w = halle({ n: 2, kasse: 1000 }); w.k.befehl('a', { t: 'bereit', an: true }); w.k.befehl('b', { t: 'bereit', an: true }); lauf(w.k, 1); assert.ok(w.z.ab > 0); w.zahle('chilbi'); assert.equal(w.z.kasse, 1000); lauf(w.k, 3); assert.equal(w.z.ort, ERSTER);
 });
 test('Zahlen: Wer genug hat, darf einen Ort überspringen und den übersprungenen später nachholen', () => {
-  const { k, z, zahle } = halle({ kasse: 1000 }); zahle('mensa'); assert.deepEqual([z.bezahlt, wohin(z)], [[ERSTER, 'mensa'], ['mensa', ersteStufe('mensa'), 1]]); zahle('chilbi'); assert.deepEqual([z.kasse, z.bezahlt, wohin(z)], [0, [ERSTER, 'chilbi', 'mensa'], ['chilbi', 3, 1]]);
+  const { k, z, zahle } = halle({ kasse: ANZAHLUNG.mensa + ANZAHLUNG.chilbi }); zahle('mensa'); assert.deepEqual([z.bezahlt, wohin(z)], [[ERSTER, 'mensa'], ['mensa', ersteStufe('mensa'), 1]]); zahle('chilbi'); assert.deepEqual([z.kasse, z.bezahlt, wohin(z)], [0, [ERSTER, 'chilbi', 'mensa'], ['chilbi', 3, 1]]);
   schicht(k); const s = schicht(k); assert.deepEqual([s.war, s.weiter, wohin(z)], [['chilbi', 4, 2], 'mensa', ['mensa', 5, 1]], 'nach der Chilbi kommt die schon bezahlte Mensa');
 });
 test('Zahlen: Was am neuen Ort keinen Platz hat, kommt vom Wagen herunter', () => { const { z, zahle } = halle({ kasse: 300, besitz: ['wecker', 'spender'] }); assert.deepEqual(geladen(z).sort(), ['spender', 'wecker']); zahle('chilbi'); assert.deepEqual(geladen(z), ['wecker', 'spender'].filter((g) => regeln('chilbi').laden.includes(g))); });

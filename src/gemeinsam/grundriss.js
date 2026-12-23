@@ -153,6 +153,10 @@ function feld(raum, ziel, r) {              // für jede Zelle die Weglänge bis
   }
   return (FELDER[name] = { nx, nz, lang, w });
 }
+/** Wer geflogen kommt, landet manchmal dort, wo zu Fuss niemand hinkommt (zwischen zwei Hockern und dem Tisch) und käme nie wieder heraus: der nächste Fleck, von dem aus man zur Schwingtür kommt */
+export function heraus(raum, p) {
+  const f = feld(raum, vorTuer(raum), 0.27); let best = p, k = Infinity; for (let c = 0; c < f.lang.length; c++) if (f.lang[c] < Infinity) { const x = f.w.x0 + (c % f.nx) * RASTER, z = f.w.z0 + Math.floor(c / f.nx) * RASTER, d = Math.hypot(x - p.x, z - p.z); if (d < k) { k = d; best = { x, z }; } } return k < 0.22 ? p : best;
+}
 /** Richtung [dx, dz] von p zum Ziel, um alle Möbel herum */
 export function wegweiser(raum, p, ziel, r = 0.2) {
   const f = feld(raum, ziel, r), x = Math.round((p.x - f.w.x0) / RASTER), z = Math.round((p.z - f.w.z0) / RASTER); let best = null, k = Infinity;

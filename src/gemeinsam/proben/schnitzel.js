@@ -200,7 +200,7 @@ const HAKEN = {
   /** Geworfen wird das Schnitzel mit Gefühl: zum Kollegen mit freien Händen oder auf einen Teller, der es braucht, wenn einer davon ungefähr in der Richtung liegt */
   bWurf(alt, s, m) {
     if (!istEs(s.hand) || s.raum !== 's' || !Number.isFinite(m.w)) return alt(s, m); const vorher = new Set(this.fluege.map((f) => f.id)); alt(s, m); const f = this.fluege.find((x) => !vorher.has(x.id)); if (!f) return;
-    let best = null; const pruefe = (x, z, y, gut) => { const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz); let w = Math.abs(((Math.atan2(dx, dz) - m.w + 9.42478) % 6.28319) - 3.14159); if (d < 1 || d > W.weit || w > W.winkel) return; w += d * 0.03 - gut; if (!best || w < best.w) best = { w, dx, dz, d, y }; };
+    let best = null; const pruefe = (x, z, y, gut) => { const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz); const q = Math.atan2(dx, dz) - m.w; let w = Math.abs(Math.atan2(Math.sin(q), Math.cos(q))); if (d < 1 || d > W.weit || w > W.winkel) return; w += d * 0.03 - gut; if (!best || w < best.w) best = { w, dx, dz, d, y }; };
     for (const o of this.koeche) if (o.id !== s.id && o.raum === 's' && !o.hand && !o.liegt && !o.traeger && !o.fliegt) pruefe(o.x, o.z, 1.05, 0.12); for (const g of Object.values(this.z.gaeste)) if (sitzt(g) && !liegt(g) && ['karte', 'kaut'].includes(g.iss.art)) { const q = STATIONEN[g.tisch]; pruefe(q.x, q.z - VOR, q.h + 0.05, g.iss.art === 'karte' ? 0.06 : 0); }
     if (best) { const T = 0.42 + best.d * 0.085; f.vx = best.dx / T; f.vz = best.dz / T; f.vy = (best.y - f.y + 4.9 * T * T) / T; f.ziel = true; this.ereignis('gezielt', { f: f.id, vx: f.vx, vy: f.vy, vz: f.vz }); }
   },

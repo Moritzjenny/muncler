@@ -89,12 +89,12 @@ Nur mit Pommes dauert das ewig. Wer zuerst in Geräte steckt, was teurere Gerich
 |---|---|---|
 | Letzte Ausfahrt | gehört euch schon | |
 | Chilbi | 300 | Tuba-Toni |
-| Mensa | 700 | Abwart Hugentobler |
-| Goldener Ochsen | 1'400 | Mutter Brechbühl |
-| Berghütte | 2'500 | Trumpf-Rösli |
-| Hochzeit am See | 4'000 | Brautmutter Rosmarie |
-| Speisewagen | 6'000 | Kondukteur Pünktli |
-| Muncler Cuisine | 8'000 | Amalie Muncler |
+| Mensa | 900 | Abwart Hugentobler |
+| Goldener Ochsen | 2'000 | Mutter Brechbühl |
+| Berghütte | 4'000 | Trumpf-Rösli |
+| Hochzeit am See | 7'000 | Brautmutter Rosmarie |
+| Speisewagen | 11'000 | Kondukteur Pünktli |
+| Muncler Cuisine | 15'000 | Amalie Muncler |
 
 - **Bezahlt wird in der Lagerhalle,** mit dem goldenen Knopf links oben (Taste `B`), an der Einsatztafel oder auf dem Zettel an der Postkarte.
   Danach hängt der erste Abend an diesem Ort als nächster Einsatz da. Jeder in der Halle darf zahlen, solange der Wagen nicht abfährt. Wer im
@@ -433,7 +433,9 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 ### Letzte Ausfahrt (Raststätte, Stufen 1 und 2)
 
-- **Eine Schicht** dauert 5 Minuten (6:00 bis 10:00 Uhr). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung,
+- **Eine Schicht** dauert gut 3 Minuten (6:00 bis 10:00 Uhr), dafür kommen die Gäste dicht (allein alle 20 s, zu viert alle 9 s). Warten mehr
+  Leute aufs Essen, als Köche da sind, lassen sich die nächsten Zeit (`ABEND.atem`: nur noch 40 % so schnell). So hat Tempo, wer flink ist, und
+  wer noch übt, wird nicht überrannt. Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung,
   keinen Kritiker und keine Sonderwünsche. Mit kommen Küchenwecker und Saucenspender (hier mit Ketchup).
 - **Tablettschiene:** Der Gast kommt herein, nimmt ein Tablett und stellt sich an einen der drei Plätze der Durchreiche. Dort sagt er
   selbst, was er will (niemand nimmt eine Bestellung auf). Der Koch stellt den Teller von der Küche aus vor ihn in die Durchreiche;
@@ -449,7 +451,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Pommes in eine der beiden Fritteusen (sie sind alt und verzeihen mehr), der Kartoffelsalat mit der Kelle aus der Schale, der
   Zitronenschnitz aus der Schale daneben. Statt Sauce gibt es Ketchup aus der Flasche.
 - **Erste Schicht:** Die Kaffeemaschine ist defekt, Wurst und Kartoffelsalat sind nicht geliefert (an allen dreien hängt ein Zettel).
-- **Der Reisecar** hupt in der ersten Schicht einmal (nach etwa 2½ Minuten), in der zweiten zweimal. 25 Sekunden später steigen 3 Leute
+- **Der Reisecar** hupt in der ersten Schicht einmal (nach knapp anderthalb Minuten), in der zweiten zweimal. 25 Sekunden später steigen 3 Leute
   aus (zu zweit 4, ab drei Köchen 5) und wollen alle dasselbe Tagesmenü: in der ersten Schicht die Portion Pommes, in der zweiten erst
   Bratwurst mit Kartoffelsalat, dann Schnitzel mit Pommes. Sie warten geduldiger als andere und essen im Car. Sind alle satt, legt der
   Chauffeur 12 Franken drauf, und es gibt einen Stern.
@@ -462,7 +464,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
 ### Chilbi (Imbisswagen, Stufen 3 und 4)
 
-- **Ein Abend** dauert 5 Minuten (ab 18 Uhr). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung und
+- **Ein Abend** dauert knapp 4 Minuten (ab 18 Uhr), und die Gäste kommen dicht wie an der Raststätte (auch hier gilt `atem`). Es gibt keine Karten, keinen Wein, keinen Hummer, keine Küchenbesichtigung und
   keinen Kritiker, aber Sonderwünsche (am ersten Abend bei 30 %, am zweiten bei 50 % der Gäste). Mit kommt der Küchenwecker.
 - **Klappe:** Zwei Plätze. Der Gast stellt sich hin, bestellt selbst, der Kartonteller kommt vor ihn auf den Sims
   (`pass1`, `pass2`), er schaut ihn an, zahlt dort und isst zwölf Sekunden an einem der vier Stehtische. Sind beide Plätze
@@ -478,7 +480,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 - **Der Gast schaut zu** (`KLAPPE`): Brennt der Rost oder die Fritteuse und steht kein Koch in der Sichtlinie (näher als 0.56 m
   daran, nicht am Boden), hat es jeder an der Klappe nach 0.7 Sekunden gesehen. Das kostet einen halben Stern (je Feuer nur
   einmal), ein Fünftel der Geduld und Fr. 3 Trinkgeld. Über dasselbe Feuer erschrickt ein Gast nur einmal.
-- **Der Tusch** (`TUSCH`): am ersten Abend nach etwa 100 und 215 Sekunden, am zweiten nach 62, 150 und 238 (je ± 10). Die Musik
+- **Der Tusch** (`TUSCH`): am ersten Abend nach etwa 75 und 160 Sekunden, am zweiten nach 48, 112 und 176 (je ± 10). Die Musik
   zählt 3.2 Sekunden vorher an. Was dann auf dem Rost liegt und niemand festhält (im Minispiel am Rost), dreht sich, und mit
   40 % hüpft ein Stück auf den Boden.
 - **Stehtische:** Allein räumen die Gäste selbst ab. Zu zweit bleiben 30 % der Kartonteller liegen, zu dritt 85 %, zu viert

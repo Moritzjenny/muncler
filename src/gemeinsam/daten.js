@@ -171,7 +171,7 @@ export const ABEND = {
   dauer: 330,                                  // Sekunden, in denen neue Gäste kommen (19:00 bis 23:00)
   tische: [0, 2, 3, 4, 4],                     // gleichzeitig besetzte Tische je Anzahl Köche
   pause: [0, 34, 22, 16, 12],                  // Sekunden zwischen zwei Gästen
-  zweiter: [0, 65, 40, 24, 16],                // am ersten Abend lässt sich der zweite Gast länger Zeit: zuerst einmal ein Gericht kennenlernen
+  zweiter: [0, 65, 40, 24, 16],                // am ersten Abend lässt sich der zweite Gast länger Zeit: zuerst einmal ein Gericht kennenlernen. Hat ein Ort atem, kommen die Gäste dicht, aber nur so viel langsamer, solange mehr aufs Essen warten, als Köche da sind
   geduldBestellen: [0, 140, 110, 95, 85], geduldEssen: [0, 200, 175, 160, 150],
   ungeduldig: 0.35,                            // bei so viel Restgeduld melden sie sich, und das hört man auch in der Küche
   essen: 9, teller: [0, 4, 5, 6, 6],
@@ -406,7 +406,7 @@ export const KAFFEE = {
 
 // ---------- Anzahlungen: Wer weiter will, zahlt zuerst ----------
 // Jeder Ort der Laufbahn ausser der Raststätte gehört noch jemandem, und der will Geld sehen: Franken aus der gemeinsamen Kasse, bezahlt wird in der Lagerhalle (anzahlung.js)
-export const ANZAHLUNG = { chilbi: 300, mensa: 700, ochsen: 1400, huette: 2500, hochzeit: 4000, zug: 6000, cuisine: 8000 };
+export const ANZAHLUNG = { chilbi: 300, mensa: 900, ochsen: 2000, huette: 4000, hochzeit: 7000, zug: 11000, cuisine: 15000 };
 /** Wem der Ort bis dahin gehört. rest: So viel vom Geld hat er noch dabei, wenn er am ersten Abend selbst essen kommt, weg: wo der Rest ist (feilschen.js). figur: sein Gesicht (figuren.js), will: steht auf dem Zettel an der Postkarte, danke: sagt er, sobald bezahlt ist, der: der Ort mit Artikel, für ganze Sätze, kurz: wo der Platz knapp ist (in der Uhr) */
 export const WIRTE = {
   chilbi: { der: 'die Chilbi', name: 'Tuba-Toni', figur: 'tubist', will: 'Den Wurstwagen gibt es zum Preis einer neuen Tuba. In der alten steckt seit Samstag eine Bratwurst.', danke: 'Die neue Tuba ist bestellt! Die alte bekommt ihr dazu. Samt Wurst.' },

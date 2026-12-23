@@ -71,3 +71,12 @@ test('Im Spiel: Ohne Angabe steht die Küche im Finale; die Vorschau eines Orts,
   const finale = abend(null); assert.equal(finale.k.z.ort, FINALE); assert.ok(finale.da.size >= 3); for (const f of finale.da) assert.ok(GAESTE.some((g) => g.figur === f), `${f} ist kein Gast des Finales`);
   for (const wo of LEITER.filter((o) => !o.gebaut && o.id !== FINALE).map((o) => o.id)) { const { k, da } = abend(wo), darf = gaesteVon(wo).map((g) => g.figur); assert.equal(k.z.ort, FINALE, `${wo}: gekocht wird im Finale`); assert.equal(k.z.abend, 2); assert.ok(da.size >= 3, `${wo}: es kommen Gäste`); for (const f of da) assert.ok(darf.includes(f), `${wo}: ${f} gehört nicht hierher`); }
 });
+
+// ---------- Landen ----------
+test('Landen: Wo auch immer jemand hinfliegt, er kommt zu Fuss wieder heraus (zwischen zwei Hockern und dem Tisch wäre er für immer gefangen)', async () => {
+  const G = await import('../src/gemeinsam/grundriss.js'); let versetzt = 0;
+  /** So weit kommt er in der besten von acht Richtungen, mit demselben Schieben wie im Browser */
+  const weit = (raum, p0) => { let w = 0; for (let a = 0; a < 8 && w < 0.35; a++) { const p = { ...p0 }, wx = Math.sin((a * Math.PI) / 4) * 3.5, wz = Math.cos((a * Math.PI) / 4) * 3.5; let vx = 0, vz = 0; for (let i = 0; i < 40; i++) { const dt = 1 / 40; vx += (wx - vx) * dt * 13; vz += (wz - vz) * dt * 13; const x = p.x + vx * dt, z = p.z + vz * dt, q = G.freihalten(raum, { x, z }), kx = q.x - x, kz = q.z - z, l = Math.hypot(kx, kz); if (l > 1e-4) { const v = -(vx * kx + vz * kz) / l; if (v > 0) { vx += (kx / l) * v; vz += (kz / l) * v; } } p.x = q.x; p.z = q.z; } w = Math.max(w, Math.hypot(p.x - p0.x, p.z - p0.z)); } return w; };
+  for (const o of LEITER) if (G.hatPlan(o.id)) { G.amOrt(o.id); for (const raum of ['k', 's']) { const R = G.RAUM[raum]; for (let x = R.x0; x <= R.x1; x += 0.27) for (let z = R.z0; z <= R.z1; z += 0.27) { const da = G.freihalten(raum, { x, z }), p = G.heraus(raum, { ...da }); if (Math.hypot(p.x - da.x, p.z - da.z) > 0.05) versetzt++; assert.ok(weit(raum, p) >= 0.35, `${o.id} ${raum}: bei ${p.x.toFixed(2)}/${p.z.toFixed(2)} steckt man fest`); } } }
+  assert.ok(versetzt > 3, 'solche Stellen gibt es wirklich'); G.amOrt('cuisine');
+});

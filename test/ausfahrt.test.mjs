@@ -159,7 +159,7 @@ test('Raststätte: Der Reisecar hupt, dann steigen alle aus und wollen das Tages
     k.schritt(1 / 30); for (const x of Object.values(R)) x.schritt(1 / 30); for (const m of aus.splice(0)) { if (m.t === 'frage') R[Object.keys(R).find((id) => k.fragen[id])]?.frage(m); if (m.e === 'car') { hupt = z.t; assert.equal(m.gericht, 'portion'); assert.equal(m.n, 5); } if (m.e === 'carWeg') assert.ok(m.alle, 'vier Blechköche machen den ganzen Car satt'); if (m.e === 'gast' && z.car && !z.gaeste[m.g].car && z.t > hupt + 1) nebenher++; }
     for (const g of Object.values(z.gaeste)) if (g.car) { if (erster < 0) erster = z.t; leute.add(g.id); assert.equal(g.gericht, 'portion'); assert.equal(g.figur, D.CAR.figur); if (g.zustand === 'ansteht') schlange++; assert.notEqual(g.zustand, 'isst', 'sie essen im Car'); }
   }
-  assert.ok(hupt > 150 - 13 && hupt < 150 + 13, `er hupt um ${hupt}`); assert.ok(erster - hupt >= D.CAR.vor - 0.1 && erster - hupt < D.CAR.vor + 1, 'so lange hat die Küche Zeit'); assert.equal(leute.size, 5); assert.ok(schlange > 0, 'bei drei Plätzen stehen von fünf Leuten welche an'); assert.equal(nebenher, 0, 'solange der Car da ist, kommt sonst niemand');
+  const um = D.CAR.zeiten[1][0]; assert.ok(hupt > um - D.CAR.streuung - 1 && hupt < um + D.CAR.streuung + 1, `er hupt um ${hupt}`); assert.ok(erster - hupt >= D.CAR.vor - 0.1 && erster - hupt < D.CAR.vor + 1, 'so lange hat die Küche Zeit'); assert.equal(leute.size, 5); assert.ok(schlange > 0, 'bei drei Plätzen stehen von fünf Leuten welche an'); assert.equal(nebenher, 0, 'solange der Car da ist, kommt sonst niemand');
   assert.equal(z.phase, 'ende'); assert.equal(z.ende.car, 5); assert.equal(z.car, null);
 });
 
