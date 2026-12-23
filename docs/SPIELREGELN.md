@@ -257,7 +257,7 @@ Das ist die Arbeit, und das ist der Spass. Es gibt sie an jedem Ort, und kein Kn
   gar, heisst der Knopf «Herausnehmen», und man hat die Stücke gleich in der Hand. Vorher heisst er «Kurz weg – brät weiter».
   Wenden klappt fast immer (95 bis 100 %): Der Wurf wird vorausgerechnet, bis eine hellere Seite unten liegt. Schwenken bleibt Glückssache.
 - **Kochen:** umrühren und salzen, am Schluss ebenfalls «Herausnehmen». 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
-- **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht.
+- **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht. Fertig ist der Teller erst mit «Anrichten fertig» (oder Enter). `Esc`, `E` oder «Zurück»: Man tritt nur zurück, und alles bleibt liegen.
   Mit dem Saucenspender (gekauft) gibt es ein fünftes Werkzeug: ein Druck, eine Portion.
   Liegt alles auf dem Teller, was bestellt ist, gilt er auch ohne dieses Minispiel als angerichtet.
   Oben steht, was ihm noch auffallen würde. **Das kostet hier noch nichts**, es zählt erst am Tisch.

@@ -42,6 +42,8 @@ Regeln: `docs/SPIELREGELN.md`, warum so: `docs/ENTSCHEIDUNGEN.md`.
 - [x] Behoben: Im Ochsen, in der Berghütte und im Speisewagen ging die Zeitung nicht auf, wenn jemand einen Titel bekam, den es nur dort gibt. «Halten Sie mal!» blieb beim ersten Verkauf stehen
 - [x] Behoben: Volle Töpfe, volle Bretter, Reste in Pfannen und Gemüse in der Spüle konnten eine Küche blockieren, ohne dass der goldene Pfeil half. Auf einem vollen Brett sagt das Spiel jetzt,
       warum kein Schnitt mehr geht. An der Raststätte sind drei Nischen zu, aus denen man kaum mehr herauskam
+- [x] Behoben: Zu zweit verdeckt der Kollege, der vor der Station steht, die Arbeit nicht mehr mit seiner Kochmütze. Wer beim Anrichten mit `E` nur kurz weggeht, hat den Teller nicht für fertig
+      erklärt. Was beim Zumachen noch durch die Luft fliegt, fällt fertig hin. Grosse Ansagen stehen im Minispiel klein am oberen Rand
 
 ## Neu in Version 21: ZACK! (23.12.2026)
 

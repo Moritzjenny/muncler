@@ -194,7 +194,7 @@ function miniZu(melden) {
   if (!mini) return; const id = mini.z, raus = melden === true && mini.raus ? mitnehmen(id) : null, fuer = mini.fuer; try { mini.ende(); } catch (e) { console.error(e); } mini = null; welt.mini = null; ui.miniZu(); stand.geaendert.add((STATIONEN[id]?.art === 'tisch' ? 'tische/' : 'gef/') + id);      // Zieht die Küche gerade um, gibt es die Station schon nicht mehr
   if (melden === 'weg') { zu = id; sende({ t: 'mini', an: false }); ton.klang('legt', 0.5); } else if (melden) { zu = id; sende({ t: 'mini', an: false, fertig: true, raus, fuer }); ton.klang(STATIONEN[id]?.art === 'pass' ? 'ding' : 'legt'); }
 }
-// fertig: Das Ergebnis gilt (in der Mensa geht das Tablett damit zum Gast). zurueck: Esc und E. Wo nur der Knopf abschliesst (nurKnopf), bleibt dabei alles liegen, und man kann wiederkommen
+// fertig: Das Ergebnis gilt (in der Mensa geht das Tablett damit zum Gast). zurueck: Esc und E. Wo nur der Knopf abschliesst (nurKnopf: anrichten, schöpfen), bleibt dabei alles liegen, und man kann wiederkommen: Wer nur kurz weg muss, hat den Teller nicht für fertig erklärt
 const fertig = () => miniZu(true), zurueck = () => miniZu(mini?.nurKnopf ? 'weg' : true);
 /** Ich-Sicht: Von welcher Seite steht man an der Station? In Vierteldrehungen: 0 von vorne (wie im Blick von oben), 1 von rechts, 2 von hinten, −1 von links. Es zählen nur Seiten, an denen man überhaupt stehen kann. */
 function seiteVon(id) { const st = STATIONEN[id], a = Math.atan2(ich.x - st.x, ich.z - st.z); let best = 0, wert = 9; for (const v of [0, 1, 2, -1]) { const w = (v * Math.PI) / 2, p = { x: st.x + Math.sin(w) * 0.85, z: st.z + Math.cos(w) * 0.85 }, q = freihalten(st.raum, { ...p }); if (Math.hypot(q.x - p.x, q.z - p.z) > 0.25) continue; const d = Math.abs(((a - w + 9.42478) % 6.28319) - Math.PI); if (d < wert) { wert = d; best = v; } } return best; }
@@ -358,7 +358,7 @@ let langsam = 0, qualmt = [], brennt = [];
 const gerichtBild = (g) => { const t = GERICHTE[g]?.teile || []; return (t.find((x) => x.z === 'steak') || t[0])?.z || 'teller'; };
 const kopfOrt = (f, h = 1.62) => (!f?.visible ? null : f.imHand ? { x: welt.b * 0.6, y: welt.h * 0.56 } : welt.schirm(f.position.x, f.position.y + h, f.position.z));
 /** Beim ersten Feilschen steht da, was zu tun ist: sobald seine Hand kommt, nicht schon, während er noch fragt, was das sein soll */
-let feilTipp = null; function feilErklaeren(z) { const g = z.gaeste[feilTipp]; if (!g || !['wartet', 'schaut'].includes(g.zustand)) feilTipp = null; else if (g.feil && !g.feil.frage && z.t > g.feil.seit - 0.5) { feilTipp = null; ui.ansageText('Da kommt die Hand!', `${ui.touch ? 'Tipp auf «Teurer!»' : 'Drück E'}, bevor sie am Teller ist: Dann kostet es mehr. Aber übertreib es nicht …`, 5, null, true); } }
+let feilTipp = null; function feilErklaeren(z) { const g = z.gaeste[feilTipp]; if (!g || !['wartet', 'schaut'].includes(g.zustand)) feilTipp = null; else if (!mini && g.feil && !g.feil.frage && z.t > g.feil.seit - 0.5) { feilTipp = null; ui.ansageText('Da kommt die Hand!', `${ui.touch ? 'Tipp auf «Teurer!»' : 'Drück E'}, bevor sie am Teller ist: Dann kostet es mehr. Aber übertreib es nicht …`, 5, null, true); } }
 function anzeigen(dt) {
   const z = stand.z, s = stand.selbst; if (!s) return; ui.schritt(); if (feilTipp) feilErklaeren(z); const hier = { ...s, raum: ich.raum, x: ich.x, z: ich.z, w: ich.w };
   if ((langsam -= dt) < 0) {
