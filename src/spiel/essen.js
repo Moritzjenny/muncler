@@ -224,9 +224,9 @@ export class CaquelonBild extends Group {
 const VOLL_KAESE = 0.00055;      // so viel Käse (in Kubikmetern) füllt das Caquelon bis zum Strich: etwa ein Keil vom Rad
 /** Teller, an denen gerade ein Hummer sitzt (luxusbild.js bewegt ihn jedes Bild) */
 export const KREBSE = new Set();
-/** Ein Teller mit allem darauf. In der Mensa (t.tablett) ist es ein Tablett mit drei Fächern, und statt Petersilie liegt Reibkäse darauf */
 /** Der Flambierbrenner macht alles aussen dunkler, aber nie schwarz. In Stufen, damit nicht in jedem Augenblick neu gefärbt wird */
 const angebrannt = (t) => { const d = Math.round(Math.min(7, t.flamme || 0) * 1.3) * 0.1; return d ? (t.teile || []).map((s) => ({ ...s, b: s.b.map((x) => (x < 1.4 ? Math.min(1.4, x + d) : x)) })) : t.teile || []; };
+/** Ein Teller mit allem darauf. In der Mensa (t.tablett) ist es ein Tablett mit drei Fächern, und statt Petersilie liegt Reibkäse darauf */
 export class TellerBild extends Group {
   constructor() { super(); this.haufen = new Haufen(); this.haufen.position.y = TELLERHOEHE; this.add(this.haufen); this.gruen = new Group(); this.gruen.position.y = TELLERHOEHE; this.add(this.gruen); this.hoch = TELLERHOEHE; }
   /** Der Hummer sitzt am Rand und frisst (luxus.js). Je mehr er hatte, desto runder ist er, und desto näher sitzt er an der Mitte */
