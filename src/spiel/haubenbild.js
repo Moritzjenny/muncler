@@ -56,6 +56,7 @@ export class Haubenbild {
   /** Nach jedem Umzug: Auf dem goldenen Wagen steht sie rechts, links bleibt Platz für die Hummerkiste */
   einrichten() {
     const st = STATIONEN.luxus, W = this.welt.luxus.wagen; if (!st || !W) return; const H = (this.daheim = ding('luxus/haube')); H.scale.setScalar(st.breit ? 0.95 : KLEIN); H.position.set(HAUBENSEITE, DECK, 0); H.visible = false; W.add(H); if (!this.S) this.bauen();
+    for (const f of [vorWagen, () => wegweiser('k', st, vorWagen()), () => heraus('s', vorTuer('s')), () => wegweiser('s', vorTuer('s'), vorTuer('s', 0.1))]) this.welt.waermer?.nebenbei(() => { if (this.daheim === H) f(); });      // Ihr Heimweg braucht vier Karten, und jede rechnet einen Augenblick (feld in grundriss.js). Darum entstehen sie hinter dem Vorhang: Wer durch den Spalt schaut, merkt jedes Bild, das ausfällt
   }
   bauen() {
     const S = (this.S = new Group()), D = (this.D = new Group()), auge = () => { const g = new Group(), p = new Mesh(new SphereGeometry(0.036, 12, 10), SCHWARZ), g2 = new Mesh(new SphereGeometry(0.011, 8, 6), WEISS); g.add(new Mesh(new SphereGeometry(0.074, 18, 14), WEISS), p); g2.position.set(0.012, 0.014, 0.031); p.add(g2); g.p = p; return g; };
@@ -161,9 +162,9 @@ export class Haubenbild {
     if (h.wo === 'auf') this.kipp.localToWorld(w.set(0, KNAUF * GROSS + 0.03, 0)); else { w.set(o.x, o.h + 0.03 + KNAUF * GROSS + 0.05, o.z); v.set(f.position.x + o.a[1] * 0.25, o.h + 0.5, f.position.z - o.a[0] * 0.25); w.lerp(v, 1 - weit); w.y += (1 - weit) * 0.12 + Math.sin(t * 41) * 0.012 * weit; }
     f.rumpf.worldToLocal(w); v.copy(w).sub(arm.position); const d = v.length(); q.setFromUnitVectors(UNTEN, v.multiplyScalar(1 / d)); arm.quaternion.slerp(q, h.wo === 'auf' ? 1 : weich(0, 0.16, hand)); arm.scale.y = 1 + (Math.max(1, d / armLang(f)) - 1) * (h.wo === 'auf' ? 1 : weich(0.05, 0.2, hand));
   }
-  /** Von innen sieht man die Hand durch den Spalt: Neben seinem Gesicht kommt sie von unten ins Bild, die Finger zappeln, sie zögert, und dann greift sie hinauf zum Knauf */
+  /** Von innen sieht man die Hand durch den Spalt: Neben seinem Gesicht kommt sie von unten ins Bild (am Handy hochkant davor: Daneben ist kein Platz), die Finger zappeln, sie zögert, und dann greift sie hinauf zum Knauf */
   greift(f, hand, o, H, t) {
-    const P = this.pranke?.von === f.d ? this.pranke : this.neueHand(f); P.g.visible = hand > 0 && !!o; if (!P.g.visible) return; const C = this.welt.kamIst.von, N = this.welt.kamIst.nach, rauf = weich(0.62, H.hand, hand), zagt = weich(0.3, 0.42, hand) * (1 - weich(0.52, 0.66, hand)), vor = 0.31 - 0.04 * rauf, seit = 0.16 - 0.07 * rauf + 0.015 * zagt, y0 = C.y + ((N.y - C.y) / Math.max(0.2, Math.hypot(N.x - C.x, N.z - C.z))) * vor;
+    const P = this.pranke?.von === f.d ? this.pranke : this.neueHand(f); P.g.visible = hand > 0 && !!o; if (!P.g.visible) return; const C = this.welt.kamIst.von, N = this.welt.kamIst.nach, rauf = weich(0.62, H.hand, hand), zagt = weich(0.3, 0.42, hand) * (1 - weich(0.52, 0.66, hand)), vor = 0.31 - 0.04 * rauf, seit = Math.min(0.16, Math.tan((this.welt.kamIst.fov * PI) / 360) * this.welt.seite * 0.186) - 0.07 * rauf + 0.015 * zagt, y0 = C.y + ((N.y - C.y) / Math.max(0.2, Math.hypot(N.x - C.x, N.z - C.z))) * vor;
     P.g.position.set(C.x + o.a[0] * vor - o.a[1] * seit, y0 + lerp(-0.3, -0.085, weich(0, 0.2, hand)) - 0.035 * zagt + 0.135 * rauf + Math.sin(t * 34) * 0.003, C.z + o.a[1] * vor + o.a[0] * seit); P.g.rotation.set(PI / 2 + 0.25 - 0.5 * rauf, Math.atan2(o.a[0], o.a[1]) + PI, 0.12 + Math.sin(t * 7) * 0.05); P.biegen(rauf > 0.4 ? 0.5 : 0.16 + 0.14 * Math.sin(t * 17), 0.1, 0);
   }
   /** Seine Hand, in seiner Haut und seinem Ärmel. Sie entsteht, solange er noch schaut: Wenn er zugreift, darf nichts stocken */
@@ -177,7 +178,6 @@ export class Haubenbild {
   // ---------- Je Bild ----------
   schritt(dt, z) {
     this.dt = dt; this.z = z; const h = z.haube, W = this.welt; if (this.daheim) this.daheim.visible = h?.wo === 'wagen'; if (!this.S) return; this.heimrollen(z); if (this.pranke && !(this.innen_ && h?.hand)) this.pranke.g.visible = false; if (!oben(h)) { if (this.S.visible || this.S.imEck) this.S.visible = this.D.visible = this.S.imEck = this.D.imEck = false; if (!this.rollt) this.D.visible = false; return; }
-    if (h.wo === 'drauf') this.voraus(h, W.feil.t - h.t);
     const S = this.sicht(h.z), da = S && !S.eck, t = W.feil.t, T = t - h.t, ich = !!W.mini?.haube && W.ichSicht, n = h.da.length, D = this.D, K = this.kipp, N = this.netz; this.S.imEck = this.D.imEck = !!S?.eck; this.S.visible = !!da; D.visible = !!da; if (!S) return; this.drehen(dt, S, T); this.vorher = h.wo;
     const o = S.o, yaw = Math.atan2(o.a[0], o.a[1]) + this.dreh, y0 = o.h + 0.03; this.S.position.set(o.x, o.h, o.z); this.S.rotation.y = yaw; D.rotation.set(0, yaw, 0); K.rotation.set(0, 0, 0); K.position.set(0, 0, 0); K.scale.setScalar(1); N.position.set(0, 0, 0); N.scale.setScalar(GROSS); N.rotation.set(0, 0, 0);
     this.innen.visible = h.wo === 'drauf' && T > 0.6 && !ich; this.garnitur.visible = h.wo !== 'drauf'; { const u = h.wo === 'drauf' ? weich(0.38, 0.5, T) : 1; this.platte.scale.setScalar(Math.max(0.01, u)); this.platte.visible = u > 0.02 && !(ich && h.wo === 'drauf'); }
@@ -211,11 +211,6 @@ export class Haubenbild {
     const dx = raum === W.raum ? null : W.durch(raum, { x, z: zz }), C = W.kamIst.von; D.visible = (raum === W.raum || dx !== null) && !(W.ichSicht && Math.hypot(C.x - x, C.z - zz) < r + 0.22); D.imEck = false;      // Was so nah vorbeirollt, wäre nur noch eine graue Wand
     if (dx !== null) { if (PLAN.DURCH.a === 'x') x += dx; else zz += dx; } N.scale.setScalar(m); D.position.set(x, y, zz); if (D.visible && T > 0.3 && T < L - 0.8 && W.teilchen.rate('hbroll', 9, this.dt)) W.teilchen.puff(x, 0.05, zz, 1, FARBE.HELL, 0.4);
     if (raum !== teil.raumVorher && T < L - 0.8 && T > 0.3) { if (teil.raumVorher === undefined && R.teile.length > 1 && teil === R.teile[1]) for (const t in W.tuer) W.tuer[t].v += (t === 'k' ? 7 : -7); teil.raumVorher = raum; }
-  }
-  /** Ihr Heimweg braucht vier Karten, und jede rechnet einen Augenblick (feld in grundriss.js). Darum holt sie sie, solange sie noch steht, eine nach der andern: Beim Losrollen stockt dann nichts */
-  voraus(h, T) {
-    const V = this.karten?.t === h.t ? this.karten : (this.karten = { t: h.t, n: 0 }), st = STATIONEN[h.z]; if (!this.daheim || V.n > 3 || T < 1.1 + V.n * 0.12) return;
-    [vorWagen, () => wegweiser('k', st, vorWagen()), () => heraus(st.raum, st), () => st.raum === 's' && wegweiser('s', st, vorTuer('s', 0.1))][V.n++]();
   }
   /** Wo sie vom Tresen springt: neben dem, der eben noch darunter sass, auf der Seite des Wagens. Sonst rollte sie mitten durch ihn hindurch, und in der Ich-Sicht sähe er nur noch Silber */
   landung(raum, x, z, hoch, vor) {
