@@ -204,6 +204,7 @@ def muehle(b):
     for _ in b.an_orten(HAELFTEN):
         b.flaeche(lambda u, v: reif(u, weit(hinauf(u, v)), hinauf(u, v)), 8, [0, 0.5, 1], fein=(64, 24), wichtig=1.6, aus=0.0025)
         b.flaeche(lambda u, v: reif(u, weit(zacken(u) + (1.402 - zacken(u)) * v) - 0.0016 * np.minimum(1, v * 8), zacken(u) + (1.402 - zacken(u)) * v), 8, 1, fein=(64, 12), wichtig=0.8, aus=0.0025)
+    b.dreh([(0.028, 1.392, 's'), (0.0345, 1.392, 's')], 16, wichtig=0.4, aus=0.0025)      # Boden des Reifs: Die Krone sitzt über Augenhöhe, man schaut leicht von unten hinein
     b.mit('tuch', farbe=0x7a1220, faden=420)
     b.dreh([(0.0345, 1.406, 's'), (0.0275, 1.4245), (0, 1.434)], 12, wichtig=1.2, aus=0.0025)
     if b.hoch:
@@ -229,7 +230,7 @@ def muehle(b):
     b.rohr([(0, 1.503, 0), (0.04, 1.511, 0), (0.08, 1.506, 0), (0.114, 1.498, 0)], [0.0055, 0.0062, 0.0055, 0.0068], 6, breit=1.5, zu='ende')
     mit(b, holz)
     with b.bei(0.114, 0, 0):
-        b.dreh([(0.0075, 1.5005, 's'), (0.0105, 1.514), (0.0165, 1.55), (0.0155, 1.578), (0.009, 1.595), (0, 1.6)], 8)
+        b.dreh([Wechsel(wichtig=0.4), (0, 1.5005), (0.0075, 1.5005, 's'), Wechsel(wichtig=1.0), (0.0105, 1.514), (0.0165, 1.55), (0.0155, 1.578), (0.009, 1.595), (0, 1.6)], 8)
         mit(b, MESSING)
         b.dreh([(0.007, 1.5025, 's'), (0.0112, 1.5035, 'g'), (0.0116, 1.508, 'g'), (0.0095, 1.5105, 's')], 32, nur='hoch')
 
@@ -264,7 +265,7 @@ def wagen(b):
     ecken = ((1, 1), (-1, 1), (-1, -1), (1, -1))
     for _ in b.an_orten([ort(sx * 0.405, 0, sz * 0.185) for sx, sz in ecken]):
         mit(b, m)
-        b.dreh([(0.0148, 0.066, 's'), (0.0148, 0.078), (0.0092, 0.089), (0.0092, 0.752), (0.0155, 0.776, 's')], 6, wichtig=0.7)
+        b.dreh([Wechsel(wichtig=0.3), (0, 0.066), (0.0148, 0.066, 's'), Wechsel(wichtig=1.0), (0.0148, 0.078), (0.0092, 0.089), (0.0092, 0.752), (0.0155, 0.776, 's')], 6, wichtig=0.7)
         if b.hoch:
             for r, h, d in ((0.0092, 0.278, 0.0042), (0.0092, 0.3045, 0.0042), (0.0092, 0.106, 0.0026), (0.0092, 0.738, 0.0026), (0.0092, 0.7455, 0.0036)):
                 b.dreh([(r - 0.001, h - d, 's'), (r + d * 0.8, h - d * 0.5, 'g'), (r + d, h, 'g'), (r + d * 0.8, h + d * 0.5, 'g'), (r - 0.001, h + d, 's')], 6)
@@ -352,14 +353,14 @@ def kiste(b):
     hinten = ort(w=math.pi)
     for _ in b.an_orten([hinten @ ort(0.0004, 0.1185, 0.1375), hinten @ ort(-0.0004, 0.0592, 0.1375), hinten @ ort(0, 0, 0.1375), ort(0, 0, 0.1375)]):      # gebacken wird das oberste hinten: Nur dort sieht man auch die Innenseite
         brett(0, 'x', 0.42, *reihen[0], 0.0125, True, 0.9)
-    for i, dx, w in ((1, 0.0005, 0.004), (2, -0.0004, -0.005)):      # die Enden schliessen mit den Seiten ab: Was vorsteht, zeigt seine verdeckte, schwarze Innenseite
+    for i, lang, dx, w in ((1, 0.4194, 0.0002, 0.004), (2, 0.42, -0.0004, -0.005)):      # die Enden schliessen mit den Seiten ab: Was vorsteht, zeigt seine verdeckte, schwarze Innenseite
         with b.bei(0, 0, 0.1375):
-            brett(i, 'x', 0.42, *reihen[i], 0.0125, i == 2, 1.7, dx, w)
+            brett(i, 'x', lang, *reihen[i], 0.0125, i == 2, 1.7, dx, w)
     for _ in b.an_orten([ort(w=s * P2) @ ort(z=0.1975) for s in (1, -1)]):
         for i, (y0, y1) in enumerate(reihen):
             brett(i + 2, 'z', 0.275, y0 + 0.001 * (i > 0), y1 - 0.0015 * (i > 1), 0.0125, i == 2, 1.4)
     b.mit('holz', farbe=0xa5794a, maser='x', rau=0.8, relief=0.35)
-    b.kasten(-0.2, 0.002, -0.14, 0.2, 0.012, 0.14, 0, ohne='o', wichtig=0.15)
+    b.kasten(-0.2, 0.0003, -0.14, 0.2, 0.012, 0.14, 0, ohne='o', wichtig=0.15)
     # Holzwolle: ein Kissen, am Rand höher, auch hinter den Fugen
     huegel = lambda x, z: 0.110 + 0.022 * np.clip(np.maximum(np.abs(x) / 0.1965, np.abs(z) / 0.1375) - 0.62, 0, 1) ** 1.2 / 0.31 ** 1.2 + 0.004 * np.sin(x * 31 + 1) * np.sin(z * 37 + 2) * (np.abs(x) > 0.08)
     b.mit('farbe', farbe=0x70491f, rau=0.9)
@@ -419,7 +420,12 @@ def kiste(b):
     with b.lage():
         b.schieb(0.118, 0.1342, 0.1512).drehZ(-0.09)
         b.mit('papier', farbe=0xf6efdf)
-        b.flaeche(lambda u, v: np.stack([(u - 0.5) * 0.098, 0.031 - (0.0595 - riss(u)) * v, 0.0008 + 0.005 * (np.abs(u - 0.5) * 2) ** 3 * v + 0.004 * v ** 4], -1), np.linspace(0, 1, 9), 2, fein=(64, 24), eben=((1, 0, 0), (0, 1, 0)), wende=True, wichtig=2.0)
+        zettel = lambda u, v, z=0.0008: np.stack([(u - 0.5) * 0.098, 0.031 - (0.0595 - riss(u)) * v, z + 0.005 * (np.abs(u - 0.5) * 2) ** 3 * v + 0.004 * v ** 4], -1)
+        b.flaeche(zettel, np.linspace(0, 1, 9), 2, fein=(64, 24), eben=((1, 0, 0), (0, 1, 0)), wende=True, wichtig=2.0)
+        b.mit('papier', farbe=0xdcd3be)
+        b.gruppe = 1      # die Rückseite. Als eigene Gruppe beschattet das Brett sie nicht: Man sieht von ihr nur den Rand, der absteht, und dort kommt Licht hin
+        b.flaeche(lambda u, v: zettel(u, v, 0.0006), np.linspace(0, 1, 9), 2, fein=(64, 24), eben=((-1, 0, 0), (0, 1, 0)), wichtig=0.25, aus=0.0013)
+        b.gruppe = 0
         if b.hoch:
             b.mit('farbe', farbe=0x2a2422, rau=0.7)
             with b.bei(0, 0.0235, 0.0011):
@@ -593,7 +599,7 @@ def brenner(b):
         b.dreh(fuss + [Wechsel(wichtig=1.0), (0.0342, 0.0015, 'g'), (0.034, 0.006, 'n')] + schulter, seg)
     # Der Kopf aus Messing: Mutter, Schaft, Kuppe
     mit(b, m)
-    b.dreh([(0.0186, 0.1395, 's'), (0.0192, 0.1408), (0.0192, 0.1512), (0.0186, 0.1525, 's'), (0.013, 0.1535, 's'), (0.0122, 0.156), (0.0122, 0.1785), (0.0142, 0.1808), (0.0142, 0.1845), (0.0078, 0.1905), (0.0068, 0.1945, 's')], 12, wichtig=0.9)
+    b.dreh([(0.0186, 0.1395, 's'), (0.0192, 0.1408), (0.0192, 0.1512), (0.0186, 0.1525, 's'), (0.013, 0.1535, 's'), (0.0122, 0.156), (0.0122, 0.1785), (0.0142, 0.1808), (0.0142, 0.1845), (0.0078, 0.1905), (0.0068, 0.1945, 's'), Wechsel(wichtig=0.4), (0.0044, 0.1945)], 12, wichtig=0.9)
     # Der Regler zeigt nach −x
     with b.lage():
         b.schieb(-0.0105, 0.1675, 0).drehZ(P2)
@@ -609,7 +615,7 @@ def brenner(b):
     with b.lage():
         b.schieb(*BOGEN[-1]).drehZ(-NEIGUNG)
         mit(b, m)
-        b.dreh([(0.0052, -0.0055, 's'), (0.0086, -0.0045, 's'), (0.0086, 0.0035, 's'), (0.0066, 0.0045, 's')], 6, wichtig=0.9)
+        b.dreh([(0.0042, -0.0055, 's'), (0.0086, -0.0045, 's'), (0.0086, 0.0035, 's'), (0.0066, 0.0045, 's')], 6, wichtig=0.9)
         stahl = ('angelassen', dict(von=BOGEN[-1], bis=DUESE))
         mit(b, stahl)
         b.dreh([(0.0066, 0.004, 's'), (0.0068, 0.0145), (0.0112, 0.0305), (0.0116, 0.032, 's'), (0.0102, 0.032, 's'), Wechsel('farbe', farbe=0x1a1310, rau=0.75, wichtig=0.5), Grob(2), (0.0062, 0.0185), (0, 0.0165)], 12, wichtig=1.1)
