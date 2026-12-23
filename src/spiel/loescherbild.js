@@ -234,7 +234,7 @@ export class Loescherbild {
   uhren(z) {
     const w = this.w, D = w.draht; for (const [id, K] of this.g) {
       if (K.rut === null || K.takt > 3) continue; const u = this.t - K.rut, g = z.gaeste[id], nah = K.f.visible ? 1 : 0.5; if (K.takt < 2 && u >= K.zeiten[K.takt]) { D.ton.klang('plopp', nah * (K.n ? 1 : 0.5), null, K.takt); K.takt++; } if (K.takt !== 2 && K.takt !== 3) continue; if (!K.n || !g?.feil?.sieht) { if (!K.n) K.takt = 9; continue; }
-      if (K.takt === 2 && u >= K.zeiten[2]) { K.takt = 3; if (D.ton.c) for (const r of ['k', 's']) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.012); w.feil.musikIn((K.dauer - u) * 1000 + 650); D.ton.klang('blickt', nah); const k = w.feil.l.get(id), E = w.eckbild; if (k?.z && k.ort) this.vorhalten(K, k); if (E.an?.g === id) { const e = (K.eck = document.createElement('div')); e.className = 'ls-eck' + (this.eckSeite(this.stehtZu(K.f, E.kamera).rechts) < 0 ? ' ls-links' : ''); e.textContent = franken(g.feil.preis); E.kasten.append(e); } }
+      if (K.takt === 2 && u >= K.zeiten[2]) { K.takt = 3; if (D.ton.c) for (const r of ['k', 's']) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.012); w.feil.musikIn((K.dauer - u) * 1000 + 650); D.ton.klang('blickt', nah); const k = w.feil.l.get(id), E = w.eckbild; if (k?.z && k.ort) this.vorhalten(K, k); if (E.an?.g === id) { const e = (K.eck = document.createElement('div')); e.className = 'ls-eck' + (this.eckSeite(this.stehtZu(K.f, E.kamera).rechts) < 0 ? ' ls-links' : ''); e.textContent = franken(g.feil.preis); e.dataset.st = w.feil.farbe(z, g); E.kasten.append(e); } }
       if (K.takt === 3 && u >= K.zeiten[2] + 0.4) { K.takt = 4; D.ton.klang('schluckt', nah); }
     }
   }

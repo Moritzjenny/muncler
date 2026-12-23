@@ -17,6 +17,7 @@ import { tank, spritzKnopf, kannSpritzen, zahlwort, schaumZeile } from '../src/g
 import { franken } from '../src/gemeinsam/anzahlung.js';
 import { Roboter } from './hilfe/roboter.mjs';
 import { teller, scheiben } from './hilfe/teller.mjs';
+import { Loescherbild } from '../src/spiel/loescherbild.js';
 
 const L = D.LOESCHER, F = D.FEILSCHEN, zufall = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647, DT = 1 / 30, HIER = LEITER.map((o) => o.id), nah = (a, b, e = 0.05) => Math.abs(a - b) < e;
 /** Eine Küche. n Köche, fest.n zählt, wie oft sie würfelt */
@@ -258,6 +259,14 @@ test('Der Hummer auf dem Teller schüttelt sich und frisst einen Augenblick nich
   const y = kueche({ ort: FINALE }), h = y.z.hummer; Object.assign(h, { los: true, raum: 'k', x: y.s.x, z: y.s.z - 1.1, seit: y.z.t }); y.s.hand = { art: 'loescher' }; y.s.w = Math.PI; y.k.plan.gast = 1e9; spritz(y, 0.6); assert.ok(y.e('krebsSchaum').length >= 1); amOrt(FINALE);
 });
 test('Hatschi pustet ihm den Schaum vom Gesicht', () => { const x = kueche({ geraete: ['muehle', 'kiste'] }), { k, z } = x, g = gast(x), f = serviert(x, g, undefined, 99); Object.assign(g, { blind: z.t + 6, bart: z.t + 20 }); g.teller.pfeffer = 5; k.nasen[g.id] = { n: 5, genug: 5, alarm: 0, ruhe: 0, stein: false, trug: 0, wer: 'p0', echt: true }; f.niest = z.t + 0.1; laufe(k, 0.5); assert.equal(g.blind, 0); assert.equal(g.bart, 0); assert.ok(x.e('hatschi').length); amOrt(FINALE); });
+test('Der Rückstoss schiebt einen zurück, aber nie aus der Reichweite des Gasts, mit dem man feilscht: «Teurer!» geht auch nach sechs Sekunden Schaum', () => {
+  for (const ort of ['ausfahrt', 'chilbi', 'mensa', 'ochsen', 'huette', 'zug', FINALE]) {
+    const x = kueche({ ort }), { z, s } = x, g = gast(x), B = Object.assign(Object.create(Loescherbild.prototype), { w: { figuren: new Map() } });
+    const zurueck = () => { davor(x, g); s.strahl = 'g:' + g.id; const ich = { raum: s.raum, x: s.x, z: s.z, w: s.w }; B.druck = 0; for (let i = 0; i < 360; i++) B.schieben(1 / 60, { z, selbst: s }, ich); return { ich, weit: Math.hypot(ich.x - s.x, ich.z - s.z) }; };
+    const frei = zurueck(); assert.ok(frei.weit > 0.25, ort + ': Er schiebt nicht: ' + frei.weit); if (!regeln(ort).feilschen || !serviert(x, g, undefined, 99)) continue;
+    const { ich, weit } = zurueck(), ziel = bestesZiel(z, { ...s, ...ich, n: -0.2 }, true); assert.ok(weit > 0.1 && weit <= frei.weit + 0.001, ort + ': ' + weit); assert.ok(ziel?.aktionen.some((a) => a.a === 'klack'), `${ort}: nach ${weit.toFixed(2)} m geht kein «Teurer!» mehr`);
+  }
+});
 test('Allein geht es auch: am Pass den Teller mit dem Löscher in der Hand hinüberschieben, am Tisch ihn so lange daneben hinstellen', () => {
   { const x = kueche(), { k, z, s } = x, g = gast(x); z.gef[g.platz].teller = teller(g.gericht); davor(x, g); const l = spritzKnopf(z, s, { id: g.platz, aktionen: aktionen(z, s, g.platz) }).aktionen.map((a) => a.a); assert.deepEqual(l, ['spritzen', 'reichen', 'stellen']); k.befehl('p0', { t: 'tun', z: g.platz, a: 'reichen' }); assert.equal(g.zustand, 'schaut'); assert.equal(s.hand.art, 'loescher'); assert.deepEqual(spritzKnopf(z, s, { id: g.platz, aktionen: aktionen(z, s, g.platz) }).aktionen.map((a) => a.a), ['spritzen', 'klack', 'stellen'], '«Teurer!» bleibt auf der zweiten Taste'); }
   for (const ort of ['ochsen', 'zug', FINALE]) { const x = kueche({ ort }), { k, z, s } = x, g = gast(x); davor(x, g); k.befehl('p0', { t: 'tun', z: g.tisch, a: 'stellen' }); assert.deepEqual([s.hand, wo(x)], [null, ['boden']], ort); const b = Object.values(z.boden)[0]; assert.ok(b.ding.steht); assert.ok(Math.hypot(b.x - s.x, b.z - s.z) < 1.2); s.hand = teller(g.gericht); assert.equal(bestesZiel(z, s).id, g.tisch, 'der Tisch geht vor'); k.befehl('p0', { t: 'tun', z: g.tisch, a: 'servieren' }); k.fragen = {}; g.feil.frage = false; const l = aktionen(z, s, g.tisch).map((a) => a.a); assert.deepEqual([l[0], l.at(-1)], ['klack', 'loescher']); k.befehl('p0', { t: 'tun', z: g.tisch, a: 'loescher' }); assert.deepEqual([s.hand, wo(x)], [{ art: 'loescher' }, ['hand p0']]); spritz(x, 0.5); assert.ok(g.blind > z.t, ort); } amOrt(FINALE);
