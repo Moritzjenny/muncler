@@ -944,7 +944,7 @@ export class Kueche {
     return g.wunsch === 'fein' ? l.map((t) => (t.stuecke > 1 && !t.hoechst ? { ...t, stuecke: t.stuecke * 2, hoechst: 0.22 } : t)) : undefined;
   }
   bestellen(g, s) {
-    g.zustand = 'wartet'; const n = this.leute, f = Math.max(0.7, 1.05 - this.z.abend * 0.05) * (g.kritiker ? 0.85 : 1);
+    g.zustand = 'wartet'; const n = this.leute, f = Math.max(0.7, 1.05 - Math.min(this.z.abend, ORTE[this.z.ort].abende || 99) * 0.05) * (g.kritiker ? 0.85 : 1);      // wer an einem Ort bleibt, bis er den nächsten zahlen kann, bekommt deswegen keine ungeduldigeren Gäste
     const R = D.GERICHTE[g.gericht], W = D.WUENSCHE[g.wunsch]; g.geduldMax = g.geduld = (D.ABEND.geduldEssen[n] * f + (this.zahlen.gaeste <= 1 ? 50 : 0)) * this.mal('geduld') * (R.zeit || 1) * (W ? 1.1 : 1) * (g.car ? D.CAR.geduld : 1); g.seit = this.z.t;
     const durst = g.fest ? false : REGEL.wein ? this.z.abend >= D.WEIN.ab && this.r() < D.WEIN.chance[n] : !!REGEL.getraenk && !g.car && steht(this.z, REGEL.getraenk) && this.r() < trank().chance[n]; if (!g.fest) g.durst = durst; this.neu('gaeste/' + g.id);      // am Stammtisch heisst durst: Das Glas ist leer (stammSchritt)      // manche wollen Wein dazu: am Weinwagen eine Flasche holen und am Tisch einschenken
     this.sagt(g, [`${this.wahl(D.BESTELLT)} ${R.name}!`, W && this.wahl(W.sagt), durst && this.wahl(REGEL.wein ? D.WEINSAGT.bestellt : trank().sagt.bestellt)].filter(Boolean).join(' '), W && durst ? 6.5 : W || durst ? 5 : 3); this.ereignis('bestellung', { g: g.id, wer: s?.id, gericht: g.gericht, wunsch: g.wunsch, durst });
