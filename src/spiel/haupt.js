@@ -39,6 +39,7 @@ const ALLES_OFFEN = true, offen = () => (ALLES_OFFEN ? Math.max(ich_.stufe, FINA
 ich_.stufe = stufenBis(Math.floor(+ladenLassen('stufe', 0)) || (ich_.abend >= 2 ? FINALE_AB + ich_.abend : 1)).at(-1);
 // Anzahlungen (anzahlung.js): bezahlt = die Orte, die einem gehören, bleibt = { stufe, abend }: der wievielte Abend es wirklich ist, wenn man länger an einem Ort bleibt, weil der nächste noch nicht bezahlt ist
 ich_.bezahlt = vonFrueher(ladenLassen('bezahlt', null), ich_.stufe); merken('bezahlt', ich_.bezahlt); ich_.bleibt = ladenLassen('bleibt', null);
+addEventListener('storage', (e) => { if (e.key === 'mc.bezahlt') ich_.bezahlt = eigene([...ich_.bezahlt, ...[].concat(ladenLassen('bezahlt', []))]); });      // in einem anderen Fenster bezahlt: Sonst vergässe es dieses hier beim nächsten Merken wieder
 /** Diese Abende der Laufbahn darf man wählen */
 const waehlbar = () => { const l = stufenBis(offen()).filter((n) => ALLES_OFFEN || ich_.bezahlt.includes(stufeVon(n).ort)); return l.length ? l : [naechsteStufe(0)]; };
 /** Der gewählte Abend, wie ihn die Küche bekommt (einsatz in lager.js) */
@@ -108,11 +109,13 @@ $('karte').onsubmit = (e) => { e.preventDefault(); if ($('code').value.length ==
 const losgehen = async (fn, ort) => { ton.start(); ton.klang('ding'); for (const b of $('karte').querySelectorAll('button')) b.disabled = true; $('spruch').textContent = 'Einen Moment, das Silber wird poliert …'; try { await bereit; if (ort) { welt.waermer.eilig = true; await ortBereit(ort); } fn(); } finally { welt.waermer.eilig = false; for (const b of $('karte').querySelectorAll('button')) b.disabled = false; $('spruch').textContent = 'Gestern hat die ganze Küchenmannschaft gekündigt. Heute bist du dran.'; } };
 // Nur beim Entwickeln: ?ort=ausfahrt&abend=2 spielt frei an einem Ort, ohne Laufbahn
 const FREI = LOKAL ? { ort: new URLSearchParams(location.search).get('ort'), abend: +new URLSearchParams(location.search).get('abend') || 1 } : {}, wo = () => (ORTE[FREI.ort] ? { ort: FREI.ort, abend: FREI.abend } : gewaehlt());
-$('k-allein').onclick = () => losgehen(() => { betreten(new Stand()); chef = true; netz = new Allein(stand, { name: ich_.name || 'Chef', farbe: ich_.farbe, ...wo(), gehabt: ladenLassen('gehabt', {}), kueche: meineKueche() }); }, HALLE);
+$('k-allein').onclick = () => losgehen(() => { betreten(new Stand()); chef = true; merken('aufgemacht', null); netz = new Allein(stand, { name: ich_.name || 'Chef', farbe: ich_.farbe, ...wo(), gehabt: ladenLassen('gehabt', {}), kueche: meineKueche() }); }, HALLE);
+/** Ist das die Küche, die man selbst aufgemacht hat? Wer die Seite neu lädt, kommt über ihren Code zurück, und das Geld darin gehört immer noch ihm. Wer inzwischen allein gespielt hat, hat eine andere Kasse und ist nur noch zu Gast */
+const eigeneKueche = (raum) => { const a = ladenLassen('aufgemacht', null); return a?.code === raum && Date.now() - a.seit < 12 * 3600e3; };
 const zusammen = (raum) => losgehen(() => {
-  betreten(new Stand()); chef = !raum; ui.verbindung('Die Küche wird aufgeschlossen …');
+  betreten(new Stand()); chef = !raum || eigeneKueche(raum); ui.verbindung('Die Küche wird aufgeschlossen …');
   netz = new Zusammen(stand, SERVER, { name: ich_.name || 'Koch', farbe: ich_.farbe, ...wo(), gehabt: ladenLassen('gehabt', {}), kueche: meineKueche(), geraet: ich_.geraet, raum: raum || null, plattform: ui.touch ? 'handy' : 'computer', sprache: navigator.language, bild: `${innerWidth}x${innerHeight}`, touch: ui.touch }, {
-    raum: (m) => { code = m.code; history.replaceState(null, '', '#' + code); ui.verbindung(null); }, weg: () => ui.verbindung('Verbindung weg. Wir klopfen nochmals an …'),
+    raum: (m) => { code = m.code; if (chef) merken('aufgemacht', { code, seit: Date.now() }); history.replaceState(null, '', '#' + code); ui.verbindung(null); }, weg: () => ui.verbindung('Verbindung weg. Wir klopfen nochmals an …'),
     nein: (g) => { const t = { voll: 'Diese Küche ist schon voll (vier Köche).', unbekannt: 'Diese Küche gibt es nicht (mehr).', version: 'Es gibt eine neue Version. Die Seite lädt gleich neu.', weg: 'Keine Verbindung zum Server. Allein kochen geht trotzdem.' }[g] || 'Das hat nicht geklappt.'; ui.verbindung(null); verlassen(); if (g === 'version') setTimeout(() => location.reload(), 1500); ui.meldung(t, 'schlecht'); $('spruch').textContent = t; },
   });
 }, HALLE);

@@ -6,7 +6,7 @@ import { FARBEN, GERAETE, GERICHTE, MAX_SPIELER, WIRTE } from '../gemeinsam/date
 import { LEITER, ORTE, stufe, kulisse } from '../gemeinsam/orte/index.js';
 import { PROBEN } from '../gemeinsam/proben/index.js';
 import { FAECHER, FACH_VON } from '../gemeinsam/orte/lager.js';
-import { HALLE, aufPlatz, eingestiegen, freierPlatz, geladen, passtHin, plaetze, traegtWer } from '../gemeinsam/lager.js';
+import { HALLE, aufPlatz, eingestiegen, freierPlatz, geladen, passtHin, plaetze, traegtWer, zahlbar } from '../gemeinsam/lager.js';
 import { UMRISS } from './orte/lager/umrisse.js';
 import { franken, gehoert, preis, sparziel } from '../gemeinsam/anzahlung.js';
 import { lockt } from '../gemeinsam/luxus.js';
@@ -24,16 +24,17 @@ export const mannschaft = (stand, ich) => Object.values(stand.z.sp).map((s) => {
 export function postkarte(ort, klasse = '') { const i = LEITER.findIndex((o) => o.id === kulisse(ort)), e = E('i', 'postkarte ' + klasse); e.style.backgroundImage = 'url(/postkarten.webp)'; e.style.backgroundPosition = `${((i % 4) / 3) * 100}% ${i < 4 ? 0 : 100}%`; return e; }
 
 const umriss = (nr) => { const e = E('i', 'umriss'); e.innerHTML = `<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${UMRISS[nr]}"/></svg>`; return e; };
-const note = (n) => `${Math.floor(n / 2) || (n % 2 ? '' : 0)}${n % 2 ? '½' : ''}`;
+const note = (n) => `${Math.floor(n / 2) || (n % 2 ? '' : 0)}${n % 2 ? '½' : ''}`, RUHE = 2500;      // so viele Millisekunden nach dem Zahlen gilt die Taste B nicht
 
 export class Halle {
   /** o: { sende(m), los(): Schicht starten oder bereit sein, link(): Adresse für Freunde } */
-  constructor(ui, o) { Object.assign(this, { ui, ...o, sig: '', z: null, frage: null, war: null, neu: null, zahlt: false }); }      // war: wie voll der Balken der Anzahlung zuletzt war, neu: welcher Ort eben bezahlt wurde
+  constructor(ui, o) { Object.assign(this, { ui, ...o, sig: '', z: null, frage: null, war: null, neu: null, zahlt: false, ruhe: 0, dank: null }); }      // war: wie voll der Balken der Anzahlung zuletzt war, neu: welcher Ort eben bezahlt wurde, ruhe: bis dahin zahlt B nichts mehr, dank: die Ansage dazu, sobald kein Fenster mehr offen ist
   get fenster() { return ['lade', 'tafel'].includes(this.ui.fensterArt) ? this.ui.fensterArt : null; }
   /** Alle 0,2 Sekunden. stand: null, wenn man nicht in der Halle ist. code: der Code der Küche, allein null */
   schritt(stand, ich, code) {
     const z = stand?.z?.ort === HALLE && stand.z.phase === 'warten' ? stand.z : null; document.body.classList.toggle('halle', !!z);
-    if (!z) { if (!this.z) return; this.z = null; this.sig = ''; $('einsatz')?.remove(); $('team')?.remove(); if (this.fenster) this.ui.fensterZu(); return; }
+    if (!z) { this.dank = null; if (!this.z) return; this.z = null; this.sig = ''; $('einsatz')?.remove(); $('team')?.remove(); if (this.fenster) this.ui.fensterZu(); return; }
+    if (this.dank && !this.ui.offen) { this.dank(); this.dank = null; }
     const l = mannschaft(stand, ich), sig = JSON.stringify([innerWidth, z.ziel, z.stufe, z.abend, z.lager, z.kasse, z.besitz, z.bezahlt, z.ab, code, l.map((s) => [s.id, s.name, s.farbe, s.drin, s.bereit, s.weg, s.laedt, s.hand?.was || 0])]); this.z = z; if (sig === this.sig) return;
     this.sig = sig; Object.assign(this, { leute: l, ich: l.find((s) => s.id === ich.id) || l[0], code }); this.einsatz(); this.team(); this.masse(); if (this.fenster) this[this.fenster](true);
   }
@@ -61,25 +62,25 @@ export class Halle {
     const liste = this.knopf('creme klein', 'Ladeliste', 'L', () => this.lade()); wagen.append(liste); unten.append(E('span', 'kasse', geld(z.kasse)), this.losKnopf()); k.append(ziel, ...this.sparen(), wagen, unten); { const f = this.fehlt(); if (f) k.append(E('p', 'fehlt', f)); }
     const alt = $('einsatz'); if (alt) alt.replaceWith(k); else $('schirm').append(k);
   }
-  /** Worauf gespart wird: ein Balken, und sobald das Geld reicht, der goldene Knopf */
+  /** Worauf gespart wird: ein Balken, und sobald das Geld reicht, der goldene Knopf. Steht ein Versuch bevor, bleibt es beim Balken: Auch der goldene Pfeil drängt dann nicht weiter */
   sparen() {
     const Z = sparziel(this.z), karte = Z && postkarte(Z.ort, 'az-klein'), war = this.war?.ort === Z?.ort ? this.war?.voll : undefined; if (!Z) return []; this.war = { ort: Z.ort, voll: Z.hat / Z.preis };
-    if (Z.fehlt) { const b = sparReihe(Z, karte, war); b.onclick = () => { this.ui.ton.klang('karte'); this.tafel(); this.zeige(Z.ort); }; return [b]; } const b = this.knopf('gold az-zahlen', '', 'B', () => this.anzahlen(Z.ort)), t = E('span', '', `${kurz(Z.ort)} anzahlen`); t.append(E('small', '', `${franken(Z.preis)} Franken`)); b.prepend(karte, t); return [b];
+    if (!zahlbar(this.z)) { const b = sparReihe(Z, karte, war); b.onclick = () => { this.ui.ton.klang('karte'); this.tafel(); this.zeige(Z.ort); }; return [b]; } const b = this.knopf('gold az-zahlen', '', 'B', () => this.reicht() && this.anzahlen(Z.ort)), t = E('span', '', `${kurz(Z.ort)} anzahlen`); t.append(E('small', '', `${franken(Z.preis)} Franken`)); b.prepend(karte, t); return [b];
   }
-  /** Reicht die Kasse für den nächsten Ort? */
-  reicht() { return !!this.z && sparziel(this.z)?.fehlt === 0; }
+  /** Reicht die Kasse für den nächsten Ort? Hat eben jemand bezahlt, heisst es kurz nein: Wer im selben Moment auch drückt (oder noch einmal), meinte diesen Ort und nicht den übernächsten */
+  reicht() { return !!this.z && performance.now() > this.ruhe && !!zahlbar(this.z); }
   /** Die Karte dieses Orts an der offenen Tafel ins Bild holen (auf dem Handy hängen sie untereinander) */
   zeige(ort, block = 'center') { $('fenster').querySelector(`.post[data-ort="${ort}"]`)?.scrollIntoView({ block }); }
   /** Zahlen: Zuerst geht die Tafel auf, dann knallt der Stempel vor den Augen auf die Karte */
   anzahlen(ort = sparziel(this.z)?.ort) {
     if (!this.z || !ort || this.zahlt) return; if (this.z.ab) { this.ui.ruf('Der Wagen fährt schon an'); return; } const offen = this.fenster === 'tafel'; if (!offen) { this.ui.ton.klang('karte'); this.tafel(); } this.zeige(ort);
-    this.zahlt = true; setTimeout(() => { this.zahlt = false; this.sende({ t: 'anzahlen', ort }); }, offen ? 0 : 600);
+    this.zahlt = true; setTimeout(() => { this.zahlt = false; this.ruhe = performance.now() + RUHE; this.sende({ t: 'anzahlen', ort }); }, offen ? 0 : 600);
   }
-  /** Bezahlt! Alle in der Halle feiern kurz mit: Kasse, Tusch, der Dank des Verpächters, und an der offenen Tafel der Stempel. wer: wer bezahlt hat, wenn es ein anderer war */
+  /** Bezahlt! Alle in der Halle feiern kurz mit: Kasse, Tusch, der Dank des Verpächters, und an der offenen Tafel der Stempel. Wer gerade die Ladeliste oder das Menü offen hat, liest es, sobald er es schliesst: Dahinter sähe er nichts. wer: wer bezahlt hat, wenn es ein anderer war */
   angezahlt(ort, wer) {
-    const { ui } = this, W = WIRTE[ort]; ui.ton.klang('kasse'); if (wer) ui.meldung(`${wer} zahlt ${franken(preis(ort))} Franken.`, 'gut');
+    const { ui } = this, W = WIRTE[ort], spaeter = ui.offen && this.fenster !== 'tafel', sag = () => { if (wer) ui.meldung(`${wer} zahlt ${franken(preis(ort))} Franken.`, 'gut'); }; this.ruhe = performance.now() + RUHE; ui.ton.klang('kasse'); if (!spaeter) sag();
     setTimeout(() => {      // der neue Stand kommt erst kurz nach dem Ereignis
-      if (!this.z) return; const neu = (this.neu = { ort, wer, seit: performance.now() }); setTimeout(() => { if (this.neu === neu) { this.neu = null; this.sig = ''; } }, 8000); if (this.fenster === 'tafel') { this.tafel(true); this.zeige(ort, 'nearest'); ui.ton.klang('plumps'); } else ui.ansageText(`${gross(W.der)} gehört euch!`, `${W.name}: «${W.danke}»`, 7, gesicht(ort)); setTimeout(() => ui.ton.klang('tusch'), 260);
+      if (!this.z) return; const neu = (this.neu = { ort, wer, seit: performance.now() }); setTimeout(() => { if (this.neu === neu) { this.neu = null; this.sig = ''; } }, 8000); if (this.fenster === 'tafel') { this.tafel(true); this.zeige(ort, 'nearest'); ui.ton.klang('plumps'); } else this.dank = () => { if (spaeter) sag(); ui.ansageText(`${gross(W.der)} gehört euch!`, `${W.name}: «${W.danke}»`, 7, gesicht(ort)); }; setTimeout(() => ui.ton.klang('tusch'), 260);
     }, 300);
   }
   // ---------- Rechts oben: die Mannschaft ----------

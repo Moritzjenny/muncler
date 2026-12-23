@@ -3,6 +3,7 @@
 import { Kueche } from '../gemeinsam/kueche.js';
 import { amOrt } from '../gemeinsam/grundriss.js';
 import { VERSION } from '../gemeinsam/daten.js';
+import { danach } from '../gemeinsam/anzahlung.js';
 
 export class Stand {
   constructor() { this.z = null; this.ich = null; this.hoerer = {}; this.orte = { sp: new Map(), ga: new Map(), f: new Map(), h: null }; this.geaendert = new Set(); }
@@ -43,10 +44,15 @@ export class Zusammen {
   constructor(stand, adresse, hallo, rueck) { Object.assign(this, { stand, adresse, hallo, rueck, versuche: 0, zu: false }); this.verbinde(); }
   verbinde() {
     const ws = (this.ws = new WebSocket(this.adresse)); let offen = false;
-    ws.onopen = () => { offen = true; ws.send(JSON.stringify({ t: 'hallo', v: VERSION, ...this.hallo })); };
+    ws.onopen = () => { offen = true; ws.send(JSON.stringify({ t: 'hallo', v: VERSION, ...this.hallo, ...this.zuletzt() })); };
     ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.versuche = 0; if (m.t === 'raum') { this.hallo.raum = m.code; this.hallo.schluessel = m.schluessel; this.rueck.raum?.(m); } else if (m.t === 'nein') { this.zu = true; this.rueck.nein?.(m.grund); } else this.stand.empfange(m); };
     ws.onclose = () => { if (this.zu) return; if (this.versuche++ > 12) { this.zu = true; this.rueck.nein?.('weg'); return; } this.rueck.weg?.(); setTimeout(() => !this.zu && this.verbinde(), Math.min(4000, 300 * 1.5 ** this.versuche)); };
     ws.onerror = () => { if (!offen) ws.close(); };
+  }
+  /** Kommt man nach einem Abbruch zurück, gibt es die Küche vielleicht nicht mehr, weil der Server neu gestartet ist. Dann macht sie der Erste wieder auf, und zwar so, wie sie zuletzt war: Einsatz, Kasse, Geräte und bezahlte Orte. Gibt es sie noch, gilt, was der Server weiss */
+  zuletzt() {
+    const z = this.hallo.schluessel ? this.stand.z : null; if (!z) return {}; const k = this.hallo.kueche || {}, e = z.phase === 'ende' && !z.ende?.zu ? danach(z) : { stufe: z.stufe, ort: z.gastOrt || z.ziel || z.ort, abend: z.abend };
+    return { stufe: e.stufe, ort: e.ort, abend: e.abend, kueche: { ...Object.fromEntries(Object.keys(k).map((w) => [w, w in z ? z[w] : k[w]])), wagen: z.vorliebe } };
   }
   sende(m) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); }
   schritt() {}

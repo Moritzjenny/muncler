@@ -24,7 +24,7 @@ const BILD = {
 };
 let sternNr = 0; const stern = (n) => { const id = `st${sternNr++}`; return `<svg class="stern" viewBox="0 0 24 24"><defs><linearGradient id="${id}"><stop offset="${n * 50}%" stop-color="#f7c53c"/><stop offset="${n * 50}%" stop-color="#0a1c11"/></linearGradient></defs><path d="M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.200L12 18l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z" fill="url(#${id})" stroke="#c98d22" stroke-width="1.200"/></svg>`; };      // Jeder Stern hat seinen eigenen Verlauf: Teilten sie sich einen, blieben alle leer, sobald der erste gerade ausgeblendet ist (die Uhr in der Halle)
 const uhrzeit = (z) => { const m = Math.floor(stunde(z) * 60 + 1e-6); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };      // vier Stunden je Abend, in der Mensa von halb zwölf bis eins
-const geld = (n) => `Fr. ${franken(n)}.–`;
+const geld = (n) => `Fr.\u00a0${franken(n)}.–`;      // geschützt: Ein Betrag bricht nie um
 /** Der Sonderwunsch in wenigen Worten, beim Monogramm mit dem Buchstaben */
 /** Wo ein Gast bedient wird: «Tisch 3», an der Schiene «Platz 2» (sein Platz an der Durchreiche). Leer, wenn er weder sitzt noch ansteht */
 /** Goldener Ochsen: die Laune des Stammtischs (0 bis 100) in einem Wort. Die Stufen sind die, nach denen er am Schluss zahlt */

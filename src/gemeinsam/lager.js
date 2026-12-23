@@ -60,7 +60,7 @@ export function lagerAktionen(z, sp, hier) {
 /** An welcher Station das Fach dieses Geräts ist */
 export const regalVon = (g) => Object.keys(STATIONEN).find((id) => STATIONEN[id].faecher?.includes(FACH_VON[g].nr));
 /** Reicht die Kasse für den nächsten Ort? Dann { ort, preis, … } (sparziel), sonst null. Wer gerade einen Versuch gewählt hat, will nicht weiterziehen */
-const zahlbar = (z) => { const Z = ORTE[z.ziel]?.probe ? null : sparziel(z); return Z && !Z.fehlt ? Z : null; };
+export const zahlbar = (z) => { const Z = ORTE[z.ziel]?.probe ? null : sparziel(z); return Z && !Z.fehlt ? Z : null; };
 /** Steht der erste Abend an einem neuen Ort bevor? Dann wird zuerst dort gekocht: Der goldene Pfeil drängt nicht gleich zum übernächsten */
 const frisch = (z) => z.abend === 1 && z.ziel !== LEITER[0].id;
 /** Was in der Halle als Nächstes sinnvoll ist (goldener Pfeil): abstellen, was man trägt, dann holen, was in die nächste Küche passt, dann kaufen, dann den nächsten Ort anzahlen (ort: welchen), dann einsteigen.
