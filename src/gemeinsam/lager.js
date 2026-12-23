@@ -38,7 +38,7 @@ export function einsatz({ stufe: n, ort, abend } = {}) {
 /** null: Das ist keine Sache der Halle, es gilt das Übliche (aktionen.js) */
 export function lagerAktionen(z, sp, hier) {
   const h = sp.hand; if (z.ort !== HALLE || !hier) return null;
-  if (hier.art === 'theke') return [A('liste', 'Katalog und Ladeliste')];
+  if (hier.art === 'theke') return [A('liste', 'Katalog und Ladeliste'), A('kundschaft', 'Unsere Kundschaft')];
   if (hier.art === 'tafel') { const Z = zahlbar(z), l = [A('tafel', 'Einsätze anschauen')]; if (Z) l.splice(frisch(z) ? 1 : 0, 0, A('anzahlen:' + Z.ort, `${ORTE[Z.ort].name} anzahlen (${franken(Z.preis)} Franken)`)); return l; }
   if (hier.art === 'fach') {
     const l = hier.faecher.map((nr) => FACH[nr].geraet).filter(Boolean).flatMap((g) => {

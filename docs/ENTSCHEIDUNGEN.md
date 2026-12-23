@@ -429,6 +429,8 @@ Einzelheiten in `docs/ORTE.md`. Entschieden mit Moritz am 21.12.2026:
 | Dem Kollegen die Schuld geben ist eine Antwort wie die andern, aber sie kostet etwas, das man sieht: Der Gast wirft | zu zweit lacht man am meisten übereinander. Der Verrat ist klein, sofort sichtbar und hat eine Antwort (ausweichen), und die Rache ist eingebaut: Wieder petzen darf erst, wer selbst verpetzt worden ist |
 | Der Wurf fliegt eine feste Bahn und trifft den Ersten, der darin steht | so trifft es oft den, der gepetzt hat. Das versteht jeder ohne Erklärung, und beim zweiten Mal springen beide zur Seite |
 | Das Eckbild zeigt, was der andere gerade anrichtet, live und klein | gelacht wird nur über das, was beide im selben Augenblick sehen, und einer steht immer am Herd |
+| Wer umfällt, kommt mit Bild an die Wand (56 Leute), und am Preiszettel sieht man, wer noch fehlt | ein Ziel, das über die Schicht hinausgeht und nichts mit Fleiss zu tun hat: Man geht für einen neuen Gast ein Risiko ein, das man sonst liesse. Das Bild ist jedes Mal ein eigenes, und in der Halle lacht man noch einmal |
+| Die Wand bringt kein Geld und gehört jedem Browser für sich | sie soll niemanden zu etwas zwingen, und der Server muss nichts Neues speichern |
 | In den Versuchen gilt nichts davon ausser den schnellen Handgriffen | ein Versuch soll eine Frage beantworten, nicht drei |
 
 ## Die Lagerhalle (Version 17)

@@ -29,14 +29,14 @@ const note = (n) => `${Math.floor(n / 2) || (n % 2 ? '' : 0)}${n % 2 ? '½' : ''
 export class Halle {
   /** o: { sende(m), los(): Schicht starten oder bereit sein, link(): Adresse für Freunde } */
   constructor(ui, o) { Object.assign(this, { ui, ...o, sig: '', z: null, frage: null, war: null, neu: null, zahlt: false, ruhe: 0, dank: null }); }      // war: wie voll der Balken der Anzahlung zuletzt war, neu: welcher Ort eben bezahlt wurde, ruhe: bis dahin zahlt B nichts mehr, dank: die Ansage dazu, sobald kein Fenster mehr offen ist
-  get fenster() { return ['lade', 'tafel'].includes(this.ui.fensterArt) ? this.ui.fensterArt : null; }
+  get fenster() { return ['lade', 'tafel', 'kundschaft'].includes(this.ui.fensterArt) ? this.ui.fensterArt : null; }
   /** Alle 0,2 Sekunden. stand: null, wenn man nicht in der Halle ist. code: der Code der Küche, allein null */
   schritt(stand, ich, code) {
     const z = stand?.z?.ort === HALLE && stand.z.phase === 'warten' ? stand.z : null; document.body.classList.toggle('halle', !!z);
-    if (!z) { this.dank = null; if (!this.z) return; this.z = null; this.sig = ''; $('einsatz')?.remove(); $('team')?.remove(); if (this.fenster) this.ui.fensterZu(); return; }
+    if (!z) { this.dank = null; if (!this.z) return; this.z = null; this.sig = ''; $('einsatz')?.remove(); $('team')?.remove(); $('kd-stapel')?.remove(); if (this.fenster) this.ui.fensterZu(); return; }
     if (this.dank && !this.ui.offen) { this.dank(); this.dank = null; }
     const l = mannschaft(stand, ich), sig = JSON.stringify([innerWidth, z.ziel, z.stufe, z.abend, z.lager, z.kasse, z.besitz, z.bezahlt, z.ab, code, l.map((s) => [s.id, s.name, s.farbe, s.drin, s.bereit, s.weg, s.laedt, s.hand?.was || 0])]); this.z = z; if (sig === this.sig) return;
-    this.sig = sig; Object.assign(this, { leute: l, ich: l.find((s) => s.id === ich.id) || l[0], code }); this.einsatz(); this.team(); this.masse(); if (this.fenster) this[this.fenster](true);
+    this.sig = sig; Object.assign(this, { leute: l, ich: l.find((s) => s.id === ich.id) || l[0], code }); this.einsatz(); this.team(); this.stapel(); this.masse(); if (this.fenster) this[this.fenster](true);
   }
   /** Auf dem Handy liegt alles untereinander, und der Einsatz ist je nach Lage verschieden hoch: Wo er aufhört und wo die Mannschaft darunter aufhört, braucht der Stil (spiel.css) */
   masse() { const S = document.body.style, unten = (id) => Math.round($(id)?.getBoundingClientRect().bottom || 0), e = unten('einsatz'); S.setProperty('--einsatz', `${e}px`); S.setProperty('--team', `${Math.max(e, unten('team'))}px`); }
@@ -89,6 +89,9 @@ export class Halle {
     if (this.leute.length < MAX_SPIELER) { const link = this.link(), c = this.ui.knopfE('creme klein', 'Link kopieren', async () => { try { if (navigator.share && this.ui.touch) await navigator.share({ title: 'Muncler Cuisine', text: 'Komm in die Küche! Es brennt.', url: link }); else { await navigator.clipboard.writeText(link); c.textContent = 'Kopiert!'; setTimeout(() => (c.textContent = 'Link kopieren'), 1500); } } catch { c.textContent = link; } }), o = E('div', 'einladen'); o.append(E('small', '', 'Code für deine Freunde'), E('b', '', this.code), c); k.append(o); }
     for (let i = 0; i < MAX_SPIELER; i++) l.append(this.kopf(this.leute[i])); k.append(l); const alt = $('team'); if (alt) alt.replaceWith(k); else $('eck').append(k);
   }
+  /** Unsere Kundschaft (kundschaft.js): rechts oben das letzte Bild, dahinter das ganze Album */
+  stapel() { $('kd-stapel')?.remove(); const b = this.ui.welt.kundschaft.knopf(() => { this.ui.ton.klang('karte'); this.kundschaft(); }, this.ui.touch ? '' : 'K'); if (b) { b.id = 'kd-stapel'; $('eck').append(b); } }
+  kundschaft(nochmals) { if (this.z) this.auf(this.ui.welt.kundschaft.karte(this.z, this.zu()), 'kundschaft', nochmals); }
   /** Ein Koch mit Namen, dazu ein Haken, sobald er bereit ist */
   kopf(s) { const d = E('div', s ? (s.weg ? 'da weg' : s.bereit ? 'da bereit' : 'da') : 'frei'); if (!s) { d.append(E('u', '', '+'), E('span', '', 'frei')); return d; } const im = E('img'), u = E('u'); im.src = this.ui.bild('koch' + s.farbe); im.alt = ''; d.style.setProperty('--f', '#' + FARBEN[s.farbe].schuerze.toString(16).padStart(6, '0')); if (s.bereit) u.innerHTML = BILD.haken; else u.textContent = '…'; d.append(im, u, E('span', '', s.name)); return d; }
 

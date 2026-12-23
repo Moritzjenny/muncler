@@ -23,18 +23,26 @@ export class Eckbild {
     if (e.um && w.zeit > e.um + 0.3 && this.gesehen(e.g)) e.bis = Math.min(e.bis, w.zeit + 0.2); e.u = Math.min(1, e.u + dt * 7); this.kasten.style.transform = `scale(${(0.6 + 0.4 * weich(e.u)).toFixed(3)})`; this.kasten.style.opacity = e.u.toFixed(2);
     // Die Kamera steht schräg neben ihm: So sieht man ihn der Länge nach umfallen. An der Durchreiche schaut sie durch die Öffnung hinaus
     if (e.w === null) {
-      e.w = f.w; const vx = Math.sin(e.w), vz = Math.cos(e.w), p = f.position, D = PLAN.DURCH, luke = D && !e.fern && w.raum === 'k' && D.offen, R = RAUM[e.fern || w.raum], rein = (x, a, b) => Math.max(a + 0.35, Math.min(b - 0.35, x)); let best = null;
-      for (const s of [1, -1]) { let x = p.x + vx * (luke ? 0.5 : 0.9) + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * (luke ? 0.5 : 0.9) - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z); if (!best || d > best.d) best = { d, x, z }; }
-      this.kamera.position.set(best.x, 1.5, best.z); this.hin.set(p.x, 0.85 + e.weit * 0.017, p.z);
+      e.w = f.w; const p = f.position, o = this.standort(f, e.fern); this.kamera.position.set(o.x, 1.5, o.z); this.hin.set(p.x, 0.85 + e.weit * 0.017, p.z);
     }
     const vx = Math.sin(e.w), vz = Math.cos(e.w), liegt = e.um && w.zeit > e.um + 0.1; v.set(f.position.x - (liegt ? vx * 0.7 : 0), liegt ? 0.3 : 0.85 + e.weit * 0.017, f.position.z - (liegt ? vz * 0.7 : 0)); this.hin.lerp(v, Math.min(1, dt * 7)); const nah = liegt ? 36 : 46 + e.weit; if (Math.abs(this.kamera.fov - nah) > 0.1) { this.kamera.fov += (nah - this.kamera.fov) * Math.min(1, dt * 6); this.kamera.updateProjectionMatrix(); } this.kamera.lookAt(this.hin); this.kamera.updateMatrixWorld();
+  }
+  /** Wo die zweite Kamera steht: schräg neben ihm, auf der Seite mit mehr Platz */
+  standort(f, fern) {
+    const w = this.welt, vx = Math.sin(f.w), vz = Math.cos(f.w), p = f.position, D = PLAN.DURCH, luke = D && !fern && w.raum === 'k' && D.offen, R = RAUM[fern || w.raum], rein = (x, a, b) => Math.max(a + 0.35, Math.min(b - 0.35, x)); let best = null;
+    for (const s of [1, -1]) { let x = p.x + vx * (luke ? 0.5 : 0.9) + vz * s * (luke ? 1.15 : 1.5), z = p.z + vz * (luke ? 0.5 : 0.9) - vx * s * (luke ? 1.15 : 1.5); if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z); if (!best || d > best.d) best = { d, x, z }; }
+    return best;
   }
   weg() { this.an = null; if (this.kasten) this.kasten.hidden = true; }
   /** Nach dem grossen Bild: dieselbe Bühne noch einmal, nur in das kleine Fenster */
   zeichnen() {
-    const e = this.an, w = this.welt, r = w.r; if (!e || e.w === null || e.u < 0.35) return; const o = this.ort, u = 0.6 + 0.4 * weich(e.u), b = o.b * u, h = o.h * u, x = o.x + (o.b - b) / 2, y = o.y + (o.h - h) / 2 + (1 - u) * 10, S = w.szene, alt = w.raum, M = this.merke; M.length = 0;
-    if (e.fern) { for (const c of S.children) if (!c.isLight) { const soll = c === w.raeume[e.fern] || !!c.imEck; if (c.visible !== soll) { M.push(c); c.visible = soll; } } w.raum = e.fern; w.licht(); }
-    const schatten = r.shadowMap.autoUpdate, pfeil = w.pfeil.visible, ring = w.ring.visible; r.shadowMap.autoUpdate = false; w.pfeil.visible = w.ring.visible = false; r.setScissorTest(true); r.setScissor(x, w.h - y - h, b, h); r.setViewport(x, w.h - y - h, b, h); r.render(S, this.kamera);
-    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; w.pfeil.visible = pfeil; w.ring.visible = ring; if (e.fern) { for (const c of M) c.visible = !c.visible; w.raum = alt; w.licht(); }
+    const e = this.an; if (!e || e.w === null || e.u < 0.35) return; const o = this.ort, u = 0.6 + 0.4 * weich(e.u), b = o.b * u, h = o.h * u, x = o.x + (o.b - b) / 2, y = o.y + (o.h - h) / 2 + (1 - u) * 10; this.malen(this.kamera, e.fern, x, y, b, h);
+  }
+  /** Die Bühne mit einer anderen Kamera in ein Rechteck der Leinwand (Punkte von links oben). fern: ein anderer Raum als der, in dem man steht */
+  malen(kamera, fern, x, y, b, h) {
+    const w = this.welt, r = w.r, S = w.szene, alt = w.raum, M = this.merke; M.length = 0;
+    if (fern) { for (const c of S.children) if (!c.isLight) { const soll = c === w.raeume[fern] || !!c.imEck; if (c.visible !== soll) { M.push(c); c.visible = soll; } } w.raum = fern; w.licht(); }
+    const schatten = r.shadowMap.autoUpdate, pfeil = w.pfeil.visible, ring = w.ring.visible; r.shadowMap.autoUpdate = false; w.pfeil.visible = w.ring.visible = false; r.setScissorTest(true); r.setScissor(x, w.h - y - h, b, h); r.setViewport(x, w.h - y - h, b, h); r.render(S, kamera);
+    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; w.pfeil.visible = pfeil; w.ring.visible = ring; if (fern) { for (const c of M) c.visible = !c.visible; w.raum = alt; w.licht(); }
   }
 }

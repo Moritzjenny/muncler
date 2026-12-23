@@ -34,6 +34,8 @@ Weniger Handarbeit, mehr Unfug: Bis zum Teller geht es jetzt schnell, und was da
 - [x] **Dichtere Schichten:** An der Raststätte und an der Chilbi sind sie kürzer, die Gäste kommen schneller, und warten mehr, als ihr Köche seid, lassen sich die nächsten Zeit
 - [x] **«Das war Ada!»:** Fragt der Gast, was das auf dem Teller soll, kann man es zu zweit einem Kollegen in die Schuhe schieben. Der Gast wirft ihm das Stück an den Kopf, und wer im Weg steht, bekommt es ab
 - [x] **Das Eckbild:** Kippt ein Gast um, während man wegschaut, sieht man es in einem kleinen Bild unter der Uhr
+- [x] **Unsere Kundschaft:** Wer beim Feilschen umfällt, wird dabei fotografiert und hängt danach in der Lagerhalle an der Wand (Taste `K`). 56 Leute an acht Orten. Klebt am Preiszettel eine kleine Kamera, hat man
+      diesen Gast noch nicht. In der Zeitung steht, wer heute dazukam und wer an diesem Ort noch fehlt
 - [x] **Versuch 3 «Halten Sie mal!»** und **Versuch 4 «Das war nur der Zug»** in der Versuchsküche (`docs/VERSUCHE.md`)
 - [x] **Anzahlungen neu gerechnet:** Wer frech feilscht, ist nach rund 17 Schichten im Finale, wer nur Pommes verkauft, nach rund 50 (gemessen mit den Blechköchen)
 - [x] Hummerkiste, Trüffelhobel und goldener Wagen aus der Nähe nachgebessert; der Trüffel fährt jetzt wirklich über die Klinge

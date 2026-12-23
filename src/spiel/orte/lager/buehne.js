@@ -11,6 +11,9 @@ import { ding } from '../../edel/dinge.js';
 import { FARBE } from '../../teilchen.js';
 import { mannschaft } from '../../halle.js';
 import { Blatt, FELD, blattBild, druck } from './blatt.js';
+import { WAND, pinnwand, wandBild } from '../../kundschaft.js';
+import { stoff } from '../../../gemeinsam/bau.js';
+import { bauen } from '../../stoffe.js';
 
 const lage = new Object3D(), HILF = new Matrix4(), HELL = new Color(1, 1, 1), BLASS = new Color(0.62, 0.6, 0.56), GOLDEN = new Color(1, 0.8, 0.3), GEDRUCKT = new Color(0.86, 0.84, 0.8), FREMD = new Color(0.5, 0.5, 0.48);
 /** Lage eines Schilds als Matrix: Ort, Drehung um die Hochachse, nach hinten geneigt; dx, dy, dz: von dort aus verschoben (in seiner eigenen Richtung) */
@@ -42,6 +45,8 @@ export const LAGER = {
     postkarten ||= new TextureLoader().load('/postkarten.webp', (t) => { t.colorSpace = SRGBColorSpace; t.anisotropy = 8; }); postkarten.colorSpace = SRGBColorSpace;
     H.post = new Blatt(druck(postkarten), LEITER.length); H.post.masse = [4, 2]; k.add(H.post);
     for (let i = 0; i < 4; i++) { const l = new Mesh(new SphereGeometry(0.052, 18, 12), new MeshBasicMaterial({ color: 0x3a3a30 })); l.position.set(BRETT.x + (i - 1.5) * 0.24, BRETT.lampen, BRETT.z + 0.02); k.add(l); H.lampen.push(l); }
+    // Hinter der Theke hängt die Kundschaft: alle, die beim Feilschen einmal umgefallen sind. Die Bilder liegen im Browser und kommen gleich nach
+    const wand = new Blatt(druck(wandBild()), 1), W = [3.3, 1.43, TOR + 0.045], leiste = bauen((b) => b.mit(stoff(0x6b3d1c)).rahmen(-WAND.b / 2, -WAND.h / 2, WAND.b / 2, WAND.h / 2, 0, 0.045, 0.035)); wand.masse = [1, 1]; wand.setze('wand', schild(...W), WAND.b, WAND.h, [0, 0, 1, 1]); wand.fertig(); leiste.position.set(...W); k.add(wand, leiste); pinnwand(w.kundschaft, wandBild());
   },
   uebernehmen(w, z) {
     const H = w.halle, L = z.lager; if (!L) return; const B = H.blatt;

@@ -143,6 +143,10 @@ Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
 **Das Eckbild** (seit Version 21, `src/spiel/eckbild.js`): Kippt ein Gast um, während man am Herd steht, woanders hinschaut oder ein Minispiel spielt, sieht man es im selben Augenblick wie alle andern,
 in einem kleinen Bild unter der Uhr. Ebenso, wenn einer gleich etwas nach jemandem wirft. Um ein paar Franken (unter einem Zehntel des Teuersten, was dieser Ort hergibt) bleibt es weg, auf schwachen Geräten auch.
 
+**Unsere Kundschaft** (seit Version 21, `src/spiel/kundschaft.js`): Wer beim Feilschen umfällt, wird dabei fotografiert. Das Bild hängt danach in der Lagerhalle hinter der Theke, das ganze Album öffnet `K`. Gesammelt
+wird im eigenen Browser, 56 Leute an acht Orten; Kinder, das Brautpaar und der Stammtisch fallen nie um. Klebt am Preiszettel eine kleine Kamera, fehlt dieser Gast noch. Fällt jemand ein zweites Mal um und war es
+teurer, ersetzt das neue Bild das alte.
+
 In der Zeitung steht der **teuerste Teller** der Schicht mit Bild, und der Browser merkt sich den Rekord.
 
 ## Die Lagerhalle
