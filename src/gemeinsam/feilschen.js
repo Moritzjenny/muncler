@@ -139,6 +139,7 @@ export function feilSchritt(k, g, dt) {
     if (wuerfel < P.satt && !f.tasche) return satt(k, g), true; const vergisst = !!f.tasche || wuerfel < P.satt + P.vergessen; if (vergisst) { Object.assign(f, { mal: 1, n: 0, dauer: P.griff, nerven: f.tasche ? f.nerven : nervenVon(k, g, P) }); feilRechnen(k, g); k.ereignis('vergessen', { g: g.id }); }
     k.neu('gaeste/' + g.id); sagen(k, g, vergisst ? P.vergessenSagt : P.wiederDa, 2.6); return true;
   }
+  if (g.liegt > 0) { const auf = t + g.liegt; g.liegt = Math.max(0, g.liegt - dt); if (f.seit < auf) f.seit = R3(auf + P.zuckt); else if (g.liegt) return true; k.neu('gaeste/' + g.id); return true; }      // etwas anderes hat ihn umgehauen (Silberhaube, Kegel, ein Koch): Zuerst steht er auf, dann greift er zu
   if (f.frage) { g.warten -= dt; if (g.warten > 0) return true; if (g.entsetzt) { delete g.feil; k.essen(g); return true; } f.frage = false; f.seit = R3(t); k.neu('gaeste/' + g.id); return true; }
   if (t >= f.seit + f.dauer) verkauft(k, g);
   return true;
@@ -155,7 +156,7 @@ export function feilAntwort(k, g, gut) {
 /** Einmal je Bild: Kegel, die noch fallen müssen, wer am Boden weiterrutscht, und was jemand einem Umgefallenen an den Kopf wirft */
 export function feilWelt(k, dt) {
   const z = k.z, P = zahlen(z);
-  if (k.kegel?.length) k.kegel = k.kegel.filter((q) => { if (z.t < q.ab) return true; const o = z.gaeste[q.g]; if (!o || o.liegt > 0 || o.traeger || o.fliegt) return false; const v = q.wirft || 1.6; Object.assign(o, { liegt: q.liegt || P.kegelLiegt, w: R3(Math.atan2(-q.dx, -q.dz)), rutsch: [q.dx * v, q.dz * v], g: 0 }); k.neu('gaeste/' + o.id); k.ereignis('kegel', { g: o.id, nr: q.nr }); q.dann?.(); return false; });      // dann: was dabei noch geschieht (haube.js)
+  if (k.kegel?.length) k.kegel = k.kegel.filter((q) => { if (z.t < q.ab) return true; const o = z.gaeste[q.g]; if (!o || o.liegt > 0 || o.traeger || o.fliegt) { q.dann?.(); return false; } const v = q.wirft || 1.6; Object.assign(o, { liegt: q.liegt || P.kegelLiegt, w: R3(Math.atan2(-q.dx, -q.dz)), rutsch: [q.dx * v, q.dz * v], g: 0 }); k.neu('gaeste/' + o.id); k.ereignis('kegel', { g: o.id, nr: q.nr }); q.dann?.(); return false; });      // dann: was dabei noch geschieht (haube.js), auch wenn ihn eben schon ein anderer umgeworfen hat
   for (const g of Object.values(z.gaeste)) if (g.rutsch) { const v = Math.hypot(...g.rutsch); if (v < 0.25 || !(g.liegt > 0)) { delete g.rutsch; k.neu('gaeste/' + g.id); continue; } const p = freihalten('s', { x: g.x + g.rutsch[0] * dt, z: g.z + g.rutsch[1] * dt }, 0.3), m = Math.max(0, v - 5.5 * dt) / v; g.x = R3(p.x); g.z = R3(p.z); g.rutsch = [R3(g.rutsch[0] * m), R3(g.rutsch[1] * m)]; }
   for (const f of k.fluege) if (f.raum === 's' && f.y < 0.9 && f.vy < 0) { const g = Object.values(z.gaeste).find((o) => o.feil?.liegt && Math.hypot(o.x - f.x, o.z - f.z) < 0.75); if (g) { k.zaehle(f.von, 'geweckt'); wecken(k, g, f.ding.teile?.[0]?.z || 'sauce', f.von); k.ereignis('gasttreffer', { g: g.id, wer: f.von, ding: f.ding.art, zutat: f.ding.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) }); } }
   if (!k.schlussGesagt && ladenschluss(z)) { k.schlussGesagt = true; if (regeln(z.ort).feilschen) k.ereignis('ladenschluss', { in: P.schluss }); }
