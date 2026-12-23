@@ -22,6 +22,9 @@ const gross = (m) => m.n >= Math.max(60, 2 * GERICHTE[m.gericht].preis);
 /** So lang ist sein Arm von der Schulter bis zur Hand (im Mass der Figur) */
 const armLang = (f) => (f.armLang ||= (() => { const g = f.arme[0].children[0].geometry; if (!g.boundingBox) g.computeBoundingBox(); return -g.boundingBox.min.y * 0.86; })());
 
+/** An der Durchreiche und an der Theke ist der Sims höher als seine Schultern: Wer nach dem Teller greift, zieht sich daran hoch. So weit (in Metern) */
+const simsHoch = (f) => { if (!f) return 0; f.schulter ||= f.arme[0].getWorldPosition(v).y - f.alles.position.y; return Math.max(0, (PLAN.SCHIENE?.durch?.y?.[0] ?? 0) + 0.17 - f.schulter); };
+
 /** Der Verpächter hat euer Geld noch in der Brusttasche: ein Fächer Scheine, und jedes «Teurer!» zieht einen davon heraus */
 const SCHEINE = [0xffdc4e, 0xf4785f, 0x7ecb84, 0x6fb4ea, 0xd6a066, 0xc297e0], schein = (i) => bauen((b) => { b.mit(stoff(SCHEINE[i])).kasten(-0.052, -0.095, -0.002, 0.052, 0.095, 0.002, 0); b.mit(stoff(0xfdf3da)).kasten(-0.032, -0.05, 0.002, 0.032, 0.062, 0.003, 0); }, false), strahl = new Raycaster();
 function brusttasche(f) {
@@ -42,7 +45,7 @@ export class Feilbild {
   haltung(g, z) {
     const f = g.feil, k = this.stand(g.id), P = datenVon(z.ort).FEILSCHEN, t = this.t; if (!f) return null; const art = gesicht(g.figur, P), wahr = schreck(f, t, P), zeigt = f.faellt ? 100 : art === 'stein' ? 0 : art === 'mimose' && f.n ? Math.max(80, wahr) : wahr, s = (k.s += (zeigt - k.s) * 0.2);      // den Steinernen sieht man nichts an, den Mimosen viel zu viel
     if (f.liegt || f.auf || f.faellt) return { sitzt: !!f.faellt && !g.schiene, schaut: false, isst: false, ansteht: false, zu: !!f.liegt, staunt: !!f.faellt, sauer: false };
-    return { schaut: false, nick: k.ruck > 0 ? -0.12 : 0.05 + k.arm * 0.16, sauer: false, staunt: k.ruck > 0 || s > P.zittert, zittert: s > P.zittert, huepf: k.hops > 0 && !(k.hops = 0) };
+    return { schaut: false, nick: k.ruck > 0 ? -0.12 : 0.05 + k.arm * 0.16, sauer: false, staunt: k.ruck > 0 || s > P.zittert, zittert: s > P.zittert, huepf: k.hops > 0 && !(k.hops = 0), ...(g.schiene && !g.sitzt && { y: (k.hebt = simsHoch(this.welt.gaeste.get(g.id)) * weich(0.04, 0.45, k.arm)) }) };
   }
 
   /** Nach dem Bild der Figur: die Arme zum Teller, der Teller zu ihm. dx: So weit verschoben steht der andere Raum (welt.durch) */
@@ -57,8 +60,8 @@ export class Feilbild {
     if (F.liegt || F.auf) { this.loslassen(f, k); return; }
     // Die Arme: von dort, wo sie von selbst hängen, zum Teller. So lang, wie es eben braucht
     f.updateMatrixWorld(true); const lang = armLang(f), an = weich(0, 0.3, k.arm), weit = weich(0.05, 0.92, k.arm);
-    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, arm = f.arme[i]; w.set(o.position.x + (zz / l) * 0.12 * s * (ab ? 1 : -1), oy + 0.05, o.position.z - (zx / l) * 0.12 * s * (ab ? 1 : -1)); f.rumpf.worldToLocal(w); v.copy(w).sub(arm.position); const d = v.length(); q.setFromUnitVectors(UNTEN, v.multiplyScalar(1 / d)); arm.quaternion.slerp(q, an); arm.scale.y = 1 + (Math.max(1, d / lang) - 1) * weit; }
-    k.greift = true; if (k.ruck <= 0 && !F.frage) { f.pupillen.position.y = -0.0065; f.glanz.position.y = -0.0024; } f.rumpf.rotation.x += 0.16 * weit;      // Er schielt auf den Teller: Senkte er den Kopf, sähe man nur noch den Hut
+    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, arm = f.arme[i]; w.set(o.position.x - (zz / l) * 0.13 * s, oy + 0.05, o.position.z + (zx / l) * 0.13 * s); f.rumpf.worldToLocal(w); v.copy(w).sub(arm.position); const d = v.length(); q.setFromUnitVectors(UNTEN, v.multiplyScalar(1 / d)); arm.quaternion.slerp(q, an); arm.scale.y = 1 + (Math.max(1, d / lang) - 1) * weit; }
+    k.greift = true; if (k.ruck <= 0 && !F.frage) { f.pupillen.position.y = -0.0065; f.glanz.position.y = -0.0024; } if (dt > 0) { f.rumpf.rotation.x += 0.16 * weit; if (ab && k.hebt > 0.02) for (let i = 0; i < 2; i++) f.beine[i].rotation.x = Math.sin(this.t * 10 + i * Math.PI) * Math.min(0.6, k.hebt * 2.4) + 0.25; }      // die Füsse strampeln in der Luft. Er schielt auf den Teller: Senkte er den Kopf, sähe man nur noch den Hut
     // Schweiss, und ganz am Schluss der Schreck in den Knien
     if (dt > 0 && k.s > 38 && Math.random() < dt * (k.s - 30) * 0.16) { v.set(0, 0.36, 0); f.kopf.localToWorld(v); T.spritzer(v.x, v.y, v.z, 0xbfe6ff, 1, 0.55); }
     if (dt > 0 && k.s > 58 && (k.herz -= dt) < 0) { k.herz = 1.05 - k.s * 0.0066; if (f.visible) welt.draht?.ton.klang('herz', 0.35 + k.s * 0.006); }
@@ -100,10 +103,10 @@ export class Feilbild {
     const welt = this.welt, z = stand.z, t = welt.zeit, T = welt.teilchen, f = welt.gaeste.get(m.g), D = welt.draht, k = m.g !== undefined ? this.l.get(m.g) : null;
     switch (m.e) {
       case 'klack': if (k) { k.ruck = 0.42; k.hops = 1; } if (f?.visible) { v.set(0, 0.45, 0); f.kopf.localToWorld(v); T.spritzer(v.x, v.y, v.z, 0xbfe6ff, 3 + Math.min(7, m.n), 0.7); if (f.brust && m.n <= 6) this.scheinFlug(f, 6 - m.n); } D.ton.klang('klack', f?.visible ? 1 : 0.5, null, m.n); break;
-      case 'stille': D.ton.klang('huch', 0.7); if (m.u < 0.2) break; this.stillAb = t + 0.13; this.stillBis = t + m.dauer + 0.5; for (const r of ['k', 's']) if (D.ton.c) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.012); this.musikIn(m.dauer * 1000 + 1400); break;      // für ein paar Franken hält niemand den Atem an
+      case 'stille': D.ui.erklaert(); D.ton.klang('huch', 0.7); if (m.u < 0.2) break; this.stillAb = t + 0.13; this.stillBis = t + m.dauer + 0.5; for (const r of ['k', 's']) if (D.ton.c) D.ton.hin(D.ton.kanal[r].musik.gain, 0, 0.012); this.musikIn(m.dauer * 1000 + 1400); break;      // für ein paar Franken hält niemand den Atem an
       case 'umgefallen': this.stillBis = 0; for (const [id, o] of welt.gaeste) if (id !== m.g && m.u > 0.5) { o.staunBis = t + 1 + m.u; if (m.u > 0.85) this.stand(id).hops = 1; } if (k) k.steif = 1.5; else this.l.set(m.g, { arm: 0, s: 0, ruck: 0, steif: 1.5, herz: 0 }); this.aufschlag(m.g, 0.33, 0, true, m.u); if (m.schaut) setTimeout(() => { D.ton.klang('lacher', 0.45 + Math.min(0.4, m.schaut * 0.1), 's'); for (const [id, o] of welt.gaeste) if (id !== m.g && stand.z.gaeste[id] && !(stand.z.gaeste[id].liegt > 0) && ['ansteht', 'wartet', 'bestellen'].includes(stand.z.gaeste[id].zustand)) { o.staunBis = 0; o.freutBis = welt.zeit + 1.3; } }, 1250 + m.n * 170); if (m.u >= 0.2) this.musikIn(900 + m.n * 170); { const i = D.ich, q = f?.position; if (q && f.visible && Math.hypot(q.x - i.x, q.z - i.z) < 3.4) this.beuge = { g: m.g, bis: t + 2.5 + m.n * 0.25, ziel: new Vector3().copy(q) }; } break;
       case 'kegel': this.stand(m.g).steif = 1; this.aufschlag(m.g, 0.3, m.nr); break;
-      case 'verkauft': { const g = z.gaeste[m.g]; if (this.vor && g && (this.vor === g.platz || this.vor === g.tisch || STATIONEN[this.vor]?.pass === g.platz)) this.sperre = t + 0.5; } if (m.wirt && m.n >= m.wirt && f?.brust) f.brust.noch = 0; this.stempel(k, m);      // sperre: Wer davorsteht und einen Augenblick zu spät drückt, soll nicht stattdessen etwas anderes tun (haupt.js)
+      case 'verkauft': D.ui.erklaert(); { const g = z.gaeste[m.g]; if (this.vor && g && (this.vor === g.platz || this.vor === g.tisch || STATIONEN[this.vor]?.pass === g.platz)) this.sperre = t + 0.5; } if (m.wirt && m.n >= m.wirt && f?.brust) f.brust.noch = 0; this.stempel(k, m);      // sperre: Wer davorsteht und einen Augenblick zu spät drückt, soll nicht stattdessen etwas anderes tun (haupt.js)
         D.ton.klang('kasse', f?.visible ? 1 : 0.6); if (gross(m)) D.ton.klang('geld', 0.9); if (f?.visible) { T.sterne(f.position.x, 1.35, f.position.z, 8 + Math.min(16, m.n / 6)); if (m.mal > 1) f.panikBis = t + 1.6; else f.freutBis = t + 0.7; } break;
       case 'geweckt': D.ton.klang('klatsch'); D.ton.klang('platsch', 0.6); if (f?.visible) { T.spritzer(f.position.x + Math.sin(f.w) * -0.6, 0.35, f.position.z + Math.cos(f.w) * -0.6, 0xc4262c, 22, 1.1); f.staunBis = t + 1.2; } break;
       case 'ladenschluss': D.ton.klang('schulglocke', 0.6); break;

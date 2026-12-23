@@ -87,6 +87,8 @@ export class Oberflaeche {
   ansage(bild, titel, text, zeit = 3.6) { this.ansageText(titel, text, zeit, 'm-' + bild); }
   /** Grosse Ansage über dem Bild: was heute anders ist, oder was an einem Ort gerade geschieht (Ankunft, Reisecar). bild: ein Bildchen, wenn eines passt */
   ansageText(titel, text, zeit = 4, bild = null, unten = false) { const a = $('ansage'); a.classList.toggle('feil-unten', unten); const im = bild ? E('img') : null, d = E('div'); if (im) im.src = this.bild(bild); d.append(E('b', '', titel), E('span', '', text)); a.replaceChildren(...(im ? [im] : []), d); a.classList.toggle('ohne', !im); a.hidden = false; a.classList.remove('da'); void a.offsetWidth; a.classList.add('da'); a.style.setProperty('--zeit', zeit + 's'); clearTimeout(this.ansageUhr); this.ansageUhr = setTimeout(() => { a.hidden = true; }, zeit * 1000 + 350); }
+  /** Die Erklärung neben dem Gesicht verschwindet, sobald sie sich erledigt hat: Wer schon am Boden liegt, greift nicht mehr */
+  erklaert() { const a = $('ansage'); if (a.classList.contains('feil-unten')) { clearTimeout(this.ansageUhr); a.hidden = true; } }
   hinweis(text) { const h = $('hinweis'); if (this.hinweisText === text) return; this.hinweisText = text; h.hidden = !text; h.textContent = text || ''; }
   tasten(an) { if (!this.touch) $('tasten').hidden = !an; }
 
