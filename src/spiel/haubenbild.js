@@ -16,6 +16,7 @@ import { armLang } from './feilbild.js';
 import { HALTEN, greifhand } from './haende.js';
 import { bauen } from './stoffe.js';
 import { FARBE } from './teilchen.js';
+import { freigeben } from './welt.js';
 
 /** So viel grösser als über einem Teller ist sie auf dem Wagen und in den Händen, und wenn einer darunter sitzt */
 export const KLEIN = 1.25, GROSS = 2.05;
@@ -23,7 +24,7 @@ const RAND = 0.2845 * GROSS, KNAUF = 0.219, DECK = 0.802, SPALT = 0.17, FALL = 9
 // Von wo man zuschaut, gemessen von der Mitte der Haube: [zu den Gästen hin, zur Seite, hinauf, dazu wohin: zu den Gästen hin, hinauf, und das Blickfeld].
 // Zuerst von der Seite, knapp über der Tresenkante: die Augen im Spalt und die Gesichter davor. Beim Sprung von vorne, damit alle im Bild sind, die umfallen
 const BLICK = { drauf: [-0.08, 2.05, 0.86, 0.42, 0.18, 46], buh: [2.95, 1.2, 1.85, 0.46, 0.3, 57], auf: [0.55, 2.1, 1.0, 0.34, 0.44, 49] };
-const TISCH = { ...BLICK, buh: [1.9, 2, 0.85, 0.46, 0.42, 58] }, KLAPPE = { drauf: [0.02, 2.05, 0.8, 0.42, 0.18, 46], buh: [2.7, 0.9, 0.94, 0.42, 0.42, 55], auf: [0.9, 1.95, 0.6, 0.34, 0.4, 49] };      // Am Tisch ist hinter den Gästen kein Platz. An der Klappe des Wurstwagens hängt die Markise davor: Dort schaut man darunter hindurch
+const TISCH = { ...BLICK, buh: [1.9, 2, 0.85, 0.46, 0.42, 58] }, KLAPPE = { drauf: [0.02, 2.05, 0.8, 0.42, 0.18, 46], buh: [2.2, 2.6, 1, 0.7, 0.2, 58], auf: [0.9, 1.95, 0.6, 0.34, 0.4, 49] };      // Am Tisch ist hinter den Gästen kein Platz. An der Klappe des Wurstwagens hängt die Markise davor: Dort schaut man darunter hindurch
 /** So hoch ist es über dem Tresen: Im Wurstwagen reicht die Öffnung nicht höher, im Ochsen hängt über jedem Tisch eine Lampe. Der Koch macht sich dort kleiner */
 const DACH = { chilbi: 1.95, ochsen: 2.04 };
 const PI = Math.PI, v = new Vector3(), w = new Vector3(), q = new Quaternion(), eu = new Euler(), UNTEN = new Vector3(0, -1, 0), OBEN = new Vector3(0, 1, 0);
@@ -91,7 +92,8 @@ export class Haubenbild {
   /** Kinder und alte Bekannte fallen beim Sprung nicht um und ständen sonst vor der Linse: Dann schaut man weiter von der Seite zu. Je Sprung einmal entschieden, damit das Bild nicht hüpft */
   daneben(id, o, vorne, quer) {
     const h = this.z?.haube, k = id + h?.wo + h?.t; if (this.wahl?.k === k) return this.wahl.m; const stehen = Object.values(this.z?.gaeste || {}).filter((g) => g.raum === 's' && !(g.liegt > 0) && !h?.um?.includes(g.id)), s = haubenSeite(id) * quer; let m = 1, wenig = 9;
-    for (const n of o.pass ? [1, 1.6, 0.4, -1, -1.6, 2.2] : [1, 0.6, 1.3]) { const dx = o.a[0] * vorne - o.a[1] * s * n, dz = o.a[1] * vorne + o.a[0] * s * n, l = Math.hypot(dx, dz), x = o.x + dx, z = o.z + dz; if (x < RAUM.s.x0 || x > RAUM.s.x1 || z < RAUM.s.z0 || z > RAUM.s.z1) continue; const im = stehen.filter((g) => { const u = ((g.x - o.x) * dx + (g.z - o.z) * dz) / l; return u > 0.2 && u < l + 0.3 && Math.abs((g.x - o.x) * dz - (g.z - o.z) * dx) / l < 0.42; }).length; if (im < wenig) { wenig = im; m = n; } }
+    for (const n of !o.pass ? [1, 0.6, 1.3] : PLAN.SCHIENE.schau ? [1, 0.7, 0.4, 1.2] : [1, 1.6, 0.4, -1, -1.6, 2.2]) { const dx = o.a[0] * vorne - o.a[1] * s * n, dz = o.a[1] * vorne + o.a[0] * s * n, l = Math.hypot(dx, dz), x = o.x + dx, z = o.z + dz; if (x < RAUM.s.x0 || x > RAUM.s.x1 || z < RAUM.s.z0 || z > RAUM.s.z1) continue; const im = stehen.filter((g) => { const u = ((g.x - o.x) * dx + (g.z - o.z) * dz) / l; return u > (istKind(this.z, g) ? l - 1 : 0.2) && u < l + 0.3 && Math.abs((g.x - o.x) * dz - (g.z - o.z) * dx) / l < 0.42; }).length;      // über ein Kind sieht man hinweg, ausser es steht gleich vor der Linse
+      if (im < wenig) { wenig = im; m = n; } }
     this.wahl = { k, m }; return m;
   }
   /** Steht dort gerade jemand mit dem Kopf vor der Linse? */
@@ -110,7 +112,7 @@ export class Haubenbild {
     const h = z.haube, T = this.welt.feil.t - (h?.t || 0); if (!oben(h) || h.s !== id) return this.herunter(id, p, raum, dx, f);
     const S = this.sicht(h.z); if (!S) return { p, da: false }; const o = S.o, W = Math.atan2(o.a[0], o.a[1]), P = { x: o.x, y: o.h + 0.03, z: o.z, w: W }; this.wer = f;
     if (h.wo === 'drauf') {
-      if (T > 0.6) return { p: P, da: false }; const da = raum === this.welt.raum || dx !== null, u = da ? weich(0, 0.4, T) : 1, y = P.y * Math.min(1, u * 1.15) + Math.sin(u * PI) * 0.4; this.platt = weich(0.4, 0.6, T); this.traegt = { x: lerp(p.x, P.x, u), y: y + 1.2, z: lerp(p.z, P.z, u) };
+      if (T > 0.6) { this.weg = { id, z: h.z, y: P.y }; return { p: P, da: false }; } const da = raum === this.welt.raum || dx !== null, u = da ? weich(0, 0.4, T) : 1, y = P.y * Math.min(1, u * 1.15) + Math.sin(u * PI) * 0.4; this.platt = weich(0.4, 0.6, T); this.traegt = { x: lerp(p.x, P.x, u), y: y + 1.2, z: lerp(p.z, P.z, u) };
       return { p: { x: this.traegt.x, y, z: this.traegt.z, w: W }, da: true, eck: S.eck, o: { traegt: 'koch', geht: false, arbeitet: false, neig: 0 } };
     }
     this.platt = 0; this.weg = { id, z: h.z, y: P.y }; P.w = W + this.dreh * 0.8;
@@ -119,7 +121,7 @@ export class Haubenbild {
   }
   /** Eben war er noch auf dem Tresen: ein Satz hinunter (oder ein Purzelbaum) */
   herunter(id, p, raum, dx, f) {
-    const A = this.weg; if (!A || A.id !== id) return null; A.t = (A.t || 0) + this.dt; this.aufraeumen(f); if (A.t > 0.34) { this.weg = null; return null; } const o = STATIONEN[A.z] && this.ort(A.z), u = A.t / 0.34; if (!o || (raum !== this.welt.raum && dx === null)) return null; return { p: { ...p, x: lerp(o.x, p.x, u), z: lerp(o.z, p.z, u), y: A.y * (1 - u * u) + Math.sin(u * PI) * 0.18 }, da: true, o: {} };
+    this.aufraeumen(f); const A = this.weg; if (!A || A.id !== id) return null; A.t = (A.t || 0) + this.dt; if (A.t > 0.34) { this.weg = null; return null; } const o = STATIONEN[A.z] && this.ort(A.z), u = A.t / 0.34; if (!o || (raum !== this.welt.raum && dx === null)) return null; return { p: { ...p, x: lerp(o.x, p.x, u), z: lerp(o.z, p.z, u), y: A.y * (1 - u * u) + Math.sin(u * PI) * 0.18 }, da: true, o: {} };
   }
   /** Nach dem Bild der Figur: die Arme weit ausgebreitet, die Petersilie auf der Mütze, oder platt gedrückt unter der Haube */
   kochNach(f, z) {
@@ -162,16 +164,20 @@ export class Haubenbild {
     if (k.lacht) { f.rumpf.rotation.x = -0.12 + Math.sin(t * 27 + k.eigen) * 0.07; f.kopf.rotation.x = -0.22; if (!k.vorn) for (let i = 0; i < 2; i++) f.arme[i].rotation.set(-0.95, 0, (i ? 1 : -1) * -0.42); }      // hält sich den Bauch
     if (an && h.wo === 'buh' && istKind(z, g) && T > 0.35) for (let i = 0; i < 2; i++) f.arme[i].rotation.set(-1.45, 0, (i ? 1 : -1) * (-0.16 + Math.sin(t * 30) * 0.24));      // klatscht
     // Die Hand am Knauf: Zuerst traut er sich nicht recht, dann doch
-    const S = an && this.sicht(h.z), hoch = S && k.vorn && ((hand > 0 && !innen) || h.wo === 'auf'); if (k.vorn && innen) this.greift(f, hand, S?.o, neu, t); k.arm = zieht(k.arm, hoch ? 1 : 0, 9); if (!hoch && k.arm < 0.02) { if (k.greift) { k.greift = false; this.armZu(f); } return; } if (!S) { if (k.greift) { k.greift = false; this.armZu(f); } return; }
+    const S = an && this.sicht(h.z), hoch = S && k.vorn && ((hand > 0 && !innen) || h.wo === 'auf'); if (k.vorn && innen && T > 1.2) this.greift(f, hand, S?.o, neu, t); k.arm = zieht(k.arm, hoch ? 1 : 0, 9); if (!hoch && k.arm < 0.02) { if (k.greift) { k.greift = false; this.armZu(f); } return; } if (!S) { if (k.greift) { k.greift = false; this.armZu(f); } return; }
     const o = S.o, i = 1, arm = f.arme[i], weit = h.wo === 'auf' ? 1 : hand < 0.55 ? 0.55 * weich(0, 0.22, hand) - 0.2 * weich(0.28, 0.5, hand) : 0.35 + 0.65 * weich(0.55, neu.hand, hand); k.greift = true; f.updateMatrixWorld(true);
     if (h.wo === 'auf') this.kipp.localToWorld(w.set(0, KNAUF * GROSS + 0.03, 0)); else { w.set(o.x, o.h + 0.03 + KNAUF * GROSS + 0.05, o.z); v.set(f.position.x + o.a[1] * 0.25, o.h + 0.5, f.position.z - o.a[0] * 0.25); w.lerp(v, 1 - weit); w.y += (1 - weit) * 0.12 + Math.sin(t * 41) * 0.012 * weit; }
     f.rumpf.worldToLocal(w); v.copy(w).sub(arm.position); const d = v.length(); q.setFromUnitVectors(UNTEN, v.multiplyScalar(1 / d)); arm.quaternion.slerp(q, h.wo === 'auf' ? 1 : weich(0, 0.16, hand)); arm.scale.y = 1 + (Math.max(1, d / armLang(f)) - 1) * (h.wo === 'auf' ? 1 : weich(0.05, 0.2, hand));
   }
   /** Von innen sieht man die Hand durch den Spalt: Neben seinem Gesicht kommt sie von unten ins Bild, die Finger zappeln, sie zögert, und dann greift sie hinauf zum Knauf */
   greift(f, hand, o, H, t) {
-    if (hand > 0 && o && this.pranke?.von !== f.d) { if (this.pranke) this.welt.szene.remove(this.pranke.g); const n = f.arme[1].children[0]?.geometry.attributes, i = n?.color ? Array.from({ length: n.position.count }, (_, i) => i).reduce((a, b) => (n.position.getY(b) > n.position.getY(a) ? b : a), 0) : -1; this.pranke = { ...greifhand(f.d.haut, i < 0 ? null : [n.color.getX(i), n.color.getY(i), n.color.getZ(i)]), von: f.d }; this.pranke.g.rotation.order = 'YXZ'; this.welt.szene.add(this.pranke.g); }
-    const P = this.pranke; if (!P) return; P.g.visible = hand > 0 && !!o; if (!P.g.visible) return; const C = this.welt.kamIst.von, N = this.welt.kamIst.nach, rauf = weich(0.62, H.hand, hand), zagt = weich(0.3, 0.42, hand) * (1 - weich(0.52, 0.66, hand)), vor = 0.42 - 0.1 * rauf + 0.06 * zagt, seit = 0.2 - 0.1 * rauf, y0 = C.y + ((N.y - C.y) / Math.max(0.2, Math.hypot(N.x - C.x, N.z - C.z))) * vor;
-    P.g.position.set(C.x + o.a[0] * vor - o.a[1] * seit, y0 + lerp(-0.34, -0.1, weich(0, 0.24, hand)) - 0.05 * zagt + 0.34 * rauf + Math.sin(t * 34) * 0.003, C.z + o.a[1] * vor + o.a[0] * seit); P.g.rotation.set(PI / 2 + 0.25 - 0.5 * rauf, Math.atan2(o.a[0], o.a[1]) + PI, 0.12 + Math.sin(t * 7) * 0.05); P.biegen(rauf > 0.4 ? 0.5 : 0.16 + 0.14 * Math.sin(t * 17), 0.1, 0);
+    const P = this.pranke?.von === f.d ? this.pranke : this.neueHand(f); P.g.visible = hand > 0 && !!o; if (!P.g.visible) return; const C = this.welt.kamIst.von, N = this.welt.kamIst.nach, rauf = weich(0.62, H.hand, hand), zagt = weich(0.3, 0.42, hand) * (1 - weich(0.52, 0.66, hand)), vor = 0.31 - 0.04 * rauf, seit = 0.16 - 0.07 * rauf + 0.015 * zagt, y0 = C.y + ((N.y - C.y) / Math.max(0.2, Math.hypot(N.x - C.x, N.z - C.z))) * vor;
+    P.g.position.set(C.x + o.a[0] * vor - o.a[1] * seit, y0 + lerp(-0.3, -0.085, weich(0, 0.2, hand)) - 0.035 * zagt + 0.135 * rauf + Math.sin(t * 34) * 0.003, C.z + o.a[1] * vor + o.a[0] * seit); P.g.rotation.set(PI / 2 + 0.25 - 0.5 * rauf, Math.atan2(o.a[0], o.a[1]) + PI, 0.12 + Math.sin(t * 7) * 0.05); P.biegen(rauf > 0.4 ? 0.5 : 0.16 + 0.14 * Math.sin(t * 17), 0.1, 0);
+  }
+  /** Seine Hand, in seiner Haut und seinem Ärmel. Sie entsteht, solange er noch schaut: Wenn er zugreift, darf nichts stocken */
+  neueHand(f) {
+    const n = f.arme[1].children[0]?.geometry.attributes, i = n?.color ? Array.from({ length: n.position.count }, (_, i) => i).reduce((a, b) => (n.position.getY(b) > n.position.getY(a) ? b : a), 0) : -1, S = this.welt.szene; if (this.pranke) { S.remove(this.pranke.g); freigeben(this.pranke.g, 0); }
+    this.pranke = { ...greifhand(f.d.haut, i < 0 ? null : [n.color.getX(i), n.color.getY(i), n.color.getZ(i)]), von: f.d }; this.pranke.g.rotation.order = 'YXZ'; S.add(this.pranke.g); return this.pranke;
   }
   armZu(f) { if (!f) return; const a = f.arme[1]; a.scale.y = 1; eu.setFromQuaternion(a.quaternion); a.rotation.set(eu.x, 0, 0); }
   entspannt(f, k) { if (!f) return; f.kopf.position.set(0, 0.47, 0.02); if (f.hals) f.hals.visible = false; if (k?.greift) { k.greift = false; this.armZu(f); } }
@@ -199,7 +205,7 @@ export class Haubenbild {
     if (hand > 0) { A.zx = -0.25; A.zy = 1; A.zu = 1; } const r = Math.min(1, dt * 17); A.x += (A.zx - A.x) * r; A.y += (A.zy - A.y) * r; const offen = weich(0.45, 0.6, s) * (A.zu < 0 ? 0.08 : 1), gross = hand > 0 ? 1.22 : 1, klein = hand > 0 ? 0.62 : 1; this.innen.visible &&= s > 0.02; this.finger.visible = s > 0.4;
     for (const a of this.augen) { a.scale.set(gross, gross * Math.max(0.04, offen), gross); a.p.position.set(A.x * 0.034, A.y * 0.03 - 0.004, 0.052); a.p.scale.setScalar(klein); }
   }
-  dong(o, da, ich) { this.gedongt = true; const W = this.welt, { ton, ui } = W.draht; ton.klang('haube', da ? 1 : 0.5, null, 2); { const p = da && !ich && this.mitte(o); if (da && (ich || p)) ui.ruf('DONG!', 'hb-ruf', p || null); } if (da && !ich) { W.teilchen.sterne(o.x, o.h + 1.35, o.z, 12); W.wackel = Math.max(W.wackel, 0.45); } }
+  dong(o, da, ich) { this.gedongt = true; const W = this.welt, { ton, ui } = W.draht; ton.klang('haube', da ? 1 : 0.5, null, 2); { const p = da && (ich ? [innerWidth / 2, innerHeight * 0.7] : this.mitte(o)); if (p) ui.ruf('DONG!', 'hb-ruf', p); } if (da && !ich) { W.teilchen.sterne(o.x, o.h + 1.35, o.z, 12); W.wackel = Math.max(W.wackel, 0.45); } }
 
   // ---------- Heimwärts ----------
   /** Sie springt vom Tresen, rollt auf ihrem Rand um die Möbel herum bis zum Wagen, hüpft hinauf und dreht sich dort aus wie eine Münze. Der Weg wird einmal gerechnet, wenn sie losrollt */
@@ -210,7 +216,8 @@ export class Haubenbild {
     if (T < 0.3 && R.von[3] > 0.1) { const u = Math.max(0, T / 0.3), a = teil.weg[0]; raum = R.von[0]; x = lerp(R.von[1], a[0], u); zz = lerp(R.von[2], a[1], u); y = lerp(R.von[3], r, u * u) + Math.sin(u * PI) * 0.35; D.rotation.set(0, R.w0, 0); K.rotation.set(0, 0, u * PI / 2); }
     else if (T < L - 0.8) { const u = weich(teil.ab - 0.12, teil.bis + 0.1, T), s = u * teil.lang, [a, b, w0] = this.punkt(teil, s); x = a; zz = b; y = r + Math.abs(Math.sin(s * 5)) * 0.035; D.rotation.set(0, w0, 0); K.rotation.set(0, 0, PI / 2 + Math.sin(s * 3) * 0.16); N.rotation.y = -s / r; raum = teil.raum; }
     else { const g = this.daheim.getWorldPosition(v); raum = 'k'; const a = R.teile.at(-1).weg.at(-1), u = klemm((T - L + 0.8) / 0.36, 0, 1); if (u < 1) { x = lerp(a[0], g.x, u); zz = lerp(a[1], g.z, u); y = lerp(r, DECK, u) + Math.sin(u * PI) * 0.55; D.rotation.set(0, R.w1, 0); K.rotation.set(0, 0, (1 - u) * PI / 2); } else { const k = klemm((T - L + 0.44) / 0.44, 0, 1), n = (1 - k) * 0.42, a_ = k * 17; if (!R.oben) { R.oben = true; W.draht?.ton.klang('haubeAus', W.raum === 'k' ? 0.8 : 0.3); if (W.raum === 'k') W.teilchen.puff(g.x, DECK, g.z, 6, FARBE.HELL, 0.5); } x = g.x; zz = g.z; y = DECK + Math.sin(n) * r; D.rotation.set(0, 0, 0); K.rotation.set(Math.sin(a_) * n, STATIONEN.luxus.dreh || 0, Math.cos(a_) * n); } }
-    const dx = raum === W.raum ? null : W.durch(raum, { x, z: zz }); D.visible = raum === W.raum || dx !== null; D.imEck = false; if (dx !== null) { if (PLAN.DURCH.a === 'x') x += dx; else zz += dx; } N.scale.setScalar(m); D.position.set(x, y, zz); if (D.visible && T > 0.3 && T < L - 0.8 && W.teilchen.rate('hbroll', 9, this.dt)) W.teilchen.puff(x, 0.05, zz, 1, FARBE.HELL, 0.4);
+    const dx = raum === W.raum ? null : W.durch(raum, { x, z: zz }), C = W.kamIst.von; D.visible = (raum === W.raum || dx !== null) && !(W.ichSicht && Math.hypot(C.x - x, C.z - zz) < r + 0.22); D.imEck = false;      // Was so nah vorbeirollt, wäre nur noch eine graue Wand
+    if (dx !== null) { if (PLAN.DURCH.a === 'x') x += dx; else zz += dx; } N.scale.setScalar(m); D.position.set(x, y, zz); if (D.visible && T > 0.3 && T < L - 0.8 && W.teilchen.rate('hbroll', 9, this.dt)) W.teilchen.puff(x, 0.05, zz, 1, FARBE.HELL, 0.4);
     if (raum !== teil.raumVorher && T < L - 0.8 && T > 0.3) { if (teil.raumVorher === undefined && R.teile.length > 1 && teil === R.teile[1]) for (const t in W.tuer) W.tuer[t].v += (t === 'k' ? 7 : -7); teil.raumVorher = raum; }
   }
   /** Ihr Heimweg braucht vier Karten, und jede rechnet einen Augenblick (feld in grundriss.js). Darum holt sie sie, solange sie noch steht, eine nach der andern: Beim Losrollen stockt dann nichts */
@@ -218,9 +225,14 @@ export class Haubenbild {
     const V = this.karten?.t === h.t ? this.karten : (this.karten = { t: h.t, n: 0 }), st = STATIONEN[h.z]; if (!this.daheim || V.n > 3 || T < 1.1 + V.n * 0.12) return;
     [vorWagen, () => wegweiser('k', st, vorWagen()), () => heraus(st.raum, st), () => st.raum === 's' && wegweiser('s', st, vorTuer('s', 0.1))][V.n++]();
   }
+  /** Wo sie vom Tresen springt: neben dem, der eben noch darunter sass, auf der Seite des Wagens. Sonst rollte sie mitten durch ihn hindurch, und in der Ich-Sicht sähe er nur noch Silber */
+  landung(raum, x, z, hoch, vor) {
+    const p = heraus(raum, { x, z }), l = Math.hypot(p.x - x, p.z - z), s = this.z.sp[this.weg?.id], wer = this.welt.draht.ich, leute = [s, wer].filter((o) => o?.raum === raum), frei = (q) => leute.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.9); if (hoch < 0.5 || l < 0.05 || frei(p)) return p;
+    let best = p, wert = 1e9; for (const w of [1, -1]) for (const d of [0.7, 0.9, 1.1, 1.4]) { const q = { x: p.x - ((p.z - z) / l) * w * d, z: p.z + ((p.x - x) / l) * w * d }, f = freihalten(raum, { ...q }, 0.24), n = Math.hypot(q.x - vor.x, q.z - vor.z) + d * 0.3; if (Math.hypot(f.x - q.x, f.z - q.z) < 0.04 && frei(q) && n < wert) { wert = n; best = q; } } return best;
+  }
   strecke(h) {
     const [raum, x, z, hoch] = h.von, wagen = STATIONEN.luxus, dauer = h.bis - h.t, vor = vorWagen(), linie = (r, von, nach) => { const l = [[von.x, von.z]], p = { x: von.x, z: von.z }; for (let i = 0; i < 110 && Math.hypot(nach.x - p.x, nach.z - p.z) > 0.16; i++) { const [a, b] = wegweiser(r, p, nach), n = Math.hypot(a, b) || 1; p.x += (a / n) * 0.12; p.z += (b / n) * 0.12; freihalten(r, p, 0.2); l.push([p.x, p.z]); } l.push([nach.x, nach.z]); return l; };
-    const start = heraus(raum, { x, z }), teile = raum === 's' ? [{ raum: 's', weg: linie('s', start, vorTuer('s', 0.1)), ab: 0.3, bis: 1.2 }, { raum: 'k', weg: linie('k', vorTuer('k', 0.1), vor), ab: 1.2, bis: dauer - 0.8 }] : [{ raum: 'k', weg: linie('k', start, vor), ab: 0.3, bis: dauer - 0.8 }]; for (const t of teile) t.lang = t.weg.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - t.weg[i][0], p[1] - t.weg[i][1]), 0);
+    const start = this.landung(raum, x, z, hoch, vor), teile = raum === 's' ? [{ raum: 's', weg: linie('s', start, vorTuer('s', 0.1)), ab: 0.3, bis: 1.2 }, { raum: 'k', weg: linie('k', vorTuer('k', 0.1), vor), ab: 1.2, bis: dauer - 0.8 }] : [{ raum: 'k', weg: linie('k', start, vor), ab: 0.3, bis: dauer - 0.8 }]; for (const t of teile) t.lang = t.weg.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - t.weg[i][0], p[1] - t.weg[i][1]), 0);
     return { t: h.t, dauer, von: h.von, teile, gross: hoch > 0.5 ? GROSS : KLEIN, w0: Math.atan2(start.x - x, start.z - z), w1: Math.atan2(wagen.x - vor.x, wagen.z - vor.z) };
   }
   punkt(teil, s) { const l = teil.weg; for (let i = 1; i < l.length; i++) { const dx = l[i][0] - l[i - 1][0], dz = l[i][1] - l[i - 1][1], d = Math.hypot(dx, dz); if (s <= d || i === l.length - 1) { const u = d ? Math.min(1, s / d) : 0; return [l[i - 1][0] + dx * u, l[i - 1][1] + dz * u, Math.atan2(dx, dz)]; } s -= d; } return [l[0][0], l[0][1], 0]; }
@@ -244,7 +256,7 @@ export class Haubenbild {
   buh(m, stand, S, mich, nah) {
     const W = this.welt, { ton, ui } = W.draht, T = W.teilchen, L = this.H(stand.z).rufe, n = m.um; this.gedongt = false; ton.klang('buh', nah * 1.1); ton.klang('haube', nah, null, 1); ton.klang('kreisch', nah * 0.7); for (const r of ['k', 's']) if (ton.c) ton.hin(ton.kanal[r].musik.gain, 0, 0.012); W.feil.musikIn(2600);
     if (S) { W.wackel = Math.max(W.wackel, 1); T.puff(S.x, S.h + 0.1, S.z, 22, FARBE.HELL, 1.7); T.spritzer(S.x, S.h + 0.5, S.z, 0x5da03a, 26, 1.7); T.spritzer(S.x, S.h + 0.4, S.z, 0xd8351f, 8, 1.5); T.sterne(S.x, S.h + 1.2, S.z, 16); }
-    this.imEck(stand, 3.2, n > 1 ? `${stand.z.sp[m.wer]?.name}: BUH! ${n} liegen` : `${stand.z.sp[m.wer]?.name}: BUH!`); ui.ruf('BUH!', 'hb-buh', this.mitte(S)); if (S) for (const b of ui.blasen) if (b.wer[0] === 'g') b.bis = 0; if (n || mich) setTimeout(() => ui.ruf(L[Math.min(L.length - 1, n)] + (m.geld ? ` +${m.geld}` : ''), 'hb-ruf' + (n ? '' : ' schlecht') + (mich ? '' : ' hb-fern'), W.mini?.haube && !W.ichSicht ? [innerWidth / 2, innerHeight * (innerWidth > innerHeight ? 0.93 : 0.8)] : null), 720 + n * 150);
+    this.imEck(stand, 3.2, n > 1 ? `${stand.z.sp[m.wer]?.name}: BUH! ${n} liegen` : `${stand.z.sp[m.wer]?.name}: BUH!`); ui.ruf('BUH!', 'hb-buh', this.mitte(S)); if (S) for (const b of ui.blasen) if (b.wer[0] === 'g') b.bis = 0; if (n || mich) setTimeout(() => ui.ruf(L[Math.min(L.length - 1, n)] + (m.geld ? ` +${m.geld}` : ''), 'hb-ruf' + (n ? '' : ' schlecht') + (mich ? '' : ' hb-fern'), !W.mini?.haube ? null : W.ichSicht ? this.mitte(S) : [innerWidth / 2, innerHeight * (innerWidth > innerHeight ? 0.93 : 0.8)]), 720 + n * 150);
   }
   /** Wo es gross im Bild steht: In der Ich-Sicht oben in der Mitte, sonst neben seinem Kopf, nie darauf */
   mitte(S) { const W = this.welt, B = innerWidth, H = innerHeight; if (W.mini?.haube && W.ichSicht) return [B / 2, H * 0.24]; if (W.mini?.haube) return B > H ? [B * 0.72, H * 0.2] : [B / 2, H * 0.17]; const p = S && W.schirm(S.x, S.h + 1.2, S.z), weg = Math.min(330, B * 0.24); return p && p.x > 60 && p.x < B - 60 && p.y > 0 && p.y < H - 60 ? [p.x > B / 2 ? p.x - weg : p.x + weg, Math.max(H * 0.14, p.y)] : null; }
@@ -265,6 +277,8 @@ export class Haubenbild {
     const h = z.haube; if (!oben(h) || h.wo !== 'drauf') return; const redet = this.welt.draht?.ui.blasen || []; for (const id of h.da) { const g = z.gaeste[id], f = this.welt.gaeste.get(id); if (g?.gafft && f?.visible && !(g.liegt > 0) && !redet.some((b) => b.wer === 'g:' + id)) l.push({ id: 'hb' + id, p: kopf(f, 1.72 + (this.l.get(id)?.hals || 0)), klasse: 'zeichen hb-frage' + (h.hand ? ' eilig' : ''), text: h.hand ? '!' : '?' }); }
     const o = this.ort(h.z), n = this.beute(z); if (o && n.geld && !this.welt.mini?.haube) l.push({ id: 'hbgeld', p: this.welt.schirm(o.x, o.h + 0.72, o.z), klasse: 'feil-mal hb-beute', text: `${schauen(n.schauen)}: ${n.geld}.–` });
   }
+  /** Sitzt er darunter, ist dort sein Kopf: Was er ruft und «Q packen» stehen über dem Silber */
+  darunter(f) { const h = this.z?.haube, o = f && oben(h) && f === this.welt.figuren.get(h.s) && this.ort(h.z); return o ? this.welt.schirm(o.x, o.h + 1.02, o.z) : null; }
   /** Was ein Sprung in diesem Augenblick brächte */
   beute(z) { const h = z.haube, da = (h?.da || []).map((id) => z.gaeste[id]).filter((g) => g && !(g.liegt > 0)), um = da.filter((g) => !istKind(z, g)).length; return { schauen: da.length, um, geld: um * kleingeld(z, da.length) }; }
 }
@@ -279,6 +293,8 @@ export class Haubenmini {
   get h() { return this.stand.z?.haube; } get wo() { const h = this.h; return oben(h) ? h.wo : null; } get T() { return this.welt.feil.t - (this.h?.t || 0); }
   /** Die eigenen Hände in der Ich-Sicht: weit offen neben dem Gesicht, solange er dasteht */
   get haende() { if (this.wo !== 'buh' || this.T > LANDET || !this.welt.ichSicht) return null; HALTEN.buh.r[0] = Math.min(0.41, 0.22 * Math.max(0.5, this.welt.seite) / Math.min(1, this.welt.seite * 1.25)); return 'buh'; }
+  /** Eben ist sie ihm auf den Kopf gefallen: In der Ich-Sicht ist es einen Augenblick lang stockdunkel */
+  get finster() { const s = this.T - LANDET; return this.wo === 'buh' && this.welt.ichSicht && s > -0.06 && s < 0.7; }
   /** Solange er dasteht oder ertappt ist, gibt es kein Zurück */
   get bleibt() { return this.wo === 'buh' || this.wo === 'auf'; }
   /** Das Metall um den Spalt */
@@ -291,17 +307,17 @@ export class Haubenmini {
   rad() {} auf(x, y, h = 0) { return [0, h]; } ruck() { this.welt.wackel = Math.max(this.welt.wackel, 0.9); }
   /** Schilder und Sprechblasen: von oben wie immer; durch den Spalt steht über dem Kopf, was er sagt */
   schilder() { const l = []; if (!this.welt.ichSicht) this.welt.haube.schilder(l, this.stand.z, (f) => { f.kopf.getWorldPosition(v); return this.welt.schirm(v.x, v.y + 0.62, v.z); }); return l; }
-  blase(wer) { const f = wer[0] === 'g' ? this.welt.gaeste.get(wer.slice(2)) : null; if (!f?.visible) return null; if (!this.welt.ichSicht || this.wo !== 'drauf') { f.kopf.getWorldPosition(v); return this.welt.schirm(v.x, v.y + 0.5 * f.d.gross, v.z); } if (!this.draussen) return null; f.kopf.getWorldPosition(v); const p = this.welt.schirm(v.x, v.y + 0.2, v.z); const B = innerWidth, mitte = wer.slice(2) === this.h.g; return p && { x: mitte ? klemm(p.x, B * 0.4, B * 0.6) : p.x < B / 2 ? klemm(p.x, B * 0.2, B * 0.27) : klemm(p.x, B * 0.73, B * 0.8), y: innerHeight * 0.5 - (this.spalt || 0) + (mitte ? 10 : B < 700 ? -46 : 20) }; }
+  blase(wer) { const f = wer[0] === 'g' ? this.welt.gaeste.get(wer.slice(2)) : null; if (!f?.visible || this.finster) return null; if (!this.welt.ichSicht || this.wo !== 'drauf') { f.kopf.getWorldPosition(v); return this.welt.schirm(v.x, v.y + 0.5 * f.d.gross, v.z); } if (!this.draussen) return null; f.kopf.getWorldPosition(v); const p = this.welt.schirm(v.x, v.y + 0.2, v.z); const B = innerWidth, mitte = wer.slice(2) === this.h.g; return p && { x: mitte ? klemm(p.x, B * 0.4, B * 0.6) : p.x < B / 2 ? klemm(p.x, B * 0.2, B * 0.27) : klemm(p.x, B * 0.73, B * 0.8), y: innerHeight * 0.5 - (this.spalt || 0) + (mitte ? 10 : B < 700 ? -46 : 20) }; }
 
   kamera(k, seite) {
     const w = this.welt, h = this.h, T = this.T, hoch = Math.max(0, Math.min(1, (1.1 - seite) / 0.6)), M = this.sieht; k.direkt = true; k.nah = 0.05; if (!oben(h)) { k.direkt = false; return; } const o = w.haube.ort(this.z) || this.o, a = o.a;
     if (!w.ichSicht) { const B = w.haube.blick(this.z, h.wo === 'drauf' && T < 0.6 ? 'buh' : h.wo, 1 + hoch * 0.5); k.von.set(...B.von); k.nach.set(...B.nach); k.fov = B.fov + hoch * 13; k.direkt = false; k.hart = this.zeit < 0.05 ? 99 : h.wo === 'buh' ? 10 : 6; k.nah = 0.1; if (this.zeit < 0.05) w.schnitt = true; return; }
-    const an = weich(0, 0.42, T), quer = [-a[1], a[0]], f = h.wo === 'buh' ? this.steht : 0, tief = -0.2 - hoch * 0.3, x = o.x + a[0] * (tief + 0.12 * f), z = o.z + a[1] * (tief + 0.12 * f), zit = h.hand ? 0.006 : 0.0015, y = o.h + lerp(0.33, 1.12, f), g = w.gaeste.get(h.g); { let hin = 0; if (g?.visible && h.wo === 'drauf' && this.draussen) { g.kopf.localToWorld(v.set(0, 0.235, 0.2)); hin = klemm((v.y - y) / Math.max(0.2, Math.hypot(v.x - x, v.z - z)), -0.35, 0.5); } this.hin = (this.hin || 0) + (hin - (this.hin || 0)) * 0.12; }
+    const an = weich(0, 0.42, T), quer = [-a[1], a[0]], f = h.wo === 'buh' ? this.steht : 0, tief = -0.2 - hoch * 0.3, x = o.x + a[0] * (tief + 0.12 * f), z = o.z + a[1] * (tief + 0.12 * f), zit = h.hand ? 0.006 : 0.0015, y = o.h + lerp(0.33, 1.12, f), g = w.gaeste.get(h.g); { let hin = 0; if (g?.visible && h.wo === 'drauf' && this.draussen) { g.kopf.localToWorld(v.set(0, 0.235, 0.2)); hin = klemm((v.y - y) / Math.max(0.2, Math.hypot(v.x - x, v.z - z)), -0.35, 0.5); } this.hin = (this.hin || 0) + (hin - (this.hin || 0)) * (1 - Math.exp(-(this.dt || 0) * 7.7)); }
     let vx = x + Math.sin(this.zeit * 31) * zit, vy = y + Math.sin(this.zeit * 37) * zit + Math.sin(this.zeit * 1.7) * 0.004, vz = z; if (an < 1 && !this.draussen) { vx = lerp(this.auge.x, vx, an); vz = lerp(this.auge.z, vz, an); vy = lerp(this.auge.y, y + 0.2, an) + Math.sin(an * PI) * 0.3; }
     const gier = M[0] * 0.34, senk = M[1] * 0.1 + this.hin * (1 - f) - 0.34 * f, c = Math.cos(gier), s = Math.sin(gier); k.von.set(vx, vy, vz); k.nach.set(vx + a[0] * c + quer[0] * s, vy + senk, vz + a[1] * c + quer[1] * s); const breit = klemm((2 * Math.atan(Math.tan(0.86) / Math.max(0.3, seite)) * 180) / PI, 56, 100); k.fov = lerp(breit, Math.min(104, breit + 14), f);
   }
   schritt(dt) {
-    this.zeit += dt; const w = this.welt, h = this.h, wo = this.wo, T = this.T, ton = this.ton, ich = w.ichSicht; if (!wo) return; const z = this.stand.z, H = datenVon(z.ort).HAUBE, B = w.haube.beute(z), hand = wo === 'drauf' && h.hand ? w.feil.t - h.hand : 0;
+    this.dt = dt; this.zeit += dt; const w = this.welt, h = this.h, wo = this.wo, T = this.T, ton = this.ton, ich = w.ichSicht; if (!wo) return; const z = this.stand.z, H = datenVon(z.ort).HAUBE, B = w.haube.beute(z), hand = wo === 'drauf' && h.hand ? w.feil.t - h.hand : 0;
     { const [x, y] = this.maus, zx = x ? (x / innerWidth) * 2 - 1 : 0, zy = y ? 1 - (y / innerHeight) * 2 : 0; this.sieht[0] += (klemm(zx, -1, 1) - this.sieht[0]) * Math.min(1, dt * 5); this.sieht[1] += (klemm(zy, -1, 1) - this.sieht[1]) * Math.min(1, dt * 5); } if (!this.draussen && T > 0.6) this.hinaus(); if (!this.voll) { this.voll = true; w.sichtAn(); }
     this.ui.fertigKnopf('BUH!', wo !== 'drauf' ? '' : B.geld ? `${schauen(B.schauen)}: ${B.geld} Franken` : B.schauen ? schauen(B.schauen) : 'noch schaut niemand', hand > 0); if (this.wo_ !== wo) { this.wo_ = wo; document.body.classList.toggle('hb-frei', wo !== 'drauf'); document.getElementById('zurueck').hidden = wo !== 'drauf'; if (wo !== 'drauf' && ich) ton.dumpf(false); if (wo !== 'drauf') { document.body.classList.remove('hb-dunkel'); this.karteZu(); } }
     if (wo === 'buh') { const u = 1 - Math.exp(-T * 13) * Math.cos(T * 15); this.steht = T < LANDET ? u : 1 - Math.exp(-(T - LANDET) * 9) * Math.cos((T - LANDET) * 24) * 0.12; }

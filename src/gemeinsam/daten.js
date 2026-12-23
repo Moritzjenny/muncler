@@ -215,7 +215,7 @@ export const HAUBE = {
   stammSagt: ['Dafür stehe ich auf. Zum ersten Mal seit 1987.', 'Halt meine Karten. Und nicht schauen!', 'Rück mal, ich sehe nichts.', 'Das gab es unter dem alten Wirt nie.'],
   bleibtSagt: ['Und was ist DAS?', 'Ist das für mich?', 'Ich warte noch kurz.'],
   greiftSagt: ['Nur ein kleiner Blick …', 'Ich halte das nicht mehr aus …', 'Es schaut ja niemand …', 'Ich mache das jetzt auf …'],
-  aufSagt: ['Oh. Nur Personal.', 'Zurück in die Küche damit.', 'Ist der überhaupt durch?', 'Den habe ich nicht bestellt.', 'Gibt es den auch ohne Schürze?', 'Auf dem Bild war er grösser.'],
+  aufSagt: ['Oh. Nur Personal.', 'Zurück in die Küche damit.', 'Ist der überhaupt durch?', 'Den habe ich nicht bestellt.', 'Gibt es den auch mit Pommes?', 'Auf dem Bild war er grösser.'],
   kenntVorher: ['Ach. Der schon wieder.', 'Ich weiss, was da drin ist.', 'Soll ich so tun, als wäre ich überrascht?'], kenntSagt: ['Den kenne ich schon.', 'Den kenne ich schon. Trotzdem schön.', 'Buh, ja. Und mein Essen?'],
   kindSagt: ['NOCHMAL!', 'Nochmal! Nochmal!', 'Noch höher!', 'Darf ich auch drunter?'], wieder: ['Genau das nehme ich.', 'Mein Herz! … Nochmal.', 'Einpacken, bitte.', 'So frisch bekommt man das sonst nirgends.', 'Fünf Sterne. Und einen Stuhl.', 'Ich hatte die Suppe.'],
   rufe: ['Die kennen dich schon.', 'Einer.', 'Zwei auf einen Schreck!', 'Drei auf einen Schreck!', 'Vier auf einen Schreck!', 'Fünf auf einen Schreck!', 'Alle sechs auf einen Schreck!'],      // so viele liegen
