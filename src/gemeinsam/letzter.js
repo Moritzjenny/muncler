@@ -2,7 +2,7 @@
 // So hört eine Schicht mit ihrem Höhepunkt auf statt mit dem Warten, bis alle aufgegessen haben: Er fängt doppelt so teuer an und hält etwas mehr aus, also wird seiner oft der teuerste Teller, und er fällt am weitesten.
 //
 // Die Kueche ruft: letzterKommt (nach Feierabend jeden Schritt), letzterWer (statt dass irgendwer kommt), letzterDa (sobald er in der Tür steht), letzterMal (so viel mehr zahlt er), letzterVorher (ab wann sonst niemand mehr kommt), letzterFehlt (ob er noch kommt), letzterAufraeumen.
-// In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer am letzten Halt als Letzter zusteigt: Dort kommt niemand zusätzlich. An der Hochzeit und in den Versuchen gibt es ihn nicht.
+// In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer als Letzter zusteigt: Dort kommt niemand zusätzlich. An der Hochzeit und in den Versuchen gibt es ihn nicht.
 // Zustand: gast.letzter = true. Nur in der Küche: k.letzter: seine Nummer, k.letzterRuft: Der nächste neue Gast ist er, k.letzterAb: Wann es die Küche wieder versucht, wenn gerade kein Platz frei ist.
 import { regeln, datenVon, gaesteVon } from './orte/index.js';
 import { istKind } from './feilschen.js';

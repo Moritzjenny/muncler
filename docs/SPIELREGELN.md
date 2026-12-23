@@ -26,7 +26,7 @@ Der allererste Gast hat 60 s mehr beim Bestellen und 50 s mehr beim Essen. Am er
 (allein 65 s, zu zweit 40, sonst 24 und 16): zuerst einmal ein Gericht kennenlernen. Aufs Essen wartet niemand gleich lang: am ersten
 Abend volle Geduld, danach jeden Abend 5 % weniger (nie unter 70 %).
 
-**Wer übt, wird nicht überrannt** (`ABEND.atem`): Warten mehr Leute aufs Essen, als Köche da sind, lässt sich der nächste Gast viel länger Zeit (nur noch ein Fünftel so
+**Wer übt, wird nicht überrannt** (`ABEND.atem`): Warten mehr Leute aufs Bestellen oder aufs Essen, als Köche da sind, lässt sich der nächste Gast viel länger Zeit (nur noch ein Fünftel so
 schnell, an der Raststätte und an der Chilbi zwei Fünftel). Wer flink ist, hat dafür mehr zu tun und mehr in der Kasse.
 
 Wer bestellen will, hat schon einen Zettel («will bestellen») mit Geduldsbalken, den man überall sieht, auch in der Küche und im
@@ -133,9 +133,9 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
   man nichts an, die Mimosen (Baron, Diva, Gräfin …) sterben schon beim ersten Mal und halten doch mehr aus als die anderen. Kinder haben 2 Franken und fallen nicht um.
 - **Die Ausrede:** Fragt ein Gast nach einem Makel und die Ausrede sitzt, wird es gleich teurer («Spezialität»). Sitzt sie nicht, erschrickt er.
 - **Die letzten 30 Sekunden** zählt jedes «Teurer!» doppelt, beim Preis und beim Schreck.
-- **Der letzte Gast** (seit Version 22, `src/gemeinsam/letzter.js`, Zahlen: `LETZTER`): Ist Feierabend und wartet höchstens noch einer auf sein Essen, geht die Tür noch einmal auf, spätestens 40 Sekunden nach Küchenschluss. Damit es bis dahin ruhiger wird,
+- **Der letzte Gast** (seit Version 22, `src/gemeinsam/letzter.js`, Zahlen: `LETZTER`): Ist Feierabend und wartet höchstens noch einer aufs Bestellen oder aufs Essen, geht die Tür noch einmal auf, spätestens 40 Sekunden nach Küchenschluss. Damit es bis dahin ruhiger wird,
   kommt in der letzten Pause vor Feierabend sonst niemand mehr. Er zahlt das Doppelte, wartet länger (mal 1,4) und hält etwas mehr aus (mal 1,25). Bei ihm geht es wieder in gewöhnlichen Schritten hinauf, damit es länger spannend bleibt. Nach ihm ist Schluss. Er ist nie ein Kind.
-  In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer am letzten Halt als Letzter zusteigt. An der Hochzeit und in den Versuchen gibt es ihn nicht.
+  In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer als Letzter zusteigt (auf der ersten Fahrt zwei Halte vor der Endstation). An der Hochzeit und in den Versuchen gibt es ihn nicht.
 
 **Der Hummer** (Hummerkiste; in der Muncler Cuisine wohnt er im Becken; am allerersten Abend wird er falsch geliefert, und wer ihn noch nie hatte, bekommt ihn einmal geliehen):
 Er kommt von Hand oder geworfen auf irgendeinen Teller und frisst ihn in acht Happen leer, jeder nach einer anderen Pause (0,7 bis 3,6 Sekunden). Mit jedem Happen steigt
@@ -463,7 +463,7 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 ### Letzte Ausfahrt (Raststätte, Stufen 1 und 2)
 
 - **Eine Schicht** dauert 4 Minuten (6:00 bis 10:00 Uhr), und die Gäste kommen dicht (allein alle 30 s, zu viert alle 12 s). Warten mehr
-  Leute aufs Essen, als Köche da sind, lassen sich die nächsten Zeit (`ABEND.atem`: nur noch 40 % so schnell). So hat Tempo, wer geübt ist, und
+  Leute aufs Bestellen oder aufs Essen, als Köche da sind, lassen sich die nächsten Zeit (`ABEND.atem`: nur noch 40 % so schnell). So hat Tempo, wer geübt ist, und
   wer noch lernt, wird nicht überrannt. Es gibt keinen Wein, keinen Hummer, keine Küchenbesichtigung,
   keinen Kritiker und keine Sonderwünsche. Mit kommen Küchenwecker und Saucenspender (hier mit Ketchup).
 - **Tablettschiene:** Der Gast kommt herein, nimmt ein Tablett und stellt sich an einen der drei Plätze der Durchreiche. Dort sagt er

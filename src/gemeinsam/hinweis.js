@@ -10,7 +10,7 @@ import { ZUTATEN, GERICHTE, GAR, HERD, WEIN, KAFFEE, FLINK } from './daten.js';
 import { koerper, braunVon, dreheZurueck, zuGross } from './form.js';
 import { rezept } from './wuensche.js';
 import { aktionen, ortVon, istGanz, passt, MAX_TEILE, spuelerFrei, steht, kaffeeVoll, kelleDrin, bierWill } from './aktionen.js';
-import { eine, reicht, soweit, nochZuTun, draufText, griff, salzlos, schnittplatz, HANDWEG, handHinweis } from './flink.js';
+import { eine, reicht, soweit, nochZuTun, draufText, griff, salzlos, schnittplatz, tablettVoll, HANDWEG, handHinweis } from './flink.js';
 import { regeln, datenVon } from './orte/index.js';
 import { huetteAufgaben } from './huette.js';
 import { festAufgaben } from './fest.js';
@@ -162,7 +162,7 @@ function mensa(z, sp, dazu, frei) {
   // Schöpfen: wer am längsten vor seinem Tablett steht. Fehlt etwas im Schöpftisch, wartet man damit, solange es noch kommt und der Gast Geduld hat
   const gaeste = Object.values(z.gaeste).filter((g) => g.zustand === 'wartet' && g.platz && z.gef[g.platz].teller && frei(g.platz)).sort((a, b) => (a.seit || 0) - (b.seit || 0));
   const ohne = (g) => rezept(g).teile.filter((t) => !z.gef[g.platz].teller.teile.some((x) => x.z === t.z) && !amTisch(t.z)), eilt = (g) => g.geduld < g.geduldMax * 0.45 || ohne(g).every((t) => !imKessel(t.z) && inSchalen(t.z) < 0.6);
-  const schoepfen = (alles) => { for (const g of gaeste) if (alles ? !ohne(g).length : eilt(g)) { dazu(g.platz, 'schoepfen', `Schöpfen für ${g.name}`, 'schoepfen'); dazu(g.platz, 'hinueber', `${g.name} hat lange genug gewartet: Tablett hinüberschieben`, 'schoepfen'); } };
+  const schoepfen = (alles) => { for (const g of gaeste) if (alles ? !ohne(g).length : eilt(g)) { if (tablettVoll(z, g.platz)) { dazu(g.platz, 'hinueber', `Tablett für ${g.name} hinüberschieben`, 'schoepfen'); continue; } dazu(g.platz, 'schoepfen', `Schöpfen für ${g.name}`, 'schoepfen'); dazu(g.platz, 'hinueber', `${g.name} hat lange genug gewartet: Tablett hinüberschieben`, 'schoepfen'); } };
   schoepfen(true);
   if (z.stapel < 2 && z.gef.spuele.schmutzig > 0 && frei('spuele')) dazu('spuele', 'waschen', 'Tabletts waschen: Der Stapel ist gleich leer', 'abwasch');
   // Eine Schale ist gefüllt oder der Kessel dahinter leer: in den Schöpftisch damit, wenn dort Platz ist oder diese Sorte zur Neige geht
@@ -246,7 +246,8 @@ function mitTeller(z, sp, plan, dazu, frei) {
   if (b && !b.offen.length) {
     const f = nochZuTun(z, h, b.g); if (f.hand && p) dazu(p, 'abstellen', 'Teller zum Anrichten abstellen', 'teller');
     if (!f.hand && f.was.length) for (const id of naheBei(z, sp, PLAN.PASS.filter(frei)).sort((x, y) => (y === seiner) - (x === seiner))) dazu(id, 'drauf', `${draufText(h, f.was)}, am Pass`, 'anrichten');
-    if (glocke) { if (p) dazu(p, 'abstellen', 'Den fertigen Teller auf die Ausgabe stellen', 'teller'); } else if (schiene(z)) dazu(b.g.platz, 'reichen', `Teller für ${b.g.name} hinüberreichen`, 'servieren'); else dazu(b.g.tisch, 'servieren', `Servieren ${beiWem(b.g)}`, 'servieren'); return;
+    const eng = !p && (f.hand || f.was.length) && 'Der Pass ist voll: Platz machen oder so servieren';      // es fehlt noch etwas, und nirgends lässt er sich hinstellen
+    if (glocke) { if (p) dazu(p, 'abstellen', 'Den fertigen Teller auf die Ausgabe stellen', 'teller'); } else if (schiene(z)) dazu(b.g.platz, 'reichen', eng || `Teller für ${b.g.name} hinüberreichen`, 'servieren'); else dazu(b.g.tisch, 'servieren', eng || `Servieren ${beiWem(b.g)}`, 'servieren'); return;
   }
   if (b) {
     for (const o of b.offen) if (o.q && o.q.wo !== 'hand' && frei(o.q.wo) && dran(z, o)) dazu(o.q.wo, 'portion', `${N(o.teil.z)} auf den Teller`, 'teller');
