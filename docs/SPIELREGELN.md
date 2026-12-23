@@ -144,6 +144,7 @@ Herd brennt das Fett bei jeder Portion zu einem anderen Zeitpunkt.
 **Der Flambierbrenner** (Regeln: `src/gemeinsam/brenner.js`, Zahlen und Sprüche: `BRENNER` in `daten.js`, Bild: `src/spiel/brennerbild.js` und `flammen.js`) hängt links am goldenen Wagen, und es gibt genau einen.
 Mit ihm in der Hand vor den Teller eines Gasts oder vor einen fertigen am Pass, und E gedrückt halten (am Handy den grossen Knopf). Der Teller heisst jetzt «…, flambiert» und wird fliessend teurer,
 zuerst langsam, dann immer schneller, bis zum Doppelten nach 7 Sekunden Flamme. Solange sie brennt, schaut der Gast gebannt zu: Seine Hand bleibt stehen, er erschrickt nicht, und «Teurer!» wirkt erst danach wieder.
+Die Flamme folgt dem Blick: Mit gedrückter Taste streicht man von einem Teller zum nächsten, und wer wegschaut, dem geht sie aus. Am Pass, wo noch kein Preis steht, zeigt ein grosses Schild über der Flamme, wie viel teurer es schon ist («× 1.5»).
 War etwas verbrannt, gilt es nun als flambiert. Dem Hummer wird es nach gut einer Sekunde zu heiss: Er springt vom Teller und rennt heim.
 
 - **Die Lunte:** Nach 2 bis 8 Sekunden Flamme springt sie über, auf die Mütze des nächsten Kollegen im Umkreis von 2,4 m, sonst auf die eigene. Gezählt wird über alle Teller zusammen, loslassen
