@@ -72,10 +72,10 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 | **Hummerkiste** | 240 | bringt den Hummer: Er macht aus jedem Teller «… mit Hummer», und der Preis steigt, solange er frisst (siehe «Feilschen und Luxus») | leerer Teller: Dann zahlt keiner mehr. Und er zwickt |
 | **Trüffelhobel** | 180 | hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
 | Küchenwecker | 120 | klingelt, wenn in einer Pfanne etwas gewendet werden muss, fertig ist oder gleich schwarz wird (nur wenn niemand daran arbeitet) | er klingelt jedes Mal, und man hört ihn bis in den Saal |
-| Saucenspender | 220 | fünftes Werkzeug beim Anrichten: ein Druck, eine saubere Portion Sauce | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
+| Saucenspender | 220 | die Sauce kommt von selbst: Sobald ein voller Teller am Pass ist, spritzt er die richtige Portion darauf. Beim Anrichten von Hand das fünfte Werkzeug: ein Druck, eine Portion | jeder weitere Druck am selben Teller gibt eine Saucenpfütze am Boden |
 | Schneidemaschine | 380 | hineinlegen, 2.2 s später liegen acht Scheiben da. Schon Geschnittenes (bis drei Stücke) wird halbiert. Bringt Carpaccio Vert | sie schneidet alles, auch das Steak |
-| Fritteuse | 450 | bräunt alles rundum gleichmässig, ohne Wenden: golden nach rund 9 s, sie klingelt von selbst. Fasst 14 Stücke. Bringt Steak Frites | schwarz nach rund 25 s, nach rund 39 s brennt das Fett (löschen wie eine Pfanne; das Feuer springt nicht über) |
-| Geschirrspüler | 600 | bis sechs schmutzige Teller hinein, nach 20 s sauber, «ausräumen» legt sie auf den Stapel. Kein Abwasch-Minispiel | solange saubere Teller drin sind, steht die Klappe offen: Wer daran vorbeirennt, liegt |
+| Fritteuse | 450 | bräunt alles rundum gleichmässig, ohne Wenden: golden nach rund 9 s, sie klingelt von selbst. Fasst 26 Stücke. Bringt Steak Frites | schwarz nach rund 25 s, nach rund 39 s brennt das Fett (löschen wie eine Pfanne; das Feuer springt nicht über) |
+| Geschirrspüler | 600 | bis sechs schmutzige Teller hinein, nach 20 s sauber, «ausräumen» legt sie auf den Stapel. Niemand steht mehr an der Spüle | solange saubere Teller drin sind, steht die Klappe offen: Wer daran vorbeirennt, liegt |
 
 Fritteuse und Schneidemaschine stehen links neben dem Herd. In der Sicht von oben schwebt über ihnen ein Meldelicht (orange: läuft,
 grün: fertig, rot blinkend: gleich schwarz), und der Knopf der Fritteuse sagt, wie weit es ist. Zahlen: `GERAETE`, `GERAET` in `daten.js`.
@@ -228,7 +228,37 @@ schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von d
 
 Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasche Wein, den Hummer oder einen Kollegen.
 
+## Schnelle Handgriffe
+
+**Ein Druck auf `E` ist ein ganzer Handgriff** (Regeln: `src/gemeinsam/flink.js`, Zahlen: `FLINK`, `ZACK`, `GRIFF` und `ZUTATEN.hand` in `daten.js`).
+Die Handarbeit, also die Minispiele weiter unten, bleibt überall der zweite Knopf («Von Hand …»). Von Hand wird es schöner und genauer, und
+ein paar Sonderwünsche gehen nur so.
+
+| Wo | Was `E` tut |
+|---|---|
+| Vorrat | ein Griff für zwei bis drei Teller: 3 Kartoffeln (im Finale, im Ochsen und in der Berghütte 2), je 2 Karotten, Tomaten, Gurken, Zwiebeln, Steaks, Schnitzel, Würste und Eier. `F` nimmt nur eines. «Zurücklegen» geht, solange alles ganz ist |
+| Brett | **ZACK!** Ein Hieb teilt alles auf einmal, und man hat es gleich wieder in der Hand (0.4 s). Es geht mit dem Ganzen in der Hand oder wenn es auf dem Brett liegt. Noch ein ZACK halbiert jedes Stück (Tatar, «alles ganz klein»), höchstens bis 26 Stücke |
+| Pfanne, Rost | «In die Pfanne», «Wenden» (alles dreht sich, die blasse Seite nach unten), «Herausnehmen», sobald beide Seiten braun sind. In die Pfanne kommt nur, was nebeneinander Platz hat |
+| Topf | «In den Topf», «Umrühren» (und salzen, wenn es das Gericht verlangt), «Herausnehmen» |
+| Gerät oder Brett, mit einem Teller in der Hand | **genau eine Portion** für die Bestellung, zu der dieser Teller am besten passt, sonst für ein Gericht auf der Karte. `F`: alles auf den Teller. Mit leeren Händen kommt der Teller vom Stapel gleich mit |
+| Pass | «Ketchup drauf», «Dressing drauf», «Salz drauf» …: genau die richtige Menge (0.4 s), auch wenn man den Teller noch in der Hand hat. Danach kommt, was dort immer geht: hinüberreichen, abstellen |
+| Spüle | wäscht den ganzen Stapel: 0.8 s je Teller, zusammen höchstens 2.5 s. Wer einen Schritt weggeht, hört auf, und der Rest bleibt stehen. Was am Boden lag, wird ebenso sauber |
+
+- **Was ein Hieb gibt:** Kartoffel acht Stäbe, Steak acht Würfel, Käse sechs, Gurke sechs Scheiben, Karotte, Tomate und Wurst fünf, Schnitzel vier Streifen, Zwiebel
+  und Brot vier Stücke. Das ist klein genug für jedes Gericht. Sind es mindestens acht Stücke, hüpft etwa jedes vierte Mal eines vom Brett: Es fliegt
+  wie geworfen und kann einen Kollegen treffen.
+- **Was daneben steht, kommt mit:** Liegt die Beilage fertig im Gerät nebenan (bis 1.65 m), nimmt ein Druck beides auf den Teller («Schnitzel und Pommes auf den Teller»).
+  Tische bis 2.2 m nebeneinander räumt man zusammen ab. Zitronenschnitz, Bürli und Brötli hüpfen im Vorbeigehen auf den Teller, dem sie fehlen.
+- **Warm halten:** Nimmt jemand eine Portion heraus, geht die Platte aus, sobald der Rest gar ist. Kommt Neues dazu, rückt das Fertige an den Rand. Was noch niemand angerührt
+  hat, brät weiter und wird schwarz.
+- **Doppelklick:** Zweimal schnell am selben Ort zählt einmal. Wer während eines Handgriffs schon am nächsten Ort drückt, kommt gleich danach dran.
+- **Nur von Hand** gehen: hoch gestapelt, Gesicht, Herz, Monogramm, Schlangenlinie, Petersilien-Wald, «Es muss schwimmen» und «Nichts darf sich berühren». Dann führt schon
+  der erste Knopf dorthin («Zum Anrichten abstellen», «Von Hand anrichten»). Ebenso, wenn etwas Verbranntes oder Dreckiges versteckt werden will.
+- **Was ein Minispiel bleibt:** Torte bauen und anschneiden (Hochzeit), Stange zapfen, Wein und Kaffee einschenken, Fondue rühren.
+
 ## Minispiele
+
+Die Handarbeit: überall der zweite Knopf («Von Hand …»).
 
 - **Schneiden:** Das Messer folgt der Maus oder dem Finger. Ein Zug ist ein Schnitt, genau dort, wo man zieht. Stücke kullern
   weg und können vom Brett fallen. Die Klinge steht steil nach unten dicht über dem, was darunter liegt: Wo sie schwebt, wird
@@ -240,6 +270,7 @@ Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasc
 - **Kochen:** umrühren und salzen, am Schluss ebenfalls «Herausnehmen». 34 s ohne Umrühren (bei mittlerer Hitze), dann kocht der Topf über und macht eine Pfütze.
 - **Anrichten:** Stücke verschieben und drehen, Sauce giessen, Petersilie und Salz streuen. «Blick des Gastes» zeigt, was er gleich sieht.
   Mit dem Saucenspender (gekauft) gibt es ein fünftes Werkzeug: ein Druck, eine Portion.
+  Liegt alles auf dem Teller, was bestellt ist, gilt er auch ohne dieses Minispiel als angerichtet.
   Oben steht, was ihm noch auffallen würde. **Das kostet hier noch nichts**, es zählt erst am Tisch.
 - **Abwaschen:** schrubben, bis der Teller quietscht. Dreckige Stücke kann man dort auch abspülen.
 - **Einschenken** (am Tisch, siehe «Wein»): Die Flasche folgt der Maus oder dem Finger, Halten kippt sie. Ein dünner Strahl fällt fast
@@ -508,13 +539,14 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   (Penne), 22 (Kartoffelstock) und 32 (Hackbällchen). Stock und Penne setzen an, wenn 9 Sekunden niemand rührt, Hackbällchen nach
   13, Erbsen nie; danach brennt es in 10 Sekunden an (die Lampe am Kessel blinkt orange). Ist es gar (Lampe grün), hält der Kessel
   warm. Nur die Penne verkochen: nach 62 Sekunden.
-- **Kippen:** Eine Schale auf den Wagen vor dem Kessel stellen und die Taste halten: 2,6 Portionen je Sekunde laufen hinein, eine
+- **Kippen:** Ist der Kessel gar, stellt ein Druck mit leeren Händen eine Schale vom Regal darunter; wer die Taste gleich hält, kippt auch schon: 2,6 Portionen je Sekunde laufen hinein, eine
   Schale fasst 8. Wer weiterhält, wenn sie voll ist, oder ohne Schale kippt: Ab 2,2 Portionen daneben liegt eine Pfütze (Erbsen am
   Boden sind Kugellager).
 - **Schöpftisch:** vier Plätze für Schalen, unter jedem ein Fach für die Reserve. Ist die obere Schale leer, holt ein Griff die
   Reserve herauf; die leere wandert ins Fach darunter und will zurück unter den Kessel.
 - **Schöpfen:** Der Gast nimmt ein Tablett vom Stapel und stellt sich an einen der zwei Plätze der Durchreiche. Sein Tablett liegt
-  auf dem Pass. Im Minispiel hat jede Zutat ihre Kelle: Eine Kelle gibt 3 Hackbällchen, 1 Kartoffelstock, 7 Erbsen oder 6 Penne und
+  auf dem Pass. **Ein Druck genügt:** Kelle um Kelle (je 0.45 s) kommt darauf, was noch fehlt, auch Sauce und Käse, dann geht das Tablett von selbst hinüber. Wer
+  einen Schritt weggeht, hört auf; ist eine Schale leer, sagt es der Knopf. Von Hand (Minispiel) hat jede Zutat ihre Kelle: Eine Kelle gibt 3 Hackbällchen, 1 Kartoffelstock, 7 Erbsen oder 6 Penne und
   braucht eine Portion aus der Schale. Was aus der Kelle fällt, fällt wirklich; was neben dem Tablett landet, liegt am Boden. «Tablett
   rüberschieben» (oder Enter) gibt es dem Gast: Er schaut es an wie einen Teller (Makel, Ausreden), hält die Karte ans Gerät und
   setzt sich. Esc, E oder «Zurück»: Man tritt zurück, das Tablett bleibt liegen, der Gast wartet weiter (etwa um eine Schale zu
@@ -541,7 +573,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Was mit Magronen und Kartoffel zusammen aus dem Topf kommt, bringt wie im Finale Flüssigkeit auf den Teller: hier ist es heller Rahm
   (`PLAN.BRUEHE`), keine Brühe. Er zählt nicht als Makel.
 - **Rösti:** Kartoffel auf dem Brett klein schneiden (kein Stück grösser als 30 % einer Kartoffel, zusammen mindestens 60 %: sechs
-  Stücke aus einer Kartoffel reichen), alles in die Pfanne, dann «Zusammendrücken» (Taste R). Sind Stücke zu gross oder ist es zu
+  Stücke aus einer Kartoffel reichen; ein ZACK genügt), alles in die Pfanne: Ein Druck legt sie hinein und presst sie gleich zusammen, zwei Kartoffeln geben zwei Rösti.
+  Gewendet wird mit «Wenden». Von Hand: alles hinein, dann «Zusammendrücken» (Taste R). Sind Stücke zu gross oder ist es zu
   wenig, sagt das Spiel es, und nichts geht verloren. Die Rösti brät wie ein Stück Fleisch, aber der Wender ist zu klein: Man
   schwenkt die Pfanne (Leertaste halten und loslassen). Mit etwa halber Kraft dreht sie sich einmal; mit zu wenig fällt sie
   zurück, mit voller überdreht sie und rutscht zur Seite. Welche Seite oben liegt, zählt für die Wünsche «hell» und «dunkel».
@@ -602,9 +635,9 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   1,7. Ein Scheit brennt allein 55 Sekunden (zu zweit 48, zu dritt 42, zu viert 38). Mehr als 4 passen nicht hinein. Unter 0,55
   meldet sich das Feuer («wird schwach»), bei 0 ist es aus: Dann gart nichts, und nach dem Nachlegen bleibt die Platte noch
   7 Sekunden schwach. Der goldene Pfeil rät unter 1,25 zum nächsten Scheit.
-- **Holz:** Neben dem Ofen liegt eine Beige mit 5 Scheiten (Platz für 9). Man nimmt eines und legt es an der Ofentür nach.
+- **Holz:** Neben dem Ofen liegt eine Beige mit 5 Scheiten (Platz für 9). An der Ofentür legt ein Druck mit leeren Händen eines davon nach, sobald das Feuer eines verträgt.
   Ist die Beige leer, holt man draussen auf der Terrasse einen Arm voll (4 Scheite) und legt sie auf die Beige.
-- **Das Ei** kommt roh in die Pfanne und wird im Minispiel aufgeschlagen: Knopf (oder Leertaste) halten, loslassen. Die Kraft
+- **Das Ei** schlägt ein Druck an der Pfanne sauber auf. Von Hand (Minispiel): Knopf (oder Leertaste) halten, loslassen. Die Kraft
   steigt in 1,15 Sekunden von 0 auf 1. Unter 0,36 hält die Schale (nochmals), bis 0,74 gibt es ein sauberes Spiegelei, darüber
   platzt das Gelbe, und es liegt Schale im Ei: Das sieht der Gast als Dreck (0,3), wenn nichts darüber liegt. Das Spiegelei
   brät nur von unten und wird nicht gewendet. Die Rösti geht wie im Ochsen.
@@ -639,7 +672,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   Brautpaar, Brautmutter Rosmarie, Noldi und 8 Gäste (ab zwei Köchen 9); dazu tanzt neben dem Brautpaar 1 Paar (zu dritt und zu
   viert 2). Der Akt und seine Zeit stehen oben rechts unter den Sternen.
 - **Akt 1, Apéro (bis Sekunde 150).** Auf dem Belegplatz steht ein Goldtablett mit 6 nackten Böden; neue gibt es am Blechwagen.
-  - **Belegen** (Minispiel): Lachsrose, Käse mit Tomate, Cremetupfer wechseln sich ab. Der Belag pendelt unter dem Zeiger und
+  - **Belegen:** Ein Druck belegt einen Boden nach dem andern (0.4 s je Stück), und man hat das Tablett wieder in der Hand; gut die Hälfte sitzt schön.
+    Von Hand (Minispiel) geht es besser. Lachsrose, Käse mit Tomate, Cremetupfer wechseln sich ab. Der Belag pendelt unter dem Zeiger und
     fällt mit dem Schwung, den er hat. Höchstens 2 cm neben der Mitte: schön. Bis 4,5 cm: schief. Weiter daneben: ein Klecks auf dem
     Tablett, und der Boden bleibt nackt.
   - **Wer will:** Höchstens 3 Gäste zugleich wollen ein Häppchen (zu zweit 4, zu dritt 5, zu viert 6), der erste nach 5 Sekunden,
@@ -743,8 +777,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
   - Je 30 % Verschüttetes liegt eine Pfütze am Boden.
   - Wer mit mindestens 92 % am Tisch ankommt, sammelt für den Titel «Suppenkapitän».
   - Je Meldung nimmt die Küche höchstens 25 % an. Die Blechköche der Prüfungen verschütten nichts.
-- **Torte schneiden** (zweite Fahrt, Minispiel). Die Torte steht unter der Glasglocke auf der rechten Zeile, eine ganze hat 360°.
-  Mit einem sauberen Teller in der Hand: Das Messer hinkt dem Zeiger nach und schwingt, jeder Schienenstoss (alle 1,25
+- **Torte schneiden** (zweite Fahrt). Die Torte steht unter der Glasglocke auf der rechten Zeile, eine ganze hat 360°. Ein Druck schneidet ein Stück auf einen Teller,
+  ungefähr recht: 27° bis 62°. Von Hand (Minispiel), mit einem sauberen Teller in der Hand: Das Messer hinkt dem Zeiger nach und schwingt, jeder Schienenstoss (alle 1,25
   Sekunden) schlägt es aus, und in der Kurve zieht es zur Seite. Ein Klick schneidet.
   - **Recht** ist ein Stück von 30° bis 52°: Das zeigt der goldene Bogen am Tortenrand.
   - **Hauchdünn** (unter 25°): Der Gast findet, es fehle etwas, ausser es kommt ein zweites Stück dazu.
