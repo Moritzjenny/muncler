@@ -139,7 +139,9 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
   einer erträgt, ist jedes Mal ein wenig anders. Den Steinernen sieht man nichts an, ihr Zettel ist grau («Pokergesicht»).
 - **Beim ersten Mal** wartet der Gast: Wer noch nie «Teurer!» gesagt hat, bekommt eine Karte dazu, und die Hand bleibt so lange stehen.
 - **«BUH!»** (`T`, dann `7`) neben einem Gast, der gerade nach dem Teller greift, ist ein anderthalbmal so grosser Schreck, und er sagt dazu Ja: Der Preis steigt, von hinten, von der Seite oder über die Durchreiche mitten ins Gesicht.
-- **Zu viel:** Die Musik setzt aus, und er fällt um wie ein Brett. Je teurer der Teller, desto weiter fliegt er und desto mehr Leute in der Schlange reisst er mit (bis sieben).
+- **Zu viel:** Die Musik setzt aus, und er fällt um. Je teurer der Teller, desto weiter fliegt er und desto mehr Leute in der Schlange reisst er mit (bis sieben).
+  Jeder fällt anders als der vor ihm (seit Version 24, `src/spiel/sturz.js`): steif wie ein Brett, langsam wie ein Baum, er kreiselt wie eine Münze, landet mit der Nase im Essen, greift sich an die Stirn, hängt vor Schreck
+  strampelnd in der Luft, oder er saust wie ein losgelassener Ballon durch den Raum und liegt danach platt wie ein Teppich da, bis ihn jemand weckt. Alle sehen dasselbe. Wer am Tisch sitzt, kreiselt nicht, und für ein paar Franken gibt es kein Theater.
   Wer gerade daneben vor seinem Teller steht, kauft vor Schreck sofort zum doppelten Preis. Wer zuschaut, vergisst die Zeit (9 bis 22 Sekunden Geduld zurück).
 - **Wecken** (E, mit Sauce, oder etwas an den Kopf werfen): Solange er liegt, vergisst er den Preis. Man sieht ihn auf dem Zettel sinken, und nach sechseinhalb Sekunden ist vom ganzen Aufschlag nichts mehr übrig. Wer schnell ist, rettet das meiste.
   Er steht auf, ist noch wacklig auf den Beinen und will meistens weiterkaufen, zu dem Preis, an den er sich erinnert. Manchmal weiss er von nichts mehr und
@@ -208,7 +210,7 @@ am Stammtisch, und nicht, solange der Gast etwas fragt oder feilscht.
   etwa gleich viel wie jemand, der bei vieren springt.
 
 **Das Eckbild** (seit Version 21, `src/spiel/eckbild.js`): Kippt ein Gast um, während man am Herd steht, woanders hinschaut oder ein Minispiel spielt, sieht man es im selben Augenblick wie alle andern,
-in einem kleinen Bild unter der Uhr. Ebenso, wenn einer gleich etwas nach jemandem wirft. Um ein paar Franken (unter einem Zehntel des Teuersten, was dieser Ort hergibt) bleibt es weg, auf schwachen Geräten auch.
+in einem kleinen Bild unter der Uhr. Ebenso, wenn einer gleich etwas nach jemandem wirft, und im Blick von oben immer, wenn der Gast hinter der Wand der Durchreiche steht (liegt sie rechts im Bild, kommt das kleine Bild nach links). Um ein paar Franken (unter einem Zehntel des Teuersten, was dieser Ort hergibt) bleibt es weg, auf schwachen Geräten auch.
 
 **Unsere Kundschaft** (seit Version 21, `src/spiel/kundschaft.js`): Wer beim Feilschen umfällt, wird dabei fotografiert. Das Bild hängt danach in der Lagerhalle hinter der Theke, das ganze Album öffnet `K`. Gesammelt
 wird im eigenen Browser, 56 Leute an acht Orten; Kinder, das Brautpaar und der Stammtisch fallen nie um. Klebt am Preiszettel eine kleine Kamera, fehlt dieser Gast noch. Fällt jemand ein zweites Mal um und war es

@@ -123,7 +123,10 @@ function klack(k, g, wer, umsonst, laut = 0) {
 const sagen = (k, g, l, zeit = 2.2) => k.sagt(g, k.wahl(l).replaceAll('{n}', franken(g.feil?.preis ?? g.gezahlt)).replaceAll('{gericht}', datenVon(k.z.ort).GERICHTE[g.gericht].name), zeit);
 
 /** Zu viel: Einen Augenblick lang geschieht gar nichts. vorher: Der Druck, der ihn umhaut, zählt nicht. So teuer war es davor */
-function kippen(k, g, vorher) { const z = k.z, P = zahlen(z), f = g.feil; if (vorher && !f.tasche && !f.rechnung) f.mal = vorher; const u = wucht(f.preis, P), dauer = zwischen(P.still, u) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer), preis: f.preis }); const hopp = g.car && datenVon(z.ort).CAR?.hopp?.[g.name.split(' ')[0]]; if (hopp) k.sagt(g, hopp, dauer + 1.4); }
+/** Jedes Mal fällt er anders, der Reihe nach. Wer am Tisch sitzt, kann nicht kreiseln, und für ein paar Franken kippt er einfach um. Wie es aussieht, weiss das Bild (sturz.js) */
+export const STURZARTEN = ['brett', 'baum', 'ballon', 'nase', 'kreisel', 'diva', 'rakete'];
+function sturzart(k, g, u) { if (g.feil.rechnung) return 'baum'; if (u < 0.15) return 'brett'; let a; do a = STURZARTEN[(k.stuerze++ + (k.z.abend - 1) * 3) % STURZARTEN.length]; while (a === 'kreisel' && !(g.schiene && !g.sitzt)); return a; }
+function kippen(k, g, vorher) { const z = k.z, P = zahlen(z), f = g.feil; if (vorher && !f.tasche && !f.rechnung) f.mal = vorher; const u = wucht(f.preis, P), wie = sturzart(k, g, u), dauer = Math.max(wie === 'brett' ? 0 : P.theater, zwischen(P.still, u)) * (f.um > 1 ? 0.6 : 1); f.faellt = R3(z.t + dauer); k.neu('gaeste/' + g.id); k.ereignis('stille', { g: g.id, u: R3(u), dauer: R3(dauer), preis: f.preis, wie }); const hopp = g.car && datenVon(z.ort).CAR?.hopp?.[g.name.split(' ')[0]]; if (hopp) k.sagt(g, hopp, dauer + 1.4); }
 
 /** Er kippt nach hinten, dorthin, wo am ehesten jemand steht. Wer ihm im Weg ist, fällt mit, und der Nächste auch */
 function umfallen(k, g) {
@@ -213,4 +216,4 @@ export function feilWelt(k, dt) {
   if (!k.schlussGesagt && ladenschluss(z)) { k.schlussGesagt = true; if (regeln(z.ort).feilschen) k.ereignis('ladenschluss', { in: P.schluss }); }
 }
 /** Vor der Schicht: nichts mehr vom letzten Mal */
-export const feilAufraeumen = (k) => { k.kegel = []; k.buhte = {}; k.flugkoch = k.flughummer = null; k.teuerster = null; k.schlussGesagt = false; };
+export const feilAufraeumen = (k) => { k.stuerze = 0; k.kegel = []; k.buhte = {}; k.flugkoch = k.flughummer = null; k.teuerster = null; k.schlussGesagt = false; };

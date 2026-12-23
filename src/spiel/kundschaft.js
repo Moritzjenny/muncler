@@ -51,7 +51,7 @@ export class Kundschaft {
   bald(q, ms) { setTimeout(() => (this.welt.eckbild.an ? this.bald(q, 250) : this.zeigen(q)), ms); }
   /** Das erste Mal umgefallen: Das Bild fliegt herein, noch dunkel, und entwickelt sich */
   zeigen(q) {
-    const { ui, ton } = this.welt.draht; if (this.welt.titel || ui.offen) return; const e = E('div', 'kd-neu'), t = E('div'); this.neu?.remove(); this.neu = e; if (q.c) e.append(q.c); t.append(E('b', '', q.name), E('span', '', `bei ${franken(q.preis)} Franken`)); e.append(t, E('i', '', `${q.zahl} von ${KUNDEN.length}`)); document.getElementById('schirm').append(e); ton.klang('karte'); setTimeout(() => e.remove(), 4200);
+    const { ui, ton } = this.welt.draht; if (this.welt.titel || ui.offen) return; const e = E('div', 'kd-neu'), t = E('div'); this.neu?.remove(); this.neu = e; if (q.c) e.append(q.c); t.append(E('b', '', q.name), E('span', '', `bei ${franken(q.preis)} Franken`)); e.append(t, E('i', '', `${q.zahl} von ${KUNDEN.length}`)); document.getElementById('schirm').append(e); if (this.welt.eckbild.links) { e.classList.add('kd-links'); e.style.top = `${Math.round(Math.min(innerHeight - e.offsetHeight - 12, Math.max(innerHeight * 0.3, document.getElementById('zettel').getBoundingClientRect().bottom + 14)))}px`; } ton.klang('karte'); setTimeout(() => e.remove(), 4200);
     if (q.voll && this.zahl(q.k.ort).von > 2) setTimeout(() => { ton.klang('tusch'); ui.ansageText(`${ORTE[q.k.ort].name}: alle umgefallen!`, 'Die ganze Kundschaft hängt an der Wand.', 4); }, 900);
   }
 

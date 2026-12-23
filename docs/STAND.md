@@ -33,6 +33,7 @@ Die ersten Minuten, der Schluss und der Feuerlöscher. Regeln: `docs/SPIELREGELN
 - [x] **Die allererste Schicht:** Die Silberhaube wird falsch geliefert und scheppert auf den goldenen Wagen, noch bevor der erste Gast dasteht. Gleich danach kann man das erste Mal «BUH!» rufen
 - [x] **Zur Probe:** In jeder Schicht steht ein Gerät da, das die Mannschaft noch nie hatte, geliehen für diesen einen Tag. Danach steht in der Zeitung, was es kostet
 - [x] **Feilschen:** Rot auf dem Zettel ist eine Wette. Wer am Boden liegt, vergisst den Preis, und man sieht ihn sinken: schnell wecken! «BUH!» hinter einem Gast ist auch ein «Teurer!». Beim allerersten Mal wartet die Hand, bis man die Karte gelesen hat
+- [x] **Umfallen auf sieben Arten:** Brett, Baum, Münze, Nase im Teller, Diva, vor Schreck in die Luft, und als Ballon, dem die Luft ausgeht. Von oben sieht man es im kleinen Bild, denn dort steht die Wand davor
 - [x] **Der letzte Gast nimmt alles,** was auf einem Teller liegt, auch eine rohe Kartoffel, und zahlt das Doppelte. Danach ist sofort Schluss, und bis dahin sagt die Uhr, wer noch da ist
 - [x] **Der Hummer an der Nase:** Wirft man ihn einem Gast ins Gesicht, hält er sich dort fest. Solange sagt der Gast zu allem Ja
 - [x] **Der Feuerlöscher spritzt** auf alles, was im Weg ist: Kollegen, Gäste, Teller
