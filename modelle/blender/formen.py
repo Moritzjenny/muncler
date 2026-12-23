@@ -192,13 +192,19 @@ def _laenge(P):
     return np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
 
 
+def ort(x=0.0, y=0.0, z=0.0, w=0.0):
+    """Eine Lage als Matrix: um die Hochachse gedreht, dann verschoben. Für Bau.an_orten."""
+    c, s = math.cos(w), math.sin(w)
+    return np.array([[c, 0, s, x], [0, 1, 0, y], [-s, 0, c, z], [0, 0, 0, 1.0]])
+
+
 class Bau:
     """Sammelt die Flicken eines Modells. hoch: Hochmodell (fein) oder Spielmodell (leicht)."""
 
     def __init__(self, hoch):
         self.hoch, self.teile = hoch, []
         self.m = np.eye(4)
-        self.stoff, self.maske, self.netz, self.gruppe, self.aus = ('stahl', ()), 0.0, '', 0, None
+        self.stoff, self.maske, self.netz, self.gruppe, self.aus, self.kopien = ('stahl', ()), 0.0, '', 0, None, None
         self.wichtig = 1.0
 
     # ----- Lage: wie Bau in src/gemeinsam/bau.js -----
@@ -259,6 +265,18 @@ class Bau:
                 l.__exit__()
         return Zurueck()
 
+    def an_orten(self, lagen):
+        """for i in b.an_orten([ort(…), …]): Dasselbe Teil an mehreren Orten. Das Hochmodell baut es überall, das Spielmodell nur am ersten: Die übrigen zeigen dieselbe Stelle der Kachel
+        (backen.py stellt sie nach dem Backen dazu). So bleibt mehr Platz für alles andere. Was an jedem Ort anders aussehen soll, gehört nicht hier hinein."""
+        grund, alt = self.m, self.kopien
+        neu = [grund @ l @ np.linalg.inv(grund @ lagen[0]) for l in lagen[1:]]
+        for i, l in enumerate(lagen if self.hoch else lagen[:1]):
+            with self.lage():
+                self.m = grund @ l
+                self.kopien = None if self.hoch else neu + [a @ k for a in alt or [] for k in [np.eye(4)] + neu]
+                yield i
+                self.kopien = alt
+
     def mit(self, stoff, **wie):
         """Der Werkstoff für alles, was folgt (Name aus stoffe.py und seine Angaben). farbton: Anteil, den das Spiel einfärbt (0…1)."""
         self.maske = wie.pop('farbton', 0.0)
@@ -273,7 +291,7 @@ class Bau:
         else:
             teil.P = teil.P @ m3.T + self.m[:3, 3]
             teil.N = einheit(teil.N @ nm.T)
-        teil.stoff, teil.maske, teil.netz, teil.gruppe = self.stoff, self.maske, self.netz, self.gruppe
+        teil.stoff, teil.maske, teil.netz, teil.gruppe, teil.kopien = self.stoff, self.maske, self.netz, self.gruppe, self.kopien
         teil.wichtig = wichtig * self.wichtig
         teil.aus = aus if aus is not None else self.aus
         self.teile.append(teil)

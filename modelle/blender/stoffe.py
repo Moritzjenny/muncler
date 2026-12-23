@@ -8,7 +8,7 @@ import bpy
 FARBEN = dict(      # dieselben Töne wie die Schneidemaschine (src/spiel/edel/schneider.js)
     rot=0x9e1118, gold=0xf6c468, stahl=0xdedcda, creme=0xf3e4c8, schwarz=0x1a1817, grund=0x787068,
     kupfer=0xe88a5c, eisen=0x37302e, porzellan=0xf0e9dd, gruen=0x1f5138, weiss=0xf7f3ea,
-    holz=0x8a4a28, holzdunkel=0x5a2f1e, holzhell=0xd8954f,
+    holz=0x8a4a28, holzdunkel=0x5a2f1e, holzhell=0xd8954f, silber=0xf6f3ee, nuss=0x4e2d1a,
 )
 
 
@@ -137,6 +137,15 @@ class K:
         """Wie weit entlang der Achse «um»: So bekommt auch die Wand eines Topfs feine Ringe, nicht nur sein Boden."""
         s = self.neu('ShaderNodeSeparateXYZ'); self.nt.links.new(self.ort, s.inputs[0])
         return s.outputs[2] if um[0] == 'y' else s.outputs[1]
+
+    def falten(self, mal):
+        """Ab hier wiederholt sich jedes Muster nach 1/mal Umdrehung um die Hochachse, ohne Naht: für Drehteile, von denen nur ein Stück auf der Kachel liegt (Bau.an_orten)."""
+        r, w = self.polar(('y', 0, 0))
+        h, r, w = self.laengs(('y', 0, 0)), self.r('MULTIPLY', r, 1.0 / mal), self.r('MULTIPLY', w, float(mal))
+        c = self.neu('ShaderNodeCombineXYZ')
+        for i, q in enumerate((self.r('MULTIPLY', r, self.r('COSINE', w)), self.r('MULTIPLY', r, self.r('SINE', w)), h)):
+            self.an(c.inputs[i], q)
+        self.ort = c.outputs[0]
 
     def kanten(self, weit=0.004):
         """0 auf der Fläche, gegen 1 an erhabenen Kanten: Dort reibt sich alles ab."""
@@ -302,8 +311,10 @@ def stahl(k, rau=0.3, strich=None, farbe='stahl', alt=0.2, um=('y', 0, 0), faech
     return k.fertig(c, r, 1.0, k.r('MULTIPLY', s, 0.00005) if strich else None)
 
 
-def holz(k, farbe='holz', maser='x', rau=0.42, glanz=0.0, aeste=0.0):
-    """Geöltes Holz. maser: entlang dieser Achse im Spiel ('x', 'y', 'z' oder eine Richtung). aeste 0…1: so kräftig sieht man die Äste (Arve, Fichte)."""
+def holz(k, farbe='holz', maser='x', rau=0.42, glanz=0.0, aeste=0.0, relief=1.0, mal=1):
+    """Geöltes Holz. maser: entlang dieser Achse im Spiel ('x', 'y', 'z' oder eine Richtung). aeste 0…1: so kräftig sieht man die Äste (Arve, Fichte). relief: so tief spürt man die Poren (unter Lack fast nichts). mal: siehe K.falten."""
+    if mal > 1:
+        k.falten(mal)
     f = lin(farbe)
     # Jahrringe: verzogene Bänder, dazu feine Poren entlang der Maser
     v = k.entlang(maser, 0.05)
@@ -321,7 +332,7 @@ def holz(k, farbe='holz', maser='x', rau=0.42, glanz=0.0, aeste=0.0):
     c = k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', ritze, 0.5)))
     c = k.misch(c, k.mal(f, 1.45), k.r('MULTIPLY', k.stufe(kante, 0.1, 0.6), 0.35))      # abgegriffene Kanten sind heller
     r = k.r('ADD', rau - glanz, k.r('ADD', k.r('MULTIPLY', poren, 0.14), k.r('MULTIPLY', band, 0.1)))
-    return k.fertig(c, r, 0.0, k.r('MULTIPLY', k.r('ADD', poren, k.r('MULTIPLY', band, 0.6)), 0.00012))
+    return k.fertig(c, r, 0.0, k.r('MULTIPLY', k.r('ADD', poren, k.r('MULTIPLY', band, 0.6)), 0.00012 * relief))
 
 
 def porzellan(k, farbe='porzellan', rau=0.11):
@@ -507,12 +518,108 @@ def schnee(k, farbe=0xf3f7fb):
     return k.fertig(c, k.r('ADD', 0.5, k.r('MULTIPLY', korn, 0.35)), 0.0, k.r('ADD', k.r('MULTIPLY', korn, 0.0006), k.r('MULTIPLY', weich, 0.005)))
 
 
+def silber(k, farbe='silber', rau=0.06, alt=0.5, putz=1.0, um=('y', 0, 0)):
+    """Poliertes Silber: fast weiss, in den Fugen warm angelaufen. alt 0…1: wie dunkel. putz 0…1: die feinen Bogen vom Polieren (Ringe um die Achse «um»)
+    und ein paar Fingerwolken. Sie stehen nur in der Rauheit: Man sieht sie erst dort, wo sich etwas spiegelt."""
+    f = lin(farbe)
+    ritze, kante = k.ritzen(0.008), k.kanten(0.0025)
+    s = k.neu('ShaderNodeSeparateXYZ'); k.nt.links.new(k.ort, s.inputs[0])
+    v = k.neu('ShaderNodeCombineXYZ'); k.an(v.inputs[0], k.polar(um)[0]); k.an(v.inputs[1], k.laengs(um))
+    k.an(v.inputs[2], k.r('MULTIPLY', k.r('ADD', s.outputs[0], k.r('MULTIPLY', s.outputs[1], 1.7)), 0.02))      # die Ringe reissen unterwegs ab, ohne Naht
+    ringe, wolke = k.stufe(k.rausch(330, 3, vec=v.outputs[0]), 0.4, 0.8), k.stufe(k.rausch(9, 4, dehnen=(1, 0.4, 1)), 0.45, 0.8)
+    anlauf = k.r('MINIMUM', 1.0, k.r('MULTIPLY', ritze, 0.3 + 1.8 * alt))
+    c = k.misch(k.mal(f, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', wolke, 0.05))), lin((112, 90, 62)), anlauf)
+    c = k.misch(c, (1.0, 1.0, 1.0, 1.0), k.r('MULTIPLY', k.stufe(kante, 0.12, 0.5), 0.6))
+    r = k.r('ADD', rau, k.r('ADD', k.r('MULTIPLY', anlauf, 0.28), k.r('MULTIPLY', k.r('ADD', k.r('MULTIPLY', ringe, 0.075), k.r('MULTIPLY', wolke, 0.05)), putz)))
+    return k.fertig(c, r, 1.0)
+
+
+def furnier(k, farbe='nuss', dunkel=0x1c0e08, rau=0.15, blatt=0.0, tief=0.23, bogen=0.17):
+    """Nussbaumfurnier unter Hochglanzlack, liegt in x und z: In der Mitte laufen die Jahrringe als spitze Bogen, aussen als Streifen der Länge nach.
+    blatt: so breit sind die zwei Blätter, die in der Mitte wie ein Buch aufgeklappt sind (0: ein Blatt). bogen: Steigung der Bogen, tief: halbe Tiefe der Platte"""
+    s = k.neu('ShaderNodeSeparateXYZ'); k.nt.links.new(k.ort, s.inputs[0])
+    x, z = s.outputs[0], s.outputs[1]
+    u = k.r('ABSOLUTE', x) if blatt else k.r('ADD', x, 0.5)
+    v = k.neu('ShaderNodeCombineXYZ'); k.an(v.inputs[0], u); k.an(v.inputs[1], z)
+    zug = k.lage((0.35, 1.0, 1.0), v.outputs[0])      # Wellen, die der Maser folgen
+    welle = k.r('ADD', k.r('MULTIPLY', k.r('SUBTRACT', k.rausch(7, 3, vec=zug), 0.5), 0.085), k.r('MULTIPLY', k.r('SUBTRACT', k.rausch(38, 2, vec=zug), 0.5), 0.011))
+    quer = k.r('MULTIPLY', k.r('ADD', z, k.r('MULTIPLY', welle, 0.55)), 0.62)
+    weit = k.r('ADD', k.r('ADD', 0.02, k.r('MULTIPLY', u, bogen)), welle)
+    ring = k.r('SQRT', k.r('ADD', k.r('MULTIPLY', quer, quer), k.r('MULTIPLY', weit, weit)))
+    jahr = k.r('FRACT', k.r('MULTIPLY', ring, 118.0))
+    band = k.r('MULTIPLY', k.r('POWER', jahr, 1.6), k.r('SUBTRACT', 1.0, k.stufe(jahr, 0.9, 1.0)))      # langsam dunkler, dann springt es: Früh- und Spätholz
+    fein = k.lage((0.03, 1.0, 1.0), v.outputs[0])
+    poren, faser = k.stufe(k.rausch(420, 2, vec=fein), 0.56, 0.72), k.rausch(150, 3, vec=fein)
+    breit = k.rausch(5, 2, vec=zug)      # das Kernholz ist nicht überall gleich dunkel
+    schimmer = k.rausch(16, 2, vec=k.lage((1.0, 0.22, 1.0), v.outputs[0]))      # quer zur Maser: das Flimmern im polierten Holz
+    c = k.misch(k.mal(lin(farbe), 1.35), lin(dunkel), k.r('MINIMUM', 1.0, k.r('ADD', k.r('MULTIPLY', band, 0.62), k.r('MULTIPLY', k.stufe(breit, 0.38, 0.72), 0.5))))
+    c = k.mal(c, k.r('ADD', 0.62, k.r('ADD', k.r('MULTIPLY', schimmer, 0.42), k.r('MULTIPLY', faser, 0.34))))
+    c = k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', poren, 0.4)))
+    c = k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', k.ritzen(0.012), 0.5)))
+    return k.fertig(c, k.r('ADD', rau, k.r('ADD', k.r('MULTIPLY', poren, 0.1), k.r('MULTIPLY', k.stufe(k.rausch(8, 3), 0.45, 0.8), 0.07))), 0.0)
+
+
+def trueffelfleisch(k, farbe=0x34221a, ader=0xe2cda8, mass=150.0):
+    """Das Innere eines schwarzen Trüffels: dunkles Braun, durchzogen von hellen Adern, die sich verzweigen."""
+    w = k.neu('ShaderNodeTexNoise'); k.nt.links.new(k.ort, w.inputs['Vector']); w.inputs['Scale'].default_value, w.inputs['Detail'].default_value = 95.0, 2.0
+    v = k.neu('ShaderNodeVectorMath', operation='MULTIPLY_ADD'); k.nt.links.new(w.outputs['Color'], v.inputs[0]); v.inputs[1].default_value = (0.011, 0.011, 0.011); k.nt.links.new(k.ort, v.inputs[2])
+
+    def adern(m, a, b):
+        n = k.neu('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); k.nt.links.new(v.outputs[0], n.inputs['Vector']); n.inputs['Scale'].default_value = m
+        return k.r('SUBTRACT', 1.0, k.stufe(n.outputs['Distance'], a, b))
+    dick = k.r('MULTIPLY', adern(mass, 0.02, 0.085), k.r('ADD', 0.35, k.r('MULTIPLY', k.stufe(k.rausch(120, 2), 0.35, 0.6), 0.65)))
+    duenn = k.r('MULTIPLY', adern(mass * 2.1, 0.01, 0.08), 0.26)
+    c = k.mal(lin(farbe), k.r('ADD', 0.7, k.r('MULTIPLY', k.rausch(260, 3), 0.6)))
+    c = k.misch(c, lin(ader), k.r('MINIMUM', 1.0, k.r('MAXIMUM', dick, duenn)))
+    return k.fertig(c, 0.5, 0.0)
+
+
+def trueffelhaut(k, farbe=0x211814, spitze=0x6a5443):
+    """Die Haut eines schwarzen Trüffels: fast schwarz, die Warzen obenauf heller gerieben, in den Furchen ganz dunkel."""
+    oben, tief = k.stufe(k.kanten(0.0022), 0.06, 0.5), k.stufe(k.ritzen(0.004), 0.25, 0.85)
+    c = k.mal(lin(farbe), k.r('ADD', 0.75, k.r('MULTIPLY', k.rausch(170, 3), 0.6)))
+    c = k.misch(k.misch(c, lin(spitze), k.r('MULTIPLY', oben, 0.6)), lin(0x0c0807), k.r('MULTIPLY', tief, 0.75))
+    return k.fertig(c, k.r('SUBTRACT', 0.66, k.r('MULTIPLY', oben, 0.2)), 0.0)
+
+
+def angelassen(k, von=(0, 0, 0), bis=(0, 1, 0), rau=0.17):
+    """Stahl, der heiss war: Vom Ort «von» zum Ort «bis» (im Spiel) läuft er strohgelb, kupfern, violett und blau an."""
+    a, e = ((p[0], -p[2], p[1]) for p in (von, bis))
+    d = k.neu('ShaderNodeVectorMath', operation='SUBTRACT'); k.nt.links.new(k.ort, d.inputs[0]); d.inputs[1].default_value = a
+    s = k.neu('ShaderNodeVectorMath', operation='DOT_PRODUCT'); k.nt.links.new(d.outputs[0], s.inputs[0])
+    s.inputs[1].default_value = tuple((q - p) / sum((y - x) ** 2 for x, y in zip(a, e)) for p, q in zip(a, e))
+    r = k.neu('ShaderNodeValToRGB'); k.an(r.inputs[0], k.r('ADD', s.outputs['Value'], k.r('MULTIPLY', k.r('SUBTRACT', k.rausch(150, 2), 0.5), 0.16)))
+    toene = ((0.0, 0xdcd6cc), (0.22, 0xe0c88a), (0.4, 0xc9803f), (0.55, 0x96495c), (0.69, 0x5a4f98), (0.84, 0x4a86bd), (1.0, 0x9aa7ad))
+    r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = 0.0, 1.0
+    for ort, _ in toene[1:-1]:
+        r.color_ramp.elements.new(ort)
+    for q, (_, ton) in zip(r.color_ramp.elements, toene):
+        q.color = lin(ton)
+    return k.fertig(k.mal(r.outputs[0], k.r('SUBTRACT', 1.0, k.r('MULTIPLY', k.ritzen(0.006), 0.4))), k.r('ADD', rau, k.r('MULTIPLY', k.rausch(60, 2), 0.1)), 1.0)
+
+
+def stempel(k, farbe=0x7a1d14, grund=0xc49a62, deckt=0.75):
+    """Aufgestempelte Farbe auf Holz: Sie deckt nicht überall, in den Poren bleibt sie weg."""
+    fleck = k.stufe(k.r('ADD', k.r('MULTIPLY', k.rausch(130, 3), 0.7), k.r('MULTIPLY', k.rausch(700, 2, vec=k.entlang('x', 0.06)), 0.3)), 0.62 - 0.4 * deckt, 0.72 - 0.25 * deckt)
+    return k.fertig(k.misch(lin(grund), k.mal(lin(farbe), k.r('ADD', 0.85, k.r('MULTIPLY', k.rausch(40, 2), 0.3))), k.r('MULTIPLY', fleck, 0.92)), 0.75, 0.0)
+
+
+def eis(k, farbe=0xd4e8f2, rau=0.07):
+    """Ein Eiswürfel, im Spiel undurchsichtig: aussen klar und bläulich, innen weiss vor Luft, mit Rissen."""
+    kern, riss = k.stufe(k.rausch(48, 3), 0.42, 0.66), k.neu('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE')
+    k.nt.links.new(k.ort, riss.inputs['Vector']); riss.inputs['Scale'].default_value = 62.0
+    r = k.r('SUBTRACT', 1.0, k.stufe(riss.outputs['Distance'], 0.0, 0.05))
+    c = k.misch(k.mal(lin(farbe), 0.72), lin(0xf2f9fc), k.r('MINIMUM', 1.0, k.r('ADD', k.r('MULTIPLY', kern, 0.4), k.r('MULTIPLY', r, 0.4))))
+    c = k.misch(c, lin(0xf7fbfd), k.r('MULTIPLY', k.stufe(k.kanten(0.004), 0.1, 0.55), 0.7))
+    return k.fertig(k.mal(c, k.r('SUBTRACT', 1.0, k.r('MULTIPLY', k.ritzen(0.012), 0.4))), k.r('ADD', rau, k.r('MULTIPLY', kern, 0.08)), 0.0, k.r('MULTIPLY', k.rausch(70, 2), 0.0006))
+
+
 def farbe(k, farbe=0xffffff, rau=0.5, metall=0.0):
     """Schlicht: eine Farbe, eine Rauheit."""
     return k.fertig(lin(farbe), rau, metall)
 
 
-STOFFE = {f.__name__: f for f in (gestrichen, schale, karostoff, lack, email, kunststoff, gummi, messing, kupfer, gusseisen, eingebrannt, stahl, holz, porzellan, keramik, leder, tuch, schwammig, glas, papier, rinde, stirnholz, scheibe, kruste, krume, creme, schnee, farbe)}
+STOFFE = {f.__name__: f for f in (gestrichen, schale, karostoff, lack, email, kunststoff, gummi, messing, kupfer, gusseisen, eingebrannt, stahl, holz, porzellan, keramik, leder, tuch, schwammig, glas, papier, rinde, stirnholz, scheibe, kruste, krume, creme, schnee, silber, furnier, trueffelfleisch, trueffelhaut, angelassen, stempel, eis, farbe)}
 _fertige = {}
 
 

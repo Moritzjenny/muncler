@@ -23,6 +23,7 @@ const DATEIEN = {
   hochzeit: ['/hochzeit.bin', '/hochzeit-farbe.webp', '/hochzeit-relief.webp', '/hochzeit-stoff.webp'],
   zug: ['/zug.bin', '/zug-farbe.webp', '/zug-relief.webp', '/zug-stoff.webp'],
   lager: ['/lager.bin', '/lager-farbe.webp', '/lager-relief.webp', '/lager-stoff.webp'],
+  luxus: ['/luxus.bin', '/luxus-farbe.webp', '/luxus-relief.webp', '/luxus-stoff.webp'],
 };
 /** Eingefärbt wird Lack, nie Metall: Der Goldrand an einer grünen Tür bleibt golden */
 const nurLack = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#if defined( USE_COLOR ) && defined( USE_METALNESSMAP )
