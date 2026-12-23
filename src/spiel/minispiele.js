@@ -20,6 +20,7 @@ import { Color } from 'three';
 import { fondue } from './orte/huette/minis.js';      // Berghütte: das Rühren im Caquelon
 import { festMinis } from './orte/hochzeit/minis.js';
 import { zugMinis } from './orte/zug/minis.js';
+import { LUFTSCHNITT } from './luftschnitt.js';
 
 const hilf = new Object3D(), R4 = (x) => Math.round(x * 10000) / 10000, Z = (a, b) => a + Math.random() * (b - a), klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 const neueNr = () => 1000000 + Math.floor(Math.random() * 2000000000);
@@ -55,10 +56,10 @@ class Mini {
   melden(mehr = {}, voll = false) { this.sende({ t: 'stand', z: this.z, teile: this.teile.map((t) => ({ i: t.i, p: t.p.map(R4), q: t.q.map(R4), ...(voll ? { s: t.s, von: t.von ?? t.i } : {}) })), ...(voll ? { schnitt: true } : {}), ...mehr }); this.sendeUhr = 0; this.bewegt = false; }
   zeigeTeile() { const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h.netze.get(st.i); if (m) { m.position.fromArray(st.p); m.quaternion.fromArray(st.q); } } }
   neuerStand(g) { const neu = new Map((g.teller || g).teile.map((t) => [t.i, t])); for (const t of this.teile) { const n = neu.get(t.i); if (n) { t.k = n.k; t.b = n.b; t.d = n.d; } } const h = this.bild.h || this.haufen; for (const st of this.teile) { const m = h?.netze.get(st.i); if (m) faerben(m, st); } }
-  verloren(st, x, z) { this.teile.splice(this.teile.indexOf(st), 1); this.welten?.weg(st.i); (this.bild.h || this.haufen).weg(st.i); this.sende({ t: 'weg', i: st.i, x: R4(x), zz: R4(z) }); this.ton.klang('platsch'); this.ui.ruf('Ups!', 'schlecht'); if (this.hand?.st === st) this.hand = null; }
+  verloren(st, x, z) { if (this.offen) this.meldeSchnitt(); this.teile.splice(this.teile.indexOf(st), 1); this.welten?.weg(st.i); (this.bild.h || this.haufen).weg(st.i); this.sende({ t: 'weg', i: st.i, x: R4(x), zz: R4(z) }); this.ton.klang('platsch'); this.ui.ruf('Ups!', 'schlecht'); if (this.hand?.st === st) this.hand = null; }
   zeiger() {} taste() {} rad() {}
-  /** Ein Streich trifft einen mitten in der Arbeit (erschreckt, getroffen, eingeschäumt): Es wackelt, und je nach Minispiel passiert ein Missgeschick */
-  ruck() { this.welt.wackel = Math.max(this.welt.wackel, 0.9); if (!this.welten) return; for (const e of this.welten.koerper.values()) { const m = e.b.mass(); e.b.applyImpulse({ x: Z(-0.45, 0.45) * m, y: Z(0.9, 1.4) * m, z: Z(-0.45, 0.45) * m }, true); } this.bewegt = true; }      // alles hüpft: Was am Rand lag, ist weg
+  /** Ein Streich trifft einen mitten in der Arbeit (erschreckt, getroffen, eingeschäumt): Es wackelt, und je nach Minispiel passiert ein Missgeschick. art: welcher, k: wie stark (nebenan wirft einer alles hoch: halb so stark) */
+  ruck(art, k = 1) { this.welt.wackel = Math.max(this.welt.wackel, 0.9 * k); if (!this.welten) return; for (const e of this.welten.koerper.values()) { const m = e.b.mass() * k; e.b.applyImpulse({ x: Z(-0.45, 0.45) * m, y: Z(0.9, 1.4) * m, z: Z(-0.45, 0.45) * m }, true); } this.bewegt = true; }      // alles hüpft: Was am Rand lag, ist weg
   /** Wer zwischen der Kamera und der Arbeit steht, verdeckte sie mit seiner Kochmütze: Solange man daran ist, sieht man ihn nicht */
   imWeg(raum, p) { if (raum !== this.st.raum) return false; const o = this.g.position, k = this.welt.kam.von, dx = k.x - o.x, dz = k.z - o.z, l = dx * dx + dz * dz, t = l > 0 ? klemm(((p.x - o.x) * dx + (p.z - o.z) * dz) / l, 0, 1) : 0; return Math.hypot(p.x - o.x - dx * t, p.z - o.z - dz * t) < 0.75; }
   /** Beim Zumachen ist vielleicht noch etwas in der Luft: Es fällt fertig hin. Dafür genügt es grob, denn das rechnet alles in einem einzigen Bild */
@@ -77,12 +78,14 @@ class Schneiden extends Mini {
     this.messer = G.messer(); this.mGruppe = new Group(); this.mGruppe.add(this.messer); this.messer.position.x = 0.055; this.g.add(this.mGruppe); this.messer.traverse((o) => { o.castShadow = true; });
     this.x = 0.02; this.zz = 0.02; this.w = Math.PI - 1.25 - this.dreh;      // der Griff zeigt zu einem hin und etwas nach rechts, von welcher Seite man auch ans Brett tritt: So hält man ein Messer
     this.zx = this.x; this.zz2 = this.zz; this.hieb = 0; this.kraft = 0; this.still = 0; this.werkzeuge = [{ id: 'messer', text: 'Messer', bild: 'messer' }, { id: 'hand', text: 'Hand', bild: 'hand' }]; this.werkzeug = 'messer';
-    this.leiste = tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden']]; this.zaehle();
+    this.luftAnfang(); this.leiste = this.messerLeiste(); this.zaehle();
   }
-  /** Rund ums Brett hört das Bild auf, und zu einem hin schon an seiner Kante. Was wegrutscht, bleibt darum davor liegen: Dort kommt die Klinge noch hin. Davonfliegen darf nur, was springt() */
+  messerLeiste() { return tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden'], ...(this.luft ? [['taste', 'Leertaste halten: hochwerfen']] : [])]; }
+  kamera(k, seite) { if (this.luft) this.luftKamera(k, () => super.kamera(k, seite)); else super.kamera(k, seite); }
+  /** Rund ums Brett hört das Bild auf, und zu einem hin schon an seiner Kante. Was wegrutscht, bleibt darum davor liegen: Dort kommt die Klinge noch hin. Davonfliegen darf nur, was springt(), und was man selber in die Luft wirft (luft.js) */
   einzaeunen() {
     const [vx, vz] = this.vorn, X = Math.abs(vx) ? (vx > 0 ? [-0.5, 0.42] : [-0.42, 0.5]) : [-0.455, 0.455], Y = Math.abs(vz) ? (vz > 0 ? [-0.38, 0.275] : [-0.275, 0.38]) : [-0.32, 0.32], d = 0.4; this.rahmen = [X, Y];
-    this.welten.zaun([[X[0] - d, X[0], -1, 1], [X[1], X[1] + d, -1, 1], [-1, 1, Y[0] - d, Y[0]], [-1, 1, Y[1], Y[1] + d]]);
+    this.welten.zaun([[X[0] - d, X[0], -1, 1], [X[1], X[1] + d, -1, 1], [-1, 1, Y[0] - d, Y[0]], [-1, 1, Y[1], Y[1] + d]], regeln(this.stand.z.ort).luft ? datenVon(this.stand.z.ort).LUFT.zaun : 0);
   }
   herein([x, y, z]) { const [X, Y] = this.rahmen, a = klemm(x, X[0] + 0.05, X[1] - 0.05), b = klemm(z, Y[0] + 0.05, Y[1] - 0.05); return a === x && b === z ? [x, y, z] : [a, Math.max(y, 0) + 0.06, b]; }
   zaehle() {
@@ -91,19 +94,21 @@ class Schneiden extends Mini {
   }
   grosse(k, teil) { const n = this.teile.filter((t) => t.z === k && zuGross([t], teil)).length; return n ? ` · <span class="schlecht">${n === 1 ? 'eins ist' : n + ' sind'} noch zu gross</span>` : ''; }
   /** Sind es nur noch wenige, steht es an jedem Stück, das noch zu gross ist: Von Auge sieht man es nicht */
-  schilder() { const o = this.g.position; return (this.dick?.length <= 3 ? this.dick : []).filter((t) => this.teile.includes(t)).map((t) => { const m = drehe(t.q, koerper(t).mitte); return { id: 'zg' + t.i, p: this.welt.schirm(o.x + t.p[0] + m[0], o.y + t.p[1] + m[1] + 0.045, o.z + t.p[2] + m[2]), klasse: 'zugross', text: 'zu gross' }; }); }
+  schilder() { if (this.luft?.an) return []; const o = this.g.position; return (this.dick?.length <= 3 ? this.dick : []).filter((t) => this.teile.includes(t)).map((t) => { const m = drehe(t.q, koerper(t).mitte); return { id: 'zg' + t.i, p: this.welt.schirm(o.x + t.p[0] + m[0], o.y + t.p[1] + m[1] + 0.045, o.z + t.p[2] + m[2]), klasse: 'zugross', text: 'zu gross' }; }); }
   zeiger(art, px, py, e) {
-    const [x, z] = this.auf(px, py, 0.05), hand = this.werkzeug === 'hand' || e.button === 2 || this.hand; this.maus = [px, py];
+    if (this.luft?.an) { this.luftZeiger(art, px, py, e); return; } const [x, z] = this.auf(px, py, 0.05), hand = this.werkzeug === 'hand' || e.button === 2 || this.hand; this.maus = [px, py];
     if (art === 'runter') { if (hand) { const t = this.treffer(px, py); if (t) this.hand = { st: t.st, dx: t.st.p[0] - x, dz: t.st.p[2] - z, x, z }; this.gedrueckt = false; return; } this.gedrueckt = true; this.start = [x, z, performance.now(), px, py]; this.zx = x; this.zz2 = z; this.linie = false; } else if (art === 'bewegt') {
       if (this.hand) { this.hand.x = x; this.hand.z = z; return; } if (this.gedrueckt) { const dx = x - this.start[0], dz = z - this.start[1]; if (Math.hypot(px - this.start[3], py - this.start[4]) > 26) this.linie = true; if (this.linie) { this.wZiel = Math.atan2(dz, dx); if (Math.abs(this.drehWeg(this.wZiel)) > Math.PI / 2) this.wZiel += Math.PI; this.zx = (x + this.start[0]) / 2; this.zz2 = (z + this.start[1]) / 2; } } else { this.zx = x; this.zz2 = z; } } else if (art === 'hoch') {
-      if (this.hand) { this.hand = null; return; } if (!this.gedrueckt) return; this.gedrueckt = false; const l = Math.hypot(x - this.start[0], z - this.start[1]), t = (performance.now() - this.start[2]) / 1000; this.kraft = this.linie ? klemm(l / Math.max(0.05, t) / 3.2, 0.1, 1) : 0.4; this.hacken();
+      if (this.hand) { this.hand = null; return; } if (!this.gedrueckt) return; this.gedrueckt = false; const l = Math.hypot(x - this.start[0], z - this.start[1]), t = (performance.now() - this.start[2]) / 1000, v = l / Math.max(0.05, t); if (this.linie) this.hacken(klemm(v / 3.2, 0.1, 1), v); else this.hacken(0.4);
     }
   }
   drehWeg(w) { let d = ((w - this.w + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return d; }
   rad(d) { this.wZiel = (this.wZiel ?? this.w) + d * 0.0022; }
-  taste(k, an) { if (!an) return; if (k === 'KeyQ') this.rad(-70); if (k === 'KeyR') this.rad(70); if (k === 'Space') { this.kraft = 0.45; this.hacken(); } }
-  waehle(w) { this.werkzeug = w; this.leiste = w === 'hand' ? [['hand', 'Stücke schieben']] : tippen() ? [['finger', 'Strich ziehen = Schnitt']] : [['maus', 'Bewegen'], ['dreh', 'Rad: Drehen'], ['klick', 'Schneiden']]; }
-  hacken() { if (this.hieb > 0) return; this.hieb = 0.0001; this.getan = false; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel); this.x = this.zx; this.zz = this.zz2; }
+  taste(k, an) { if (k === 'Space') { if (this.luft) this.leertaste(an); else if (an) this.hacken(0.45); return; } if (!an) return; if (k === 'KeyQ') this.rad(-70); if (k === 'KeyR') this.rad(70); }
+  waehle(w) { this.werkzeug = w; this.leiste = w === 'hand' ? [['hand', 'Stücke schieben']] : this.messerLeiste(); }
+  /** kraft: 0 bis 1, schwung: so schnell war der Strich (m/s). Ist die Klinge noch unterwegs, merkt sie sich genau einen Hieb: Wer schnell klickt, hackt schnell */
+  hacken(kraft, schwung = 0) { if (this.luft?.an) return; const q = { x: this.zx, z: this.zz2, w: this.wZiel, kraft, schwung }; if (this.hieb > 0) this.danach = q; else this.zuschlagen(q, 0.0001); }
+  zuschlagen(q, ab) { this.hieb = ab; this.getan = false; this.danach = null; this.kraft = q.kraft; this.schwung = q.schwung; if (q.w !== undefined) this.w += this.drehWeg(q.w); this.x = q.x; this.zz = q.z; }
   schnitt() {
     const c = Math.cos(this.w), s = Math.sin(this.w), n = [-s, 0, c], d = n[0] * this.x + n[2] * this.zz, kr = this.kraft; let geschnitten = 0, voll = false;
     for (const st of [...this.teile]) {
@@ -113,8 +118,9 @@ class Schneiden extends Mini {
       const [a, b] = z; b.i = neueNr(); a.von = st.von ?? st.i; b.von = a.von; a.p = [...st.p]; a.q = [...st.q]; b.p = [...st.p]; b.q = [...st.q]; this.welten.weg(st.i); this.teile.splice(this.teile.indexOf(st), 1, a, b); geschnitten++;
       for (const [t, r] of [[a, -1], [b, 1]]) { const e = this.welten.dazu(t); if (!e) continue; const v = r * (0.1 + kr * 0.55) * Z(0.8, 1.2), duenn = koerper(t).anteil < 0.25 ? 1.5 : 1; e.b.setLinvel({ x: n[0] * v * duenn, y: kr * Z(0.1, 0.7), z: n[2] * v * duenn }, true); e.b.setAngvel({ x: c * r * (0.5 + kr * 5), y: Z(-1, 1) * kr * 4, z: s * r * (0.5 + kr * 5) }, true); }
     }
+    if (!geschnitten && !voll && this.luft && this.schwung >= this.L.hieb[0]) { const { hieb, aus } = this.L; if (this.hochwerfen(aus[0] + (aus[1] - aus[0]) * klemm((this.schwung - hieb[0]) / (hieb[1] - hieb[0]), 0, 1), [this.x, this.zz])) { this.danach = null; return; } }      // mit Schwung daneben: nur Holz, und alles springt hoch
     if (kr > 0.5) for (const e of this.welten.koerper.values()) { const v = e.b.linvel(); e.b.setLinvel({ x: v.x + Z(-0.1, 0.1), y: v.y + (kr - 0.4) * 1.5, z: v.z + Z(-0.1, 0.1) }, true); }
-    this.ton.klang(geschnitten ? 'hack' : 'klopf', kr); this.welt.wackel = Math.max(this.welt.wackel, kr * 0.45); if (voll && !geschnitten) this.ui.ruf('Das Brett ist voll!', 'schlecht'); else if (kr > 0.75) this.ui.ruf('ZACK!'); if (geschnitten) { this.bild.h.zeige(this.teile); this.melden({}, true); for (const t of this.teile) delete t.von; const S = datenVon(this.stand.z.ort).SPRUNG; if (kr >= S.kraft && this.teile.length >= S.ab && Math.random() < S.chance) this.springt(S); this.zaehle(); }
+    this.ton.klang(geschnitten ? 'hack' : 'klopf', kr); this.welt.wackel = Math.max(this.welt.wackel, kr * 0.45); if (voll && !geschnitten) this.ui.ruf('Das Brett ist voll!', 'schlecht'); else if (kr > 0.75 && geschnitten) this.ui.ruf('ZACK!'); if (geschnitten) { this.bild.h.zeige(this.teile); this.melden({}, true); for (const t of this.teile) delete t.von; const S = datenVon(this.stand.z.ort).SPRUNG; if (kr >= S.kraft && this.teile.length >= S.ab && Math.random() < S.chance) this.springt(S); this.zaehle(); }
   }
   /** Mit voller Wucht geschnitten: Das kleinste Stück springt davon. Wohin, lost der Server aus (abspringen in flink.js) */
   springt(S) {
@@ -122,18 +128,22 @@ class Schneiden extends Mini {
     this.sende({ t: 'weg', i: st.i, springt: true }); this.ton.klang('boing', 0.7); this.ui.ruf(S.ruft[Math.floor(Math.random() * S.ruft.length)], 'schlecht');
   }
   schritt(dt) {
-    super.schritt(dt); if (this.hieb > 0) { this.hieb += dt / (0.34 - this.kraft * 0.12); if (this.hieb > 0.4 && !this.getan) { this.getan = true; this.schnitt(); } if (this.hieb >= 1) this.hieb = 0; } else { const u = Math.min(1, dt * 24); this.x += (this.zx - this.x) * u; this.zz += (this.zz2 - this.zz) * u; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel) * Math.min(1, dt * 18); }
-    this.welten.schritt(dt, () => { const h = this.hand; if (!h) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(); e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 14, -2, 2), y: e.b.linvel().y, z: klemm((h.z + h.dz - p.z) * 14, -2, 2) }, true); });
-    this.daneben();
-    const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden(); this.zeigeTeile();
+    super.schritt(dt); if (this.hieb > 0) { this.hieb += dt / (0.34 - this.kraft * 0.12); if (this.hieb > 0.4 && !this.getan) { this.getan = true; this.schnitt(); } if (this.hieb > 0.55 && this.getan && this.danach) this.zuschlagen(this.danach, 0.28); else if (this.hieb >= 1) this.hieb = 0; }      // gleich noch einer: aus halber Höhe
+    else { const u = Math.min(1, dt * 24); this.x += (this.zx - this.x) * u; this.zz += (this.zz2 - this.zz) * u; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel) * Math.min(1, dt * 18); }
+    (this.luft || this.welten).schritt(dt, () => { const h = this.hand; if (!h) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(); e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 14, -2, 2), y: e.b.linvel().y, z: klemm((h.z + h.dz - p.z) * 14, -2, 2) }, true); });
+    this.daneben(); if (this.luft) this.luftSchritt(dt); const oben = !!this.luft?.an;
+    const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true; if (!oben && this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden(); this.zeigeTeile();
     // Messer: Klinge fast senkrecht nach unten, dicht über dem, was darunter liegt. So sieht man an der Schneide selbst, wo der Schnitt hinkommt (früher lag es schräg, und eine gestrichelte Linie zeigte den Schnitt)
     const t = this.hieb, runter = t <= 0 ? 0 : t < 0.4 ? (t / 0.4) ** 2 : 1 - (t - 0.4) / 0.6, hoch = t > 0 && t < 0.2 ? 0.05 : 0, c = Math.cos(this.w), s = Math.sin(this.w); this.mGruppe.visible = this.werkzeug !== 'hand';
     if (t === 0) { let h = 0; for (const u of [-0.15, -0.075, 0, 0.075, 0.15]) h = Math.max(h, this.oben(this.x + c * u, this.zz + s * u).h); this.frei = (this.frei ?? 0.03) + (h + 0.024 - (this.frei ?? 0.03)) * Math.min(1, dt * 14); }
-    this.mGruppe.position.set(this.x, this.frei + hoch - runter * (this.frei - 0.002), this.zz); this.mGruppe.rotation.set(0, -this.w, 0); this.messer.rotation.set(-0.13 * (1 - runter), 0, -0.1 * (1 - runter)); this.umrande(this.hand?.st);
+    this.mGruppe.position.set(this.x, this.frei + hoch - runter * (this.frei - 0.002), this.zz); this.mGruppe.rotation.set(0, -this.w, 0); this.messer.rotation.set(-0.13 * (1 - runter), 0, -0.1 * (1 - runter)); this.umrande(this.hand?.st); if (oben) this.luftMesser(dt);
   }
+  /** Erschreckt oder getroffen: Es ist nicht nur ein Hüpfer, alles fliegt hoch. Der Schreck ist eine Gelegenheit */
+  ruck(art, k) { const w = { schreck: 0.6, klatsch: 0.4 }[art]; if (!w || !this.hochwerfen(w)) super.ruck(art, k); }
   daneben() { for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], (Math.abs(st.p[2]) > 0.3 ? Math.sign(st.p[2]) : this.vorn[1] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(st.p[2]))); }      // es fällt dort hinunter, wo es hinausgerutscht ist, sonst vor die eigenen Füsse
-  ende() { this.hinlegen(); this.melden(); super.ende(); this.bild.m.visible = true; }
+  ende() { this.luftEnde(); this.hinlegen(); this.melden({}, this.offen); super.ende(); this.bild.m.visible = true; }
 }
+Object.assign(Schneiden.prototype, LUFTSCHNITT);
 
 // ---------- Braten ----------
 class Braten extends Mini {

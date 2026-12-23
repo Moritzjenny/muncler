@@ -21,6 +21,7 @@ import { suendenbock, beschuldigen, schuldSchritt, schuldFlug, schuldAufraeumen 
 import { kochAnzuenden, brennt, brennerTun, brennerSchritt, brennerAufraeumen, brennerZeile } from './brenner.js';
 import { muehleTun, muehleBefehl, muehleSchritt, muehleAufraeumen, muehleZeile, pfeffern } from './muehle.js';
 import { loescherBefehl, loescherTun, loescherSchritt, loeschStrahl, schaumMakel, gastSchaeumen, loescherAufraeumen, schaumZeile } from './loescher.js';
+import { bHoch, davongeflogen, zumHaufen, nochOben } from './luft.js';
 import { danach, eigene, franken, wirtGeld } from './anzahlung.js';
 import { leihen, kenntAus, hinschauen } from './leihgabe.js';
 import { wurfziel, anflug, streift } from './wurf.js';
@@ -55,7 +56,7 @@ const bahn = () => REGEL.ausgabe === 'schiene' || REGEL.ausgabe === 'schoepftisc
 const klappe = () => REGEL.ausgabe === 'klappe';
 const zahl = (x, a, b) => (Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : 0);
 /** Die Lage eines Stücks aus einer Nachricht übernehmen: begrenzt und mit sauberer Drehung */
-const lage = (t, n) => { t.p = [0, 1, 2].map((i) => R4(zahl(n.p?.[i], -0.7, 0.7))); const q = [0, 1, 2, 3].map((i) => zahl(n.q?.[i], -1, 1)), l = Math.hypot(...q); t.q = l > 0.1 ? q.map((x) => R4(x / l)) : [0, 0, 0, 1]; };
+const lage = (t, n, hoch = 0.7) => { t.p = [0, 1, 2].map((i) => R4(zahl(n.p?.[i], -0.7, i === 1 ? hoch : 0.7))); const q = [0, 1, 2, 3].map((i) => zahl(n.q?.[i], -1, 1)), l = Math.hypot(...q); t.q = l > 0.1 ? q.map((x) => R4(x / l)) : [0, 0, 0, 1]; };
 /** Einer aus der Liste. Steht nur einer drin, wird nicht gewürfelt */
 /** Was auf diesem Teller liegt, in einem halben Satz */
 const daLiegt = (teile) => { const zahl = {}; for (const x of teile) zahl[x.z] = (zahl[x.z] || 0) + 1; const l = Object.keys(zahl); return l.length > 2 ? 'ein Durcheinander' : l.map((k) => (zahl[k] > 1 ? `ein Häufchen ${D.ZUTATEN[k].name}` : koerper(teile.find((x) => x.z === k)).anteil > 0.7 ? D.ZUTATEN[k].ein : `ein Stück ${D.ZUTATEN[k].name}`)).join(' und '); };
@@ -140,7 +141,7 @@ export class Kueche {
   miniZu(s) {
     if (!s.mini) return; const id = s.mini, g = this.z.gef[id], t = this.z.tische[id]; s.mini = null; s.gepumpt = 0; this.neu('sp/' + s.id);
     if (this.z.haube) haubeZu(this, s);
-    if (g) { g.wer = null; this.neu('gef/' + id); } else if (t) { t.wer = null; this.neu('tische/' + id); this.weinUrteil(s, id); }      // am Tisch wurde eingeschenkt: Jetzt schaut der Gast ins Glas
+    if (g) { g.wer = null; nochOben(this, s, id); this.neu('gef/' + id); } else if (t) { t.wer = null; this.neu('tische/' + id); this.weinUrteil(s, id); }      // am Tisch wurde eingeschenkt: Jetzt schaut der Gast ins Glas
   }
 
   // ---------- Wünsche der Spieler ----------
@@ -153,7 +154,7 @@ export class Kueche {
     if (muehleBefehl(this, s, m)) return;      // Pfeffermühle: Beim Umdrehen räumt sie jemanden ab ({ t: 'schwenk' }, muehle.js)
     if (loescherBefehl(this, s, m)) return;      // Feuerlöscher: Solange die Taste gedrückt ist, spritzt er ({ t: 'spritzen' }, loescher.js)
     if (m.t === 'halle') { if (this.z.phase === 'ende') this.inDieHalle(); return; }      // die Zeitung ist gelesen: zurück in die Lagerhalle
-    const f = { o: this.bOrt, tuer: this.bTuer, tun: this.bTun, wurf: this.bWurf, mini: this.bMini, stand: this.bStand, weg: this.bWeg, hitze: this.bHitze, name: this.bName, ruf: this.bRuf, start: this.bStart, sturz: this.bSturz, sauber: this.bSauber, packen: this.bPacken, zappeln: this.bZappeln, rempeln: this.bRempeln, plagen: this.bPlagen, schenken: this.bSchenken, kaufen: this.bKaufen, spender: this.bSpender, schoepfen: this.bSchoepfen, roesti: this.bRoesti, zapfen: this.bZapfen }[m.t];
+    const f = { o: this.bOrt, tuer: this.bTuer, tun: this.bTun, wurf: this.bWurf, mini: this.bMini, stand: this.bStand, weg: this.bWeg, hoch: this.bHoch, hitze: this.bHitze, name: this.bName, ruf: this.bRuf, start: this.bStart, sturz: this.bSturz, sauber: this.bSauber, packen: this.bPacken, zappeln: this.bZappeln, rempeln: this.bRempeln, plagen: this.bPlagen, schenken: this.bSchenken, kaufen: this.bKaufen, spender: this.bSpender, schoepfen: this.bSchoepfen, roesti: this.bRoesti, zapfen: this.bZapfen }[m.t];
     if (D.HUETTE && typeof m.t === 'string' && Object.hasOwn(HUETTE_BEFEHLE, m.t)) return this[HUETTE_BEFEHLE[m.t]](s, m);      // Berghütte: das Ei aufschlagen, im Fondue eine Acht rühren
     if (m.t !== 'o') s.regt = this.uhr; if (f) f.call(this, s, m);
   }
@@ -367,10 +368,10 @@ export class Kueche {
       for (const n of m.teile.slice(0, TELLER_TEILE + 4)) {
         if (!n || typeof n !== 'object') continue; const von = alt.get(n.von ?? n.i); if (!von || !Number.isInteger(n.i) || n.i > 2 ** 31 || da.has(n.i) || (!alt.has(n.i) && n.i < 1e6)) continue; da.add(n.i);      // neue Nummern würfelt der Browser, über einer Million
         if (!Array.isArray(n.s) || n.s.length % 4 || n.s.length > MAX_SCHNITTE * 4 || n.s.some((x) => !Number.isInteger(x) || Math.abs(x) > 20000)) continue;
-        const t = { ...von, i: n.i, s: n.s.slice(), b: [...von.b] }; if (koerper(t).anteil < 0.004) continue; lage(t, n); neu.push(t);
+        const t = { ...von, i: n.i, s: n.s.slice(), b: [...von.b] }; if (koerper(t).anteil < 0.004) continue; lage(t, n, 1.6); neu.push(t);
       }
-      if (neu.length) { if (neu.length > ziel.teile.length) this.zaehle(s.id, 'schnitte'); ziel.teile = neu; }
-    } else { const alt = new Map(ziel.teile.map((t) => [t.i, t])); for (const n of m.teile.slice(0, 40)) { if (!n || typeof n !== 'object') continue; const t = alt.get(n.i); if (t) lage(t, n); } }
+      if (neu.length) { if (neu.length > ziel.teile.length) this.zaehle(s.id, 'schnitte'); ziel.teile = neu; if (m.luft > 0) { const n = Math.min(9, Math.round(m.luft)); this.zahlen.luft = (this.zahlen.luft || 0) + n; this.ereignis('hackt', { z: gid, wer: s.id, n }); } }      // luft: so viele Treffer in der Luft seit der letzten Meldung
+    } else { const alt = new Map(ziel.teile.map((t) => [t.i, t])); for (const n of m.teile.slice(0, 40)) { if (!n || typeof n !== 'object') continue; const t = alt.get(n.i); if (t) lage(t, n, st.art === 'brett' ? 1.6 : 0.7); } }
     if (g.teller && s.mini === gid) {      // Sauce: [x, y, z, r] in Millimetern; ein fünfter Wert 1 heisst: aus der zweiten Flasche (Chilbi: Ketchup)
       const liste = (l, n, k, auch = k) => (Array.isArray(l) ? l.slice(0, n).filter((x) => Array.isArray(x) && (x.length === k || x.length === auch) && x.every(Number.isFinite)).map((x) => x.map((y) => Math.round(zahl(y, -999, 999)))) : null);
       const s0 = ziel.sauce.length, g0 = ziel.gruen.length; ziel.sauce = liste(m.sauce, 90, 4, PLAN.TUNKE2 ? 5 : 4)?.map((x) => (x[4] ? [...x.slice(0, 4), 1] : x.slice(0, 4))) || ziel.sauce; ziel.gruen = liste(m.gruen, 14, 4) || ziel.gruen; this.zaehle(s.id, 'sauce', Math.max(0, ziel.sauce.length - s0)); this.zaehle(s.id, 'gruen', Math.max(0, ziel.gruen.length - g0)); if (Number.isFinite(m.salz)) ziel.salz = Math.round(zahl(m.salz, 0, 200)); if (Number.isInteger(m.dreh)) ziel.dreh = ((m.dreh % 4) + 4) % 4;      // in welcher Richtung auf dem Teller gemalt wird
@@ -378,10 +379,12 @@ export class Kueche {
     if (st.art === 'topf' && s.mini === gid) { if (Number.isFinite(m.salz)) g.salz = Math.round(zahl(m.salz, 0, 200)); if (m.ruehrt) g.ruhe = 0; }
     g.setzen = null; this.neu('gef/' + gid);
   }
+  bHoch(s, m) { bHoch(this, s, m); }
   bWeg(s, m) {                          // ein Stück ist vom Brett gefallen oder aus der Pfanne geflogen
     const gid = s.mini, g = this.z.gef[gid], st = STATIONEN[gid]; if (!g) return;
     const ziel = g.teller || g, i = ziel.teile.findIndex((t) => t.i === m.i); if (i < 0) return;
-    const [t] = ziel.teile.splice(i, 1); this.neu('gef/' + gid); if (m.springt && st.art === 'brett') { abspringen(this, s, st, t); return; }      // mit zu viel Wucht geschnitten
+    const [t] = ziel.teile.splice(i, 1), fliegt = st.art === 'brett' && [m.p, m.v].every((l) => Array.isArray(l) && l.length === 3); this.neu('gef/' + gid); if (fliegt && davongeflogen(this, s, st, t, m.p, m.v)) return;      // in der Luft zerschnitten und über den Rand gesegelt
+    if (m.springt && st.art === 'brett') { abspringen(this, s, st, t); return; }      // mit zu viel Wucht geschnitten
     const p = { x: st.x + Math.max(-1.4, Math.min(1.4, Number(m.x) || 0)), z: st.z + Math.max(-1.8, Math.min(1.8, Number(m.zz) || 0.8)) }; freihalten(st.raum, p, 0.15);      // hinter die Insel fällt es auch: Dort steht, wer von der anderen Seite schneidet
     if (t.z === 'erbse') { if (!Object.values(this.z.pfuetzen).some((q) => q.art === 'erbsen' && q.raum === st.raum && Math.hypot(q.x - p.x, q.z - p.z) < 0.7)) this.pfuetze(st.raum, p.x, p.z, 'erbsen'); } else this.aufBoden(st.raum, p.x, p.z, { art: 'stuecke', teile: [t] });      // Erbsen am Boden hebt keiner auf: Sie sind Kugellager, bis jemand wischt
     this.ereignis('platsch', { z: gid, boden: true });
@@ -489,7 +492,7 @@ export class Kueche {
         const ziel = Object.keys(STATIONEN).find((id) => { const q = STATIONEN[id]; if (q.raum !== 'k' || Math.hypot(q.x - f.x, q.z - f.z) > 0.42) return false; const g = this.z.gef[id]; return q.art === 'muell' || (['pfanne', 'topf', 'brett'].includes(q.art) && !g.wer && !g.feuer && g.teile.length + f.ding.teile.length <= MAX_TEILE); });
         if (ziel) { if (ziel !== 'muell') { this.hinein(ziel, f.ding.teile, f.von); } this.ereignis('treffer', { z: ziel, f: f.id, wer: f.von }); f.weg = true; continue; }
       }
-      if (f.y <= (this.hochAuf(f) ? THEKE : grund(f) + 0.02)) { f.weg = true; const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.2); this.fallen({ raum: f.raum, id: f.von }, f.ding, p.x, p.z); this.ereignis('aufschlag', { f: f.id, raum: f.raum, x: R3(p.x), z: R3(p.z), wein: f.ding.art === 'wein' && f.ding.rest > 0, kaffee: f.ding.art === 'kaffee' && f.ding.voll > 0.1 }); if (f.raum === 's' && !f.panne) { this.saalSieht(p.x, p.z, f.ding, f.traf ? this.z.gaeste[f.traf] || {} : undefined); if (this.z.phase !== 'abend') break; } }
+      if (f.y <= (this.hochAuf(f) ? THEKE : grund(f) + 0.02)) { f.weg = true; const p = freihalten(f.raum, { x: f.x, z: f.z }, 0.2); if (!f.luft || !zumHaufen(this, f.raum, p, f.ding)) this.fallen({ raum: f.raum, id: f.von }, f.ding, p.x, p.z); this.ereignis('aufschlag', { f: f.id, raum: f.raum, x: R3(p.x), z: R3(p.z), wein: f.ding.art === 'wein' && f.ding.rest > 0, kaffee: f.ding.art === 'kaffee' && f.ding.voll > 0.1 }); if (f.raum === 's' && !f.panne) { this.saalSieht(p.x, p.z, f.ding, f.traf ? this.z.gaeste[f.traf] || {} : undefined); if (this.z.phase !== 'abend') break; } }
     }
     this.fluege = this.fluege.filter((f) => !f.weg);
   }
@@ -624,7 +627,7 @@ export class Kueche {
     const heiss = (d.art === 'brenner' && kochAnzuenden(this, o, von, 'wurf')) || undefined; if (d.art === 'hummer') this.zwicken(o); else if (heiss) this.fallen({ raum: f.raum, id: f.von }, d, p.x, p.z);
     else {
       if (d.art === 'stuecke' || (d.art === 'wein' && d.rest > 0)) { o.fleck = { art: d.art === 'wein' ? 'wein' : d.teile[0]?.z || 'sauce', bis: R3(z.t + D.STREICH.fleck) }; this.neu('sp/' + o.id); }
-      this.fallen({ raum: f.raum, id: f.von }, d, p.x, p.z); if (['teller', 'loescher', 'mopp', 'geraet', 'muehle', 'haube'].includes(d.art)) this.hinfallen(o, 'umgehauen', f.vx * 0.35, f.vz * 0.35);
+      if (!f.luft || !zumHaufen(this, f.raum, p, d)) this.fallen({ raum: f.raum, id: f.von }, d, p.x, p.z); if (['teller', 'loescher', 'mopp', 'geraet', 'muehle', 'haube'].includes(d.art)) this.hinfallen(o, 'umgehauen', f.vx * 0.35, f.vz * 0.35);
     }
     this.streich('klatsch', von && von !== o ? von : null, o, { ding: d.art, heiss, zutat: d.teile?.[0]?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
   }

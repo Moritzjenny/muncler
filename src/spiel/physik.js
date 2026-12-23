@@ -40,7 +40,7 @@ export class Physik {
   /** art: brett | pfanne | topf | teller | schuessel | spuele | tablett. Der Ursprung liegt auf dem Boden des Gefässes. */
   constructor(art) {
     this.w = new R.World({ x: 0, y: -WELT.g, z: 0 }); this.w.timestep = 1 / 60; this.w.integrationParameters.lengthUnit = 0.15; this.w.numSolverIterations = 6;
-    this.koerper = new Map(); this.rest = 0; this.art = art; this.zaeh = 0; this.grob = false;
+    this.koerper = new Map(); this.rest = 0; this.art = art; this.zaeh = 0; this.grob = false; this.mass = 1;      // mass: kleiner als 1 ist Zeitlupe. Es sind gleich viele Rechenschritte, nur jeder kürzer: So bleibt es flüssig
     this.fest = this.w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());
     const k = (d, o = {}) => this.w.createCollider(d.setFriction((o.reibung ?? 0.65) * WELT.reibung).setRestitution(o.sprung ?? 0.12), this.fest);
     const boden = (r, h, o) => k(R.ColliderDesc.cylinder(h / 2, r).setTranslation(0, -h / 2, 0), o);
@@ -68,14 +68,18 @@ export class Physik {
     this.w.createCollider(form.setDensity(700).setFriction((o.reibung ?? 0.6) * WELT.reibung).setRestitution(o.sprung ?? 0.14), b); const gross = massstab(st.v); if (st.z === 'karotte' && !st.s.length) this.w.createCollider(R.ColliderDesc.cuboid(0.035 * gross, 0.016 * gross, 0.016 * gross).setTranslation((0.155 * [1, 0.9, 1.1][st.v % RIESE] + 0.035) * gross, 0, 0).setDensity(30).setFriction(0.4), b);      // das Kraut
     const e = { b, st, alter: 0 }; this.koerper.set(st.i, e); return e;
   }
-  /** Unsichtbare Wände: bis hierhin sieht man. l: [[x0, x1, z0, z1], …] */
-  zaun(l) { for (const [x0, x1, z0, z1] of l) this.w.createCollider(R.ColliderDesc.cuboid((x1 - x0) / 2, 0.4, (z1 - z0) / 2).setTranslation((x0 + x1) / 2, 0.2, (z0 + z1) / 2).setFriction(0.1).setRestitution(0.1), this.fest); }
+  /** Unsichtbare Wände: bis hierhin sieht man. l: [[x0, x1, z0, z1], …]. teilt: Ab dieser Höhe lässt sich der Zaun öffnen (obenAuf), dann segelt hinaus, was in der Luft ist (luft.js) */
+  zaun(l, teilt = 0) {
+    const wand = ([x0, x1, z0, z1], y0, y1) => this.w.createCollider(R.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2).setTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).setFriction(0.1).setRestitution(0.1), this.fest); if (!teilt) { for (const q of l) wand(q, -0.2, 0.6); return; }
+    this.oberzaun = l.map((q) => { wand(q, -0.2, teilt); return wand(q, teilt, 1.8); });
+  }
+  obenAuf(auf) { for (const c of this.oberzaun || []) c.setEnabled(!auf); }
   weg(i) { const e = this.koerper.get(i); if (e) { this.w.removeRigidBody(e.b); this.koerper.delete(i); } }
   lage(e) { const p = e.b.translation(), q = e.b.rotation(); e.st.p = [p.x, p.y, p.z]; e.st.q = [q.x, q.y, q.z, q.w]; return e.st; }
   /** So oft wird in einem Sechzigstel gerechnet. Was gedreht durch die Luft fliegt, schlägt mit einer Kante auf: Bei nur einem Schritt taucht es bis zu 4 cm in den Boden ein, bei vieren sieht man nichts mehr. Viele Stücke sind klein und tauchen kaum ein: dort wird gröber gerechnet, und ebenso, wenn das Gerät nicht nachkommt (grob). */
   get fein() { const n = this.koerper.size; return !FEIN.has(this.art) || this.grob ? 1 : n <= 3 ? 4 : n <= 8 ? 2 : 1; }
   /** Rechnet weiter, immer in gleich grossen Schritten. vor: wird vor jedem Schritt gerufen. */
-  schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; if (WELT.bebt) this.beben(WELT.bebt); if (WELT.schub) this.schieben(WELT.schub); const n = this.fein, t0 = performance.now(); this.w.timestep = 1 / 60 / n; for (let i = 0; i < n; i++) { vor?.(1 / 60 / n); this.w.step(); } this.zaeh += (performance.now() - t0 - this.zaeh) * 0.05; if (this.zaeh > 5) this.grob = true; else if (this.zaeh < 0.8) this.grob = false; for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } } }
+  schritt(dt, vor) { this.rest = Math.min(this.rest + dt, 0.07); while (this.rest >= 1 / 60) { this.rest -= 1 / 60; const m = this.mass; if (WELT.bebt && m === 1) this.beben(WELT.bebt); if (WELT.schub) this.schieben(WELT.schub * m); const n = m < 0.6 ? 1 : this.fein, t0 = performance.now(); this.w.timestep = m / 60 / n; for (let i = 0; i < n; i++) { vor?.(m / 60 / n); this.w.step(); } this.zaeh += (performance.now() - t0 - this.zaeh) * 0.05; if (this.zaeh > 5) this.grob = true; else if (this.zaeh < 0.8) this.grob = false; for (const e of this.koerper.values()) { e.alter += 1 / 60; this.lage(e); } } }
   /** Der Nachtzug fährt unten durch: Alles hüpft im selben Takt, jedes Stück ein wenig anders. Nachgemessen: Aus der Pfanne geht dabei etwa jedes dreissigste Stück verloren, vom Teller rutscht jedes sechste. */
   schieben(a) { for (const { b } of this.koerper.values()) { const v = b.linvel(); b.setLinvel({ x: v.x + a / 60, y: v.y, z: v.z }, true); } }
   beben(k) { if (Math.random() > 0.2) return; k *= 0.5 * Math.sqrt(WELT.g / 9.8); const x = Z(-0.3, 0.3) * k, z = Z(-0.3, 0.3) * k, y = Z(0.2, 0.75) * k; for (const { b } of this.koerper.values()) { const v = b.linvel(), a = b.angvel(); if (v.y > 0.5 * k) continue; b.setLinvel({ x: v.x + x * Z(0.5, 1.5), y: v.y + y * Z(0.4, 1.3), z: v.z + z * Z(0.5, 1.5) }, true); b.setAngvel({ x: a.x + Z(-5, 5) * k, y: a.y + Z(-3, 3) * k, z: a.z + Z(-5, 5) * k }, true); } }

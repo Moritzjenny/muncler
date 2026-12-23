@@ -20,7 +20,7 @@ import { zugDing } from './orte/zug/dinge.js';
 import { Haufen, TellerBild, tellerNetz, tablettNetz, aufTabletts, hatDressing, TELLERHOEHE } from './essen.js';
 import { Teilchen, FARBE } from './teilchen.js';
 import { Feilbild } from './feilbild.js';
-import { Eckbild } from './eckbild.js'; import { Kundschaft } from './kundschaft.js';
+import { Eckbild } from './eckbild.js'; import { Luftbild } from './luftbild.js'; import { Kundschaft } from './kundschaft.js';
 import { Schuldbild } from './schuldbild.js';
 import { Luxusbild } from './luxusbild.js';
 import { Brennerbild } from './brennerbild.js';
@@ -104,7 +104,7 @@ export class Welt {
     this.szene = new Scene(); this.szene.background = new Color(HINTERGRUND); this.kamera = new PerspectiveCamera(40, 1, 0.05, 70);
     this.himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.1); this.sonne = new DirectionalLight(0xfff0d4, 2.3); this.sonne.castShadow = true; this.sonne.shadow.mapSize.set(1024, 1024); this.sonne.shadow.radius = 3.5; this.sonne.shadow.bias = -0.0008; this.sonne.shadow.normalBias = 0.004; Object.assign(this.sonne.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.3, far: 5 }); this.sonne.shadow.intensity = 0; this.szene.add(this.himmel, this.sonne, this.sonne.target);
     this.raeume = { k: gr(this.szene), s: gr(this.szene) }; this.raeume.s.visible = false; this.stoff = { k: raumStoff(), s: raumStoff(RAUM.s.z1 + 0.16) }; for (const r of ['k', 's']) feinheit(this.stoff[r], !this.guete.schlicht); this.raum = 'k'; this.ort = this.planOrt = PLAN.id; this.bauten = {};      // ort: an welchem Ort die Bühne gerade steht. bauten: die gebackenen Räume je Ort
-    this.teilchen = new Teilchen(); this.szene.add(this.teilchen); this.feil = new Feilbild(this); this.eckbild = new Eckbild(this); this.kundschaft = new Kundschaft(this); this.schuld = new Schuldbild(this); this.luxus = new Luxusbild(this); this.brenner = new Brennerbild(this); this.muehle = new Muehlenbild(this); this.nase = new Nasenbild(this); this.haube = new Haubenbild(this); this.schaeumt = new Loescherbild(this);
+    this.teilchen = new Teilchen(); this.szene.add(this.teilchen); this.feil = new Feilbild(this); this.eckbild = new Eckbild(this); this.luftbild = new Luftbild(this); this.kundschaft = new Kundschaft(this); this.schuld = new Schuldbild(this); this.luxus = new Luxusbild(this); this.brenner = new Brennerbild(this); this.muehle = new Muehlenbild(this); this.nase = new Nasenbild(this); this.haube = new Haubenbild(this); this.schaeumt = new Loescherbild(this);
     this.figuren = new Map(); this.gaeste = new Map(); this.tabletts = new Map(); this.flugbilder = new Map(); this.boeden = new Map(); this.hilfQ = new Quaternion(); this.angekommen = null; this.pfuetzen = new Map(); this.gef = {}; this.tische = {}; this.zeit = 0;
     this.kam = { von: new Vector3(0, 5.3, 8), nach: new Vector3(0, 0.6, -0.6), fov: 40, hart: 5 }; this.kamIst = { von: this.kam.von.clone(), nach: this.kam.nach.clone(), fov: 40 }; this.wackel = 0; this.mini = null; this.panik = 0; this.verrueckt = []; this.zuglicht = 0; this.sonnenschein = 1;
     // Ich-Sicht: Blick aus den eigenen Augen. Was man trägt, wird über das fertige Bild gezeichnet (eigene kleine Bühne), damit es nie in einer Wand steckt
@@ -227,7 +227,7 @@ export class Welt {
   // ---------- Zustand übernehmen ----------
   /** Zeigt, was in einem Gefäss ist: der Teller am Pass, die Stücke auf dem Brett, der Stapel in der Spüle */
   zeigeGef(id, g) {
-    const b = this.gef[id]; if (!b || !g) return; if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) b.h.zeige(g.teile);
+    const b = this.gef[id]; if (!b || !g) return; if (b.teller) { for (const t of [b.teller, b.spiegel]) { t.visible = !!g.teller; if (g.teller) t.zeige(g.teller, hatDressing(g.teller.teile)); } } else if (this.mini?.z !== id) { b.h.sanft = STATIONEN[id]?.art === 'brett' && !!g.wer; b.h.zeige(g.teile); }
     if (b.t && b.n !== g.schmutzig) { b.n = g.schmutzig; b.t.clear(); const tab = aufTabletts(); for (let i = 0; i < Math.min(6, g.schmutzig); i++) { const oben = i === Math.min(6, g.schmutzig) - 1, t = tab ? tablettNetz(oben) : tellerNetz(oben); t.scale.setScalar(0.82); t.position.set(i % 2 * 0.03, tab ? i * STAPELHOEHE * t.scale.y - 0.014 : 0.01 + i * 0.035, 0); if (tab) t.rotation.y = (i % 3 - 1) * 0.14; else t.rotation.set(0.06 * (i % 3 - 1), i * 2, 0.05 * (i % 2)); b.t.add(t); } }
   }
   uebernehmen(stand) {
@@ -345,8 +345,8 @@ export class Welt {
       const h = stand.orte.h; this.hummer.visible = !!h && h.raum === this.raum; if (this.hummer.visible) this.hummer.schritt(dt, { ...stand.ort(h), g: h.g });
       for (const f of this.figuren.values()) { const hu = f.hand.children[0]?.userData.hummer; if (hu) hu.schritt(dt, { x: 0, y: 0, z: 0, w: 1.5, g: 1 }); }
       this.ichHand(this.ichSicht && ich && (!this.mini || this.mini.haende) && !this.titel && !this.fremd ? z.sp[ich.id] : null, dt, ich);
-      this.flink.schritt(dt, z); if (this.raum === 'k') this.herd(z, dt, t);
-      this.luxus.schritt(dt, z, stand); this.muehle.schritt(dt, z); this.haube.schritt(dt, z); this.eckbild.schritt(echt); this.kundschaft.schritt(z.t); this.buehne?.schritt?.(this, echt, z, t, stand, ich);
+      this.flink.schritt(dt, z); for (const id in this.gef) this.gef[id].h?.gleiten?.(dt); if (this.raum === 'k') this.herd(z, dt, t);
+      this.luxus.schritt(dt, z, stand); this.muehle.schritt(dt, z); this.haube.schritt(dt, z); this.luftbild.schritt(z); this.eckbild.schritt(echt); this.kundschaft.schritt(z.t); this.buehne?.schritt?.(this, echt, z, t, stand, ich);
     }
     if (this.raum === 's') { if (this.pianist) { const { x, z: fz, dreh, hocker } = FLUEGEL; this.pianist.schritt(dt, { x: x + Math.sin(dreh) * hocker, y: 0.08, z: fz + Math.cos(dreh) * hocker, w: dreh + Math.PI, sitzt: true, klavier: true, zu: Math.sin(t * 0.4) > -0.3, panik: false }); } } else this.beckenHummer?.schritt(dt, { x: Math.sin(t * 0.4) * 0.18, y: 0.02, z: 0, w: Math.sin(t * 0.4) > 0 ? 1.5 : -1.5, g: 0 });
     for (const r in this.tuer) { const d = this.tuer[r]; d.v += (-d.w * 42 - d.v * 2.6) * dt; d.w = Math.max(-1.9, Math.min(1.9, d.w + d.v * dt)); d.a.rotation.y = -d.w * d.hin; d.c.rotation.y = d.w * d.hin; }
@@ -459,7 +459,7 @@ export class Welt {
   figur(m) { return m.wer ? this.figuren.get(m.wer) : m.g ? this.gaeste.get(m.g) : null; }
   ereignis(m, stand) {
     const t = this.zeit, T = this.teilchen, f = this.figur(m), q = STATIONEN[m.z], hier = q && q.raum === this.raum, y = q ? q.h + 0.05 : 0, p = f?.visible && !f.imHand ? f.position : null;
-    this.buehne?.ereignis?.(this, m, stand); this.eckbild.ereignis(m, stand); this.kundschaft.ereignis(m, stand); this.schuld.ereignis(m, stand); this.feil.ereignis(m, stand); this.luxus.ereignis(m, stand); this.haube.ereignis(m, stand); this.flink.ereignis(m, stand); this.brenner.ereignis(m, stand); this.muehle.ereignis(m, stand); this.nase.ereignis(m); this.schaeumt.ereignis(m, stand);
+    this.buehne?.ereignis?.(this, m, stand); this.eckbild.ereignis(m, stand); this.luftbild.ereignis(m, stand); this.kundschaft.ereignis(m, stand); this.schuld.ereignis(m, stand); this.feil.ereignis(m, stand); this.luxus.ereignis(m, stand); this.haube.ereignis(m, stand); this.flink.ereignis(m, stand); this.brenner.ereignis(m, stand); this.muehle.ereignis(m, stand); this.nase.ereignis(m); this.schaeumt.ereignis(m, stand);
     switch (m.e) {
       case 'tuer': for (const r in this.tuer) this.tuer[r].v += (m.raum === r ? 7.5 : -7.5) * (m.wucht || 1); break;
       case 'wurf': if (!['koch', 'gast'].includes(m.f.ding.art)) { const g = hinlegen(m.f.ding, true); g.position.set(m.f.x, m.f.y, m.f.z); this.szene.add(g); this.flugbilder.set(m.f.id, { g, seit: t, raum: m.f.raum, v: new Vector3(m.f.vx, m.f.vy, m.f.vz), wein: m.f.ding.art === 'wein' && m.f.ding.rest > 0, kaffee: m.f.ding.art === 'kaffee' && m.f.ding.voll > 0.1 }); } break;

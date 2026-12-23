@@ -333,7 +333,7 @@ function verdrahten() {
       case 'streich': {      // wer: wer es war (fehlt, wenn es ein Versehen war), wen: der Koch, den es trifft, g: der Gast
         if (m.art === 'brand' || m.heiss) break;      // das erzählt brennerbild.js
         const tat = st.z.sp[m.wer], o = st.z.sp[m.wen], gast = st.z.gaeste[m.g], mich = m.wen === ich.id; ton.klang(STREICHKLANG[m.art], mich || m.wer === ich.id ? 1 : 0.7, r && r !== ich.raum ? r : null);
-        if (mich) { ui.ruf(ERWISCHT[m.art], 'schlecht'); if (mini && ['schreck', 'klatsch'].includes(m.art)) mini.ruck(); else if (m.art !== 'schaum') welt.wackel = Math.max(welt.wackel, 0.7); }
+        if (mich) { ui.ruf(ERWISCHT[m.art], 'schlecht'); if (mini && ['schreck', 'klatsch'].includes(m.art)) mini.ruck(m.art); else if (m.art !== 'schaum') welt.wackel = Math.max(welt.wackel, 0.7); }
         if (tat && (o || gast) && m.art !== 'schreck' && (!mich || m.art === 'klatsch')) ui.meldung(`${tat.name} ${STREICHTEXT[m.art].replace('#', mich ? 'dich' : (o || gast).name)}.`, m.wer === ich.id ? 'gut' : '');
         break;
       }

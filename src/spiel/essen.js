@@ -188,11 +188,13 @@ export class Haufen extends Group {
     for (const st of teile) {
       da.add(st.i); let m = this.netze.get(st.i); const k = koerper(st);
       if (!m || m.userData.schluessel !== k.schluessel) { if (m) this.weg(st.i); m = stueckNetz(st, true); this.netze.set(st.i, m); this.add(m); }
-      faerben(m, st); m.position.fromArray((m.userData.p = st.p)); m.quaternion.fromArray((m.userData.q = st.q));
+      faerben(m, st); m.userData.p = st.p; m.userData.q = st.q; if (this.sanft && m.userData.da && (st.p[1] > 0.12 || m.position.y > 0.12)) { this.gleitet = true; continue; } m.userData.da = true; m.position.fromArray(st.p); m.quaternion.fromArray(st.q);
     }
     for (const i of [...this.netze.keys()]) if (!da.has(i)) this.weg(i);
   }
   weg(i) { const m = this.netze.get(i); if (m) { this.remove(m); netzWeg(m); this.netze.delete(i); } }
+  /** Was ein Kollege in die Luft geworfen hat (luft.js), meldet er acht Mal je Sekunde. Dazwischen gleitet es weiter (sanft) */
+  gleiten(dt) { if (!this.gleitet) return; const u = 1 - Math.exp(-dt * 13); let noch = false; for (const m of this.netze.values()) { const { p, q } = m.userData, o = m.position, d = Math.abs(o.x - p[0]) + Math.abs(o.y - p[1]) + Math.abs(o.z - p[2]); QA.fromArray(q); if (d < 0.004) { o.fromArray(p); m.quaternion.copy(QA); continue; } noch = true; o.set(o.x + (p[0] - o.x) * u, o.y + (p[1] - o.y) * u, o.z + (p[2] - o.z) * u); m.quaternion.slerp(QA, u); } this.gleitet = noch; }
   /** Alles darin ist kurz in der Luft (flink.js). u: von 0 bis 1, hoch: so weit hinauf, von: Nummer → { p, q }, so lag es vorher (es dreht sich dabei in seine neue Lage), her: [x, y, z], von dort kommt alles andere geflogen, alt: so viel davon hüpft, was schon da war */
   huepft(u, { hoch = 0.1, her = null, von = null, alt = 1 } = {}) {
     for (const [i, m] of this.netze) {
