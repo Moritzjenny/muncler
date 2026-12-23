@@ -96,8 +96,8 @@ function dazuVon(z, plan, p, t, id, wer) {
     return ZUTATEN[teil.z].fertig && teil.z !== 'apfelmus' && STATIONEN[schale]?.art === 'vorrat' && steht(z, schale) && daneben(id, schale) ? [{ id: schale, zutat: teil.z }] : [];
   });
 }
-/** Was auf dem Knopf steht: das Gericht, wenn damit alles auf dem Teller ist, sonst, was dazukommt. null: Es kommt nur, was hier liegt */
-const zusammen = (p, mit, t) => { if (!mit.length) return null; const neu = [...sorten(p.teile), ...mit.map((m) => m.zutat || m.teile[0].z)]; return p.r.teile.every((teil) => neu.includes(teil.z) || (t && hat(t, teil))) ? p.r.name : neu.map((x) => ZUTATEN[x].name).join(' und '); };
+/** Was auf dem Knopf steht: das Gericht, wenn damit alles auf dem Teller ist (bis auf eine Beilage aus der Schale), sonst, was dazukommt. null: Es kommt nur, was hier liegt */
+const zusammen = (p, mit, t) => { if (!mit.length) return null; const neu = [...sorten(p.teile), ...mit.map((m) => m.zutat || m.teile[0].z)]; return p.r.teile.every((teil) => neu.includes(teil.z) || ZUTATEN[teil.z].fertig || (t && hat(t, teil))) ? p.r.name : neu.map((x) => ZUTATEN[x].name).join(' und '); };
 /** Welches Gericht wird das? Danach richtet sich, wo auf dem Teller was liegt */
 export const wasWird = (z, l) => { const x = sorten(l), alle = [...Object.values(z.gaeste).filter((g) => g.zustand === 'wartet').map(rezept), ...z.karte.map((g) => GERICHTE[g])]; return alle.find((r) => r && x.every((y) => r.teile.some((t) => t.z === y))); };
 /** So steht eine Zutat im Rezept, wenn man sie in die Hand nimmt: Kartoffel für eine Rösti ist deren Vorstufe */
@@ -250,15 +250,27 @@ export function haeufeln(neu, da = [], [x, z] = [0, 0], weit = 0.075, hoechst = 
   const l = [...da]; neu.forEach((t, i) => { const w = i * 2.4 + 0.6, r = neu.length > 1 ? weit * Math.sqrt((i + 0.4) / neu.length) : 0; lege(t, l, x + Math.cos(w) * r, z + Math.sin(w) * r, drehMal(gier(neu.length > 1 ? i * 1.9 + 0.3 : 0), flach(t))); l.push(t); });
   const hoch = Math.max(...neu.map((t) => t.p[1])); if (hoch > hoechst) for (const t of neu) t.p[1] = R4(Math.max(tiefe(t), (t.p[1] * hoechst) / hoch));
 }
-/** In die Pfanne: eines neben das andere, die grossen zuerst, so nahe an der Mitte, wie es geht */
+const RINGE = [0, 0.05, 0.09, 0.115, 0.14, 0.165], achse = (i) => [0, 1, 2].map((j) => (j === i ? 1 : 0));
+/** Der Umriss eines liegenden Stücks von oben: Mitte und die waagrechten Achsen mit ihrer halben Länge */
+const umriss = (t, x, z) => { const k = koerper(t); return { x, z, a: [0, 1, 2].map((i) => { const d = drehe(t.q, achse(i)), n = Math.hypot(d[0], d[2]); return n > 0.5 ? [d[0] / n, d[2] / n, (k.max[i] - k.min[i]) / 2] : null; }).filter(Boolean) }; };
+const halb = (o, dx, dz) => o.a.reduce((s, [x, z, e]) => s + Math.abs(dx * x + dz * z) * e, 0), stoesst = (p, q) => { for (const o of [p, q]) for (const [dx, dz] of o.a) if (Math.abs((p.x - q.x) * dx + (p.z - q.z) * dz) >= (halb(p, dx, dz) + halb(q, dx, dz)) * 0.94) return false; return true; };
+/**
+ * In die Pfanne: eines neben das andere, die grossen zuerst, so nahe an der Mitte, wie es geht. Finden grosse Stücke so keinen Platz, rückt das erste aus der Mitte,
+ * und was schon drin liegt, macht Platz (es bleibt auf seiner Seite liegen). Was dann noch übrig ist, kommt obendrauf
+ */
 export function auslegen(neu, da = []) {
-  const kasten = (t) => { const k = koerper(t), m = drehe(t.q, k.mitte); return { x: t.p[0] + m[0], z: t.p[2] + m[2], a: [0, 1, 2].map((i) => { const d = drehe(t.q, [0, 1, 2].map((j) => (j === i ? 1 : 0))), n = Math.hypot(d[0], d[2]); return n > 0.5 ? [d[0] / n, d[2] / n, (k.max[i] - k.min[i]) / 2] : null; }).filter(Boolean) }; };
-  const halb = (o, dx, dz) => o.a.reduce((s, [x, z, e]) => s + Math.abs(dx * x + dz * z) * e, 0), stoesst = (p, q) => ![...p.a, ...q.a].some(([dx, dz]) => Math.abs((p.x - q.x) * dx + (p.z - q.z) * dz) >= (halb(p, dx, dz) + halb(q, dx, dz)) * 0.94), kaesten = da.map(kasten), l = [...da];
-  for (const t of neu.slice().sort((a, b) => koerper(b).volumen - koerper(a).volumen)) {
-    const q0 = flach(t), c = koerper(t).mitte; let gut = null;
-    suche: for (const r of [0, 0.05, 0.09, 0.115, 0.14, 0.165]) for (let i = 0; i < (r ? 12 : 1); i++) for (const w of [0, 1.5708, 0.7854, -0.7854]) { const x = Math.cos(i * 0.5236) * r, z = Math.sin(i * 0.5236) * r; t.q = drehMal(gier(w), q0); const m = drehe(t.q, c); t.p = [x - m[0], 0, z - m[2]]; const K = kasten(t); if (Math.hypot(Math.abs(x) + halb(K, 1, 0) * 0.75, Math.abs(z) + halb(K, 0, 1) * 0.75) > 0.25 || kaesten.some((o) => stoesst(o, K))) continue; gut = [x, z, t.q]; break suche; }
-    lege(t, gut ? [] : l, ...(gut || [0, 0, drehMal(gier(l.length * 1.9), q0)])); l.push(t); kaesten.push(kasten(t));
-  }
+  const suche = (l, fest, ab) => {
+    const da = fest.map((t) => { const m = drehe(t.q, koerper(t).mitte); return umriss(t, t.p[0] + m[0], t.p[2] + m[2]); }), wohin = new Map(); let voll = Infinity;
+    for (const t of l) {
+      const q0 = neu.includes(t) ? flach(t) : t.q, gross = grundflaeche(t); let gut = null; if (gross > voll * 0.9) { wohin.set(t, null); continue; }      // für eines dieser Grösse war schon kein Platz mehr
+      const lagen = [0, 1.5708, 0.7854, -0.7854].map((w) => { const q = drehMal(gier(w), q0); return { q, u: umriss({ ...t, q }, 0, 0) }; });
+      suche: for (const r of RINGE) { if (!wohin.size && r < ab) continue; for (let i = 0; i < (r ? 12 : 1); i++) for (const { q, u } of lagen) { const x = Math.cos(i * 0.5236) * r, z = Math.sin(i * 0.5236) * r, K = { x, z, a: u.a }; if (Math.hypot(Math.abs(x) + halb(K, 1, 0) * 0.75, Math.abs(z) + halb(K, 0, 1) * 0.75) > 0.25 || da.some((o) => stoesst(o, K))) continue; gut = { x, z, q, K }; break suche; } }
+      wohin.set(t, gut); if (gut) da.push(gut.K); else voll = Math.min(voll, gross);
+    }
+    return { wohin, offen: [...wohin.values()].filter((x) => !x).length };
+  };
+  const gross = (l) => l.slice().sort((a, b) => koerper(b).volumen - koerper(a).volumen); let best = suche(gross(neu), da, 0); if (best.offen && neu.length + da.length <= 4) for (const ab of [0.115, 0.09, 0.05, 0.14]) { const v = suche(gross([...da, ...neu]), [], ab); if (v.offen < best.offen) best = v; if (!best.offen) break; }
+  const l = da.filter((t) => !best.wohin.has(t)); for (const [t, o] of best.wohin) if (o) { lege(t, [], o.x, o.z, o.q); l.push(t); } for (const [t, o] of best.wohin) if (!o) { lege(t, l, 0, 0, drehMal(gier(l.length * 1.9), neu.includes(t) ? flach(t) : t.q)); l.push(t); }
 }
 /** Was fertig ist und warm gehalten wird, rückt rundherum an den kühlen Rand (HERD.randBraun), wenn Neues in die Pfanne kommt: Sonst wäre es schwarz, bis das andere so weit ist. Eine Rösti ist dafür zu gross */
 export function anDenRand(l) {
