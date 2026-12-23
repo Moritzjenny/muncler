@@ -34,7 +34,7 @@ export const kesselStand = (g, K) => { if (!(g?.n > 0)) return ''; const a = g.b
 /** Ist in dieser Schale noch eine Kelle drin? */
 export const kelleDrin = (b) => !!b && b.n >= 0.6;
 /** Lauter ganze, rohe, saubere Stücke derselben Zutat? Das darf zurück in den Vorrat */
-export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length > 0 && ding.teile.every((t) => t.z === ding.teile[0].z && heil(t) && t.k < 0.05 && t.d < 0.05 && Math.max(...t.b) < 0.05);
+export const istGanz = (ding) => ding?.art === 'stuecke' && ding.teile.length > 0 && !ZUTATEN[ding.teile[0].z]?.aus && ding.teile.every((t) => t.z === ding.teile[0].z && heil(t) && t.k < 0.05 && t.d < 0.05 && Math.max(...t.b) < 0.05);
 export const passt = (a, b) => a.length + b.length <= MAX_TEILE;
 const A = (a, text) => ({ a, text });
 

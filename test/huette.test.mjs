@@ -350,3 +350,9 @@ test('Berghütte: Schlampige Blechköche hauen das Ei zu fest auf, und die Gäst
   const kaputt = (x) => Object.values(x.k.werke).reduce((a, w) => a + (w.eiKaputt || 0), 0), dreck = (x) => x.k.album.filter((a) => a.makel.some((m) => m.art === 'dreck')).length;
   assert.equal(kaputt(gut), 0); assert.ok(kaputt(schlecht) >= 2, `${kaputt(schlecht)} Eier kaputt`); assert.ok(dreck(schlecht) >= 2 && dreck(gut) === 0, `${dreck(schlecht)} Teller mit Schale`);
 });
+
+test('Berghütte: Hält jemand eine fast rohe Rösti oder ein fast rohes Ei aus der Pfanne, das gerade niemand braucht, weiss der Pfeil trotzdem, wohin damit', () => {
+  const { k, z, s } = mitGast(); amOrt('huette'); hin(k, 'brett1'); z.gef.pass2.teller = roestiei({ fertig: false });
+  for (const x of ['roesti', 'spiegelei']) { s.hand = { art: 'stuecke', teile: [stueck(x, { k: 0.02, b: [0, 0, 0, 0.04, 0, 0] })] }; const h = hinweis(z, s); assert.ok(h && bietet(k, h.ziel).includes(h.a), `${x}: ${JSON.stringify(h)}`); }
+  s.hand = { art: 'stuecke', teile: [neuesStueck(nr++, 'ei', 0)] }; assert.deepEqual([hinweis(z, s)?.ziel, hinweis(z, s)?.a], [PLAN.VORRAT.ei, 'zurueck'], 'ein ganzes Ei kommt zurück');
+});
