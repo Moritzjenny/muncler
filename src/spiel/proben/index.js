@@ -3,5 +3,6 @@
 // Anzeige, Töne, die eigene Figur und das Senden gibt es unter welt.draht: { sende, ui, ton, ich }
 import { SCHWAMM } from './schwamm.js';
 import { SCHNITZEL } from './schnitzel.js';
+import { HALTEN } from './halten.js';
 
-export const PROBENBUEHNEN = { 'probe-schwamm': SCHWAMM, 'probe-schnitzel': SCHNITZEL };
+export const PROBENBUEHNEN = { 'probe-schwamm': SCHWAMM, 'probe-schnitzel': SCHNITZEL, 'probe-halten': HALTEN };

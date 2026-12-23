@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { RAUM, amOrt } from '../src/gemeinsam/grundriss.js';
-import { bestesZiel } from '../src/gemeinsam/aktionen.js';
 import { BUH } from '../src/gemeinsam/daten.js';
 import { H, SAGT, HALTEN, alle, frei, haende, preis, soll, stueck } from '../src/gemeinsam/proben/halten.js';
 
@@ -17,9 +16,9 @@ const ruhig = (t) => { const { k, z } = t; laufe(k, 8); k.hungerAb = k.topfAb = 
 
 test('Halten: Es beginnt mit der Kartoffel in der Hand, und die der Braut platzt nach 7 Sekunden vor aller Augen', () => {
   for (let samen = 1; samen <= 12; samen++) for (const leute of [1, 2, 4]) {
-    const { k, z, e } = neu(leute, samen); assert.equal(Object.keys(z.gaeste).length, 11); assert.equal(new Set(Object.values(z.gaeste).map((g) => g.name)).size, 11, 'niemand steht zweimal da'); for (const s of Object.values(z.sp)) { assert.equal(preis(haende(s.hand)), 2); assert.equal(s.raum, 's'); assert.equal(bestesZiel(z, s, false) !== null || leute > 1, true); }
+    const { k, z, e } = neu(leute, samen); assert.equal(Object.keys(z.gaeste).length, 11); assert.equal(new Set(Object.values(z.gaeste).map((g) => g.name)).size, 11, 'niemand steht zweimal da'); for (const s of Object.values(z.sp)) { assert.equal(preis(haende(s.hand)), 2); assert.equal(s.raum, 's'); assert.ok(Object.values(z.gaeste).some((g) => frei(g) && weit(g, s) < 2.6), 'ein paar Schritte, und jemand hält sie'); }
     for (const s of k.koeche) { const g = Object.values(z.gaeste).filter(frei).sort((a, b) => weit(a, s) - weit(b, s))[0]; an(s, g, 0.95); if (samen % 2) tun(k, s.id, g, 'geben'); }
-    laufe(k, 6.9); assert.equal(e('geplatzt').length, 0); laufe(k, 0.3); assert.equal(e('geplatzt').length, 1); const p = e('geplatzt')[0]; assert.ok(p.erster && p.n >= 6 && p.wen.length >= 1); assert.ok(p.z > -2.4 && Math.abs(p.x) < 2.5, `mitten im Zelt: ${p.x}, ${p.z}`); assert.ok(k.koeche.every((s) => !s.schaum), 'den ersten sehen alle');
+    laufe(k, 6.9); assert.equal(e('geplatzt').length, 0); laufe(k, 0.3); assert.equal(e('geplatzt').length, 1); const p = e('geplatzt')[0]; assert.ok(p.erster && p.n >= 6 && p.wen.length >= 1); assert.ok(p.z > -2.4 && Math.abs(p.x) < 2.5, `mitten im Zelt: ${p.x}, ${p.z}`); assert.ok(k.koeche.every((s) => !s.stock), 'den ersten sehen alle');
     laufe(k, 1.4); assert.ok(e('sagt').some((m) => m.text === SAGT.ersterKnall[0])); assert.equal(e('sagt').filter((m) => m.um > 6 && m.um < 8).length, 0, 'davor und danach ist es still');
   }
 });

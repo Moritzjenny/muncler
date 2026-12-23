@@ -13,12 +13,12 @@ export const H = {
   start: 1, braut: 5, knall: 7,      // durch so viele Hände gingen die Kartoffeln der Köche und die der Braut schon. Die der Braut platzt immer bei 0:07: So hat jeder das ganze Spiel einmal gesehen
   mehr: [60, 120, 180], wieder: 3,      // Kartoffeln: so viele wie Köche plus eine, und dann je eine dazu. Gegessenes und Geplatztes liegt so viel später wieder im Topf
   topf: { ab: 4, klappert: 0.5, pause: 0.8, flug: [0.5, 0.085] },      // der Topf wirft von selbst: zuerst klappert der Deckel, dann fliegt sie so lange (fest und je Meter)
-  schaut: 0.5, schnitt: [3.2, 0.86, 0.8], dreht: 0.45,      // so lange schaut ein Gast sie an, so lange dauert sein Schnitt (erste Hand, Faktor je Hand, mindestens); so lange dreht sich die Braut um, bevor sie wirft
+  schaut: 0.5, schnitt: [3.2, 0.86, 0.8], schritt: [1.75, 1.4], dreht: 0.45,      // so lange schaut ein Gast sie an, so lange dauert sein Schnitt (erste Hand, Faktor je Hand, mindestens); so lange dreht sich die Braut um, bevor sie wirft
   tempo: [1.3, 0.1, 2.2], heim: 0.7, nah: 0.75, fern: [0, 0, 0.5, 0.8, 1.1], eigen: 1,      // so schnell geht er zum Nächsten (fest, je Hand, höchstens), ohne Kartoffel zurück an seinen Platz, so nah übergibt er. Köche (je nachdem, wie viele es sind) sowie Braut und Toni gelten als so viel weiter weg
   pfeift: 6, hoechst: 10, gefahr: 0.05,      // ab so vielen Händen pfeift sie und platzt mit 5, 10, 15 … Prozent je Sekunde, bei so vielen sofort
-  weit: 1.7, weitFoto: 0.7, stock: 30, schaum: 2.5, trocknet: 20,      // so weit spritzt sie (alle zusammen fürs Foto weniger: Dort soll nicht jeder gleich aussehen), so lange sieht man es einem Gast an, so lange sieht ein Koch nichts, so lange ist das Parkett rutschig
+  weit: 1.7, weitFoto: 0.7, stock: 30, stockKoch: 8, trocknet: 20,      // so weit spritzt sie (alle zusammen fürs Foto weniger: Dort soll nicht jeder gleich aussehen), so lange sieht man es einem Gast an und so lange einem Koch, so lange ist das Parkett rutschig
   heiss: 1.5, schwer: 0.3,      // eine pfeifende hält ein Koch höchstens so lange und kommt damit kaum vom Fleck
-  hungerAb: 10, hunger: [0, 14, 10, 8, 7], hungrige: 2, isst: 2.2,      // ab dann bekommt je nach Zahl der Köche alle so viele Sekunden jemand Hunger, höchstens so viele zugleich
+  hungerAb: 11.5, hunger: [0, 14, 10, 8, 7], hungrige: 2, isst: 2.2,      // ab dann bekommt je nach Zahl der Köche alle so viele Sekunden jemand Hunger, höchstens so viele zugleich
   hebt: 1.5, holt: 1.6, liegt: 1.4, rutscht: 0.33, davon: 2.4,      // so lange liegt eine am Boden, bis sie jemand holt und wie schnell; so lange liegt ein Ausgerutschter, und so weit fliegt ihm seine davon
   zielt: { weit: 4, winkel: 0.62, hunger: 0.35 }, reicht: 2.2,      // Würfe finden freie Hände, die so nah und so nah an der Blickrichtung sind, Hungrige zuerst
   toni: 120, tuba: 1.2, schuss: [8.75, 2],      // dann kommt Tuba-Toni; so lange steckt sie in der Tuba, so schnell kommt sie heraus (nach vorn, nach oben)
@@ -71,9 +71,9 @@ const ZEILEN = [
 const leute = ([figur, name]) => ({ figur, name, zeichen: name[0] }), HAUS = [...HOCHZEIT.gaeste, ...HOCHZEIT.daten.FEST.leute.map(leute)], BRAUT = HAUS.find((g) => g.figur === 'braut'), KELLER = HAUS.find((g) => g.figur === 'hochzeitsfotografin'), TONI = leute(['tubist', 'Tuba-Toni']);
 const FAMILIE = HAUS.filter((g) => ![BRAUT, KELLER].includes(g) && g.figur !== 'saengerin');      // wer aufs Hochzeitsfoto gehört, ist immer dabei; dazu kommen ausgeloste Bekannte
 const BEKANNTE = [HAUS.find((g) => g.figur === 'saengerin'), ...[['bauer', 'Bauer Chrigel'], ['jasserin', 'Trumpf-Rösli'], ['baron', 'Baron von Schmatz'], ['madame', 'Madame Pomponette'], ['tante', 'Tante Adelheid'], ['direktor', 'Herr Direktor Klunker'], ['graefin', 'Gräfin Trüffel']].map(leute)];
-const TOPF = { x: 0, z: -0.4 }, BOGEN = [0, -3.2], TUER = [3.5, 3.2], VORNE = [0, 2.9], ANFANG = [[-1.1, 1.2], [1.1, 1.2], [-2.1, 1.2], [2.1, 1.2]];      // der Tortenwagen mit dem Topf, der Rosenbogen (dort kommt Toni herein), die Schwingtür (dort die Fotografin), wo sie steht und wo die Köche beginnen
+const TOPF = { x: 0, z: -0.4 }, BOGEN = [1.25, -2.95], TONI_AN = [2.3, -0.5], TUER = [3.5, 3.2], VORNE = [0, 2.9], ANFANG = [[-0.62, 1.62], [0.62, 1.62], [-1.65, 1.35], [1.65, 1.35]];      // der Tortenwagen mit dem Topf, neben dem Rosenbogen kommt Toni herein und geht nach vorne, die Schwingtür (dort die Fotografin), wo sie steht und wo die Köche beginnen
 const STEHEN = [-1, 1].flatMap((v) => [[1.45, -0.1], [0.9, -1.7], [2.3, -2.9], [3.1, -0.9], [3.15, 0.6]].map(([x, z]) => [x * v, z]));      // die beiden vorderen etwas aussen: Sonst verdecken sie den Köchen den ersten Knall
-const PAAR = [[-0.72, -0.3], [0.72, -0.3]], KINDER = [[-0.36, 0.5], [0.36, 0.5]], REIHEN = [-1, 1].flatMap((v) => [[1.34, -0.1], [1.92, 0.25], [0.42, -1.15], [1.08, -0.98], [1.72, -0.62]].map(([x, z]) => [x * v, z]));      // fürs Foto: das Brautpaar neben dem Topf, die Kinder davor, die andern aussen und dahinter
+const PAAR = [[-0.38, 0.4], [0.38, 0.4]], KINDER = [[-1.02, 0.8], [1.02, 0.8]], REIHEN = [[0, -1.25], ...[-1, 1].flatMap((v) => [[1.05, -0.08], [1.68, 0.25], [1.05, -1.2], [1.85, -0.75]].map(([x, z]) => [x * v, z]))];      // fürs Foto: das Brautpaar vor dem Topf, die Kinder daneben, die andern aussen und dahinter
 
 // ---------- Kartoffeln ----------
 const R3 = (x) => Math.round(x * 1000) / 1000, weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), raster = (x) => Math.round(x / 0.6) * 0.6, dreh = (von, nach) => Math.atan2(Math.sin(nach - von), Math.cos(nach - von)), hin = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
@@ -99,7 +99,7 @@ export const soll = (k) => k.kartoffeln + H.mehr.filter((t) => k.z.t >= t).lengt
 function weg(k, p) {
   if (p.g) { p.g.haelt = null; p.g.tut = 'frei'; neu(k, p.g); } if (p.s) { p.s.hand = null; k.neu('sp/' + p.s.id); } if (p.b) { delete k.z.boden[p.b.id]; k.neu('boden/' + p.b.id); }
   if (p.f) { p.f.weg = true; k.fluege = k.fluege.filter((f) => f !== p.f); }      // sofort hinaus: fliegen schaut erst am Schluss, wer weg ist, und bis dahin finge sie noch jemand
-  k.zurueck.push(k.z.t + H.wieder);
+  k.zurueck.push(k.z.t + (k.z.halten.platzt ? 1 : 2) * H.wieder);      // nach dem ersten Knall kommt eine Weile nichts: Den Satz danach soll man hören
 }
 /** Eine Kartoffel fliegt in T Sekunden nach (x, z), ohne dass ein Koch sie geworfen hat. von: wer sie nicht gleich wieder fangen darf */
 function flug(k, d, von, x, z, T, mehr = {}) { const y = mehr.y ?? 1, f = { id: k.id(), ding: d, raum: 's', x: R3(von.x), y, z: R3(von.z), vx: (x - von.x) / T, vy: (1 - y + 4.9 * T * T) / T, vz: (z - von.z) / T, von: mehr.von ?? null, vonGast: mehr.vonGast ?? null, t: 0, ...mehr.v }; k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, wer: null }); return f; }
@@ -125,25 +125,37 @@ export function nimmt(k, g, d, von, wie = 'gegeben') {
     const fr = preis(n); z.geld += fr; k.neu('geld'); g.hunger = 0; g.tut = 'isst'; g.seit = R3(t); g.bis = R3(t + H.isst); k.zurueck.push(t + H.wieder); S.satt++; if (n > S.teuerste) S.teuerste = n; k.neu('halten'); neu(k, g);
     k.ereignis('verkauft', { g: g.id, n, geld: fr, wer: koch?.id || null, wie }); sprich(k, g, n >= H.pfeift ? 'heiss' : n > 2 ? 'gut' : 'billig', { muss: true, n, zeit: 2.6 }); if (koch) sprich(k, koch, 'verkaufen'); return;
   }
-  const st = stueck(d); let bis = t + H.schaut + Math.max(H.schnitt[2], H.schnitt[0] * H.schnitt[1] ** n); if (st.knall && bis > st.knall - 0.9) bis = st.knall;      // der erste Knall kommt genau mit dem Schnitt
-  g.haelt = d; g.von = von; g.tut = 'schneidet'; g.seit = R3(t); g.bis = R3(bis); neu(k, g); if (wie === 'anfang') return; k.ereignis('gehalten', { g: g.id, n, von, wie });
+  g.haelt = d; g.von = von; schneiden(k, g, t); if (wie === 'anfang') return; k.ereignis('gehalten', { g: g.id, n, von, wie });
   if (wie === 'boden') sprich(k, g, 'hebt'); else if (g.eigen !== 'toni' && n < H.pfeift) sprich(k, g, koch || k.r() < 0.6 ? 'nimmt' : 'schneidet');
 }
+/** Der Schnitt mit der Handkante: je mehr Hände, desto eiliger. Der erste Knall kommt genau mit dem Schnitt */
+function schneiden(k, g, t) { const st = stueck(g.haelt); let bis = t + H.schaut + Math.max(H.schnitt[2], H.schnitt[0] * H.schnitt[1] ** st.haende); if (st.knall && bis > st.knall - 0.9) bis = st.knall; g.tut = 'schneidet'; g.seit = R3(t); g.bis = R3(bis); neu(k, g); }
 function platzt(k, p, foto) {
   const z = k.z, { x, z: zz } = p.o, n = haende(p.d), t = z.t, S = z.halten, r = foto ? H.weitFoto : H.weit, erster = !S.platzt && !foto, wen = gaeste(k).filter((g) => g.eigen !== 'foto' && weit(g, p.o) < r), koeche = erster ? [] : k.koeche.filter((s) => s.raum === 's' && weit(s, p.o) < r), wo = p.g ? 'gast' : p.s ? 'koch' : p.f ? 'flug' : 'boden';
-  for (const g of wen) { g.stock = R3(t + H.stock); neu(k, g); } for (const s of koeche) { s.schaum = R3(t + H.schaum); k.neu('sp/' + s.id); } weg(k, p); k.ereignis('geplatzt', { x: R3(x), z: R3(zz), n, wen: [...wen, ...koeche].map((o) => o.id), wo, bei: (p.g || p.s)?.id || null, erster, foto: !!foto }); if (foto) return;
+  for (const g of wen) { g.stock = R3(t + H.stock); neu(k, g); } for (const s of koeche) { s.stock = R3(t + H.stockKoch); k.neu('sp/' + s.id); } weg(k, p); k.ereignis('geplatzt', { x: R3(x), z: R3(zz), n, wen: [...wen, ...koeche].map((o) => o.id), wo, bei: (p.g || p.s)?.id || null, erster, foto: !!foto }); if (foto) return;
   S.platzt++; k.neu('halten'); k.pfuetze('s', x, zz, 'brei'); for (const q of Object.values(z.pfuetzen)) q.bis ??= R3(t + H.trocknet);
   const nah = (g) => Math.min(...k.koeche.map((s) => weit(s, g))); spaeter(k, erster ? 1.1 : 0.7, () => { const o = wen.filter((g) => z.gaeste[g.id] && !(g.liegt > 0)).sort((a, b) => nah(a) - nah(b))[0]; if (o) sprich(k, o, erster ? 'ersterKnall' : o.eigen === 'braut' ? 'brautVoll' : 'voll', { muss: erster, zeit: erster ? 3 : 2.3 }); });      // Zuerst ist es einen Augenblick still. Dann redet, wer den Köchen am nächsten steht
 }
 
 // ---------- Die Gäste ----------
+/** Wo im Zelt man überall hinkommt, in Feldern von 20 Zentimetern: Hinter ein paar Tische kommt niemand. Einmal gerechnet, es ändert sich nie */
+const FELD = 0.2; let KARTE = null;
+function karte() {
+  if (KARTE) return KARTE; const w = RAUM.s, nx = Math.floor((w.x1 - w.x0) / FELD) + 1, nz = Math.floor((w.z1 - w.z0) / FELD) + 1, da = new Uint8Array(nx * nz), feld = (x, z) => [Math.round((x - w.x0) / FELD), Math.round((z - w.z0) / FELD)], l = [feld(0, 1)]; da[l[0][1] * nx + l[0][0]] = 1;
+  for (let i = 0; i < l.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = l[i][0] + a, Z = l[i][1] + b; if (X < 0 || Z < 0 || X >= nx || Z >= nz || da[Z * nx + X]) continue; const x = w.x0 + X * FELD, z = w.z0 + Z * FELD, q = freihalten('s', { x, z }, 0.23); if (Math.hypot(q.x - x, q.z - z) > 1e-3) continue; da[Z * nx + X] = 1; l.push([X, Z]); }
+  return (KARTE = { da, nx, nz, feld, l, w });
+}
+const begehbar = (x, z, rund = 0) => { const K = karte(), [a, b] = K.feld(x, z); for (let i = -rund; i <= rund; i++) for (let j = -rund; j <= rund; j++) { const X = a + i, Z = b + j; if (X >= 0 && Z >= 0 && X < K.nx && Z < K.nz && K.da[Z * K.nx + X]) return true; } return false; };      // rund: auch ein Feld daneben genügt
+/** Der nächste Ort, an den man kommt */
+function erreichbar(x, z) { if (begehbar(x, z)) return { x, z }; const K = karte(); let best = null; for (const [a, b] of K.l) { const X = K.w.x0 + a * FELD, Z = K.w.z0 + b * FELD, d = Math.hypot(X - x, Z - z); if (!best || d < best.d) best = { d, x: X, z: Z }; } return { x: best.x, z: best.z }; }
 /** Ein Schritt auf das Ziel zu, um Möbel und Leute herum. Gibt zurück, wie weit es noch ist */
 function geh(k, g, ziel, v, dt) {
   const d = weit(g, ziel); if (d < 0.03) { g.g = 0; return d; } const m = Math.min(v * dt, d); let dx = ziel.x - g.x, dz = ziel.z - g.z; const vx = (dx / d) * Math.min(0.25, d), vz = (dz / d) * Math.min(0.25, d), p = freihalten('s', { x: g.x + vx, z: g.z + vz }, 0.2);
   if (Math.hypot(p.x - g.x - vx, p.z - g.z - vz) > 0.02) [dx, dz] = wegweiser('s', g, freihalten('s', { x: raster(ziel.x), z: raster(ziel.z) }, 0.2));      // nur wenn etwas im Weg steht: Der Wegweiser merkt sich je Ziel ein ganzes Feld, darum das grobe Raster
   const l = Math.hypot(dx, dz) || 1, q = { x: g.x + (dx / l) * m, z: g.z + (dz / l) * m };
-  for (const o of gaeste(k)) { if (o === g || o.traeger || o.liegt > 0) continue; const a = q.x - o.x, b = q.z - o.z, e = Math.hypot(a, b); if (e > 0.44 || e < 1e-3 || a * dx + b * dz > 0) continue; const s = (dx * b - dz * a >= 0 ? 1 : -1) * m * 0.8, r = Math.min(0.44 - e, m * 0.6); q.x += (a / e) * r - (b / e) * s; q.z += (b / e) * r + (a / e) * s; }      // niemand geht mitten durch den andern: Man drängt sich an ihm vorbei. Immer weniger, als man vorwärts geht, sonst stecken zwei fest
-  freihalten('s', q, 0.2); g.x = R3(q.x); g.z = R3(q.z); g.w = R3(Math.atan2(dx, dz)); g.g = 1; return weit(g, ziel);
+  for (const o of gaeste(k)) { if (o === g || o.traeger || o.liegt > 0) continue; const a = q.x - o.x, b = q.z - o.z, e = Math.hypot(a, b); if (e > 0.44 || e < 1e-3 || a * dx + b * dz > 0) continue; const s = (dx * b - dz * a >= 0 ? -1 : 1) * m * 0.8, r = Math.min(0.44 - e, m * 0.6); q.x += (a / e) * r - (b / e) * s; q.z += (b / e) * r + (a / e) * s; if (o.eigen === 'foto') continue; const u = freihalten('s', { x: o.x - (a / e) * m * 0.55, z: o.z - (b / e) * m * 0.55 }, 0.2); if (begehbar(u.x, u.z)) { o.x = R3(u.x); o.z = R3(u.z); } }      // niemand geht mitten durch den andern: Man drängt sich vorbei und schiebt ihn dabei ein wenig zur Seite. Immer weniger, als man vorwärts geht, sonst stecken zwei fest
+  if (!begehbar(g.x, g.z, 1)) { const o = erreichbar(g.x, g.z), e = weit(g, o) || 1; q.x = g.x + ((o.x - g.x) / e) * Math.min(m, e); q.z = g.z + ((o.z - g.z) / e) * Math.min(m, e); } else freihalten('s', q, 0.2);      // wen es hinter die Tische verschlägt, der steigt darüber
+  g.x = R3(q.x); g.z = R3(q.z); g.w = R3(Math.atan2(dx, dz)); g.g = 1; return weit(g, ziel);
 }
 const schau = (g, ziel, dt) => { const d = dreh(g.w, hin(g, ziel)); g.w = R3(g.w + Math.max(-4 * dt, Math.min(4 * dt, d))); };
 function gast(k, wer, x, z, eigen = null) { const id = k.id(), g = { id, name: wer.name, figur: wer.figur, zeichen: wer.zeichen, raum: 's', x, z, w: 0, g: 0, geduld: 1, geduldMax: 1, zustand: 'halt', tempo: 1, liegt: 0, tut: 'frei', haelt: null, von: null, seit: 0, bis: 0, hunger: 0, stock: 0, eigen, platz: [x, z] }; k.z.gaeste[id] = g; neu(k, g); return g; }      // zustand: Damit weiss die gewöhnliche Küche nichts anzufangen, und so soll es sein
@@ -155,12 +167,18 @@ function gastSchritt(k, g, dt) {
   if (g.tut === 'isst') { if (t >= g.bis) { g.tut = 'frei'; neu(k, g); } return; }
   if (!g.haelt) return ohne(k, g, dt); const st = stueck(g.haelt);
   if (g.tut === 'schneidet') {
-    if (g.von && t < g.seit + H.schaut) { const o = z.gaeste[g.von] || z.sp[g.von]; if (o) schau(g, o, dt); } if (t < g.bis) return; st.haende++; g.seit = R3(t); k.ereignis('handschnitt', { g: g.id, n: st.haende });
+    const s = z.sp[g.von]; if (s && t < g.seit + H.schaut && weit(g, s) < H.schritt[0]) { const w = hin(s, g), q = freihalten('s', { x: g.x + Math.sin(w) * H.schritt[1] * dt, z: g.z + Math.cos(w) * H.schritt[1] * dt }, 0.2); g.x = R3(q.x); g.z = R3(q.z); g.g = 1; }      // Von einem Koch nimmt er sie mit einem Schritt zurück: So sieht der, was er damit macht
+    const o = t < g.seit + H.schaut && (z.gaeste[g.von] || z.sp[g.von]) || k.koeche.slice().sort((a, b) => weit(a, g) - weit(b, g))[0]; if (o) schau(g, o, dt); if (t < g.bis) return;      // zuerst ein Blick zu dem, von dem er sie hat, dann zu den Köchen: Sie sollen sehen, wie gut er das kann
+    st.haende++; g.seit = R3(t); k.ereignis('handschnitt', { g: g.id, n: st.haende });
     if (g.eigen === 'braut') { const da = gaeste(k).filter((o) => o !== g && frei(o) && !o.eigen).sort((a, b) => weit(a, g) - weit(b, g)), l = [...da, ...k.koeche.filter(kochFrei)].filter((o) => weit(o, g) > 1.2 && weit(o, g) < 5), o = st.knall ? da[0] : l.length ? k.wahl(l) : null; g.tut = 'wirft'; g.wen = o?.id || null; g.w = R3(hin(o || { x: 0, z: 1 }, g)); g.bis = R3(t + H.dreht); sprich(k, g, st.knall ? 'ersterWurf' : 'braut', { muss: !!st.knall }); }      // Sie dreht dem Ziel den Rücken zu
     else if (g.eigen === 'toni') { g.tut = 'tuba'; g.bis = R3(t + H.tuba); k.ereignis('tuba', { g: g.id }); sprich(k, g, 'tuba', { muss: true }); } else g.tut = 'sucht'; neu(k, g); return;
   }
+  if (g.tut === 'kommt') { if (geh(k, g, { x: g.platz[0], z: g.platz[1] }, 1.2, dt) < 0.1 || t > g.bis) schneiden(k, g, t); return; }
   if (g.tut === 'wirft') { if (t < g.bis) return; const d = g.haelt, o = z.gaeste[g.wen] || z.sp[g.wen] || { x: 0, z: 1 }; g.haelt = null; g.tut = 'frei'; neu(k, g); flug(k, d, g, o.x, o.z, 0.5 + weit(o, g) * 0.085, { y: 1.3, vonGast: g.id }); k.ereignis('brautwurf', { g: g.id }); return; }
-  if (g.tut === 'tuba') { const s = k.koeche.slice().sort((a, b) => weit(a, g) - weit(b, g))[0]; if (s) schau(g, s, dt); if (t < g.bis) return; const d = g.haelt; g.haelt = null; g.tut = 'frei'; neu(k, g); flug(k, d, { x: g.x + Math.sin(g.w) * 0.3, z: g.z + Math.cos(g.w) * 0.3 }, 0, 0, 1, { vonGast: g.id, v: { vx: Math.sin(g.w) * H.schuss[0], vz: Math.cos(g.w) * H.schuss[0], vy: H.schuss[1] } }); k.ereignis('tubaschuss', { g: g.id }); return; }
+  if (g.tut === 'tuba') {      // Der Trichter sitzt an seiner Seite und zeigt auf den nächsten Koch
+    const o = k.koeche.slice().sort((a, b) => weit(a, g) - weit(b, g))[0]; if (o) schau(g, o, dt); if (t < g.bis) return; const d = g.haelt, s = Math.sin(g.w), c = Math.cos(g.w), von = { x: g.x + s * 0.35 - c * 0.42, z: g.z + c * 0.35 + s * 0.42 }, w = o && weit(o, g) > 1.2 ? hin(von, o) : g.w;
+    g.haelt = null; g.tut = 'frei'; neu(k, g); flug(k, d, von, 0, 0, 1, { y: 0.95, vonGast: g.id, v: { vx: Math.sin(w) * H.schuss[0], vz: Math.cos(w) * H.schuss[0], vy: H.schuss[1] } }); k.ereignis('tubaschuss', { g: g.id }); return;
+  }
   // Sucht die nächsten freien Hände, nur nicht die, aus denen er sie hat
   const wen = [...gaeste(k).filter((o) => o !== g && o.id !== g.von && frei(o) && !o.hunger).map((o) => [weit(o, g) + (o.eigen ? H.eigen : 0), o]), ...k.koeche.filter((s) => s.id !== g.von && kochFrei(s)).map((s) => [weit(s, g) + H.fern[Math.min(4, k.leute)], s, true])].sort((a, b) => a[0] - b[0])[0]; if (!wen) return;
   const n = st.haende, hungrig = gaeste(k).find((o) => o.hunger && weit(o, g) < 1.4); if (hungrig && st.vorbei !== g.id) { st.vorbei = g.id; sprich(k, g, 'vorbei', { muss: !k.vorbei }); k.vorbei = true; }      // an einem Hungrigen geht er damit vorbei: Der würde sie ja essen
@@ -209,8 +227,8 @@ function aufstellen(k) {
 }
 function auftritte(k) {
   const z = k.z, t = z.t, S = z.halten;
-  if (!k.toni && t >= H.toni) { k.toni = true; const g = gast(k, TONI, ...BOGEN, 'toni'); g.platz = [1.4, -2.6]; k.ereignis('auftritt', { g: g.id }); nimmt(k, g, kartoffel(k, 1), null); sprich(k, g, 'toniKommt', { muss: true, zeit: 3 }); }
-  if (!S.foto && t >= H.foto) { S.foto = 1; k.neu('halten'); const g = gast(k, KELLER, ...TUER, 'foto'); k.ereignis('tuer', { raum: 's', wucht: 1 }); k.ereignis('auftritt', { g: g.id }); aufstellen(k); spaeter(k, 2.5, () => sprich(k, g, 'fotoKommt', { muss: true, zeit: 3.5 })); spaeter(k, 12, () => sprich(k, g, 'fotoBald', { muss: true })); }
+  if (!k.toni && t >= H.toni) { k.toni = true; const g = gast(k, TONI, ...BOGEN, 'toni'); g.platz = TONI_AN; g.tut = 'kommt'; g.bis = R3(t + 5); k.ereignis('auftritt', { g: g.id, art: 'toni', x: g.x, z: g.z }); g.haelt = kartoffel(k, 1); sprich(k, g, 'toniKommt', { muss: true, zeit: 3 }); }
+  if (!S.foto && t >= H.foto) { S.foto = 1; k.neu('halten'); const g = gast(k, KELLER, ...TUER, 'foto'); k.ereignis('tuer', { raum: 's', wucht: 1 }); k.ereignis('auftritt', { g: g.id, art: 'foto', x: g.x, z: g.z }); aufstellen(k); spaeter(k, 2.5, () => sprich(k, g, 'fotoKommt', { muss: true, zeit: 3.5 })); spaeter(k, 12, () => sprich(k, g, 'fotoBald', { muss: true })); }
   if (S.foto === 1 && t >= H.still) { S.foto = 2; k.neu('halten'); const g = gaeste(k).find((o) => o.eigen === 'foto'); if (g) sprich(k, g, 'fotoJetzt', { muss: true, zeit: 3 }); k.ereignis('stillhalten', {}); }
   if (S.foto === 2 && t >= H.ende) { for (const p of alle(k)) platzt(k, p, true); k.zurueck = []; S.imTopf = 0; const l = gaeste(k).filter((g) => g.eigen !== 'foto'); S.foto = 3; S.voll = l.filter((g) => g.stock > t).length; S.von = l.length; k.neu('halten'); k.ereignis('gruppenbild', {}); }
   if (S.foto === 3 && t >= H.ende + H.bild) k.beenden(false);
@@ -241,12 +259,13 @@ export const HALTEN = versuch(HOCHZEIT, {
   umbau: { HINDERNISSE: { ...HOCHZEIT.plan.HINDERNISSE, s: { eckig: [], rund: [...HOCHZEIT.plan.HINDERNISSE.s.rund, [TOPF.x, TOPF.z, 0.35]] } } },
   regeln: { sterne: false }, daten: { FEST: null, ABEND: { ...HOCHZEIT.daten.ABEND, dauer: H.ende }, SAALWURF: { treff: 0.55 } },
   haken: {
+    aufBoden(alt, raum, x, z, ding) { const p = raum === 's' && stueck(ding) ? erreichbar(x, z) : { x, z }; return alt(raum, p.x, p.z, ding); },      // hinter den Tischen läge sie bis zum Schluss: Sie rollt hervor
     aufraeumen(alt) {
       alt(); const k = this, z = k.z, S = (z.halten = { imTopf: 0, platzt: 0, teuerste: 0, satt: 0, foto: 0 }); z.torte = z.fest = null; z.t = 0;      // von einer richtigen Hochzeit vorher bleibt nichts übrig
       Object.assign(k, { zurueck: [], mehr: 0, toni: false, topfAb: H.topf.ab, klappert: false, hungerAb: H.hungerAb, spaeter: [], mund: [], beutel: {}, vorbei: false, kartoffeln: k.leute + 1 });
       const los = (l) => l.map((x) => [k.r(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), wer = los([...FAMILIE, ...los(BEKANNTE).slice(0, STEHEN.length - FAMILIE.length)]); STEHEN.forEach(([x, zz], i) => gast(k, wer[i], x, zz));
       const b = gast(k, BRAUT, 0, -2.9, 'braut'), d = kartoffel(k, H.braut); stueck(d).knall = H.knall; nimmt(k, b, d, null, 'anfang');
-      k.koeche.forEach((s, i) => Object.assign(s, { raum: 's', x: ANFANG[i][0], z: ANFANG[i][1], w: Math.PI, hand: kartoffel(k, H.start), heissVon: null, leerSeit: 0, gab: false }));
+      k.koeche.forEach((s, i) => Object.assign(s, { raum: 's', x: ANFANG[i][0], z: ANFANG[i][1], w: R3(hin({ x: ANFANG[i][0], z: ANFANG[i][1] }, TOPF)), hand: kartoffel(k, H.start), heissVon: null, leerSeit: 0, gab: false, stock: 0 }));
     },
     gaesteSchritt(alt, dt) { spiel(this, dt); },
     aktionen: (z, sp, id) => moeglich(z, sp, id),
@@ -258,7 +277,7 @@ export const HALTEN = versuch(HOCHZEIT, {
     },
     bWurf(alt, s, m) {
       const vorher = this.fluege.length; alt(s, m); const f = this.fluege[vorher]; if (!f || !stueck(f.ding)) return; const b = gemeint(this, s, m.w); if (!b) return;
-      const T = 0.42 + b.d * 0.085; f.vx = R3((b.o.x - f.x) / T); f.vz = R3((b.o.z - f.z) / T); f.vy = R3((1.05 - f.y + 4.9 * T * T) / T); this.ereignis('gezielt', { f: f.id, vx: f.vx, vy: f.vy, vz: f.vz }); if (b.o.farbe !== undefined) sprich(this, s, 'zuwerfen', { zeit: 1.6 });
+      const T = 0.42 + b.d * 0.085; f.vx = R3((b.o.x - f.x) / T); f.vz = R3((b.o.z - f.z) / T); f.vy = R3((1.05 - f.y + 4.9 * T * T) / T); if (b.o.farbe !== undefined) sprich(this, s, 'zuwerfen', { zeit: 1.6 });
     },
     treffbar() { return this.z.halten.foto > 2 ? [] : gaeste(this).filter(frei); },
     gastGetroffen(alt, f, g) { if (!stueck(f.ding) || (f.vonGast === g.id && f.t < 0.6)) return; f.weg = true; nimmt(this, g, f.ding, f.von || f.vonGast, 'flug'); },      // ohne die Frist finge die Braut ihren eigenen Wurf
