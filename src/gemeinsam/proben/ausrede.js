@@ -315,6 +315,7 @@ const HAKEN = {
   schritt(alt, dt) {
     const z = this.z; this.arDt = dt; if (z.phase !== 'abend') return alt(dt); if (z.frage?.art === 'schluss') return schlussSchritt(this, dt);
     const A = this.ar; this.plan.ersatz.length = 0; if (!z.finale && (z.frage || A.folge || z.t > W.dauer - ZUG.vorwarnung - ZUG.dauer)) this.plan.zug = Math.max(this.plan.zug, z.t + 0.6);      // solange etwas offen ist, läutet kein neuer Zug: Sonst müsste die nächste Wahrheit auf ihn warten
+    if (z.finale) { const aus = z.finale + W.finale; if (z.t > aus - ZUG.vorwarnung - ZUG.dauer) this.plan.zug = 1e9; if (A.blas > aus - 1) A.blas = 1e9; }      // wenn Röbi fragt, ist es ganz still: kein Beben mehr und keine Pauke
     alt(dt); if (z.phase !== 'abend') return;
     if (A.spaeter.length) { const l = A.spaeter.filter((x) => z.t >= x.ab); A.spaeter = A.spaeter.filter((x) => z.t < x.ab); for (const x of l) x.tu(); }
     if (z.frage && z.t > z.frage.bis) antworten(this, null, null); if (A.folge && z.t >= A.folge.ab && bahnfrei(this)) wahrWerden(this);

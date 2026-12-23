@@ -29,7 +29,7 @@ const STIL = `body.ausrede #uhr,body.ausrede #zettel,body.ausrede #alarm{display
 #ausr .ausr-plus{position:absolute;left:0;top:0;margin:-1.2em 0 0 -1em;width:2em;text-align:center;font-size:1.5em;color:#fff4dc;-webkit-text-stroke:.16em #3a1a06;paint-order:stroke fill;opacity:0}#ausr .ausr-plus.zwei{font-size:2.7em;color:#ffd76a}#ausr .ausr-plus.da{animation:ausr-steigt .95s ease-out}
 #ausr .ausr-rest{position:absolute;left:50%;top:calc(6px + var(--oben,0px));transform:translateX(-50%);font-size:5.2em;line-height:1;color:#ff8a5a;-webkit-text-stroke:.09em #2a0f04;paint-order:stroke fill;animation:ausr-hops .3s}
 #ausr .ausr-ich{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);padding:.35em .9em .45em;font-size:1.1em;background:#fffaea;color:#1b1206;border:2px solid #cfa85f;border-radius:1em;box-shadow:0 3px 10px #0006}
-#ausr .ausr-stille{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 36%,#0c0502c8);opacity:0;transition:opacity .12s}#ausr.still .ausr-stille{opacity:1}#ausr.still .ausr-karte{top:17%;width:min(62vw,40em);font-size:1.16em}#ausr.still .ausr-zahl,#ausr.still .ausr-tafel{opacity:.35}
+body.ausr-still :is(#knoepfe,#tasten,#steuer,#hinweis,#meldungen,#visier,#wohin,#klickhin){visibility:hidden}#ausr .ausr-stille{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0000 36%,#0c0502c8);opacity:0;transition:opacity .12s}#ausr.still .ausr-stille{opacity:1}#ausr.still .ausr-karte{top:17%;width:min(62vw,40em);font-size:1.16em}#ausr.still .ausr-zahl,#ausr.still .ausr-tafel{opacity:.35}
 .ausr-blatt{columns:2;column-gap:20px;font-size:14.5px;line-height:1.22;text-align:left}.ausr-blatt p{margin:0 0 5px;break-inside:avoid}.ausr-blatt em{font-style:normal;color:#8a7448;white-space:nowrap}.ausr-blatt .ausr-schuld{column-span:all;margin:4px 0 0;padding-top:6px;border-top:1px solid #b9a67c;text-align:center;font-size:17px;color:#8e1c3c}
 @media (max-width:760px){.ausr-blatt{columns:1;font-size:13px}}
 @media (max-height:520px) and (min-aspect-ratio:1/1){#ausr .ausr-karte{width:min(54vw,36em)}#ausr .ausr-tafel{top:calc(10px + 6em + var(--oben,0px));font-size:.92em}body.ausrede #ansage{margin-left:42px}}
@@ -89,8 +89,8 @@ function tafel(z) {
 }
 
 // ---------- Stille für die letzte Frage ----------
-function erstarren() { if (L.still) return; L.still = true; kasten.classList.add('still'); welt.halt = true; const { ton } = welt.draht; if (ton.c) for (const k of ['k', 's']) ton.hin(ton.kanal[k].musik.gain, 0, 0.012); }
-function laufen() { if (!L?.still) return; L.still = false; kasten.classList.remove('still'); welt.halt = false; welt.draht.ton.setze(); }
+function erstarren() { if (L.still) return; L.still = true; kasten.classList.add('still'); document.body.classList.add('ausr-still'); welt.halt = true; const { ton } = welt.draht; if (ton.c) for (const k of ['k', 's']) ton.hin(ton.kanal[k].musik.gain, 0, 0.012); }
+function laufen() { if (!L?.still) return; L.still = false; kasten.classList.remove('still'); document.body.classList.remove('ausr-still'); welt.halt = false; welt.draht.ton.setze(); }
 
 /** Wo die Schilder hängen: an der Truhe, zwischen den Fritteusen, über den Tellern und vorne an der Theke (über der Durchreiche reden die Gäste). Von oben hängen sie tiefer, sonst verdecken sie den Gast dahinter */
 const stellen = (ich) => { const S = STATIONEN, [a, b] = PLAN.FRITTEUSEN, k = S.kartoffel, t = S.teller; return { pommes: ich ? [k.x, k.h + 0.72, k.z] : [k.x + 0.75, 0.3, k.z + 0.1], fritt: [(S[a].x + S[b].x) / 2, S[a].h + (ich ? 0.78 : 0.5), S[a].z], teller: ich ? [t.x, t.h + 0.92, t.z] : [t.x - 0.4, 0.55, t.z + 0.25], luke: [S.pass2.x - 0.36, 0.6, S.pass2.z] }; };
@@ -108,23 +108,31 @@ function stationen(w, z) {
 }
 function plus(g, n) { const f = welt.gaeste.get(g), p = f?.visible ? welt.schirm(f.position.x, f.position.y + (n > 1 ? 0.9 : 1.55), f.position.z) : null; if (!p) return; const e = K.plus[K.plusNr++ % K.plus.length]; e.textContent = '+' + n; e.className = 'ausr-plus' + (n > 1 ? ' zwei' : ''); e.style.transform = `translate(${p.x.toFixed(0)}px,${p.y.toFixed(0)}px)`; void e.offsetWidth; e.classList.add('da'); }
 
+/** Was aus einer Hand verschwindet, gibt die Grafikkarte wieder her. Sonst wechselt es dort selten, hier hundertmal in einer Runde: Jedes Stäbchen ist eine eigene Form */
+const HAENDE = new Map();
+function raeumen(w, bild) {
+  const sehen = (wer, hand, stand) => { let r = HAENDE.get(wer); if (!r) HAENDE.set(wer, (r = { stand: '', formen: [] })); r.bild = bild; if (r.stand === stand) return; r.stand = stand; for (const f of r.formen) f.dispose(); r.formen = []; hand.traverse((o) => { if (o.userData.schluessel) r.formen.push(o.geometry); }); };
+  if (w) { for (const f of w.figuren.values()) sehen(f, f.hand, f.handStand); for (const f of w.gaeste.values()) sehen(f, f.hand, f.handStand); sehen(w.handHalter, w.handHalter, w.handStand); } for (const [wer, r] of HAENDE) if (r.bild !== bild) { for (const f of r.formen) f.dispose(); HAENDE.delete(wer); }
+}
+
 export const AUSREDE = {
   einrichten(w, k, s) { welt = w; STELLEN = { ich: stellen(true), oben: stellen(false) }; drueben ??= PLAN.DURCH.gast; w.draht.ui.bild('m-zug');      // die Lokomotive auf der Ansage: jetzt fotografiert, nicht erst, wenn er kommt
     BILD.ausrPommes ||= `<img src="${tuete(w)}" alt="">`; anzeigen(); leeren(); kasten.hidden = false; document.body.classList.add('ausrede'); },
-  weg(w) { leeren(); if (kasten) kasten.hidden = true; document.body.classList.remove('ausrede'); if (w?.draht) { document.getElementById('ansage').hidden = true; w.draht.ui.altesMotto = null; } },
+  weg(w) { leeren(); raeumen(null, -1); if (kasten) kasten.hidden = true; document.body.classList.remove('ausrede'); if (w?.draht) { document.getElementById('ansage').hidden = true; w.draht.ui.altesMotto = null; } },
   starr: (stand) => !!L?.still || (stand.z?.phase === 'abend' && stand.z.frage?.art === 'schluss'),
   schritt(w, dt, z, t) {
     welt = w; zeit = t; spielzeit = z.t; const ui = w.draht.ui; PLAN.DURCH.gast = w.ichSicht ? 9 : drueben;      // durch die Luke sieht man in der Ich-Sicht den ganzen Raum, von oben nur, wer davorsteht
     if (L.motto !== z.motto) { L.motto = z.motto; ui.altesMotto = z.motto.map((x) => MOTTOS[x].name).join(' + '); }      // #motto ist hier verborgen: Sonst fotografierte die Oberfläche dafür mitten im Spiel ein Bild
-    for (const x of L.plan.filter((p) => t >= p.ab)) { L.plan.splice(L.plan.indexOf(x), 1); x.tu(); } if (L.still && z.phase !== 'abend' && t > (L.stillBis ||= t + 0.95)) laufen(); kasten.hidden = !(z.phase === 'abend' || L.still); if (z.phase !== 'abend') return;
+    for (const x of L.plan.filter((p) => t >= p.ab)) { L.plan.splice(L.plan.indexOf(x), 1); x.tu(); } if (L.still && z.phase !== 'abend' && t > (L.stillBis ||= t + 0.95)) laufen(); kasten.hidden = !(z.phase === 'abend' || L.still); if (z.phase !== 'abend') { if (L.taste && ui.frageTaste === L.taste) ui.frageTaste = null; return; }
     // Die Karte: Nach einem Krach bleibt es einen Augenblick still, dann fragt er
     const f = z.frage; if (f && f.n !== L.n) { L.n = f.n; L.seit = t; L.verzug = f.art === 'schluss' ? 0.5 : t - L.krachUm < 0.35 ? Math.min(0.55, (f.ab - z.t) * 0.45) : 0; if (f.art === 'schluss') erstarren(); }
     if (f && !L.offen && L.fertig !== f.n && t - L.seit >= L.verzug) auf(z, f); if (!f && L.offen && !L.gewaehlt) zu();
-    if (f && L.offen) { const vorher = z.t < f.ab, u = vorher ? (f.ab - z.t) / L.sperre : (f.bis - z.t) / Math.max(0.1, f.bis - f.ab); if (vorher !== L.zu) { L.zu = vorher; K.karte.classList.toggle('zu', vorher); K.karte.classList.toggle('auf', !vorher); if (!vorher) laut('ding', 0.8); } for (const e of K.zettel) e.lastChild.style.transform = `scaleX(${Math.max(0, Math.min(1, u)).toFixed(3)})`; ui.frageTaste = L.taste ||= (i) => waehlen(i); } else if (L.taste && ui.frageTaste === L.taste) ui.frageTaste = null;      // jedes Bild neu: Rufen löscht es
+    if (f && L.offen) { const vorher = z.t < f.ab, u = vorher ? (f.ab - z.t) / L.sperre : (f.bis - z.t) / Math.max(0.1, f.bis - f.ab); if (vorher !== L.zu) { L.zu = vorher; K.karte.classList.toggle('zu', vorher); K.karte.classList.toggle('auf', !vorher); if (!vorher) laut('ding', 0.8); } for (const e of K.zettel) e.lastChild.style.transform = `scaleX(${Math.max(0, Math.min(1, u)).toFixed(3)})`; if (!ui.offen) ui.frageTaste = L.taste ||= (i) => waehlen(i); }
+    if ((!L.offen || ui.offen) && L.taste && ui.frageTaste === L.taste) ui.frageTaste = null;      // die Tasten 1 und 2 gehören der Karte, solange kein Fenster offen ist (Menü, Rufen)
     if (L.ansageWeg) { L.ansageWeg = false; document.getElementById('ansage').hidden = true; } if (L.ichBis && t > L.ichBis) { L.ichBis = 0; K.ich.hidden = true; }
     if (z.geld !== L.geld) { L.geld = z.geld; K.n.textContent = z.geld; K.n.classList.remove('hops'); void K.n.offsetWidth; K.n.classList.add('hops'); } const F = z.finale, u = F ? 1 - (z.t - F) / W.finale : 1 - z.t / W.dauer; K.lauf.style.transform = `scaleX(${Math.max(0, Math.min(1, u)).toFixed(3)})`; K.zahl.classList.toggle('eilt', F > 0);
     const rest = F ? Math.ceil(F + W.finale - z.t) : 99, zeigt = rest <= 10 && rest > 0 && !f; if (rest !== L.rest) { L.rest = rest; if (zeigt) { K.rest.textContent = rest; K.rest.style.animation = 'none'; void K.rest.offsetWidth; K.rest.style.animation = ''; laut(rest === 10 ? 'wecker' : 'klopf', rest === 10 ? 0.7 : 0.6); } } if (K.rest.hidden === zeigt) K.rest.hidden = !zeigt;
-    tafel(z); if (!L.still) for (const [id, a] of w.gaeste) { const g = z.gaeste[id], hat = (g?.hat && (!z.finale || g.satt > z.t || g.zustand === 'geht') && g.hat) || null; if ((a.arHat || null) !== hat) { a.arHat = hat; w.inHand(a, hat); } }
+    tafel(z); if (!L.still) for (const [id, a] of w.gaeste) { const g = z.gaeste[id], hat = (g?.hat && (!z.finale || g.satt > z.t || g.zustand === 'geht') && g.hat) || null; if ((a.arHat || null) !== hat) { a.arHat = hat; w.inHand(a, hat); } } raeumen(w, t);
   },
   /** Was die Gäste tun, wenn es kracht, bebt, tuscht oder jemand schwindelt */
   haltung(g) {
