@@ -30,9 +30,9 @@ const taugt = (t) => t?.art === 'teller' && !t.dreckig && !t.tablett && t.teile?
 export function tank(z) { const T = z.tank; return !T ? 1 : T.an === null ? T.n : Math.min(1, T.n + Math.max(0, z.t - T.an) / zahlen(z).fuellt); }
 /** Hat er ihn in der Hand, und könnte er damit spritzen? */
 export const kannSpritzen = (z, s) => s?.hand?.art === 'loescher' && unfug(z) && !s.mini && !(s.liegt > 0) && !s.traeger && !s.fliegt && !(s.zwick > z.t);
-/** Für den Browser: «Schaum marsch!» zuvorderst, solange nichts Dringenderes an der Reihe ist: ein Feuer, oder der Haken, wenn er auch hinschaut (sonst hängt er ihn zurück, während neben der Tür der Kondukteur steht). ziel: was er sonst vor der Nase hätte (bestesZiel) */
-export function spritzKnopf(z, sp, ziel) {
-  const a = ziel?.aktionen[0]?.a, st = STATIONEN.loescher, vorHaken = () => (st.x - sp.x) * Math.sin(sp.w) + (st.z - sp.z) * Math.cos(sp.w) > 0.7 * weit(st, sp); if (!kannSpritzen(z, sp) || a === 'loeschen' || (a === 'zurueck' && vorHaken())) return ziel;
+/** Für den Browser: «Schaum marsch!» zuvorderst, solange nichts Dringenderes an der Reihe ist: ein Feuer, oder der Haken, wenn er auch hinschaut (sonst hängt er ihn zurück, während neben der Tür der Kondukteur steht). ziel: was er sonst vor der Nase hätte (bestesZiel). eben: Er hat ihn gerade erst genommen oder gerade noch gespritzt. Wer dann vor dem Haken noch einmal drückt, will Schaum sehen und ihn nicht zurückhängen */
+export function spritzKnopf(z, sp, ziel, eben = false) {
+  const a = ziel?.aktionen[0]?.a, st = STATIONEN.loescher, vorHaken = () => (st.x - sp.x) * Math.sin(sp.w) + (st.z - sp.z) * Math.cos(sp.w) > 0.7 * weit(st, sp); if (!kannSpritzen(z, sp) || a === 'loeschen' || (a === 'zurueck' && !eben && vorHaken())) return ziel;
   return { id: ziel?.id ?? '', aktionen: [A('spritzen', zahlen(z).knopf), ...(ziel?.aktionen || [])] };
 }
 /** Der Löscher, der gleich neben einem am Boden steht */
@@ -60,15 +60,17 @@ export function loescherTun(k, s, id, was) {
 // ---------- Wohin der Strahl geht ----------
 /** { t: 'spritzen', w, n }: Der Browser schickt das, solange die Taste gedrückt ist. w: Blickrichtung, n: Neigung (nur in der Ich-Sicht: Dort entscheidet das Fadenkreuz). aus: losgelassen. Liefert true, wenn die Nachricht hierher gehörte */
 export function loescherBefehl(k, s, m) {
-  if (m.t !== 'spritzen') return false; s.regt = k.uhr; if (m.aus) { aus(k, s); return true; } if (!kannSpritzen(k.z, s)) return true;
+  if (m.t !== 'spritzen') return false; s.regt = k.uhr; if (m.aus) { losgelassen(k, s); return true; } if (!kannSpritzen(k.z, s)) return true;
   const S = strahl(k, s); S.w = Number.isFinite(m.w) ? m.w : s.w; S.n = Number.isFinite(m.n) ? Math.max(-1.5, Math.min(1.4, m.n)) : null; S.fest = null; return true;
 }
-/** Der Strahl dieses Kochs, von jetzt an wieder eine Weile gültig. auf: was er trifft, seit: so lange schon, getan: darauf hat er schon gewirkt, gesicht: Wen er mit diesem Druck auf die Taste schon eingeschäumt hat */
-function strahl(k, s) { const S = (k.strahl[s.id] ||= { id: s.id, auf: '', seit: 0, getan: null, gesicht: null, takt: 0, pfff: -9 }); S.bis = k.uhr + zahlen(k.z).gilt; return S; }
+/** Der Strahl dieses Kochs, von jetzt an wieder eine Weile gültig. ab: seit dann, auf: was er trifft, seit: so lange schon, getan: darauf hat er schon gewirkt, gesicht: Wen er mit diesem Druck auf die Taste schon eingeschäumt hat */
+function strahl(k, s) { const S = (k.strahl[s.id] ||= { id: s.id, ab: k.uhr, auf: '', seit: 0, getan: null, gesicht: null, takt: 0, pfff: -9 }); S.bis = k.uhr + zahlen(k.z).gilt; return S; }
 /** Der Knopf «Löschen» direkt vor dem Feuer: Er löscht selbst (kueche.js), hier geht es nur darum, dass alle den Strahl sehen */
 export function loeschStrahl(k, s, id) { const S = strahl(k, s); S.w = s.w; S.n = null; S.fest = 'f:' + id; }
 const zeigt = (k, s, was) => { if ((s.strahl ?? null) !== was) { s.strahl = was; k.neu('sp/' + s.id + '/strahl'); } };
 function aus(k, s) { if (!k.strahl[s.id]) return; delete k.strahl[s.id]; zeigt(k, s, null); k.neu('tank'); }
+/** Wer nur kurz tippt, bekommt trotzdem einen ganzen Spritzer: Sonst geschähe nichts, und der Knopf sähe kaputt aus */
+function losgelassen(k, s) { const S = k.strahl[s.id], bis = S ? S.ab + zahlen(k.z).kurz : 0; if (bis > k.uhr) S.bis = bis; else aus(k, s); }
 
 /** Ein Punkt in den Massen des Raums, in dem dieser Koch steht. In den andern Raum spritzt man nur durch die offene Durchreiche, und nur, wenn die Linie auch hindurchgeht. Sonst null */
 function hierher(raum, p, s) {
@@ -77,11 +79,12 @@ function hierher(raum, p, s) {
 }
 /** Wo sein Teller steht: an der Durchreiche auf dem Pass, sonst auf seinem Tisch */
 const platte = (g) => STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch];
-/** Alle Teller mit etwas darauf: am Pass, in einer Hand, vor einem Gast. neu und dann: unter welchem Pfad er im Zustand steht */
+/** Alle Teller mit etwas darauf: am Pass, in einer Hand (auch wenn der Koch eben die Verbindung verloren hat), vor einem Gast, in der Luft. neu und dann: unter welchem Pfad er im Zustand steht (null: Er fliegt gerade und steht nirgends) */
 function* alleTeller(k) {
   const z = k.z; for (const id of PLAN.PASS) { const p = z.gef[id]; if (p?.teller) yield { teller: p.teller, neu: 'gef/' + id, dann: '/teller', pass: id, wer: p.wer }; }
-  for (const s of k.koeche) if (s.hand?.art === 'teller') yield { teller: s.hand, neu: 'sp/' + s.id, dann: '/hand', koch: s };
+  for (const s of Object.values(z.sp)) if (s.hand?.art === 'teller') yield { teller: s.hand, neu: 'sp/' + s.id, dann: '/hand', koch: s };
   for (const g of Object.values(z.gaeste)) if (g.teller) yield { teller: g.teller, neu: 'gaeste/' + g.id, dann: '/teller', gast: g };
+  for (const f of k.fluege) if (f.ding?.art === 'teller') yield { teller: f.ding, neu: null };
 }
 const SITZT = ['bestellen', 'wartet', 'schaut', 'isst', 'stamm'], LAEUFT = ['kommt', 'ansteht', 'geht', 'zurKueche', 'inKueche', 'zurKasse', 'zumPlatz', 'zurueckgeben', 'polonaise'];
 /** Alles im Strahl, das Naheliegendste zuerst: [{ was, x, z, d, wert, und dazu feuer, koch, gast, teller oder hummer }] */
@@ -128,7 +131,7 @@ function spritzt(k, s, S, dt) {
   const takt = k.uhr - S.takt > 0.2; if (takt) S.takt = k.uhr; zeigt(k, s, ziel?.was || ''); if (ziel?.was !== S.auf) Object.assign(S, { auf: ziel?.was || '', seit: 0, getan: null }); S.seit += dt;
   for (const o of feuer) { const da = z.gef[o.feuer].feuer > 0 && k.feuerKleiner(o.feuer, s, dt); if (da) { k.neu('gef/' + o.feuer); k.ereignis('loescht', { z: o.feuer, wer: s.id, aus: true }); } else if (takt) nurDas(k, 'gef/' + o.feuer, '/feuer'); }
   if (!ziel || ziel.feuer) return; if (ziel.teller) return tellerSchaeumen(k, ziel, dt, takt);
-  if (S.seit < L.trifft || S.getan === ziel.was) return; S.getan = ziel.was;
+  if (S.seit < L.trifft || S.getan === ziel.was || (ziel.gast && nochNicht(z, ziel.gast))) return; S.getan = ziel.was;
   if (ziel.koch) kochSchaeumen(k, s, ziel.koch, S); else if (ziel.gast) { S.gesicht = ziel.gast.id; gastSchaeumen(k, s, ziel.gast); } else hummerNass(k, s);
 }
 /** Nur diese eine Zahl verschicken und nicht den ganzen Teller: Sie ändert sich ein paar Mal in der Sekunde. Geht das Ganze ohnehin mit, reicht das */
@@ -143,20 +146,24 @@ function kochSchaeumen(k, s, o, S) {
 /** Der Hummer am Boden: Er schüttelt sich und läuft weiter */
 function hummerNass(k, s) { const h = k.z.hummer, d = weit(h, s) || 1, p = freihalten(h.raum, { x: h.x + ((h.x - s.x) / d) * 0.35, z: h.z + ((h.z - s.z) / d) * 0.35 }, 0.16); if (h.raum === s.raum) Object.assign(h, { x: R3(p.x), z: R3(p.z) }); k.ereignis('krebsSchaum', { raum: h.raum }); }
 
+/** Jetzt gerade nützt es nichts, aber gleich: Er ist eben erst umgefallen, oder der Schaum rutscht, und er liest den Zettel. Wer draufhält, trifft ihn, sobald es geht */
+const nochNicht = (z, g) => { const f = g.feil, P = datenVon(z.ort).FEILSCHEN; return !!f && (f.liegt ? z.t <= f.liegt - P.liegt + P.ruht : !!f.sieht); };
 /** Ein Gast hat Schaum im Gesicht. Beim ersten Mal sieht er eine Weile nichts, und das kostet einen halben Stern. Beim zweiten Mal hält er die Hände davor. Kinder finden es grossartig */
 export function gastSchaeumen(k, s, g) {
-  const z = k.z, D = datenVon(z.ort), L = D.LOESCHER, t = z.t, f = g.feil, neu = () => k.neu('gaeste/' + g.id); if (g.traeger || g.fliegt || f?.faellt || f?.auf) return;
-  if (f?.liegt) { if (t > f.liegt - D.FEILSCHEN.liegt + D.FEILSCHEN.ruht) { k.zaehle(s.id, 'geweckt'); wecken(k, g, 'rahm', s.id); } return; } if (g.liegt > 0 || g.blind > t) return;
+  const z = k.z, D = datenVon(z.ort), L = D.LOESCHER, t = z.t, f = g.feil, neu = () => k.neu('gaeste/' + g.id); if (g.traeger || g.fliegt || f?.faellt || f?.auf || nochNicht(z, g)) return;
+  if (f?.liegt) { k.zaehle(s.id, 'geweckt'); return wecken(k, g, 'rahm', s.id); } if (g.liegt > 0 || g.blind > t) return;
   if (istKind(z, g)) {
     if (g.bart > t + L.bart - 3) return; g.bart = R3(t + L.bart); g.geduld = Math.min(g.geduldMax, g.geduld + 10); neu(); baerte(k, s); k.zaehle(s.id, 'schaeumt'); k.streich('schaum', s, null, { g: g.id, kind: true }); return k.sagt(g, k.wahl(L.wer.kind), 2.6);
   }
   if (g.geschaeumt) { if (g.geschaeumt > 1) return; g.geschaeumt = 2; g.wehrt = R3(t + L.wehrt); if (f && !f.frage && f.gebannt === undefined) f.seit = Math.max(f.seit, R3(t + L.wehrt * 0.6)); neu(); k.ereignis('wehrt', { g: g.id, wer: s.id }); return k.sagt(g, k.wahl(L.wehrtSagt), 2.2); }
   Object.assign(g, { geschaeumt: 1, blind: R3(t + D.STREICH.blind), bart: R3(t + L.bart) }); if (LAEUFT.includes(g.zustand)) g.warten = Math.max(g.warten || 0, ['zurKueche', 'inKueche'].includes(g.zustand) ? D.STREICH.blind : L.steht);
-  const fragt = g.teller?.teile?.length > 0 && (f?.frage || Object.values(k.fragen).some((q) => q.gast === g.id)); if (fragt) { abgelenkt(k, g); if (f) { f.seit = R3(t); feilRechnen(k, g, true); } else g.warten = Math.min(g.warten, 2.4); }      // Er wollte eben noch etwas wissen. Was war es gleich?
+  const fragt = g.teller?.teile?.length > 0 && (f?.frage || Object.values(k.fragen).some((q) => q.gast === g.id)); if (fragt) { nichtGesehen(k, g); if (f) { f.seit = R3(t); feilRechnen(k, g, true); } else g.warten = Math.min(g.warten, 2.4); }      // Er wollte eben noch etwas wissen. Was war es gleich?
   if (f && k.flamme && feilGast(z, k.flamme.id) === g) flammeAus(k); if (f && !f.frage && !f.kind && !f.niest) tasten(k, g);
   neu(); baerte(k, s); k.zaehle(s.id, 'schaeumt'); k.streich('schaum', s, null, { g: g.id }); const hier = L.ort[z.ort] || [], wer = fragt ? 'frage' : g.dienst ? 'dienst' : g.wirt ? 'wirt' : g.kritiker ? 'kritiker' : g.fest ? 'stamm' : null; k.sagt(g, k.wahl(L.wer[wer] || [...D.SCHAUMGAST, ...hier, ...hier]), 3);
   k.stern(-1, 'Gast eingeschäumt');      // zuletzt: Damit kann der Abend zu Ende sein
 }
+/** Was er nicht sieht, stört ihn nicht. Aber Rohes knackt, und was fehlt, fehlt: Danach fragt er nicht, es zählt nur, beim Preis und bei den Sternen (biss, urteil in kueche.js). Sonst wäre einschäumen einfacher als kochen. Liefert das Erste davon */
+function nichtGesehen(k, g) { const l = (g.makel || []).filter((m) => !m.verziehen && zahlen(k.z).biss[m.art]); abgelenkt(k, g); for (const m of l) m.biss = true; return l[0]?.art; }
 /** So viele weisse Bärte gleichzeitig: für die Schlagzeile */
 function baerte(k, s) { const n = Object.values(k.z.gaeste).filter((g) => g.bart > k.z.t).length; if (n > k.baerte.n) k.baerte = { n, koch: s.name }; }
 
@@ -189,6 +196,8 @@ function siehtPreis(k, g) {
   k.ereignis('schaumpreis', { g: g.id, n, preis: f.preis, vorher: f.vorher }); if (f.preis >= f.tasche) { verkauft(k, g); return k.sagt(g, k.wahl(P.wirt.alles), 4); }
   f.schreck = R3(f.schreck * L.gefasst); f.seit = R3(t + L.nochmal); k.sagt(g, k.wahl(gesicht(g.figur, P) === 'stein' ? L.steinGut : L.naGut).replace('{zahl}', gross(zahl)).replace('{vorher}', trenn(zahlwort(f.vorher))), 3);
 }
+/** Etwas anderes haut ihn um, während er noch nichts sieht (der Hummer lässt seine Nase los): Dann ist es damit vorbei, und was er blind gehört hat, hält er für einen Traum. Sonst käme der Schreck, der auf ihn wartet, nach dem Wecken noch einmal */
+export function blindUm(f) { if (f.blinde) Object.assign(f, { traum: 1, war: f.preis }); if (f.tastet || f.sieht) Object.assign(f, { tastet: false, stau: 0, blinde: 0, sieht: 0, halt: 0 }); }
 /** Wen der ganze Preis auf einmal umgehauen hat, der weiss nichts mehr davon, bevor ihn jemand wecken kann (traum in FEILSCHEN): Er hält ihn für einen Traum. Sonst wäre einschäumen, umhauen und wecken das beste Geschäft im Haus */
 function traum(k, g) {
   const z = k.z, f = g.feil; if (f.traum === 1) { if (!f.auf) return; if (f.rechnung) rechnungVergessen(k, g); f.traum = 2; k.neu('gaeste/' + g.id); return; }
@@ -214,10 +223,10 @@ function tellerSchaeumen(k, o, dt, takt) {
   if (!g?.feil) return; vorEinem(k, g); if (t.espuma || g.feil.frage || g.feil.kind || vor >= T.klecks[0] || t.schaum < T.klecks[0]) return;
   t.espuma = true; feilRechnen(k, g); if (!(g.blind > z.t) && !g.feil.sieht && !g.feil.niest) k.sagt(g, k.wahl(L.sahne), 2.2);
 }
-/** Der Teller kommt (servieren). Sieht der Gast gerade nichts, nimmt er, was da ist, ausser es ist gar nichts da: Das merkt er beim Tasten. Sonst zählt, was aus dem Schaum herausschaut, und ein ordentlicher Klecks ist eine Spezialität */
+/** Der Teller kommt (servieren). Sieht der Gast gerade nichts, nimmt er, was da ist, ausser es ist gar nichts da: Das merkt er beim Tasten. Rohes und Fehlendes drückt den Preis (nichtGesehen). Sonst zählt, was aus dem Schaum herausschaut, und ein ordentlicher Klecks ist eine Spezialität */
 export function schaumMakel(k, g, t, dunkel) {
   const z = k.z, L = zahlen(z), T = L.teller, blind = g.blind > z.t && t.teile?.length > 0; if (t.espuma && !(t.schaum > 0)) delete t.espuma;
-  if (blind) { if (g.makel.zumutung) g.mist = true; abgelenkt(k, g); k.sagt(g, k.wahl(L.fluffig), 3); }
+  if (blind) { if (g.makel.zumutung) g.mist = true; k.sagt(g, k.wahl(L.biss[nichtGesehen(k, g)] || L.fluffig), 3); }
   if (!(t.schaum > 0)) return; k.schaeumt = true; Object.assign(vorEinem(k, g), { dunkel: !!dunkel, ab: z.t + T.schaut });
   if (t.schaum >= T.klecks[0] && t.schaum <= T.klecks[1] && !g.makel.some((m) => m.art === 'schaum')) { t.espuma = true; if (!blind && !g.makel.some((m) => m.sichtbar && !m.verziehen)) k.sagt(g, k.wahl(L.sahne), 2.4); }
 }
@@ -225,7 +234,7 @@ export function schaumMakel(k, g, t, dunkel) {
 function faellt(k, dt) {
   const z = k.z, T = zahlen(z).teller, takt = k.uhr - k.schaumTakt > 0.35; let n = 0; if (takt) k.schaumTakt = k.uhr;
   for (const o of alleTeller(k)) {
-    const t = o.teller; if (!(t.schaum > 0)) continue; n++; t.schaum = o.wer ? 0 : R4(Math.max(0, t.schaum - dt / T.faellt)); if (!t.schaum) delete t.schaum; if (takt || !t.schaum) nurDas(k, o.neu, o.dann + '/schaum');
+    const t = o.teller; if (!(t.schaum > 0)) continue; n++; t.schaum = o.wer ? 0 : R4(Math.max(0, t.schaum - dt / T.faellt)); if (!t.schaum) delete t.schaum; if (o.neu && (takt || !t.schaum)) nurDas(k, o.neu, o.dann + '/schaum');
     if (o.gast?.zustand === 'isst' && t.schaum > 0.05 && k.seife[o.gast.id] !== 0) { const ab = (k.seife[o.gast.id] ||= z.t + T.seife); if (z.t >= ab) { k.seife[o.gast.id] = 0; k.sagt(o.gast, k.wahl(zahlen(z).seifeSagt), 3); } }
   }
   k.schaeumt = n > 0;

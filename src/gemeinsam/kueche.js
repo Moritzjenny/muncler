@@ -993,8 +993,8 @@ export class Kueche {
     this.sagt(g, satz, 4); this.tellerBleibt(g); g.entsetzt = false; this.gehen(g); this.ereignis('sauer', { g: g.id });
     this.stern(g.kritiker ? -2 : -1, `${amTisch(g)} ist entsetzt${g.fest ? '' : ' gegangen'}: ${D.GERICHTE[g.gericht].name} war das nicht`);
   }
-  /** Wie gut ihm gefällt, was er auf dem Teller sieht (0 bis 10) */
-  urteil(g) { let note = 10; const offen = g.makel.filter((m) => m.sichtbar); for (const m of offen) note -= m.verziehen ? 0.5 : GEWICHT[m.art] * (D.HEIKEL || 1); if (g.mist) note -= 1; if (g.kritiker) note -= offen.length * 0.5; return Math.max(0, Math.min(10, note + (g.erfuellt ? 1 : 0))); }
+  /** Wie gut ihm gefällt, was er auf dem Teller sieht (0 bis 10). biss: Gesehen hat er es nicht, aber er merkt es beim Essen (loescher.js) */
+  urteil(g) { let note = 10; const offen = g.makel.filter((m) => m.sichtbar); for (const m of offen) note -= m.verziehen && !m.biss ? 0.5 : GEWICHT[m.art] * (D.HEIKEL || 1); if (g.mist) note -= 1; if (g.kritiker) note -= offen.length * 0.5; return Math.max(0, Math.min(10, note + (g.erfuellt ? 1 : 0))); }
   /** Was ihm der Teller damit wert ist. Mit diesem Preis fängt das Feilschen an (feilschen.js); dann ist er gezahlt, bevor er isst, und später gibt es nur noch das Trinkgeld */
   wertVon(g) { const note = this.urteil(g); return Math.round((g.egal?.preis ?? D.GERICHTE[g.gericht].preis) * (note >= 8 ? 1 : 0.25 + note * 0.07) * luxusMal(this.z, g.teller) * letzterMal(this.z, g)); }
   essen(g) {
@@ -1007,7 +1007,7 @@ export class Kueche {
     this.notiz('teller', { gericht: g.gericht, note, offen: offen.map((m) => m.art), vertuscht: zu.map((m) => m.art), wunsch: g.wunsch || undefined, erfuellt: g.wunsch ? g.erfuellt : undefined, name: this.z.sp[g.kellner]?.name });
     if (g.mist === undefined && !g.panisch) { if (g.erfuellt && note >= 6) this.sagt(g, this.wahl(D.WUENSCHE[g.wunsch].danke), 3.5); else if (note >= 7) this.sagt(g, this.wahl(D.LOB)); else if (note < 6) this.sagt(g, this.wahl(D.TADEL)); }      // wurde er beschwatzt, hat er schon etwas gesagt
     // Die Sterne ändern sich genau jetzt, wo er den Teller gesehen hat, und die Meldung sagt, welcher Tisch und warum
-    const schuld = offen.filter((m) => !m.verziehen).sort((a, b) => GEWICHT[b.art] - GEWICHT[a.art]).slice(0, 2).map(nenne).join(', ');
+    const schuld = offen.filter((m) => !m.verziehen || m.biss).sort((a, b) => GEWICHT[b.art] - GEWICHT[a.art]).slice(0, 2).map(nenne).join(', ');
     this.stern(note >= 8.5 ? 1 : note >= 6 ? 0 : note >= 3 ? -1 : -2, note >= 8.5 ? `${amTisch(g)} ist begeistert` : `${amTisch(g)} hat es gemerkt: ${schuld || 'da stimmt etwas nicht'}`);
     if (g.schiene && this.z.phase === 'abend') this.zurKasse(g); if (g.fest && this.z.phase === 'abend') this.stammNote(g);
   }
@@ -1266,7 +1266,7 @@ function schlagzeile(k) {
   auch('schreck', k.schreck && k.r() < 0.6, () => haubeZeile(k));
   if (!a.length) return l.length ? l[0][1]() : Z.leer;
   { const B = brennerZeile(k); auch('brenner', B, () => B); }      // heute hat jemand gebrannt
-  { const S = schaumZeile(k); if (S) return S; }      // heute hatten alle weisse Bärte
+  { const S = schaumZeile(k); auch('schaum', S, () => S); }      // heute hatten alle weisse Bärte
   { const T = k.teuerster; auch('teuer', T && T.preis >= Math.max(D.TEUER.ab, 2.5 * D.GERICHTE[T.gericht].preis) && k.r() < 0.75, () => k.wahl(D.TEUER[T.wirt ? 'wirt' : T.kunst ? 'kunst' : T.panik ? 'panik' : T.teller.krebs ? 'hummer' : T.teller.flamme > 1 ? 'flamme' : 'sonst'])({ ...T, preis: franken(T.preis), was: D.GERICHTE[T.gericht].name + (T.zusatz ? ' ' + T.zusatz : '') })); }
   auch('flugkoch', k.flugkoch && k.r() < 0.7, () => k.wahl(Z.flugkoch)(k.flugkoch));
   auch('flughummer', k.flughummer && k.r() < 0.5, () => k.wahl(Z.flughummer)(k.flughummer));
