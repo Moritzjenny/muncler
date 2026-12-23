@@ -9,6 +9,7 @@ import { fahrtAktionen } from './fahrt.js';
 import { lagerAktionen, HALLE } from './lager.js';
 import { feilKnopf } from './feilschen.js';
 import { luxusAktionen, hatHummer } from './luxus.js';
+import { muehleAktionen } from './muehle.js';
 
 export const MAX_TEILE = 26;
 export const REICHWEITE = 1.15;
@@ -19,7 +20,7 @@ export const hatGeraet = (z, g) => !!(z.dabei || z.besitz)?.includes(g) && regel
 /** Wird hier gerade Unfug getrieben? Am Abend und in der Lagerhalle: plagen, treffen, erschrecken */
 export const unfug = (z) => z.phase === 'abend' || z.ort === HALLE;
 /** Gibt es diese Station heute? Manche muss man erst kaufen (geraet), manche kommen an einem Ort erst an einem späteren Abend dazu (ab) */
-export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.art !== 'luxus' || hatHummer(z)) && (s.ab || 1) <= z.abend; };
+export const steht = (z, id) => { const s = STATIONEN[id]; return !!s && (!s.geraet || hatGeraet(z, s.geraet)) && (s.art !== 'luxus' || hatHummer(z) || hatGeraet(z, 'muehle')) && (s.ab || 1) <= z.abend; };
 /** So voll ist die Tasse unter der Kaffeemaschine gerade (1 = voll, mehr läuft über) */
 export const kaffeeVoll = (g, t) => (g?.tasse ? Math.max(0, Math.min(KAFFEE.ueber, (t - g.seit) / KAFFEE.dauer)) : 0);
 /** Wie eine Stange ankommt (h: { voll, schaum }, B: BIER am Ort): gut (zwei Finger Schaum), recht, knapp (halb leer), schaum (mehr Hut als Bier), schal (keine Krone) */
@@ -39,7 +40,7 @@ const einzeln = (a, l) => { const s = sorten(l); return s.length > 1 ? s.map((z)
 
 /** Liste möglicher Aktionen (die erste ist die naheliegende). z: Zustand, sp: Spieler, id: Ziel. Steht dort gerade ein Gast vor seinem Teller, kommt zuerst das Feilschen */
 export function aktionen(z, sp, id) {
-  amOrt(z.ort); const l = uebliche(z, sp, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; const m = luxusAktionen(z, sp, id, l), f = feilKnopf(z, id); return !f ? m : m[0]?.a === 'krebs' ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer schon in der Hand hat, will ihn zuerst loswerden
+  amOrt(z.ort); const l = uebliche(z, sp, id); if (sp.liegt > 0 || sp.traeger || sp.fliegt || sp.zwick > z.t) return l; const m = muehleAktionen(z, sp, id, luxusAktionen(z, sp, id, l)), f = feilKnopf(z, id); return !f ? m : ['krebs', 'mahlen', 'pfefferwecken'].includes(m[0]?.a) ? [m[0], f, ...m.slice(1)] : [f, ...m];      // wer den Hummer oder die Mühle schon in der Hand hat, will zuerst das
 }
 function uebliche(z, sp, id) {
   const h = sp.hand, hier = STATIONEN[id];
@@ -180,7 +181,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
   const h = sp.hand, art = id[0], nr = id.slice(2);
   if (art === 'b') {
     const b = z.boden[nr]; if (!b || b.raum !== sp.raum) return [];
-    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : b.ding.art === 'geraet' ? `${GERAETE[b.ding.was].name} aufheben` : 'Aufheben')];
+    if (!h) return [A('aufheben', b.ding.art === 'scherben' ? 'Scherben aufheben' : b.ding.art === 'geraet' || b.ding.art === 'muehle' ? `${GERAETE[b.ding.was || 'muehle'].name} aufheben` : 'Aufheben')];
     if (b.ding.art !== 'stuecke') return [];
     if (h.art === 'stuecke' && passt(h.teile, b.ding.teile)) return [A('aufheben', 'Auch aufheben')];
     return h.art === 'teller' && !h.dreckig && passt(h.teile, b.ding.teile) ? [A('aufheben', 'Auf den Teller (sieht ja keiner)')] : [];

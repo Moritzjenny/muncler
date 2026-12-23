@@ -119,7 +119,7 @@ export const kuechenwecker = () => ding('wecker');
 export const saucenspender = (farbe = 0x6e2d0c) => ding('spender', farbe);
 /** Die Geräte, wie sie in der Lagerhalle stehen, getragen und geworfen werden: Mitte der Standfläche im Ursprung, Vorderseite nach +z. Der Geschirrspüler hat dort ein Gehäuse und eine geschlossene Klappe (in der Küche steckt er in der Theke).
  *  TIEFE: vom Ursprung bis zur Vorderkante. So weit weg vom Bauch trägt man es */
-export const GERAETETIEFE = { wecker: 0.04, spender: 0.06, hobel: 0.08, kiste: 0.15, schneider: 0.17, fritteuse: 0.2, spueler: 0.29 };
+export const GERAETETIEFE = { wecker: 0.04, spender: 0.06, muehle: 0.07, hobel: 0.08, kiste: 0.15, schneider: 0.17, fritteuse: 0.2, spueler: 0.29 };
 export function geraetBild(was) {
   const g = new Group();
   if (was === 'spueler') { const m = geschirrspueler(); m.rotation.y = P2; m.position.set(0, 0.02, GERAETETIEFE.spueler - 0.01); m.userData.lampe(0x1a1a1a); g.add(ding('lager/gehaeuse'), m); }
@@ -127,6 +127,7 @@ export function geraetBild(was) {
   else if (was === 'schneider') { const m = schneidemaschine(); m.position.x = -0.06; g.add(m); g.userData.anziehen = m.userData.anziehen; }
   else if (was === 'spender') { const m = saucenspender(); m.position.x = 0.025; g.add(m); } else if (was === 'wecker') g.add(kuechenwecker());
   else if (was === 'hobel') { const h = ding('luxus/hobel'), t = ding('luxus/trueffel'); h.position.y = 0.03; t.position.set(-0.05, 0.05, 0.02); g.add(h, t); }
+  else if (was === 'muehle') g.add(ding('luxus/muehle'));
   else if (was === 'kiste') { const h = new Hummer(); h.children[0].visible = false; h.scale.setScalar(0.6); g.add(ding('luxus/kiste'), h); h.schritt(0.5, { x: 0, y: 0.085, z: 0, w: 1.45, g: 0 }); }      // Er wohnt darin und schaut zu
   return g;
 }

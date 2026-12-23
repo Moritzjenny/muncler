@@ -77,7 +77,7 @@ const PLAN = {
 // ---------- Was hier anders gilt ----------
 const REGELN = {
   ausgabe: 'schiene', karten: false, wein: false, getraenk: 'kaffee', hummer: false, kontrolle: false, kritiker: false, wuensche: false,
-  laden: ['kiste', 'hobel', 'wecker', 'spender'],          // diese gekauften Geräte haben hier einen Platz
+  laden: ['kiste', 'hobel', 'muehle', 'wecker', 'spender'],          // diese gekauften Geräte haben hier einen Platz
   tagesmenue: [['portion'], ['wurstsalat', 'schnipo']],      // je Schicht, je Reisecar: Das wollen dann alle
 };
 // Zahlen und Sprüche, die an der Raststätte anders sind als in daten.js (dort steht, was sie bedeuten)

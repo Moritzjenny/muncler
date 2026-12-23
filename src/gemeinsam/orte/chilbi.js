@@ -79,7 +79,7 @@ const PLAN = {
 const REGELN = {
   ausgabe: 'klappe', karten: false, wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: true,
   karton: true,          // Kartonteller: Der Stapel geht nie aus, nichts zerbricht, und was schmutzig ist, kommt in den Kübel statt in die Spüle
-  laden: ['kiste', 'hobel', 'wecker'],          // dieses gekaufte Gerät hat hier einen Platz (neben dem Rost)
+  laden: ['kiste', 'hobel', 'muehle', 'wecker'],          // dieses gekaufte Gerät hat hier einen Platz (neben dem Rost)
   tagesmenue: null,
 };
 // Zahlen und Sprüche, die an der Chilbi anders sind als in daten.js (dort steht, was sie bedeuten)
