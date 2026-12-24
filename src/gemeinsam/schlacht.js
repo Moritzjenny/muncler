@@ -178,7 +178,7 @@ function nach(k, g, da) {
   if (u < P.rache && wer) { const o = andere.find((x) => 'g:' + x.id === wer), s = koeche.find((x) => 'k:' + x.id === wer); if (o) return o; if (s) return koch(s); } if (koeche.length && (u > 1 - P.koch || !andere.length)) return koch(eines(k, koeche)); return andere.length ? eines(k, andere.slice(0, 3)) : null;
 }
 /** Womit man hier wirft: mit dem, was in den Kisten liegt. Kleines fliegt gleich als Handvoll */
-function munition(k) {
+export function munition(k) {
   const z = k.z, S = k.schlacht, Z = datenVon(z.ort).ZUTATEN, l = (S.vorrat ||= [...new Set(Object.values(STATIONEN).filter((s) => s.art === 'vorrat' && Z[s.zutat]).map((s) => s.zutat))]), x = l.length ? eines(k, l) : 'kartoffel', n = Math.min(6, Z[x].kelle || Z[x].portion || 1), teile = Array.from({ length: n }, () => neuesStueck(k.nr++, x, k.sorte(x, SORTEN[x]))); if (n > 1) haeufeln(teile); return { art: 'stuecke', teile };
 }
 /** In der Schlacht trifft es dauernd jemanden: Es zerplatzt, er wirft weiter, und beim dritten Mal in kurzer Zeit schwenkt er die weisse Serviette (immer nur einer aufs Mal). Einen Augenblick lang lässt man ihn, dann bekommt er erst recht eine ab, und mit dem Frieden ist es vorbei */

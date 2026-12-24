@@ -83,6 +83,7 @@ const REGELN = {
 };
 // Zahlen und Sprüche, die an der Raststätte anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
+  DACKEL: { zahlt: 5 },
   ABEND: { erstes: 'portion', dauer: 240, tische: [0, 2, 3, 3, 3], pause: [0, 30, 20, 15, 12], zweiter: [0, 50, 34, 24, 16], atem: 0.4, geduldBestellen: [0, 140, 110, 95, 85], geduldEssen: [0, 185, 160, 145, 135], ungeduldig: 0.35, essen: 13, teller: [0, 5, 6, 7, 7], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },
   GERAET: { fritteuse: { braun: 20 } },      // die Fritteusen hier sind alt und gemütlich: Sie verzeihen mehr als die im Küchenladen

@@ -83,6 +83,7 @@ const REGELN = {
 };
 // Zahlen und Sprüche, die in der Mensa anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
+  DACKEL: { zahlt: 6 },
   // geduldBestellen: so lange steht man hier in der Schlange, geduldEssen: so lange wartet man vor dem leeren Tablett. teller: so viele Tabletts gibt es
   ABEND: { dauer: 205, tische: [0, 8, 8, 8, 8], pause: [0, 14, 9, 7.5, 7], zweiter: [0, 14, 9, 7.5, 7], geduldBestellen: [0, 120, 104, 100, 96], geduldEssen: [0, 84, 74, 70, 68], ungeduldig: 0.3, essen: 11, teller: [0, 8, 9, 10, 11], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },
   KARTE: { gross: [0, 9], einfach: 9 },

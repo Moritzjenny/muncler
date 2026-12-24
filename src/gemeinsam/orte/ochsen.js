@@ -88,6 +88,7 @@ const REGELN = {
 };
 // Zahlen und Sprüche, die im Ochsen anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
+  DACKEL: { zahlt: 10 },
   // tische: so viele der vier kleinen Tische sind gleichzeitig besetzt (der Stammtisch zählt nicht mit). eile: so viel kürzer sind die Pausen je Abend,
   // mehr: so viele Tische mehr sind es je Abend (am dritten ist Jassturnier, die Stube ist voll)
   GRIFF: { kartoffel: 2 },      // zwei Rösti, genau eine Pfanne voll: Nichts bleibt liegen

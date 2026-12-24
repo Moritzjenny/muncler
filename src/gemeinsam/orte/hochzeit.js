@@ -61,6 +61,7 @@ const REGELN = {
   ausgabe: 'fest',       // kein Pass, keine Tische: Häppchen und Torte gehen auf dem Goldtablett zu den Gästen
   wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: false,
   laden: [],             // im Zelt steht nur, was der Partyservice mitgebracht hat
+  dackel: false,         // hier heult schon Noldi
   tagesmenue: null,
 };
 

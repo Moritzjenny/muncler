@@ -98,6 +98,7 @@ const REGELN = {
 };
 // Zahlen und Sprüche, die in der Hütte anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
+  DACKEL: { zahlt: 12 },
   // tische: so viele Gäste, die nicht mit der Gondel kamen, sind gleichzeitig da (je Anzahl Köche)
   GRIFF: { kartoffel: 2 },      // zwei Rösti, genau eine Pfanne voll: Nichts bleibt liegen
   ABEND: { dauer: 300, tische: [0, 2, 3, 4, 4], pause: [0, 48, 30, 21, 16], zweiter: [0, 66, 42, 28, 20], atem: 0.2, geduldBestellen: [0, 150, 120, 100, 90], geduldEssen: [0, 225, 200, 180, 170], ungeduldig: 0.35, essen: 12, teller: [0, 5, 6, 7, 8], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },

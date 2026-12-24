@@ -76,6 +76,7 @@ const REGELN = {
   ausgabe: 'tisch', wein: false, hummer: false, kontrolle: false, kritiker: false, wuensche: false,
   getraenk: 'kaffee',         // zur Torte gehört ein Kaffee: Er kommt aus der Kanne und wird am Tisch eingeschenkt (fahrt.js), eine Maschine gibt es nicht
   laden: [],
+  dackel: false,              // Hunde brauchen hier ein eigenes Billett
   tagesmenue: null,
 };
 // Der Fahrplan: so lange steht der Zug am Anfang, so lange fährt er von Halt zu Halt, so lange steht er an einem Halt

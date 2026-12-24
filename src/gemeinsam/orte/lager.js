@@ -86,7 +86,7 @@ export const LAGER = {
   id: 'lager', nr: 0, name: 'Lagerhalle', art: 'Lager der Muncler AG', vorlage: '00-Lagerhalle', licht: 'Abendsonne',
   gebaut: true, abende: 0, abendHeisst: 'Schicht', halle: true, uhr: 17,
   gaeste: [], gerichte: null, plan: PLAN,
-  regeln: { ausgabe: 'keine', wein: false, hummer: false, kontrolle: false, kritiker: false, wuensche: false, laden: [] },
+  regeln: { ausgabe: 'keine', wein: false, hummer: false, kontrolle: false, kritiker: false, wuensche: false, dackel: false, laden: [] },
   daten: {
     // abfahrt: so viele Sekunden zählt es herunter, wenn alle eingestiegen sind (nach Anzahl Köche). wartet: so lange auf jemanden, dem die Verbindung abgerissen ist. laedt: höchstens so lange auf jemanden, dessen Browser den nächsten Ort noch holt. schwer: 1 klein, 2 mittel, 3 fängt niemand auf.
     // wurf: so schnell fliegt es je nach Gewicht

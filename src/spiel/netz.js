@@ -6,12 +6,12 @@ import { VERSION } from '../gemeinsam/daten.js';
 import { danach } from '../gemeinsam/anzahlung.js';
 
 export class Stand {
-  constructor() { this.z = null; this.ich = null; this.hoerer = {}; this.orte = { sp: new Map(), ga: new Map(), f: new Map(), h: null }; this.geaendert = new Set(); }
+  constructor() { this.z = null; this.ich = null; this.hoerer = {}; this.orte = { sp: new Map(), ga: new Map(), f: new Map(), h: null, d: null }; this.geaendert = new Set(); }
   auf(art, fn) { (this.hoerer[art] ||= []).push(fn); return this; }
   melde(art, m) { for (const fn of this.hoerer[art] || []) fn(m); }
   empfange(m) {
     switch (m.t) {
-      case 'alles': if (m.id) this.ich = m.id; this.z = m.z; amOrt(m.z.ort); this.geaendert.add('*'); this.orte.ga.clear(); this.orte.f.clear(); this.melde('alles', m); break;
+      case 'alles': if (m.id) this.ich = m.id; this.z = m.z; amOrt(m.z.ort); this.geaendert.add('*'); this.orte.ga.clear(); this.orte.f.clear(); this.orte.d = null; this.melde('alles', m); break;
       case 'd': if (!this.z) return; for (const [pfad, wert] of Object.entries(m.d)) { const p = pfad.split('/'); let o = this.z; for (let i = 0; i < p.length - 1; i++) o = o[p[i]] ||= {}; const k = p[p.length - 1]; if (wert === null && p.length > 1) delete o[k]; else o[k] = wert; this.geaendert.add(pfad); } if ('ort' in m.d) amOrt(this.z.ort); this.melde('d', m.d); break;
       case 'l': this.lagen(m); break;
       case 'gar': { const g = this.z?.gef[m.z]; if (!g) return; g.feuer = m.f; g.ruhe = m.r; for (const [i, k, ...b] of m.l) { const t = g.teile.find((x) => x.i === i); if (t) { t.k = k / 100; t.b = b.map((x) => x / 100); } } this.geaendert.add('gar/' + m.z); break; }
@@ -25,6 +25,7 @@ export class Stand {
     da.clear(); for (const [id, raum, x, z, w, g, ged, l] of m.ga) { merke(this.orte.ga, id, raum, x, l >= 10 ? l - 10 : 0, z, w, { g, l, ged }); da.add(id); if (this.z.gaeste[id]) Object.assign(this.z.gaeste[id], { raum, x, z }); } for (const k of this.orte.ga.keys()) if (!da.has(k)) this.orte.ga.delete(k);
     da.clear(); for (const [id, raum, x, y, z] of m.f) { merke(this.orte.f, id, raum, x, y, z, 0); da.add(id); } for (const k of this.orte.f.keys()) if (!da.has(k)) this.orte.f.delete(k);
     if (m.h) { const k = new Map(this.orte.h ? [['h', this.orte.h]] : []); merke(k, 'h', m.h[0], m.h[1], 0, m.h[2], m.h[3], { g: m.h[4] }); this.orte.h = k.get('h'); Object.assign(this.z.hummer, { raum: m.h[0], x: m.h[1], z: m.h[2] }); } else this.orte.h = null;
+    if (m.d) { const [raum, x, z, w, g, auf, ...e] = m.d, k = new Map(this.orte.d ? [['d', this.orte.d]] : []); merke(k, 'd', raum, x, auf, z, w, { g, e }); this.orte.d = k.get('d'); if (this.z.dackel) Object.assign(this.z.dackel, { raum, x, z, w, auf, e }); } else this.orte.d = null;      // Beim Dackel sagt y, wie hoch er die Brust hebt
   }
   /** Weich zwischen den letzten beiden Meldungen (etwa eine Zehntelsekunde in der Vergangenheit) */
   ort(o) { const spanne = Math.max(30, o.n.t - o.a.t), u = Math.min(1.25, (performance.now() - o.n.t) / spanne), m = (k) => o.a[k] + (o.n[k] - o.a[k]) * u; let d = ((o.n.w - o.a.w + 9.42478) % 6.28319) - Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return { x: m('x'), y: Math.max(0, m('y')), z: m('z'), w: o.a.w + d * Math.min(1, u) }; }

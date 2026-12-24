@@ -86,6 +86,7 @@ const REGELN = {
 };
 // Zahlen und Sprüche, die an der Chilbi anders sind als in daten.js (dort steht, was sie bedeuten)
 const DATEN = {
+  DACKEL: { zahlt: 6 },
   // tische: so viele stehen höchstens an der Klappe und in der Schlange. liegenlassen: So oft bleibt der Kartonteller auf dem Stehtisch liegen (je Anzahl
   // Köche): Allein räumen die Gäste selbst ab, zu dritt und zu viert muss einer hinaus
   ABEND: { dauer: 240, tische: [0, 3, 4, 5, 6], pause: [0, 30, 20, 15, 12], zweiter: [0, 45, 32, 24, 16], atem: 0.4, geduldBestellen: [0, 130, 112, 98, 88], geduldEssen: [0, 175, 150, 135, 125], ungeduldig: 0.35, essen: 12, teller: [0, 9, 9, 9, 9], liegenlassen: [0, 0, 0.3, 0.85, 1], kontrolleNach: 1e9, kontrollePause: 1e9, hummer: { mal: [0, 0, 0, 0, 0], ab: 1e9, dazu: 0, pause: 1e9, bummelt: [0, 45, 35, 28, 28], imSaal: 12 } },

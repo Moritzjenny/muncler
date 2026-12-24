@@ -16,6 +16,7 @@ import { brennerAktionen, brennendAktionen, brennt, frisuren } from './brenner.j
 import { muehleAktionen, muehleDa, muehleWo } from './muehle.js';
 import { loescherAktionen } from './loescher.js';
 import { nasenziel, gastVorne } from './nase.js';
+import { dackelAktionen, dackelEnde, fressbar } from './dackel.js';
 import { vorbei, stationKoerper, wagenKoerper, muehlenplatz } from './blick.js';
 
 export const MAX_TEILE = 26;
@@ -155,7 +156,7 @@ function alle(z, sp, id, plan) {
 /** Passen n schmutzige Teller gerade in den Geschirrspüler? (Er muss gekauft und ausgeräumt sein.) */
 export const spuelerFrei = (z, n = 1) => hatGeraet(z, 'spueler') && !z.gef.spuele.sauber && z.gef.spuele.drin + n <= GERAET.spueler.platz;
 
-function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden, p: Pfütze, g: Gast unterwegs, h: Hummer
+function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden, p: Pfütze, g: Gast unterwegs, h: Hummer, d: Dackel
   const h = sp.hand, art = id[0], nr = id.slice(2);
   if (art === 'b') {
     const b = z.boden[nr]; if (!b || b.raum !== sp.raum) return [];
@@ -166,6 +167,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
   }
   if (art === 'p') return z.pfuetzen[nr]?.raum === sp.raum && h?.art === 'mopp' ? [A('wischen', 'Aufwischen')] : [];
   if (art === 'g') return z.gaeste[nr]?.zustand === 'zurKueche' && z.gaeste[nr].raum === sp.raum && !z.gaeste[nr].liegt && h?.art === 'wein' && h.rest > 0 && !z.gaeste[nr].wein ? [A('ablenken', 'Wein anbieten und plaudern')] : [];
+  if (id === 'd') return dackelAktionen(z, sp);
   if (art === 'h') return z.hummer.los && z.hummer.raum === sp.raum && !h ? [A('fangen', 'Hummer fangen')] : [];
   return [];
 }
@@ -175,7 +177,7 @@ export function ortVon(z, id) {
   amOrt(z.ort);
   const s = STATIONEN[id]; if (s) return s;
   const nr = id.slice(2), o = { b: z.boden, p: z.pfuetzen, g: z.gaeste }[id[0]];
-  return id[0] === 'h' ? z.hummer : o?.[nr] || null;
+  return id === 'd' ? z.dackel : id[0] === 'h' ? z.hummer : o?.[nr] || null;
 }
 /** Abstand vom Spieler zum Rand des Ziels */
 export function abstand(z, sp, id) {
@@ -200,7 +202,7 @@ export function bestesZiel(z, sp, blick = false) {
   for (const id in z.boden) pruefe('b:' + id, amHerd || z.boden[id].ding.art === 'muehle' || z.boden[id].ding.steht ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben. Beim Löscher, den jemand hingestellt hat (steht), ebenso
   for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
   for (const id in z.gaeste) pruefe('g:' + id, 0.8);
-  if (z.hummer.los) pruefe('h', 0.5);
+  if (z.hummer.los) pruefe('h', 0.5); if (z.dackel) pruefe('d', fressbar(sp.hand) ? -0.3 : -0.6);      // Er steht immer dabei, wo gekocht wird: Ihn meint man nur, wenn sonst nichts da ist
   return best;
 }
 /** Was noch jemand haben will, landet nicht aus Versehen im Abfall oder im Abfluss */
@@ -239,6 +241,7 @@ function imVisier(z, sp) {
   for (const id in z.pfuetzen) { const p = z.pfuetzen[id]; if (p.raum === sp.raum) dazu('p:' + id, { x: p.x, z: p.z, r: 0.4, von: 0, bis: 0.1 }, -0.3); }
   for (const id in z.gaeste) { const g = z.gaeste[id], k = { x: g.x, z: g.z, r: 0.26, von: 0.2, bis: 1.65 }; if (g.raum !== sp.raum) continue; if (feilGast(z, 'g:' + id)) feilen('g:' + id, k); else dazu('g:' + id, k, -0.3); }
   if (z.hummer.los && z.hummer.raum === sp.raum) dazu('h', { x: z.hummer.x, z: z.hummer.z, r: 0.3, von: 0, bis: 0.25 }, -0.35);
+  if (z.dackel?.raum === sp.raum) { const d = z.dackel, k = { x: d.x + Math.sin(d.w) * 0.12, z: d.z + Math.cos(d.w) * 0.12, r: 0.2, von: d.auf > 0.1 ? d.auf + 0.1 : 0, bis: d.auf + 0.55 }; dazu('d', k, vorbei(sp, k).w < 0 ? 0.1 : 0.5); }      // Er drängt sich überall dazwischen: Ihn meint nur, wer ihn anschaut
   L.sort((a, b) => a.w - b.w); return { L, nah, plan };
 }
 
@@ -254,7 +257,9 @@ function nebenan(z, sp, blick, koch, gast, armlang = ARMLANG) {
   return best;
 }
 /** Wen könnte man packen? { wen } oder { gast } oder null */
-export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) ? null : nebenan(z, sp, blick, () => true, () => true); }
+export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) ? null : nebenan(z, sp, blick, () => true, () => true) || schwanz(z, sp, blick); }
+/** Hinten am Dackel kann man sich festhalten: { hund, name, ort } oder null */
+function schwanz(z, sp, blick) { const e = dackelEnde(z); if (!e || e.raum !== sp.raum || z.dackel.haelt.length > 3) return null; const D = datenVon(z.ort).DACKEL, dx = e.x - sp.x, dz = e.z - sp.z, d = Math.hypot(dx, dz); return d < D.greift && (dx * Math.sin(sp.w) + dz * Math.cos(sp.w) > (blick ? 0.5 : 0) * d || d < 0.3) ? { hund: true, name: D.name, text: D.knopf.halten, ort: [e.x, e.z] } : null; }
 /** Wem könnte man mit dem, was man trägt, einen Streich spielen? { wen | gast, name, art, text } oder null (STREICHE in daten.js) */
 export function plagbar(z, sp, blick = false) {
   const S = STREICHE[sp.hand?.art]; if (!S || !unfug(z) || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) || (S.art === 'schwips' && !(sp.hand.rest > 0)) || (S.art === 'zwick' && z.hummer.an)) return null;

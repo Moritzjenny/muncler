@@ -1,6 +1,6 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
 export const RUHT = 6;      // so viele Sekunden ohne Schritt und ohne Handgriff, dann zählt ein Koch beim Verteilen der Arbeit nicht mehr mit (hinweis.js)
-export const VERSION = 28;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
+export const VERSION = 29;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -529,6 +529,36 @@ export const SCHLACHT = {
   // Zeitung. was: im Wemfall («einer Wurst»). koch: Ein Koch hat angefangen, gast: Ein Gast war es selbst
   zeilen: { koch: [({ name, was, gast }) => `Essensschlacht im Lokal! Angefangen hat ${name}, mit ${was}. ${gast} hat nur geantwortet.`, ({ name, was }) => `Ganzer Saal bewirft sich mit Essen. ${name}: «Es war nur eine Frage der Zeit.» Es war eine Frage von ${was}.`], gast: [({ name, was }) => `Weil das Essen auf sich warten liess, eröffnete ${name} das Feuer: mit ${was}. Der Saal schloss sich an.`] },
 };
+// ---------- Wienerli, der Dackel (dackel.js) ----------
+// kommt: ab dieser Spielzeit (im Versuch, sonst). alle: spätestens in jeder so vielten Schicht ist er wieder da, in der davor jedes zweite Mal. holt: So lange (s) hat Frau Tüpfli höchstens, um ihn abzuholen.
+// kurz: So lang ist sein Leib, wenn er kommt (m), dazu: was Kopf und Schwanz noch ausmachen, hoechstens: länger wird er nicht. lang: ab dann staunen die Gäste über die Länge statt über das Gesicht. brav: Darunter hat er kaum zugenommen.
+// bissen: [Meter, bei diesem Volumen, mindestens, höchstens]. kaut, schluckt: So lange (s) ist ein Bissen unterwegs: kaut + Länge / schluckt[0], höchstens schluckt[1]. pause: So lange kaut er, bevor er den nächsten nimmt. schnuppert: So lange riecht er an dem, was am Boden liegt, bevor er es frisst.
+// riecht: So weit weg riecht er, was jemand trägt oder brät. nah: So nah setzt er sich dazu, und so weit darf man weggehen, bis er aufsteht. bettelt: So lange schaut er, hofft: so lange noch, wenn es nichts mehr zu holen gibt, satt: So lange hat er danach genug von dem. steht: So lange steht er herum. tempo: in m/s (folgt: gemütlich bis eilig).
+// schaut: So lange schaut er einem Gast ins Gesicht, gastPause: bis zum nächsten, gibt: So oft gibt der ihm etwas (solange er noch klein ist, später). saal, kueche: Wo die Gäste am Tisch sitzen, bleibt er so lange draussen und so lange drinnen.
+// knurrt: Ab dieser Länge knurrt nach jedem Bissen der Bauch (dauer), und je Meter darüber hört er so oft nicht mehr auf (je). wieder: Danach ist so lange sicher Ruhe. sucht: So lange läuft er mit vollen Backen höchstens jemandem nach, still: So lange steht er vor ihm. saust: So lange braucht das Hinterteil bis nach vorn (fest, dazu je Meter). heraus: So vieles kommt höchstens wieder heraus.
+// greift: So nah muss man hinten stehen, um sich festzuhalten, haengt: So weit hinter dem Schwanz hängt der Erste, und so weit dahinter jeder weitere. fliegt: So wird man vorne weggeschleudert (vorwärts, hinauf). spaet: So lange (s je Meter) braucht ein Tritt auf den Schwanz, bis er vorne ankommt, jault: höchstens alle so viele Sekunden.
+// zahlt: Franken je Meter, wenn sie ihn abholt, zahltBrav: Trinkgeld, wenn er nicht gewachsen ist
+export const DACKEL = {
+  kommt: [3, 14], alle: 2, holt: 22, kurz: 0.6, dazu: 0.5, hoechstens: 12, lang: 2.6, brav: 1.3,
+  bissen: [0.4, 0.0015, 0.12, 0.6], kaut: 0.5, schluckt: [1.4, 3], pause: 0.9, schnuppert: 4,
+  riecht: 4, nah: [0.85, 1.3], bettelt: 9, hofft: 1.6, satt: 7, steht: [0.8, 2.5], tempo: { bummelt: 0.8, hin: 1.6, folgt: [1.2, 2.4], tuer: 1.6, voll: 2, heim: 2.2 },
+  schaut: [5, 8], gastPause: [10, 16], gibt: [0.75, 0.35], saal: [14, 22], kueche: [18, 28],
+  knurrt: { ab: 2.2, je: 0.09, dauer: 1.1 }, wieder: 30, sucht: 5, still: 1.7, staunt: 1.7, saust: [0.5, 0.22], heraus: 12,
+  greift: 1.1, haengt: [0.35, 0.75], fliegt: [6, 3.2], spaet: 0.32, jault: 16, zahlt: 25, zahltBrav: 2,
+  frau: 'Frau Tüpfli', figur: 'tante', name: 'Wienerli', knopf: { fuettern: [[0, 'Füttern'], [1.4, 'Nur noch einen'], [3, 'Den Allerletzten']], streicheln: 'Streicheln', lieberNicht: 'Jetzt streicheln?!', halten: 'Festhalten' },
+  // Was auf dem Schild steht: bei jedem Besuch das nächste
+  schild: [['Bitte nicht', 'FÜTTERN!'], ['Wirklich', 'NICHT!'], ['Er hat schon', 'GEGESSEN.'], ['Er', 'LÜGT.'], ['Auch nicht', 'NUR EINEN!'], ['Ich merke', 'DAS.']],
+  // Frau Tüpfli bringt ihn: das erste Mal ausführlich, später kennt man sich
+  bringt: ['Das ist Wienerli. Ich hole ihn nachher wieder.', 'Er ist auf Diät. Auf KEINEN Fall füttern!'], nochmals: ['Da sind wir wieder. Er wollte unbedingt zu Ihnen.', 'Der Tierarzt lässt fragen, was Sie ihm geben.', 'Heute ist er WIRKLICH auf Diät.', 'Er sitzt seit gestern vor Ihrer Tür.', 'Er ist wieder ganz der Alte. Bitte lassen Sie ihn so.'],
+  einer: ['Ach. Einer geht.', 'Wie er schaut! Gut. EINER.', 'Einer zählt nicht.', 'Das ist kein Essen, das ist ein Guetzli.'], geht: ['Tschüssli, Wienerli!', 'Und dass mir keiner weich wird!', 'Seien Sie stark.', 'Ich merke das SOFORT.'],
+  kochGibt: ['Nur einer.', 'Psst.', 'Das hat keiner gesehen.', 'Er schaut halt so.', 'Der hat ja noch gar nichts gehabt.', 'Der Letzte. Wirklich.', 'Das zählt nicht.'], gastGibt: ['Psst. Nur einer.', 'Nicht weitersagen.', 'Da. Und jetzt schau woanders hin.', 'Ich bin ohnehin auf Diät.', 'Das bleibt unter uns.', 'Sagen Sie nichts der Frau.'],
+  untenSagt: ['Da unten winselt etwas.', 'Ist da unten jemand?', 'Wer schaut mich da an?', 'So klein, und schon so traurig.'], schautSagt: ['Er schaut mich an.', 'Guten Tag. Sind Sie hier der Chef?', 'Der Kellner ist heute aber haarig.', 'Er blinzelt nicht.', 'Ich habe nichts! Ehrlich!', 'Das ist MEIN Teller.'], langSagt: ['Ist das EIN Hund?', 'Wo hört der auf?', 'Vorne ist er hier. Und hinten?', 'Ich zähle zwei Beine. Und viel später noch zwei.', 'Wie viele sind das?', 'Den habe ich kürzer in Erinnerung.'],
+  gastSagt: ['Gesundheit?', 'War ICH das?', 'Meine Frisur!', 'Das war der Hund. Ich schwöre es.'],
+  // Sie holt ihn ab. m: Meter
+  ruft: ['Wienerli! Wir gehen!', 'Wiiienerli! Komm!', 'So, Wienerli! Feierabend!'], brav0: 'Da bist du ja!', bravSagt: ['Kein Gramm zugenommen. Brav!', 'Sehen Sie? Es GEHT.', 'Genau gleich lang. Sie haben ein Herz aus Stein.'], kuerzer: ['… Der war kürzer.', '… Da kommt noch mehr.', '… War der schon immer so lang?'],
+  zahltSagt: ['{m} Meter! Das ist fürs Essen. Und das fürs Schweigen.', '{m} Meter. Bei uns zieht es ohnehin unter der Tür.', '{m} Meter! Endlich wärmt er mir beide Füsse.', '{m} Meter. Das reicht für alle Türen im Haus.'],
+  zeilen: { ruelps: [(n) => `Dackel gibt ${n > 1 ? `${n}×` : 'auf einmal'} alles zurück. Die Küche: «Es war noch gut.»`, () => '«Bitte nicht füttern», stand auf dem Schild. Die Gäste wissen jetzt, warum.'], meter: [(m) => `Dackel geht mit ${m} Metern nach Hause. «Wir haben ihm NICHTS gegeben», sagt die ganze Küche.`, (m) => `${m} Meter Dackel: Das Tram musste zweimal halten.`] },
+};
 export const BESTELLT = ['Für mich bitte …', 'Ich nehme …', 'Man hat mir empfohlen: …', 'Bringen Sie mir …'];
 export const WILLKOCHDANKEN = ['Ich muss dem Küchenchef persönlich danken!', 'Ich möchte einen Blick in die Küche werfen!', 'So etwas! Wo ist der Koch? Ich gehe ihn umarmen!'];
 export const WILLBESCHWEREN = ['Das will ich in der Küche SEHEN!', 'Jetzt rede ich mit dem Küchenchef!'];
@@ -597,6 +627,8 @@ export const TITEL = {
   gekippt: { titel: 'Der Umwerfende', text: (n) => (n > 1 ? `${n} Gäste sind bei seinen Preisen umgefallen` : 'Ein Gast ist bei seinen Preisen umgefallen'), mal: 1.5 },
   geweckt: { titel: 'Notarzt mit Saucenflasche', text: (n) => (n > 1 ? `${n} Gäste wiederbelebt, alle mit Flecken` : 'Einen Gast wiederbelebt, mit Flecken'), mal: 1.8 },
   krebs: { titel: 'Der Hummerdompteur', text: (n) => `${n}× den Hummer mitessen lassen`, mal: 1.8 },
+  dackel: { titel: 'Der Weichgekochte', text: (n) => (n > 1 ? `Dem Dackel ${n}× «nur einen» gegeben` : 'Dem Dackel nur einen gegeben, ehrlich'), mal: 4.5 },
+  schlitten: { titel: 'Der Anhänger', text: (n) => (n > 1 ? `${n}× hinten am Dackel mitgefahren` : 'Hinten am Dackel mitgefahren'), mal: 1.1 },
   buh: { titel: 'Das Hausgespenst', text: (n) => (n > 1 ? `${n} Gäste erschreckt` : 'Einen Gast erschreckt, gründlich'), mal: 1.6 },
   faul: { titel: 'Dekoration', text: (n) => `${Math.round(n / 6) / 10 < 1.5 ? `${Math.round(n)} Sekunden` : `${Math.round(n / 60)} Minuten`} herumgestanden`.replace('.', ','), mal: 130 },
 };

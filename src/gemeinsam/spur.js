@@ -1,6 +1,13 @@
 // Der Weg, den ein Kopf gegangen ist, und was darauf liegt. Der Körper des Dackels (dackel.js) liegt immer genau dort, wo der Kopf schon war: Darum steckt er nie in einem Möbel, und er geht um jede Ecke, auch durch die Schwingtür.
 // Regeln und Bild rechnen damit je für sich, aus denselben Meldungen, wo der Kopf ist.
 const dicht = 0.06;
+/** Der Leib: So eng biegt er sich nach oben (bogen), so hoch liegt seine Mitte, wo er am Boden schleift (unten) und über den Beinen (hoch), so viel bleibt am Boden, wenn er sich aufrichtet (steht) */
+export const LEIB = { bogen: 0.26, unten: 0.121, hoch: 0.236, steht: 0.35 };
+const B = LEIB.bogen, UM = (B * Math.PI) / 2, KNAPP = LEIB.unten + B - LEIB.hoch;      // UM: So viel Leib braucht der Bogen. KNAPP: Ab dieser Höhe steht er vorne ganz senkrecht
+/** So hoch kommt seine Brust über ihren gewöhnlichen Platz, wenn er so lang ist */
+export const hochBei = (l) => (l < LEIB.steht + UM + 0.2 ? 0 : l - LEIB.steht - UM + KNAPP);
+/** So weit hinter dem Hals liegt sein Schwanzansatz auf der Spur, wenn er die Brust so hoch hebt: Was vorne senkrecht steht, fehlt hinten */
+export const hinten = (l, auf) => { const u = Math.max(0, Math.min(1, auf / KNAPP)), s = u * u * (3 - 2 * u); return l + s * (B - UM - Math.max(0, auf - KNAPP)); };
 export class Spur {
   /** punkte: [Raum, x, z, weg], der neueste zuletzt. weg: So weit war der Kopf bis dorthin gelaufen. Bei der Tür liegen zwei mit demselben weg, einer in jedem Raum */
   constructor() { this.punkte = []; this.weg = 0; }

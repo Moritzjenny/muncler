@@ -137,12 +137,12 @@ export function freihalten(raum, p, r = 0.27) {
 }
 
 // Wegweiser für alles, was selbständig irgendwohin will (der Hummer): um die Möbel herum statt dagegen.
-const RASTER = 0.2, FELDER = {};
+const RASTER = 0.2, FELDER = {}, FREI = {};
 function feld(raum, ziel, r) {              // für jede Zelle die Weglänge bis zum Ziel, einmal je Raum und Ziel gerechnet
   const name = `${PLAN.id}${raum}${ziel.x.toFixed(1)},${ziel.z.toFixed(1)}`; if (FELDER[name]) return FELDER[name];
-  const w = RAUM[raum], nx = Math.ceil((w.x1 - w.x0) / RASTER) + 1, nz = Math.ceil((w.z1 - w.z0) / RASTER) + 1, lang = new Float32Array(nx * nz).fill(Infinity), frei = new Uint8Array(nx * nz), reihe = [];
+  const w = RAUM[raum], nx = Math.ceil((w.x1 - w.x0) / RASTER) + 1, nz = Math.ceil((w.z1 - w.z0) / RASTER) + 1, lang = new Float32Array(nx * nz).fill(Infinity), platz = `${PLAN.id}${raum}${r}`, neu = !FREI[platz], frei = (FREI[platz] ||= new Uint8Array(nx * nz)), reihe = [];      // frei: wo überhaupt jemand stehen kann, bleibt für alle Ziele gleich
   for (let c = 0; c < nx * nz; c++) {
-    const x = w.x0 + (c % nx) * RASTER, z = w.z0 + Math.floor(c / nx) * RASTER, p = freihalten(raum, { x, z }, r); frei[c] = Math.hypot(p.x - x, p.z - z) < 0.02 ? 1 : 0;
+    const x = w.x0 + (c % nx) * RASTER, z = w.z0 + Math.floor(c / nx) * RASTER; if (neu) { const p = freihalten(raum, { x, z }, r); frei[c] = Math.hypot(p.x - x, p.z - z) < 0.02 ? 1 : 0; }
     const d = Math.hypot(ziel.x - x, ziel.z - z); if (frei[c] && d < 0.75) { lang[c] = d; reihe.push(c); }
   }
   for (let i = 0; i < reihe.length; i++) {
