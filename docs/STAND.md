@@ -58,7 +58,7 @@ Behoben:
 - [x] Kurz vor Ladenschluss war «Teurer!» doppelt so gefährlich, aber nicht mehr wert. Jetzt lohnt es sich
 - [x] Der Pfeil schickte einen hin und her, wenn in einer Pfanne Fertiges neben Rohem lag
 - [x] Hinweise: Der Hummer zeigt nur noch auf Nasen, die in der Nähe sind, und wer mit einer Kartoffel vor dem Gast steht, erfährt, dass es zuerst einen Teller braucht
-- Geprüft: 1078 Prüfungen, je 40 Sekunden Ich-Sicht in der Halle, an der Raststätte und an der Chilbi ohne ein Bild über 45 ms, erster Besuch ohne Stocken. Vergleichen und feilschen brauchen mehr Zeit, trotzdem dauert eine ganze Laufbahn mit Blechköchen gleich viele Schichten wie vorher
+- Geprüft: 1078 Prüfungen, je 40 Sekunden Ich-Sicht in der Halle, an der Raststätte und an der Chilbi ohne ein Bild über 45 ms, erster Besuch ohne Stocken. Vergleichen und feilschen brauchen mehr Zeit, trotzdem dauert eine ganze Laufbahn mit Blechköchen etwa gleich viele Schichten wie vorher (frech 15 bis 17, nur Pommes 53)
 - Nicht geprüft: von Menschen gespielt, echte Handys, zu dritt und zu viert
 
 ## Neu in Version 29 (24.12.2026)
@@ -870,7 +870,7 @@ und verdeckt die Hände. Geprüft im Browser: Kollege und Gast tragen, hoch- und
 
 ## Als Nächstes
 
-- **Zuerst spielt Moritz.** Seit Version 17 hat nur noch die Maschine gespielt. Bis klar ist, was wirklich lustig ist, kommt nichts Neues dazu, nur Fehler werden behoben. Danach: ausbauen, was zündet, und herausnehmen, was nicht zündet.
+- **Zuerst spielt Moritz.** Zu allem ab Version 17 fehlt noch ein Urteil. Bis dahin kommt nichts Neues dazu, nur Fehler werden behoben. Danach: ausbauen, was zündet, und herausnehmen, was nicht zündet.
 - **Geräte, zweiter Teil:** solche, die neue Gerichte bringen (Mixer, Backofen, Rührwerk, Dessertstation), dazu Servierwagen, Sprinkler,
   Wischroboter. Ihre Fächer in der Lagerhalle hängen schon, mit Namen und Umriss. Moritz (21.12.2026): Die Geräte müssen dort stehen, wo man sie **auch von oben** sieht. Die Rückwand ist voll und von der
   eigenen Figur verdeckt; für mehr Geräte braucht die Küche Platz an der Ostseite oder frei im Raum.
