@@ -580,6 +580,8 @@ Was macht das zwanzigste Schnitzel lustig? Dieselbe Frage wie beim Schneiden, je
 | In dem Satz stehen die Zahlen in Worten, geprüft | er soll sich wie eine Speisekarte lesen, und trotzdem fehlt nichts, was man wissen muss |
 | Wer zu lange wartet, isst die Karte, statt nur ungeduldig zu schauen | ein schmaler Balken ist keine Geschichte. Eine Karte mit drei Bissen ist eine, und man sieht sie quer durch die Küche |
 | Es kostet nichts, was es nicht vorher schon gekostet hat | was dazukommt, ist zum Lachen da, nicht zum Bestrafen |
+| Stimmt alles, schaut er nur einmal hin, und es gibt den Stempel «Genau so!» | der gute Teller ging sonst unter. Und ein Blick heisst jetzt «gut», ein zweiter «er hat etwas gemerkt»: So wird schon das Hinschauen spannend |
+| Empörte werfen die zerknüllte Karte dem Koch an den Kopf | man soll sehen, dass man gemeint ist. Es kostet nichts ausser Würde |
 | Freche Antworten passen immer und ziehen nur zur Hälfte | wer den richtigen Namen kennt, fährt besser. Wer es wissen will, drückt trotzdem auf die freche |
 | Die Sprüche kommen der Reihe nach, nicht gewürfelt | so hört man jeden, bevor einer zum zweiten Mal kommt |
 | Zuoberst in der Zeitung steht das frechste Paar, mit dem Preis, und man kann es verschicken | darüber lacht auch, wer nicht dabei war. Der Stempel ist der eigentliche Witz: Jemand hat das bezahlt |
