@@ -126,7 +126,7 @@ export class Oberflaeche {
   blasenSchritt(ort) {
     const jetzt = performance.now(), da = this.welt.feil.ueberKopf(this); if (this.knopfOrt) da.push(this.knopfOrt); this.blasen = this.blasen.filter((b) => {
       if (jetzt > b.bis) { b.e.remove(); return false; }
-      const p = ort(b.wer); b.e.style.display = p ? '' : 'none'; if (!p) return true; const x = Math.max(110, Math.min(innerWidth - 110, p.x)), y0 = this.unterDerUhr(x, Math.max(70, this.meldUnten && Math.abs(p.x - innerWidth / 2) < 330 ? this.meldUnten + b.hoch + 12 : 0, p.y), 105, b.hoch + 8);
+      const p = ort(b.wer); b.e.style.display = p ? '' : 'none'; if (!p) return true; const x = Math.max(110, Math.min(innerWidth - 110, p.x)), y0 = this.unterDerUhr(x, Math.max(70, b.hoch + 12, this.meldUnten && Math.abs(p.x - innerWidth / 2) < 330 ? this.meldUnten + b.hoch + 12 : 0, p.y), 105, b.hoch + 8);
       const nah = da.filter((a) => Math.abs(a.x - x) < (a.breit + b.breit) / 2), y = [y0, ...nah.flatMap((a) => [a.y - a.hoch - 7, a.y + b.hoch + 9])].filter((y) => y >= Math.min(y0, b.hoch + 4) && !nah.some((a) => y > a.y - a.hoch - 6 && y - b.hoch < a.y + 6)).sort((a, c) => Math.abs(a - y0) - Math.abs(c - y0))[0] ?? y0;      // Reden zwei, die nah beieinander stehen, rückt die neuere Blase über oder unter die ältere: Keine verdeckt, was die andere sagt
       b.weg = b.weg === undefined || Math.abs(x - b.x) + Math.abs(y0 - b.y) > 60 ? y - y0 : b.weg + (y - y0 - b.weg) * 0.25; b.x = x; b.y = y0; da.push({ x, y, hoch: b.hoch, breit: b.breit }); b.e.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${(y0 + b.weg).toFixed(1)}px)`; return true;
     });
