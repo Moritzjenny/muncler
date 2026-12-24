@@ -204,7 +204,7 @@ export function bestesZiel(z, sp, blick = false) {
   return best;
 }
 /** Was noch jemand haben will, landet nicht aus Versehen im Abfall oder im Abfluss */
-const zuSchade = (h) => !!h && !h.dreckig && (h.art === 'kaffee' || h.art === 'wein' || (h.teile?.length > 0 && !h.teile.some((t) => t.d > 0.1 || Math.max(...t.b) > GAR.verbrannt)));
+const zuSchade = (h) => !!h && !h.dreckig && (h.art === 'kaffee' || h.art === 'wein' || (h.teile?.length > 0 && !h.teile.some((t) => t.d > 0.1 || Math.max(...(t.b || [0])) > GAR.verbrannt)));      // Häppchen und Torte haben keine Bräune
 const AUFWAGEN = { haube: ['haube'], kiste: ['kiste', 'hummer', 'hummerauf'], brenner: ['brenner'], muehle: ['muehle'] }, SEITLICH = 1.1, BODEN = [0.24, 0, 0.12], STEHT = [0.17, 0, 0.6], LIEGT = [0.34, 0, 0.16];      // was auf dem goldenen Wagen steht, und welche Knöpfe dazugehören
 /** Womit man einen Gast bedient oder ihm beim Feilschen zusetzt. Alles andere muss warten, solange dicht neben dem Fadenkreuz jemand schwankt (eng). Und was am Boden liegt, auch wenn man daran vorbei nur ungefähr zu ihm schaut (weit) */
 const DRINGEND = new Set(['klack', 'wecken', 'reichen', 'servieren', 'bestellung', 'kaffee', 'wein', 'bier', 'hummer', 'kiste', 'hummerauf', 'krebs', 'haube', 'selber', 'brenner', 'flammen', 'muehle', 'mahlen', 'pfefferwecken', 'loeschen', 'fangen']), GERAETIG = new Set(['loescher', 'muehle', 'brenner']), SCHWANKT = { eng: 0.3, weit: 0.8 };

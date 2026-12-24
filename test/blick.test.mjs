@@ -75,6 +75,10 @@ test('E, und nichts geschieht: Ein kurzer Satz sagt, warum. Ein Kollege steht sc
   s.hand = { art: 'mopp' }; vor(kiste); assert.equal(warumNicht(z, s), NEIN.haende); s.hand = null; assert.equal(warumNicht(z, s), null, 'mit leeren Händen geht es ja'); s.hand = { art: 'mopp' }; s.w += Math.PI; assert.equal(warumNicht(z, s), null, 'wer nichts anschaut, hat nur so gedrückt');
   s.hand = { art: 'brenner' }; vor(PLAN.PASS[0]); assert.equal(warumNicht(z, s), NEIN.leer); s.hand = { art: 'mopp' }; z.gef[pfanne].feuer = 1; vor(pfanne); assert.equal(warumNicht(z, s), NEIN.feuer);
 });
+test('Hochzeit: Mit Häppchen oder Torte auf dem Goldtablett darf man überall hinschauen, auch in den Abfall', () => {
+  const x = kueche({ ort: 'hochzeit' }), { k, z, s } = x, blech = Object.keys(STATIONEN).find((id) => STATIONEN[id].art === 'blech'), q = STATIONEN[blech]; Object.assign(s, { raum: q.raum, x: q.x, z: q.z + 0.9 }); k.befehl('p0', { t: 'tun', z: blech, a: 'nehmen' }); assert.equal(s.hand?.art, 'gold'); assert.ok(s.hand.teile.length); let n = 0;
+  for (const teile of [s.hand.teile, [{ i: 0, t: true, a: 1 }]]) for (const raum of ['k', 's']) for (const p of stellen(raum, 0.45)) for (let w = 0; w < 6.2; w += 0.7) { Object.assign(s, { raum, ...p, w, n: -0.35, hand: { art: 'gold', teile } }); bestesZiel(z, s, true); bestesZiel(z, s, false); warumNicht(z, s); n++; } assert.ok(n > 1000);
+});
 test('vorbei: genau darauf ist unter null, daneben wächst es, in der Höhe langsamer als zur Seite', () => {
   const k = { x: 0, z: 1, r: 0.2, von: 0.75, bis: 0.95 }, s = { x: 0, z: 0, w: 0 }, n = Math.atan2(0.85 - AUGE, 1); assert.ok(vorbei({ ...s, n }, k).w < -0.9); assert.ok(vorbei({ ...s, w: 0.15, n }, k).w < 0); const seit = vorbei({ ...s, w: 0.6, n }, k), hoch = vorbei({ ...s, n: n + 0.6 }, k); assert.ok(seit.w > hoch.w && hoch.w > 0); assert.ok(vorbei({ ...s, w: Math.PI, n }, k).seit > 2); assert.ok(vorbei({ ...s, w: 0 }, k).w < 0, 'wie hoch er schaut, weiss man nicht immer');
 });
