@@ -66,11 +66,14 @@ export class Eckbild {
     for (const s of seiten) { let x = p.x + vx * q + vz * s * n, z = p.z + vz * q - vx * s * n; if (luke) { if (D.b === 'z') z = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, z)); else x = Math.max(D.offen[0] + 0.18, Math.min(D.offen[1] - 0.18, x)); } else { x = rein(x, R.x0, R.x1); z = rein(z, R.z0, R.z1); } const d = Math.hypot(x - p.x, z - p.z) - (HINDERNISSE[fern || w.raum].eckig.some(([a, b, c, e]) => (c - a) * (e - b) > 2 && x > a - 0.3 && x < c + 0.3 && z > b - 0.3 && z < e + 0.3) ? 5 : 0) - (seiten.length > 1 ? 2 * this.davor(f, x, z, { x: p.x - vx * 0.35, z: p.z - vz * 0.35 }, fern).length : 0); if (!best || d > best.d) best = { d, x, z, s }; }
     return best;
   }
+  /** Die Kamera fliegt gerade mitten durch ihn hindurch */
+  steckt(f, kamera) { const p = f.position, K = kamera.position; return Math.hypot(p.x - K.x, p.z - K.z) < 0.55 && steht(f); }
   weg() { this.an = null; if (this.kasten) this.kasten.hidden = true; const ui = this.welt.draht?.ui; if (ui) ui.uhrEck = null; }
   /** Nach dem grossen Bild: dieselbe Bühne noch einmal, nur in das kleine Fenster */
   zeichnen() {
     const e = this.an; if (!e || e.w === null || e.u < 0.35) return; const o = this.ort, u = 0.6 + 0.4 * weich(e.u), b = o.b * u, h = o.h * u, x = o.x + (o.b - b) / 2, y = o.y + (o.h - h) / 2 + (1 - u) * 10, K = this.kamera.position, im = [];
     if (!e.koch && !e.blick) { e.fort ||= new Set(); for (const f of this.davor(this.welt.gaeste.get(e.g), K.x, K.z, this.hin, e.fern)) e.fort.add(f); for (const f of e.fort) if ((f.visible || f.imEck) && steht(f)) { im.push([f, f.visible, f.imEck]); f.visible = f.imEck = false; } }      // Einmal davor, bleibt er weg, bis er selbst umfällt: Sonst blitzte er immer wieder auf
+    if (e.ding) for (const schar of [this.welt.gaeste, this.welt.figuren]) for (const f of schar.values()) if ((f.visible || f.imEck) && this.steckt(f, this.kamera)) { im.push([f, f.visible, f.imEck]); f.visible = f.imEck = false; }
     this.malen(this.kamera, e.fern, x, y, b, h); for (const [f, da, eck] of im) { f.visible = da; f.imEck = eck; }
   }
   /** Die Bühne mit einer anderen Kamera in ein Rechteck der Leinwand (Punkte von links oben). fern: ein anderer Raum als der, in dem man steht */
@@ -78,7 +81,7 @@ export class Eckbild {
     const w = this.welt, r = w.r, S = w.szene, alt = w.raum, M = this.merke; M.length = 0;
     const D = this.versatz('s') !== null ? PLAN.DURCH : null, G = w.raeume.s, K = w.raeume.k; if (D) { G.position[D.a] = D.d; G.visible = true; K.visible = false; for (const c of S.children) if (c.imEck && !c.visible) { M.push(c); c.visible = true; } }
     const hinein = fern && w.hinein; if (hinein) w.hineinAn(false); if (fern) { for (const c of S.children) if (!c.isLight) { const soll = c === w.raeume[fern] || !!c.imEck; if (c.visible !== soll) { M.push(c); c.visible = soll; } } w.raum = fern; w.licht(); }
-    const selbst = this.an?.ding && !fern && w.figuren.get(w.draht?.ich?.id); if (selbst && !selbst.visible && selbst.imRaum) { M.push(selbst); selbst.visible = true; }      // Vielleicht trifft es gerade einen selbst: In der Ich-Sicht sieht man sich sonst nie
+    const selbst = this.an?.ding && !fern && w.figuren.get(w.draht?.ich?.id); if (selbst && !selbst.visible && selbst.imRaum && !this.steckt(selbst, kamera)) { M.push(selbst); selbst.visible = true; }      // Vielleicht trifft es gerade einen selbst: In der Ich-Sicht sieht man sich sonst nie
     const schatten = r.shadowMap.autoUpdate, pfeil = w.pfeil.visible, ring = w.ring.visible; r.shadowMap.autoUpdate = false; w.pfeil.visible = w.ring.visible = false; r.setScissorTest(true); r.setScissor(x, w.h - y - h, b, h); r.setViewport(x, w.h - y - h, b, h); r.render(S, kamera);
     r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; if (D) { G.position[D.a] = 0; G.visible = false; K.visible = true; } w.pfeil.visible = pfeil; w.ring.visible = ring; for (const c of M) c.visible = !c.visible; if (fern) { w.raum = alt; if (hinein) w.hineinAn(); w.licht(); }
   }

@@ -124,9 +124,13 @@ const TUT = {
     if (!H.dort) { if (laeuft(k, d, o, P.tempo.hin, dt) < 0.14) { H.dort = z.t; H.bis = z.t + spanne(k, P.schaut); H.gibt = k.r() < P.gibt[hochBei(d.l) < 0.4 ? 0 : 1]; } return; }
     dreht(d, o.w, dt); H.hoch = o.hoch; const u = z.t - H.dort; if (u > 1.5 && !H.redet) { H.redet = true; if (!H.gesagt.has(g.id) || k.r() < 0.5) { H.gesagt.add(g.id); k.sagt(g, k.wahl(hochBei(d.l) < 0.4 ? P.untenSagt : d.l < P.lang ? P.schautSagt : P.langSagt), 2.8); } } if (u > 3.4 && H.gibt && !H.beulen.length) { H.gibt = false; gibt(k, d, g); H.bis = Math.max(H.bis, z.t + 2.4); }
   },
-  knurrt(k, d) { const z = k.z, H = k.dackel; if (z.t < d.ab + zahlen(z).knurrt.dauer) return; if (!H.faellig) { k.ereignis('dackelGut', {}); H.ruhe = z.t + 0.3; return setze(k, 'bummelt'); } H.faellig = false; H.um = null; H.bis = z.t + zahlen(z).sucht; setze(k, 'voll'); k.ereignis('dackelVoll', { l: d.l, n: H.bauch.length }); },
-  // Die Backen sind voll. Er sucht sich den Nächsten, und wer davonläuft, hat ihn hinter sich, bis einer näher steht
-  voll(k, d, dt) { const z = k.z, P = zahlen(z), H = k.dackel, o = opfer(k, d); if (!o) { if (z.t > H.bis - P.sucht * 0.6) zielt(k, d, null); return; } H.um = o.id; schaut(k, o.id); if (laeuft(k, d, o, P.tempo.voll, dt) < o.nah || z.t > H.bis) zielt(k, d, o.id); },
+  knurrt(k, d) { const z = k.z, H = k.dackel; if (z.t < d.ab + zahlen(z).knurrt.dauer) return; if (!H.faellig) { k.ereignis('dackelGut', {}); H.ruhe = z.t + 0.3; return setze(k, 'bummelt'); } H.faellig = H.war = false; H.um = H.drueben = null; H.bis = z.t + zahlen(z).sucht; setze(k, 'voll'); k.ereignis('dackelVoll', { l: d.l, n: H.bauch.length }); },
+  // Die Backen sind voll. Er sucht sich den Nächsten, und wer davonläuft, hat ihn hinter sich, bis einer näher steht. Ist hier niemand, watschelt er durch die Schwingtür dorthin, wo jemand ist
+  voll(k, d, dt) {
+    const z = k.z, P = zahlen(z), H = k.dackel, D = H.drueben; if (D) { if ((d.raum !== D.raum || weit(d, D) > 0.4) && z.t < H.bis) { laeuft(k, d, D, P.tempo.voll, dt); return; } H.drueben = null; H.bis = z.t + P.sucht; }
+    const o = opfer(k, d); if (!o && !H.war) { H.war = true; const B = d.raum === 'k' ? 's' : 'k'; if (k.koeche.some((s) => s.raum === B && !liegtDa(s)) || (B === 's' && Object.values(z.gaeste).some((g) => ruhigerGast(z, g)))) { const p = vorTuer(B, 1.3); freihalten(B, p, 0.3); H.drueben = { raum: B, x: p.x, z: p.z }; H.bis = z.t + 14; return; } }
+    if (!o) { if (z.t > H.bis - P.sucht * 0.6) zielt(k, d, null); return; } H.um = o.id; schaut(k, o.id); if (laeuft(k, d, o, P.tempo.voll, dt) < o.nah || z.t > H.bis) zielt(k, d, o.id);
+  },
   zielt(k, d, dt) { const z = k.z, H = k.dackel, o = opfer(k, d, H.um); if (o) { dreht(d, o.w, dt); H.hoch = o.hoch; } if (z.t >= d.ab + zahlen(z).still) ruelpst(k, d, o); },
   ruelpst(k, d) {
     const z = k.z, H = k.dackel, l = H.spuckt.filter((b) => z.t >= b.ab); if (l.length) { H.spuckt = H.spuckt.filter((b) => z.t < b.ab); for (const b of l) spuckt(k, d, b); } rasiert(k, d); if (z.t < d.ab + H.dauer || H.spuckt.length) return;
@@ -189,7 +193,7 @@ function ziehtMit(k, d) {
 }
 /** Das Hinterteil ist vorne angekommen, und wer dranhing, fliegt weiter */
 function davon(k, d, s) {
-  if (!s) return; const w = d.w + (k.r() - 0.5) * 0.5, V = zahlen(k.z).fliegt, f = { id: k.id(), ding: { art: 'koch', id: s.id }, raum: d.raum, x: d.x, y: 0.7, z: d.z, vx: Math.sin(w) * V[0], vy: V[1], vz: Math.cos(w) * V[0], von: null, t: 0.5 }; d.haelt = d.haelt.filter((id) => id !== s.id); Object.assign(s, { traeger: null, fliegt: f.id, raum: d.raum, w: R3(w) }); k.neu('sp/' + s.id); k.neu('dackel'); k.fluege.push(f); k.zaehle(s.id, 'geflogen'); k.ereignis('wurf', { f: { ...f }, hund: true }); k.ereignis('dackelSchleudert', { wer: s.id });
+  if (!s) return; const w = d.w + (k.r() - 0.5) * 0.5, V = zahlen(k.z).fliegt, p = maul(d), f = { id: k.id(), ding: { art: 'koch', id: s.id }, raum: d.raum, x: R3(p.x), y: 0.7, z: R3(p.z), vx: Math.sin(w) * V[0], vy: V[1], vz: Math.cos(w) * V[0], von: null, t: 0.5 }; d.haelt = d.haelt.filter((id) => id !== s.id); Object.assign(s, { traeger: null, fliegt: f.id, raum: d.raum, w: R3(w) }); k.neu('sp/' + s.id); k.neu('dackel'); k.fluege.push(f); k.zaehle(s.id, 'geflogen'); k.ereignis('wurf', { f: { ...f }, hund: true }); k.ereignis('dackelSchleudert', { wer: s.id });
 }
 /** Wer ihm hinten auf den Schwanz tritt, hört es erst, wenn es vorne angekommen ist */
 function tritt(k, d) {

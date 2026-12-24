@@ -72,7 +72,7 @@ class Mini {
   daneben() {}
   /** Schilder im Bild: [{ id, p, klasse, zeichen }] */
   schilder() { return []; }
-  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; if (this.st.art === 'brett' || this.st.art === 'pfanne') { const a = this.welt.dackel.amTisch(this.z); if (a) this.hundOrt = a; this.hundAn = klemm((this.hundAn || 0) + (a ? dt : -dt) * 1.5, 0, 1); } }      // Bettelt Wienerli hier, rückt die Kamera so weit weg, dass man sein Gesicht sieht
+  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; if (this.st.art === 'brett' || this.st.art === 'pfanne') { const a = this.welt.dackel.amTisch(this.z); if (a) this.hundOrt = a; this.hundAn = klemm((this.hundAn || 0) + (a ? dt : -dt) * 1.5, 0, 1); if (this.hundAn >= 1 && this.fuettert && this.teile.length > 1) this.welt.dackel.lernt(); } }      // Bettelt Wienerli hier, rückt die Kamera so weit weg, dass man sein Gesicht sieht
   ende() { this.welten?.frei(); this.welt.raeume[this.st.raum].remove(this.g); this.welt.weltLicht(); this.rand.material.dispose(); }
 }
 
@@ -149,7 +149,7 @@ class Schneiden extends Mini {
   /** Wienerli hat das Kinn auf der Kante (dackelbild.js): Was man ihm mit der Hand vor die Schnauze schiebt, ist weg */
   fuettert() {
     const h = this.hand, D = this.welt.dackel, o = this.g.position, s = h && this.hundAn > 0.3 && !D.kaut && D.schnauze(o); if (!s) return; const c = schwerpunkt(h.st), n = Math.hypot(c[0] - s.x, c[2] - s.z); if (n > 0.14 && !(n < 0.3 && Math.hypot(h.x - s.x, h.z - s.z) < 0.16)) return;
-    const st = h.st; if (this.offen) this.meldeSchnitt(); this.teile.splice(this.teile.indexOf(st), 1); this.welten.weg(st.i); this.bild.h.weg(st.i); this.hand = null; this.sende({ t: 'weg', i: st.i, x: R4(s.x), zz: R4(s.z), hund: true }); this.zaehle();
+    const st = h.st; if (this.offen) this.meldeSchnitt(); this.teile.splice(this.teile.indexOf(st), 1); this.welten.weg(st.i); this.bild.h.weg(st.i); this.hand = null; this.sende({ t: 'weg', i: st.i, x: R4(s.x), zz: R4(s.z), hund: true }); this.welt.draht.merken('hundGelernt', 1); this.zaehle();
   }
   daneben() { for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], (Math.abs(st.p[2]) > 0.3 ? Math.sign(st.p[2]) : this.vorn[1] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(st.p[2]))); }      // es fällt dort hinunter, wo es hinausgerutscht ist, sonst vor die eigenen Füsse
   ende() { const oben = !!this.luft?.an; this.luftEnde(); if (!oben) this.hinlegen(); this.melden(oben ? { oben: 1 } : {}, this.offen); super.ende(); this.bild.m.visible = true; }
