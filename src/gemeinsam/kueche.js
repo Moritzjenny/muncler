@@ -580,7 +580,7 @@ export class Kueche {
   streich(art, s, o, mehr = {}) { if (s) { this.zaehle(s.id, 'plagt'); this.notiz('streich', { art, name: s.name }); } if (o) this.zaehle(o.id, 'geplagt'); this.ereignis('streich', { art, wer: s?.id, wen: o?.id, raum: (o || s).raum, ...mehr }); }
   bPlagen(s, m) {                       // mit dem, was man trägt, dem Kollegen nebenan etwas antun (STREICHE in daten.js)
     const z = this.z, S = D.STREICHE[s.hand?.art], T = D.STREICH; if (!S || !unfug(z) || s.mini || s.liegt > 0 || s.traeger || s.fliegt || brennt(s, z.t) || this.uhr - (s.streicht ?? -9) < T.pause) return;
-    const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < Math.max(T.weit, (S.weit || 0) + 0.25, 2.1), o = z.sp[m.wen], g = z.gaeste[m.gast];
+    const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < Math.max(T.weit, (S.weit || 0) + 0.25), o = z.sp[m.wen], g = z.gaeste[m.gast];
     if (o && o !== s && o.da && nah(o)) {
       if (o.schonung?.[S.art] > z.t && !(S.art === 'schaum' && brennt(o, z.t))) return;      // eben erst so geplagt (wer brennt, bekommt seinen Schaum trotzdem): Vor demselben Streich hat er jetzt eine Weile Ruhe
       if (S.art === 'schaum') { o.schaum = R3(z.t + T.schaum); this.zaehle(s.id, 'schaeumt'); }

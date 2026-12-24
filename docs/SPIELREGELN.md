@@ -314,7 +314,7 @@ Zu mehreren teilt er die Arbeit auf. Wer sechs Sekunden lang nichts tut (`RUHT`)
 
 **Ich-Sicht** (Vorgabe; `V` oder das Menü schaltet zum Blick von oben und zurück): Die Maus dreht den Blick, man läuft mit WASD dorthin,
 wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maustaste = `E`, rechte = `Q`. **Die Taste gehört dem, was unter dem Fadenkreuz liegt**
-(`src/gemeinsam/blick.js`), nicht dem, was am nächsten steht. Geht es gerade nicht, steht unter dem Fadenkreuz, warum («Ada schneidet hier», «Beide Hände voll»). Ist nur ein Streich möglich, tut ihn auch `E`. Wer die Taste schon hält, wenn er ankommt, hat gedrückt.
+(`src/gemeinsam/blick.js`), nicht dem, was am nächsten steht. Was man genau anschaut, erreicht man aus 1,9 m, auch einen Kollegen; ist es etwas weiter weg, steht da «Noch einen Schritt näher». Geht es gerade nicht, steht unter dem Fadenkreuz, warum («Ada schneidet hier», «Beide Hände voll»). Ist nur ein Streich möglich, tut ihn auch `E`. Wer die Taste schon hält, wenn er ankommt, hat gedrückt.
 Auf dem Handy läuft der linke Daumen und der rechte wischt den Blick. Wer hinfällt, sieht die Küche schief vom Boden; wer getragen oder
 geworfen wird, schaut von dort, wo er gerade ist. Man sieht die eigenen Hände und was sie halten. Die andern sehen am Kopf, wohin man
 schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von der Seite, an der man gerade steht.
@@ -573,17 +573,21 @@ Seit Version 29 (Regeln: `src/gemeinsam/dackel.js` und `spur.js`, Zahlen und Spr
 
 - **Wann:** Frau Tüpfli bringt ihn kurz nach Beginn der Schicht und holt ihn nach Feierabend wieder ab. Das erste Mal kommt er in der zweiten Schicht, danach jede zweite oder dritte (`mc.hund` im Browser dessen, der die Küche
   aufmacht). An der Hochzeit und im Speisewagen ist er nie. Im Versuch 5 «Bitte nicht füttern!» kommt er immer.
-- **Füttern:** `E`, wenn man etwas Essbares in der Hand hat, oder ihm zuwerfen (`Q`, er fängt es aus der Luft). Am Schneidebrett setzt er sich gegenüber hin; schiebt man ihm mit der rechten Maustaste (Handy: «Hand») ein Stück vor die
-  Schnauze, ist es weg, und was über den Rand segelt, auch. Am Boden schnuppert er zuerst vier Sekunden daran: Wer schneller ist, hebt es ihm vor der Nase weg. Geschirr und Geräte frisst er nicht. Gäste füttern ihn auch, heimlich.
+- **Füttern:** `E`, wenn man etwas Essbares in der Hand hat und ihn anschaut, oder ihm zuwerfen (`Q`, er fängt es aus der Luft). An Brett und Pfanne setzt er sich gegenüber hin; schiebt man ihm mit der rechten Maustaste (Handy: «Hand»)
+  ein Stück vor die Schnauze oder über den Rand, ist es weg. Ist er noch zu kurz, wartet er unten und schnappt es im Fallen. Am Boden schnuppert er zuerst vier Sekunden daran: Wer schneller ist, hebt es ihm vor der Nase weg. Geschirr und Geräte frisst er nicht. Gäste füttern ihn auch, heimlich.
+- **Rufen:** `T`, dann «Wienerli!» oder «Essen ist fertig!». Er bellt, kommt gerannt, auch durch die Schwingtür, stellt sich vor einen hin und schaut, was es gibt. Wer nichts hat, wird nach ein paar Sekunden wieder verlassen.
 - **PLOPP:** Jeder Bissen wandert als Beule durch den ganzen Hund, und erst hinten wird er länger, um 12 bis 60 cm, je nach Bissen (eine Kartoffel gut 50). Sein Leib liegt immer dort, wo der Kopf schon war: um die Insel, durch die
   Schwingtür (sie bleibt offen, solange er darin liegt), unter Tischen hindurch. Man steigt über ihn hinweg, er hält niemanden auf. Bei zwölf Metern ist Schluss.
 - **Er richtet sich auf,** und je länger er ist, desto höher kommt er: ab einem Meter liegt die Schnauze auf dem Brett und in der Durchreiche, mit anderthalb steht er dem Gast Auge in Auge gegenüber.
-- **Festhalten:** Hinten packt man ihn mit `Q` und fährt mit, um jede Ecke, bis man loslässt (eine beliebige Taste) oder es kracht. Läuft vorne ein Kollege mit einer Wurst davon, zieht er alle hinterher.
-- **BÜÄÄRPS:** Ab 2,2 m knurrt nach jedem PLOPP der Bauch, und je länger er ist, desto eher hört es nicht mehr auf (je Meter darüber 9 %, frühestens 30 s nach dem letzten Mal). Dann werden die Backen dick, er sucht sich jemanden, am liebsten den, der ihn
+- **Festhalten:** Hinten packt man ihn mit `Q`, und dann **geht er durch:** im Galopp um die Möbel, durch die Schwingtür in den andern Raum, bis zu neun Sekunden lang. Zuletzt bremst er. Der Koch nicht. Wer vorher loslässt (`Q`, `E` oder
+  Leertaste), kugelt noch ein Stück. Es können sich mehrere anhängen. Danach hat er 14 Sekunden genug davon und zieht einen nur noch gemütlich mit. Läuft vorne ein Kollege mit einer Wurst davon, zieht er alle hinterher.
+- **BÜÄÄRPS:** Ab 2,2 m knurrt nach jedem PLOPP der Bauch, und je länger er ist, desto eher hört es nicht mehr auf (je Meter darüber 9 %, dazu 5 % für jedes Mal, das es gerade noch gut ging; frühestens 30 s nach dem letzten Mal). Dann werden die Backen dick, er sucht sich jemanden, am liebsten den, der ihn
   gefüttert hat, stellt sich vor ihn hin, die Musik hört auf, und nach 1,7 s kommt alles wieder heraus, unversehrt: Kartoffeln, Würste, Schnitzel fliegen durch den Raum und durch die offene Durchreiche. Wen es trifft, der liegt; ein Gast wirft zurück
   (Essensschlacht). Gleichzeitig saust das Hinterteil den ganzen Weg nach vorn, mit allen, die daran hängen. Danach ist er wieder ein gewöhnlicher Dackel und staunt selbst am meisten.
+  Wer ihn mit vollen Backen streichelt («Jetzt streicheln?!»), bekommt es selbst ab, auch wenn er gerade auf jemand anderen gezielt hat.
 - **Abgeholt:** Frau Tüpfli ruft, er kommt, und sie zahlt nach Metern (Raststätte 5 Franken je Meter, Finale 25). Das ist ein Trinkgeld und nie der beste Verdienst: Was er frisst, wäre auf dem Teller mehr wert.
-- Solange jemand feilscht oder das Essen fliegt, fängt er nichts Neues an.
+  Füttert ihn noch schnell jemand, während sie misst, sieht sie es, misst nochmals und zahlt den Unterschied, höchstens zweimal.
+- Solange jemand feilscht oder das Essen fliegt, fängt er nichts Neues an, und am Tresen macht er dem Handel Platz.
 - Titel für die Zeitung: «Der Weichgekochte» (am meisten gefüttert), «Der Anhänger» (am längsten mitgefahren).
 
 ## Was sonst schiefgeht

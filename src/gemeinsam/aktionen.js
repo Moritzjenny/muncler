@@ -251,15 +251,15 @@ function bettelt(z, sp) { const d = z.dackel, x = (d.x + sp.x) / 2, y = (d.z + s
 const brennts = (z) => Object.values(z.gef).some((g) => g.feuer > 0);
 const ARMLANG = 1.4, GEPACKT = 1.9;      // Zwei, die sich gegenüberstehen, haben schnell einen guten Meter zwischen sich
 /** Wer steht einem vor der Nase? { wen, name } oder { gast, name } oder null. koch(o), gast(g): wer überhaupt in Frage kommt */
-function nebenan(z, sp, blick, koch, gast, armlang = ARMLANG) {
+function nebenan(z, sp, blick, koch, gast, armlang = ARMLANG, genau = armlang) {      // genau: so weit reicht es, wenn man ihn in der Ich-Sicht genau anschaut
   let best = null, nah = 9;      // In der Ich-Sicht zählt vor allem, wen man anschaut, von oben, wer am nächsten steht
-  const pruefe = (o, was, bonus = 0) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = (blick ? d * 0.35 + Math.acos(Math.max(-1, Math.min(1, vorne))) : d + (1 - vorne) * 0.25) - bonus; if (blick && vorne < 0.35) return; if (d < (blick && vorne > 0 && d * Math.sqrt(Math.max(0, 1 - vorne * vorne)) < 0.26 ? Math.max(GEPACKT, armlang) : armlang) && w < nah) { nah = w; best = { ...was, name: o.name }; } };
+  const pruefe = (o, was, bonus = 0) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = (blick ? d * 0.35 + Math.acos(Math.max(-1, Math.min(1, vorne))) : d + (1 - vorne) * 0.25) - bonus; if (blick && vorne < 0.35) return; if (d < (blick && vorne > 0 && d * Math.sqrt(Math.max(0, 1 - vorne * vorne)) < 0.26 ? genau : armlang) && w < nah) { nah = w; best = { ...was, name: o.name }; } };
   for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da && koch(o)) pruefe(o, { wen: o.id });
   if (gast) for (const g of Object.values(z.gaeste)) if ((['zurKueche', 'inKueche'].includes(g.zustand) || g.jagt) && gast(g)) pruefe(g, { gast: g.id }, 0.3);
   return best;
 }
 /** Wen könnte man packen? { wen } oder { gast } oder null */
-export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) ? null : nebenan(z, sp, blick, () => true, () => true) || schwanz(z, sp, blick); }
+export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) ? null : nebenan(z, sp, blick, () => true, () => true, ARMLANG, GEPACKT) || schwanz(z, sp, blick); }
 /** Hinten am Dackel kann man sich festhalten: { hund, name, ort } oder null */
 function schwanz(z, sp, blick) { const e = dackelEnde(z); if (!e || e.raum !== sp.raum || z.dackel.haelt.length > 3) return null; const D = datenVon(z.ort).DACKEL, dx = e.x - sp.x, dz = e.z - sp.z, d = Math.hypot(dx, dz); return d < D.greift && (dx * Math.sin(sp.w) + dz * Math.cos(sp.w) > (blick ? 0.5 : 0) * d || d < 0.3) ? { hund: true, name: D.name, text: ['voll', 'zielt'].includes(z.dackel.tut) ? D.knopf.haltenVoll : D.knopf.halten, ort: [e.x, e.z] } : null; }
 /** Wem könnte man mit dem, was man trägt, einen Streich spielen? { wen | gast, name, art, text } oder null (STREICHE in daten.js) */

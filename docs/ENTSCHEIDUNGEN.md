@@ -562,6 +562,11 @@ Was macht das zwanzigste Schnitzel lustig? Dieselbe Frage wie beim Schneiden, je
 | Wer ihn gefüttert hat, bekommt es zurück, und der Kollege hinten fliegt mit | beide haben etwas davon, und beide sehen es im selben Augenblick |
 | Er kommt nur jede zweite oder dritte Schicht | ein Besuch, auf den man sich freut, und kein Möbelstück. Wer ihn jederzeit sehen will, hat Versuch 5 |
 | Er hält niemanden auf: Man steigt einfach über ihn hinweg | zehn Meter Hund in einer kleinen Küche wären sonst nach einer Minute lästig |
+| Wer sich hinten festhält, löst etwas aus: Er geht durch, quer durchs Lokal | nur mitgezogen zu werden war hübsch, aber niemand tat es ein zweites Mal. Jetzt weiss man beim Zugreifen nicht, wo es endet, und die Gäste sagen etwas dazu |
+| Er kommt, wenn man ihn ruft | wer ihn füttern will, soll nicht auf ihn warten müssen. Vorne füttert einer, hinten hängt einer: Das geht nur, wenn man ihn holen kann |
+| `E` heisst nur «Füttern» oder «Streicheln», wenn man ihn anschaut | er steht gern dort, wo gearbeitet wird. Wer einen Teller will, soll einen Teller bekommen |
+| Geht es ein paarmal gerade noch gut, wird es jedes Mal wahrscheinlicher | vier Fehlalarme hintereinander sind kein Nervenkitzel mehr |
+| Bei einer Pointe treten die Meldungen beiseite (`pointe`) und kommen danach wieder | das Beste geschieht in zwei Sekunden, und genau dann stand oft Text davor |
 | Gestrichen: Er stiehlt aus der Hand, man stolpert über ihn und verliert den Teller | das trifft einen, ohne dass man etwas dafür kann. Das ist nicht lustig, das ist Pech |
 
 ## Die Lagerhalle (Version 17)

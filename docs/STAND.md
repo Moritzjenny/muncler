@@ -35,13 +35,18 @@ Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 29.
 Regeln: `docs/SPIELREGELN.md` («Wienerli, der Dackel»), warum so: `docs/ENTSCHEIDUNGEN.md` («Wienerli, der Dackel»).
 
 - [x] **Wienerli:** Frau Tüpfli lässt ihren Dackel da. Auf dem Schild steht «Bitte nicht FÜTTERN!». Mit jedem Bissen wird er länger, kommt höher hinauf, und irgendwann kommt alles wieder heraus
-- [x] Füttern mit `E`, zuwerfen, am Schneidebrett ein Stück hinschieben; hinten festhalten und mitfahren (`Q`)
+- [x] Füttern mit `E`, zuwerfen, an Brett und Pfanne ein Stück über den Rand schieben, ihn rufen (`T`)
+- [x] Hinten festhalten (`Q`): Er geht durch, quer durchs Lokal, und man fährt mit, bis er bremst
 - [x] Er ist an sechs Orten zu Besuch (nicht an der Hochzeit und nicht im Zug), das erste Mal in der zweiten Schicht. **Versuch 5 «Bitte nicht füttern!»:** eine Schicht, in der er immer da ist
 - [x] Neue Klänge: bellen, winseln, schnuppern, schmatzen, knurrender Bauch, Rülpser in jeder Länge
 - [x] **Die Küche ist wieder da:** Wer zuerst eine Weile im Menü blieb oder eine Schicht im Gästebereich beendete, stand beim nächsten Mal in einer leeren blauen Küche. Schon in der Nacht für Version 28 nachgereicht, mit Prüfung im Browser
 - [x] Klebt einem Essen vor den Augen, stockt das Bild nicht mehr (24 ms weniger im Augenblick des Treffers)
+- [x] **Mit dem Hummer in der Hand blieb das Bild stehen,** wenn der nächste Gast noch in der Schlange stand: behoben. Und sollte beim Pfeil je wieder etwas schiefgehen, läuft das Bild weiter
+- [x] Wer ein Bürli, eine Zitrone oder Kartoffelsalat trug, das jemand bestellt hatte, las «Das braucht gerade niemand». Jetzt zeigt der Pfeil auf einen Teller
+- [x] Meldungen treten beiseite, wenn es still wird, jemand umfällt oder etwas im Gesicht hat, und kommen danach wieder
+- [x] Solange zwei Augen den Preis suchen, greift `E` nicht versehentlich nach dem Löscher
 - [x] Trug man etwas, das es am Ort nicht gibt (nach einem Rülpser zum Beispiel), brach der goldene Pfeil ab
-- Geprüft: 23 eigene Prüfungen, ganze Schichten mit zwei Blechköchen an allen sechs Orten, kein Bild über 30 ms, wenn er kommt, frisst und rülpst
+- Geprüft: 34 eigene Prüfungen, ganze Schichten mit zwei Blechköchen an allen sechs Orten, kein Bild über 30 ms, wenn er kommt, frisst und rülpst
 
 ## Neu in Version 28 (24.12.2026)
 
