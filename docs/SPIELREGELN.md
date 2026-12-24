@@ -300,7 +300,7 @@ Vergessen: ein Makel mit 2 Punkten Abzug, aus dem man sich wie immer mit einem f
 
 ## Zeitung und Titel
 
-Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jeder Koch bekommt **einen eigenen Titel** für das, was er
+Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Zuoberst das frechste Paar: «Bestellt» und «Bekommen». Jeder Koch bekommt **einen eigenen Titel** für das, was er
 mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier», «Der Brandstifter»). Es gibt über 30, und jeder Browser sammelt
 die eigenen. Dazu steht da, was morgen neu ist, was in der Kasse liegt und welches Gerät dafür zu haben
 ist. Dazu rechnet sie vor, was bis zum nächsten Ort noch fehlt. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
@@ -448,7 +448,7 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
 | verbrannt, innen roh, vom Boden, fehlt, nicht bestellt, versalzen | 3 | ohne Salz, ertränkt in Sauce, ohne Sauce | 1.5 |
 | verkocht, zäh, riesengross, Sonderwunsch vergessen | 2 | Petersilien-Wald | 1 |
 
-- Fällt ihm etwas auf, fragt er den, der serviert hat. Drei feine Namen stehen zur Wahl, einer passt («Röstung Vésuve» für
+- Fällt ihm etwas auf, vergleicht er zuerst mit dem Bild auf der Karte («Die Speisekarte» gleich hier darunter). Dann fragt er den, der serviert hat. Drei feine Namen stehen zur Wahl, einer passt («Röstung Vésuve» für
   verbrannt). Richtig: nur noch 0.5 Abzug. Falsch: 1 Punkt zusätzlich weg. Zeit: 10 s.
 - **«Das war Ada!»** (seit Version 21, ab zwei Köchen, überall ausser an der Hochzeit und in den Versuchen; Regeln: `src/gemeinsam/schuld.js`, Zahlen: `SCHULD` in `daten.js`): die vierte
   Antwort. Sie zeigt auf den, der den Teller gemacht hat, sonst auf den, der bisher am wenigsten schuld war. Der Gast holt aus (0.9 s), nimmt das Stück vom Teller und wirft es nach ihm, durch
@@ -470,6 +470,24 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
 - Wer ungeduldig geht, kostet −1. Hat niemand seine Bestellung aufgenommen, nur −½.
 - **Aurelius Feinzahn, Kritiker**, kommt ab Abend 3 einmal pro Abend (nach 150 s). Er hat 15 % weniger Geduld, zieht je Makel 0.5 mehr ab
   und will danach sicher in die Küche.
+
+## Die Speisekarte: bestellt und bekommen
+
+Seit Version 30 (Regeln: `src/gemeinsam/speisekarte.js`, Zahlen und Sprüche: `SPEISEKARTE` in `daten.js`, Bild: `src/spiel/kartenbild.js` und `vergleichsbild.js`, an und aus mit `regeln.speisekarte`).
+**Jeder Gast hält die Speisekarte in der Hand, und darauf ist ein Hochglanzfoto von dem, was er bestellt hat.** An der Hochzeit gibt es keine, in den Versuchen auch nicht (ausser in Versuch 5).
+
+- **Er vergleicht.** Kommt sein Teller und sieht er einen Makel, hält er das Bild daneben und schaut hin und her: Karte, Teller, Karte, Teller. Je mehr nicht stimmt, desto öfter, zwei- bis viermal, zusammen 1,9 bis 2,9 s.
+  Dabei landen am Bildschirm zwei Fotos: «Bestellt» und «Bekommen». Erst dann fragt er, und zum Antworten bleiben die gewohnten 10 s. Wer den Teller nicht selbst hingestellt hat, sieht dasselbe Fotopaar klein unter der Uhr,
+  mit dem Spruch des Gasts und dem, was der Kollege geantwortet hat.
+- **Freche Antworten:** Bei jeder zweiten Frage steht an der Stelle eines falschen Namens etwas Freches («Drehen Sie das Bild einmal um.»). Es passt immer und zieht in der Hälfte der Fälle, beim Entsetzten in 35 %.
+  Das Entsetzen rettet damit auch, wer nicht weiss, wie der Schaden heisst.
+- **Stimmt alles,** wirft er die Karte über die Schulter und greift zu.
+- **Wer zu lange wartet, isst die Speisekarte:** der erste Biss bei 60 % Geduld, der zweite, wenn er ungeduldig wird (mit Meldung), der dritte bei 14 %. Ist die Geduld ganz zu Ende, hat er sie aufgegessen: «Danke, ich bin satt.»
+  Er geht, und das kostet gleich viel wie vorher (einen Stern). So sieht man jedem von der Küche aus an, wie eilig es ist. Hat er schon hineingebissen und bekommt dann einen schlechten Teller, erzählt er, dass das Bild besser geschmeckt hat.
+- **Der Bestellzettel** zeigt das Foto, kleine Zeichen (was, wie viel davon, wie) und einen Satz, in dem alles steht, was man braucht: «Ein goldbraunes Schnitzel, sechs knusprige Pommes, ein Schnitz Zitrone. Unverändert seit 1974.»
+  Abgehakt wird nichts mehr. Der Satz steht 6,5 s lang da und danach, wenn man den Zettel antippt. Was als Nächstes sinnvoll ist, sagt der goldene Pfeil.
+- **Die Zeitung** druckt zuoberst das frechste Paar der Schicht (viel daneben und trotzdem viel bezahlt), mit dem Stempel «Bezahlt: 58 Franken». «Bild speichern» macht daraus ein Bild zum Verschicken (am Handy: «Bild teilen»).
+- **Ein neues Gericht** braucht einen Satz (`SPEISEKARTE.text`) und ein Foto (`web/gerichte/<gericht>.webp`, 600 × 480; `modelle/blender/gerichte.py`, Liste in `src/spiel/gerichtefoto.js`). Beides prüft `test/speisekarte.test.mjs`.
 
 ## Wein
 

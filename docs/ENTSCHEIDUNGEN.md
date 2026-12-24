@@ -569,6 +569,22 @@ Was macht das zwanzigste Schnitzel lustig? Dieselbe Frage wie beim Schneiden, je
 | Bei einer Pointe treten die Meldungen beiseite (`pointe`) und kommen danach wieder | das Beste geschieht in zwei Sekunden, und genau dann stand oft Text davor |
 | Gestrichen: Er stiehlt aus der Hand, man stolpert über ihn und verliert den Teller | das trifft einen, ohne dass man etwas dafür kann. Das ist nicht lustig, das ist Pech |
 
+## Bestellt und bekommen (Version 30)
+
+| Entscheidung | Warum |
+|---|---|
+| Neben dem Teller liegt immer das Bild davon, wie er aussehen müsste | der Witz des ganzen Spiels in einem Blick: das Hochglanzfoto und der Kohleklumpen. Er entsteht aus dem, was man selbst verbrochen hat, und ist darum jedes Mal ein anderer |
+| Zuerst schaut der Gast hin und her, erst dann fragt er | die Pause ist die Pointe. Man weiss, was kommt, und kann nichts mehr tun. Zwei Sekunden, bei schlimmen Tellern drei |
+| Beide sehen dasselbe Fotopaar im selben Augenblick, auch wer am Herd steht | gelacht wird nur über das, was alle sehen. Und meistens war es der am Herd |
+| Der Bestellzettel ist keine Liste mit Haken mehr, sondern ein Bild und ein Satz | mit Nummern und Haken fühlte sich Kochen wie Abarbeiten an. Was als Nächstes dran ist, sagt der Pfeil. Wie es werden soll, sagt das Bild |
+| In dem Satz stehen die Zahlen in Worten, geprüft | er soll sich wie eine Speisekarte lesen, und trotzdem fehlt nichts, was man wissen muss |
+| Wer zu lange wartet, isst die Karte, statt nur ungeduldig zu schauen | ein schmaler Balken ist keine Geschichte. Eine Karte mit drei Bissen ist eine, und man sieht sie quer durch die Küche |
+| Es kostet nichts, was es nicht vorher schon gekostet hat | was dazukommt, ist zum Lachen da, nicht zum Bestrafen |
+| Freche Antworten passen immer und ziehen nur zur Hälfte | wer den richtigen Namen kennt, fährt besser. Wer es wissen will, drückt trotzdem auf die freche |
+| Die Sprüche kommen der Reihe nach, nicht gewürfelt | so hört man jeden, bevor einer zum zweiten Mal kommt |
+| Zuoberst in der Zeitung steht das frechste Paar, mit dem Preis, und man kann es verschicken | darüber lacht auch, wer nicht dabei war. Der Stempel ist der eigentliche Witz: Jemand hat das bezahlt |
+| An der Hochzeit hat niemand eine Karte | dort bestellt niemand |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.
