@@ -72,7 +72,7 @@ export function lagerHinweis(z, s) {
   if (h || istBereit(z, s)) return null;      // auch wer schon eingestiegen ist: Folgte er dem Pfeil, stiege er wieder aus
   if (frei >= 0) {
     const da = l.find((g) => z.lager[g] === 'fach'); if (da) return { ziel: regalVon(da), a: 'nehmen:' + da, text: `${name(da)} mitnehmen` };
-    const spart = sparziel(z)?.preis ?? 0, rang = (g) => (REIHE.indexOf(g) + 99) % 99, rat = (g) => (GERAETE[g].lohnt ? !Z || GERAETE[g].preis < Z.preis : z.kasse - GERAETE[g].preis >= spart), neu = l.filter((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis && rat(g)).sort((a, b) => rang(a) - rang(b))[0]; if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };
+    const spart = sparziel(z)?.preis ?? 0, rang = (g) => (REIHE.indexOf(g) + 99) % 99, rat = (g) => (GERAETE[g].lohnt ? !Z || GERAETE[g].preis < Z.preis : z.kasse - GERAETE[g].preis >= spart), neu = l.filter((g) => !z.besitz.includes(g) && z.kasse >= GERAETE[g].preis && rat(g)).sort((a, b) => rang(a) - rang(b))[0]; if (neu && Z && !frisch(z) && z.kasse - GERAETE[neu].preis < Z.preis) return { ziel: 'tafel', a: 'anzahlen:' + Z.ort, ort: Z.ort, text: `${name(neu)} oder ${ORTE[Z.ort].name}? Beides reicht nicht` }; if (neu) return { ziel: regalVon(neu), a: 'kaufen:' + neu, text: `${name(neu)} kaufen` };      // Reicht es für beides einzeln, aber nicht zusammen, sagt er das: Entscheiden sollen sie selbst
   }
   if (Z && !frisch(z)) return { ziel: 'tafel', a: 'anzahlen:' + Z.ort, ort: Z.ort, text: `${ORTE[Z.ort].name} anzahlen: ${franken(Z.preis)} Franken` };
   return { ziel: 'rampe', a: 'rampe', text: 'Einsteigen, dann geht es los' };

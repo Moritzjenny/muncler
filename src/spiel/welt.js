@@ -432,6 +432,9 @@ export class Welt {
   ducken(f, p, ich, raum, z, dt) {
     let an = 0; if (ich && this.ichSicht && !this.mini && !this.fremd && raum === this.raum) { const dx = p.x - ich.x, dz = p.z - ich.z, d = Math.hypot(dx, dz) || 1, vor = (dx * Math.sin(ich.w) + dz * Math.cos(ich.w)) / d; if (d < 1.25 && vor > 0.72) for (const g of Object.values(z.gaeste)) { if (!g.feil || g.raum !== 's') continue; const q = STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch]; if (q?.raum === raum && Math.hypot(q.x - ich.x, q.z - ich.z) < 2.4 && ((q.x - ich.x) * dx + (q.z - ich.z) * dz) / (Math.hypot(q.x - ich.x, q.z - ich.z) || 1) / d > 0.6) an = 1; } if (!an && d < 0.95 && vor > 0.5 && -(dx * Math.sin(p.w) + dz * Math.cos(p.w)) / d < 0.2) an = 0.8; }      // Steht einer dicht vor einem und schaut weg, füllte seine Mütze das halbe Bild
     f.duckt = (f.duckt || 0) + (an - (f.duckt || 0)) * Math.min(1, dt * 9); if (f.duckt > 0.01) f.alles.position.y -= f.duckt * 0.78 * f.d.gross;
+    // Schaut er einen dabei an, bleibt er stehen, und nur die Mütze sackt zusammen: Sie ist genau auf Augenhöhe
+    const nah = ich && !an && this.ichSicht && !this.mini && !this.fremd && raum === this.raum ? Math.min(1, Math.max(0, (1.1 - Math.hypot(p.x - ich.x, p.z - ich.z)) / 0.4)) : 0; f.sackt = (f.sackt || 0) + (nah - (f.sackt || 0)) * Math.min(1, dt * 10);
+    if (f.hut && (f.sackt > 0.005 || f.hut.platt)) { const [b, h] = f.russ === 2 ? [1.05, 0.66] : [1, 1], w = b * (1 + 0.1 * f.sackt); f.hut.scale.set(w, h * (1 - 0.74 * f.sackt), w); f.hut.platt = f.sackt > 0.005; }
   }
   /** Figur ins Bild der Hände hängen (gross: so gross) oder zurück in den Raum */
   umhaengen(f, gross) { if ((f.imHand || 0) === gross) return; if (!f.imHand !== !gross) { (gross ? this.handSzene : this.szene).add(f); f.alt = null; } f.imHand = gross; f.scale.setScalar(gross || 1); }

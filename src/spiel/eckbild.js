@@ -35,6 +35,10 @@ export class Eckbild {
     const w = this.welt, s = stand.z?.sp[id], f = w.figuren.get(id), K = w.kamera.position; if (!s || !f || (this.imBild(id, f) && !f.drueben && Math.sin(f.w) * (K.x - f.position.x) + Math.cos(f.w) * (K.z - f.position.z) > 0.35)) return; const fern = s.raum !== w.raum ? s.raum : null, R = RAUM[s.raum];
     if (!this.einzeln('gesicht', text, (k) => { const p = f.position, a = Math.sin(f.w), b = Math.cos(f.w), g = f.d.gross, rein = (x, u, o) => Math.max(u + 0.2, Math.min(o - 0.2, x)); if (!f.visible && !f.imEck && !f.imRaum) return; this.hin.set(p.x, 1.16 * g, p.z); k.position.set(rein(p.x + a * 1.05 + b * 0.32, R.x0, R.x1), 1.32 * g, rein(p.z + b * 1.05 - a * 0.32, R.z0, R.z1)); k.lookAt(this.hin); k.updateMatrixWorld(); })) return; this.an.fern = fern; this.an.bis = w.zeit + dauer;
   }
+  /** Sich selber von hinten: In der Ich-Sicht weiss man sonst nicht, was einem am Rücken hängt */
+  ruecken(id, text, dauer) {
+    const w = this.welt, f = w.figuren.get(id); if (!f || !w.ichSicht || !this.einzeln('ruecken', text, (k) => { const p = f.position, R = RAUM[w.raum], a = Math.sin(f.w), b = Math.cos(f.w), rein = (x, u, o) => Math.max(u + 0.2, Math.min(o - 0.2, x)); this.hin.set(p.x, 0.62, p.z); k.position.set(rein(p.x - a * 1.5 + b * 0.85, R.x0, R.x1), 1.3, rein(p.z - b * 1.5 - a * 0.85, R.z0, R.z1)); k.lookAt(this.hin); k.updateMatrixWorld(); })) return; this.an.bis = w.zeit + dauer;
+  }
   ereignis(m, stand) {
     const w = this.welt; if (m.e === 'stille') { if (m.schaum) { if (this.an?.g === m.g) this.an.bis = w.zeit + m.dauer + 2.6; } else if (m.u >= AB) this.zeigen(m.g, stand, `${stand.z?.gaeste[m.g]?.name}: ${franken(m.preis)} Franken`, m.dauer + 2.6, WEIT[m.wie] || 0); return; }
     if (m.e === 'umgefallen' && !this.an && m.u >= AB && stand.z?.gaeste[m.g]?.feil?.traum) this.zeigen(m.g, stand, m.name, 2.6);      // Er hat eben den Zettel gelesen (loescherbild.js), und die grosse Kamera war dafür nah bei ihm: Erst jetzt weiss man, wo Platz ist

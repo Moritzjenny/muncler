@@ -20,6 +20,7 @@ export function paar(gericht) {
 /** Nur das Bild von der Karte, gross neben dem Teller: Wer beim Anrichten mit den Augen des Gasts schaut (minispiele.js), vergleicht schon jetzt, was der gleich vergleicht. null: Es gibt keins */
 export function vorbild(gericht) { const ort = gerichtFoto(gericht); if (!ort) return null; const e = E('figure', 'vg-foto vg-vorbild da'), im = E('img'); im.src = ort; im.alt = ''; im.onerror = () => e.remove(); e.append(im, E('figcaption', '', 'So steht es auf der Karte')); document.getElementById('mini').append(e); return e; }
 
+const LESEN = 2.4;      // so lange bleiben die Fotos noch da, wenn er geht, statt zu fragen
 export class Vergleichsbild {
   constructor(welt) { this.welt = welt; this.p = this.q = null; }
   /** Auf welcher Seite ist Platz? Dort, wo er die Karte nicht hat. karte: −1 links von ihm, 1 rechts */
@@ -30,7 +31,7 @@ export class Vergleichsbild {
   /** Jedes Bild. g: wer gerade vergleicht und seinen Teller von einem selbst hat, sonst null. b: wohin er dabei schaut (kartenbild.js: blick) */
   schritt(g, b, karte) {
     let p = this.p; if (g && p?.ab !== g.vergleich.ab && b.wo < 2) { p = this.neu(g, karte); if (p) { p.kasten = E('div', `vg-ort vg-schwebt ${p.seite}`); p.kasten.append(p.e); document.getElementById('schirm').append(p.kasten); } } if (!p) return;
-    if (p.offen && !this.welt.vorBild) this.welt.vorBild = () => { if (p.offen) tellerMalen(this.welt, p.offen, p.c); p.offen = null; }; if (p.kasten && !g) { this.weg(); return; } if (!g || p.i === b.i) return; p.i = b.i;
+    if (p.offen && !this.welt.vorBild) this.welt.vorBild = () => { if (p.offen) tellerMalen(this.welt, p.offen, p.c); p.offen = null; }; if (p.kasten && (!g || (g.zustand !== 'schaut' && this.welt.zeit > (p.zu ||= this.welt.zeit + LESEN)))) { this.weg(); return; } if (!g || p.i === b.i) return; p.i = b.i;
     if (b.i >= 0) p.links.classList.add('da'); if (b.i >= 1) p.rechts.classList.add('da'); p.links.classList.toggle('schaut', b.wo === 0 && b.i > 0); p.rechts.classList.toggle('schaut', b.wo === 1 && b.i > 1);
   }
   /** Er fragt: Die Fotos ziehen ins Fenster um. Hat er nicht verglichen (der Schaum ist gerade gerutscht), sind sie jetzt gleich da */
@@ -40,7 +41,7 @@ export class Vergleichsbild {
   /** Dasselbe für alle andern in der Küche, klein unter der Uhr: Gelacht wird nur über das, was beide sehen. g: wer gerade den Teller eines Kollegen vergleicht */
   mitsehen(g, b) {
     const w = this.welt, neu = g && this.q?.ab !== g.vergleich.ab && b.wo < 2 && g.teller && paar(g.gericht); if (neu && w.eckbild.fotos(g.id, neu.e, g.name, g.vergleich.dauer + 12)) this.q = { ...neu, id: g.id, ab: g.vergleich.ab, name: g.name, offen: JSON.parse(JSON.stringify(g.teller)), i: -1 };
-    const q = this.q; if (!q) return; if (w.eckbild.an?.fotos !== q.e) { this.q = { ab: q.ab }; return; } if (q.offen && !w.vorBild) w.vorBild = () => { if (q.offen) tellerMalen(w, q.offen, q.c, 240); q.offen = null; };
+    const q = this.q; if (!q) return; if (w.eckbild.an?.fotos !== q.e) { this.q = { ab: q.ab }; return; } if (q.offen && !w.vorBild) w.vorBild = () => { if (q.offen) tellerMalen(w, q.offen, q.c, 240); q.offen = null; }; if ((!g || g.zustand !== 'schaut') && !q.sagt && !q.zu) { q.zu = true; w.eckbild.an.bis = Math.min(w.eckbild.an.bis, w.zeit + LESEN); }      // zu: Er fragt nicht mehr, oder er ist empört gegangen, ohne dass jemand geantwortet hat
     if (!g || q.i === b.i) return; q.i = b.i; if (b.i >= 0) q.links.classList.add('da'); if (b.i >= 1) q.rechts.classList.add('da');
   }
   /** Was der Gast dazu sagt, und was der Kollege geantwortet hat: Beides steht unter den kleinen Fotos. true: Man liest es dort */

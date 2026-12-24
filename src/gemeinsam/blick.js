@@ -6,7 +6,7 @@ import { STATIONEN, PLAN, RAUM } from './grundriss.js';
 export const AUGE = 1.36;
 /** Je Art: halbe Breite, von wo bis wo (Meter, von der Höhe h der Station aus). Gäste an Pass und Tisch gehören dazu: Wer ihnen ins Gesicht schaut, meint ihren Teller */
 const KOERPER = {
-  tisch: [0.42, -0.1, 0.75], pass: [0.22, -0.08, 0.85], luke: [0.22, -0.08, 0.5], brett: [0.25, -0.08, 0.12], vorrat: [0.24, -0.12, 0.2], teller: [0.17, -0.06, 0.26], spuele: [0.34, -0.12, 0.35], topf: [0.21, -0.05, 0.32],
+  tisch: [0.42, -0.1, 0.75], pass: [0.28, -0.08, 0.85], luke: [0.22, -0.08, 0.5], brett: [0.25, -0.08, 0.12], vorrat: [0.24, -0.12, 0.2], teller: [0.17, -0.06, 0.26], spuele: [0.34, -0.12, 0.35], topf: [0.21, -0.05, 0.32],
   fritteuse: [0.24, -0.12, 0.35], kaffee: [0.19, -0.04, 0.5], muell: [0.2, -0.5, 0.08], loescher: [0.13, -0.14, 0.42], mopp: [0.12, -0.5, 0.75], kessel: [0.36, -0.3, 0.45], schale: [0.22, -0.5, 0.2], schalen: [0.22, -0.1, 0.35], zapf: [0.2, -0.05, 0.55],
   becken: [0.36, -0.1, 0.4], schneider: [0.26, -0.05, 0.45], luxus: [0.45, -0.3, 0.3], fach: [0.42, -0.9, 0.7], ladeplatz: [0.38, -0.25, 0.7], theke: [0.7, -0.5, 0.6], tafel: [0.9, -0.7, 0.7], rampe: [1.1, -1, 0.9], ofen: [0.34, -0.7, 0.3], scheite: [0.34, -0.6, 0.3],
   blech: [0.36, -0.7, 0.6], kiste: [0.4, -0.45, 0.25], beleg: [0.42, -0.08, 0.2], torte: [0.38, -0.15, 0.6], tortenplatz: [0.45, -0.3, 0.9], messer: [0.17, -0.05, 0.2], kuchen: [0.24, -0.05, 0.35], sonst: [0.2, -0.08, 0.2],

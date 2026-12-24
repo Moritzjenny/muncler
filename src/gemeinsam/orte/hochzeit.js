@@ -170,7 +170,7 @@ const DATEN = {
       sonst: 'Hochzeit am See: Es wurde getanzt, gegessen und nur wenig fallen gelassen',
     },
   },
-  FEILSCHEN: { verfliegt: 3.2, knapp: 0.8, schneller: 0.84, vergessen: 0.25, wucht: [1500, 3800], still: [1, 1.4], kegel: [1.1, 1.7], kegelZahl: [9, 17], kegelLiegt: 3, liegt: 9, schluss: 0, wecken: 'Torte ins Gesicht!' },      // gefeilscht wird hier nur einmal, ganz am Schluss: um die Rechnung
+  FEILSCHEN: { verfliegt: 3.2, knapp: 0.8, schneller: 0.84, vergessen: 0.25, wucht: [1500, 3800], still: [1, 1.4], kegel: [1.1, 1.7], kegelZahl: [9, 17], kegelLiegt: 3, liegt: 9, schluss: 0, wecken: 'Torte ins Gesicht!', kommt: 'Torte kommt …' },      // gefeilscht wird hier nur einmal, ganz am Schluss: um die Rechnung
   ZEILEN: { zeitung: 'Seebote', zu: 'Hochzeit am See endet vor der Torte: Die Brautmutter schickt den Partyservice heim', leer: 'Hochzeit am See: Es wurde getanzt, gegessen und nur wenig fallen gelassen' },
 };
 

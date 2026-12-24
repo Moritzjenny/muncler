@@ -188,15 +188,14 @@ export function abstand(z, sp, id) {
 /** Das beste Ziel vor der Nase: { id, aktionen }. blick: In der Ich-Sicht zählt, wohin man schaut (dann steht in ort, was genau gemeint ist: Dort gehört der Knopf hin) */
 export function bestesZiel(z, sp, blick = false) {
   amOrt(z.ort); if (blick) return imBlick(z, sp);
-  let best = null, wert = 1e9; const plan = zuteilung(z, sp);
+  let best = null, wert = 1e9; const plan = zuteilung(z, sp), gut = zuSchade(sp.hand);
   const pruefe = (id, bonus) => {
     const o = ortVon(z, id); if (!o || o.raum !== sp.raum) return;
     const d = abstand(z, sp, id); if (d > REICHWEITE) return;
     const dx = o.x - sp.x, dz = o.z - sp.z, l = Math.hypot(dx, dz) || 1, vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / l;
-    const w = d + (1 - vorne) * 0.55 - bonus; if (w >= wert) return;
+    const w = d + (1 - vorne) * 0.55 - bonus; if (w >= wert || (gut && vorne < 0.7 && ['muell', 'spuele'].includes(STATIONEN[id]?.art))) return;
     const a = aktionen(z, sp, id, plan); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
-  const gut = zuSchade(sp.hand);
   for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, feilGast(z, id) ? 0.5 : gut && ['muell', 'spuele'].includes(STATIONEN[id].art) ? -0.4 : 0);      // Steht einer vor seinem Teller, gehört die Taste ihm und nicht dem Löscher, der davor am Boden liegt
   const amHerd = Object.keys(z.boden).length > 0 && Object.keys(STATIONEN).some((id) => { const s = STATIONEN[id]; if (!['pfanne', 'fritteuse', 'topf'].includes(s.art) || s.raum !== sp.raum || !(z.gef[id]?.teile?.length > 0 || z.gef[id]?.feuer > 0) || abstand(z, sp, id) > 0.65) return false; const dx = s.x - sp.x, dz = s.z - sp.z; return dx * Math.sin(sp.w) + dz * Math.cos(sp.w) > 0.7 * Math.hypot(dx, dz); });      // Wer vor einer vollen Pfanne steht, will retten, was darin ist, und nicht aufheben, was davor liegt
   for (const id in z.boden) pruefe('b:' + id, amHerd || z.boden[id].ding.art === 'muehle' || z.boden[id].ding.steht ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben. Beim Löscher, den jemand hingestellt hat (steht), ebenso
@@ -212,9 +211,9 @@ const AUFWAGEN = { haube: ['haube'], kiste: ['kiste', 'hummer', 'hummerauf'], br
 const DRINGEND = new Set(['klack', 'wecken', 'reichen', 'servieren', 'bestellung', 'kaffee', 'wein', 'bier', 'hummer', 'kiste', 'hummerauf', 'krebs', 'haube', 'selber', 'brenner', 'flammen', 'muehle', 'mahlen', 'pfefferwecken', 'loeschen', 'fangen']), GERAETIG = new Set(['loescher', 'muehle', 'brenner']), SCHWANKT = { eng: 0.3, weit: 0.8 }, STREICHELT = 0.1;
 /** Ich-Sicht: Was unter dem Fadenkreuz liegt, gewinnt (blick.js). Schaut man nichts genau an, ist es das, woran man am knappsten vorbeischaut. Schaut man genau etwas an, das einen Schritt zu weit weg ist, gilt die Kiste daneben nicht: Sonst greift man nach Bratwürsten und hat Kartoffeln */
 function imBlick(z, sp) {
-  const { L, nah, plan, fern } = imVisier(z, sp), leer = new Set(); let sonst = null;
+  const { L, nah, plan, fern } = imVisier(z, sp), leer = new Set(), gut = zuSchade(sp.hand); let sonst = null;
   for (const { id, k, was, seit } of L) {
-    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0 || (fern && seit > SEITWAERTS && !DRINGEND.has(a[i].a)) || (a[i].a === 'streicheln' && seit > STREICHELT)) continue;
+    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0 || (fern && seit > SEITWAERTS && !DRINGEND.has(a[i].a)) || (a[i].a === 'streicheln' && seit > STREICHELT) || (gut && a[i].a === 'weg' && seit > SEITWAERTS)) continue;      // Einen guten Teller leert nur, wer den Kübel anschaut: Steht er sonst irgendwo neben einem, bietet er sich nicht an
     const e = was ? { id, aktionen: [a[i]], ort: [k.x, k.bis + 0.08, k.z] } : { id, aktionen: a };      // auf dem Wagen steht nur der Knopf da, der zu dem gehört, was man anschaut
     if (nah > (a[i].a === 'aufheben' || a[i].a === 'loescher' ? SCHWANKT.weit : SCHWANKT.eng) || DRINGEND.has(a[i].a) || GERAETIG.has(STATIONEN[id]?.art || z.boden[id.slice(2)]?.ding.art)) return e; sonst ||= e;
   }

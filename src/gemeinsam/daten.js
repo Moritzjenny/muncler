@@ -118,7 +118,7 @@ export const FEILSCHEN = {
   stein: ['gemeinderat', 'abwart', 'chauffeur', 'uhrmacher', 'reisende', 'kapitaen', 'krokant', 'bauer', 'bergretter', 'zeichner', 'hausdienst', 'tubist', 'jasser', 'camper', 'kritiker', 'gondelfrau'], mimose: ['mantelmutter', 'baron', 'diva', 'madame', 'graefin', 'losfee', 'floristin', 'skifahrer', 'schriftstellerin', 'studentin', 'stammkundin', 'busfahrerin', 'langlaeuferin'], stand: 1.15,      // wem man nichts ansieht, und wer schon beim ersten Mal stirbt: Beide halten etwas mehr aus, als man meint
   // kette: was dasteht, wenn einer den Nächsten mitreisst (zwei, drei, viele, die ganze Polonaise), der Reihe nach
   kette: [['Doppelt!', 'Im Duett!', 'Zwei zum Preis von einem!', 'Und gleich noch jemand!'], ['Drei auf einen Streich!', 'Das Trio liegt!', 'Umfallen im Dreivierteltakt!'], ['Alle neune!', 'Abgeräumt!', 'Kettenreaktion!'], ['Die ganze Polonaise!']],
-  kinder: ['kind', 'ballonkind', 'schlittelkind'], taschengeld: 2, wecken: 'Mit Sauce wecken',
+  kinder: ['kind', 'ballonkind', 'schlittelkind'], taschengeld: 2, wecken: 'Mit Sauce wecken', kommt: 'Sauce kommt …',
   sagt: [
     ['{n} Franken? Na gut.', '{n}. Soso.', 'Vorhin stand da noch etwas anderes.', 'Feiertagszuschlag, nehme ich an.', '{n}? Der Zettel ist ja noch feucht.', 'Aha. Mit Aussicht, vermutlich.', '{n}. Man gönnt sich ja sonst alles.', 'Ist das mit oder ohne Teller?', '{n}? Das war bestimmt die Inflation.'],
     ['{n}?!', 'Hat sich der Zettel eben bewegt?', '{n} Franken? Mit Besteck?', 'Ist das der Preis oder die Hausnummer?', '{n}? Ich wollte essen, nicht investieren.', 'Steht das Komma am richtigen Ort?', 'Kann ich auch nur daran riechen?', 'Moment, meine Brille. … {n}!', 'Dafür tanke ich zweimal voll.'],

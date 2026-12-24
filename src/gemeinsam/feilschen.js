@@ -72,7 +72,7 @@ export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id?.[0
 
 /** Der Knopf dazu, zuvorderst an Pass und Tisch. null: Hier gibt es gerade nichts zu feilschen */
 export function feilKnopf(z, id) {
-  const g = feilGast(z, id), f = g?.feil; if (!f || f.frage) return null; if (f.liegt) return A('wecken', zahlen(z).wecken);
+  const g = feilGast(z, id), f = g?.feil; if (!f || f.frage) return null; if (f.liegt) return A('wecken', zahlen(z)[f.frueh ? 'kommt' : 'wecken']);
   return A('klack', haengt(z, g) && !istKind(z, g) ? (f.ja ? 'Er hat gerade Besuch …' : `Er sagt zu allem Ja: ${franken(teurer(z, f))} Franken`) : f.sieht ? 'Er sieht den Zettel …' : f.gebannt !== undefined ? 'Er schaut ins Feuer …' : f.faellt ? 'Hoppla …' : f.auf || f.kind || f.niest ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
 }
 
@@ -100,7 +100,7 @@ export function feilAuf(k, g, frage = false) {
 /** Ein Knopf an diesem Gast. Liefert true, wenn es einer vom Feilschen war */
 export function feilTun(k, s, id, was) {
   if (was !== 'klack' && was !== 'wecken') return false; const z = k.z, g = feilGast(z, id), f = g?.feil; if (!f) return true;
-  if (was === 'wecken') { const P = zahlen(z), seit = f.liegt ? z.t - (f.liegt - P.liegt) : 0; if (seit > P.ruht) { k.zaehle(s.id, 'geweckt'); wecken(k, g, f.rechnung ? 'rahm' : 'sauce', s.id); } else if (seit > P.ruht * 0.5) f.frueh = s.id; return true; }      // frueh: Einen Augenblick zu früh gedrückt zählt auch, er steht dann gleich auf
+  if (was === 'wecken') { const P = zahlen(z), seit = f.liegt ? z.t - (f.liegt - P.liegt) : 0; if (seit > P.ruht) { k.zaehle(s.id, 'geweckt'); wecken(k, g, f.rechnung ? 'rahm' : 'sauce', s.id); } else if (f.liegt && !f.frueh) { f.frueh = s.id; f.wach = R3(f.liegt - P.liegt + P.ruht * (seit > P.ruht * 0.5 ? 1 : 1.6)); k.neu('gaeste/' + g.id); } return true; }      // frueh: Zu früh gedrückt zählt auch: Auf dem Knopf steht dann, dass die Sauce unterwegs ist (wach: bis dann). Wer noch vom Feilschen her weiterhämmert, sieht ihn wenigstens eine Weile liegen
   if (f.sieht) return true;
   if (f.frage || f.faellt || f.liegt || f.auf || f.niest || f.gebannt !== undefined) return true; const besuch = haengt(z, g) && !istKind(z, g); if (besuch && f.ja) return true;
   k.zaehle(s.id, 'klack'); k.geuebt.add(s.id); klack(k, g, s.id, besuch); if (besuch) { f.ja = true; haeltInne(z, g); k.neu('gaeste/' + g.id); k.sagt(g, k.wahl(datenVon(z.ort).LUXUS.hummer.nase.jaSagt), 2.2); } return true;      // mit dem Hummer an der Nase sagt er zu allem Ja, einmal (nase.js)
@@ -148,7 +148,7 @@ export function panik(k, ausser = null) {
 
 /** Er steht wieder auf, mit einem Fleck auf der Stirn, und weiss von nichts */
 export function wecken(k, g, fleck, wer) {
-  const z = k.z, P = zahlen(z), f = g.feil; if (!f?.liegt) return; const s = sinkt(f); if (s) { f.weiss = R3(merkt(f, z.t, P)); f.mal = malNoch(f, z.t, P); } delete f.frueh; Object.assign(f, { liegt: 0, auf: R3(z.t + P.steht), schreck: s ? P.wackelt : 0, am: R3(z.t), nerven: R3(f.nerven * P.duenner) }); if (s) feilRechnen(k, g, true); g.liegt = P.steht; g.fleck = { art: fleck, bis: R3(z.t + datenVon(z.ort).STREICH.fleck) }; k.neu('gaeste/' + g.id); k.ereignis('geweckt', { g: g.id, wer });
+  const z = k.z, P = zahlen(z), f = g.feil; if (!f?.liegt) return; const s = sinkt(f); if (s) { f.weiss = R3(merkt(f, z.t, P)); f.mal = malNoch(f, z.t, P); } delete f.frueh; delete f.wach; Object.assign(f, { liegt: 0, auf: R3(z.t + P.steht), schreck: s ? P.wackelt : 0, am: R3(z.t), nerven: R3(f.nerven * P.duenner) }); if (s) feilRechnen(k, g, true); g.liegt = P.steht; g.fleck = { art: fleck, bis: R3(z.t + datenVon(z.ort).STREICH.fleck) }; k.neu('gaeste/' + g.id); k.ereignis('geweckt', { g: g.id, wer });
 }
 /** Den hat niemand geweckt, oder es war ihm einmal zu viel: Er geht, und der Teller bleibt stehen */
 function heim(k, g) { if (g.feil.rechnung) return rechnungVater(k, g); const P = zahlen(k.z); delete g.feil; g.liegt = 0; k.sagt(g, k.wahl(P.heimSagt), 3.5); k.tellerBleibt(g); g.warten = 0; k.gehen(g); k.ereignis('heim', { g: g.id, name: g.name, wirt: g.wirt }); }
@@ -172,7 +172,7 @@ export function feilSchritt(k, g, dt) {
   const z = k.z, P = zahlen(z), f = g.feil, t = z.t;
   if (f.niest) { if (t >= f.niest) muehleNiest(k, g); return true; }
   if (f.faellt) { if (t >= f.faellt) umfallen(k, g); return true; }
-  if (f.liegt) { if (f.frueh && t > f.liegt - P.liegt + P.ruht) { k.zaehle(f.frueh, 'geweckt'); wecken(k, g, f.rechnung ? 'rahm' : 'sauce', f.frueh); } else if (t >= f.liegt) heim(k, g); return true; }
+  if (f.liegt) { if (f.frueh && t > f.wach) { k.zaehle(f.frueh, 'geweckt'); wecken(k, g, f.rechnung ? 'rahm' : 'sauce', f.frueh); } else if (t >= f.liegt) heim(k, g); return true; }
   if (f.auf) {
     if (t < f.auf) return true; g.liegt = 0; if (f.leer) return hungrig(k, g), true; if (f.um >= P.genug) return heim(k, g), true;
     const [x, zz] = platzVon(k, g), dx = x - g.x, dz = zz - g.z, d = Math.hypot(dx, dz), s = 1.9 * dt; if (d > s + 0.02) { g.x = R3(g.x + (dx / d) * s); g.z = R3(g.z + (dz / d) * s); g.w = R3(Math.atan2(dx, dz)); if (!g.g) { g.g = 1; k.neu('gaeste/' + g.id); } return true; }
