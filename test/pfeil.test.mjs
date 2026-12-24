@@ -43,7 +43,7 @@ test('Zu zweit: Wäscht einer ab, stellt der andere seine schmutzigen Teller daz
   } amOrt('cuisine');
 });
 test('Etwas in der Hand, was es hier (noch) nicht zu holen gibt, gehört in den Müll. Der Pfeil weiss an jedem Ort für jede Zutat einen Rat', () => {
-  const rat = (m, x) => { m.s.hand = { art: 'stuecke', teile: [stueck(x)] }; return hinweis(m.z, m.s); };
+  const rat = (m, x) => { m.s.hand = { art: 'stuecke', teile: [neuesStueck(neueNr(), x, 0)] }; return hinweis(m.z, m.s); };
   for (const [stufe, gericht, fremd] of [[1, 'portion', 'steak'], [3, 'bratwurst', 'steak'], [7, 'roestiwurst', 'steak'], [10, 'roestiei', 'steak'], [15, 'crudites', 'wurst']]) for (const x of Object.keys(ZUTATEN)) { const m = mitGast(stufe, gericht), h = rat(m, x); if (h?.a === 'zurueck') assert.ok(steht(m.z, h.ziel), `Stufe ${stufe}, ${x}`); if (x === fremd) assert.equal(h?.ziel, 'muell', `Stufe ${stufe}, ${x}: ${h?.text}`); }
   amOrt('cuisine');
 });
