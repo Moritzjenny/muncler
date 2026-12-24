@@ -214,8 +214,8 @@ test('Unsinnige Nachrichten bringen die Halle nicht durcheinander', () => {
 
 // ---------- Eine Schicht mit allem Drum und Dran ----------
 for (const n of [1, 2, 4]) test(`Der Blechkoch in der Halle (${n}): Er kauft ein, belädt den Wagen und steigt ein, dann fährt der Wagen`, () => {
-  const kasse = regeln('ausfahrt').laden.filter((g) => GERAETE[g].lohnt && GERAETE[g].preis < ANZAHLUNG.chilbi).reduce((a, g) => a + GERAETE[g].preis, 0);      // gerade genug für alles, was sich lohnt und weniger kostet als der nächste Ort: Bliebe mehr übrig, zahlte er damit den an
-  const { k, z, e } = halle({ n, besitz: ['spueler', 'wecker'], kasse, samen: 9 + n }), l = Object.keys(z.sp).map((id) => new Roboter(k, id)); let t = 0; for (; t < 60 && z.phase === 'warten'; t += 1 / 30) { for (const r of l) r.schritt(1 / 30); k.schritt(1 / 30); }
+  const kasse = ANZAHLUNG.chilbi - 1;      // Für den nächsten Ort reicht es knapp nicht: Sonst zahlte er den an, statt einzukaufen
+  const { k, z, e } = halle({ n, besitz: ['spueler', 'wecker', 'spender'], kasse, samen: 9 + n }), l = Object.keys(z.sp).map((id) => new Roboter(k, id)); let t = 0; for (; t < 60 && z.phase === 'warten'; t += 1 / 30) { for (const r of l) r.schritt(1 / 30); k.schritt(1 / 30); }
   assert.equal(z.phase, 'abend', `nach ${t.toFixed(0)} s noch in der Halle: ${l.map((r) => r.log.join(', ')).join(' | ')}`); assert.equal(z.ort, 'ausfahrt'); assert.equal(e('gekauft').length >= 1, true); assert.equal(z.dabei.length, Math.min(plaetze('ausfahrt'), regeln('ausfahrt').laden.length), 'der Wagen ist voll: ' + z.dabei); assert.ok(t < 45, `${t.toFixed(0)} s`);
 });
 test('Der Blechkoch: Halle, ganze Schicht, Zeitung, Halle, nächste Schicht', () => {
