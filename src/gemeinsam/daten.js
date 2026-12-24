@@ -423,7 +423,7 @@ export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schon
 // fleck: so lange sieht man, was einen getroffen hat. schreck: so nah muss man für «BUH!» stehen, ruhe: so lange erschrickt jemand danach nicht
 // noch einmal. blind: so lange sieht ein eingeschäumter Gast nichts (kostet einen halben Stern, loescher.js). pause: so lange kann derselbe Koch nicht nochmals plagen
 /** Wer E drückt, und es geschieht nichts, soll wenigstens wissen, warum (warumNicht in aktionen.js) */
-export const NEIN = { dran: { brett: 'schneidet hier', pfanne: 'brät hier', fritteuse: 'frittiert hier', topf: 'rührt hier', kessel: 'schöpft hier', pass: 'richtet hier an', spuele: 'wäscht hier ab', sonst: 'ist hier dran' }, haende: 'Beide Hände voll', feuer: 'Das löscht nur der Feuerlöscher', leer: 'Da ist nichts zum Flambieren' };
+export const NEIN = { dran: { brett: 'schneidet hier', pfanne: 'brät hier', fritteuse: 'frittiert hier', topf: 'rührt hier', kessel: 'schöpft hier', pass: 'richtet hier an', spuele: 'wäscht hier ab', sonst: 'ist hier dran' }, haende: 'Beide Hände voll', feuer: 'Das löscht nur der Feuerlöscher', leer: 'Da ist nichts zum Flambieren', weit: 'Noch einen Schritt näher' };
 export const STREICH = { weit: 1.5, pause: 1.2, schaum: 7, schwips: 14, zwick: 4, fleck: 40, schreck: 1.9, ruhe: 7, blind: 6 };
 export const SCHAUMGAST = ['ICH SEHE NICHTS!', 'Ist das SAHNE?', 'Mein Monokel!', 'Wer hat das Licht ausgemacht?', 'Ist das der Gruss aus der Küche?'];
 
@@ -514,7 +514,7 @@ export const SAALWURF = {
 // fenster, reicht: So viele Treffer in so kurzer Zeit, und ein Koch fällt um, ein Gast ergibt sich (so lange: ergibt). serviette: So lange lässt man ihn sie schwenken, dann bekommt er erst recht eine ab. boden: So viel bleibt höchstens als Nachschub liegen. geduld: So viel ihrer Geduld haben nachher alle wieder. laune: So viel hebt es die Laune am Stammtisch
 // hunger: So oft wirft einer von selbst, dem es zu lange dauert, höchstens alle hungerPause Sekunden, und danach wartet er noch ein wenig (hungerGibt)
 export const SCHLACHT = {
-  starrt: 0.8, holt: 0.8, schneller: 0.78, kurz: 0.24, kindMal: 0.45, nachher: 0.9,
+  starrt: 0.8, verdaut: 1.6, holt: 0.8, schneller: 0.78, kurz: 0.24, kindMal: 0.45, nachher: 0.9,
   tempo: 6.2, mindestens: 0.55, vor: 0.85, hoch: 1.25, fang: 0.42, gnade: 0.14,
   wach: 14, duckt: 0.5, hinten: 4, winkel: 0.6, gibtAuf: 3,
   ab: 3, pause: 45, still: 1.6, dauer: [12, 15], schluss: 2, alle: [0.9, 1.7], zugleich: 5, wenige: 0.45, vorbei: 0.25, rache: 0.5, koch: 0.2, kochPause: 1.4, fern: 3, amWerk: 4.5,
@@ -541,11 +541,11 @@ export const SCHLACHT = {
 export const DACKEL = {
   kommt: [3, 14], alle: 2, holt: 22, kurz: 0.6, dazu: 0.5, hoechstens: 12, lang: 2.6, brav: 1.3,
   bissen: [0.4, 0.0015, 0.12, 0.6], kaut: 0.5, schluckt: [1.4, 3], pause: 0.9, schnuppert: 4,
-  riecht: 4, nah: [1.3, 1.65], bettelt: 9, hofft: 1.6, satt: 7, steht: [0.8, 2.5], tempo: { bummelt: 0.8, hin: 1.6, folgt: [1.2, 2.4], tuer: 1.6, voll: 2, heim: 2.2 },
+  riecht: 4, nah: [1.3, 1.65], bettelt: 9, hofft: 1.6, satt: 7, steht: [0.8, 2.5], tempo: { bummelt: 0.8, hin: 1.6, folgt: [1.2, 2.4], tuer: 1.6, voll: 2, heim: 2.2, rennt: 4.3 },
   schaut: [5, 8], gastPause: [10, 16], gibt: [0.75, 0.35], saal: [14, 22], kueche: [18, 28],
   knurrt: { ab: 2.2, je: 0.09, dauer: 1.1 }, wieder: 30, sucht: 5, still: 1.7, staunt: 1.7, saust: [0.5, 0.22], heraus: 12,
-  greift: 1.1, haengt: [0.35, 0.75], fliegt: [6, 3.2], spaet: 0.32, jault: 16, zahlt: 25, zahltBrav: 2,
-  frau: 'Frau Tüpfli', figur: 'tante', name: 'Wienerli', knopf: { fuettern: [[0, 'Füttern'], [1.4, 'Nur noch einen'], [3, 'Den Allerletzten']], streicheln: 'Streicheln', lieberNicht: 'Jetzt streicheln?!', halten: 'Festhalten' },
+  greift: 1.1, haengt: [0.35, 0.75], fliegt: [6, 3.2], rennt: { schreck: 0.5, hoechstens: 9, pause: 14, wirft: [4.4, 2.5], rollt: 3, fern: 1.9, sagt: 3 }, spaet: 0.32, jault: 16, zahlt: 25, zahltBrav: 2,
+  frau: 'Frau Tüpfli', figur: 'tante', name: 'Wienerli', knopf: { fuettern: [[0, 'Füttern'], [1.4, 'Nur noch einen'], [3, 'Den Allerletzten']], streicheln: 'Streicheln', lieberNicht: 'Jetzt streicheln?!', halten: 'Hinten festhalten' },
   // Was auf dem Schild steht: bei jedem Besuch das nächste
   schild: [['Bitte nicht', 'FÜTTERN!'], ['Wirklich', 'NICHT!'], ['Er hat schon', 'GEGESSEN.'], ['Er', 'LÜGT.'], ['Auch nicht', 'NUR EINEN!'], ['Ich merke', 'DAS.']],
   // Frau Tüpfli bringt ihn: das erste Mal ausführlich, später kennt man sich
@@ -554,10 +554,12 @@ export const DACKEL = {
   kochGibt: ['Nur einer.', 'Psst.', 'Das hat keiner gesehen.', 'Er schaut halt so.', 'Der hat ja noch gar nichts gehabt.', 'Der Letzte. Wirklich.', 'Das zählt nicht.'], gastGibt: ['Psst. Nur einer.', 'Nicht weitersagen.', 'Da. Und jetzt schau woanders hin.', 'Ich bin ohnehin auf Diät.', 'Das bleibt unter uns.', 'Sagen Sie nichts der Frau.'],
   untenSagt: ['Da unten winselt etwas.', 'Ist da unten jemand?', 'Wer schaut mich da an?', 'So klein, und schon so traurig.'], schautSagt: ['Er schaut mich an.', 'Guten Tag. Sind Sie hier der Chef?', 'Der Kellner ist heute aber haarig.', 'Er blinzelt nicht.', 'Ich habe nichts! Ehrlich!', 'Das ist MEIN Teller.'], langSagt: ['Ist das EIN Hund?', 'Wo hört der auf?', 'Vorne ist er hier. Und hinten?', 'Ich zähle zwei Beine. Und viel später noch zwei.', 'Wie viele sind das?', 'Den habe ich kürzer in Erinnerung.'],
   gastSagt: ['Gesundheit?', 'War ICH das?', 'Meine Frisur!', 'Das war der Hund. Ich schwöre es.'],
+  // Hinten hängt ein Koch, und er geht durch: was der Koch ruft, und was die Gäste sagen, an denen es vorbeikommt
+  kochRennt: ['SITZ! SIIITZ!', 'PLAAATZ!', 'BRAAAV! BRAAAAV!', 'BEI FUSS! BEI FUUUSS!', 'HUIIIII!', 'STOPP! HALT! AUS!'], renntSagt: ['War das der Koch?', 'So wischt man also den Boden.', 'Bremsen Sie doch!', 'Der Service ist heute schnell.', 'Wer führt da wen aus?', 'Einmal mitfahren, bitte!', 'Ich hatte bestellt! … Er ist weg.', 'Haben Sie das AUCH gesehen?'],
   // Sie holt ihn ab. m: Meter
   ruft: ['Wienerli! Wir gehen!', 'Wiiienerli! Komm!', 'So, Wienerli! Feierabend!'], brav0: 'Da bist du ja!', bravSagt: ['Kein Gramm zugenommen. Brav!', 'Sehen Sie? Es GEHT.', 'Genau gleich lang. Sie haben ein Herz aus Stein.'], kuerzer: ['… Der war kürzer.', '… Da kommt noch mehr.', '… War der schon immer so lang?'],
   zahltSagt: ['{m} Meter! Das ist fürs Essen. Und das fürs Schweigen.', '{m} Meter. Bei uns zieht es ohnehin unter der Tür.', '{m} Meter! Endlich wärmt er mir beide Füsse.', '{m} Meter. Das reicht für alle Türen im Haus.'],
-  zeilen: { ruelps: [(n) => `Dackel gibt ${n > 1 ? `${n}×` : 'auf einmal'} alles zurück. Die Küche: «Es war noch gut.»`, () => '«Bitte nicht füttern», stand auf dem Schild. Die Gäste wissen jetzt, warum.'], meter: [(m) => `Dackel geht mit ${m} Metern nach Hause. «Wir haben ihm NICHTS gegeben», sagt die ganze Küche.`, (m) => `${m} Meter Dackel: Das Tram musste zweimal halten.`] },
+  zeilen: { rennt: [(name) => `${name} hinter einem Dackel durchs Lokal gezogen. Ein Gast lobt: «Der Service ist schneller geworden.»`, (name) => `Dackel führt ${name} aus.`], ruelps: [(n) => `Dackel gibt ${n > 1 ? `${n}×` : 'auf einmal'} alles zurück. Die Küche: «Es war noch gut.»`, () => '«Bitte nicht füttern», stand auf dem Schild. Die Gäste wissen jetzt, warum.'], meter: [(m) => `Dackel geht mit ${m} Metern nach Hause. «Wir haben ihm NICHTS gegeben», sagt die ganze Küche.`, (m) => `${m} Meter Dackel: Das Tram musste zweimal halten.`] },
 };
 export const BESTELLT = ['Für mich bitte …', 'Ich nehme …', 'Man hat mir empfohlen: …', 'Bringen Sie mir …'];
 export const WILLKOCHDANKEN = ['Ich muss dem Küchenchef persönlich danken!', 'Ich möchte einen Blick in die Küche werfen!', 'So etwas! Wo ist der Koch? Ich gehe ihn umarmen!'];

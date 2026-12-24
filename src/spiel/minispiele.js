@@ -72,7 +72,12 @@ class Mini {
   daneben() {}
   /** Schilder im Bild: [{ id, p, klasse, zeichen }] */
   schilder() { return []; }
-  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; if (this.st.art === 'brett' || this.st.art === 'pfanne') { const a = this.welt.dackel.amTisch(this.z); if (a) this.hundOrt = a; this.hundAn = klemm((this.hundAn || 0) + (a ? dt : -dt) * 1.5, 0, 1); if (this.hundAn >= 1 && this.fuettert && this.teile.length > 1) this.welt.dackel.lernt(); } }      // Bettelt Wienerli hier, rückt die Kamera so weit weg, dass man sein Gesicht sieht
+  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; if (this.st.art === 'brett' || this.st.art === 'pfanne') { const a = this.welt.dackel.amTisch(this.z); if (a) this.hundOrt = a; this.hundAn = klemm((this.hundAn || 0) + (a ? dt : -dt) * 1.5, 0, 1); const s = !a && this.teile.length > 1 && this.welt.dackel.nimmt(this.st); this.wartet = s && Math.hypot(s.x, s.z) < 1.2 ? (this.wartet || 0) + dt : 0; if (this.hundAn >= 1 && this.teile.length > 1) this.welt.dackel.lernt(); else if (this.wartet > 1.5) this.welt.dackel.lernt(this.st.art); } }      // Bettelt Wienerli hier, rückt die Kamera so weit weg, dass man sein Gesicht sieht
+  /** Was man von Hand zu Wienerli schiebt, gehört ihm: vor die Schnauze, wenn er das Kinn auf der Kante hat, sonst einfach über den Rand, dorthin, wo er steht (dackelVomBrett in dackel.js) */
+  fuettert() {
+    const h = this.hand, s = h && (this.gezogen ?? true) && this.welt.dackel.nimmt(this.st); if (!s) return; const st = h.st, c = schwerpunkt(st), n = Math.hypot(c[0] - s.x, c[2] - s.z); if (n > 0.14 && !(n < 0.3 && Math.hypot(h.x - s.x, h.z - s.z) < 0.16) && !this.drueber(h, c, s)) return;
+    if (this.offen) this.meldeSchnitt(); (this.fort ||= new Set()).add(st.i); this.teile.splice(this.teile.indexOf(st), 1); this.welten.weg(st.i); this.bild.h.weg(st.i); this.hand = null; this.sende({ t: 'weg', i: st.i, x: R4(s.x), zz: R4(s.z), hund: true }); this.welt.draht.merken('hundGelernt', 1); this.zaehle?.();
+  }
   ende() { this.welten?.frei(); this.welt.raeume[this.st.raum].remove(this.g); this.welt.weltLicht(); this.rand.material.dispose(); }
 }
 
@@ -146,11 +151,8 @@ class Schneiden extends Mini {
   }
   /** Erschreckt oder getroffen: Es ist nicht nur ein Hüpfer, alles fliegt hoch. Der Schreck ist eine Gelegenheit */
   ruck(art, k) { const w = { schreck: 0.6, klatsch: 0.4 }[art]; if (!w || !this.hochwerfen(w)) super.ruck(art, k); }
-  /** Wienerli hat das Kinn auf der Kante (dackelbild.js): Was man ihm mit der Hand vor die Schnauze schiebt, ist weg */
-  fuettert() {
-    const h = this.hand, D = this.welt.dackel, o = this.g.position, s = h && this.hundAn > 0.3 && !D.kaut && D.schnauze(o); if (!s) return; const c = schwerpunkt(h.st), n = Math.hypot(c[0] - s.x, c[2] - s.z); if (n > 0.14 && !(n < 0.3 && Math.hypot(h.x - s.x, h.z - s.z) < 0.16)) return;
-    const st = h.st; if (this.offen) this.meldeSchnitt(); this.teile.splice(this.teile.indexOf(st), 1); this.welten.weg(st.i); this.bild.h.weg(st.i); this.hand = null; this.sende({ t: 'weg', i: st.i, x: R4(s.x), zz: R4(s.z), hund: true }); this.welt.draht.merken('hundGelernt', 1); this.zaehle();
-  }
+  /** Das Stück liegt am Rand des Bretts, und der Zeiger will weiter, ungefähr zu ihm hin */
+  drueber(h, c, s) { const [X, Y] = this.rahmen, x = h.x + h.dx, z = h.z + h.dz, ueber = [X[0] - x, x - X[1], Y[0] - z, z - Y[1]], k = ueber.indexOf(Math.max(...ueber)); return ueber[k] > 0.01 && [c[0] - X[0], X[1] - c[0], c[2] - Y[0], Y[1] - c[2]][k] < 0.13 && x * s.x + z * s.z > 0.2 * Math.hypot(x, z) * Math.hypot(s.x, s.z); }
   daneben() { for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], (Math.abs(st.p[2]) > 0.3 ? Math.sign(st.p[2]) : this.vorn[1] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(st.p[2]))); }      // es fällt dort hinunter, wo es hinausgerutscht ist, sonst vor die eigenen Füsse
   ende() { const oben = !!this.luft?.an; this.luftEnde(); if (!oben) this.hinlegen(); this.melden(oben ? { oben: 1 } : {}, this.offen); super.ende(); this.bild.m.visible = true; }
 }
@@ -254,11 +256,13 @@ class Braten extends Mini {
     const h = this.hand, e = h && this.gezogen && this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(), v = e.b.linvel(), pf = this.pf, x = h.x + h.dx - pf.x, z = h.z + h.dz - pf.z, k = Math.min(1, 0.19 / (Math.hypot(x, z) || 1));
     e.b.setLinvel({ x: klemm((pf.x + x * k - p.x) * 13, -1.6, 1.6), y: Math.min(0.4, v.y), z: klemm((pf.z + z * k - p.z) * 13, -1.6, 1.6) }, true);
   }
+  /** Über den Pfannenrand gezogen, ungefähr zu ihm hin */
+  drueber(h, c, s) { const pf = this.pf, x = h.x + h.dx - pf.x, z = h.z + h.dz - pf.z, r = Math.hypot(x, z); return r > 0.24 && Math.hypot(c[0] - pf.x, c[2] - pf.z) > 0.1 && x * s.x + z * s.z > 0.4 * r * Math.hypot(s.x, s.z); }
   schritt(dt) {
     super.schritt(dt); const pf = this.pf; if (this.laden) { this.laden = this.zuFest(dt); this.ui.kraft(this.laden); }
     if (this.eiKraft) { this.eiKraft = Math.min(1, this.eiKraft + dt / (datenVon(PLAN.id).EI?.dauer || 1.15)); this.ui.kraft(this.eiKraft); }
     this.welten.schritt(dt, (h) => { this.ruecken(h); this.schieben(); }); hilf.rotation.set(pf.kx, 0, pf.kz); const q = hilf.quaternion; for (const c of [this.bild.p.children[0], this.bild.p.children[1]]) { c.position.set(pf.x, pf.y + (c === this.bild.p.children[1] ? 0.003 : 0), pf.z); c.quaternion.copy(q); }
-    this.wurfSchritt(dt); this.daneben(); const ruhig = this.welten.ruhig(0.03); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : this.flug?.an ? 0.09 : 0.22)) this.melden(); this.zeigeTeile(); this.welt.sonne.target.updateMatrixWorld();
+    this.fuettert(); this.wurfSchritt(dt); this.daneben(); const ruhig = this.welten.ruhig(0.03); if (!ruhig) this.bewegt = true; if (this.bewegt && this.sendeUhr > (ruhig ? 0.05 : this.flug?.an ? 0.09 : 0.22)) this.melden(); this.zeigeTeile(); this.welt.sonne.target.updateMatrixWorld();
     const o = this.g.position; let heiss = 0; for (const st of this.teile) { const b = Math.max(...st.b); heiss = Math.max(heiss, b); if (this.welt.teilchen.rate('x' + st.i, 9 * [0, 0.5, 1, 1.8][this.hitze], dt)) { const k = koerper(st), g = Math.cbrt(k.volumen) * 0.62, w = Math.random() * 6.28; if (!this.rost) this.welt.teilchen.blasen('y', o.x + st.p[0] + Math.cos(w) * g, o.y + 0.006, o.z + st.p[2] + Math.sin(w) * g, 0.012, 3, 0.05); } if (b > 1.25) this.welt.teilchen.rauch('z' + st.i, o.x + st.p[0], o.y + st.p[1] + 0.05, o.z + st.p[2], b > GAR.verbrannt ? 0.5 : 0.3, dt, b > GAR.verbrannt); } this.lage(dt);
     if (!this.rost) this.welt.teilchen.blasen('oel', o.x + pf.x, o.y + 0.005, o.z + pf.z, 0.21, this.teile.length ? 0.35 * this.hitze : 0.1, dt); else if (this.hitze && this.welt.teilchen.rate('glut', 2 + this.hitze * 2, dt)) this.welt.teilchen.spritzer(o.x + Z(-0.16, 0.16), o.y - 0.03, o.z + Z(-0.16, 0.16), 0xff8a2a, 1, 0.5, o.y - 0.06);
     this.ton.braten(this.teile.length ? 0.35 + 0.25 * this.hitze + (heiss > 1.5 ? 0.3 : 0) : 0.05);

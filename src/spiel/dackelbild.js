@@ -18,12 +18,12 @@ import { FARBE } from './teilchen.js';
 
 const A = new Vector3(), B = new Vector3(), M = new Vector3(), ZUG = new Vector3(), HOCHAUF = new Vector3(0, 1, 0), dreh = (w) => Math.atan2(Math.sin(w), Math.cos(w)), mische = (a, b, u) => a + (b - a) * u, wahl = (l) => l[Math.floor(Math.random() * l.length)];
 const BOGEN = LEIB.bogen, UNTEN = LEIB.unten, KNAPP = UNTEN + BOGEN - HOCH, VIERTEL = (BOGEN * Math.PI) / 2, KOPF = 0.28;      // BOGEN: So eng biegt er sich nach oben, KNAPP: Ab dieser Höhe steht der Oberkörper ganz senkrecht, VIERTEL: So viel Leib braucht der Bogen, KOPF: So viel über der Brust sitzt der Kopf
-const FEDER = [95, 6.5], FLUG = 0.26, DUNST = [FARBE.HELL.clone().setHex(0xcfd68a), FARBE.HELL.clone().setHex(0xa9b765), FARBE.HELL.clone().setHex(0xe8e6b4)], LEINE = 7;
+const HUNGRIG = ['bummelt', 'hin', 'schnuppert', 'bettelt', 'schaut', 'knurrt'], FEDER = [95, 6.5], FLUG = 0.26, DUNST = [FARBE.HELL.clone().setHex(0xcfd68a), FARBE.HELL.clone().setHex(0xa9b765), FARBE.HELL.clone().setHex(0xe8e6b4)], LEINE = 7;
 let faden = null, brocken = null;
 
 export class Dackelbild {
   constructor(welt) { this.welt = welt; this.h = null; this.fest = null; this.t = 0; this.leeren(); }
-  leeren() { this.spur = new Spur(); this.beulen = []; this.gibt = []; this.da = false; this.raum = null; this.l = 0.6; this.lv = 0; this.soll = 0.6; this.sollBis = 0; this.saust = null; this.ab1 = 0; this.auf = 0; this.v = 0; this.w = 0; this.tat = null; this.seit = 0; this.froh = this.jault = 0; this.steht = 0; this.klopft = 0; this.wuergt = null; this.leineAn = false; this.kVon = new Vector3(); this.kNach = new Vector3(); this.kam = null; this.sieSteht = this.kautBis = 0; this.aus(); }
+  leeren() { this.spur = new Spur(); this.beulen = []; this.gibt = []; this.da = false; this.raum = null; this.l = 0.6; this.lv = 0; this.soll = 0.6; this.sollBis = 0; this.saust = null; this.ab1 = 0; this.auf = 0; this.v = 0; this.w = 0; this.tat = null; this.seit = 0; this.froh = this.jault = 0; this.steht = 0; this.klopft = 0; this.wuergt = null; this.leineAn = false; this.kVon = new Vector3(); this.kNach = new Vector3(); this.kam = null; this.sieSteht = this.kautBis = this.schlurft = 0; this.flog = this.bissen = this.schau = null; this.aus(); }
   /** In Ruhe gebaut, bevor er zum ersten Mal kommt (welt.js: leuteVoraus) */
   voraus() { if (this.h) return this.h; const h = (this.h = new Dackel()), l = (this.leine = new Group()); faden ||= bauen((b) => b.mit(stoff(0xb3231d)).rohr([[0, 0, 0], [0, 1, 0]], 0.0085, 5), false); for (let i = 0; i < LEINE; i++) l.add(faden.clone()); brocken ||= bauen((b) => b.mit(stoff(0xffffff)).kugel(0.034, 1, 0), true, true); this.teile = [...h.teile, l]; for (const o of this.teile) { o.visible = false; this.welt.szene.add(o); } return h; }
   aus() { if (!this.h) return; if (this.teile[0].parent) for (const o of this.teile) { o.visible = o.imEck = false; } for (const e of this.gibt) { e.m.removeFromParent(); e.m.geometry.dispose(); } this.gibt.length = 0; this.da = false; if (this.welt.eckbild?.an?.g === 'dackel') this.welt.eckbild.weg(); }
@@ -64,7 +64,7 @@ export class Dackelbild {
 
   // ---------- Jedes Bild ----------
   schritt(dt, stand, ich) {
-    this.t += dt; if (this.fest) { this.hinstellen(dt); return; } const w = this.welt, z = stand?.z, d = z?.dackel, o = stand?.orte.d; if (!d || !o || w.titel) { if (this.da) this.leeren(); return; }
+    this.t += dt; this.stand = stand; if (this.fest) { this.hinstellen(dt); return; } const w = this.welt, z = stand?.z, d = z?.dackel, o = stand?.orte.d; if (!d || !o || w.titel) { if (this.da) this.leeren(); return; }
     const P = datenVon(z.ort).DACKEL, p = stand.ort(o), t = w.zeit; if (!this.da) { this.da = true; this.voraus(); beschriften(P.schild[(d.satz || 0) % P.schild.length]); this.raum = o.raum; this.l = this.soll = d.l; this.lv = 0; this.w = p.w; this.p = { ...p }; this.spur.stellen(o.raum, p.x, p.z, p.w, d.l + 0.2); }
     if (d.weg) { this.spur = new Spur(); for (const x of d.weg) this.spur.kopf(...x); this.raum = d.weg.at(-1)?.[0] || o.raum; d.weg = null; }      // Man ist eben erst dazugekommen: Hier liegt er schon überall herum
     if (o.raum !== this.raum) { for (const r of [this.raum, o.raum]) { const v = vorTuer(r, -0.1); this.spur.kopf(r, v.x, v.z); } this.raum = o.raum; this.p = { ...p }; }
@@ -85,8 +85,10 @@ export class Dackelbild {
   }
   /** Bettelt er an der Station, an der man gerade arbeitet? Dann macht ihm die Kamera Platz (Mini in minispiele.js). Liefert seinen Kopf, von der Mitte der Station aus gemessen: { x, z }, sonst null */
   amTisch(id) { const w = this.welt, d = w.standZ?.dackel, st = STATIONEN[id]; if (!this.da || !d || !st || this.raum !== st.raum || this.auf < 0.1 || !['bettelt', 'zielt', 'ruelpst'].includes(d.tut)) return null; const x = this.p.x + Math.sin(this.w) * 0.16 - st.x, z = this.p.z + Math.cos(this.w) * 0.16 - st.z; return Math.hypot(x, z) < 0.95 ? { x, z } : null; }
-  /** Am Brett steht er zum ersten Mal gegenüber: Dass man ihm auch von Hand etwas geben kann, muss man einmal gehört haben */
-  lernt() { const D = this.draht; if (this.gezeigt || D.ladenLassen('hundGelernt', 0)) return; this.gezeigt = true; D.ui.meldung(D.ui.touch ? 'Mit der «Hand» kannst du ihm ein Stück hinschieben.' : 'Mit der rechten Maustaste kannst du ihm ein Stück hinschieben.'); }
+  /** Am Brett steht er zum ersten Mal gegenüber: Dass man ihm auch von Hand etwas geben kann, muss man einmal gehört haben. unten: Er ist noch zu kurz für die Kante und steht neben einem, am Brett oder an der Pfanne */
+  lernt(unten) { const D = this.draht; if (this.gezeigt || D.ladenLassen('hundGelernt', 0)) return; this.gezeigt = true; const mit = D.ui.touch ? 'Mit der «Hand»' : 'Mit der rechten Maustaste'; D.ui.meldung(unten === 'pfanne' ? 'Wienerli wartet neben dir. Zieh ihm ein Stück über den Pfannenrand!' : unten ? `Wienerli wartet unten. ${mit} schiebst du ihm ein Stück über die Kante.` : `${mit} kannst du ihm ein Stück hinschieben.`); }
+  /** Nähme er jetzt etwas, das ihm jemand an dieser Station von Hand zuschiebt? Liefert seine Schnauze, von der Mitte der Station aus gemessen: { x, z }, sonst null */
+  nimmt(st) { const d = this.welt.standZ?.dackel; if (!this.da || !d || this.kaut || this.raum !== st.raum || !HUNGRIG.includes(d.tut)) return null; const s = this.schnauze(st); return Math.hypot(s.x, s.z) < 1.8 ? s : null; }
   /** Seine Schnauze, von o aus gemessen */
   schnauze(o) { this.maul(ZUG); return { x: ZUG.x - o.x, z: ZUG.z - o.z }; }
   /** Er hat noch den Mund voll */
@@ -110,6 +112,7 @@ export class Dackelbild {
       case 'voll': o.backen = 0.75 * weich(0, 0.5, u); o.zittert = 0.6; o.bettelt = 0.9; o.wedelt = 0; break;
       case 'zielt': o.backen = 0.75 + 0.35 * weich(0.3, P.still, u); o.zittert = 0.3 + 0.9 * weich(0.5, P.still, u); o.bettelt = 0.5; o.wedelt = 0; o.nick -= 0.24 * weich(P.still - 0.7, P.still, u); break;
       case 'ruelpst': case 'staunt': if (this.saust || d.tut === 'ruelpst') { o.maul = 1.7; o.flattert = o.zittert = 1; o.nick = 0.02 + 0.07 * Math.sin(t * 31); o.wedelt = 0; } else { o.bettelt = 1; o.wedelt = 0; o.kopfZu = Math.sin(u * 3.4) * 0.7; o.nick = -0.1; o.maul = u > 0.75 && u < 0.9 ? 0.5 : 0; } break;
+      case 'rennt': { const an = weich(0.35, 0.75, u); o.wedelt = 0; o.flattert = 0.5 * an; o.maul = 0.3 + 0.7 * an; o.bettelt = 1 - 0.5 * an; o.nick = 0.05 * Math.sin(t * 23) * an - 0.1 * an; o.kopfZu = u < 0.75 ? -1.45 * (1 - an) : -1.3 * weich(0.9, 1, Math.sin(t * 2.1)); break; }      // Zuerst schaut er, was da an ihm hängt, und unterwegs immer wieder
       case 'heim': o.wedelt = 1; break;
     }
     if (this.jault > w.zeit) { o.maul = 0.9; o.kopfZu = -1.5; o.nick = -0.2; } if (this.froh > w.zeit) { o.wedelt = 1.5; o.maul = 0.3; o.schief = Math.sin(t * 9) * 0.2; } if (this.bellt > w.zeit) o.maul = Math.sin((this.bellt - w.zeit) * 30) > 0 ? 1 : 0.1;
@@ -129,7 +132,7 @@ export class Dackelbild {
   // ---------- Was andere davon merken ----------
   /** Wer in seinem Blick steht, schaut zurück, und wer es ins Gesicht bekommt, den bläst es nach hinten */
   haltung(g, p) {
-    const w = this.welt, d = w.standZ?.dackel; if (!d || !this.da) return null; if (g.tuepfli) return d.tut === 'mit' || d.tut === 'heim' ? { ziel: null } : null; if (d.zu !== 'g:' + g.id || g.feil || g.liegt > 0) return null; const t = w.zeit, u = t - this.seit, v = this.h.vorn.position, zu = klemme(dreh(Math.atan2(v.x - p.x, v.z - p.z) - (p.w ?? g.w)), -1.1, 1.1) || 0.001, y = v.y + HOCH + KOPF, tief = klemme((1.15 - y) * 0.7, -0.2, 0.6);
+    const w = this.welt, d = w.standZ?.dackel; if (!d || !this.da) return null; if (d.tut === 'rennt' && !g.feil && !(g.liegt > 0) && w.standZ.sp[d.haelt[0]]?.raum === g.raum) { const q = w.figuren.get(d.haelt[0])?.position, a = q ? q.x - p.x : 9, b = q ? q.z - p.z : 9, n = Math.hypot(a, b); if (n < 3) return { blick: klemme(dreh(Math.atan2(a, b) - (p.w ?? g.w)), -1.2, 1.2) || 0.001, ziel: null, kopfMit: false, schaut: false, isst: false, staunt: n < 2.3, nick: 0.32 }; } if (g.tuepfli) return d.tut === 'mit' || d.tut === 'heim' ? { ziel: null } : null; if (d.zu !== 'g:' + g.id || g.feil || g.liegt > 0) return null; const t = w.zeit, u = t - this.seit, v = this.h.vorn.position, zu = klemme(dreh(Math.atan2(v.x - p.x, v.z - p.z) - (p.w ?? g.w)), -1.1, 1.1) || 0.001, y = v.y + HOCH + KOPF, tief = klemme((1.15 - y) * 0.7, -0.2, 0.6);
     if (d.tut === 'ruelpst' || (this.saust && t < this.saust.ab + this.saust.dauer)) return { blick: zu, ziel: null, kopfMit: false, staunt: true, isst: false, schaut: false, neig: 0.75, nick: 0, zittert: true, freut: false }; if (d.tut === 'zielt') return { blick: zu, ziel: null, kopfMit: false, staunt: u > 0.5, isst: false, schaut: false, nick: tief, neig: 0.12 * weich(0.6, 1.4, u) }; if (d.tut === 'schaut' && Math.hypot(v.x - p.x, v.z - p.z) < 1.5) return { blick: zu, ziel: null, kopfMit: false, schaut: false, nick: tief * weich(0, 0.6, u) }; return null;
   }
   /** Nach der Figur: der Arm, der ihm etwas zusteckt */
@@ -154,7 +157,7 @@ export class Dackelbild {
   hinten() { const p = this.spur.bei(this.l); return p ? { raum: p.raum, x: p.x, z: p.z } : this.hier(); }
   /** Seine kleinen Füsse, das Schnuppern, das Winseln: Man hört ihn, bevor man ihn sieht */
   toene(dt, d, z, ich) {
-    if (!ich || dt <= 0) return; const t = this.t; if (this.v > 0.25 && (this.klopft -= this.v * dt) < 0) { this.klopft = 0.42; this.klang('trippelt', 0.5); }
+    if (!ich || dt <= 0) return; const t = this.t; if (this.v > 0.25 && (this.klopft -= this.v * dt) < 0) { const r = this.v > 2.8; this.klopft = r ? 0.7 : 0.42; this.klang('trippelt', r ? 0.8 : 0.5); } if (d.haelt?.length && this.v > 0.8 && (this.schlurft -= dt) < 0) { this.schlurft = 0.33; this.klang('schleift', Math.min(1, this.v / 3.5), 0, this.hinten()); } if (d.tut === 'rennt' && this.v > 1.5 && this.h.hinten.visible && this.welt.teilchen.rate('zug', 13, dt)) this.welt.teilchen.puff(this.h.hinten.position.x, 0.06, this.h.hinten.position.z, 1, FARBE.HELL, 0.6);
     if (t < this.steht) return; if (d.tut === 'schnuppert') { this.steht = t + 0.75; this.klang('schnuppert', 0.8); } else if (d.tut === 'bettelt' && this.v < 0.3) { this.steht = t + Z(2.2, 4.2); this.klang('winselt', 0.55); } else if (d.tut === 'schaut' && this.v < 0.3 && this.auf < 0.3) { this.steht = t + Z(2, 3.5); this.klang('winselt', 0.6); } else this.steht = t + 0.3;
   }
 
@@ -167,7 +170,7 @@ export class Dackelbild {
       case 'dackelWinselt': this.klang('winselt', 0.9); break;
       case 'dackelHapp': {
         const f = m.f && w.flugbilder.get(m.f); if (f) { w.szene.remove(f.g); w.flugbilder.delete(m.f); } this.kautBis = t + P.pause; this.beulen.push({ ab: t, kaut: P.kaut, dauer: m.dauer, gross: 0.045 + 0.06 * Math.min(1, m.m / P.bissen[3]), s: 0, jetzt: 0 }); this.klang('happ', 1); setTimeout(() => this.klang('mampft', 0.8), 110); setTimeout(() => this.klang('rumpelt', 0.6, m.dauer - P.kaut), P.kaut * 1000);
-        if (this.h?.vorn.visible) { this.maul(A); T.spritzer(A.x, A.y, A.z, ZUTATEN[m.zutat]?.schnitt ?? 0xb5703a, 7, 0.7, 0.02); } if (m.sagt && z.sp[m.wer]) { ui.blase('s:' + m.wer, m.sagt, 2.2); ton.rede('koch' + z.sp[m.wer].farbe, m.sagt, z.sp[m.wer].raum, 0.5); } break;
+        if (this.h?.vorn.visible) { this.maul(A); T.spritzer(A.x, A.y, A.z, ZUTATEN[m.zutat]?.schnitt ?? 0xb5703a, 7, 0.7, 0.02); } if (m.wer === ich.id) this.bissen = { ab: t + P.kaut, bis: t + m.dauer + 1.1 }; if (m.sagt && z.sp[m.wer]) { ui.blase('s:' + m.wer, m.sagt, 2.2); ton.rede('koch' + z.sp[m.wer].farbe, m.sagt, z.sp[m.wer].raum, 0.5); } break;
       }
       case 'dackelPlopp': { this.soll = m.l; this.sollBis = t + 0.4; this.lv += 1.2 + m.m * 4; const o = this.hinten(); this.klang('plopp', 1, -klemme((m.l - 0.8) * 0.45, 0, 4), o); this.klang('boing', 0.5, 0, o); const h = this.h?.hinten; if (h?.visible) { T.puff(h.position.x, 0.15, h.position.z, 5, FARBE.HELL, 0.6); const p = w.schirm(h.position.x, 0.55, h.position.z); if (p && !w.mini && p.x > 40 && p.x < w.b - 40 && p.y > 60 && p.y < w.h - 20) ui.ruf('PLOPP!', 'dk-plopp', [p.x, p.y], 760); } break; }
       case 'dackelKnurrt': this.seite = Math.random() < 0.5 ? 1 : -1; this.klang('bauch', 1.1, klemme((m.l - 2) / 5, 0, 1)); break; case 'dackelGut': this.klang('puh', 0.35); break;
@@ -176,8 +179,10 @@ export class Dackelbild {
       case 'dackelRuelps': this.ruelpst(m, P, z, ich); break;
       case 'dackelDaheim': { this.saust = null; this.l = this.soll = P.kurz; this.sollBis = t + 0.4; this.lv = -3.4; this.beulen.length = 0; this.kam = null; this.klang('schnalzt', 1); this.klang('boing', 0.9); if (sieht) { const p = this.h.vorn.position; T.sterne(p.x, 0.5, p.z, 8); T.puff(p.x, 0.12, p.z, 8, FARBE.HELL, 0.9); } setTimeout(() => { if (this.da) this.klang('hicks', 1); }, 760); break; }
       case 'dackelFroh': this.froh = t + 0.9; this.klang('bellt', 0.6, 0); break; case 'dackelJault': this.jault = t + 0.55; this.klang('jault', 0.9); break;
-      case 'dackelHaelt': if (m.wer === ich.id && !this.gelernt) { this.gelernt = true; ui.meldung(`${ui.touch ? '«Zappeln!»' : 'Irgendeine Taste'} lässt wieder los.`); } this.klang('gepackt', 0.7, 0, this.hinten()); break;
-      case 'dackelSchleudert': this.klang('hui', 0.9); break; case 'dackelHeim': this.klang('bellt', 0.7); this.bellt = t + 0.5; break;
+      case 'dackelHaelt': if (m.wer === ich.id && !this.gelernt) { this.gelernt = true; ui.meldung(`Halt dich fest! ${ui.touch ? '«Loslassen»' : 'Q'} lässt wieder los.`); } this.klang('gepackt', 0.7, 0, this.hinten()); break;
+      case 'dackelSchleudert': this.klang('hui', 0.9); break;
+      case 'dackelRennt': { this.flog = null; const s = z.sp[m.wer]; setTimeout(() => { if (!s || this.tat !== 'rennt' || w.titel) return; if (m.wer === ich.id && w.ichSicht) ui.ruf(m.sagt, 'dk-halt', [w.b / 2, w.h * 0.27], 1500); else ui.blase('s:' + m.wer, m.sagt, 2.4); ton.rede('koch' + s.farbe, m.sagt, s.raum, 1); }, (m.in + 0.45) * 1000); break; }
+      case 'dackelBremst': this.flog = m.wer.length ? { wer: m.wer[0], bis: t + 1.8 } : null; this.klang('rutsch', 0.8); setTimeout(() => { if (this.da && !w.titel) { this.bellt = w.zeit + 0.5; this.klang('bellt', 0.8); } }, 1100); break; case 'dackelHeim': this.klang('bellt', 0.7); this.bellt = t + 0.5; break;
       case 'dackelMeter': ton.klang('geld', 0.9); break;
     }
   }
@@ -186,13 +191,13 @@ export class Dackelbild {
   /** BÜÄÄRPS */
   ruelpst(m, P, z, ich) {
     const w = this.welt, D = this.draht, T = w.teilchen, t = w.zeit, n = klemme((m.l - 1.8) / 5, 0, 1), hier = m.raum === w.raum || w.durch(m.raum, m, true) !== null; this.saust = { ab: t, dauer: m.dauer, von: this.l }; this.wuergt = null; this.klang('ruelps', 1.3, n); this.klang('saust', 0.8, m.dauer, this.hinten());
-    D.ui.ruf('B' + 'Ü' + 'Ä'.repeat(2 + Math.round(n * 5)) + 'RPS!', 'dk-ruelps', null, 1300 + n * 900); if (w.raum === m.raum || hier) w.wackel = Math.max(w.wackel, 0.9 + n * 0.5); for (const [id, f] of w.gaeste) { const g = z.gaeste[id]; if (g && !g.tuepfli && !g.feil && g.raum === m.raum) f.staunBis = t + 1.8 + Math.random(); }
+    D.ui.ruf('B' + 'Ü' + 'Ä'.repeat(2 + Math.round(n * 5)) + 'RPS!', 'dk-ruelps', [w.b / 2, w.h * 0.77], 1300 + n * 900); if (w.raum === m.raum || hier) w.wackel = Math.max(w.wackel, 0.9 + n * 0.5); for (const [id, f] of w.gaeste) { const g = z.gaeste[id]; if (g && !g.tuepfli && !g.feil && g.raum === m.raum) f.staunBis = t + 1.8 + Math.random(); }
     if (!this.h || !(this.h.vorn.visible || this.h.vorn.imEck)) return; const s = this.h.vorn.imEck ? null : this.maul(A); if (!s) return; for (let i = 0; i < 26 + n * 22; i++) { const a = m.w + Z(-0.32, 0.32), v = Z(1.6, 5.2 + n * 2.5), y = Z(-0.12, 0.3); T.matt.dazu({ x: s.x, y: s.y, z: s.z, vx: Math.sin(a) * v, vy: y * v, vz: Math.cos(a) * v, brems: 2.6, r: Z(0.03, 0.085), waechst: 2.2, ab: 0.35, zeit: Z(0.45, 1.05 + n * 0.4), f: DUNST[i % 3] }); }
   }
 
   // ---------- Das kleine Bild ----------
   /** So weit steht er gerade verschoben auf der Bühne (null: gar nicht) */
-  versatz() { const w = this.welt, r = this.raum, a = this.art(r); return a === 'hinaus' ? w.eckbild.versatz(r) : a === 'durch' && this.kopf ? w.durch(r, this.kopf, true) : null; }
+  versatz() { const w = this.welt, r = this.raum; if (this.blick === 'schlitten') return null; const a = this.art(r); return a === 'hinaus' ? w.eckbild.versatz(r) : a === 'durch' && this.kopf ? w.durch(r, this.kopf, true) : null; }
   /** Sieht man diesen Ort durch die Öffnung der Durchreiche, oder ist die Wand davor? */
   offenDa(p) { const w = this.welt, D = PLAN.DURCH, K = w.kamera.position, u = ((w.raum === 'k' ? D.k : D.s) - K[D.a]) / (p[D.a] - K[D.a] || 1e-6), b = K[D.b] + (p[D.b] - K[D.b]) * u, y = K.y + (p.y - K.y) * u; return u > 0 && u < 1 && b > D.offen[0] && b < D.offen[1] && y > D.y[0] && y < D.y[1]; }
   /** Sieht man seinen Kopf gerade im grossen Bild? */
@@ -205,12 +210,20 @@ export class Dackelbild {
       case 'staunt': return [`${P.name} ist wieder der Alte`, 'klein']; case 'heim': { if (!this.leineAn) return null; this.ab1 ||= this.welt.zeit; return [`${P.name}: ${m} Meter`, this.welt.zeit < this.ab1 + 0.9 + this.l * FLUG ? 'laenge' : 'beide']; }
     } return null;
   }
+  /** Hinten hängt jemand, und es geht quer durchs Lokal: Man sieht ihn von vorne, wie er am Boden mitrutscht. Das sehen alle, auch er selbst, und auch noch, wie der Hund bremst und er nicht */
+  schlitten(d, z, P) { const F = this.flog, name = (id) => z.sp[id]?.name; if (F && this.welt.zeit < F.bis && z.sp[F.wer]) return [`${P.name} bremst. ${name(F.wer)} nicht.`, 'schlitten', F.wer]; const l = d.haelt.filter(name); return d.tut === 'rennt' && l.length ? [`${l.map(name).join(' und ')} ${l.length > 1 ? 'hängen' : 'hängt'} an ${P.name}`, 'schlitten', l[0]] : null; }
+  /** Wer ihm eben etwas gegeben hat, steht vor seiner Schnauze und sieht nicht, was hinten geschieht: dem Bissen nach, bis es PLOPP macht und er länger ist */
+  waechst(d, z, P) { const F = this.bissen, t = this.welt.zeit; return F && t > F.ab && t < F.bis && HUNGRIG.includes(d.tut) ? [`${P.name}: ${meterText(meter(z, this.soll))} Meter`, 'bissen'] : null; }
+  /** Sieht man diesen Koch gerade im grossen Bild? */
+  siehtKoch(id) { const w = this.welt, f = w.figuren.get(id), ich = this.draht?.ich; return !!f && !(id === ich?.id && w.ichSicht) && w.eckbild.gesehen(id, f) && (!f.drueben || this.offenDa(M.copy(f.position).setY(f.position.y + 0.35))); }
+  /** Sieht man gut, wie er hinten länger wird? */
+  siehtEnde() { const w = this.welt, h = this.h.hinten, p = !w.mini && h.visible && !h.drueben && w.schirm(h.position.x, 0.25, h.position.z), r = w.ichSicht ? 0.16 : 0.03; return !!p && p.x > w.b * r && p.x < w.b * (1 - r) && p.y > w.h * 0.12 && p.y < w.h * 0.8; }
   /** Wer ihn sieht, braucht kein zweites Bild, ausser für seine ganze Länge: Die sieht man nie von selbst */
   ecke(d, z, P) {
-    const w = this.welt, E = w.eckbild, was = z.phase === 'abend' && this.gibtsWas(d, z, P), da = E.an?.g === 'dackel', ich = d.zu === 's:' + this.draht?.ich?.id, sieht = was && was[1] !== 'laenge' && !(ich && d.tut === 'ruelpst') && this.gesehen(); if (!was || (da && sieht && w.zeit > this.zeigtBis)) { if (da) E.weg(); return; }
+    const w = this.welt, E = w.eckbild, was = z.phase === 'abend' && (this.schlitten(d, z, P) || this.gibtsWas(d, z, P) || this.waechst(d, z, P)), art = was && was[1], da = E.an?.g === 'dackel', ich = d.zu === 's:' + this.draht?.ich?.id, sieht = was && (art === 'schlitten' ? this.siehtKoch(was[2]) : art === 'bissen' ? this.siehtEnde() : art !== 'laenge' && !(ich && d.tut === 'ruelpst') && this.gesehen()); if (!was || (da && sieht && w.zeit > this.zeigtBis)) { if (da) E.weg(); return; }
     if (!da) { if (sieht || !E.einzeln('dackel', was[0], (K, dt) => this.kamera(K, dt))) return; this.kam = null; this.zeigtBis = w.zeit + 1.2; } else if (E.schrift.textContent !== was[0]) E.schrift.textContent = was[0];
     // Wo er ist: hier, draussen vor der Durchreiche (dann rückt der ganze Saal ins Bild), drinnen am Pass vor einem Gast (dann durch die Öffnung), sonst einfach nebenan
-    const r = this.raum, L = PLAN.DURCH, amPass = !!L && r === 'k' && w.raum === 's' && d.zu?.[0] === 'g'; E.an.hinaus = !!L && r === 's' && w.raum === 'k'; E.an.fern = r === w.raum || E.an.hinaus || amPass ? null : r; E.an.bis = w.zeit + 0.35; this.blick = was[1];
+    const mit = art === 'schlitten', r = mit ? z.sp[was[2]].raum : this.raum, L = PLAN.DURCH, amPass = !!L && !mit && r === 'k' && w.raum === 's' && d.zu?.[0] === 'g'; this.schau = mit ? was[2] : null; E.an.hinaus = !!L && !mit && r === 's' && w.raum === 'k'; E.an.fern = r === w.raum || E.an.hinaus || amPass ? null : r; E.an.bis = w.zeit + 0.35; this.blick = was[1];
   }
   /** Der beste Platz für die Kamera rund um den Ort o: so weit weg, wie es geht (höchstens weit), nahe bei einer der gewünschten Richtungen, nicht in einem Möbel, und nichts und niemand davor. ausser: wer gerade im Bild sein soll */
   platz(o, weit, richtungen, raum, [sx, sz], ausser = []) {
@@ -222,11 +235,18 @@ export class Dackelbild {
   }
   /** Wo die zweite Kamera steht: vor den beiden, beim Schild, dicht vor seinem Gesicht, den ganzen Hund entlang, oder so, dass man zwei Gesichter von der Seite sieht */
   kamera(K, dt) {
-    const w = this.welt, raum = this.raum, v = this.h.vorn.position, t = w.zeit, L = PLAN.DURCH, sh = this.versatz() || 0, s = [L?.a === 'x' ? sh : 0, L?.a === 'z' ? sh : 0]; if (!this.kam || this.kam.art !== this.blick || this.kam.raum !== raum || this.kam.sh !== sh) this.kam = { art: this.blick, raum, sh, ab: t, neu: true };
+    const w = this.welt, schau = this.blick === 'schlitten' && this.schau && this.stand.orte.sp.get(this.schau), raum = schau ? schau.raum : this.raum, v = this.h.vorn.position, t = w.zeit, L = PLAN.DURCH, sh = this.versatz() || 0, s = [L?.a === 'x' ? sh : 0, L?.a === 'z' ? sh : 0]; if (!this.kam || this.kam.art !== this.blick || this.kam.raum !== raum || this.kam.sh !== sh) this.kam = { art: this.blick, raum, sh, ab: t, neu: true };
     const C = this.kam, fx = Math.sin(this.w), fz = Math.cos(this.w), quer = (x, z) => [Math.atan2(z, -x), Math.atan2(-z, x)], hin = (weit, richtungen, hoch, ausser) => { const p = this.platz(A, weit, richtungen, raum, s, ausser), l = Math.hypot(p.x - A.x, p.z - A.z); C.a ??= Math.atan2(p.x - A.x, p.z - A.z); C.weit ??= l; B.set(A.x + Math.sin(C.a) * C.weit, hoch, A.z + Math.cos(C.a) * C.weit); }; let fov = 46;
     if (this.blick === 'schild') { A.set(v.x - fx * 0.2, 0.3, v.z - fz * 0.2); hin(0.88, quer(fx, fz), 0.52); }
     else if (this.blick === 'gesicht') { A.set(v.x + fx * 0.16, HOCH + KOPF + v.y - 0.03, v.z + fz * 0.16); hin(0.82, [this.w], 0.98 + v.y); fov = 40; }
     else if (this.blick === 'beide') { const g = [...w.gaeste].find(([id]) => w.standZ?.gaeste[id]?.tuepfli)?.[1], p = g?.position || v; A.set(mische(p.x, v.x, 0.5), 0.76, mische(p.z, v.z, 0.5)); hin(2.25, quer(v.x - p.x, v.z - p.z), 1.1, [g]); }
+    else if (this.blick === 'schlitten' && schau) {      // Knapp über dem Boden vor ihm her, dem Blick des Kochs entgegen: Dahinter saust das Lokal davon. Lässt der Hund los, bleibt sie stehen und schaut ihm nach
+      const p = this.stand.ort(schau), a = Math.sin(p.w), b = Math.cos(p.w), R = RAUM[raum], C0 = C.neu || !C.platz; if (this.flog && C.platz) { A.set(p.x, 0.4 + (p.y || 0), p.z); B.copy(C.platz); } else { A.set(p.x - a * 0.5, 0.42, p.z - b * 0.5); B.set(klemme(p.x + a * 1.05 + b * 0.42, R.x0 + 0.3, R.x1 - 0.3), 0.92, klemme(p.z + b * 1.05 - a * 0.42, R.z0 + 0.3, R.z1 - 0.3)); (C.platz ||= new Vector3()).copy(B); } if (C0) C.neu = true; C.hart = 13; fov = 56;
+    }
+    else if (this.blick === 'bissen') {      // Hinter der Beule her bis zum Schwanz
+      if (C.ende === undefined || Math.abs(C.lang - this.l) > 0.02) { let l = this.l; while (l > 0.3 && this.spur.bei(l).raum !== raum) l -= 0.2; C.ende = l; C.lang = this.l; } const b = this.beulen.reduce((x, y) => (y.jetzt > 0.004 && y.s > x ? y.s : x), 0), u = (C.u = Math.max(C.u || 0, Math.min(b || (t > this.bissen.bis - 1.4 ? C.ende : 0), C.ende))), h = this.boden(u - 1.15), a = this.boden(Math.min(C.ende, u + 0.1)), R = RAUM[raum];
+      B.set(klemme(h.x, R.x0 + s[0] + 0.35, R.x1 + s[0] - 0.35), 1.42 + v.y * 0.5, klemme(h.z, R.z0 + s[1] + 0.35, R.z1 + s[1] - 0.35)); A.set(a.x, 0.16, a.z); fov = 54;
+    }
     else if (this.blick === 'klein') { A.set(v.x - fx * 0.1, 0.36, v.z - fz * 0.1); hin(1.15, [this.w + 0.75, this.w - 0.75], 0.72); }
     else if (this.blick === 'laenge') {      // Wie eine Drohne: von hinten über den ganzen Leib bis zum Kopf, um jede Ecke. Von oben, denn er liegt um die Möbel herum
       if (C.ende === undefined || C.lang < this.l - 0.3) { let l = this.l; while (l > 0.3 && this.spur.bei(l).raum !== raum) l -= 0.2; C.ende = l; C.lang = this.l; } const u = C.ende * (1 - weich(0.1, 0.6 + C.ende * FLUG, t - C.ab)), h = this.boden(Math.min(C.ende, u + 0.5)), a = this.boden(Math.max(0, u - 0.8)), oben = weich(0.9, 0, u);
@@ -235,6 +255,6 @@ export class Dackelbild {
       const wen = w.standZ?.dackel?.zu, zu = this.ziel(wen, w.standZ, this.draht.ich), kx = v.x + fx * 0.16, ky = v.y + HOCH + KOPF, kz = v.z + fz * 0.16; if (zu) (C.fest ||= zu.clone()).lerp(zu, 0.1); if (C.fest) M.copy(C.fest); else M.set(kx + fx * 0.8, ky, kz + fz * 0.8); const dx = M.x - kx, dz = M.z - kz, l = Math.hypot(dx, dz) || 1, luke = !!L && raum === 'k' && wen?.[0] === 'g', wumm = this.blick === 'wumm' && !luke, weit = (0.95 + l * 0.75) * (wumm ? 1.45 : 1); A.set((kx + M.x) / 2, (ky + M.y) / 2 - (wumm ? 0.25 : 0.08), (kz + M.z) / 2); if (wumm) { C.von ??= A.clone().add(ZUG.set((dx / l) * 0.55, -0.12, (dz / l) * 0.55)); A.copy(C.von); }      // Beim Rülpser steht die Kamera still und weiter weg: Es bläst einen ja um
       if (luke) { C.seite ??= A[L.b] < (L.offen[0] + L.offen[1]) / 2 ? 1 : -1; B.copy(A); B[L.b] += C.seite * weit; B[L.a] = w.raum === 'k' ? L.k - L.vor * 0.34 : L.s + L.vor * 0.5; B.y = 1.42; } else { hin(weit, wumm && t < (this.zuletzt?.bis || 0) ? [this.zuletzt.a] : quer(dx, dz), A.y + (wumm ? 0.45 : 0.2), [(wen?.[0] === 's' ? w.figuren : w.gaeste).get(wen?.slice(2))]); this.zuletzt = { a: C.a, bis: t + 0.3 }; } fov = 50;
     }
-    const z = C.neu ? 1 : 1 - Math.exp(-dt * (this.blick === 'laenge' ? 7 : 5)); C.neu = false; this.kVon.lerp(B, z); this.kNach.lerp(A, z); K.position.copy(this.kVon); if (Math.abs(K.fov - fov) > 0.1) { K.fov = fov; K.updateProjectionMatrix(); } K.lookAt(this.kNach); K.updateMatrixWorld();
+    const z = C.neu ? 1 : 1 - Math.exp(-dt * (C.hart || (this.blick === 'laenge' || this.blick === 'bissen' ? 7 : 5))); C.neu = false; this.kVon.lerp(B, z); this.kNach.lerp(A, z); K.position.copy(this.kVon); if (Math.abs(K.fov - fov) > 0.1) { K.fov = fov; K.updateProjectionMatrix(); } K.lookAt(this.kNach); K.updateMatrixWorld();
   }
 }

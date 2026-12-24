@@ -14,6 +14,8 @@ export function wurfziel(koeche, s, w, art, amBrett = () => false) {
   }
   return best;
 }
+/** So weit zielt er an o vorbei (Bogen) */
+export const daneben = (s, w, o) => Math.abs(((((Math.atan2(o.x - s.x, o.z - s.z) - w + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI);
 /** So muss es losfliegen, damit es ihm auf die Brust kommt: { vx, vy, vz } */
 export function anflug(s, o, y, fall) { const dx = o.x - s.x, dz = o.z - s.z, d = Math.hypot(dx, dz) || 1, t = Math.max(0.2, d / TEMPO); return { vx: dx / t, vy: (BRUST - y) / t + 0.5 * fall * t, vz: dz / t }; }
 /** Ist es auf dem Weg dieses einen Schritts näher als r an o vorbeigekommen? Schnelles fliegt in einem Schritt einen halben Meter: Nur am Ende nachzuschauen, übersieht manchen Volltreffer */

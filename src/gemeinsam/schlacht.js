@@ -54,7 +54,7 @@ function abprallen(k, f, g) {
 /** Er hat es im Gesicht. Wie oft es schon hin und her ging, sagt n: So viel schneller ist er diesmal */
 function nimmt(k, f, g, wer) {
   const z = k.z, P = zahlen(z), S = k.schlacht, h = S.hin.get(g.id), n = h?.bis > z.t ? h.n + 1 : 1, spaeter = beschaeftigt(z, g); S.hin.set(g.id, { n, bis: z.t + P.wach });
-  delete f.bahn; delete f.opfer; delete f.noch; Object.assign(f, { haelt: g.id, traf: g.id, vx: 0, vy: 0, vz: 0 }); g.rache = { f: f.id, wem: wer, tut: spaeter ? 'spaeter' : 'starrt', ab: R3(z.t), dauer: schwung(k, g, P.starrt, n), n, schuld: !!f.schuld || undefined }; delete f.schuld; k.neu('gaeste/' + g.id);
+  delete f.bahn; delete f.opfer; delete f.noch; Object.assign(f, { haelt: g.id, traf: g.id, vx: 0, vy: 0, vz: 0 }); g.rache = { f: f.id, wem: wer, tut: spaeter ? 'spaeter' : 'starrt', ab: R3(z.t), dauer: schwung(k, g, P.starrt, n) + (f.hund ? P.verdaut : 0), n, schuld: !!f.schuld || undefined }; delete f.schuld; k.neu('gaeste/' + g.id);
   k.ereignis('schlachtKlebt', { g: g.id, f: f.id, wem: wer, n, dauer: g.rache.dauer, spaeter: spaeter || undefined });
 }
 const schwung = (k, g, s, n) => R3(Math.max(zahlen(k.z).kurz, s * zahlen(k.z).schneller ** (n - 1) * (istKind(k.z, g) ? zahlen(k.z).kindMal : 1)));

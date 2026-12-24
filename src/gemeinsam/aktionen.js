@@ -22,7 +22,7 @@ import { vorbei, stationKoerper, wagenKoerper, muehlenplatz } from './blick.js';
 export const MAX_TEILE = 26;
 /** Auf einem Teller hat mehr Platz: drei Zutaten, jede so fein geschnitten, wie ein Brett es zulässt (eine Portion davon sind höchstens PORTION Stücke) */
 export const PORTION = 13, TELLER_TEILE = 3 * PORTION + 1;
-export const REICHWEITE = 1.15, ANGESCHAUT = 1.4;      // was man genau anschaut, darf etwas weiter weg sein
+export const REICHWEITE = 1.15, ANGESCHAUT = 1.9, GESEHEN = 3.2, SEITWAERTS = 0.2;      // Was man genau anschaut, darf weiter weg sein. Und liegt es noch weiter weg (bis GESEHEN), springt nichts dafür ein, was so weit neben dem Fadenkreuz steht (SEITWAERTS, im Bogenmass)
 
 const heil = (t) => t.s.length === 0;
 /** Steht dieses Gerät in der Küche? (GERAETE in daten.js.) Es muss mitgekommen (z.dabei, lager.js; ohne Lagerhalle: gekauft) oder heute geliehen sein (z.leih, leihgabe.js), und es braucht an diesem Ort einen Platz */
@@ -210,11 +210,11 @@ const zuSchade = (h) => !!h && !h.dreckig && (h.art === 'kaffee' || h.art === 'w
 const AUFWAGEN = { haube: ['haube'], kiste: ['kiste', 'hummer', 'hummerauf'], brenner: ['brenner'], muehle: ['muehle'] }, SEITLICH = 1.1, BODEN = [0.24, 0, 0.12], STEHT = [0.17, 0, 0.6], LIEGT = [0.34, 0, 0.16];      // was auf dem goldenen Wagen steht, und welche Knöpfe dazugehören
 /** Womit man einen Gast bedient oder ihm beim Feilschen zusetzt. Alles andere muss warten, solange dicht neben dem Fadenkreuz jemand schwankt (eng). Und was am Boden liegt, auch wenn man daran vorbei nur ungefähr zu ihm schaut (weit) */
 const DRINGEND = new Set(['klack', 'wecken', 'reichen', 'servieren', 'bestellung', 'kaffee', 'wein', 'bier', 'hummer', 'kiste', 'hummerauf', 'krebs', 'haube', 'selber', 'brenner', 'flammen', 'muehle', 'mahlen', 'pfefferwecken', 'loeschen', 'fangen']), GERAETIG = new Set(['loescher', 'muehle', 'brenner']), SCHWANKT = { eng: 0.3, weit: 0.8 };
-/** Ich-Sicht: Was unter dem Fadenkreuz liegt, gewinnt (blick.js). Schaut man nichts genau an, ist es das, woran man am knappsten vorbeischaut */
+/** Ich-Sicht: Was unter dem Fadenkreuz liegt, gewinnt (blick.js). Schaut man nichts genau an, ist es das, woran man am knappsten vorbeischaut. Schaut man genau etwas an, das einen Schritt zu weit weg ist, gilt die Kiste daneben nicht: Sonst greift man nach Bratwürsten und hat Kartoffeln */
 function imBlick(z, sp) {
-  const { L, nah, plan } = imVisier(z, sp), leer = new Set(); let sonst = null;
-  for (const { id, k, was } of L) {
-    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0) continue;
+  const { L, nah, plan, fern } = imVisier(z, sp), leer = new Set(); let sonst = null;
+  for (const { id, k, was, seit } of L) {
+    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0 || (fern && seit > SEITWAERTS && !DRINGEND.has(a[i].a))) continue;
     const e = was ? { id, aktionen: [a[i]], ort: [k.x, k.bis + 0.08, k.z] } : { id, aktionen: a };      // auf dem Wagen steht nur der Knopf da, der zu dem gehört, was man anschaut
     if (nah > (a[i].a === 'aufheben' || a[i].a === 'loescher' ? SCHWANKT.weit : SCHWANKT.eng) || DRINGEND.has(a[i].a) || GERAETIG.has(STATIONEN[id]?.art || z.boden[id.slice(2)]?.ding.art)) return e; sonst ||= e;
   }
@@ -222,14 +222,14 @@ function imBlick(z, sp) {
 }
 /** Ich-Sicht: Er drückt E, und es geschieht nichts. Was er genau anschaut, geht gerade nicht: Warum? Ein kurzer Satz oder null */
 export function warumNicht(z, sp) {
-  amOrt(z.ort); const { L, plan } = imVisier(z, sp), c = L.find((x) => x.genau && STATIONEN[x.id]) || L.find((x) => x.genau), N = datenVon(z.ort).NEIN; if (!c || aktionen(z, sp, c.id, plan).length) return null;
+  amOrt(z.ort); const { L, plan, fern } = imVisier(z, sp), c = L.find((x) => x.genau && STATIONEN[x.id]) || L.find((x) => x.genau), N = datenVon(z.ort).NEIN; if (fern) return N.weit; if (!c || aktionen(z, sp, c.id, plan).length) return null;
   const st = STATIONEN[c.id], g = z.gef[st?.pass || c.id], wer = g?.wer && g.wer !== sp.id && z.sp[g.wer]; if (wer) return `${wer.name} ${N.dran[st?.art] || N.dran.sonst}`; if (g?.feuer > 0) return N.feuer;
   if (!sp.hand) return null; if (sp.hand.art === 'brenner' && ['pass', 'tisch'].includes(st?.art)) return N.leer; return aktionen(z, { ...sp, hand: null }, c.id, plan).some((a) => !c.was || c.was.includes(a.a)) ? N.haende : null;
 }
-/** Alles in Reichweite, das Nächste am Fadenkreuz zuerst: { L: [{ id, k: Körper, was, w, genau }], nah: so weit schaut man an jemandem vorbei, der gerade feilscht, plan } */
+/** Alles in Reichweite, das Nächste am Fadenkreuz zuerst: { L: [{ id, k: Körper, was, w, seit, genau }], nah: so weit schaut man an jemandem vorbei, der gerade feilscht, fern: was man genau anschaut und brauchen könnte, wäre man näher dran, plan } */
 function imVisier(z, sp) {
-  const L = [], gut = zuSchade(sp.hand), plan = zuteilung(z, sp); let nah = 9;
-  const dazu = (id, k, malus = 0, was = null) => { const d = was ? Math.max(0, Math.hypot(k.x - sp.x, k.z - sp.z) - 0.3) : abstand(z, sp, id); if (d > ANGESCHAUT) return; const p = vorbei(sp, k); if (p.seit > SEITLICH || (p.w > 0 && d > REICHWEITE)) return; L.push({ id, k, was, w: p.w + 0.06 * d + malus, genau: p.w < 0 }); };
+  const L = [], gut = zuSchade(sp.hand), plan = zuteilung(z, sp); let nah = 9, fern = null;
+  const dazu = (id, k, malus = 0, was = null) => { const d = was ? Math.max(0, Math.hypot(k.x - sp.x, k.z - sp.z) - 0.3) : abstand(z, sp, id); if (d > GESEHEN) return; const p = vorbei(sp, k); if (d > ANGESCHAUT) { if (p.w < 0 && !(fern?.w <= p.w)) fern = { id, was, w: p.w }; return; } if (p.seit > SEITLICH || (p.w > 0 && d > REICHWEITE)) return; L.push({ id, k, was, w: p.w + 0.06 * d + malus, seit: p.seit, genau: p.w < 0 }); };
   const feilen = (id, k) => { const u = vorbei(sp, k).seit; if (abstand(z, sp, id) <= REICHWEITE) nah = Math.min(nah, u); dazu(id, k, u < SCHWANKT.weit ? -1.2 : -0.3); };      // Steht einer vor seinem Teller und schwankt, gehört die Taste ihm
   for (const id in STATIONEN) {
     const s = STATIONEN[id]; if (s.raum !== sp.raum) continue; const k = stationKoerper(id), feil = feilGast(z, id);
@@ -242,7 +242,7 @@ function imVisier(z, sp) {
   for (const id in z.gaeste) { const g = z.gaeste[id], k = { x: g.x, z: g.z, r: 0.26, von: 0.2, bis: 1.65 }; if (g.raum !== sp.raum) continue; if (feilGast(z, 'g:' + id)) feilen('g:' + id, k); else dazu('g:' + id, k, -0.3); }
   if (z.hummer.los && z.hummer.raum === sp.raum) dazu('h', { x: z.hummer.x, z: z.hummer.z, r: 0.3, von: 0, bis: 0.25 }, -0.35);
   if (z.dackel?.raum === sp.raum) { const d = z.dackel, k = { x: d.x + Math.sin(d.w) * 0.12, z: d.z + Math.cos(d.w) * 0.12, r: 0.2, von: d.auf > 0.1 ? d.auf + 0.1 : 0, bis: d.auf + 0.55 }; dazu('d', k, vorbei(sp, k).w < 0 ? 0.1 : 0.5); }      // Er drängt sich überall dazwischen: Ihn meint nur, wer ihn anschaut
-  L.sort((a, b) => a.w - b.w); return { L, nah, plan };
+  L.sort((a, b) => a.w - b.w); if (fern && (L.some((x) => x.genau) || !aktionen(z, sp, fern.id, plan).some((a) => !fern.was || fern.was.includes(a.a)))) fern = null; return { L, nah, fern, plan };
 }
 
 /** Steht irgendwo etwas in Flammen? */

@@ -6,7 +6,7 @@
 // Nichts davon kostet einen Stern, einen Gast oder einen Teller, und nichts davon muss man tun. Solange jemand feilscht oder das Essen fliegt, fängt er nichts Neues an.
 //
 // Die Kueche ruft: dackelAufraeumen, dackelAnmelden (die Schicht beginnt), dackelSchritt, dackelGast (Frau Tüpfli geht ihre eigenen Wege), dackelFlug (Zielhilfe beim Werfen), dackelFaengt (fliegen), dackelTun, dackelVomBrett (bWeg), dackelHalten (packen), dackelLos (zappeln), dackelLage (die Meldung, wo er ist), dackelSpur (für alle, die erst jetzt dazukommen), dackelBleibt (so lange dauert die Schicht noch), dackelSchluss, dackelZeile (Zeitung). In aktionen.js: dackelAktionen, dackelEnde.
-// Zustand: z.dackel = { raum, x, z, w, g, auf, l, tut, ab, zu, satz, haelt } oder null. tut: mit (bei Frau Tüpfli), bummelt, hin, schnuppert, bettelt, schaut, knurrt, voll, zielt, ruelpst, staunt, heim. zu: wen oder was er anschaut ('s:' Koch, 'g:' Gast, 'b:' am Boden). auf: so hoch hebt er die Brust. e: wo sein Hinterteil ist. haelt: wer hinten dranhängt.
+// Zustand: z.dackel = { raum, x, z, w, g, auf, l, tut, ab, zu, satz, haelt } oder null. tut: mit (bei Frau Tüpfli), bummelt, hin, schnuppert, bettelt, schaut, knurrt, voll, zielt, ruelpst, staunt, rennt (hinten hängt jemand), heim. zu: wen oder was er anschaut ('s:' Koch, 'g:' Gast, 'b:' am Boden). auf: so hoch hebt er die Brust. e: wo sein Hinterteil ist. haelt: wer hinten dranhängt.
 // Was er gefressen hat und was er als Nächstes vorhat, weiss nur die Küche (k.dackel). Ereignisse: dackelKommt, dackelGuetzli, dackelWinselt, dackelHapp, dackelPlopp, dackelKnurrt, dackelGut, dackelVoll, dackelStill, dackelRuelps, dackelRasiert, dackelDaheim, dackelFroh, dackelJault, dackelHaelt, dackelLos, dackelMeter.
 // Zahlen und Sprüche: DACKEL in daten.js, an und aus mit regeln.dackel ('immer': in jeder Schicht). Im Bild: src/spiel/dackelbild.js. Geprüft in test/dackel.test.mjs
 import { PLAN, RAUM, STATIONEN, EINGANG, freihalten, heraus, vorTuer, tuerBlick, wegweiser } from './grundriss.js';
@@ -28,7 +28,7 @@ export function dackelAufraeumen(k) { k.z.dackel = null; k.dackel = null; }
 /** Die Schicht beginnt: Kommt er heute? k.hund weiss der Browser dessen, der die Küche aufmacht: { mal: so oft war er schon da, seit: so viele Schichten ist das her } */
 export function dackelAnmelden(k) {
   const z = k.z, P = zahlen(z), R = regeln(z.ort).dackel, H = k.hund; if (!R || (R !== 'immer' && (!H || z.stufe === 1))) return; const kommt = R === 'immer' || !H.mal || H.seit >= P.alle || (H.seit === P.alle - 1 && k.r() < 0.5); if (!kommt) { H.seit++; return; }
-  k.dackel = { ab: P.kommt[R === 'immer' ? 0 : 1], spur: new Spur(), mal: H?.mal || 0, szene: null, wer: null, bauch: [], beulen: [], spaeter: [], mampft: 0, ziel: null, bis: 0, hoch: 0, faellig: false, knurrt: false, durch: null, ruhe: 0, gast: 0, saal: 0, satt: {}, gesagt: new Set(), schuld: null, spuckt: [], von: 0, dauer: 0, um: null, spaet: 0, jaultAb: 0, waehlt: 0, laengster: 0, wieder: 0, letzt: null };
+  k.dackel = { ab: P.kommt[R === 'immer' ? 0 : 1], spur: new Spur(), mal: H?.mal || 0, szene: null, wer: null, bauch: [], beulen: [], spaeter: [], mampft: 0, ziel: null, bis: 0, hoch: 0, faellig: false, knurrt: false, durch: null, ruhe: 0, gast: 0, saal: 0, satt: {}, gesagt: new Set(), schuld: null, spuckt: [], von: 0, dauer: 0, um: null, spaet: 0, jaultAb: 0, waehlt: 0, laengster: 0, wieder: 0, letzt: null, strecke: [], wild: 0, sah: null };
 }
 /** Was der Browser über seine früheren Besuche erzählt */
 export const hundAus = (d) => (d && typeof d === 'object' ? { mal: klemme(Math.floor(d.mal) || 0, 0, 999), seit: klemme(Math.floor(d.seit) || 0, 0, 99) } : null);
@@ -57,13 +57,13 @@ function laeuft(k, d, ziel, tempo, dt, frei) {
 }
 function schreitet(d, ziel, tempo, dt, frei) {
   const l = weit(d, ziel); if (l < 0.03) return; let a = ziel.x - d.x, b = ziel.z - d.z; if (!frei && l > 0.75) [a, b] = wegweiser(d.raum, d, { x: Math.round(ziel.x / 0.4) * 0.4, z: Math.round(ziel.z / 0.4) * 0.4 }, 0.2);
-  const u = winkel(Math.atan2(a, b) - d.w), q = Math.abs(u); dreht(d, Math.atan2(a, b), dt); const s = Math.min(tempo * (q > 1.2 ? 0.22 : q > 0.6 ? 0.6 : 1) * dt, l), p = { x: d.x + Math.sin(d.w) * s, z: d.z + Math.cos(d.w) * s }; if (!frei) freihalten(d.raum, p, 0.17); d.x = R3(p.x); d.z = R3(p.z); d.g = 1;
+  const u = winkel(Math.atan2(a, b) - d.w), q = Math.abs(u); dreht(d, Math.atan2(a, b), dt * Math.max(1, tempo / 2.2)); const s = Math.min(tempo * (q > 1.2 ? 0.22 : q > 0.6 ? 0.6 : 1) * dt, l), p = { x: d.x + Math.sin(d.w) * s, z: d.z + Math.cos(d.w) * s }; if (!frei) freihalten(d.raum, p, 0.17); d.x = R3(p.x); d.z = R3(p.z); d.g = 1;
 }
 const dreht = (d, w, dt) => { const u = winkel(w - d.w); d.w = R3(winkel(d.w + klemme(u, -3.6 * dt, 3.6 * dt))); return Math.abs(u); };
 /** Durch die Schwingtür, der Nase nach: Die Flügel schwingen auf, und sein Leib liegt danach dazwischen */
 function durch(k, d) { const A = d.raum, B = A === 'k' ? 's' : 'k', rein = vorTuer(A, -0.1); k.dackel.durch = [{ ...rein }, { raum: B, ...vorTuer(B, -0.1), w: tuerBlick(B) }, { ...vorTuer(B, 0.6) }]; }
 function geradeaus(k, d, dt) {
-  const H = k.dackel, q = H.durch[0], tempo = zahlen(k.z).tempo.tuer; if (d.auf > 0.05) { H.hoch = 0; return; }
+  const H = k.dackel, q = H.durch[0], T = zahlen(k.z).tempo, tempo = d.tut === 'rennt' ? T.rennt : T.tuer; if (d.auf > 0.05) { H.hoch = 0; return; }
   if (q.raum) { H.spur.kopf(d.raum, d.x, d.z); Object.assign(d, { raum: q.raum, x: q.x, z: q.z, w: R3(q.w) }); H.durch.shift(); k.neu('dackel'); k.ereignis('tuer', { raum: d.raum, hund: true }); return; }
   schreitet(d, q, tempo, dt, true); if (weit(d, q) < 0.09) { H.durch.shift(); if (!H.durch.length) H.durch = null; }
 }
@@ -136,6 +136,11 @@ const TUT = {
     const z = k.z, H = k.dackel, l = H.spuckt.filter((b) => z.t >= b.ab); if (l.length) { H.spuckt = H.spuckt.filter((b) => z.t < b.ab); for (const b of l) spuckt(k, d, b); } rasiert(k, d); if (z.t < d.ab + H.dauer || H.spuckt.length) return;
     d.l = zahlen(z).kurz; H.schuld = null; H.knurrt = H.faellig = false; for (const id of [...d.haelt]) davon(k, d, z.sp[id]); setze(k, 'staunt'); k.ereignis('dackelDaheim', {});
   },
+  // Hinten hängt jemand: Er jault, und dann geht er durch, um die Möbel, durch die Schwingtür, an den Gästen vorbei. Dort, wo er stehen bleibt, bleibt nur er stehen
+  rennt(k, d, dt) {
+    const z = k.z, P = zahlen(z), H = k.dackel, R = P.rennt, q = H.strecke[0]; H.hoch = 0; if (z.t < d.ab + R.schreck) return; if (!d.haelt.length) { H.ruhe = z.t + 1.2; return setze(k, 'bummelt'); } if (!q || z.t > H.bis) return bremst(k, d);
+    if (laeuft(k, d, q, P.tempo.rennt, dt) < 0.45) H.strecke.shift(); vorbei(k, d);
+  },
   staunt(k, d) { const z = k.z, H = k.dackel; H.hoch = 0; if (z.t > d.ab + zahlen(z).staunt) setze(k, 'bummelt'); },
   heim() {}, mit() {},
 };
@@ -183,17 +188,30 @@ function rasiert(k, d) {
 export const dackelEnde = (z) => (z.dackel?.e && !['mit', 'heim'].includes(z.dackel.tut) ? { raum: z.dackel.e[0], x: z.dackel.e[1], z: z.dackel.e[2] } : null);
 export function dackelHalten(k, s) {
   const z = k.z, d = z.dackel, e = dackelEnde(z); if (!e || !k.dackel || e.raum !== s.raum || weit(e, s) > zahlen(z).greift + 0.4 || d.haelt.length > 3) return; k.miniZu(s); Object.assign(s, { traeger: 'dackel', zappel: 0, zapp: k.uhr }); d.haelt = [...d.haelt, s.id]; k.neu('sp/' + s.id); k.neu('dackel'); k.zaehle(s.id, 'schlitten'); k.ereignis('dackelHaelt', { wer: s.id, n: d.haelt.length });
+  if (z.t >= k.dackel.wild && !k.dackel.szene && !SATT.includes(d.tut) && !['rennt', 'knurrt'].includes(d.tut)) gehtDurch(k, d, s);
 }
-export function dackelLos(k, s) { const d = k.z.dackel, p = heraus(s.raum, freihalten(s.raum, { x: s.x, z: s.z }, 0.27)); if (d) { d.haelt = d.haelt.filter((id) => id !== s.id); k.neu('dackel'); } Object.assign(s, { traeger: null, x: R3(p.x), z: R3(p.z) }); k.neu('sp/' + s.id); k.ereignis('dackelLos', { wer: s.id }); }
+/** Wohin es geht: aus der Küche hinaus zu den Gästen und dort kreuz und quer, und von dort wieder hinein. Immer möglichst weit */
+function gehtDurch(k, d, s) {
+  const z = k.z, P = zahlen(z), H = k.dackel, A = d.raum, B = A === 'k' ? 's' : 'k'; let von = d; const fern = (raum) => { const Q = RAUM[raum]; let best = null; for (let i = 0; i < 7; i++) { const p = heraus(raum, freihalten(raum, { x: spanne(k, [Q.x0 + 0.6, Q.x1 - 0.6]), z: spanne(k, [Q.z0 + 0.7, Q.z1 - 0.6]) }, 0.3)), n = weit(p, von); if (!best || n > best.n) best = { n, raum, x: p.x, z: p.z }; } return (von = best); };
+  H.strecke = A === 'k' ? [] : [fern(A)]; von = vorTuer(B, 1); H.strecke.push(fern(B)); if (A === 'k') H.strecke.push(fern(B)); H.bis = z.t + P.rennt.hoechstens; H.wild = z.t + P.rennt.hoechstens + P.rennt.pause; H.sah = { wer: new Set(), ab: 0 }; H.jaultAb = z.t + P.jault; H.faellig = H.faellig && H.knurrt; k.zahlen.ritt = s.name;
+  setze(k, 'rennt'); k.ereignis('dackelJault', { wer: s.id }); k.ereignis('dackelRennt', { wer: s.id, l: d.l, sagt: k.wahl(P.kochRennt), in: P.rennt.schreck });
+}
+/** Er steht. Der Rest rutscht weiter */
+function bremst(k, d) { const z = k.z, H = k.dackel, wer = [...d.haelt]; H.strecke = []; H.wild = z.t + zahlen(z).rennt.pause; k.ereignis('dackelBremst', { wer, raum: d.raum, x: d.x, z: d.z }); for (const id of wer) davon(k, d, z.sp[id], true); H.ruhe = z.t + 1.8; setze(k, 'bummelt', { zu: wer.length ? 's:' + wer[0] : null }); }
+/** Wer nahe dabeisteht, wenn der Koch vorbeirutscht, hat eine Bemerkung dazu */
+function vorbei(k, d) {
+  const z = k.z, S = k.dackel.sah, P = zahlen(z), R = P.rennt; if (!S || z.t < S.ab || S.wer.size >= R.sagt) return; for (const id of d.haelt) { const s = z.sp[id], g = s?.raum === 's' && Object.values(z.gaeste).filter((x) => ruhigerGast(z, x) && !S.wer.has(x.id) && weit(x, s) < R.fern).sort((a, b) => weit(a, s) - weit(b, s))[0]; if (!g) continue; S.wer.add(g.id); S.ab = z.t + 0.7; k.sagt(g, k.wahl(P.renntSagt), 2.6); return; }
+}
+export function dackelLos(k, s) { const d = k.z.dackel, p = heraus(s.raum, freihalten(s.raum, { x: s.x, z: s.z }, 0.27)); if (d) { d.haelt = d.haelt.filter((id) => id !== s.id); k.neu('dackel'); } Object.assign(s, { traeger: null, x: R3(p.x), z: R3(p.z) }); k.neu('sp/' + s.id); k.ereignis('dackelLos', { wer: s.id }); if (d?.tut === 'rennt' && d.g) { const v = zahlen(k.z).rennt.rollt; k.hinfallen(s, 'umgehauen', Math.sin(s.w) * v, Math.cos(s.w) * v, 0.8); } }      // mitten in der Fahrt: Er rollt noch ein Stück
 function ziehtMit(k, d) {
   const z = k.z, P = zahlen(z), H = k.dackel, hier = hinten(laenge(k, d), d.auf); d.haelt.forEach((id, i) => {
     const s = z.sp[id]; if (!s?.da || s.traeger !== 'dackel') { if (s?.traeger === 'dackel') s.traeger = null; d.haelt = d.haelt.filter((x) => x !== id); k.neu('dackel'); if (s) k.neu('sp/' + id); return; }
     const p = H.spur.bei(hier + P.haengt[0] + i * P.haengt[1]), q = { x: p.x, z: p.z }; freihalten(p.raum, q, 0.16); Object.assign(s, { x: R3(q.x), z: R3(q.z), w: R3(Math.atan2(p.tx, p.tz)) }); if (s.raum !== p.raum) { s.raum = p.raum; k.neu('sp/' + id); }
   });
 }
-/** Das Hinterteil ist vorne angekommen, und wer dranhing, fliegt weiter */
-function davon(k, d, s) {
-  if (!s) return; const w = d.w + (k.r() - 0.5) * 0.5, V = zahlen(k.z).fliegt, p = maul(d), f = { id: k.id(), ding: { art: 'koch', id: s.id }, raum: d.raum, x: R3(p.x), y: 0.7, z: R3(p.z), vx: Math.sin(w) * V[0], vy: V[1], vz: Math.cos(w) * V[0], von: null, t: 0.5 }; d.haelt = d.haelt.filter((id) => id !== s.id); Object.assign(s, { traeger: null, fliegt: f.id, raum: d.raum, w: R3(w) }); k.neu('sp/' + s.id); k.neu('dackel'); k.fluege.push(f); k.zaehle(s.id, 'geflogen'); k.ereignis('wurf', { f: { ...f }, hund: true }); k.ereignis('dackelSchleudert', { wer: s.id });
+/** Das Hinterteil ist vorne angekommen, und wer dranhing, fliegt weiter. hier: Er hat gebremst, und es geht von dort weiter, wo der Koch gerade ist */
+function davon(k, d, s, hier) {
+  if (!s) return; const P = zahlen(k.z), w = hier ? s.w : d.w + (k.r() - 0.5) * 0.5, V = hier ? P.rennt.wirft : P.fliegt, p = hier ? s : maul(d), raum = hier ? s.raum : d.raum, f = { id: k.id(), ding: { art: 'koch', id: s.id }, raum, x: R3(p.x), y: 0.7, z: R3(p.z), vx: Math.sin(w) * V[0], vy: V[1], vz: Math.cos(w) * V[0], von: null, t: 0.5 }; d.haelt = d.haelt.filter((id) => id !== s.id); Object.assign(s, { traeger: null, fliegt: f.id, raum, w: R3(w) }); k.neu('sp/' + s.id); k.neu('dackel'); k.fluege.push(f); k.zaehle(s.id, 'geflogen'); k.ereignis('wurf', { f: { ...f }, hund: true }); k.ereignis('dackelSchleudert', { wer: s.id });
 }
 /** Wer ihm hinten auf den Schwanz tritt, hört es erst, wenn es vorne angekommen ist */
 function tritt(k, d) {
@@ -268,7 +286,7 @@ export function dackelSpur(k) { const d = k.z.dackel, H = k.dackel; if (!d || !H
 // ---------- Was man mit ihm tun kann ----------
 const A = (a, text) => ({ a, text });
 export function dackelAktionen(z, sp) {
-  const d = z.dackel, h = sp.hand; if (!d || d.raum !== sp.raum || d.tut === 'ruelpst' || d.tut === 'heim') return []; const T = zahlen(z).knopf;
+  const d = z.dackel, h = sp.hand; if (!d || d.raum !== sp.raum || ['ruelpst', 'heim', 'rennt'].includes(d.tut)) return []; const T = zahlen(z).knopf;
   if (fressbar(h)) return SATT.includes(d.tut) || d.tut === 'mit' ? [] : [A('fuettern', T.fuettern.findLast(([ab]) => d.l >= ab)[1])]; return h ? [] : [A('streicheln', SATT.includes(d.tut) ? T.lieberNicht : T.streicheln)];
 }
 /** true: Das war für ihn */
@@ -278,11 +296,12 @@ export function dackelTun(k, s, id, was) {
   if (was !== 'fuettern') return false; if (z.t < H.mampft) return true; const h = s.hand; let ding = h; if (h.art === 'teller') { ding = { art: 'stuecke', teile: h.teile }; h.teile = []; delete h.krebs; } else s.hand = null; k.neu('sp/' + s.id); if (ding.teile) haeufeln(ding.teile);
   happ(k, d, ding, { wer: s.id, woher: 's:' + s.id }); if (H.satt[s.id]) delete H.satt[s.id]; if (['bettelt', 'schnuppert', 'hin'].includes(d.tut)) { H.ruhe = z.t + 0.9; setze(k, 'bummelt', { zu: 's:' + s.id }); } return true;
 }
-/** Beim Schneiden mit der Hand hingeschoben, bis vor seine Schnauze (das weiss der Browser dessen, der dort arbeitet). true: Er hat es */
+/** Am Brett oder in der Pfanne von Hand zu ihm hingeschoben (das weiss der Browser dessen, der dort arbeitet). Hat er das Kinn auf der Kante, ist es weg. Reicht er nicht hinauf oder steht er daneben, segelt es über die Kante, und er schnappt es aus der Luft. true: Es gehört ihm */
 export function dackelVomBrett(k, s, st, t) {
-  const z = k.z, d = z.dackel, H = k.dackel; if (!d || !H || st.art !== 'brett' || d.raum !== st.raum || weit(d, st) > 1.2 || H.szene || SATT.includes(d.tut) || z.t < H.mampft) return false; haeufeln([t]); happ(k, d, { art: 'stuecke', teile: [t] }, { wer: s.id, woher: 's:' + s.id }); if (d.tut === 'bettelt') { H.roch = z.t; H.bis = Math.max(H.bis, z.t + 5); } return true;
+  const z = k.z, d = z.dackel, H = k.dackel; if (!d || !H || !['brett', 'pfanne'].includes(st.art) || d.raum !== st.raum || H.szene || [...SATT, 'rennt'].includes(d.tut) || z.t < H.mampft) return false; const p = maul(d), x = st.x + t.p[0], y = st.z + t.p[2], n = Math.hypot(p.x - x, p.z - y); if (n > zahlen(z).riecht / 2) return false; haeufeln([t]); const ding = { art: 'stuecke', teile: [t] };
+  if (n < 0.5 && d.auf > 0.1) happ(k, d, ding, { wer: s.id, woher: 's:' + s.id }); else { const u = 0.36 + 0.16 * n, h = st.h + 0.12, f = { id: k.id(), ding, raum: st.raum, x: R3(x), y: R3(h), z: R3(y), vx: (p.x - x) / u, vy: (0.35 + d.auf - h) / u + 4.9 * u, vz: (p.z - y) / u, von: s.id, t: 0, fuer: 'dackel' }; k.fluege.push(f); k.ereignis('wurf', { f: { ...f }, wer: s.id }); } if (d.tut === 'bettelt') { H.roch = z.t; H.bis = Math.max(H.bis, z.t + 5); } return true;
 }
-/** Zielhilfe: Wirft jemand Fressbares ungefähr nach ihm, fliegt es ihm vor die Schnauze. y: So hoch fängt es an, o: der Kollege, den der Wurf sonst träfe. Sonst null */
+/** Zielhilfe: Wirft jemand Fressbares ungefähr nach ihm, fliegt es ihm vor die Schnauze. y: So hoch fängt es an, o: der Kollege oder Gast, den der Wurf sonst träfe. Sonst null */
 export function dackelFlug(z, s, w, y, ding, o) {
   const d = z.dackel; if (!d || !fressbar(ding) || ding.art === 'teller' || d.raum !== s.raum || SATT.includes(d.tut) || d.tut === 'heim') return null; const p = maul(d), dx = p.x - s.x, dz = p.z - s.z, vor = dx * Math.sin(w) + dz * Math.cos(w), l = Math.hypot(dx, dz); if (vor < 0.4 || vor > 6 || Math.abs(dx * Math.cos(w) - dz * Math.sin(w)) > Math.max(0.4, vor * 0.2)) return null; const daneben = (q) => Math.abs(winkel(Math.atan2(q.x - s.x, q.z - s.z) - w)); if (o && daneben(o) < daneben(p)) return null;
   const t = Math.max(0.3, l / 5), hoch = 0.35 + d.auf; return { vx: dx / t, vy: (hoch - y) / t + 4.9 * t, vz: dz / t, fuer: 'dackel' };
@@ -294,4 +313,4 @@ export function dackelFaengt(k, f) {
 }
 
 /** Was morgen in der Zeitung steht */
-export function dackelZeile(k) { const P = zahlen(k.z), n = k.zahlen; return n.ruelpse && k.r() < 0.6 ? k.wahl(P.zeilen.ruelps)(n.ruelpse) : n.dackelMeter >= P.lang ? k.wahl(P.zeilen.meter)(meterText(n.dackelMeter)) : null; }
+export function dackelZeile(k) { const P = zahlen(k.z), n = k.zahlen; return n.ritt && k.r() < 0.4 ? k.wahl(P.zeilen.rennt)(n.ritt) : n.ruelpse && k.r() < 0.6 ? k.wahl(P.zeilen.ruelps)(n.ruelpse) : n.dackelMeter >= P.lang ? k.wahl(P.zeilen.meter)(meterText(n.dackelMeter)) : null; }

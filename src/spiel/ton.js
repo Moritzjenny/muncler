@@ -274,6 +274,7 @@ export class Ton {
       case 'jault': this.ton_(t, 640, 1560, 0.11, 0.26 * k, 'triangle', z); this.ton_(t + 0.1, 1560, 1240, 0.12, 0.26 * k, 'triangle', z); this.ton_(t + 0.21, 1240, 560, 0.34, 0.2 * k, 'triangle', z); this.ton_(t + 0.1, 3120, 2480, 0.12, 0.05 * k, 'sine', z); break;
       case 'trippelt': for (const a of [0, 0.075, 0.15, 0.225]) W(a + Z(0, 0.012), Z(0.35, 0.55), Z(1900, 2700), 0.02, 2); break;
       case 'plumps': this.ton_(t, 130, 45, 0.22, 1 * k, 'sine', z); W(0, 0.6, 300, 0.12, 0.8); break;
+      case 'schleift': W(0, 0.42, Z(620, 860), 0.34, 0.7); W(0.06, 0.16, Z(2100, 2700), 0.2, 1.3); break;
       case 'rutsch': this.ton_(t, 1250, 260, 0.42, 0.28 * k, 'sine', z); this.ton_(t + 0.4, 130, 50, 0.2, 0.9 * k, 'sine', z); break;
       case 'hui': this.ton_(t, 320, 1150, 0.42, 0.26 * k, 'sine', z); W(0, 0.3, 1200, 0.35, 1); break;
       case 'gepackt': this.ton_(t, 240, 480, 0.12, 0.35 * k, 'triangle', z); this.rede('koch1', 'hehe', raum || 'nah', 0.5); break;

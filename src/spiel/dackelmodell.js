@@ -24,14 +24,14 @@ export class Schlauch extends Group {
   }
   /** ringe: [{ x, y, z, dx, dy, dz, qx, qz, r, rs, s }], von vorne nach hinten: Mitte, Richtung nach hinten, quer dazu (waagrecht), Dicke, wie schnell sie zunimmt, wie weit hinter dem Hals. null: Hier hört ein Stück auf (er geht durch die Tür), weiter hinten kommt das nächste */
   legen(ringe) {
-    const p = this.g.attributes.position.array, n = this.g.attributes.normal.array, c = this.g.attributes.color.array, q = this.s.attributes.position.array; let i = 0, alt = null; const ring = (o, dick) => {
+    const p = this.g.attributes.position.array, n = this.g.attributes.normal.array, c = this.g.attributes.color.array, q = this.s.attributes.position.array; let i = 0, alt = null; const K = [null, null], rand = (k, x, z, dx, dz) => (K[k] && (x - K[k][0]) * dx + (z - K[k][1]) * dz < 0 ? K[k] : (K[k] = [x, z])), ring = (o, dick) => {
       if (i >= RINGE) return; const { dx, dy, dz, qx, qz } = o, ux = -qz * dy, uy = qz * dx - qx * dz, uz = qx * dy, r = o.r * dick, h = -o.rs, g = 1 / Math.hypot(1, h); for (let e = 0; e < ECKEN; e++) {
         const [co, si] = RUND[e], j = (i * ECKEN + e) * 3, x = qx * co + ux * si, y = uy * si, z = qz * co + uz * si; p[j] = o.x + x * r; p[j + 1] = o.y + y * r; p[j + 2] = o.z + z * r; n[j] = (x + dx * h) * g; n[j + 1] = (y + dy * h) * g; n[j + 2] = (z + dz * h) * g;
         const fleck = weich(0.25, 0.75, 0.5 + 0.5 * Math.sin(o.s * 9.1 + 1.7 * Math.sin(o.s * 2.3) + co * 1.1)) * weich(-0.1, 0.6, si) * 0.5, unten = weich(-0.25, -0.75, si); for (let k = 0; k < 3; k++) { const f = F.oben[k] + (F.dunkel[k] - F.oben[k]) * fleck; c[j + k] = f + (F.unten[k] - f) * unten; }
       }
-      const b = 0.21 * dick * weich(0.9, 0.3, o.y); q.set([o.x - qx * b, 0.013, o.z - qz * b, o.x + qx * b, 0.013, o.z + qz * b], i * 6); i++;
+      const b = 0.21 * dick * weich(0.9, 0.3, o.y), L = rand(0, o.x - qx * b, o.z - qz * b, dx, dz), M = rand(1, o.x + qx * b, o.z + qz * b, dx, dz); q.set([L[0], 0.013, L[1], M[0], 0.013, M[1]], i * 6); i++;      // rand: In einer engen Kurve liefe das Band des Schattens innen rückwärts. Dort bleibt es stehen, bis es weitergeht
     };
-    for (const o of ringe) { if (!o) { if (alt) ring(alt, 0); alt = null; continue; } if (!alt) ring(o, 0); ring(o, 1); alt = o; } if (alt) ring(alt, 0); this.netz.visible = this.schatten.visible = i > 2;
+    for (const o of ringe) { if (!o) { if (alt) ring(alt, 0); alt = null; continue; } if (!alt) { K[0] = K[1] = null; ring(o, 0); } ring(o, 1); alt = o; } if (alt) ring(alt, 0); this.netz.visible = this.schatten.visible = i > 2;
     if (i > 2) { const e = Math.min(i, RINGE); this.g.setDrawRange(0, (e - 1) * ECKEN * 6); this.s.setDrawRange(0, (e - 1) * 6); for (const a of ['position', 'normal', 'color']) this.g.attributes[a].needsUpdate = true; this.s.attributes.position.needsUpdate = true; }
   }
 }

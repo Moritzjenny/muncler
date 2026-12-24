@@ -24,7 +24,7 @@ import { loescherBefehl, loescherTun, loescherSchritt, loeschStrahl, schaumMakel
 import { bHoch, davongeflogen, zumHaufen, nochOben } from './luft.js';
 import { danach, eigene, franken, wirtGeld } from './anzahlung.js';
 import { leihen, kenntAus, hinschauen } from './leihgabe.js';
-import { wurfziel, anflug, streift } from './wurf.js';
+import { wurfziel, anflug, streift, daneben } from './wurf.js';
 import { schneidet, heppBogen, zuwurf, behalten, bVerpasst, heppVorbei } from './hepp.js';
 import { verschluckt, grussSchritt, erschuettert, grussAufraeumen, grussZeile } from './gruss.js';
 import { getroffen, duckt, miterlebt, haeltAn, haelt, gastziel, bFangen, ausHunger, inDieTuba, platzt, schlachtSchritt, schlachtAufraeumen, schlachtSchluss, schlachtZeile } from './schlacht.js';
@@ -452,7 +452,7 @@ export class Kueche {
     this.sagt(g, this.wahl(D.GETRAGEN), 4); this.notiz('gastGepackt', { name: s.name }); this.stern(-1, 'Gast hinausgetragen');
   }
   bZappeln(s) {                         // wer getragen wird, kann sich losstrampeln
-    if (s.traeger === 'dackel') { if (this.uhr - (s.zapp ?? -9) > 0.35) dackelLos(this, s); return; }      // am Hund lässt man einfach los
+    if (s.traeger === 'dackel') { if (this.uhr - (s.zapp ?? -9) > 0.6) dackelLos(this, s); return; }      // am Hund lässt man einfach los
     if (!s.traeger || this.uhr - (s.zapp ?? -9) < 0.09) return; s.zapp = this.uhr; s.zappel++; if (s.zappel % 3 === 0) this.ereignis('zappelt', { wer: s.id });
     if (s.zappel >= 9) { const t = this.z.sp[s.traeger]; if (t) { t.hand = null; this.neu('sp/' + t.id); } const p = heraus(s.raum, freihalten(s.raum, { x: s.x + 0.55, z: s.z + 0.2 }, 0.27)); Object.assign(s, { traeger: null, x: R3(p.x), z: R3(p.z) }); this.neu('sp/' + s.id); this.ereignis('frei', { wer: s.id }); }
   }
@@ -474,7 +474,7 @@ export class Kueche {
     if (!s.hand || s.mini || s.liegt > 0 || s.traeger || !Number.isFinite(m.w)) return;
     const d = s.hand, person = d.art === 'koch' || d.art === 'gast', v = (person ? 6.2 : d.art === 'geraet' ? D.LAGER.wurf[D.LAGER.schwer[d.was]] : 4.6) * (this.hat('mond') ? 0.72 : 1); s.hand = null; this.neu('sp/' + s.id); if (person) { this.zaehle(s.id, 'wirft'); if (d.art === 'koch') this.zaehle(d.id, 'geflogen'); }      // bei Vollmond fliegt alles dreimal so lang
     const f = { id: this.id(), ding: d, raum: s.raum, x: s.x, y: (person ? 1.25 : 0.85) + grund(s), z: s.z, vx: Math.sin(m.w) * v, vy: person ? 3.3 : 3.1, vz: Math.cos(m.w) * v, von: s.id, t: 0 };
-    const nase = d.art === 'hummer' && typeof m.gast === 'string' && nasenziel(this.z, { ...s, hand: d, w: m.w }, m.gast); if (nase) Object.assign(f, anflug(s, nase, f.y - grund(s), 9.8)); else { const o = REGEL.zielhilfe && !person && d.art !== 'geraet' && wurfziel(this.koeche, s, m.w, d.art, (x) => schneidet(this.z, x, d)); const g = !o && REGEL.zielhilfe && !person && d.art !== 'geraet' && gastziel(this, s, m.w, d.art), hund = this.z.dackel && dackelFlug(this.z, s, m.w, f.y, d, o); if (hund) Object.assign(f, hund); else if (o) Object.assign(f, schneidet(this.z, o, d) ? heppBogen(this.z, s, o, f.y) : anflug(s, o, f.y - grund(s), 9.8)); else if (g) Object.assign(f, anflug(s, g, f.y - grund(s), 9.8)); }      // ungefähr auf einen Kollegen gezielt heisst: getroffen (wurf.js), und steht dort keiner, auf einen Gast (schlacht.js). Fressbares, das eher dem Dackel gilt, fliegt ihm vor die Schnauze (dackel.js)
+    const nase = d.art === 'hummer' && typeof m.gast === 'string' && nasenziel(this.z, { ...s, hand: d, w: m.w }, m.gast); if (nase) Object.assign(f, anflug(s, nase, f.y - grund(s), 9.8)); else { const hilft = REGEL.zielhilfe && !person && d.art !== 'geraet', g = hilft && gastziel(this, s, m.w, d.art); let o = hilft && wurfziel(this.koeche, s, m.w, d.art, (x) => schneidet(this.z, x, d)); if (o && g && daneben(s, m.w, g) < daneben(s, m.w, o)) o = null; const hund = this.z.dackel && dackelFlug(this.z, s, m.w, f.y, d, o || g); if (hund) Object.assign(f, hund); else if (o) Object.assign(f, schneidet(this.z, o, d) ? heppBogen(this.z, s, o, f.y) : anflug(s, o, f.y - grund(s), 9.8)); else if (g) Object.assign(f, anflug(s, g, f.y - grund(s), 9.8)); }      // ungefähr auf einen Kollegen oder einen Gast gezielt heisst: getroffen (wurf.js, schlacht.js). Stehen beide dort, zählt, wen das Fadenkreuz besser trifft. Fressbares, das eher dem Dackel gilt, fliegt ihm vor die Schnauze (dackel.js)
     if (person) { const o = d.art === 'koch' ? this.z.sp[d.id] : this.z.gaeste[d.id]; if (!o) return; o.traeger = null; o.fliegt = f.id; o.w = R3(m.w); this.neu((d.art === 'koch' ? 'sp/' : 'gaeste/') + d.id); this.ereignis('geworfen', { wer: s.id, wen: d.id }); if (klappe() && s.raum === 'k') this.staunen(); }
     this.fluege.push(f); this.ereignis('wurf', { f: { ...f }, wer: s.id });
   }
@@ -502,7 +502,7 @@ export class Kueche {
       if (opfer) { this.treffen(f, opfer); f.weg = true; continue; }      // wer keine Hand frei hat, fängt nichts: Den trifft es. Und was ein Gast geworfen hat, fängt man nicht von selbst
       const sitzer = f.raum === 's' && (REGEL.schlacht || !f.traf) && !f.panne && this.z.phase === 'abend' && f.t > 0.12 && f.y > 0.45 && this.treffbar().find((g) => g.id !== f.traf && f.y < (PLAN.SCHIENE && !g.sitzt ? 1.75 : 1.45) && Math.hypot(g.x - f.x, g.z - f.z) < D.SAALWURF.treff);
       if (sitzer) { if (!duckt(this, f, sitzer)) this.gastGetroffen(f, sitzer); if (this.z.phase !== 'abend') break; continue; }      // und im Saal sind Gäste im Weg
-      if (f.vy < 0 && f.y < 1.0 && f.ding.art === 'stuecke' && f.raum === 'k') {       // trifft es eine Pfanne, einen Topf, ein Brett, den Müll?
+      if (f.vy < 0 && f.y < 1.0 && f.ding.art === 'stuecke' && f.raum === 'k' && f.fuer !== 'dackel') {       // trifft es eine Pfanne, einen Topf, ein Brett, den Müll?
         const ziel = Object.keys(STATIONEN).find((id) => { const q = STATIONEN[id]; if (q.raum !== 'k' || Math.hypot(q.x - f.x, q.z - f.z) > 0.42) return false; const g = this.z.gef[id]; return q.art === 'muell' || (['pfanne', 'topf', 'brett'].includes(q.art) && !g.wer && !g.feuer && g.teile.length + f.ding.teile.length <= MAX_TEILE); });
         if (ziel) { if (ziel !== 'muell') { this.hinein(ziel, f.ding.teile, f.von); } this.ereignis('treffer', { z: ziel, f: f.id, wer: f.von }); f.weg = true; continue; }
       }

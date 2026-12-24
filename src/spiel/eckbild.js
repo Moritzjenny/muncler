@@ -28,6 +28,11 @@ export class Eckbild {
   }
   /** Dasselbe für jemanden, der weder Gast noch Koch ist, mit eigener Kamera: blick(kamera, dt). Wer es zeigt (dackelbild.js), hält es offen (an.bis) und sagt, welcher Raum mitläuft (an.fern, an.hinaus). true: Es ist jetzt offen */
   einzeln(id, text, blick) { const w = this.welt; if (this.an || w.titel || w.guete.schlicht || w.fremdSicht || w.kundschaft?.neu?.isConnected) return false; this.an = { g: id, ding: true, blick, seit: w.zeit, bis: w.zeit + 0.35, u: 0, fern: null, w: 0, um: 0, weit: 0 }; this.kamera.fov = 46; this.kamera.updateProjectionMatrix(); this.rahmen(text); return true; }
+  /** Das Gesicht eines Kochs, den es gerade erwischt hat: Wer ihn von hinten einschäumt, sieht sonst nur die Mütze. Schaut er einen ohnehin an, braucht es das nicht */
+  gesicht(id, stand, text, dauer) {
+    const w = this.welt, s = stand.z?.sp[id], f = w.figuren.get(id), K = w.kamera.position; if (!s || !f || (this.imBild(id, f) && !f.drueben && Math.sin(f.w) * (K.x - f.position.x) + Math.cos(f.w) * (K.z - f.position.z) > 0.35)) return; const fern = s.raum !== w.raum ? s.raum : null, R = RAUM[s.raum];
+    if (!this.einzeln('gesicht', text, (k) => { const p = f.position, a = Math.sin(f.w), b = Math.cos(f.w), g = f.d.gross, rein = (x, u, o) => Math.max(u + 0.2, Math.min(o - 0.2, x)); if (!f.visible && !f.imEck && !f.imRaum) return; this.hin.set(p.x, 1.16 * g, p.z); k.position.set(rein(p.x + a * 1.05 + b * 0.32, R.x0, R.x1), 1.32 * g, rein(p.z + b * 1.05 - a * 0.32, R.z0, R.z1)); k.lookAt(this.hin); k.updateMatrixWorld(); })) return; this.an.fern = fern; this.an.bis = w.zeit + dauer;
+  }
   ereignis(m, stand) {
     const w = this.welt; if (m.e === 'stille') { if (m.schaum) { if (this.an?.g === m.g) this.an.bis = w.zeit + m.dauer + 2.6; } else if (m.u >= AB) this.zeigen(m.g, stand, `${stand.z?.gaeste[m.g]?.name}: ${franken(m.preis)} Franken`, m.dauer + 2.6, WEIT[m.wie] || 0); return; }
     if (m.e === 'umgefallen' && !this.an && m.u >= AB && stand.z?.gaeste[m.g]?.feil?.traum) this.zeigen(m.g, stand, m.name, 2.6);      // Er hat eben den Zettel gelesen (loescherbild.js), und die grosse Kamera war dafür nah bei ihm: Erst jetzt weiss man, wo Platz ist
@@ -81,8 +86,9 @@ export class Eckbild {
     const w = this.welt, r = w.r, S = w.szene, alt = w.raum, M = this.merke; M.length = 0;
     const D = this.versatz('s') !== null ? PLAN.DURCH : null, G = w.raeume.s, K = w.raeume.k; if (D) { G.position[D.a] = D.d; G.visible = true; K.visible = false; for (const c of S.children) if (c.imEck && !c.visible) { M.push(c); c.visible = true; } }
     const hinein = fern && w.hinein; if (hinein) w.hineinAn(false); if (fern) { for (const c of S.children) if (!c.isLight) { const soll = c === w.raeume[fern] || !!c.imEck; if (c.visible !== soll) { M.push(c); c.visible = soll; } } w.raum = fern; w.licht(); }
+    const Q = fern && PLAN.DURCH, heim = Q ? [...w.gaeste.values(), ...w.figuren.values()].filter((f) => f.drueben && !f.imEck && f.imHand !== true && f.parent === S && M.includes(f)) : []; for (const f of heim) { f.position[Q.a] -= fern === 's' ? Q.d : -Q.d; f.visible = true; }
     const selbst = this.an?.ding && !fern && w.figuren.get(w.draht?.ich?.id); if (selbst && !selbst.visible && selbst.imRaum && !this.steckt(selbst, kamera)) { M.push(selbst); selbst.visible = true; }      // Vielleicht trifft es gerade einen selbst: In der Ich-Sicht sieht man sich sonst nie
     const schatten = r.shadowMap.autoUpdate, pfeil = w.pfeil.visible, ring = w.ring.visible; r.shadowMap.autoUpdate = false; w.pfeil.visible = w.ring.visible = false; r.setScissorTest(true); r.setScissor(x, w.h - y - h, b, h); r.setViewport(x, w.h - y - h, b, h); r.render(S, kamera);
-    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; if (D) { G.position[D.a] = 0; G.visible = false; K.visible = true; } w.pfeil.visible = pfeil; w.ring.visible = ring; for (const c of M) c.visible = !c.visible; if (fern) { w.raum = alt; if (hinein) w.hineinAn(); w.licht(); }
+    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; if (D) { G.position[D.a] = 0; G.visible = false; K.visible = true; } w.pfeil.visible = pfeil; w.ring.visible = ring; for (const f of heim) { f.position[Q.a] += fern === 's' ? Q.d : -Q.d; f.visible = false; } for (const c of M) c.visible = !c.visible; if (fern) { w.raum = alt; if (hinein) w.hineinAn(); w.licht(); }
   }
 }
