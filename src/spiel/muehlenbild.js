@@ -90,8 +90,10 @@ export class Muehlenbild {
     // Es bleibt in der Luft: eine feine graue Wolke über dem Teller
     if (this.wolken.length) { this.wolken = this.wolken.filter((o) => t < o.bis); for (const o of this.wolken) if (o.raum === this.welt.raum) for (let i = this.welt.teilchen.rate('pf' + o.id, 26, dt); i > 0; i--) this.welt.teilchen.matt.dazu({ x: o.x + Z(-0.2, 0.2), y: o.y + Z(-0.12, 0.24), z: o.z + Z(-0.2, 0.2), vx: Z(-0.05, 0.05), vy: Z(-0.05, 0.05), vz: Z(-0.05, 0.05), r: Z(0.0016, 0.004), ab: 0.7, zeit: Z(1.2, 2.4), f: i % 2 ? PFEFFERGRAU : FARBE.GRAU }); }
   }
+  /** Kleckse und Brei als Arbeiten, eine je Form: In der Essensschlacht klebt einem auch ohne Pfeffermühle etwas vor den Augen, und dann ist zum Bauen keine Zeit mehr (leuteVoraus in welt.js) */
+  kleckse() { return Object.keys(BAU).map((was) => () => { form(was); }); }
   /** Was beim Mahlen und beim Knall zum ersten Mal zu sehen ist, entsteht schon, wenn sie dasteht: eines je Bild */
-  vorbauen() { if (this.gebaut) return; this.gebaut = true; const W = this.welt.waermer; for (const was in BAU) W.nebenbei(() => form(was)); for (let i = 1; i <= STUFEN; i++) W.nebenbei(() => pfefferBild(i * 2.5)); }
+  vorbauen() { if (this.gebaut) return; this.gebaut = true; const W = this.welt.waermer; for (const f of this.kleckse()) W.nebenbei(f); for (let i = 1; i <= STUFEN; i++) W.nebenbei(() => pfefferBild(i * 2.5)); }
   staub(x, y, z, n, k = 1) { for (let i = 0; i < n; i++) this.welt.teilchen.dampf.dazu({ x: x + Z(-0.05, 0.05), y: y + Z(-0.02, 0.05), z: z + Z(-0.05, 0.05), vx: Z(-0.09, 0.09) * k, vy: Z(0.01, 0.07) * k, vz: Z(-0.09, 0.09) * k, brems: 0.7, r: Z(0.012, 0.024), waechst: 1.9, ab: 0.35, zeit: Z(1.2, 2.2), f: GRAUB, f2: GRAUB }); }
   /** Der Teller, um den es geht: auf dem Tablett, auf dem Brett vor ihm oder auf dem Tisch. bild: was darauf liegt (TellerBild) */
   tellerVon(g, bild) { const W = this.welt, s = g?.schiene && !g.sitzt, t = s && PLAN.SCHIENE.tabletts ? W.tabletts.get(g.id) : null, k = s && !t ? W.feil.l.get(g.id) : null; return !g ? null : t ? (bild ? t.t : t.g) : s ? (bild ? k?.bild : k?.teller) : W.tische[g.tisch]; }

@@ -26,7 +26,7 @@ const trifft = (x, g, ding = kartoffel(x.k), von = 'p0') => { const id = x.k.id(
 const kommt = (x, id, sek = 4) => { let f; x.lauf(sek, () => (f = x.k.fluege.find((q) => q.id === id && q.bahn))); assert.ok(f, 'es kommt nicht zurück'); return f; };
 
 test('An allen acht Orten gilt es, in den Versuchen nicht: Dort prallt es an ihm ab, und er sagt nur etwas dazu', () => {
-  for (const o of LEITER) assert.equal(regeln(o.id).schlacht, true, o.id); for (const p of Object.values(PROBEN)) assert.equal(regeln(p.id).schlacht, false, p.id);
+  for (const o of LEITER) assert.equal(regeln(o.id).schlacht, true, o.id); for (const p of PROBEN.filter((p) => !p.wieImSpiel)) assert.equal(regeln(p.id).schlacht, false, p.id);
 });
 test('Ein Wurf: Es klebt, er sagt ein Wort, holt aus, und dasselbe Stück kommt zurück. Es kostet weder Stern noch Geld noch einen Gast', () => {
   const x = saal(), { k, z, g, s, lauf, e } = x, sterne = z.sterne, id = trifft(x, g); assert.deepEqual([g.rache.tut, g.rache.wem, g.rache.n], ['starrt', 'k:p0', 1]); assert.equal(e('schlachtKlebt')[0].f, id); lauf(P.starrt - 0.1); assert.equal(e('schlachtHolt').length, 0, 'zuerst geschieht lange nichts'); assert.ok(P.aha.includes(x.sagte(g)), x.sagte(g));

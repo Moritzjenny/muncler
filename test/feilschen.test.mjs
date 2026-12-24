@@ -26,7 +26,7 @@ function gast(x, figur = 'reisende_ohne_namen', platz = null) {
 function serviert(x, g, t = teller(g.gericht), frei = false) { x.s.hand = t; x.k.servieren(g, x.s); x.k.fragen = {}; if (g.feil) { g.feil.frage = false; if (!frei) Object.defineProperty(g.feil, 'schritt', { get: () => F.mal, set() {}, enumerable: true }); } return g.feil; }
 const klack = (x, g) => feilTun(x.k, x.s, g.schiene && !g.sitzt ? g.platz : g.tisch, 'klack');
 
-test('Feilschen: Es gilt an allen acht Orten, nicht aber in den Versuchen', () => { for (const o of LEITER) assert.equal(regeln(o.id).feilschen, true, o.id); for (const p of Object.values(PROBEN)) assert.equal(regeln(p.id).feilschen, false, p.id); });
+test('Feilschen: Es gilt an allen acht Orten, nicht aber in den Versuchen', () => { for (const o of LEITER) assert.equal(regeln(o.id).feilschen, true, o.id); for (const p of PROBEN.filter((p) => !p.wieImSpiel)) assert.equal(regeln(p.id).feilschen, false, p.id); });
 test('Sagt niemand etwas, greift der Gast zu und zahlt, was auf dem Zettel steht; das Trinkgeld kommt später', () => {
   const x = kueche(), g = gast(x), f = serviert(x, g), t0 = x.z.t; assert.equal(f.preis, GERICHTE[g.gericht].preis); assert.equal(griff(f, x.z.t), 0, 'erst schaut er'); laufe(x.k, 1.9); assert.ok(griff(f, x.z.t) > 0.3 && griff(f, x.z.t) < 0.9, 'dann greift er');
   laufe(x.k, 9, () => x.e('verkauft').length); assert.deepEqual([x.e('verkauft')[0].n, x.e('verkauft')[0].klacks, x.z.geld], [GERICHTE[g.gericht].preis, 0, GERICHTE[g.gericht].preis]); assert.ok(x.z.t - t0 < 4.5, `${x.z.t - t0} s`); assert.equal(g.feil, undefined); assert.equal(g.gezahlt, GERICHTE[g.gericht].preis);

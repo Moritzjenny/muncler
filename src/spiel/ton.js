@@ -263,7 +263,7 @@ export class Ton {
       // Wienerli (dackelbild.js): Er bellt (zweimal, kurz), winselt, schnuppert, schnappt zu, kaut. n: Der Bissen rumpelt so lange durch den ganzen Hund. Sein Bauch (n: 0 bis 1, wie voll), das Hinterteil saust heran (n: so lange) und schnalzt, er jault, und seine Füsse trippeln
       case 'bellt': for (const a of [0, 0.19]) { this.ton_(t + a, 470, 235, 0.1, 0.42 * k, 'sawtooth', z); this.ton_(t + a, 940, 520, 0.07, 0.14 * k, 'square', z); W(a, 0.6, 1350, 0.07, 1); } break;
       case 'winselt': this.ton_(t, 880, 1380, 0.17, 0.13 * k, 'triangle', z); this.ton_(t + 0.16, 1380, 1120, 0.16, 0.15 * k, 'triangle', z); this.ton_(t + 0.31, 1160, 690, 0.3, 0.14 * k, 'triangle', z); this.ton_(t + 0.16, 2760, 2240, 0.16, 0.03 * k, 'sine', z); break;
-      case 'schnuppert': for (const [a, f] of [[0, 1500], [0.085, 2300], [0.2, 1500], [0.285, 2350], [0.37, 1600]]) W(a, 0.32, f, 0.05, 1.6); break;
+      case 'schnuppert': for (const [a, f] of [[0, 1500], [0.085, 2300], [0.2, 1500], [0.285, 2350], [0.37, 1600]]) W(a, 0.55, f, 0.05, 1.6); break;
       case 'happ': W(0, 0.85, 900, 0.045, 0.9); this.ton_(t, 430, 150, 0.08, 0.6 * k, 'triangle', z); W(0.03, 0.5, 2600, 0.03, 1.4); break;
       case 'mampft': for (let i = 0; i < 4; i++) { W(i * 0.1, 0.5, Z(620, 1000), 0.055, 1.3); W(i * 0.1 + 0.03, 0.2, 2300, 0.04, 1.2); } break;
       case 'rumpelt': for (let a = 0.05, i = 0; a < n - 0.12; a += Z(0.2, 0.3), i++) { const u = a / n, f = 92 + u * 70; this.ton_(t + a, f, f * 1.7, 0.11, 0.26 * k, 'sine', z); this.ton_(t + a + 0.02, f * 2.1, f * 3, 0.06, 0.05 * k, 'triangle', z); } break;
@@ -272,7 +272,7 @@ export class Ton {
       case 'saust': this.ton_(t, 210, 1500, n, 0.13 * k, 'sine', z); this.ton_(t, 316, 2260, n, 0.05 * k, 'triangle', z); for (let a = 0; a < n; a += 0.09) { const u = a / n; W(a, 0.1 + 0.5 * u * u, 500 + 2600 * u, 0.13, 1.1); } break;
       case 'schnalzt': W(0, 1, 2500, 0.035, 0.9); W(0.01, 0.8, 700, 0.1, 0.8); this.ton_(t, 760, 120, 0.13, 0.75 * k, 'triangle', z); break;
       case 'jault': this.ton_(t, 640, 1560, 0.11, 0.26 * k, 'triangle', z); this.ton_(t + 0.1, 1560, 1240, 0.12, 0.26 * k, 'triangle', z); this.ton_(t + 0.21, 1240, 560, 0.34, 0.2 * k, 'triangle', z); this.ton_(t + 0.1, 3120, 2480, 0.12, 0.05 * k, 'sine', z); break;
-      case 'trippelt': for (const a of [0, 0.075, 0.15, 0.225]) W(a + Z(0, 0.012), Z(0.1, 0.18), Z(2100, 3000), 0.018, 2); break;
+      case 'trippelt': for (const a of [0, 0.075, 0.15, 0.225]) W(a + Z(0, 0.012), Z(0.35, 0.55), Z(1900, 2700), 0.02, 2); break;
       case 'plumps': this.ton_(t, 130, 45, 0.22, 1 * k, 'sine', z); W(0, 0.6, 300, 0.12, 0.8); break;
       case 'rutsch': this.ton_(t, 1250, 260, 0.42, 0.28 * k, 'sine', z); this.ton_(t + 0.4, 130, 50, 0.2, 0.9 * k, 'sine', z); break;
       case 'hui': this.ton_(t, 320, 1150, 0.42, 0.26 * k, 'sine', z); W(0, 0.3, 1200, 0.35, 1); break;

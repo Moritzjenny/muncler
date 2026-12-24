@@ -137,7 +137,7 @@ export class Welt {
   /** Wer an diesem Ort auftauchen kann, als Arbeiten: Jede baut die Formen einer Figur (figuren.js hebt sie auf). Sonst entstünden sie erst, wenn der Gast zur Tür hereinkommt, und dann stockt das Bild */
   leuteVoraus(ort) {
     if (planVon(ort)?.HALLE) return [0, 1, 2, 3].map((i) => () => { new Figur('koch' + i); });      // Lagerhalle: nur Köche
-    const D = datenVon(ort); return [...new Set([...gaesteVon(ort).map((g) => g.figur), D.CAR?.figur, ort === FINALE && KRITIKER.figur, regeln(ort).dackel && D.DACKEL.figur, ...(D.FEST?.leute || []).map(([f]) => f)])].filter(Boolean).map((f) => () => { new Figur(f); }).concat(regeln(ort).dackel ? [() => { this.dackel.voraus(); }] : []);
+    const D = datenVon(ort); return [...new Set([...gaesteVon(ort).map((g) => g.figur), D.CAR?.figur, ort === FINALE && KRITIKER.figur, regeln(ort).dackel && D.DACKEL.figur, ...(D.FEST?.leute || []).map(([f]) => f)])].filter(Boolean).map((f) => () => { new Figur(f); }).concat(regeln(ort).dackel ? [() => { this.dackel.voraus(); }] : [], regeln(ort).schlacht ? this.muehle.kleckse() : []);
   }
   /** Danach in Ruhe, was erst später gebraucht wird: die Bildchen für die Zettel */
   waermeRest(ort) { for (const f of bildchenVoraus(this, ort)) this.waermer.nebenbei(f); return this.waermer.waerme(); }

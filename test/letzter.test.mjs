@@ -24,7 +24,7 @@ function schicht(ort, { n = 2, samen = 77, schau = () => {}, st = 0 } = {}) {
 }
 
 test('Es gibt ihn an jedem Ort, wo gefeilscht wird, ausser an der Hochzeit; in den Versuchen nie', () => {
-  for (const o of LEITER) assert.equal(hatLetzten({ ort: o.id }), o.id !== 'hochzeit', o.id); for (const p of PROBEN) assert.equal(hatLetzten({ ort: p.id }), false, p.id);
+  for (const o of LEITER) assert.equal(hatLetzten({ ort: o.id }), o.id !== 'hochzeit', o.id); for (const p of PROBEN.filter((p) => !p.wieImSpiel)) assert.equal(hatLetzten({ ort: p.id }), false, p.id);
 });
 for (const o of LEITER.filter((x) => x.id !== 'hochzeit')) test(`${o.name}: Genau einer kommt als Letzter, er zahlt das Doppelte, und nach ihm ist Schluss`, () => {
   let g = null, nach = 0, grund = null; const D = datenVon(o.id), x = schicht(o.id, { schau: (k) => { const l = Object.values(k.z.gaeste).find((q) => q.letzter); if (l && !g) g = l; if (g && Object.values(k.z.gaeste).some((q) => q !== g && !q.bei && !q.dienst && Number(q.id) > Number(g.id))) nach++; if (l?.feil && !l.feil.kind && !grund) grund = { hat: k.wertVon(l), sonst: k.wertVon({ ...l, letzter: false }) }; } });

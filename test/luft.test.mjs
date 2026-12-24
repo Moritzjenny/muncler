@@ -59,7 +59,7 @@ function amBrett(x, n = 3) { const { k, z } = x, st = STATIONEN.brett1, s = z.sp
 const gesagt = (x, e) => x.post.filter((m) => m.t === 'e' && m.e === e);
 const lauf = (k, s) => { for (let i = 0; i < s * 60; i++) k.schritt(1 / 60); };
 
-test('Es gilt überall ausser in der Versuchsküche', () => { assert.equal(regeln('ausfahrt').luft, true); assert.equal(regeln('cuisine').luft, true); for (const o of PROBEN) assert.equal(regeln(o.id).luft, false); assert.deepEqual(datenVon('ochsen').LUFT, LUFT); });
+test('Es gilt überall ausser in der Versuchsküche', () => { assert.equal(regeln('ausfahrt').luft, true); assert.equal(regeln('cuisine').luft, true); for (const o of PROBEN.filter((p) => !p.wieImSpiel)) assert.equal(regeln(o.id).luft, false); assert.deepEqual(datenVon('ochsen').LUFT, LUFT); });
 test('Hochwerfen hören die andern, aber nur, wer am Brett steht, wirft', () => { const x = kueche(2); x.k.befehl('p0', { t: 'hoch', k: 1 }); assert.equal(gesagt(x, 'hoch').length, 0); amBrett(x); x.k.befehl('p0', { t: 'hoch', k: 7, absicht: 1 }); x.k.befehl('p0', { t: 'hoch', k: 1 }); assert.equal(gesagt(x, 'hoch').length, 1); assert.equal(gesagt(x, 'hoch')[0].k, 1); assert.equal(x.k.zahlen.hochGewollt, 1); });
 test('Was davonsegelt, trifft den Kollegen, der in dieser Richtung steht, und gibt einen Fleck', () => {
   const x = kueche(2), { s, st, g } = amBrett(x), o = x.z.sp.p1; Object.assign(o, { raum: 'k', x: st.x + 2, z: st.z + 0.2, hand: { art: 'loescher' } }); const nr = g.teile[0].i, sterne = x.z.sterne; x.k.befehl('p0', { t: 'weg', i: nr, p: [0.4, 0.4, 0], v: [0.8, 0.5, 0.1] }); const [w] = gesagt(x, 'wurf'); assert.equal(w.f.wen, 'p1'); assert.equal(w.wer, s.id); assert.equal(g.teile.length, 2);

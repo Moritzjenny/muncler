@@ -21,7 +21,7 @@ function serviert(x, g, wie = (t) => { t.teile.forEach((s) => { s.b = [3, 3, 3, 
 const stelle = (s, raum, x, z) => { const p = freihalten(raum, { x, z }, 0.27); Object.assign(s, { raum, x: p.x, z: p.z }); return s; };
 
 test('Schuld: Es gilt an allen acht Orten, nicht in den Versuchen, und allein gibt es niemanden, auf den man zeigen kann', () => {
-  for (const o of LEITER) assert.equal(regeln(o.id).schuld, true, o.id); for (const p of Object.values(PROBEN)) assert.equal(regeln(p.id).schuld, false, p.id);
+  for (const o of LEITER) assert.equal(regeln(o.id).schuld, true, o.id); for (const p of PROBEN.filter((p) => !p.wieImSpiel)) assert.equal(regeln(p.id).schuld, false, p.id);
   const k = new Kueche({ r: zufall(3), senden: () => {} }); k.beitreten('p1', 'Bea', 0); k.einstellen({ ort: 'ausfahrt', abend: 2, stufe: 0 }); k.los(); k.z.hummer.kiste = 0; const x = { k, z: k.z, bea: k.z.sp.p1, aus: [] }, g = gast(x), t = teller(g.gericht); t.teile.forEach((s) => { s.b = [3, 3, 3, 3, 3, 3]; }); t.sauce = []; x.bea.hand = t; k.servieren(g, x.bea); assert.ok(k.fragen.p1, 'gefragt wird trotzdem'); assert.equal(k.fragen.p1.bock, undefined);
 });
 test('Schuld: «Das war Ada!», und Ada hat das Stück im Gesicht; dem Gast ist es danach egal, und er feilscht weiter', () => {
