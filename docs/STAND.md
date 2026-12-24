@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 27.
+Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 28.
 
 | Teil | Stand |
 |---|---|
@@ -18,6 +18,7 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 27.
 | **Flambierbrenner, Pfeffermühle und Silberhaube** (Version 23): drei neue Geräte, die Teller teurer machen, bis etwas schiefgeht | fertig, von Moritz noch nicht gespielt |
 | **Die ersten Minuten, der Schluss, der Feuerlöscher und sieben Arten umzufallen** (Version 24) | fertig, von Moritz noch nicht gespielt |
 | **Hochwerfen und in der Luft schneiden** (Version 25), **«Hepp!»**: einander zuwerfen (Version 26), **«Gruss aus der Küche»**: der Dunstabzug (Version 27) | fertig, von Moritz noch nicht gespielt |
+| **Essensschlacht** (Version 28): Was man einem Gast ins Gesicht wirft, kommt zurück. Dazu gehört die Taste jetzt dem, was unter dem Fadenkreuz liegt | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -27,6 +28,23 @@ Stand: 23.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 27.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 28 (24.12.2026)
+
+Regeln: `docs/SPIELREGELN.md` («Im Saal fliegt etwas»), warum so: `docs/ENTSCHEIDUNGEN.md` («Essensschlacht und Fadenkreuz»).
+
+- [x] **Essensschlacht:** Wer einen Gast trifft, bekommt es zurück, mit jedem Mal schneller. Mit freien Händen fängt man es. Duckt sich einer, hat es der Nächste im Gesicht. Sind drei wütend, hört die Musik auf, und dann wirft jeder nach jedem
+- [x] Gäste zu treffen kostet keinen Stern, kein Geld und keinen Gast mehr
+- [x] **Chilbi:** Was in die Tuba fliegt, kommt auch wieder heraus
+- [x] **Fadenkreuz:** `E` und `Q` gelten für das, was man anschaut. Geht es nicht, steht da, warum. Wer die Taste schon hält, muss nicht nochmals drücken
+- [x] **Hummer an die Nase:** eigener Knopf, sobald man ihn trägt und einem Gast ins Gesicht schaut
+- [x] **Trüffelhobel:** hängt sichtbar an einer goldenen Kette über dem Herd und fliegt zur Pfanne, wenn etwas schwarz ist
+- [x] Mit dem Brenner wärmt man Gästen die Frisur an, der Löscher reicht weiter, und sein Schaum landet auch auf dem Teller, den jemand gerade anrichtet
+- [x] **Beim Feilschen** verdeckt kein Knopf mehr den Preis. Das Trinkgeld steht neben der Uhr
+- [x] **Von draussen sieht man in die Küche** (Ich-Sicht, Raststätte, Chilbi, Mensa, Berghütte): Pfannen, Körbe, goldener Wagen, Feuer, Rauch und Kollegen
+- [x] **Zeitung:** Titel, teuerster Teller und Fotos stehen oben, ein Pfeil zeigt, dass es weiter unten weitergeht
+- [x] Geht ein Gast, der etwas gefragt hat, geht auch das Fenster mit der Frage zu
+- [ ] An der Hochzeit lassen sich die Gäste noch nicht bewerfen
 
 ## Neu in Version 27 (23.12.2026)
 

@@ -533,6 +533,23 @@ Was macht das zwanzigste Schnitzel lustig? Dieselbe Frage wie beim Schneiden, je
 | Kein Stern weniger, kein Bonus, kein Zähler, kein Pfeil dorthin | sobald es sich lohnt, muss man es immer tun, und sobald es bestraft wird, tut es niemand |
 | Gewöhnliches Schwenken ist genau wie vorher | Braten von Hand bleibt, wie es ist |
 
+## Essensschlacht und Fadenkreuz (Version 28)
+
+| Entscheidung | Warum |
+|---|---|
+| Wer einen Gast trifft, bekommt es zurück. Sonst nichts: kein Stern, kein Geld und kein Gast weniger | bisher kostete ein Treffer oft einen halben Stern, und der Gast ging. Also warf niemand. Jetzt spielt man es zu zweit mit ihm: werfen, warten, fangen |
+| Zuerst geschieht gar nichts. Es klebt, er schaut, er sagt ein Wort | die Pause ist der Witz. Wer sofort zurückwirft, ist ein Automat |
+| Eine einzige Regel, die von selbst wächst: Wer sich duckt, hat den Hintermann am Hals | niemand muss erklären, wie aus einem Wurf eine Schlacht wird, und keine verläuft wie die letzte |
+| Davor hört die Musik auf, danach tut der ganze Saal, als wäre nichts gewesen | der Saal bleibt vornehm, was auch geschieht. Das ist das ganze Spiel in einer Viertelminute |
+| Keine Pflicht, kein Zähler im Bild, keine Belohnung | sobald es sich lohnt, muss man es immer tun |
+| Selten fängt ein hungriger Gast an | wer nie wirft, soll es trotzdem einmal erleben, von der andern Seite |
+| Der Hummer bekommt für die Nase einen eigenen Knopf | er war der beste Witz im Spiel, und wer ihn nicht zufällig warf, hat ihn nie gesehen |
+| `E` und `Q` gehören dem, was unter dem Fadenkreuz liegt | beim Probespielen war das die häufigste Klage: Die Taste nahm das Falsche. Hunderttausend Blicke durchgerechnet: vorher in 4,8 % daneben, jetzt in 0,7 % |
+| Geht es gerade nicht, sagt das Spiel, warum | ein Druck, auf den nichts geschieht, sieht aus wie ein Fehler |
+| Beim Feilschen steht nichts auf dem Preis, und die andern Knöpfe stehen darunter, höchstens zwei | der Preis und das Gesicht dahinter sind der Witz |
+| Von draussen sieht man wirklich in die Küche hinein | vorher stand hinter der Durchreiche eine gemalte, leere Küche. Wer draussen steht, will sehen, was er angerichtet hat. Es kostet kein einziges langsames Bild, nachgemessen an allen vier Orten mit offener Durchreiche |
+| In der Zeitung stehen Titel, teuerster Teller und Fotos oben, die Zahlen unten | über die Titel lacht man zusammen, und niemand schiebt hinunter, wenn er nicht weiss, dass dort noch etwas kommt |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.

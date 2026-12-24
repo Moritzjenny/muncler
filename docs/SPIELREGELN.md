@@ -74,7 +74,7 @@ Zu Beginn sagt eine Meldung, was heute auf der Karte steht.
 | Gerät | Preis | Was es tut | Macke |
 |---|---|---|---|
 | **Hummerkiste** | 240 | bringt den Hummer: Er macht aus jedem Teller «… mit Hummer», und der Preis steigt, solange er frisst (siehe «Feilschen und Luxus») | leerer Teller: Dann zahlt keiner mehr. Und er zwickt |
-| **Trüffelhobel** | 180 | hängt über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
+| **Trüffelhobel** | 180 | hängt an einer goldenen Kette über dem Herd: Was schwarz ist, heisst Trüffel. Je schwärzer, desto teurer | kurz vor dem besten Preis brennt das Fett, und niemand weiss genau, wann |
 | **Flambierbrenner** | 520 | hängt am goldenen Wagen: Solange man die Flamme auf einen Teller hält, wird er fliessend teurer, nach 7 Sekunden kostet er das Doppelte (siehe «Feilschen und Luxus») | irgendwann springt sie über, auf die Mütze des nächsten Kochs |
 | **Pfeffermühle** | 320 | 1,60 Meter Nussbaum, steht neben dem goldenen Wagen. Vor einem Gast, der nach dem Teller greift: Jede Umdrehung macht ihn teurer, und so lange ruht seine Hand | Halt sagt er nie. Irgendwann niest er |
 | **Silberhaube** | 160 | steht auf dem goldenen Wagen, und darunter passt genau ein Koch: Er serviert sich selber und springt heraus, wenn alle schauen (siehe «Feilschen und Luxus») | früher oder später schaut einer nach |
@@ -232,7 +232,7 @@ War etwas verbrannt, gilt es nun als flambiert. Dem Hummer wird es nach gut eine
 - Küche, Essen und Gäste fangen davon nie Feuer, und es kostet nie einen Stern.
 
 **Der Feuerlöscher spritzt** («Schaum marsch!», Regeln: `src/gemeinsam/loescher.js` und `schaum.js`, Zahlen und Sprüche: `LOESCHER` in `daten.js`, Bild: `src/spiel/loescherbild.js`). Er hängt an jedem Ort an der Wand und kostet nichts.
-Mit ihm in der Hand E gedrückt halten (am Handy den grossen Knopf): ein dicker Strahl, 2,6 m weit, in der Ich-Sicht dorthin, wo das Fadenkreuz hinzeigt, von oben dorthin, wohin der Koch schaut. Wer nur kurz tippt, bekommt trotzdem einen ganzen Spritzer. Er schiebt einen langsam zurück.
+Mit ihm in der Hand E gedrückt halten (am Handy den grossen Knopf): ein dicker Strahl, 3,4 m weit, in der Ich-Sicht dorthin, wo das Fadenkreuz hinzeigt, von oben dorthin, wohin der Koch schaut. Wer nur kurz tippt, bekommt trotzdem einen ganzen Spritzer. Er schiebt einen langsam zurück.
 Der Tank reicht für 6 Sekunden (Zeiger am Löscher, weisser Balken am Knopf), an der Wand ist er nach 12 Sekunden wieder voll. Leer macht er nur noch «pfff», aber für ein Feuer und für jeden, der brennt, reicht er immer.
 
 - **Feuer** geht aus, auch aus der Entfernung. **Ein Kollege** hat nach einer Viertelsekunde Schaum vor den Augen (wie beim Streich mit `Q`) und wird weggeschoben. Am Schneidebrett bleibt er stehen und schneidet blind weiter. Danach hat er 14 Sekunden Ruhe: So lange schiebt ihn der Strahl nur noch.
@@ -245,6 +245,7 @@ Der Tank reicht für 6 Sekunden (Zeiger am Löscher, weisser Balken am Knopf), a
 - **Schaum auf dem Teller** (am Pass, am Tisch, in der Hand des Kollegen): In knapp zwei Sekunden wächst ein Schaumberg, in 16 fällt er wieder zusammen. Er **verdeckt wirklich**, was darunter liegt: Der Gast sieht nur, was herausschaut. Kommt etwas Schwarzes zum Vorschein, während er noch davorsteht,
   will er es doch noch wissen (je Gast einmal). Verschwindet unter dem Schaum, wonach er eben fragt, hat er es sich wohl eingebildet. Ein ordentlicher Klecks (0,3 bis 0,8 voll) macht den Teller 15 % teurer («mit Schaum»), im Finale 30 % («Espuma!»). Sieht er vor lauter Schaum kein Essen mehr,
   ist das ein Makel für sich («Haben Sie mir eine Wolke serviert?»). Schaum ersetzt nichts: Ohne Ketchup fehlt der Ketchup. Auf Tablett, Goldtablett, Torte und ins Caquelon geht keiner.
+  Richtet gerade jemand an, landet der Schaum vor dessen Nase auf dem Teller, und in vier Sekunden ist er weggewischt.
 - **Welches Ziel?** In der Ich-Sicht entscheidet das Fadenkreuz: Gesicht oder Teller. Von oben und am Handy trifft es zuerst den Gast, der schon vor seinem Teller steht, und sobald er nichts mehr sieht, den Teller. Wartet nur ein Teller, trifft es den.
 - **Allein** steht «Teurer!» auf der Taste, die auf dem Preiszettel steht (F). Am Pass schiebt man den fertigen Teller mit dem Löscher in der Hand hinüber, und am Tisch lässt er sich abstellen («Löscher hier abstellen»).
 - Schaum löscht auch die Flamme auf dem Teller, der Hummer schüttelt sich darin, und wer umgefallen ist, wacht davon auf. Unter die Silberhaube kommt keiner. In den Versuchen bleibt es bei Feuer, Kollegen und dem Gast in der Küche.
@@ -303,6 +304,7 @@ Am Schluss steht in der Zeitung, wie der Abend lief, mit Fotos aller Teller. Jed
 mehr als üblich getan hat («Saucenbaron: 4 Liter Sauce vergossen», «Die Abrissbirne», «Plagegeist», «Sommelier», «Der Brandstifter»). Es gibt über 30, und jeder Browser sammelt
 die eigenen. Dazu steht da, was morgen neu ist, was in der Kasse liegt und welches Gerät dafür zu haben
 ist. Dazu rechnet sie vor, was bis zum nächsten Ort noch fehlt. Von der Zeitung geht es zurück in die Lagerhalle, dort hängt schon der nächste Einsatz.
+Oben steht, was man einander zeigt: die Titel, der teuerste Teller, die Kasse, die Fotos. Die blossen Zahlen kommen zuunterst, und solange es weiter unten noch etwas gibt, zeigt ein Pfeil dorthin.
 
 ## Wege und Knöpfe
 
@@ -311,11 +313,13 @@ Laufen (WASD, Pfeile oder Daumen), `E` die naheliegende Aktion, `F` die zweite, 
 Zu mehreren teilt er die Arbeit auf. Wer sechs Sekunden lang nichts tut (`RUHT`), zählt dabei nicht mit: Dann zeigt er den anderen auch, was sonst an dieser Station bliebe.
 
 **Ich-Sicht** (Vorgabe; `V` oder das Menü schaltet zum Blick von oben und zurück): Die Maus dreht den Blick, man läuft mit WASD dorthin,
-wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maustaste = `E`, rechte = `Q`. Bedient wird, was man ansieht.
+wohin man schaut, die Pfeiltasten links und rechts drehen ebenfalls. Linke Maustaste = `E`, rechte = `Q`. **Die Taste gehört dem, was unter dem Fadenkreuz liegt**
+(`src/gemeinsam/blick.js`), nicht dem, was am nächsten steht. Geht es gerade nicht, steht unter dem Fadenkreuz, warum («Ada schneidet hier», «Beide Hände voll»). Ist nur ein Streich möglich, tut ihn auch `E`. Wer die Taste schon hält, wenn er ankommt, hat gedrückt.
 Auf dem Handy läuft der linke Daumen und der rechte wischt den Blick. Wer hinfällt, sieht die Küche schief vom Boden; wer getragen oder
 geworfen wird, schaut von dort, wo er gerade ist. Man sieht die eigenen Hände und was sie halten. Die andern sehen am Kopf, wohin man
 schaut (hoch, hinunter, zur Seite). Ein Minispiel zeigt die Arbeitsfläche von der Seite, an der man gerade steht.
 Steht ein Kollege zwischen einem und dem Gast, mit dem man feilscht, geht er in diesem Bild in die Knie: Das Gesicht des Gasts bleibt frei.
+Beim Feilschen steht auf dem Preis nichts anderes: Alle übrigen Knöpfe sind darunter, höchstens zwei.
 
 Man trägt immer **ein** Ding: Stücke, einen Teller, Löscher, Mopp, eine Flasche Wein, den Hummer, den Flambierbrenner oder einen Kollegen.
 
@@ -452,6 +456,7 @@ gibt es nicht.** Aus jedem Makel wird ein Abzug von der Note (Start 10):
   auf der Jacke. **Wer einen Haken schlägt, dem weicht es aus** (der Gast hält vor, wer geradeaus läuft, wird getroffen), und **wer in der Bahn steht, hat es selbst im Gesicht**, auch wer gepetzt hat.
   Liegen höchstens zwei Stücke auf dem Teller, hat der Gast eine eigene Kartoffel dabei. War es gar nicht das Bestellte, fliegt der ganze Teller, und er will jetzt sein Essen (60 % Geduld, kein Stern weg).
   Ein zweites Mal glaubt er es einem erst, wenn man selbst verpetzt worden ist. Kritiker und Verpächter fallen nicht darauf herein.
+- **Der Stempel** zeigt den Preis. Was nachher noch dazukommt, steht neben der Uhr («+14 Trinkgeld»).
 - **Geld:** ab Note 8 voller Preis, darunter 25 % plus 7 % je Punkt. **Trinkgeld:** 6 je vertuschtem Makel, 8 ab Note 9, 14 für einen erfüllten
   Wunsch, bis 6 für Tempo. Alles mal den Zuschlag des Abends.
 - **Sterne:** ab 8.5 +½, ab 6 nichts, ab 3 −½, darunter −1. Sie ändern sich genau dann, wenn der Gast den Teller angeschaut hat (rund
@@ -506,28 +511,28 @@ aufräumen, ihm im Saal die Flasche Wein überlassen (9 s), sich davorstellen (K
 - Wurf in den Müll: steckt 2.6 s kopfüber drin. Ins Hummerbecken: Platsch, und der Hummer ist wach. Durch die Schwingtür: landet im Saal.
 - Anlauf in jemanden hinein: er fällt um und lässt alles fallen. Auf Seife, mit fünf Espresso oder am Gummiband reicht auch Schwung. Aus Versehen
   trifft es aber nie jemanden, der gerade arbeitet oder eben erst aufgestanden ist (2.5 s).
-- **Zielen auf Kollegen** hilft das Spiel ein wenig (`src/gemeinsam/wurf.js`): Wer ungefähr in ihre Richtung wirft, trifft dorthin, wo sie in dem Augenblick standen. Ein Schritt zur Seite genügt, und es fliegt vorbei. Auf Gäste hilft niemand zielen.
+- **Zielen auf Kollegen** hilft das Spiel ein wenig (`src/gemeinsam/wurf.js`): Wer ungefähr in ihre Richtung wirft, trifft dorthin, wo sie in dem Augenblick standen. Ein Schritt zur Seite genügt, und es fliegt vorbei. Auf Gäste hilft es ebenso, auch durch die offene Durchreiche.
 - Auch Essen kann man werfen. Wer freie Hände hat, fängt es. Es landet auch in Pfanne, Topf, auf dem Brett oder im Müll.
 - Neugierige Gäste lassen sich packen und umrennen. Das kostet je −½ Stern.
 
-### Im Saal fliegt etwas
+### Im Saal fliegt etwas: die Essensschlacht
 
-Die Gäste am Tisch sehen es. Jeder hat ein **Gemüt**, das sich erst zeigt, wenn etwas fliegt: ein Viertel ist froh, ein Viertel streng,
-der Rest normal (der Kritiker ist streng).
+Seit Version 28 (Regeln: `src/gemeinsam/schlacht.js`, Zahlen und Sprüche: `SCHLACHT` und `SAALWURF` in `daten.js`, Bild: `src/spiel/schlachtbild.js`, an und aus mit `regeln.schlacht`).
+**Wer einen Gast trifft, bekommt es zurück. Und wer danebenwirft, hat den Nächsten am Hals.** Das kostet keinen Stern, kein Geld und keinen Gast, nur Zeit und was man gerade in der Hand hatte.
 
-| Was passiert | der Frohe | der Normale | der Strenge |
-|---|---|---|---|
-| Es landet näher als 1.7 m (der Nächste sagt etwas) | lacht («Bravo! Zugabe!») | «Hä?», 7 % weniger Geduld; beim dritten Schreck geht er | «Unerhört!», 14 % weniger Geduld; beim zweiten geht er |
-| Eine volle Flasche zerplatzt näher als 0.95 m: Weinfleck | lacht, 4 Fr. mehr Trinkgeld | bleibt, 30 % weniger Geduld | geht |
-| Es trifft ihn (näher als 0.36 m auf Kopfhöhe): Fleck in der Farbe der Zutat | lacht, 4 Fr. mehr (ausser bei Hartem) | geht in 40 % der Fälle, bei Hartem (Teller, Löscher, Mopp, leere Flasche) in 65 %; sonst 30 % weniger Geduld | geht |
-
-- Ein Treffer zählt als zwei Schrecken. Wer geht, zahlt nicht und kostet −½ Stern («Tisch 2 ist gegangen: von einer Kartoffel getroffen»).
-- Wer schon isst, verliert keine Geduld mehr, sondern zieht es vom Trinkgeld ab (3 Fr. je Schreck, 9 bei einem Treffer).
-- Der Kritiker bleibt sitzen und schreibt mit: Treffer oder Spritzer kosten −½ Stern.
-- Die offene Flasche verliert im Flug Wein (nur im Bild). Vor dem Abend und in der Küche kümmert das alles keinen.
-- Titel für die Zeitung: «Schrecken des Speisesaals». Zahlen und Sprüche: `SAALWURF` in `daten.js`.
-- **Wen es trifft, an dem prallt es ab:** Das Geworfene fliegt mit weniger Schwung und einem Hüpfer zurück und landet erst
-  dann (oder wieder in freien Händen). Ein zweites Mal trifft derselbe Wurf keinen Gast.
+- **Es klebt.** Zuerst geschieht nichts. Nach 0,8 s sagt er ein Wort («Soso.»), nimmt es aus dem Gesicht, holt 0,8 s aus, und genau dieses Stück kommt zurück. Mit jedem Mal hin und her geht es schneller, Kinder zögern kaum.
+- **Fangen:** Wer die Hände frei hat, sieht einen Ring um das, was auf ihn zukommt. Wird er golden, drückt man `E` (oder klickt, am Handy der grosse Knopf): gefangen, und man hat wieder etwas zum Werfen. Zu früh gedrückt heisst ins Leere gegriffen.
+  Ein Schritt zur Seite tut es auch.
+- **Auf der Hut:** Wen es in den letzten 14 s erwischt hat, der duckt sich in der Hälfte der Fälle, wenn jemand hinter ihm steht. Dann hat es der hinter ihm im Gesicht, und der wirft nach dem, der sich geduckt hat. So werden es immer mehr,
+  und die Musik wird immer schneller.
+- **«ESSENSSCHLACHT!»** Sind drei auf der Hut (oder alle, die da sind, mindestens zwei), hört die Musik auf. 1,6 s Stille, dann ruft es der Würdigste im Saal, und 12 bis 15 s lang wirft jeder nach jedem, auch nach den Köchen. Wer gerade arbeitet oder hinter
+  der Schwingtür steht, bekommt wenig ab. Drei Treffer in 6 s: Ein Koch fällt um, ein Gast schwenkt die weisse Serviette (das hilft ihm eine Sekunde lang). Danach putzen sich alle ab, und niemand spricht je wieder davon. Alle haben 40 % ihrer Geduld wieder.
+  Bis zur nächsten vergehen mindestens 45 s.
+- **Wer noch feilscht,** etwas gefragt hat oder einen Hummer an der Nase, bringt das zuerst zu Ende. Dann: «Ach ja. Da war noch etwas.»
+- **Hunger:** Wem es zu lange dauert, der wirft manchmal von selbst (höchstens alle 40 s, nur nach einem Koch mit freien Händen, und nie, bevor jemand gegessen hat).
+- **Die Tuba** (Chilbi): Was gegen die Bühne der Blasmusik fliegt, verschwindet im Trichter. Zwei bis drei Sekunden lang klingt sie gestopft, dann kommt es wieder heraus, meistens zu einem Gast.
+- Landet etwas neben jemandem, sagt er etwas dazu, mehr nicht. Flecken sieht man 40 s lang auf der Jacke. Spritzt eine volle Flasche, hat der Nächste einen Weinfleck.
+- Titel für die Zeitung: «Schrecken des Speisesaals», «Der Torhüter», «Aalglatt». Hat es eine Schlacht gegeben, schreibt sie, wer womit angefangen hat.
 
 ### Durch die Durchreiche (Raststätte, Mensa)
 
@@ -535,18 +540,14 @@ Wo die Gäste selbst an die Durchreiche kommen, ist sie offen: Was man aus der K
 im Gästebereich weiter**, und umgekehrt (Raststätte: 2.6 m breit, von 0.75 bis 1.95 m hoch; Mensa: 2.4 m, von 0.8 bis 1.86 m).
 Daneben und darüber ist Wand. Wer zu weit weg steht, trifft nur noch die Theke. Auch ein geworfener Kollege passt hindurch.
 
-- An diesen Orten kann es **jeden Gast im Gästebereich** treffen: wer an der Durchreiche wartet, wer ansteht, wer herumläuft,
-  wer sitzt. Es gilt die Tabelle oben (der Frohe lacht, der Strenge geht, die andern manchmal; «Kevin ist gegangen: von einer
-  Kartoffel getroffen»).
-- Wer sein Tablett schon in den Händen hat (zur Kasse, zum Tisch, zur Rückgabe), läuft nicht davon: Er schimpft, und wer noch
-  nicht gezahlt hat, zahlt 9 Fr. weniger. Wer ohnehin schon geht, schimpft nur noch.
+- An diesen Orten kann es **jeden Gast im Gästebereich** treffen: wer an der Durchreiche wartet, wer ansteht, wer herumläuft, wer sitzt. Zurück kommt es durch dieselbe Öffnung.
 - Mensa: Geht einer, bevor er an der Rollenbahn war, kommt sein Tablett zurück auf den Stapel.
-- Im Bild sieht man durch die Durchreiche, was drüben fliegt. Öffnung: `SCHIENE.durch` im Plan des Orts (`z`, `y`).
+- Im Bild sieht man durch die Durchreiche, was drüben geschieht, in beide Richtungen: Wer in der Ich-Sicht draussen steht, sieht die Pfannen, Körbe und Bretter, wie sie gerade sind, den goldenen Wagen, Feuer, Rauch und die Kollegen. Öffnung: `SCHIENE.durch` im Plan des Orts (`z`, `y`).
 
 ## Streiche
 
-Dieselbe Taste wie Packen und Werfen (`Q`, rechte Maustaste, am Handy «Plagen»): Steht ein Kollege nah genug (1.4 m, in der Ich-Sicht
-muss man ihn ansehen), tut man ihm mit dem, was man trägt, etwas an. Der Knopf sagt, was. Zwischen zwei Streichen liegen 1.2 s.
+Dieselbe Taste wie Packen und Werfen (`Q`, rechte Maustaste, am Handy «Plagen»): Steht ein Kollege nah genug (1.4 m, mit dem Löscher 2.4, dem Brenner 2.1, der
+Pfeffermühle 1.9, dem Mopp 1.8; in der Ich-Sicht muss man ihn ansehen), tut man ihm mit dem, was man trägt, etwas an. Der Knopf sagt, was. Zwischen zwei Streichen liegen 1.2 s.
 Denselben Streich kann man demselben Kollegen erst nach einer Schonfrist wieder spielen (Schaum 14 s, Mopp 5 s, Wein 4 s, Hummer 7 s, Brenner 14 s, Pfeffer 8 s),
 ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 
@@ -555,8 +556,8 @@ ein anderer geht sofort. So lange zeigt der Knopf wieder «Werfen».
 | Löscher | einschäumen | 7 s Schaum vor den Augen (er rutscht langsam hinunter), die andern sehen eine Schaumhaube. Mit E spritzt er weiter und auf alles, auch auf Gäste und Teller (siehe «Feilschen und Luxus») |
 | Mopp | die Füsse wegwischen | fällt um, rutscht weg und lässt alles fallen |
 | Weinflasche | Wein einflössen (kostet ein Glas) | 14 s Schwips: Das Bild schwankt, man läuft Bögen, hat Schluckauf, und im Minispiel zittert die Flasche |
-| Hummer | den Hummer ansetzen | er hängt 4 s am Hintern: Man rennt im Zickzack, das Minispiel geht zu. Danach lässt er los und ist frei |
-| Flambierbrenner | anzünden | seine Mütze brennt: Er rennt und kann nicht stehen bleiben, bis er Wasser findet (siehe «Feilschen und Luxus»). Brennt er schon, hilft nur noch der Löscher, und solange lässt sich im selben Raum auch kein Brenner vom Wagen nehmen |
+| Hummer | den Hummer ansetzen | er hängt 4 s am Hintern: Man rennt im Zickzack, das Minispiel geht zu. Danach lässt er los und ist frei. **Bei einem Gast** steht auf derselben Taste «den Hummer an die Nase setzen» (siehe «Feilschen und Luxus») |
+| Flambierbrenner | anzünden | seine Mütze brennt: Er rennt und kann nicht stehen bleiben, bis er Wasser findet (siehe «Feilschen und Luxus»). Brennt er schon, hilft nur noch der Löscher, und solange lässt sich im selben Raum auch kein Brenner vom Wagen nehmen. **Einem Gast** wärmt man die Frisur an: Er sagt etwas dazu, mehr geschieht nicht |
 | Pfeffermühle | Pfeffer in die Nase blasen | er merkt es, kann nichts dagegen tun, und zwei Sekunden später niest er und lässt fallen, was er trägt |
 | nichts nötig | «BUH!» rufen (`T`, dann `7`) | wer näher als 1.9 m steht, erschrickt: Ein Stück hüpft aus der Hand oder vom Teller; im Minispiel hüpft alles, und die Flasche kippt |
 | etwas werfen | treffen | wer keine Hand frei hat, fängt nicht: Essen und Wein geben 40 s einen Fleck auf der Jacke, Teller, Löscher und Mopp hauen um, der Hummer beisst sich fest, der Flambierbrenner zündet an |
