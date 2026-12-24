@@ -208,7 +208,7 @@ export class Dackelbild {
   /** Wer ihn sieht, braucht kein zweites Bild, ausser für seine ganze Länge: Die sieht man nie von selbst */
   ecke(d, z, P) {
     const w = this.welt, E = w.eckbild, was = z.phase === 'abend' && this.gibtsWas(d, z, P), da = E.an?.g === 'dackel', ich = d.zu === 's:' + this.draht?.ich?.id, sieht = was && was[1] !== 'laenge' && !(ich && d.tut === 'ruelpst') && this.gesehen(); if (!was || (da && sieht && w.zeit > this.zeigtBis)) { if (da) E.weg(); return; }
-    if (!da) { if (sieht || !E.ding('dackel', was[0], (K, dt) => this.kamera(K, dt))) return; this.kam = null; this.zeigtBis = w.zeit + 1.2; } else if (E.schrift.textContent !== was[0]) E.schrift.textContent = was[0];
+    if (!da) { if (sieht || !E.einzeln('dackel', was[0], (K, dt) => this.kamera(K, dt))) return; this.kam = null; this.zeigtBis = w.zeit + 1.2; } else if (E.schrift.textContent !== was[0]) E.schrift.textContent = was[0];
     // Wo er ist: hier, draussen vor der Durchreiche (dann rückt der ganze Saal ins Bild), drinnen am Pass vor einem Gast (dann durch die Öffnung), sonst einfach nebenan
     const r = this.raum, L = PLAN.DURCH, amPass = !!L && r === 'k' && w.raum === 's' && d.zu?.[0] === 'g'; E.an.hinaus = !!L && r === 's' && w.raum === 'k'; E.an.fern = r === w.raum || E.an.hinaus || amPass ? null : r; E.an.bis = w.zeit + 0.35; this.blick = was[1];
   }
