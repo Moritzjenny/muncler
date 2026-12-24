@@ -473,6 +473,69 @@ export const MAKEL = {
   wunsch: { was: 'Sonderwunsch vergessen', frage: ['Und mein Sonderwunsch?'], namen: ['Überraschung ohne Überraschung', 'Wunsch, schwebend'] },      // der genaue Text kommt aus WUENSCHE
 };
 
+// «Bestellt / Bekommen» (speisekarte.js): Der Gast hält das Hochglanzbild von der Karte neben seinen Teller und vergleicht. Er greift danach (vor), schaut mal hin und her (blick, je Mal, von mal[0] bis mal[1])
+// und lässt es einen Augenblick wirken (nach). biss: Bei so viel Restgeduld beisst er zum ersten und zum dritten Mal in die Karte, dazwischen, wenn er ungeduldig wird. kaut: So lange hat er daran (alles in Sekunden)
+export const SPEISEKARTE = {
+  // Was unter dem Foto steht. Alles, was man dafür braucht, kommt darin vor, die Zahlen in Worten (geprüft in test/speisekarte.test.mjs). Ein neues Gericht braucht hier einen Satz und ein Foto (web/gerichte)
+  text: {
+    schnipo: 'Ein goldbraunes Schnitzel, sechs knusprige Pommes, ein Schnitz Zitrone. Unverändert seit 1974.',
+    portion: 'Acht Pommes, goldbraun, mit Ketchup. Auch als Beilage zu gar nichts.',
+    wurstsalat: 'Eine Bratwurst mit Grillstreifen, dazu Kartoffelsalat aus eigener Schale.',
+    wurstpommes: 'Eine Bratwurst, sechs Pommes, Ketchup. Passt auf jeden Beifahrersitz.',
+    bratwurst: 'Eine Bratwurst, braun vom Rost, ein Bürli, ein Strich Senf. Mehr braucht kein Mensch.',
+    chilbipommes: 'Acht Pommes, goldbraun, mit Ketchup. Bitte nicht vor der Achterbahn.',
+    zwiebelwurst: 'Eine Bratwurst, drei Stücke goldene Zwiebel, ein Bürli, Senf. Geküsst wird morgen wieder.',
+    menu1: 'Drei Hackbällchen, eine Kugel Kartoffelstock, sieben Erbsen. Der Kanton empfiehlt alle sieben.',
+    menu2: 'Sechs Penne, Tomatensauce, eine Schneedecke aus Reibkäse. Nachschlag auf Antrag.',
+    roestiwurst: 'Eine Rösti, golden und rund, eine Bratwurst, Zwiebelsauce. Danach geht man nicht, man rollt.',
+    roestinature: 'Eine goldene Rösti mit Zwiebelsauce. Die Kartoffel wollte es so.',
+    magronen: 'Magronen und drei Stücke Kartoffel aus einem Topf, dazu Apfelmus. Doch, das gehört so.',
+    roestiei: 'Eine goldene Rösti, darauf ein Spiegelei wie ein Sonnenaufgang. Ohne Eierschale.',
+    fondue: 'Sechs Würfel Käse, geschmolzen, vier Würfel Brot. Wer sein Brot verliert, singt.',
+    tomatensuppe: 'Vier Stücke Tomate, heiss und rot, eine Prise Salz, ein Brötli. In Kurven bitte festhalten.',
+    schoggitorte: 'Ein Stück, drei Schichten Schokolade, saubere Kanten. Fährt erste Klasse.',
+    steak_kartoffel: 'Ein Steak an vier goldenen Stücken Kartoffel, dazu eine Sauce mit Vergangenheit.',
+    steak_nature: 'Ein Steak und eine Sauce. Weglassen ist die höchste Kunst.',
+    pommes: 'Fünf Stücke Kartoffel in Gold, dazu Sauce. Ein sechstes wäre vulgär.',
+    tomaten: 'Fünf Stücke Tomate im Dressing. Der Chef hat sie persönlich nicht gekocht.',
+    crudites: 'Vier Stücke Karotte, vier Stücke Gurke, roh, im Dressing. Der Garten lässt grüssen.',
+    salat: 'Vier Stücke Tomate, fünf Stücke Gurke und ein Dressing, über das man spricht.',
+    steak_karotte: 'Ein Steak, fünf Stücke Karotte, butterweich gekocht, Sauce. Ein König ass es zweimal.',
+    eintopf: 'Vier Stücke Karotte, vier Stücke Kartoffel, drei Stücke Zwiebel, eine Prise Salz. Köchelt angeblich seit 1897.',
+    pfanne: 'Vier Stücke Kartoffel, vier Stücke Karotte, drei Stücke Zwiebel, goldbraun. Grossmutter weiss nichts davon.',
+    tatar: 'Acht kleine Stücke Steak, vier Stücke Zwiebel, alles roh. Wer fragt, warum, ist kein Kenner.',
+    frites: 'Ein Steak und zehn Pommes, dazu Sauce. Von Hand geschnitten, das sieht man.',
+    suppe: 'Vier Stücke Tomate, drei Stücke Karotte, zwei Stücke Zwiebel, eine Prise Salz. Heiss und rot wie die Liebe.',
+    carpaccio: 'Zehn Scheiben Gurke, vier Stücke Tomate, Dressing. Durch die Gurke liest man Zeitung.',
+    irgendetwas: 'Was noch da ist. Er fragt nicht, wir sagen nichts.',
+  },
+  vor: 0.45, blick: 0.5, nach: 0.45, mal: [2, 4], biss: [0.6, 0.14], kaut: 3, frechChance: 0.5, frechEntsetzt: 0.35,
+  // Was ihm auffällt, wenn er das Bild danebenhält. Die Sprüche des Orts (MAKEL) kommen dazu. {ein}: die Zutat, um die es geht
+  frage: {
+    verbrannt: ['Das Bild ist farbig.', 'Auf dem Bild ist das goldbraun. Das hier ist nachtbraun.', 'Haben Sie das Bild auch so lange gebraten?'], dreck: ['Auf dem Bild hat es keine Haare.', 'Ich habe nachgezählt: Auf dem Bild sind keine Krümel.'],
+    roh: ['Das Bild ist wärmer.', 'Auf dem Bild ist das schon fertig.'], matsch: ['Auf dem Bild hat das noch Ecken.', 'Auf dem Bild steht es von selbst.'], trocken: ['Das Bild ist weicher.', 'Auf dem Bild glänzt das. Hier staubt es.'],
+    salz: ['Auf dem Bild hat es nicht geschneit.', 'Auf dem Bild sehe ich nirgends ein Meer.'], fad: ['Ich habe am Bild geleckt. Es hat mehr Geschmack.'], fehlt: ['Auf dem Bild sehe ich {ein}. Hier sehe ich Teller.', 'Und wo ist der Rest vom Bild?', 'Das Bild ist voller als der Teller.'],
+    falsch: ['Zeigen Sie mir auf dem Bild {ein}.', 'Das ist nicht auf dem Bild. Ich habe auch hinten geschaut.'], klotz: ['Ist das Bild verkleinert?', 'Auf dem Bild sind das Stücke. Mehrzahl.', 'Auf dem Bild passt das in einen Mund.'],
+    sauce: ['Auf dem Bild sieht man das Essen.', 'Auf dem Bild ist kein See.'], trockenteller: ['Die Sauce gibt es wohl nur auf dem Bild.'], gruen: ['Auf dem Bild ist ein Blatt. Das da ist ein Wald.'], gemischt: ['Auf dem Bild kennen die sich noch gar nicht.'],
+    kaese: ['Auf dem Bild ist der Käse schon da.'], schaum: ['Auf dem Bild war kein Nebel.'], geschieden: ['Auf dem Bild sind die beiden noch zusammen.'], halbleer: ['Auf dem Bild ist der Teller voll.'], falschetunke: ['Auf dem Bild hat das eine andere Farbe.'],
+  },
+  kind: ['Bei Mami sieht es aus wie auf dem Bild.', 'Das Bild lügt. Oder du.'],
+  entsetzt: ['Wo genau auf dem Bild sehen Sie {da}?', 'Haben Sie das Bild überhaupt angeschaut?', 'Bestellt habe ich {gericht}. Bekommen habe ich {da}.'], leer: ['Da ist ja das Bild nahrhafter.', 'Auf dem Bild ist etwas drauf. Das ist der Unterschied.'],
+  // Er hat vor lauter Hunger in die Karte gebissen, und jetzt vergleicht er
+  probiert: ['Das Bild war besser. Ich habe es probiert.', 'Ich hatte vorhin das Bild. Das war zarter.'],
+  lob: ['Genau wie auf dem Bild! Wie haben Sie das gemacht?', 'Das ist ja schöner als das Bild!'], lobBiss: ['Schmeckt besser als die Karte!', 'Viel besser als das Bild. Das war etwas zäh.'],
+  // Freche Antworten: Sie ziehen in der Hälfte der Fälle (frechChance), beim Entsetzten seltener
+  frech: [
+    { sagt: 'Das Bild ist nur ein Serviervorschlag.', ja: ['Stimmt, da steht es. Ganz klein.', 'Ah. Ein Vorschlag. Dann ist ja gut.'], nein: ['Der Vorschlag ist abgelehnt.', 'Servieren Sie mir lieber den Vorschlag.'] },
+    { sagt: 'Drehen Sie das Bild einmal um.', ja: ['Ah! JETZT.', 'Tatsächlich. Ganz genau so.'], nein: ['Habe ich. Es wird nicht besser.', 'Jetzt ist es kopfüber und immer noch schöner.'], dreht: true },
+    { sagt: 'Das Bild ist noch vom letzten Koch.', ja: ['Ach, der mit dem Talent. Schade.', 'Und der ist jetzt weg? Verstehe. Mein Beileid.'], nein: ['Kann ich bitte den letzten Koch sprechen?', 'Und wo isst man bei dem jetzt?'] },
+  ],
+  // Beim ersten Biss (jedes zweite Mal kaut er bloss), beim dritten, und wenn die Karte weg ist
+  bissSagt: { 1: ['Nur ein Eckchen.', '', 'Mmh. Glänzend.', '', 'Das Bild sieht so gut aus …', ''], 3: ['Das Bild ist fein. Etwas zäh.', 'Hat jemand die Getränkekarte? Zum Runterspülen.', 'Die Rückseite ist auch gut.'] },
+  satt: ['Danke, ich bin satt.', 'Die Karte war ausgezeichnet. Adieu!', 'Kompliment an die Druckerei.'], isst: 'isst jetzt die Speisekarte. Wo bleibt das Essen?', gegessen: 'hat die Speisekarte gegessen und ist gegangen, das Essen kam nicht',
+  zeile: ['Gast isst Speisekarte und lobt sie in den höchsten Tönen. {gast}: «Endlich einmal etwas, das aussieht wie auf dem Bild.»', '«Die Karte ist besser als die Küche», sagt {gast}. Und hat beides probiert. Fast.', 'Neu auf der Karte: die Karte. {gast} hat sie bis auf den letzten Rand gegessen.'],
+};
+
 export const LOB = ['Magnifique!', 'Ein Gedicht!', 'Ich weine gleich!', 'Das schmeckt nach Paris!', 'Fünf Sterne!', 'Meine Grossmutter wäre neidisch!'];
 export const TADEL = ['Unerhört!', 'Das wird ein Nachspiel haben!', 'Ich schreibe eine Rezension!', 'Für DAS bezahle ich?', 'Skandal!'];
 export const ABSCHIED = { gut: ['Behalten Sie den Rest!', 'Ich komme wieder!', 'Das erzähle ich allen!'], mittel: ['Nun ja. Es war … warm.', 'Die Rechnung. Bitte.'], schlecht: ['Nie wieder!', 'Das steht morgen in der Zeitung!'] };   // beim Zahlen

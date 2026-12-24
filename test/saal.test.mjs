@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { STATIONEN } from '../src/gemeinsam/grundriss.js';
-import { ENTSETZT, SAALWURF, MAKEL, GERICHTE, STERNE, TITEL, WEIN } from '../src/gemeinsam/daten.js';
+import { ENTSETZT, SAALWURF, MAKEL, GERICHTE, STERNE, TITEL, WEIN, SPEISEKARTE } from '../src/gemeinsam/daten.js';
 import { makel } from '../src/gemeinsam/sicht.js';
 import { neuesStueck } from '../src/gemeinsam/form.js';
 
@@ -38,8 +38,8 @@ test('Entsetzt: Mit Glück schluckt er es, isst und zahlt, aber begeistert ist e
 });
 test('Entsetzt: Der falsche Name hilft nie, Schweigen auch nicht, und beim leeren Teller ist das Glück noch kleiner', () => {
   let x = kueche(), g = gast(x.k, x.a), f = serviere(x, g, teller(stueck('gurke'), stueck('gurke', 2))); x.k.r = () => 0; x.k.befehl('a', { t: 'name', i: (richtig(f) + 1) % 3 }); assert.equal(g.zustand, 'geht', 'falscher Name'); assert.equal(x.z.sterne, 2);
-  x = kueche(); g = gast(x.k, x.a); f = serviere(x, g, teller(stueck('tomate'))); lauf(x.k, 12); assert.equal(g.zustand, 'geht', 'keine Antwort'); assert.ok(ENTSETZT.stumm.includes(x.sagt().at(-1))); assert.equal(x.z.geld, 0);
-  x = kueche(); g = gast(x.k, x.a); f = serviere(x, g, teller()); assert.match(f.was, /leer/); assert.ok(ENTSETZT.leerSagt.includes(x.sagt().at(-1))); x.k.r = () => ENTSETZT.leer + 0.01; x.k.befehl('a', { t: 'name', i: richtig(f) }); assert.equal(g.zustand, 'geht');
+  x = kueche(); g = gast(x.k, x.a); f = serviere(x, g, teller(stueck('tomate'))); lauf(x.k, 15); assert.equal(g.zustand, 'geht', 'keine Antwort'); assert.ok(ENTSETZT.stumm.includes(x.sagt().at(-1))); assert.equal(x.z.geld, 0);
+  x = kueche(); g = gast(x.k, x.a); f = serviere(x, g, teller()); assert.match(f.was, /leer/); assert.ok([...ENTSETZT.leerSagt, ...SPEISEKARTE.leer].includes(x.sagt().at(-1))); x.k.r = () => ENTSETZT.leer + 0.01; x.k.befehl('a', { t: 'name', i: richtig(f) }); assert.equal(g.zustand, 'geht');
   x = kueche(); g = gast(x.k, x.a); f = serviere(x, g, teller()); x.k.r = () => ENTSETZT.leer - 0.01; x.k.befehl('a', { t: 'name', i: richtig(f) }); assert.equal(g.zustand, 'schaut');
 });
 test('Entsetzt: Der Kritiker glaubt gar nichts und kostet zwei Sterne', () => {

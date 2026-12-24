@@ -17,14 +17,16 @@ import { scheite, caquelon } from './orte/huette/dinge.js';      // Berghütte
 const szene = new Scene(), kamera = new PerspectiveCamera(24, 1, 0.05, 40), licht = new DirectionalLight(0xfff0d4, 2.4);
 szene.add(new HemisphereLight(0xffe6c8, 0x9a5c38, 2.3), licht, licht.target); licht.castShadow = true; licht.shadow.intensity = 0; licht.position.set(-1.5, 3, 2.4);     // gleiche Lichter wie im Spiel, dann passen die Shader schon
 
-/** Fotografiert ein Objekt: liefert eine Bildadresse (PNG mit durchsichtigem Grund) */
-export function foto(welt, o, { gross = 128, von = [0.25, 0.75, 1], weit = 1.08, kasten } = {}) {
+/** Fotografiert ein Objekt auf eine eigene Leinwand, mit durchsichtigem Grund */
+export function abzug(welt, o, { gross = 128, von = [0.25, 0.75, 1], weit = 1.08, kasten, hell = 1 } = {}) {
   o.userData.anziehen?.(welt.r); szene.add(o); o.updateMatrixWorld(true); const k = kasten || new Box3().setFromObject(o), m = k.getCenter(new Vector3()), r = k.getSize(new Vector3()).length() / 2, d = (r * weit) / Math.sin((12 * Math.PI) / 180), v = new Vector3(...von).normalize();
   kamera.position.copy(m).addScaledVector(v, d); kamera.near = Math.max(0.01, d - r * 3); kamera.far = d + r * 4; kamera.updateProjectionMatrix(); kamera.lookAt(m);
-  const R = welt.r, pr = R.getPixelRatio(), s = Math.min(gross / pr, R.domElement.width / pr, R.domElement.height / pr), alt = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); R.setScissorTest(true); R.setScissor(0, 0, s, s); R.setViewport(0, 0, s, s); R.clear(); R.render(szene, kamera);
+  const R = welt.r, pr = R.getPixelRatio(), s = Math.min(gross / pr, R.domElement.width / pr, R.domElement.height / pr), alt = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); R.setScissorTest(true); R.setScissor(0, 0, s, s); R.setViewport(0, 0, s, s); R.clear(); const lichter = szene.children.filter((l) => l.isLight), stark = lichter.map((l) => l.intensity); lichter.forEach((l, i) => { l.intensity = stark[i] * hell; }); R.render(szene, kamera); lichter.forEach((l, i) => { l.intensity = stark[i]; });
   const c = document.createElement('canvas'); c.width = c.height = gross; const px = Math.round(s * pr); c.getContext('2d').drawImage(R.domElement, 0, R.domElement.height - px, px, px, 0, 0, gross, gross);
-  R.setScissorTest(false); welt.schaerfe(); R.shadowMap.autoUpdate = alt; szene.remove(o); return c.toDataURL('image/png');
+  R.setScissorTest(false); welt.schaerfe(); R.shadowMap.autoUpdate = alt; szene.remove(o); return c;
 }
+/** Dasselbe als Bildadresse (PNG) */
+export const foto = (welt, o, wie) => abzug(welt, o, wie).toDataURL('image/png');
 const stueck = (z, v = 0, mehr = {}) => Object.assign(neuesStueck(1, z, v), mehr), netz = (st, q) => { const m = stueckNetz(st); if (q) m.quaternion.fromArray(q); const g = new Group(); g.add(m); return g; };
 const schraeg = (o, x, y, z) => { const g = new Group(); o.rotation.set(x, y, z); g.add(o); return g; };
 /** Die Lokomotive, wenn in einem Versuch der Nachtzug kommt */
@@ -66,5 +68,7 @@ export function bildchenVoraus(welt, ort) {
   const l = new Set([...gerichteVon(ort).flatMap((g) => D.GERICHTE[g].teile.map((t) => t.z)), 'sauce', 'dressing', 'salz', 'gruen', 'messer', 'teller', P.TUNKE?.art, P.TUNKE2?.art, R.getraenk === 'kaffee' && 'kaffee', R.getraenk === 'zapf' && 'bier', ...R.laden, 'koch0', 'koch1', 'koch2', 'koch3']);
   return [...l].filter(Boolean).map((n) => () => { const da = PLAN.id; amOrt(ort); try { bildchen(welt, n); } finally { amOrt(da); } });
 }
-/** Ein servierter Teller für das Album der Zeitung, von schräg oben (so wie ihn der Gast sah) */
-export function tellerFoto(welt, teller) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); if (teller.flamme > 1) fotoFlammen(t); if (teller.schaum > 0.05) fotoSchaum(t, teller.schaum); const b = foto(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)) }); return b; }
+/** Ein servierter Teller, wie er dastand, mit allem, was darauf brennt und schäumt */
+export function tellerAbzug(welt, teller, wie) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); if (teller.flamme > 1) fotoFlammen(t); if (teller.schaum > 0.05) fotoSchaum(t, teller.schaum); return abzug(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)), ...wie }); }
+/** Fürs Album der Zeitung, von schräg oben (so wie ihn der Gast sah) */
+export const tellerFoto = (welt, teller) => tellerAbzug(welt, teller).toDataURL('image/png');

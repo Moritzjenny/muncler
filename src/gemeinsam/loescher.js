@@ -17,6 +17,7 @@ import { abgelenkt } from './luxus.js';
 import { brennt, ahnungslos, flammeAus } from './brenner.js';
 import { postenDazu, rechnungVergessen } from './rechnung.js';
 import { franken } from './anzahlung.js';
+import { verglichen } from './speisekarte.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, R4 = (x) => Math.round(x * 10000) / 10000, A = (a, text) => ({ a, text }), weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), zwischen = ([a, b], u) => a + (b - a) * u;
 const zahlen = (z) => datenVon(z.ort).LOESCHER, AUGE = 1.36;      // so hoch schaut ein Koch in der Ich-Sicht (welt.js)
@@ -248,7 +249,7 @@ function nachsehen(k) {
     const jetzt = makel(t, g, C.dunkel), frage = Object.keys(k.fragen).find((s) => k.fragen[s].gast === g.id); if (!(t.schaum > 0)) delete k.deckt[id];
     if (f.frage) {
       const art = k.fragen[frage]?.art, da = (a) => jetzt.some((x) => x.art === a && x.sichtbar); if (!art || da(art)) continue; const wolke = g.makel.findIndex((m) => m.art === 'schaum'); if (wolke >= 0 && !da('schaum')) g.makel.splice(wolke, 1);
-      for (const m of g.makel) if (!da(m.art)) m.sichtbar = false; delete k.fragen[frage]; k.senden(frage, { t: 'frageWeg', g: g.id }); f.frage = false; f.seit = R3(z.t + 0.5); feilRechnen(k, g); k.sagt(g, k.wahl(art === 'schaum' ? L.harmlos : L.weg), 2.6); continue;
+      for (const m of g.makel) if (!da(m.art)) m.sichtbar = false; delete k.fragen[frage]; k.senden(frage, { t: 'frageWeg', g: g.id }); verglichen(k, g); f.frage = false; f.seit = R3(z.t + 0.5); feilRechnen(k, g); k.sagt(g, k.wahl(art === 'schaum' ? L.harmlos : L.weg), 2.6); continue;
     }
     if (g.gemerkt) continue; const neu = jetzt.filter((m) => m.sichtbar && m.art !== 'wunsch' && !g.makel.some((x) => x.art === m.art && (x.sichtbar || x.verziehen))); if (neu.length) vorschein(k, g, neu);
   }

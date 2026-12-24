@@ -23,14 +23,14 @@ test('Beim Anrichten geht nie ein Stern verloren, erst wenn der Gast den Teller 
   z.gef.pass1.teller = { art: 'teller', teile: [steak, ...kohle], sauce: [], salz: 0, gruen: [] }; Object.assign(s, { raum: 'k', x: 3.7, z: 0.2 });      // zwei Pannen: verbrannt und ohne Sauce
   k.befehl('a', { t: 'mini', an: true, z: 'pass1' }); assert.equal(s.mini, 'pass1'); lauf(k, 20); k.befehl('a', { t: 'mini', an: false, fertig: true }); lauf(k, 5); assert.equal(e('stern').length, 0, 'anrichten kostet nichts'); assert.equal(z.sterne, 10);
   s.hand = z.gef.pass1.teller; z.gef.pass1.teller = null; k.servieren(g, s); let wann = null; lauf(k, 40, (t) => { if (wann === null && e('stern').length) { wann = t; assert.equal(g.zustand, 'isst', 'er hat den Teller gesehen und isst gerade'); } });
-  assert.equal(e('stern').length, 1, 'und genau einmal'); assert.ok(wann < 16, `Urteil nach ${wann} s`);      // erst greift er zu und zahlt (feilschen.js), dann schmeckt er es
+  assert.equal(e('stern').length, 1, 'und genau einmal'); assert.ok(wann < 20, `Urteil nach ${wann} s`);      // erst vergleicht er mit dem Bild auf der Karte (speisekarte.js), dann greift er zu und zahlt (feilschen.js), dann schmeckt er es
   const m = e('stern')[0]; assert.equal(m.n, -1); assert.match(m.warum, new RegExp(`^Tisch ${nr} hat es gemerkt: Kartoffel verbrannt, ohne Sauce$`));
 });
 test('Wer bestellen will, meldet sich auch in der Küche, bevor er geht; ohne Bestellung kostet es nur einen halben Stern', () => {
   for (const bestellt of [false, true]) {
     const { k, s, e } = kueche(), g = gast(k), nr = g.tisch.slice(-1); if (bestellt) k.bestellen(g, s); assert.ok(g.geduldMax >= 140, `Geduld ${g.geduldMax} s`); let gewarnt = null, weg = null;
-    lauf(k, 300, (t) => { if (gewarnt === null && e('meldung').some((m) => m.art === 'warnung' && m.text.startsWith(`Tisch ${nr} wird ungeduldig`))) gewarnt = t; if (weg === null && e('stern').length) weg = t; });
-    assert.ok(gewarnt !== null && weg - gewarnt > 40, `Warnung ${gewarnt} s, weg ${weg} s`); const m = e('stern')[0]; assert.equal(m.n, bestellt ? -2 : -1); assert.match(m.warum, new RegExp(`^Tisch ${nr} ist gegangen, ${bestellt ? 'das Essen kam nicht' : 'niemand nahm die Bestellung auf'}`));
+    lauf(k, 300, (t) => { if (gewarnt === null && e('meldung').some((m) => m.art === 'warnung' && m.text.startsWith(`Tisch ${nr} ${bestellt ? 'isst jetzt die Speisekarte' : 'wird ungeduldig'}`))) gewarnt = t; if (weg === null && e('stern').length) weg = t; });
+    assert.ok(gewarnt !== null && weg - gewarnt > 40, `Warnung ${gewarnt} s, weg ${weg} s`); const m = e('stern')[0]; assert.equal(m.n, bestellt ? -2 : -1); assert.match(m.warum, new RegExp(`^Tisch ${nr} ${bestellt ? 'hat die Speisekarte gegessen und ' : ''}ist gegangen, ${bestellt ? 'das Essen kam nicht' : 'niemand nahm die Bestellung auf'}`));
   }
 });
 test('Kartoffeln: Zeit zum Wenden, dann gar, bevor etwas dunkel wird', () => {

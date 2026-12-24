@@ -62,6 +62,7 @@ const REGELN = {
   wein: false, getraenk: null, hummer: false, kontrolle: false, kritiker: false, wuensche: false,
   laden: [],             // im Zelt steht nur, was der Partyservice mitgebracht hat
   dackel: false,         // hier heult schon Noldi
+  speisekarte: false,    // es gibt, was das Brautpaar ausgesucht hat
   tagesmenue: null,
 };
 

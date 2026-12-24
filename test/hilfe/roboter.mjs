@@ -27,7 +27,7 @@ export class Roboter {
   constructor(kueche, id, o = {}) { Object.assign(this, { k: kueche, id, tempo: 3.2, pause: 0, schlampig: 0, log: [], ...o }); }
   get s() { return this.k.z.sp[this.id]; }
   tu(m) { this.k.befehl(this.id, m); }
-  frage(m) { this.antwort = { zeit: 1.2, i: this.kennt ? this.k.fragen[this.id].richtig : Math.floor(this.k.r() * 3) }; }
+  frage(m) { this.antwort = { zeit: 1.2 + (m.in || 0), i: this.kennt ? this.k.fragen[this.id].richtig : Math.floor(this.k.r() * 3) }; }
   /** Was er dort wirklich drückt */
   knopf(z, s, h) { const l = this.schlampig && h.a === 'ablegen' && s.hand?.teile?.some((t) => t.z === 'ei') ? ['hand'] : null, da = l && aktionen(z, s, h.ziel).map((x) => x.a); return l?.find((a) => da.includes(a)) || h.a; }
   schritt(dt) {

@@ -309,6 +309,8 @@ export class Ton {
       case 'schlecht': [58, 57, 56].forEach((n, i) => this.note('klavier', n, t + i * 0.13, 0.5 * k, z)); break;
       case 'ende': [[60, 64, 67], [62, 65, 69], [64, 67, 72], [67, 72, 76, 84]].forEach((l, i) => l.forEach((n) => this.note('klavier', n, t + i * 0.2, 0.36, z))); break;
       case 'knabber': for (let i = 0; i < 4; i++) W(i * 0.09, 0.17, 3000, 0.035, 2); break;
+      case 'papier': W(0, 0.85, 4200, 0.05, 0.9); W(0.035, 0.6, 2600, 0.07, 0.8); W(0.09, 0.45, 5200, 0.05, 1.1); this.ton_(t, 520, 190, 0.07, 0.3 * k, 'triangle', z); break;      // ein Stück Speisekarte
+      case 'vergleicht': { const bild = n % 2 === 0, tief = 1.06 ** -Math.floor(n / 2), f = bild ? 1568 : 247 * tief; if (bild) { this.glocke(t, f, 0.5, 0.17 * k, z, [1, 2, 3]); this.ton_(t + 0.05, f * 1.26, f * 1.26, 0.3, 0.07 * k, 'sine', z); } else { this.ton_(t, f, f * 0.88, 0.26, 0.34 * k, 'triangle', z); this.ton_(t, f * 1.06, f * 0.9, 0.22, 0.14 * k, 'square', z); } break; }      // n: der wievielte Blick. Aufs Bild klingt es hell, auf den Teller schief, und jedes Mal etwas tiefer
       case 'boing': this.ton_(t, 150, 330, 0.1, 0.34 * k, 'triangle', z); for (let i = 0; i < 5; i++) this.ton_(t + 0.1 + i * 0.07, 330 - i * 22, 250 - i * 14, 0.07, (0.3 - i * 0.05) * k, 'triangle', z); break;
       case 'karte': W(0, 0.35, 2600, 0.07, 0.7); this.ton_(t + 0.03, 210, 130, 0.06, 0.3 * k, 'sine', z); break;
       case 'trommel': for (let i = 0; i < 16; i++) W(i * 0.075, 0.1 + i * 0.016, 900, 0.06, 1.2); this.glocke(t + 1.25, 1046, 0.9, 0.2 * k, z); break;

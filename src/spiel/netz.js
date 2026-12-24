@@ -6,18 +6,22 @@ import { VERSION } from '../gemeinsam/daten.js';
 import { danach } from '../gemeinsam/anzahlung.js';
 
 export class Stand {
-  constructor() { this.z = null; this.ich = null; this.hoerer = {}; this.orte = { sp: new Map(), ga: new Map(), f: new Map(), h: null, d: null }; this.geaendert = new Set(); }
+  constructor() { this.z = null; this.ich = null; this.hoerer = {}; this.orte = { sp: new Map(), ga: new Map(), f: new Map(), h: null, d: null }; this.geaendert = new Set(); this.spaeter = []; }
   auf(art, fn) { (this.hoerer[art] ||= []).push(fn); return this; }
   melde(art, m) { for (const fn of this.hoerer[art] || []) fn(m); }
   empfange(m) {
+    if (m.in > 0 && this.z) { this.spaeter.push({ ab: this.z.t + m.in, m: { ...m, in: 0 } }); return; }      // in: So viele Sekunden später geschieht es erst (er vergleicht noch, speisekarte.js)
+    if (this.spaeter.length && (m.t === 'frageWeg' || (m.t === 'e' && m.e === 'sagt'))) this.spaeter = this.spaeter.filter((q) => q.m.g !== m.g || (m.t === 'e' && q.m.e !== 'sagt'));      // Inzwischen sagt er etwas anderes, oder er will es nicht mehr wissen
     switch (m.t) {
-      case 'alles': if (m.id) this.ich = m.id; this.z = m.z; amOrt(m.z.ort); this.geaendert.add('*'); this.orte.ga.clear(); this.orte.f.clear(); this.orte.d = null; this.melde('alles', m); break;
+      case 'alles': this.spaeter = []; if (m.id) this.ich = m.id; this.z = m.z; amOrt(m.z.ort); this.geaendert.add('*'); this.orte.ga.clear(); this.orte.f.clear(); this.orte.d = null; this.melde('alles', m); break;
       case 'd': if (!this.z) return; for (const [pfad, wert] of Object.entries(m.d)) { const p = pfad.split('/'); let o = this.z; for (let i = 0; i < p.length - 1; i++) o = o[p[i]] ||= {}; const k = p[p.length - 1]; if (wert === null && p.length > 1) delete o[k]; else o[k] = wert; this.geaendert.add(pfad); } if ('ort' in m.d) amOrt(this.z.ort); this.melde('d', m.d); break;
       case 'l': this.lagen(m); break;
       case 'gar': { const g = this.z?.gef[m.z]; if (!g) return; g.feuer = m.f; g.ruhe = m.r; for (const [i, k, ...b] of m.l) { const t = g.teile.find((x) => x.i === i); if (t) { t.k = k / 100; t.b = b.map((x) => x / 100); } } this.geaendert.add('gar/' + m.z); break; }
       default: this.melde(m.t, m); if (m.t === 'e') this.melde('e:' + m.e, m);
     }
   }
+  /** Jedes Bild: was inzwischen dran ist */
+  schritt() { if (!this.spaeter.length) return; const t = this.z.t, dran = this.spaeter.filter((q) => t >= q.ab); if (!dran.length) return; this.spaeter = this.spaeter.filter((q) => t < q.ab); for (const q of dran) this.empfange(q.m); }
   lagen(m) {
     if (!this.z) return; const jetzt = performance.now(); this.z.t = m.u;
     const merke = (karte, id, raum, x, y, z, w, mehr) => { let o = karte.get(id); if (!o || o.raum !== raum || Math.hypot(o.n.x - x, o.n.z - z) > 3) karte.set(id, (o = { raum, a: { x, y, z, w, t: jetzt - 70 }, n: { x, y, z, w, t: jetzt } })); else { o.a = o.n; o.n = { x, y, z, w, t: jetzt }; } Object.assign(o, mehr); };
