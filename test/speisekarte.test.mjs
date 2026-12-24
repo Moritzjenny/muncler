@@ -26,14 +26,14 @@ function serviert(x, g, t) { x.s.hand = t; x.k.servieren(g, x.s); return x.k.fra
 
 test('Stimmt etwas nicht, hält er zuerst das Bild neben den Teller: Die Frage ist gestellt, gezeigt wird sie erst nachher', () => {
   const x = kueche(), { k, z } = x, g = gast(x), t = z.t, f = serviert(x, g, schwarz(g)); assert.ok(f, 'er fragt'); assert.ok(g.vergleich); const V = g.vergleich; assert.ok(nah(V.ab, t, 0.01)); assert.ok(V.dauer > 1.7 && V.dauer < 3.2, `${V.dauer} s`); assert.ok(V.n >= S.mal[0] && V.n <= S.mal[1]);
-  assert.equal(x.frage().in, V.dauer); assert.equal(x.sagt().in, V.dauer); assert.equal(x.frage().zeit, 10, 'zum Antworten bleibt gleich viel Zeit'); laufe(k, V.dauer + 9.5); assert.ok(k.fragen.p0, 'er wartet noch auf die Antwort'); laufe(k, 3); assert.ok(!k.fragen.p0); assert.ok(!g.vergleich); amOrt(FINALE);
+  assert.equal(x.frage().verzoegert, V.dauer); assert.equal(x.sagt().verzoegert, V.dauer); assert.equal(x.frage().zeit, 10, 'zum Antworten bleibt gleich viel Zeit'); laufe(k, V.dauer + 9.5); assert.ok(k.fragen.p0, 'er wartet noch auf die Antwort'); laufe(k, 3); assert.ok(!k.fragen.p0); assert.ok(!g.vergleich); amOrt(FINALE);
 });
 test('Je schlimmer der Teller, desto länger schaut er hin und her', () => {
   const x = kueche(), g = gast(x); serviert(x, g, schwarz(g)); const eins = g.vergleich.n; const y = kueche(), h = gast(y); serviert(y, h, { ...teller('schnipo'), teile: [], sauce: [] }); assert.ok(h.makel.zumutung); assert.equal(h.vergleich.n, S.mal[1]); assert.ok(eins < S.mal[1] || g.makel.filter((m) => m.sichtbar).length > 2);
-  assert.ok(y.e('entsetzt')[0].in > 0, 'auch der Schreck kommt erst, wenn er fertig verglichen hat'); amOrt(FINALE);
+  assert.ok(y.e('entsetzt')[0].verzoegert > 0, 'auch der Schreck kommt erst, wenn er fertig verglichen hat'); amOrt(FINALE);
 });
 test('Mit der Antwort nimmt er die Karte herunter', () => {
-  const x = kueche(), { k } = x, g = gast(x), f = serviert(x, g, schwarz(g)); laufe(k, g.vergleich.dauer + 1); k.befehl('p0', { t: 'name', i: f.richtig }); assert.ok(!g.vergleich); assert.ok(!k.fragen.p0); assert.equal(x.e('ueberzeugt').length, 1); assert.ok(!x.sagt().in); amOrt(FINALE);
+  const x = kueche(), { k } = x, g = gast(x), f = serviert(x, g, schwarz(g)); laufe(k, g.vergleich.dauer + 1); k.befehl('p0', { t: 'name', i: f.richtig }); assert.ok(!g.vergleich); assert.ok(!k.fragen.p0); assert.equal(x.e('ueberzeugt').length, 1); assert.ok(!x.sagt().verzoegert); amOrt(FINALE);
 });
 test('Ist alles gut, vergleicht er nicht lange und fragt nichts', () => { const x = kueche(), g = gast(x), t = teller(g.gericht); serviert(x, g, t); if (!x.k.fragen.p0) assert.ok(!g.vergleich); amOrt(FINALE); });
 test('Jede zweite Frage: Eine der Antworten ist frech. Sie steht nie dort, wo die richtige steht, und zieht in der Hälfte der Fälle', () => {
@@ -64,9 +64,12 @@ test('Jeder Makel hat einen Spruch übers Bild, und in keinem bleibt eine Lücke
 });
 test('Beim Spieler: Was erst später dran ist, kommt später. Sagt er vorher etwas anderes oder will er es nicht mehr wissen, kommt es nicht', () => {
   const neu = () => { const st = new Stand(), da = []; st.auf('e', (m) => da.push(m.text || m.e)); st.auf('frage', () => da.push('FRAGE')); st.auf('frageWeg', () => da.push('WEG')); st.empfange({ t: 'alles', z: { ort: 'ausfahrt', t: 10, sp: {}, gaeste: {}, gef: {} } }); return { st, da, um: (t) => { st.z.t = t; st.schritt(); } }; };
-  const A = neu(); A.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'Das Bild ist farbig.', in: 2 }); A.st.empfange({ t: 'frage', g: '1', in: 2 }); A.st.empfange({ t: 'e', e: 'sagt', g: '2', text: 'Grüezi', in: 1 }); A.um(11.5); assert.deepEqual(A.da, ['Grüezi']); A.um(11.9); A.um(11.9); assert.equal(A.da.length, 1, 'steht die Zeit still, wartet auch er'); A.um(12.01); assert.deepEqual(A.da, ['Grüezi', 'Das Bild ist farbig.', 'FRAGE']);
-  const B = neu(); B.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'x', in: 2 }); B.st.empfange({ t: 'frage', g: '1', in: 2 }); B.st.empfange({ t: 'frageWeg', g: '1' }); B.um(13); assert.deepEqual(B.da, ['WEG']);
-  const C = neu(); C.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'x', in: 2 }); C.st.empfange({ t: 'frage', g: '1', in: 2 }); C.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'Hatschi' }); C.um(13); assert.deepEqual(C.da, ['Hatschi', 'FRAGE']); amOrt(FINALE);
+  const A = neu(); A.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'Das Bild ist farbig.', verzoegert: 2 }); A.st.empfange({ t: 'frage', g: '1', verzoegert: 2 }); A.st.empfange({ t: 'e', e: 'sagt', g: '2', text: 'Grüezi', verzoegert: 1 }); A.um(11.5); assert.deepEqual(A.da, ['Grüezi']); A.um(11.9); A.um(11.9); assert.equal(A.da.length, 1, 'steht die Zeit still, wartet auch er'); A.um(12.01); assert.deepEqual(A.da, ['Grüezi', 'Das Bild ist farbig.', 'FRAGE']);
+  const B = neu(); B.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'x', verzoegert: 2 }); B.st.empfange({ t: 'frage', g: '1', verzoegert: 2 }); B.st.empfange({ t: 'frageWeg', g: '1' }); B.um(13); assert.deepEqual(B.da, ['WEG']);
+  const C = neu(); C.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'x', verzoegert: 2 }); C.st.empfange({ t: 'frage', g: '1', verzoegert: 2 }); C.st.empfange({ t: 'e', e: 'sagt', g: '1', text: 'Hatschi' }); C.um(13); assert.deepEqual(C.da, ['Hatschi', 'FRAGE']); amOrt(FINALE);
+});
+test('Beim Spieler: Wer nur ansagt, dass gleich etwas kommt (Reisecar in 25 Sekunden, Tusch, Gondel), wird deswegen nicht aufgehalten', () => {
+  const st = new Stand(), da = []; st.auf('e', (m) => da.push([m.e, m.in])); st.empfange({ t: 'alles', z: { ort: 'ausfahrt', t: 10, sp: {}, gaeste: {}, gef: {} } }); for (const [e, n] of [['car', 25], ['tusch', 2], ['gondel', 20], ['wagenFaehrt', 3]]) st.empfange({ t: 'e', e, in: n }); assert.deepEqual(da, [['car', 25], ['tusch', 2], ['gondel', 20], ['wagenFaehrt', 3]]); assert.equal(st.spaeter.length, 0); amOrt(FINALE);
 });
 test('Jedes Gericht hat seinen Satz auf der Karte, und darin steht, wie viele Stücke es braucht: Der Bestellzettel ist keine Liste zum Abhaken mehr', () => {
   const wort = ['', '', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf']; let n = 0; for (const o of LEITER) { if (!regeln(o.id).speisekarte) continue; const d = datenVon(o.id); for (const id of [...gerichteVon(o.id), 'irgendetwas']) {

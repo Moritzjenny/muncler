@@ -2,7 +2,7 @@
 // Teller. Stimmt etwas nicht, dreht er die Karte um, hält sie neben den Teller, und erst dann fragt er (kueche.js: nachfragen). Je schlimmer der Teller, desto länger schaut er.
 // Wer zu lange warten muss, isst die Speisekarte, Ecke um Ecke (g.bisse: 0 bis 3). Ist seine Geduld am Ende, hat er sie ganz gegessen, und er geht: Er ist ja jetzt satt. So sieht man jedem an, wie es
 // um ihn steht, und zwar von der Küche aus. Es kostet nichts, was es nicht vorher schon gekostet hat.
-// Die Frage ist vom ersten Augenblick an gestellt (k.fragen). Gezeigt wird sie erst, wenn er fertig verglichen hat: Eine Nachricht mit «in» kommt beim Spieler so viele Sekunden später an (netz.js).
+// Die Frage ist vom ersten Augenblick an gestellt (k.fragen). Gezeigt wird sie erst, wenn er fertig verglichen hat: Eine Nachricht mit «verzoegert» kommt beim Spieler so viele Sekunden später an (netz.js).
 // Zustand: g.vergleich = { ab, dauer, n }: Seit ab vergleicht er, dauer Sekunden lang, und n Mal geht sein Blick dabei hin und her. Danach hält er die Karte neben den Teller, bis er eine Antwort hat.
 // Das Bild dazu macht src/spiel/kartenbild.js, das Foto src/spiel/gerichtefoto.js. Zahlen und Sprüche: SPEISEKARTE in daten.js, an und aus mit regeln.speisekarte. Geprüft in test/speisekarte.test.mjs
 import { regeln, datenVon } from './orte/index.js';

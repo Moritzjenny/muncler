@@ -10,7 +10,7 @@ export class Stand {
   auf(art, fn) { (this.hoerer[art] ||= []).push(fn); return this; }
   melde(art, m) { for (const fn of this.hoerer[art] || []) fn(m); }
   empfange(m) {
-    if (m.in > 0 && this.z) { this.spaeter.push({ ab: this.z.t + m.in, m: { ...m, in: 0, spaet: m.in } }); return; }      // in: So viele Sekunden später geschieht es erst (er vergleicht noch, speisekarte.js)
+    if (m.verzoegert > 0 && this.z) { this.spaeter.push({ ab: this.z.t + m.verzoegert, m: { ...m, verzoegert: 0, spaet: true } }); return; }      // verzoegert: So viele Sekunden später geschieht es erst (er vergleicht noch, speisekarte.js). Das hat nichts mit «in» zu tun: So sagen Reisecar, Gondel und Blasmusik an, wann sie kommen
     if (this.spaeter.length && (m.t === 'frageWeg' || (m.t === 'e' && m.e === 'sagt'))) this.spaeter = this.spaeter.filter((q) => q.m.g !== m.g || (m.t === 'e' && q.m.e !== 'sagt'));      // Inzwischen sagt er etwas anderes, oder er will es nicht mehr wissen
     switch (m.t) {
       case 'alles': this.spaeter = []; if (m.id) this.ich = m.id; this.z = m.z; amOrt(m.z.ort); this.geaendert.add('*'); this.orte.ga.clear(); this.orte.f.clear(); this.orte.d = null; this.melde('alles', m); break;

@@ -766,7 +766,7 @@ export class Kueche {
 
   // ---------- Gäste ----------
   /** nach: So viele Sekunden später sagt er es erst (speisekarte.js); sagt er vorher etwas anderes, hat er es vergessen (netz.js) */
-  sagt(gast, text, zeit = 3, nach = 0) { this.ereignis('sagt', { g: gast.id, text, zeit, ...(nach && { in: nach }) }); }
+  sagt(gast, text, zeit = 3, nach = 0) { this.ereignis('sagt', { g: gast.id, text, zeit, ...(nach && { verzoegert: nach }) }); }
   stern(n, warum) {
     const alt = this.z.sterne; this.z.sterne = Math.max(0, Math.min(D.STERNE, alt + n)); this.neu('sterne');
     if (this.z.sterne !== alt || n < 0) this.ereignis('stern', { n, warum }); if (!this.z.sterne && this.z.phase === 'abend') this.beenden(true);
@@ -958,7 +958,7 @@ export class Kueche {
     const t = g.teller, frech = g.makel.zumutung, m = (frech && offen.find((o) => o.art === 'fehlt')) || offen[0], M = m.wunsch ? D.WUENSCHE[m.wunsch] : D.MAKEL[m.art], andere = Object.keys(D.MAKEL).filter((a) => !['wunsch', 'schaum'].includes(a) && !offen.some((o) => o.art === a));
     const falsch = []; while (falsch.length < 2) { const a = andere.splice(Math.floor(this.r() * andere.length), 1)[0]; falsch.push(this.wahl(D.MAKEL[a].namen)); }
     const namen = [this.wahl(M.namen), ...falsch].sort(() => this.r() - 0.5); let richtig = -1; namen.forEach((x, i) => { if (M.namen.includes(x)) richtig = i; });
-    const nach = vor ? 0 : vergleicht(this, g, offen), dann = nach && { in: nach }, neck = frecheAntwort(this, g, namen, richtig);      // Zuerst hält er das Bild von der Karte neben den Teller: So lange weiss nur die Küche, dass er gleich fragt (speisekarte.js)
+    const nach = vor ? 0 : vergleicht(this, g, offen), dann = nach && { verzoegert: nach }, neck = frecheAntwort(this, g, namen, richtig);      // Zuerst hält er das Bild von der Karte neben den Teller: So lange weiss nur die Küche, dass er gleich fragt (speisekarte.js)
     g.warten = 11 + nach; this.fragen[s.id] = { gast: g.id, richtig, namen, art: m.art, bis: this.uhr + 10.5 + nach, ...(neck && { frech: neck }) }; const bock = suendenbock(this, s, g, t), petzen = bock ? { bock: this.z.sp[bock].name } : {}; if (bock) this.fragen[s.id].bock = bock;      // «Das war Ada!» (schuld.js)
     if (frech) {      // er ist entsetzt: Der feine Name rettet das nur noch mit Glück, sonst geht er, ohne zu zahlen
       const E = D.ENTSETZT, arten = t.teile, da = daLiegt(arten);
