@@ -40,8 +40,8 @@ export class Vergleichsbild {
     const q = this.q; if (!q) return; if (w.eckbild.an?.fotos !== q.e) { this.q = { ab: q.ab }; return; } if (q.offen && !w.vorBild) w.vorBild = () => { if (q.offen) tellerMalen(w, q.offen, q.c, 240); q.offen = null; };
     if (!g || q.i === b.i) return; q.i = b.i; if (b.i >= 0) q.links.classList.add('da'); if (b.i >= 1) q.rechts.classList.add('da');
   }
-  /** Was der Gast dazu sagt, und was der Kollege geantwortet hat: Beides steht unter den kleinen Fotos */
-  spruch(id, text) { const q = this.q; if (q?.id !== id) return; if (q.frage) q.nachher = text; else q.frage = text; this.zeilen(q); }
+  /** Was der Gast dazu sagt, und was der Kollege geantwortet hat: Beides steht unter den kleinen Fotos. true: Man liest es dort */
+  spruch(id, text) { const q = this.q; if (q?.id !== id) return false; if (q.frage) q.nachher = text; else q.frage = text; this.zeilen(q); return this.welt.eckbild.an?.fotos === q.e; }
   antwort(id, wer, text) { const q = this.q; if (q?.id !== id || !text) return; q.sagt = `${wer || 'Jemand'}: «${text}»`; this.zeilen(q); this.welt.eckbild.an.bis = this.welt.zeit + 3.6; }
   zeilen(q) { const E = this.welt.eckbild; if (E.an?.fotos === q.e) { for (const f of [q.links, q.rechts]) f.classList.add('da'); E.schrift.textContent = q.sagt ? [q.sagt, q.nachher && `«${q.nachher}»`].filter(Boolean).join('\n') : `${q.name}: «${q.frage}»`; } }
   weg() { const k = this.p?.kasten; this.p = null; if (!k) return; k.classList.add('weg'); setTimeout(() => k.remove(), 260); }

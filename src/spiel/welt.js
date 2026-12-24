@@ -178,7 +178,7 @@ export class Welt {
   schaerfe(neu = false) {
     const r = this.r, g = this.guete; if (neu && Math.abs(r.getPixelRatio() - g.wert) > 0.01) r.setPixelRatio(g.wert);
     const d = r.getPixelRatio(), q = Math.min(1, g.wert / d), s = r.domElement.style, [b, h] = [this.b, this.h].map((x) => (q < 1 ? Math.ceil(x * q * d + 1) / d : x));      // ein Punkt mehr, damit am Rand kein Strich bleibt
-    r.setViewport(0, 0, b, h); this.pixel.value = (h * d) / 2; s.transformOrigin = '0 100%'; s.transform = q < 1 ? `scale(${1 / q})` : '';
+    this.grob = q; this.flaeche = [b, h]; r.setViewport(0, 0, b, h); this.pixel.value = (h * d) / 2; s.transformOrigin = '0 100%'; s.transform = q < 1 ? `scale(${1 / q})` : '';      // grob, flaeche: Wer zwischendurch etwas Kleines auf die Leinwand zeichnet, rechnet damit und stellt danach flaeche wieder ein (eckbild.js)
   }
 
   /** Alles, was in den Räumen steht und sich bewegt oder ändert, nach dem Grundriss des Orts (PLAN). Bei jedem Umzug wird es neu gebaut */
