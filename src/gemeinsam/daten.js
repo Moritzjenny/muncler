@@ -1,6 +1,6 @@
 // Alle Zahlen und Texte des Spiels. Hier wird am Gleichgewicht geschraubt.
 export const RUHT = 6;      // so viele Sekunden ohne Schritt und ohne Handgriff, dann zählt ein Koch beim Verteilen der Arbeit nicht mehr mit (hinweis.js)
-export const VERSION = 29;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
+export const VERSION = 30;               // erhöhen, wenn Server und Browser neu zusammenpassen müssen. Vor dem Punkt steht das grosse Vorhaben (16: die Laufbahn, 17: die Lagerhalle, 18: die Versuchsküche), dahinter jede Fassung davon
 export const MAX_SPIELER = 4;
 export const TEMPO = 3.5;                // Gehtempo in m/s
 
@@ -423,7 +423,7 @@ export const STREICHE = { loescher: { art: 'schaum', text: 'einschäumen', schon
 // fleck: so lange sieht man, was einen getroffen hat. schreck: so nah muss man für «BUH!» stehen, ruhe: so lange erschrickt jemand danach nicht
 // noch einmal. blind: so lange sieht ein eingeschäumter Gast nichts (kostet einen halben Stern, loescher.js). pause: so lange kann derselbe Koch nicht nochmals plagen
 /** Wer E drückt, und es geschieht nichts, soll wenigstens wissen, warum (warumNicht in aktionen.js) */
-export const NEIN = { dran: { brett: 'schneidet hier', pfanne: 'brät hier', fritteuse: 'frittiert hier', topf: 'rührt hier', kessel: 'schöpft hier', pass: 'richtet hier an', spuele: 'wäscht hier ab', sonst: 'ist hier dran' }, haende: 'Beide Hände voll', feuer: 'Das löscht nur der Feuerlöscher', leer: 'Da ist nichts zum Flambieren', weit: 'Noch einen Schritt näher' };
+export const NEIN = { dran: { brett: 'schneidet hier', pfanne: 'brät hier', fritteuse: 'frittiert hier', topf: 'rührt hier', kessel: 'schöpft hier', pass: 'richtet hier an', spuele: 'wäscht hier ab', sonst: 'ist hier dran' }, haende: 'Beide Hände voll', feuer: 'Das löscht nur der Feuerlöscher', leer: 'Da ist nichts zum Flambieren', teller: 'Dafür braucht es zuerst einen Teller', weit: 'Noch einen Schritt näher' };
 export const STREICH = { weit: 1.5, pause: 1.2, schaum: 7, schwips: 14, zwick: 4, fleck: 40, schreck: 1.9, ruhe: 7, blind: 6 };
 export const SCHAUMGAST = ['ICH SEHE NICHTS!', 'Ist das SAHNE?', 'Mein Monokel!', 'Wer hat das Licht ausgemacht?', 'Ist das der Gruss aus der Küche?'];
 

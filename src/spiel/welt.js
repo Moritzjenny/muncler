@@ -463,7 +463,9 @@ export class Welt {
   schirm(x, y, z) { const v = (this.v ||= new Vector3()).set(x, y, z).project(this.kamera); return v.z > 1 ? null : { x: (v.x * 0.5 + 0.5) * this.b, y: (-v.y * 0.5 + 0.5) * this.h }; }
   /** Orte ohne Durchreiche: der Raum, der mitläuft, obwohl man ihn nicht sieht (für das kleine Bild unter der Uhr oder für ein Foto) */
   get nebenan() { return this.eckbild.raum || this.kundschaft.raum; }
-  bild() {
+  /** Das grosse Bild. roh: Sekunden seit dem letzten. Läuft es nicht flüssig, wird es etwas gröber statt ruckelig (guete.js), und zwar bevor gezeichnet wird: Eine neue Leinwand ist leer, und sonst sähe man dieses eine Bild lang nur den dunklen Hintergrund. Solange noch Programme eingerichtet werden, zählt es nicht */
+  bild(roh = 0) {
+    if (roh && !this.waermer.amWerk && this.guete.bild(roh)) this.gueteAn();
     if (this.vorBild) { const f = this.vorBild; this.vorBild = null; f(); }      // etwas, das vor dem grossen Bild gezeichnet und gleich abgenommen wird (kundschaft.js)
     this.r.render(this.szene, this.kamera); if (this.nachBild) { const f = this.nachBild, d = this.r.getPixelRatio(), v = this.r.getViewport(this.vier ||= new Vector4()), l = this.r.domElement; this.nachBild = null; f(l, 0, l.height - v.w * d, v.z * d, v.w * d); }      // nachBild(leinwand, x, y, breit, hoch): einmal ein Foto von dem, was eben gezeichnet wurde
     this.haendeZeichnen(); this.eckbild.zeichnen();

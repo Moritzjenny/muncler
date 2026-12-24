@@ -73,7 +73,8 @@ test('E, und nichts geschieht: Ein kurzer Satz sagt, warum. Ein Kollege steht sc
   const brett = PLAN.BRETTER[0], kiste = Object.keys(STATIONEN).find((id) => STATIONEN[id].art === 'vorrat'), pfanne = PLAN.PFANNEN[0];
   z.gef[brett].teile = [neuesStueck(1, 'kartoffel', 0)]; vor(brett, o); k.befehl('p1', { t: 'mini', an: true, z: brett }); assert.equal(o.mini, brett); s.hand = null; vor(brett, s, 0.6); assert.equal(warumNicht(z, s), `Koch1 ${NEIN.dran.brett}`); k.befehl('p1', { t: 'mini', an: false }); assert.equal(warumNicht(z, s), null, 'jetzt ist es frei');
   s.hand = { art: 'mopp' }; vor(kiste); assert.equal(warumNicht(z, s), NEIN.haende); s.hand = null; assert.equal(warumNicht(z, s), null, 'mit leeren Händen geht es ja'); s.hand = { art: 'mopp' }; s.w += Math.PI; assert.equal(warumNicht(z, s), null, 'wer nichts anschaut, hat nur so gedrückt');
-  s.hand = { art: 'brenner' }; vor(PLAN.PASS[0]); assert.equal(warumNicht(z, s), NEIN.leer); s.hand = { art: 'mopp' }; z.gef[pfanne].feuer = 1; vor(pfanne); assert.equal(warumNicht(z, s), NEIN.feuer);
+  s.hand = { art: 'brenner' }; vor(PLAN.PASS[0]); assert.equal(warumNicht(z, s), NEIN.leer); s.hand = { art: 'mopp' }; z.gef[pfanne].feuer = 1; vor(pfanne); assert.equal(warumNicht(z, s), NEIN.feuer); z.gef[pfanne].feuer = 0;
+  s.hand = { art: 'stuecke', teile: [neuesStueck(9, 'kartoffel', 0)] }; vor(PLAN.PASS[0]); assert.equal(warumNicht(z, s), NEIN.teller, 'eine Kartoffel ohne Teller');
 });
 test('Hochzeit: Mit Häppchen oder Torte auf dem Goldtablett darf man überall hinschauen, auch in den Abfall', () => {
   const x = kueche({ ort: 'hochzeit' }), { k, z, s } = x, blech = Object.keys(STATIONEN).find((id) => STATIONEN[id].art === 'blech'), q = STATIONEN[blech]; Object.assign(s, { raum: q.raum, x: q.x, z: q.z + 0.9 }); k.befehl('p0', { t: 'tun', z: blech, a: 'nehmen' }); assert.equal(s.hand?.art, 'gold'); assert.ok(s.hand.teile.length); let n = 0;

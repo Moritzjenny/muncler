@@ -167,7 +167,7 @@ export class Oberflaeche {
   frage(m, gast, antwort) {
     const k = E('div', `karte papier frage vg-ort ${m.seite || 'rechts'}`), b = E('div', 'balken'), i = E('i'), a = E('div', 'antworten'), nimm = (n) => { if (this.frageBis === null) return; this.fensterZu(); this.frageTaste = null; antwort(n); }; b.append(i);
     if (m.paar) k.append(m.paar); k.append(E('h2', '', `«${m.text || 'Was ist denn DAS?'}»`), E('p', 'klein', m.entsetzt ? `${m.was}. ${gast} ist entsetzt: Der richtige Name rettet das nur noch mit viel Glück.` : `${m.zutat ? m.zutat + ': ' : ''}${m.was}. Welcher feine Name rettet das?`), a, b); m.namen.forEach((n, j) => { const q = E('button', 'creme'); q.append(E('kbd', '', String(j + 1)), E('span', '', n)); q.onclick = () => nimm(j); a.append(q); }); if (m.bock) { const q = E('button', 'creme petze'); q.append(E('kbd', '', '4'), E('span', '', `Das war ${m.bock}!`)); q.onclick = () => nimm(3); a.append(q); }      // zu zweit: einem Kollegen die Schuld geben (schuld.js)
-    this.fenster(k, true); this.frageBis = performance.now() + m.zeit * 1000; this.frageTaste = nimm; i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: m.zeit * 1000, fill: 'forwards' });
+    this.fenster(k, true); this.frageBis = performance.now() + m.zeit * 1000; this.frageTaste = (n) => { if (m.namen[n] !== undefined || (n === 3 && m.bock)) nimm(n); }; i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: m.zeit * 1000, fill: 'forwards' });
   }
   schritt() { if (this.frageBis && performance.now() > this.frageBis) { this.fensterZu(); this.frageTaste = null; } }
   /** Beim allerersten Mal, allein: Die Schicht wartet so lange. wo: wie man hierher geraten ist (ankunft des Orts) */

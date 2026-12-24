@@ -54,7 +54,7 @@ export function muehleTun(k, s, id, was) {
 export function muehleAufgaben(z, dazu) {
   const g = Object.values(z.gaeste).filter(({ feil: f }) => f && !f.kind && !f.frage && !f.faellt && !f.liegt && !f.auf).sort((a, b) => (a.feil.nase || 0) - (b.feil.nase || 0))[0], p = PLAN.PASS.find((id) => z.gef[id]?.teller?.fertig && z.gaeste[z.gef[id].gast]?.zustand === 'wartet');
   if (g) dazu(g.schiene && !g.sitzt ? g.platz : g.tisch, 'mahlen', g.feil.niest ? 'Luft anhalten!' : g.feil.nase > 1 ? 'Da zuckt doch etwas. Noch eine?' : `${g.name} hätte gern Pfeffer`, 'pfeffer'); if (p) dazu(p, 'reichen', 'Teller hinüberschieben', 'servieren');
-  const n = regeln(z.ort).ausgabe === 'tisch' && Object.values(z.gaeste).filter((x) => x.zustand === 'wartet' && x.tisch && !x.feil && !istKind(z, x)).sort((x, y) => x.geduld - y.geduld)[0]; if (n) dazu(n.tisch, 'anlehnen', `Pfeffermühle bei ${n.name} anlehnen`, 'weg'); dazu('luxus', 'muehleweg', 'Pfeffermühle zurückstellen', 'weg');
+  const n = regeln(z.ort).ausgabe === 'tisch' && Object.values(z.gaeste).filter((x) => x.zustand === 'wartet' && x.tisch && !x.feil && !istKind(z, x)).sort((x, y) => x.geduld - y.geduld)[0]; if (n) dazu(n.tisch, 'anlehnen', `Pfeffermühle bei ${n.name} anlehnen`, 'weg'); dazu('luxus', 'muehleweg', p ? 'Pfeffermühle zurückstellen' : 'Noch greift keiner zu: Pfeffermühle zurückstellen', 'weg');
 }
 
 // ---------- Mahlen ----------

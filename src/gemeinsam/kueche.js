@@ -970,7 +970,7 @@ export class Kueche {
     this.sagt(g, (vor ? vor + ' ' : '') + einsetzen(this, this.wahl(spruchliste(this, g, m.art, M.frage, m)), m), 9, nach); this.senden(s.id, { t: 'frage', g: g.id, art: m.art, was: M.was, zutat: m.z && D.ZUTATEN[m.z].name, namen, zeit: 10, ...petzen, ...dann });
   }
   bName(s, m) {
-    const f = this.fragen[s.id]; if (!f) return; delete this.fragen[s.id]; const g = this.z.gaeste[f.gast]; if (!g || g.zustand !== 'schaut') return; verglichen(this, g);
+    const f = this.fragen[s.id]; if (!f || (f.namen && f.namen[m.i] === undefined && !(m.i === 3 && f.bock))) return; delete this.fragen[s.id]; const g = this.z.gaeste[f.gast]; if (!g || g.zustand !== 'schaut') return; verglichen(this, g);
     if (m.i === 3 && f.bock && beschuldigen(this, s, g, f)) return;
     g.warten = 1.8; const frech = f.glueck !== undefined, neck = f.frech?.i === m.i ? frechGesagt(this, frech, f) : null, gut = neck ? neck.gut : m.i === f.richtig && (!frech || this.r() < f.glueck), was = { sagt: f.namen?.[m.i], ...(neck && { neck: f.frech.n }) }; this.zaehle(s.id, gut ? 'gelogen' : 'ertappt'); g.mist = !gut;      // sagt: Auch wer am Herd steht, soll hören, wie sich der Kollege herausredet
     if (frech) { if (!gut) { this.ereignis('durchschaut', { g: g.id, wer: s.id, ...was }); return this.abgelehnt(g, neck?.satz || this.wahl(istKind(this.z, g) ? D.KINDERMUND.nein : D.ENTSETZT.nein)); } g.entsetzt = false; for (const x of g.makel) if (x.art === 'fehlt' || x.art === 'falsch') x.verziehen = true; this.neu('gaeste/' + g.id); this.sagt(g, neck?.satz || this.wahl(D.ENTSETZT.glaubt).replace('{gericht}', D.GERICHTE[g.gericht].name), 3.5); this.ereignis('ueberzeugt', { g: g.id, wer: s.id, frech: true, ...was }); feilAntwort(this, g, true); return; }

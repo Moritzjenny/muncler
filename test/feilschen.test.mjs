@@ -7,7 +7,7 @@ import { LEITER, FINALE, ORTE, regeln, stufe, datenVon } from '../src/gemeinsam/
 import { PROBEN } from '../src/gemeinsam/proben/index.js';
 import { amOrt, PLAN, STATIONEN } from '../src/gemeinsam/grundriss.js';
 import { aktionen } from '../src/gemeinsam/aktionen.js';
-import { griff, schreck, teurer, wucht, gesicht, feilGast, feilTun, verkauft, nochWert, droht } from '../src/gemeinsam/feilschen.js';
+import { griff, schreck, teurer, wucht, gesicht, feilGast, feilTun, verkauft, nochWert, droht, druck } from '../src/gemeinsam/feilschen.js';
 import { Anfaenger } from './hilfe/roboter.mjs';
 import { teller } from './hilfe/teller.mjs';
 
@@ -74,6 +74,7 @@ test('Kinder haben zwei Franken vierzig, und fallen nie um', () => {
 });
 test('Kurz vor Ladenschluss zählt jedes «Teurer!» doppelt', () => {
   const x = kueche(), g = gast(x), f = serviert(x, g); x.z.t = 1e4; Object.assign(f, { seit: x.z.t + 0.4, nerven: 9 }); laufe(x.k, 0.1); assert.equal(x.e('ladenschluss').length, 1); klack(x, g); assert.equal(f.preis, Math.round(GERICHTE[g.gericht].preis * F.mal ** 2));
+  const frisch = { ...f, mal: 1, schritt: F.mal, sprung: undefined }, stoss = (t, mal) => druck({ ...x.z, t }, { ...frisch, mal }).stoss, zwei = stoss(1, 1) + stoss(1, F.mal), einer = stoss(1e4, 1); assert.ok(einer < zwei, `Doppelt soll ein Geschenk sein: ${einer} statt ${zwei} für zwei einzelne`); assert.ok(einer > stoss(1, 1) * 1.5, 'gefährlich bleibt es');
 });
 test('Die einen sehen einem alles an, die andern gar nichts, und jeder hat jeden Tag etwa dieselben Nerven', () => {
   assert.ok(!F.stein.some((s) => F.mimose.includes(s)), 'niemand ist beides'); assert.equal(gesicht(F.stein[0], F), 'stein'); assert.equal(gesicht(F.mimose[0], F), 'mimose'); assert.equal(gesicht('sonst wer', F), null); for (const k of F.kinder) assert.equal(gesicht(k, F), null, k);

@@ -163,7 +163,7 @@ export class Kartenbild {
   /** Für das Fenster mit seiner Frage: die beiden Fotos, und auf welcher Seite Platz ist */
   frage(g) { return this.paar.nimm(g, this.l.get(g?.id)?.s); }
   ereignis(m, stand) {
-    const w = this.welt, k = this.l.get(m.g); if (m.e === 'ueberzeugt' || m.e === 'durchschaut') this.paar.antwort(m.g, stand?.z?.sp[m.wer]?.name, m.sagt); if (!k) return; if (m.e === 'karteBiss') k.biss = { ab: w.zeit, n: m.n };
+    const w = this.welt, k = this.l.get(m.g); if (m.e === 'ueberzeugt' || m.e === 'durchschaut') this.paar.antwort(m.g, stand?.z?.sp[m.wer]?.name, m.sagt); if (m.e === 'karteBiss' && m.n > 2 && stand?.z?.gaeste[m.g]) w.eckbild?.zeigen(m.g, stand, `${stand.z.gaeste[m.g].name} isst die Speisekarte`, 3); if (!k) return; if (m.e === 'karteBiss') k.biss = { ab: w.zeit, n: m.n };
     else if (m.e === 'ueberzeugt' || m.e === 'durchschaut') { const dreht = m.neck === 1; k.dreht = w.zeit; k.nochWie = dreht ? 'dreht' : 'fragt'; k.noch = w.zeit + (dreht ? 1.15 : 0.3); if (dreht) this.draht?.ton.klang('wusch', 0.25); }
   }
   /** Jedes Bild: was durch die Luft fliegt. Und zu Beginn der Schicht wird gedruckt, was heute auf der Karte steht */

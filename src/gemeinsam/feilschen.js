@@ -55,13 +55,13 @@ const malNoch = (f, t, P) => 1 + (f.mal - 1) * merkt(f, t, P);
 export const nochWert = (f, t, P) => (sinkt(f) ? Math.max(1, Math.round(f.grund * malNoch(f, t, P))) : f.preis);
 /** Um wie viel der nächste Druck ihn teurer macht: im Schnitt mal P.mal, einmal weniger, einmal mehr. Es steht auf dem Knopf, und ein grosser Sprung erschreckt mehr als ein kleiner */
 export const naechster = (k, P) => R3(P.mal ** zwischen(P.streut, k.r()));
-/** Kurz vor Ladenschluss zählt jedes «Teurer!» doppelt */
+/** Kurz vor Ladenschluss zählt jedes «Teurer!» doppelt, erschreckt ihn aber nur anderthalbmal so sehr: Es soll ein Geschenk sein und keine Falle */
 export const ladenschluss = (z) => { const D = datenVon(z.ort); return D.FEILSCHEN.schluss > 0 && z.phase === 'abend' && z.t > D.ABEND.dauer - D.FEILSCHEN.schluss; };
 /** So oft zählt ein «Teurer!» jetzt. Beim letzten Gast nur einmal, obwohl Ladenschluss ist: Er zahlt ohnehin das Doppelte (letzter.js), und mit kleinen Schritten bleibt es länger spannend */
 const zaehlt = (z, f) => (ladenschluss(z) && !f.letzter ? 2 : 1);
 /** Der nächste Druck: um so viel teurer (faktor), so gross ist der Aufschlag danach (mal), und so sehr erschreckt es jemanden mit gewöhnlichen Nerven (stoss). Grosse Sprünge erschrecken mehr als kleine */
 export function druck(z, f) {
-  const P = zahlen(z), n = zaehlt(z, f), faktor = f.sprung || f.schritt || P.mal, mal = f.mal * faktor ** n; return { faktor, mal, stoss: (P.schreck + P.je * Math.log2(f.tasche ? P.mal ** (f.n + 1) : mal)) * (f.sprung ? 1 : Math.log(faktor) / Math.log(P.mal)) * n };
+  const P = zahlen(z), n = zaehlt(z, f), faktor = f.sprung || f.schritt || P.mal, mal = f.mal * faktor ** n; return { faktor, mal, stoss: (P.schreck + P.je * Math.log2(f.tasche ? P.mal ** (f.n + 1) : mal)) * (f.sprung ? 1 : Math.log(faktor) / Math.log(P.mal)) * (n > 1 ? 1.5 : 1) };
 }
 /** Wo sein Schreck nach dem nächsten Druck stünde, hätte er gewöhnliche Nerven und einen gewöhnlichen Tag. Danach färbt sich der Zettel. Weiss und Gelb halten immer, Rot ist eine Wette (gemessen: zwei von drei fallen um), und genauer weiss es niemand */
 export const droht = (z, f, t) => (f.tastet || f.blinde ? drohtBlind(z, f) : schreck(f, t, zahlen(z)) + druck(z, f).stoss);

@@ -196,7 +196,7 @@ export function bestesZiel(z, sp, blick = false) {
     const w = d + (1 - vorne) * 0.55 - bonus; if (w >= wert || (gut && vorne < 0.7 && ['muell', 'spuele'].includes(STATIONEN[id]?.art))) return;
     const a = aktionen(z, sp, id, plan); if (a.length) { wert = w; best = { id, aktionen: a }; }
   };
-  for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, feilGast(z, id) ? 0.5 : gut && ['muell', 'spuele'].includes(STATIONEN[id].art) ? -0.4 : 0);      // Steht einer vor seinem Teller, gehört die Taste ihm und nicht dem Löscher, der davor am Boden liegt
+  for (const id in STATIONEN) if (STATIONEN[id].raum === sp.raum) pruefe(id, feilGast(z, id) ? (feilGast(z, id).kellner === sp.id ? 0.9 : 0.5) : gut && ['muell', 'spuele'].includes(STATIONEN[id].art) ? -0.4 : 0);      // Steht einer vor seinem Teller, gehört die Taste ihm und nicht dem Löscher, der davor am Boden liegt
   const amHerd = Object.keys(z.boden).length > 0 && Object.keys(STATIONEN).some((id) => { const s = STATIONEN[id]; if (!['pfanne', 'fritteuse', 'topf'].includes(s.art) || s.raum !== sp.raum || !(z.gef[id]?.teile?.length > 0 || z.gef[id]?.feuer > 0) || abstand(z, sp, id) > 0.65) return false; const dx = s.x - sp.x, dz = s.z - sp.z; return dx * Math.sin(sp.w) + dz * Math.cos(sp.w) > 0.7 * Math.hypot(dx, dz); });      // Wer vor einer vollen Pfanne steht, will retten, was darin ist, und nicht aufheben, was davor liegt
   for (const id in z.boden) pruefe('b:' + id, amHerd || z.boden[id].ding.art === 'muehle' || z.boden[id].ding.steht ? -0.4 : 0.12);      // Die Pfeffermühle liegt nach jedem Hatschi im Weg: Wer vor dem Teller steht, will anrichten und nicht sie aufheben. Beim Löscher, den jemand hingestellt hat (steht), ebenso
   for (const id in z.pfuetzen) pruefe('p:' + id, 0.3);
@@ -223,7 +223,7 @@ function imBlick(z, sp) {
 export function warumNicht(z, sp) {
   amOrt(z.ort); const { L, plan, fern } = imVisier(z, sp), c = L.find((x) => x.genau && STATIONEN[x.id]) || L.find((x) => x.genau), N = datenVon(z.ort).NEIN; if (fern) return N.weit; if (!c || aktionen(z, sp, c.id, plan).length) return null;
   const st = STATIONEN[c.id], g = z.gef[st?.pass || c.id], wer = g?.wer && g.wer !== sp.id && z.sp[g.wer]; if (wer) return `${wer.name} ${N.dran[st?.art] || N.dran.sonst}`; if (g?.feuer > 0) return N.feuer;
-  if (!sp.hand) return null; if (sp.hand.art === 'brenner' && ['pass', 'tisch'].includes(st?.art)) return N.leer; return aktionen(z, { ...sp, hand: null }, c.id, plan).some((a) => !c.was || c.was.includes(a.a)) ? N.haende : null;
+  if (!sp.hand) return null; if (sp.hand.art === 'brenner' && ['pass', 'tisch'].includes(st?.art)) return N.leer; if (sp.hand.art === 'stuecke' && st?.art === 'pass' && !g?.teller) return N.teller; return aktionen(z, { ...sp, hand: null }, c.id, plan).some((a) => !c.was || c.was.includes(a.a)) ? N.haende : null;
 }
 /** Alles in Reichweite, das Nächste am Fadenkreuz zuerst: { L: [{ id, k: Körper, was, w, seit, genau }], nah: so weit schaut man an jemandem vorbei, der gerade feilscht, fern: was man genau anschaut und brauchen könnte, wäre man näher dran, plan } */
 function imVisier(z, sp) {
