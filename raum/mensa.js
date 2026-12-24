@@ -317,6 +317,7 @@ function sWand(b) {
 function huelle(b, R, vorn, e) {
   const y = H + RAND, x0 = R.x0 + Math.max(0, e), x1 = R.x1 + Math.min(0, e);
   b.mit(A.deckeHell).weg([[x0, y, R.z0], [x1, y, R.z0], [x1, y, vorn], [x0, y, vorn]], [0, 99, 0]); kacheln(b, [x0, vorn], [x1, vorn], 0, H, [0, 1, vorn + 9]);
+  b.mit(A.birke).weg([[x0, H, vorn], [x1, H, vorn], [x1, y, vorn], [x0, y, vorn]], [0, 1, vorn + 9]);      // das Birkenholz über den Kacheln: Ohne das klaffte dort ein Spalt mit Himmel
 }
 function sDecke(b) { const y = H + RAND; b.mit(A.decke).weg([[G.x0, y, G.z0], [G.x1, y, G.z0], [G.x1, y, VG], [G.x0, y, VG]], [0, 99, 0]); for (const z of [-2.45, 0.05, 2.55]) b.mit(A.birke).kasten(G.x0, y - 0.12, z - 0.07, G.x1, y, z + 0.07, 0.012, '+y'); }
 /** Die Wand im Rücken der Kamera: Anschlagbrett, die Schränke der Lernenden, Heizung, Abfall */

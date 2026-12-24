@@ -45,6 +45,8 @@ const SCHLUESSEL = ['t', 'z', 'a', 'r', 'wen', 'gast', 'fuer', 'i', 'k', 'art', 
 const frittStand = (t) => { const b = Math.max(...t.b); return b > D.GAR.verbrannt ? 'schwarz' : b > D.GAR.eilt ? 'eilt' : istGar(t, 'gebraten') && b > D.GAR.wenden ? 'gut' : 'warten'; };
 const bremse = (b) => { for (const [ab, f] of D.HERD.bremse) if (b > ab) return f; return 1; };
 /** Wie eine Meldung den Gast nennt: am Tisch nach der Nummer, an der Schiene beim Namen */
+/** Ist der Teller schon bezahlt (feilschen.js), kommt jetzt nur noch das Trinkgeld. Hat er auch etwas getrunken, steht das dabei */
+const trinkgeld = (g) => (g.gezahlt === undefined ? {} : { tip: g.weingeld ? 'glas' : 'nur' });
 const amTisch = (g) => (REGEL.ausgabe === 'tisch' && STATIONEN[g.tisch]?.nr ? `Tisch ${STATIONEN[g.tisch].nr}` : g.name);      // am Stammtisch kennt man sich beim Namen
 /** Was hier zum Essen getrunken wird, wo es keinen Wein gibt: Kaffee aus der Maschine oder eine Stange vom Zapfhahn (Zahlen und Sprüche) */
 const trank = () => (REGEL.getraenk === 'zapf' ? D.BIER : D.KAFFEE);
@@ -845,7 +847,7 @@ export class Kueche {
   /** An der Kasse: zahlen, dann an einen freien, sauberen Platz. Wer aus dem Car kommt oder keinen Platz findet, nimmt es mit: Sein Teller kommt durch die Rückgabe in die Spüle */
   anKasse(g) {
     const z = this.z, S = PLAN.SCHIENE, durstig = g.durst && !g.glas; g.zahlt = Math.max(0, g.zahlt + (g.bonus || 0) - (g.abzug || 0) - (durstig ? D.KAFFEE.durstig : 0)); z.geld += g.zahlt; this.neu('geld');
-    this.ereignis('zahlt', { g: g.id, n: g.zahlt, kasse: true }); if (S.kasse) this.sagt(g, this.wahl(durstig ? D.KAFFEE.sagt.durstig : D.ABSCHIED[g.note >= 7 ? 'gut' : g.note >= 4 ? 'mittel' : 'schlecht']));      // an der Klappe hat er eben erst gesagt, wie es ihm schmeckt
+    this.ereignis('zahlt', { g: g.id, n: g.zahlt, kasse: true, ...trinkgeld(g) }); if (S.kasse) this.sagt(g, this.wahl(durstig ? D.KAFFEE.sagt.durstig : D.ABSCHIED[g.note >= 7 ? 'gut' : g.note >= 4 ? 'mittel' : 'schlecht']));      // an der Klappe hat er eben erst gesagt, wie es ihm schmeckt
     if (g.car && z.car) { z.car.bedient++; this.zahlen.car++; }
     if (REGEL.ausgabe === 'glocke') return this.huetteZumPlatz(g);      // Berghütte: Sein Platz auf der Terrasse ist schon seiner
     const frei = g.car ? [] : TISCHE.filter((t) => !z.tische[t].gast && !z.tische[t].dreckig);
@@ -992,7 +994,7 @@ export class Kueche {
     if (g.mist === undefined && !g.panisch) { if (g.erfuellt && note >= 6) this.sagt(g, this.wahl(D.WUENSCHE[g.wunsch].danke), 3.5); else if (note >= 7) this.sagt(g, this.wahl(D.LOB)); else if (note < 6) this.sagt(g, this.wahl(D.TADEL)); }      // wurde er beschwatzt, hat er schon etwas gesagt
     // Die Sterne ändern sich genau jetzt, wo er den Teller gesehen hat, und die Meldung sagt, welcher Tisch und warum
     const schuld = offen.filter((m) => !m.verziehen || m.biss).sort((a, b) => GEWICHT[b.art] - GEWICHT[a.art]).slice(0, 2).map(nenne).join(', ');
-    this.stern(note >= 8.5 ? 1 : note >= 6 ? 0 : note >= 3 ? -1 : -2, note >= 8.5 ? `${amTisch(g)} ist begeistert` : `${amTisch(g)} hat es gemerkt: ${schuld || 'da stimmt etwas nicht'}`);
+    this.stern(note >= 8.5 ? 1 : note >= 6 ? 0 : note >= 3 ? -1 : -2, note >= 8.5 ? `${amTisch(g)} ist begeistert` : `${amTisch(g)} hat ${schuld && offen.some((m) => m.verziehen && !m.biss) ? 'dafür etwas anderes' : 'es'} gemerkt: ${schuld || 'da stimmt etwas nicht'}`);      // dafür etwas anderes: Eine Ausrede hat er eben geschluckt
     if (g.schiene && this.z.phase === 'abend') this.zurKasse(g); if (g.fest && this.z.phase === 'abend') this.stammNote(g);
   }
   fertigGegessen(g) {
@@ -1004,7 +1006,7 @@ export class Kueche {
     const durstig = g.durst && !g.glas; if (durstig) g.zahlt = Math.max(0, g.zahlt - (REGEL.wein ? D.WEIN : trank()).durstig);      // der bestellte Wein kam nie
     g.zahlt = Math.max(0, g.zahlt + (g.bonus || 0) - (g.abzug || 0));      // wer im Saal etwas abbekommen hat, zahlt weniger; wer darüber lachen konnte, legt etwas drauf
     z.geld += g.zahlt; this.neu('geld'); z.tische[g.tisch].dreckig = true; g.teller = null; this.neu('tische/' + g.tisch); this.neu('gaeste/' + g.id);
-    this.ereignis('zahlt', { g: g.id, n: g.zahlt }); this.sagt(g, this.wahl(durstig ? (REGEL.wein ? D.WEINSAGT : trank().sagt).durstig : D.ABSCHIED[g.note >= 7 ? 'gut' : g.note >= 4 ? 'mittel' : 'schlecht']));
+    this.ereignis('zahlt', { g: g.id, n: g.zahlt, ...trinkgeld(g) }); this.sagt(g, this.wahl(durstig ? (REGEL.wein ? D.WEINSAGT : trank().sagt).durstig : D.ABSCHIED[g.note >= 7 ? 'gut' : g.note >= 4 ? 'mittel' : 'schlecht']));
     const andere = Object.values(z.gaeste).some((x) => ['zurKueche', 'inKueche', 'getragen'].includes(x.zustand)), reif = REGEL.kontrolle && z.t > this.plan.kontrolle && !andere;
     // In die Küche will am liebsten jemand, wenn es dort gerade peinlich aussieht: Vom Zahlen bis zur Tür bleibt Zeit zum Aufräumen
     const chaos = this.unordnung().length, lust = (g.kritiker ? 1 : !this.kontrollen && z.t > 230 ? 1 : g.note >= 8.5 ? 0.35 : g.note < 4 ? 0.6 : 0.2) + chaos * 0.4;

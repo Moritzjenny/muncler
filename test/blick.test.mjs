@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { LEITER, FINALE, regeln } from '../src/gemeinsam/orte/index.js';
 import { amOrt, PLAN, RAUM, STATIONEN, freihalten } from '../src/gemeinsam/grundriss.js';
-import { aktionen, abstand, bestesZiel, steht, REICHWEITE, ANGESCHAUT } from '../src/gemeinsam/aktionen.js';
+import { aktionen, abstand, bestesZiel, steht, warumNicht, REICHWEITE, ANGESCHAUT } from '../src/gemeinsam/aktionen.js';
 import { vorbei, stationKoerper, wagenKoerper, muehlenplatz, AUGE } from '../src/gemeinsam/blick.js';
 import { muehleDa } from '../src/gemeinsam/muehle.js';
+import { NEIN } from '../src/gemeinsam/daten.js';
 import { neuesStueck } from '../src/gemeinsam/form.js';
 import { teller } from './hilfe/teller.mjs';
 
@@ -65,6 +66,14 @@ test('Solange einer schwankt, gehört die Taste dem Preis: nicht dem Tellerstape
 });
 test('Was man genau anschaut, darf etwas weiter weg sein. Alles andere nicht', () => {
   const x = kueche({ ort: 'huette' }), { z, s } = x, id = 'spuele', q = STATIONEN[id]; z.boden = {}; s.hand = { art: 'teller', teile: [], sauce: [], gruen: [], dreckig: true, anzahl: 1 }; Object.assign(s, { raum: 'k', x: q.x - 1.65, z: q.z + 0.15 }); const d = abstand(z, s, id); assert.ok(d > REICHWEITE && d < ANGESCHAUT, 'Abstand ' + d); assert.equal(bestesZiel(z, schau(s, auf(id)), true)?.id, id); s.w += 0.5; assert.notEqual(bestesZiel(z, s, true)?.id, id); x.k.befehl('p0', { t: 'tun', z: id, a: aktionen(z, s, id)[0].a }); assert.equal(s.hand, null, 'und der Server lässt es gelten');
+});
+test('E, und nichts geschieht: Ein kurzer Satz sagt, warum. Ein Kollege steht schon dran, die Hände sind voll, da ist nichts zum Flambieren', () => {
+  const x = kueche({ n: 2, geraete: ['brenner'] }), { k, z, s, o } = x; z.boden = {}; k.plan.gast = 1e9; /** Vor die Station, irgendwo, wo Platz ist, und hinschauen */
+  const vor = (id, wer = s, ab = 0) => { const q = STATIONEN[id]; for (let w = ab; w < ab + 6.3; w += 0.2) for (const d of [0.7, 0.85, 1]) { const p = { x: q.x + Math.sin(w) * d, z: q.z + Math.cos(w) * d }, f = freihalten(q.raum, { ...p }, 0.27); if (Math.hypot(f.x - p.x, f.z - p.z) < 0.03) return schau(Object.assign(wer, { raum: q.raum, ...p }), auf(id)); } assert.fail('kein Platz vor ' + id); };
+  const brett = PLAN.BRETTER[0], kiste = Object.keys(STATIONEN).find((id) => STATIONEN[id].art === 'vorrat'), pfanne = PLAN.PFANNEN[0];
+  z.gef[brett].teile = [neuesStueck(1, 'kartoffel', 0)]; vor(brett, o); k.befehl('p1', { t: 'mini', an: true, z: brett }); assert.equal(o.mini, brett); s.hand = null; vor(brett, s, 0.6); assert.equal(warumNicht(z, s), `Koch1 ${NEIN.dran.brett}`); k.befehl('p1', { t: 'mini', an: false }); assert.equal(warumNicht(z, s), null, 'jetzt ist es frei');
+  s.hand = { art: 'mopp' }; vor(kiste); assert.equal(warumNicht(z, s), NEIN.haende); s.hand = null; assert.equal(warumNicht(z, s), null, 'mit leeren Händen geht es ja'); s.hand = { art: 'mopp' }; s.w += Math.PI; assert.equal(warumNicht(z, s), null, 'wer nichts anschaut, hat nur so gedrückt');
+  s.hand = { art: 'brenner' }; vor(PLAN.PASS[0]); assert.equal(warumNicht(z, s), NEIN.leer); s.hand = { art: 'mopp' }; z.gef[pfanne].feuer = 1; vor(pfanne); assert.equal(warumNicht(z, s), NEIN.feuer);
 });
 test('vorbei: genau darauf ist unter null, daneben wächst es, in der Höhe langsamer als zur Seite', () => {
   const k = { x: 0, z: 1, r: 0.2, von: 0.75, bis: 0.95 }, s = { x: 0, z: 0, w: 0 }, n = Math.atan2(0.85 - AUGE, 1); assert.ok(vorbei({ ...s, n }, k).w < -0.9); assert.ok(vorbei({ ...s, w: 0.15, n }, k).w < 0); const seit = vorbei({ ...s, w: 0.6, n }, k), hoch = vorbei({ ...s, n: n + 0.6 }, k); assert.ok(seit.w > hoch.w && hoch.w > 0); assert.ok(vorbei({ ...s, w: Math.PI, n }, k).seit > 2); assert.ok(vorbei({ ...s, w: 0 }, k).w < 0, 'wie hoch er schaut, weiss man nicht immer');

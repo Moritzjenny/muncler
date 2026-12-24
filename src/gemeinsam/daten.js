@@ -116,6 +116,8 @@ export const FEILSCHEN = {
   panik: 2, duenner: 0.85, genug: 3, satt: 0.16, vergessen: 0.2, schluss: 30, hasenfuss: 0.6, nerven: [0.8, 1.3], mut: { kritiker: 1.7, chauffeur: 1.25, mantelmutter: 0.85, reisende: 1.8, gemeinderat: 1.4, abwart: 1.4, schwinger: 0.7, baron: 0.8, diva: 0.9 },
   wucht: [14, 85], still: [0.35, 1.25], theater: 0.85, rutscht: [0.7, 4.2], weit: [1.3, 3.6], kegel: [0.95, 1.6], kegelZahl: [1, 7], schau: [9, 22],      // je teurer der Teller (von … bis Franken), desto länger die Stille, desto weiter fliegt er und desto mehr reisst er mit. theater: Fällt er nicht einfach um, sondern wie ein Baum, ein Ballon oder eine Diva (feilschen.js: sturzart), braucht das wenigstens so lange. schau: So viele Sekunden Geduld bekommt zurück, wer zusieht
   stein: ['gemeinderat', 'abwart', 'chauffeur', 'uhrmacher', 'reisende', 'kapitaen', 'krokant', 'bauer', 'bergretter', 'zeichner', 'hausdienst', 'tubist', 'jasser', 'camper', 'kritiker', 'gondelfrau'], mimose: ['mantelmutter', 'baron', 'diva', 'madame', 'graefin', 'losfee', 'floristin', 'skifahrer', 'schriftstellerin', 'studentin', 'stammkundin', 'busfahrerin', 'langlaeuferin'], stand: 1.15,      // wem man nichts ansieht, und wer schon beim ersten Mal stirbt: Beide halten etwas mehr aus, als man meint
+  // kette: was dasteht, wenn einer den Nächsten mitreisst (zwei, drei, viele, die ganze Polonaise), der Reihe nach
+  kette: [['Doppelt!', 'Im Duett!', 'Zwei zum Preis von einem!', 'Und gleich noch jemand!'], ['Drei auf einen Streich!', 'Das Trio liegt!', 'Umfallen im Dreivierteltakt!'], ['Alle neune!', 'Abgeräumt!', 'Kettenreaktion!'], ['Die ganze Polonaise!']],
   kinder: ['kind', 'ballonkind', 'schlittelkind'], taschengeld: 2, wecken: 'Mit Sauce wecken',
   sagt: [
     ['{n} Franken? Na gut.', '{n}. Soso.', 'Vorhin stand da noch etwas anderes.', 'Feiertagszuschlag, nehme ich an.', '{n}? Der Zettel ist ja noch feucht.', 'Aha. Mit Aussicht, vermutlich.', '{n}. Man gönnt sich ja sonst alles.', 'Ist das mit oder ohne Teller?', '{n}? Das war bestimmt die Inflation.'],
@@ -246,7 +248,7 @@ export const HAUBE = {
 // schaut: Alle so viele Sekunden sieht der Gast nach, ob darunter etwas zum Vorschein kommt (moment) oder ob das, wonach er eben fragt, gerade verschwunden ist (weg), seife: So viel später schmeckt er es
 export const LOESCHER = {
   weit: 3.4, winkel: 20, rand: 0.18, steil: 1.7, amBoden: 0.7, gilt: 0.45, trifft: 0.25, rueck: 0.4, schub: 1.1, tank: 6, fuellt: 12, pfff: 1.4, bart: 28, steht: 2, wehrt: 1.4, kurz: 0.36, sieht: { harmlos: 0.9, sonst: [1.65, 1.95] }, abschlag: 0.45, gefasst: 0.6, kippt: 0.32, nochmal: 0.9,
-  teller: { voll: 1.8, faellt: 16, klecks: [0.3, 0.8], mal: 1.15, name: 'Schaum', schaut: 0.4, seife: 1.6 },
+  teller: { voll: 1.8, faellt: 16, wischt: 4, klecks: [0.3, 0.8], mal: 1.15, name: 'Schaum', schaut: 0.4, seife: 1.6 },
   knopf: 'Schaum marsch! (halten)', ungelesen: 'ungelesen', ecke: ['Gleich sieht {name} den Preis', '{name} nimmt es gefasst'], tipp: 'Er sieht den Preis nicht: Jetzt «Teurer!»', stellt: 'Löscher hier abstellen', nimmt: 'Feuerlöscher nehmen', karte: ['Schaum marsch!', 'Wer Schaum im Gesicht hat, sieht weder Teller noch Preis.'],
   leer: ['Pfff.', 'Mehr ist nicht drin.', 'Der ist leer. Wie ich.', 'Das war sein letzter Schnauf.'],
   // Was ein Gast sagt, wenn er nichts mehr sieht: SCHAUMGAST, und dazu, was ihm nur an diesem Ort einfällt oder nur einem wie ihm. frage: Er wollte eben noch etwas wissen
@@ -261,7 +263,7 @@ export const LOESCHER = {
   traeumt: 'Nur ein böser Traum …', traum: ['Ich habe geträumt, es koste {n} Franken.', 'Im Traum kostete es {n} Franken. Haha.', 'Ich hatte einen furchtbaren Traum. Darin kam ein Preis vor.'],
   sahne: ['Oh. Sahne.', 'Das wäre doch nicht nötig gewesen.', 'Ist der Schaum inbegriffen?'], moment: ['Moment.', 'Halt.', 'Moment mal.'], weg: ['… Welche Stellen?', 'Eben war da noch etwas.', 'Habe ich mir wohl eingebildet.'], seifeSagt: ['Schmeckt nach Seife. Sehr modern.', 'Im Abgang etwas Notausgang.', 'Es schäumt beim Kauen. Interessant.'],
   // Schlagzeile, wenn so viele Gäste gleichzeitig einen Bart hatten. T: { n, koch }
-  zeileAb: 3, zeilen: [(T) => `Brandschutz geht vor: ${T.n} Gäste gleichzeitig mit Vollbart.`, (T) => `«Ist das Sahne?» ${T.n} Gäste mit weissen Bärten, gebrannt hat es nirgends.`, (T) => `${T.koch} schäumt: ${T.n} Gäste sahen nichts und zahlten trotzdem.`],
+  zeileAb: 3, zeilen: [(T) => `Brandschutz geht vor: ${T.n} Gäste gleichzeitig mit Vollbart.`, (T) => `«Ist das Sahne?» ${T.n} Gäste mit weissen Bärten, gebrannt hat es ${T.brand ? 'woanders' : 'nirgends'}.`, (T) => `${T.koch} schäumt: ${T.n} Gäste sahen nichts und zahlten trotzdem.`],
 };
 
 // ---------- Kochen ----------

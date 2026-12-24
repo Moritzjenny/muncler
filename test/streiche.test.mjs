@@ -97,6 +97,12 @@ test('Streich: einschäumen, mit Pause dazwischen und nur aus der Nähe', () => 
   k.befehl('a', { t: 'plagen', wen: 'b' }); assert.equal(e('streich').length, 1, 'nicht im Dauerfeuer'); lauf(k, 1.5); hin(b, 2.2, 3.2); hin(a, 2.2, 1.2); k.befehl('a', { t: 'plagen', wen: 'b' }); assert.equal(e('streich').length, 1, 'zu weit weg'); assert.equal(plagbar(z, a), null);
   k.befehl('a', { t: 'plagen', wen: 'a' }); k.befehl('a', { t: 'plagen' }); for (const x of ['__proto__', 'constructor', 'toString', 7, null, {}]) { assert.doesNotThrow(() => k.befehl('a', { t: 'plagen', wen: x })); assert.doesNotThrow(() => k.befehl('a', { t: 'plagen', gast: x })); } assert.equal(e('streich').length, 1);
 });
+test('Streich: Mit langem Werkzeug reicht man weiter. Was der Knopf anbietet, nimmt die Küche auch an, und weiter weg geht es nicht', () => {
+  for (const art of ['loescher', 'mopp', 'muehle', 'brenner', 'wein']) {
+    const { k, z, a, b } = kueche(), weit = STREICHE[art].weit || STREICH.weit - 0.1; if (art === 'brenner') { z.dabei = ['brenner']; } hin(b, 0.3, 1.9); a.hand = art === 'wein' ? flasche() : { art };
+    hin(a, 0.3, 1.9 - weit + 0.03); assert.equal(plagbar(z, a, true)?.wen, 'b', art); hin(a, 0.3, 1.9 - weit - 0.35); assert.notEqual(plagbar(z, a, true)?.wen, 'b', art + ': zu weit'); k.befehl('a', { t: 'plagen', wen: 'b' }); assert.equal(k.werke.a?.geplagt, undefined, art);
+  }
+});
 test('Streich: Füsse wegwischen, Wein einflössen', () => {
   const { k, z, a, b, e } = kueche(); hin(a, 2.2, 1.6); hin(b, 2.2, 2.3); a.hand = { art: 'mopp' }; b.hand = { art: 'teller', teile: [], sauce: [], salz: 0, gruen: [] }; assert.equal(plagbar(z, a).text, 'die Füsse wegwischen');
   k.befehl('a', { t: 'plagen', wen: 'b' }); assert.ok(b.liegt > 0); assert.equal(b.hand, null); assert.ok(Object.values(z.boden).some((x) => x.ding.art === 'scherben'), 'der Teller ist hin'); assert.equal(plagbar(z, a), null, 'wer liegt, dem wischt man nichts mehr weg');

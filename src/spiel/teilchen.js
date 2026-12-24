@@ -3,9 +3,13 @@ import { InstancedMesh, IcosahedronGeometry, MeshLambertMaterial, MeshBasicMater
 const hilf = new Object3D(), weiss = new Color();
 const Z = (a, b) => a + Math.random() * (b - a);
 
+let versatz = null;
+/** Was ab jetzt entsteht, kommt um d verschoben (a: 'x' oder 'z'): Aus dem Gästebereich sieht man die Küche durch die Durchreiche (welt.js). Ohne d: wieder dort, wo es steht */
+export const versetze = (a, d) => { versatz = d ? { a, d } : null; };
+
 class Topf extends InstancedMesh {
   constructor(stoff, n) { super(new IcosahedronGeometry(1, 1), stoff, n); this.l = []; this.n = n; this.count = 0; this.frustumCulled = false; this.instanceMatrix.setUsage(DynamicDrawUsage); for (let i = 0; i < n; i++) this.setColorAt(i, weiss); }
-  dazu(t) { if (this.l.length >= this.n) this.l.shift(); t.alt = 0; t.dreh = Math.random() * 6; this.l.push(t); }
+  dazu(t) { if (versatz) t[versatz.a] += versatz.d; if (this.l.length >= this.n) this.l.shift(); t.alt = 0; t.dreh = Math.random() * 6; this.l.push(t); }
   schritt(dt, auge) {
     let j = 0; this.l = this.l.filter((t) => (t.alt += dt) < t.zeit);
     for (const t of this.l) {

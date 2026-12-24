@@ -230,11 +230,11 @@ export function schaumMakel(k, g, t, dunkel) {
   if (!(t.schaum > 0)) return; k.schaeumt = true; Object.assign(vorEinem(k, g), { dunkel: !!dunkel, ab: z.t + T.schaut });
   if (t.schaum >= T.klecks[0] && t.schaum <= T.klecks[1] && !g.makel.some((m) => m.art === 'schaum')) { t.espuma = true; if (!blind && !g.makel.some((m) => m.sichtbar && !m.verziehen)) k.sagt(g, k.wahl(L.sahne), 2.4); }
 }
-/** Der Schaum fällt zusammen, überall gleich schnell. Wer einen Teller anrichtet, wischt ihn weg, und wer davon isst, schmeckt es */
+/** Der Schaum fällt zusammen, überall gleich schnell. Wer einen Teller anrichtet, wischt ihn weg (das dauert einen Augenblick, und so lange sieht er nichts vom Teller), und wer davon isst, schmeckt es */
 function faellt(k, dt) {
   const z = k.z, T = zahlen(z).teller, takt = k.uhr - k.schaumTakt > 0.35; let n = 0; if (takt) k.schaumTakt = k.uhr;
   for (const o of alleTeller(k)) {
-    const t = o.teller; if (!(t.schaum > 0)) continue; n++; t.schaum = o.wer ? 0 : R4(Math.max(0, t.schaum - dt / T.faellt)); if (!t.schaum) delete t.schaum; if (o.neu && (takt || !t.schaum)) nurDas(k, o.neu, o.dann + '/schaum');
+    const t = o.teller; if (!(t.schaum > 0)) continue; n++; t.schaum = R4(Math.max(0, t.schaum - dt / (o.wer ? T.wischt : T.faellt))); if (!t.schaum) delete t.schaum; if (o.neu && (takt || !t.schaum)) nurDas(k, o.neu, o.dann + '/schaum');
     if (o.gast?.zustand === 'isst' && t.schaum > 0.05 && k.seife[o.gast.id] !== 0) { const ab = (k.seife[o.gast.id] ||= z.t + T.seife); if (z.t >= ab) { k.seife[o.gast.id] = 0; k.sagt(o.gast, k.wahl(zahlen(z).seifeSagt), 3); } }
   }
   k.schaeumt = n > 0;
@@ -276,4 +276,4 @@ export function loescherAufraeumen(k, ende) {
   z.tank = { n: 1, an: 0 }; Object.assign(k, { deckt: {}, seife: {}, schaeumt: false, schaumTakt: 0, krebsNass: 0, baerte: { n: 0, koch: '' } }); k.neu('tank');
 }
 /** Die Schlagzeile, wenn genug Gäste gleichzeitig einen Bart hatten, oder null */
-export function schaumZeile(k) { const L = zahlen(k.z), T = k.baerte; return !(T?.n >= L.zeileAb) || k.r() > 0.7 ? null : k.wahl(L.zeilen)(T); }
+export function schaumZeile(k) { const L = zahlen(k.z), T = k.baerte; return !(T?.n >= L.zeileAb) || k.r() > 0.7 ? null : k.wahl(L.zeilen)({ ...T, brand: k.zahlen.braende }); }

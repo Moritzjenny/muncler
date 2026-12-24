@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kueche } from '../src/gemeinsam/kueche.js';
-import { BRENNER as B, FEILSCHEN as F, GERICHTE, GERAETE, STREICHE } from '../src/gemeinsam/daten.js';
-import { LEITER, FINALE, ORTE, regeln } from '../src/gemeinsam/orte/index.js';
+import { BRENNER as B, FEILSCHEN as F, GERICHTE, GERAETE, STREICHE, STREICH } from '../src/gemeinsam/daten.js';
+import { LEITER, FINALE, ORTE, regeln, datenVon } from '../src/gemeinsam/orte/index.js';
 import { PROBEN } from '../src/gemeinsam/proben/index.js';
 import { amOrt, PLAN, RAUM, STATIONEN, freihalten, vorTuer } from '../src/gemeinsam/grundriss.js';
 import { aktionen, abstand, steht, plagbar, packbar, bestesZiel, REICHWEITE } from '../src/gemeinsam/aktionen.js';
@@ -37,6 +37,15 @@ const wo = ({ z, k }) => [...(z.geraete.brenner ? ['wagen'] : []), ...Object.val
 /** Den ersten Koch anzünden und warten, bis er es merkt */
 const zuendeAn = (x, s = x.s) => { x.k.lunte = 0.01; x.k.hustet = 99; const n = x.e('brand').length; x.k.plan.gast = 1e9; const id = PLAN.PASS.at(-1); x.z.gef[id].teller = teller('portion'); mitBrenner(x); flammen(x, id, 1, () => x.e('brand').length > n); assert.equal(x.e('brand').at(-1).wen, s.id); return s; };
 
+test('Die Flamme vor der Frisur eines Gasts: Er hat etwas dazu zu sagen, sonst geschieht nichts. Gleich noch einmal hört er weg', () => {
+  for (const ort of HIER) {
+    const x = kueche({ ort }), { k, z, s } = x, g = gast(x); s.hand = { art: 'brenner' }; z.geraete.brenner = false;
+    const vor = () => { const L = PLAN.DURCH, st = STATIONEN[g.schiene && !g.sitzt ? g.platz : g.tisch]; if (st && g.raum !== st.raum) { s.raum = st.raum; s.x = st.x - (L.a === 'x' ? L.vor * 0.8 : 0); s.z = st.z - (L.a === 'z' ? L.vor * 0.8 : 0); s.w = Math.atan2(st.x - s.x, st.z - s.z); } else { for (let w = 0; w < 6.3; w += 0.3) { const q = { x: g.x + Math.sin(w) * 1.1, z: g.z + Math.cos(w) * 1.1 }, p = freihalten(g.raum, { ...q }, 0.27); if (Math.hypot(p.x - q.x, p.z - q.z) < 0.03) { Object.assign(s, { raum: g.raum, ...p }); break; } } s.w = Math.atan2(g.x - s.x, g.z - s.z); } }; vor();
+    const sterne = z.sterne, geld = z.geld, p = plagbar(z, s, true); assert.deepEqual([p?.gast, p?.art, p?.name], [g.id, 'warm', g.name], ort); k.befehl('p0', { t: 'plagen', gast: g.id }); assert.equal(x.e('angewaermt').length, 1, ort); assert.ok(datenVon(ort).BRENNER.gast.includes(x.e('sagt').at(-1).text), ort); assert.ok(!g.brennt && !s.brennt); assert.deepEqual([z.sterne, z.geld], [sterne, geld]);
+    laufe(k, STREICH.pause + 0.2); vor(); k.befehl('p0', { t: 'plagen', gast: g.id }); assert.equal(x.e('angewaermt').length, 1, ort + ': gleich noch einmal'); laufe(k, B.gastRuhe); vor(); k.befehl('p0', { t: 'plagen', gast: g.id }); assert.equal(x.e('angewaermt').length, 2, ort + ': später wieder');
+    laufe(k, B.gastRuhe + 0.2); vor(); s.w += Math.PI; assert.equal(plagbar(z, s, true), null, ort); k.befehl('p0', { t: 'plagen', gast: g.id }); assert.equal(x.e('angewaermt').length, 2, ort + ': mit dem Rücken zu ihm');
+  } amOrt(FINALE);
+});
 test('Er hängt am goldenen Wagen, überall, wo man ihn mitnehmen kann, und es gibt genau einen', () => {
   assert.deepEqual(HIER, ['ausfahrt', 'chilbi', 'ochsen', 'huette', FINALE]); assert.ok(GERAETE.brenner.lohnt && GERAETE.brenner.preis === 520 && GERAETE.brenner.macke);
   for (const ort of HIER) {

@@ -130,6 +130,10 @@ test('Gast: sechs Sekunden blind, ein halber Stern, genau einmal. Danach hält e
     laufe(k, 3); const vor = x.e('sagt').length; z.tank.n = 1; davor(x, g); spritz(x, 0.6, { n }); assert.equal(x.e('sagt').length, vor, 'je Gast genau einmal'); assert.equal(k.werke.p0.schaeumt, 1);
   } amOrt(FINALE);
 });
+test('Auch der Teller, an dem gerade jemand anrichtet, bekommt Schaum: Der Strahl geht dorthin, wohin man zielt, und nicht dem Gast darüber ins Gesicht', () => {
+  const x = kueche({ n: 2 }), { k, z, s, o } = x, g = gast(x), id = g.platz, t = teller(g.gericht); delete t.fertig; z.gef[id].teller = t; const n = davor(x, g); Object.assign(o, { raum: 'k', x: s.x - 0.1, z: s.z + 0.75, hand: null }); o.w = Math.atan2(STATIONEN[id].x - o.x, STATIONEN[id].z - o.z); k.befehl('p1', { t: 'mini', an: true, z: id }); assert.equal(z.gef[id].wer, 'p1');
+  spritz(x, 0.6, { n: n.teller }); assert.ok(z.gef[id].teller.schaum > 0, 'auf dem Teller liegt Schaum'); assert.ok(!(g.blind > z.t), 'und nicht in seinem Gesicht'); assert.equal(o.mini, id, 'er richtet weiter an'); laufe(k, L.teller.wischt); assert.ok(!z.gef[id].teller.schaum, 'er hat ihn weggewischt'); spritz(x, 0.6, { n: n.gesicht }); assert.ok(g.blind > z.t, 'wer aufs Gesicht zielt, trifft es'); amOrt(FINALE);
+});
 test('Durch die Durchreiche nur dort, wo sie offen ist', () => {
   const x = kueche(), { k, z, s } = x, g = gast(x); davor(x, g); Object.assign(s, { x: 2.7, z: 2.6 }); { const p = zu(g, s); s.w = Math.atan2(p.x - s.x, p.z - s.z); } g.z = 2.1; { const p = zu(g, s); s.w = Math.atan2(p.x - s.x, p.z - s.z); } spritz(x, 0.6); assert.ok(!(g.blind > z.t), 'neben der Öffnung ist eine Wand'); k.plan.gast = 1e9; amOrt(FINALE);
 });
@@ -271,7 +275,7 @@ test('Vor lauter Schaum kein Essen mehr: «Haben Sie mir eine Wolke serviert?» 
   const x = kueche(), { k } = x, g = gast(x), t = teller(g.gericht); t.schaum = 1; t.teile = t.teile.map((q) => ({ ...q, p: [q.p[0] * 0.8, q.p[1], q.p[2] * 0.8] })); x.s.hand = t; k.servieren(g, x.s); assert.equal(k.fragen.p0.art, 'schaum'); laufe(k, 9, () => !k.fragen.p0); assert.ok(L.harmlos.includes(x.sagt()), 'fällt der Schaum vorher, sieht er es ja: ' + x.sagt()); assert.ok(!g.makel.some((m) => m.art === 'schaum')); amOrt(FINALE);
 });
 test('Wer den Teller noch einmal anrichtet, wischt den Schaum weg. Und auf Mensatablett, leeren Teller und schmutziges Geschirr geht keiner', () => {
-  const x = kueche(), { k, z, s } = x; k.plan.gast = 1e9; const id = PLAN.PASS[0]; z.gef[id].teller = { ...teller('schnipo'), schaum: 0.8 }; k.schaeumt = true; hin(x, id); s.hand = null; k.befehl('p0', { t: 'mini', an: true, z: id }); assert.equal(s.mini, id); laufe(k, 0.1); assert.ok(!z.gef[id].teller.schaum); k.befehl('p0', { t: 'mini', an: false });
+  const x = kueche(), { k, z, s } = x; k.plan.gast = 1e9; const id = PLAN.PASS[0]; z.gef[id].teller = { ...teller('schnipo'), schaum: 0.8 }; k.schaeumt = true; hin(x, id); s.hand = null; k.befehl('p0', { t: 'mini', an: true, z: id }); assert.equal(s.mini, id); laufe(k, 0.8 * L.teller.wischt + 0.1); assert.ok(!z.gef[id].teller.schaum); k.befehl('p0', { t: 'mini', an: false });
   for (const t of [{ art: 'teller', teile: [], sauce: [], gruen: [], salz: 0 }, { ...teller('schnipo'), tablett: true }, { art: 'teller', dreckig: true, anzahl: 1, teile: [], sauce: [] }]) { z.gef[id].teller = t; hin(x, id); s.hand = { art: 'loescher' }; z.tank.n = 1; spritz(x, 0.5); assert.ok(!t.schaum); } amOrt(FINALE);
 });
 test('Beim Essen: «Schmeckt nach Seife. Sehr modern.»', () => { const x = kueche({ ort: 'ochsen' }), { k } = x, g = gast(x), t = teller(g.gericht); t.schaum = 0.75; x.s.hand = t; k.servieren(g, x.s); k.fragen = {}; if (g.feil) { g.feil.frage = false; g.feil.dauer = 0.4; } laufe(k, 8, () => L.seifeSagt.includes(x.sagt())); assert.ok(L.seifeSagt.includes(x.sagt()), x.sagt()); amOrt(FINALE); });

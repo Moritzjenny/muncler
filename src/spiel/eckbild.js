@@ -23,7 +23,7 @@ export class Eckbild {
   /** Dasselbe für einen Koch, dem die Mütze brennt (brennerbild.js ruft es in jedem Bild, solange es etwas zu sehen gibt). Die Kamera läuft mit ihm mit, auch durch die Schwingtür. Was ein Gast tut, geht vor */
   koch(id, raum, text) {
     const w = this.welt, f = w.figuren.get(id), e = this.an, fern = raum !== w.raum ? raum : null; if (!f || w.titel || w.guete.schlicht || w.fremdSicht || (e && e.koch !== id)) return;
-    if ((fern && f.visible) || this.gesehen(id, f) || (!e && w.kundschaft?.neu?.isConnected)) { if (e?.fern) this.weg(); return; }      // da ist er ja. Und wo gerade ein Bild hereinfliegt (kundschaft.js), kommt nichts darüber
+    if ((fern ? (w.hinein ? w.durchsLoch(f, e ? 0.2 : 0) : f.visible) : this.gesehen(id, f)) || (!e && w.kundschaft?.neu?.isConnected)) { if (e?.fern) this.weg(); return; }      // da ist er ja. Und wo gerade ein Bild hereinfliegt (kundschaft.js), kommt nichts darüber
     if (!e) { this.an = { g: id, koch: id, seit: w.zeit, bis: 0, u: 0, fern, w: null, um: 0, weit: 0 }; this.kamera.fov = 50; this.kamera.updateProjectionMatrix(); } if (!e || this.schrift.textContent !== text) { if (e) this.kasten.style.transform = ''; this.rahmen(text); } this.an.fern = fern; this.an.bis = w.zeit + 0.35;
   }
   ereignis(m, stand) {
@@ -75,8 +75,8 @@ export class Eckbild {
   malen(kamera, fern, x, y, b, h) {
     const w = this.welt, r = w.r, S = w.szene, alt = w.raum, M = this.merke; M.length = 0;
     const D = this.versatz('s') !== null ? PLAN.DURCH : null, G = w.raeume.s, K = w.raeume.k; if (D) { G.position[D.a] = D.d; G.visible = true; K.visible = false; for (const c of S.children) if (c.imEck && !c.visible) { M.push(c); c.visible = true; } }
-    if (fern) { for (const c of S.children) if (!c.isLight) { const soll = c === w.raeume[fern] || !!c.imEck; if (c.visible !== soll) { M.push(c); c.visible = soll; } } w.raum = fern; w.licht(); }
+    const hinein = fern && w.hinein; if (hinein) w.hineinAn(false); if (fern) { for (const c of S.children) if (!c.isLight) { const soll = c === w.raeume[fern] || !!c.imEck; if (c.visible !== soll) { M.push(c); c.visible = soll; } } w.raum = fern; w.licht(); }
     const schatten = r.shadowMap.autoUpdate, pfeil = w.pfeil.visible, ring = w.ring.visible; r.shadowMap.autoUpdate = false; w.pfeil.visible = w.ring.visible = false; r.setScissorTest(true); r.setScissor(x, w.h - y - h, b, h); r.setViewport(x, w.h - y - h, b, h); r.render(S, kamera);
-    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; if (D) { G.position[D.a] = 0; G.visible = false; K.visible = true; } w.pfeil.visible = pfeil; w.ring.visible = ring; for (const c of M) c.visible = !c.visible; if (fern) { w.raum = alt; w.licht(); }
+    r.setScissorTest(false); r.setViewport(0, 0, w.b, w.h); r.shadowMap.autoUpdate = schatten; if (D) { G.position[D.a] = 0; G.visible = false; K.visible = true; } w.pfeil.visible = pfeil; w.ring.visible = ring; for (const c of M) c.visible = !c.visible; if (fern) { w.raum = alt; if (hinein) w.hineinAn(); w.licht(); }
   }
 }
