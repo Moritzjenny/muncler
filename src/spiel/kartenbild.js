@@ -129,7 +129,7 @@ export class Kartenbild {
   }
   /** Knurps: ein Stück fehlt */
   zubeissen(k, f) {
-    k.biss.zu = true; k.n = Math.min(3, k.biss.n); if (k.m) k.m.geometry = form(k.n); if (!f.visible) return; const T = this.welt.teilchen; f.kopf.localToWorld(v.set(0, 0.075, 0.27)); T.spritzer(v.x, v.y, v.z, 0xfdf5e8, k.biss.letzter ? 16 : 8, 0.55); T.spritzer(v.x, v.y, v.z, 0xe0a13a, 4, 0.5); this.draht?.ton.klang(k.biss.letzter ? 'happ' : 'papier', 0.9); setTimeout(() => this.draht?.ton.klang('knabber', 0.5), 260);
+    k.biss.zu = true; k.n = Math.min(3, k.biss.n); if (k.m) k.m.geometry = form(k.n); if (!f.visible) return; const T = this.welt.teilchen; f.kopf.localToWorld(v.set(0, 0.075, 0.27)); T.spritzer(v.x, v.y, v.z, 0xfdf5e9, k.biss.letzter ? 16 : 8, 0.55); T.spritzer(v.x, v.y, v.z, 0xe0a13a, 4, 0.5); this.draht?.ton.klang(k.biss.letzter ? 'happ' : 'papier', 0.9); setTimeout(() => this.draht?.ton.klang('knabber', 0.5), 260);
   }
   /** Weg damit: über die Schulter, oder sie fällt ihm aus der Hand */
   wirft(k, f, schulter) {

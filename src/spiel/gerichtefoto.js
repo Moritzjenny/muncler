@@ -9,7 +9,7 @@ const FOTOS = {
   tatar: '/gerichte/tatar.webp', frites: '/gerichte/frites.webp', suppe: '/gerichte/suppe.webp', carpaccio: '/gerichte/carpaccio.webp', irgendetwas: '/gerichte/irgendetwas.webp',
 };
 /** Der Grund, auf dem alle Fotos stehen */
-export const GRUND = '#fdf5e8';
+export const GRUND = '#fdf5e9';
 /** Die Adresse des Fotos zu einem Gericht. null: Davon gibt es keines (die Gerichte der Versuche) */
 export const gerichtFoto = (id) => FOTOS[id] || null;
 const geladen = new Map();
