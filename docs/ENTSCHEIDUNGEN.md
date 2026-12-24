@@ -550,6 +550,20 @@ Was macht das zwanzigste Schnitzel lustig? Dieselbe Frage wie beim Schneiden, je
 | Von draussen sieht man wirklich in die Küche hinein | vorher stand hinter der Durchreiche eine gemalte, leere Küche. Wer draussen steht, will sehen, was er angerichtet hat. Es kostet kein einziges langsames Bild, nachgemessen an allen vier Orten mit offener Durchreiche |
 | In der Zeitung stehen Titel, teuerster Teller und Fotos oben, die Zahlen unten | über die Titel lacht man zusammen, und niemand schiebt hinunter, wenn er nicht weiss, dass dort noch etwas kommt |
 
+## Wienerli, der Dackel (Version 29)
+
+| Entscheidung | Warum |
+|---|---|
+| Ein Schild, auf dem steht, was man nicht tun soll, und ein Hund, der einen anschaut | niemand muss erklären, worum es geht. Der Witz steht am Hals, und jeder macht ihn selbst |
+| Jeder Bissen macht ihn sichtbar länger, und erst, wenn die Beule hinten angekommen ist | man sieht seinem eigenen Leichtsinn beim Wandern zu. Alle im Raum sehen dasselbe |
+| Er nimmt nie jemandem etwas weg und kostet nichts | sobald er stiehlt, ist er ein Gegner, den man verscheucht. So ist man selbst schuld |
+| Kein Zähler, keine Aufgabe, keine Belohnung ausser dem Trinkgeld am Schluss, und das ist klein | sobald es sich lohnt, wird aus dem Unfug eine Pflicht |
+| Niemand weiss, wann es ihm zu viel wird. Man hört es nur knurren | der Preis steigt vor aller Augen, und keine Zündschnur ist zweimal gleich lang |
+| Wer ihn gefüttert hat, bekommt es zurück, und der Kollege hinten fliegt mit | beide haben etwas davon, und beide sehen es im selben Augenblick |
+| Er kommt nur jede zweite oder dritte Schicht | ein Besuch, auf den man sich freut, und kein Möbelstück. Wer ihn jederzeit sehen will, hat Versuch 5 |
+| Er hält niemanden auf: Man steigt einfach über ihn hinweg | zehn Meter Hund in einer kleinen Küche wären sonst nach einer Minute lästig |
+| Gestrichen: Er stiehlt aus der Hand, man stolpert über ihn und verliert den Teller | das trifft einen, ohne dass man etwas dafür kann. Das ist nicht lustig, das ist Pech |
+
 ## Die Lagerhalle (Version 17)
 
 Konzept in `docs/LAGERHALLE.md`, nach Moritz' Idee und der Vorlage des zweiten Agenten.

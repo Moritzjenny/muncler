@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 28.
+Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 29.
 
 | Teil | Stand |
 |---|---|
@@ -13,12 +13,13 @@ Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 28.
 | **Feilschen, Hummer und Trüffel** (Version 20): Jeder Teller wird am Tresen teurer, bis der Gast umfällt; dazu der Verpächter, der mit eurem Geld essen kommt | fertig, von Moritz noch nicht gespielt |
 | **Anzahlungen** (Version 20): Jeder Ort kostet Geld aus der Kasse | fertig, von Moritz noch nicht gespielt |
 | **Lagerhalle** (Version 17): Lobby zum Herumlaufen, sieben Küchengeräte kaufen, drei mitnehmen, Einsatztafel | fertig, von Moritz noch nicht gespielt |
-| **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19), Versuch 3 «Halten Sie mal!» und Versuch 4 «Das war nur der Zug» (Version 21) | spielbar, von Moritz noch nicht gespielt |
+| **Versuchsküche** (Version 18): kleine Versuche an der Einsatztafel. Versuch 1 «Schwamm drüber», Versuch 2 «Das Wanderschnitzel» (Version 19), Versuch 3 «Halten Sie mal!» und Versuch 4 «Das war nur der Zug» (Version 21), Versuch 5 «Bitte nicht füttern!» (Version 29) | spielbar, von Moritz noch nicht gespielt |
 | **Gekocht wird von Hand** (Version 22): alle Minispiele, immer. Abgekürzt sind nur die Wege | fertig |
 | **Flambierbrenner, Pfeffermühle und Silberhaube** (Version 23): drei neue Geräte, die Teller teurer machen, bis etwas schiefgeht | fertig, von Moritz noch nicht gespielt |
 | **Die ersten Minuten, der Schluss, der Feuerlöscher und sieben Arten umzufallen** (Version 24) | fertig, von Moritz noch nicht gespielt |
 | **Hochwerfen und in der Luft schneiden** (Version 25), **«Hepp!»**: einander zuwerfen (Version 26), **«Gruss aus der Küche»**: der Dunstabzug (Version 27) | fertig, von Moritz noch nicht gespielt |
 | **Essensschlacht** (Version 28): Was man einem Gast ins Gesicht wirft, kommt zurück. Dazu gehört die Taste jetzt dem, was unter dem Fadenkreuz liegt | fertig, von Moritz noch nicht gespielt |
+| **Wienerli, der Dackel** (Version 29): Jeder Bissen macht ihn länger, bis alles wieder herauskommt | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -28,6 +29,19 @@ Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 28.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 29 (24.12.2026)
+
+Regeln: `docs/SPIELREGELN.md` («Wienerli, der Dackel»), warum so: `docs/ENTSCHEIDUNGEN.md` («Wienerli, der Dackel»).
+
+- [x] **Wienerli:** Frau Tüpfli lässt ihren Dackel da. Auf dem Schild steht «Bitte nicht FÜTTERN!». Mit jedem Bissen wird er länger, kommt höher hinauf, und irgendwann kommt alles wieder heraus
+- [x] Füttern mit `E`, zuwerfen, am Schneidebrett ein Stück hinschieben; hinten festhalten und mitfahren (`Q`)
+- [x] Er ist an sechs Orten zu Besuch (nicht an der Hochzeit und nicht im Zug), das erste Mal in der zweiten Schicht. **Versuch 5 «Bitte nicht füttern!»:** eine Schicht, in der er immer da ist
+- [x] Neue Klänge: bellen, winseln, schnuppern, schmatzen, knurrender Bauch, Rülpser in jeder Länge
+- [x] **Die Küche ist wieder da:** Wer zuerst eine Weile im Menü blieb oder eine Schicht im Gästebereich beendete, stand beim nächsten Mal in einer leeren blauen Küche. Schon in der Nacht für Version 28 nachgereicht, mit Prüfung im Browser
+- [x] Klebt einem Essen vor den Augen, stockt das Bild nicht mehr (24 ms weniger im Augenblick des Treffers)
+- [x] Trug man etwas, das es am Ort nicht gibt (nach einem Rülpser zum Beispiel), brach der goldene Pfeil ab
+- Geprüft: 23 eigene Prüfungen, ganze Schichten mit zwei Blechköchen an allen sechs Orten, kein Bild über 30 ms, wenn er kommt, frisst und rülpst
 
 ## Neu in Version 28 (24.12.2026)
 

@@ -113,6 +113,15 @@ beim zweiten Spielen jemand «Nicht den Zug!» ruft. Nein, wenn die Karten still
 - Durchgerechnet mit Blechköchen (je 30 bis 40 Runden): Anfänger bedienen allein 53 und zu zweit 78 Gäste, Könner 121 und 168. Am meisten schaffen zwei, die nur
   Unfug machen (216), liegen dafür aber ein Viertel der Zeit am Boden. Ob es lustig ist, sagt das nicht.
 
+## Versuch 5: Bitte nicht füttern!
+
+**Ein Dackel auf Diät und eine Küche voller Kartoffeln.**
+Die Fragen: Wie lange hält man es aus, ihm nichts zu geben? Und lachen beide, wenn alles wieder herauskommt?
+
+- Eine gewöhnliche Schicht an der Raststätte, mit allem, was im Hauptspiel gilt. Der einzige Unterschied: Wienerli kommt immer, und gleich nach drei Sekunden. Im Hauptspiel ist er nur jede zweite oder dritte Schicht da.
+- Was er kann, steht in `docs/SPIELREGELN.md` («Wienerli, der Dackel»). Anders als die andern vier Versuche ist er schon Teil des Hauptspiels (`wieImSpiel`). Er steht hier, damit man nicht auf ihn warten muss.
+- Zum Ausprobieren: ihm eine ganze Kartoffel geben (`E`), am Schneidebrett Stücke hinschieben (rechte Maustaste), hinten festhalten (`Q`), während der Kollege mit einer Wurst vorausläuft, und warten, bis der Bauch knurrt.
+
 ## Einen Versuch bauen
 
 1. `src/gemeinsam/proben/<name>.js`: `versuch(ORT, { id: 'probe-<name>', name, art, kurz, ankunft, speisen, haken, regeln, daten })`. `haken` lenkt einzelne
