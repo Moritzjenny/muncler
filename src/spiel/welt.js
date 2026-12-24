@@ -156,7 +156,8 @@ export class Welt {
    *  Ihre Wände bleiben dabei weg (Ebene 1 zeichnet niemand), und was es auf beiden Seiten gibt, ebenso (nurHier: der Teller am Pass, die Schwingtür). soll: false für das kleine Bild unter der Uhr, das die Küche selbst zeigt (eckbild.js) */
   hineinAn(soll = true) {
     const D = PLAN.DURCH, K = this.raeume.k, an = soll && !!D && !PLAN.HALLE && this.raum === 's' && (this.ichSicht || !!this.fremd) && !this.istTitel, war = this.hinein; this.hinein = an; if (!an && !war) return;
-    K.visible = an || this.raum === 'k'; K.position.set(0, 0, 0); if (an) K.position[D.a] = -D.d; if (this.nurHier) this.nurHier.visible = !an; const B = this.bauten[this.ort] || {}; for (const m of [B.k, B.ichk]) if (m) for (const x of [m, ...m.userData.dazu]) x.traverse((y) => y.layers.set(an ? 1 : 0));
+    K.visible = an || this.raum === 'k'; K.position.set(0, 0, 0); if (an) K.position[D.a] = -D.d; if (this.nurHier) this.nurHier.visible = !an; const B = this.bauten[this.ort] || {}, weg = an ? [B.k, B.ichk].filter(Boolean) : [], ebene = (m, n) => { for (const x of [m, ...m.userData.dazu]) x.traverse((y) => y.layers.set(n)); };
+    for (const m of this.ausgeblendet || []) if (!weg.includes(m)) ebene(m, 0); for (const m of weg) ebene(m, 1); this.ausgeblendet = weg;      // Sie werden dort wieder gezeigt, wo sie ausgeblendet wurden: Inzwischen kann die Bühne an einem andern Ort stehen, und dann fehlte beim nächsten Besuch die ganze Küche
   }
   /** Sieht man diesen Kollegen von draussen durch die Öffnung? rand: so weit vom Rahmen weg. Zeigt ihn gerade das kleine Bild, steht er nicht verschoben (imEck) */
   durchsLoch(f, rand = 0) {

@@ -61,6 +61,8 @@ async function seite(browser, name, adresse, mehr = {}) {
 const imAbend = (p) => bis(p.waitForFunction(() => globalThis.M?.stand?.z?.phase === 'abend' && M.stand.selbst && M.welt.planOrt === M.stand.z.ort, null, { timeout: 60000 }), 'Der Abend beginnt nicht');
 const halle = (p) => bis(inDerHalle(p, 60000), 'Die Lagerhalle erscheint nicht');
 const lage = (p) => p.evaluate(() => ({ t: M.stand.z.t, bilder: M.welt.r.info.render.frame, ich: M.stand.selbst.id, ort: M.stand.z.ort, bild: M.welt.planOrt }));
+/** Ist der Raum, in dem man steht, ganz zu sehen? Von draussen durch die Durchreiche gesehen wird die gebackene Küche ausgeblendet (hineinAn in welt.js), und das darf nirgends hängen bleiben */
+const raumDa = (p) => p.evaluate(() => { const w = M.welt, B = w.bauten[w.ort] || {}, r = w.raum; return !!w.raeume[r].visible && [B[r], B['ich' + r]].every((m) => !!m && [m, ...m.userData.dazu].every((x) => x.parent === w.raeume[r] && (x.layers.mask & 1) === 1)); });
 /** Stellt die eigene Figur vor den Tellerstapel und nimmt mit der echten Taste einen Teller. Vor jedem Versuch neu hinstellen und ausrichten:
  *  Wo der Browser die Maus einfängt (Linux), kann eine Mausbewegung den Blick inzwischen verdreht haben. Gibt true zurück, sonst, woran es lag */
 async function tellerNehmen(p) {
@@ -104,7 +106,9 @@ try {
 
   // Allein: Die Seite lädt, der Abend beginnt, die Zeit läuft, es wird gezeichnet, und eine Taste bewirkt etwas
   const a = await seite(browser, 'Chef', adresse); gut('Die Seite lädt');
+  await bis(a.waitForFunction((id) => !!M.welt.bauten[id]?.ichk, ERSTER.id, { timeout: 90000 }), 'Im Menü lädt die erste Küche nicht');      // wie jemand, der zuerst das Menü liest: Dann ist die Küche schon da, wenn das Titelbild geht
   await a.click('#k-allein'); await halle(a); gut('Allein: Zuerst steht man in der Lagerhalle'); await losfahren(a); await imAbend(a); const vor = await lage(a); pruefe(vor.ort === ERSTER.id && vor.bild === ERSTER.id, `Allein: Der Abend beginnt am ersten Ort der Laufbahn («${ERSTER.name}»)` + (vor.ort === ERSTER.id && vor.bild === ERSTER.id ? '' : ` Regeln: ${vor.ort}, Bild: ${vor.bild}`));
+  pruefe(await raumDa(a), 'Allein: Die Küche ist ganz zu sehen, auch wenn man vorher lange im Menü war');
   let nahm = await tellerNehmen(a); pruefe(nahm === true, 'Allein: Mit der Taste E einen Teller vom Stapel genommen' + (nahm === true ? '' : ' ' + nahm));
   pruefe(await a.evaluate(() => M.ton.lautsprecher?.gain.value === 0), 'Allein: Von einem Testskript gespielt, bleibt der Lautsprecher stumm');
   // Nicht eine feste Frist abwarten: Wo das Bild ohne Grafikkarte gerechnet wird (GitHub), dauern die ersten Bilder lange, und die Spielzeit läuft nur mit den Bildern
