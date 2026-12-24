@@ -261,7 +261,7 @@ function nebenan(z, sp, blick, koch, gast, armlang = ARMLANG) {
 /** Wen könnte man packen? { wen } oder { gast } oder null */
 export function packbar(z, sp, blick = false) { return sp.hand || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) ? null : nebenan(z, sp, blick, () => true, () => true) || schwanz(z, sp, blick); }
 /** Hinten am Dackel kann man sich festhalten: { hund, name, ort } oder null */
-function schwanz(z, sp, blick) { const e = dackelEnde(z); if (!e || e.raum !== sp.raum || z.dackel.haelt.length > 3) return null; const D = datenVon(z.ort).DACKEL, dx = e.x - sp.x, dz = e.z - sp.z, d = Math.hypot(dx, dz); return d < D.greift && (dx * Math.sin(sp.w) + dz * Math.cos(sp.w) > (blick ? 0.5 : 0) * d || d < 0.3) ? { hund: true, name: D.name, text: D.knopf.halten, ort: [e.x, e.z] } : null; }
+function schwanz(z, sp, blick) { const e = dackelEnde(z); if (!e || e.raum !== sp.raum || z.dackel.haelt.length > 3) return null; const D = datenVon(z.ort).DACKEL, dx = e.x - sp.x, dz = e.z - sp.z, d = Math.hypot(dx, dz); return d < D.greift && (dx * Math.sin(sp.w) + dz * Math.cos(sp.w) > (blick ? 0.5 : 0) * d || d < 0.3) ? { hund: true, name: D.name, text: ['voll', 'zielt'].includes(z.dackel.tut) ? D.knopf.haltenVoll : D.knopf.halten, ort: [e.x, e.z] } : null; }
 /** Wem könnte man mit dem, was man trägt, einen Streich spielen? { wen | gast, name, art, text } oder null (STREICHE in daten.js) */
 export function plagbar(z, sp, blick = false) {
   const S = STREICHE[sp.hand?.art]; if (!S || !unfug(z) || sp.mini || sp.liegt > 0 || sp.traeger || sp.fliegt || brennt(sp, z.t) || (S.art === 'schwips' && !(sp.hand.rest > 0)) || (S.art === 'zwick' && z.hummer.an)) return null;

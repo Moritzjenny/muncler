@@ -99,8 +99,10 @@ function vorGast(k, d, g) {
   return { raum: 's', ...best.p, w: Math.atan2(g.x - best.p.x, g.z - best.p.z), hoch: PLAN.SCHIENE && !g.sitzt ? 0.8 : 0.5 };
 }
 const ruhigerGast = (z, g) => DA.includes(g.zustand) && g.raum === 's' && !g.tuepfli && !g.feil && !g.rache && !g.gruss && !g.gafft && !g.entsetzt && !(g.liegt > 0) && !g.traeger && !g.fliegt && !(g.nase > z.t) && !(g.blind > z.t);
+/** Feilscht gleich neben diesem Gast jemand? Dann ist dort kein Platz für einen Dackel: Er stünde vor Gesicht und Preis */
+const feilschtDaneben = (z, g) => Object.values(z.gaeste).some((x) => x !== g && x.feil && x.raum === g.raum && weit(x, g) < 1.4);
 /** Der Gast, dem er als Nächstes ins Gesicht schaut: zuerst einer, den er noch nicht kennt */
-function gastFuer(k, d) { const H = k.dackel, l = Object.values(k.z.gaeste).filter((g) => ruhigerGast(k.z, g)).map((g) => [g, vorGast(k, d, g)]).filter(([, o]) => o); return l.sort((a, b) => (H.gesagt.has(a[0].id) ? 9 : 0) + weit(a[1], d) - (H.gesagt.has(b[0].id) ? 9 : 0) - weit(b[1], d))[0]?.[0]; }
+function gastFuer(k, d) { const H = k.dackel, l = Object.values(k.z.gaeste).filter((g) => ruhigerGast(k.z, g) && !feilschtDaneben(k.z, g)).map((g) => [g, vorGast(k, d, g)]).filter(([, o]) => o); return l.sort((a, b) => (H.gesagt.has(a[0].id) ? 9 : 0) + weit(a[1], d) - (H.gesagt.has(b[0].id) ? 9 : 0) - weit(b[1], d))[0]?.[0]; }
 /** Gäste geben ihm auch etwas. Heimlich, und jeder glaubt, er sei der Einzige */
 function gibt(k, d, g) { const P = zahlen(k.z), ding = munition(k); k.sagt(g, k.wahl(P.gastGibt), 2.2); k.ereignis('dackelGuetzli', { g: g.id, zutat: ding.teile[0].z }); spaeter(k, 0.6, () => { if (k.z.dackel === d && !SATT.includes(d.tut)) happ(k, d, ding, { woher: 'g:' + g.id }); }); }
 
@@ -120,7 +122,7 @@ const TUT = {
     dreht(d, Math.atan2(s.x - d.x, s.z - d.z), dt); if (z.t > (H.steht || 0) + 0.5) H.hoch = kocht ? 0.7 : 0.95;
   },
   schaut(k, d, dt) {
-    const z = k.z, P = zahlen(z), H = k.dackel, g = z.gaeste[d.zu?.slice(2)], o = g && ruhigerGast(z, g) && vorGast(k, d, g), fertig = () => { H.gast = z.t + spanne(k, P.gastPause); H.ruhe = z.t + 0.4; setze(k, 'bummelt'); }; if (!o || z.t > H.bis) return fertig();
+    const z = k.z, P = zahlen(z), H = k.dackel, g = z.gaeste[d.zu?.slice(2)], o = g && ruhigerGast(z, g) && !feilschtDaneben(z, g) && vorGast(k, d, g), fertig = () => { H.gast = z.t + spanne(k, P.gastPause); H.ruhe = z.t + 0.4; setze(k, 'bummelt'); }; if (!o || z.t > H.bis) return fertig();
     if (!H.dort) { if (laeuft(k, d, o, P.tempo.hin, dt) < 0.14) { H.dort = z.t; H.bis = z.t + spanne(k, P.schaut); H.gibt = k.r() < P.gibt[hochBei(d.l) < 0.4 ? 0 : 1]; } return; }
     dreht(d, o.w, dt); H.hoch = o.hoch; const u = z.t - H.dort; if (u > 1.5 && !H.redet) { H.redet = true; if (!H.gesagt.has(g.id) || k.r() < 0.5) { H.gesagt.add(g.id); k.sagt(g, k.wahl(hochBei(d.l) < 0.4 ? P.untenSagt : d.l < P.lang ? P.schautSagt : P.langSagt), 2.8); } } if (u > 3.4 && H.gibt && !H.beulen.length) { H.gibt = false; gibt(k, d, g); H.bis = Math.max(H.bis, z.t + 2.4); }
   },

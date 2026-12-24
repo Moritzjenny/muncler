@@ -545,7 +545,7 @@ export const DACKEL = {
   schaut: [5, 8], gastPause: [10, 16], gibt: [0.75, 0.35], saal: [14, 22], kueche: [18, 28],
   knurrt: { ab: 2.2, je: 0.09, mehr: 0.05, dauer: 1.1 }, wieder: 30, sucht: 5, still: 1.7, staunt: 1.7, saust: [0.5, 0.22], heraus: 12,
   greift: 1.5, haengt: [0.35, 0.75], fliegt: [6, 3.2], rennt: { schreck: 0.5, hoechstens: 9, pause: 14, wirft: [4.4, 2.5], rollt: 3, fern: 1.9, sagt: 3 }, spaet: 0.32, jault: 16, zahlt: 25, zahltBrav: 2,
-  frau: 'Frau Tüpfli', figur: 'tante', name: 'Wienerli', knopf: { fuettern: [[0, 'Füttern'], [1.4, 'Nur noch einen'], [3, 'Den Allerletzten']], streicheln: 'Streicheln', lieberNicht: 'Jetzt streicheln?!', halten: 'Hinten festhalten', schnell: 'Noch schnell einen' },
+  frau: 'Frau Tüpfli', figur: 'tante', name: 'Wienerli', knopf: { fuettern: [[0, 'Füttern'], [1.4, 'Nur noch einen'], [3, 'Den Allerletzten']], streicheln: 'Streicheln', lieberNicht: 'Jetzt streicheln?!', halten: 'Hinten festhalten', haltenVoll: 'Gut festhalten!', schnell: 'Noch schnell einen' },
   // Was auf dem Schild steht: bei jedem Besuch das nächste
   schild: [['Bitte nicht', 'FÜTTERN!'], ['Wirklich', 'NICHT!'], ['Er hat schon', 'GEGESSEN.'], ['Er', 'LÜGT.'], ['Auch nicht', 'NUR EINEN!'], ['Ich merke', 'DAS.']],
   // Frau Tüpfli bringt ihn: das erste Mal ausführlich, später kennt man sich
