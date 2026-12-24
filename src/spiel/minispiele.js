@@ -23,6 +23,7 @@ import { festMinis } from './orte/hochzeit/minis.js';
 import { zugMinis } from './orte/zug/minis.js';
 import { LUFTSCHNITT } from './luftschnitt.js';
 import { PFANNENWURF } from './pfannenwurf.js';
+import { schwerpunkt } from './luft.js';
 
 const hilf = new Object3D(), R4 = (x) => Math.round(x * 10000) / 10000, Z = (a, b) => a + Math.random() * (b - a), klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 const neueNr = () => 1000000 + Math.floor(Math.random() * 2000000000);
@@ -44,10 +45,11 @@ class Mini {
   lokal(x, z) { return [x * this.rechts[0] + z * this.vorn[0], x * this.rechts[1] + z * this.vorn[1]]; }
   kamera(k, seite) {
     // fest: Was man sieht, liegt fest in der Welt (das Brett). Von der Schmalseite aus muss dann die lange Seite in die Höhe des Bildes passen
-    const quer = this.fest && this.viertel % 2 !== 0, breit = quer ? this.weit[1] / 0.82 : this.weit[0], tief = quer ? this.weit[0] * 0.82 : this.weit[1];
-    k.fov = 34; const t = Math.tan((34 * Math.PI) / 360), hoch = seite < 0.9 ? 1.25 : 1, d = Math.max(tief * hoch / 2 / t, breit / 2 / t / seite), [x, y, z] = this.mitte, o = this.g.position; k.hart = 7; k.nah = Math.max(0.1, d - 0.8);      // was zwischen Kamera und Geschehen hängt (Haube, Lampen), wird abgeschnitten
+    const H = this.hundAn > 0 ? this.hundAn * this.hundAn * (3 - 2 * this.hundAn) : 0, wo = this.hundOrt || { x: 0, z: 0 }, hr = Math.sign(wo.x * this.rechts[0] + wo.z * this.rechts[1]), drueben = wo.x * this.vorn[0] + wo.z * this.vorn[1] < 0, sr = drueben ? 0 : hr * 0.15 * H, sv = (drueben ? -0.17 : 0.13) * H;      // H: Wienerli schaut zu
+    const quer = this.fest && this.viertel % 2 !== 0, breit = (quer ? this.weit[1] / 0.82 : this.weit[0]) + H * (drueben ? 0.2 : 0.42), tief = (quer ? this.weit[0] * 0.82 : this.weit[1]) + H * (drueben ? 0.34 : 0.3), neigung = this.neigung - H * (drueben ? 0.14 : 0.05);
+    k.fov = 34; const t = Math.tan((34 * Math.PI) / 360), hoch = seite < 0.9 ? 1.25 : 1, d = Math.max(tief * hoch / 2 / t, breit / 2 / t / seite), [x, y, z] = this.mitte, o = this.g.position; k.hart = H > 0 && H < 1 ? 5 : 7; k.nah = Math.max(0.1, d - 0.8 - (drueben ? 0 : 0.3 * H));      // was zwischen Kamera und Geschehen hängt (Haube, Lampen), wird abgeschnitten
     if (this.gastBlick) { k.von.set(o.x, o.y + 0.83 * 0.95, o.z - 0.558 * 0.95 * 1.1); k.nach.set(o.x, o.y, o.z); k.fov = 46; return; }
-    const c = Math.cos(this.neigung) * d, nah = seite < 0.9 ? 0.05 : 0.015; k.nach.set(o.x + x + this.vorn[0] * nah, o.y + y, o.z + z + this.vorn[1] * nah); k.von.set(o.x + x + Math.sin(this.dreh) * c, o.y + y + Math.sin(this.neigung) * d, o.z + z + Math.cos(this.dreh) * c);
+    const c = Math.cos(neigung) * d, nah = seite < 0.9 ? 0.05 : 0.015, mx = o.x + x + this.vorn[0] * sv + this.rechts[0] * sr, mz = o.z + z + this.vorn[1] * sv + this.rechts[1] * sr; k.nach.set(mx + this.vorn[0] * nah, o.y + y, mz + this.vorn[1] * nah); k.von.set(mx + Math.sin(this.dreh) * c, o.y + y + Math.sin(neigung) * d, mz + Math.cos(this.dreh) * c);
   }
   strahlVon(px, py) { const w = this.welt, v = new Vector3((px / w.b) * 2 - 1, 1 - (py / w.h) * 2, 0.5).unproject(w.kamera), k = w.kamera.position, o = this.g.position, r = v.sub(k).normalize(); return [[k.x - o.x, k.y - o.y, k.z - o.z], [r.x, r.y, r.z]]; }
   auf(px, py, h = 0) { const [o, r] = this.strahlVon(px, py), t = (h - o[1]) / r[1]; return [o[0] + r[0] * t, o[2] + r[2] * t]; }
@@ -70,7 +72,7 @@ class Mini {
   daneben() {}
   /** Schilder im Bild: [{ id, p, klasse, zeichen }] */
   schilder() { return []; }
-  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; }
+  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; if (this.st.art === 'brett' || this.st.art === 'pfanne') { const a = this.welt.dackel.amTisch(this.z); if (a) this.hundOrt = a; this.hundAn = klemm((this.hundAn || 0) + (a ? dt : -dt) * 1.5, 0, 1); } }      // Bettelt Wienerli hier, rückt die Kamera so weit weg, dass man sein Gesicht sieht
   ende() { this.welten?.frei(); this.welt.raeume[this.st.raum].remove(this.g); this.welt.weltLicht(); this.rand.material.dispose(); }
 }
 
@@ -135,7 +137,7 @@ class Schneiden extends Mini {
     super.schritt(dt); if (this.hieb > 0) { this.hieb += dt / (0.34 - this.kraft * 0.12); if (this.hieb > 0.4 && !this.getan) { this.getan = true; this.schnitt(); } if (this.hieb > 0.55 && this.getan && this.danach) this.zuschlagen(this.danach, 0.28); else if (this.hieb >= 1) this.hieb = 0; }      // gleich noch einer: aus halber Höhe
     else { const u = Math.min(1, dt * 24); this.x += (this.zx - this.x) * u; this.zz += (this.zz2 - this.zz) * u; if (this.wZiel !== undefined) this.w += this.drehWeg(this.wZiel) * Math.min(1, dt * 18); }
     (this.luft || this.welten).schritt(dt, () => { const h = this.hand; if (!h) return; const e = this.welten.koerper.get(h.st.i); if (!e) return; const p = e.b.translation(); e.b.setLinvel({ x: klemm((h.x + h.dx - p.x) * 14, -2, 2), y: e.b.linvel().y, z: klemm((h.z + h.dz - p.z) * 14, -2, 2) }, true); });
-    this.daneben(); if (this.luft) this.luftSchritt(dt); const oben = !!this.luft?.an;
+    this.fuettert(); this.daneben(); if (this.luft) this.luftSchritt(dt); const oben = !!this.luft?.an;
     const ruhig = this.welten.ruhig(); if (!ruhig) this.bewegt = true; if (!oben && this.bewegt && this.sendeUhr > (ruhig ? 0.05 : 0.3)) this.melden(); this.zeigeTeile();
     // Messer: Klinge fast senkrecht nach unten, dicht über dem, was darunter liegt. So sieht man an der Schneide selbst, wo der Schnitt hinkommt (früher lag es schräg, und eine gestrichelte Linie zeigte den Schnitt)
     const t = this.hieb, runter = t <= 0 ? 0 : t < 0.4 ? (t / 0.4) ** 2 : 1 - (t - 0.4) / 0.6, hoch = t > 0 && t < 0.2 ? 0.05 : 0, c = Math.cos(this.w), s = Math.sin(this.w); this.mGruppe.visible = this.werkzeug !== 'hand';
@@ -144,6 +146,11 @@ class Schneiden extends Mini {
   }
   /** Erschreckt oder getroffen: Es ist nicht nur ein Hüpfer, alles fliegt hoch. Der Schreck ist eine Gelegenheit */
   ruck(art, k) { const w = { schreck: 0.6, klatsch: 0.4 }[art]; if (!w || !this.hochwerfen(w)) super.ruck(art, k); }
+  /** Wienerli hat das Kinn auf der Kante (dackelbild.js): Was man ihm mit der Hand vor die Schnauze schiebt, ist weg */
+  fuettert() {
+    const h = this.hand, D = this.welt.dackel, o = this.g.position, s = h && this.hundAn > 0.3 && !D.kaut && D.schnauze(o); if (!s) return; const c = schwerpunkt(h.st), n = Math.hypot(c[0] - s.x, c[2] - s.z); if (n > 0.14 && !(n < 0.3 && Math.hypot(h.x - s.x, h.z - s.z) < 0.16)) return;
+    const st = h.st; if (this.offen) this.meldeSchnitt(); this.teile.splice(this.teile.indexOf(st), 1); this.welten.weg(st.i); this.bild.h.weg(st.i); this.hand = null; this.sende({ t: 'weg', i: st.i, x: R4(s.x), zz: R4(s.z), hund: true }); this.zaehle();
+  }
   daneben() { for (const st of [...this.teile]) if (st.p[1] < -0.28 || Math.abs(st.p[0]) > 0.95 || Math.abs(st.p[2]) > 0.75) this.verloren(st, st.p[0], (Math.abs(st.p[2]) > 0.3 ? Math.sign(st.p[2]) : this.vorn[1] < 0 ? -1 : 1) * Math.max(0.75, Math.abs(st.p[2]))); }      // es fällt dort hinunter, wo es hinausgerutscht ist, sonst vor die eigenen Füsse
   ende() { const oben = !!this.luft?.an; this.luftEnde(); if (!oben) this.hinlegen(); this.melden(oben ? { oben: 1 } : {}, this.offen); super.ende(); this.bild.m.visible = true; }
 }

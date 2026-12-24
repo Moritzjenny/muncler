@@ -390,7 +390,7 @@ export class Welt {
       const L = ich.lage || 0, liegt = L === 1 || L === 3, hoch = liegt ? 0.42 : L === 2 ? 2.0 : L >= 10 || L === 4 ? 0.5 : AUGE;      // getragen: über der Mütze des Trägers, sonst steckt der Blick darin
       this.ichHoch += (hoch - this.ichHoch) * Math.min(1, dt * 9); this.ichRoll += ((liegt ? 0.4 : 0) - this.ichRoll) * Math.min(1, dt * 7);
       const gang = ich.g && !ich.fremd ? Math.sin(this.zeit * (ich.g === 2 ? 17 : 11.5)) * 0.014 : 0, y = Math.max(0.36, (L >= 10 ? ich.y || 0 : hoehe(ich.x, ich.z) + (L ? 0 : this.dackel.hoehe(ich.raum, ich.x, ich.z) * 0.6)) + this.ichHoch) + gang, c = Math.cos(ich.neig);
-      k.von.set(ich.x, y, ich.z); k.nach.set(ich.x + Math.sin(ich.blick) * c, y + Math.sin(ich.neig), ich.z + Math.cos(ich.blick) * c); k.fov = Math.max(58, Math.min(92, (2 * Math.atan(1 / breit) * 180) / Math.PI)); k.nah = 0.07; k.hart = 14; this.ichNah = Math.min(1, this.ichNah + dt * 3.2); k.direkt = this.ichNah >= 1; this.feil.vorbeugen(k, ich, dt); return;
+      const ort = (L === 4 && this.dackel.mitfahrt(ich)) || ich; k.von.set(ort.x, y, ort.z); k.nach.set(ort.x + Math.sin(ich.blick) * c, y + Math.sin(ich.neig), ort.z + Math.cos(ich.blick) * c); k.fov = Math.max(58, Math.min(92, (2 * Math.atan(1 / breit) * 180) / Math.PI)); k.nah = 0.07; k.hart = 14; this.ichNah = Math.min(1, this.ichNah + dt * 3.2); k.direkt = this.ichNah >= 1; this.feil.vorbeugen(k, ich, dt); return;
     }
     this.ichNah = 0;
     // Lagerhalle: Alles muss gleichzeitig zu sehen sein (beide Regalwände, Tor, Tafel, Wagen). Sie steht darum fest und schaut steiler von oben; nur auf dem Handy im Hochformat schwenkt sie ein wenig mit
@@ -451,7 +451,7 @@ export class Welt {
     const gold = ding?.art === 'gold';
     H.scale.x = gold ? this.haende.scale.x : 1;
     if (breit && g && !gold) g.scale.x = g.scale.y * this.haende.scale.x;
-    this.haende.schritt(dt, { ding: this.mini?.haende || (pf || (gold ? 'gold' : this.schaeumt.griff(art)) || null), ort: g ? (({ x, y, z }) => [x / this.haende.scale.x, y, z])(pf ? this.muehle.griff : g.position) : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd || this.brenner.rudert, wild: this.brenner.rennt, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: breit || this.stoss > 0 || (pf && pf !== 'muehle') });
+    this.haende.schritt(dt, { ding: this.mini?.haende || (pf || (gold ? 'gold' : this.schaeumt.griff(art)) || null), ort: g ? (({ x, y, z }) => [x / this.haende.scale.x, y, z])(pf ? this.muehle.griff : g.position) : [0, 0, 0], geht: ich.fremd ? 0 : ich.g, fremd: ich.fremd || this.brenner.rudert, haelt: ich.lage === 4 && (([x, y, z]) => [x / this.haende.scale.x, y, z])(this.dackel.griff(ich, this.kamera, 0.4877 / Math.tan((this.kamera.fov * Math.PI) / 360))), wild: this.brenner.rennt, bereit: this.handBereit, schritt: this.zeit * (ich.g === 2 ? 8.5 : 5.8), kipp: this.handKipp, straff: breit || this.stoss > 0 || (pf && pf !== 'muehle') });
     const geht = ich.g ? 1 : 0; this.handGang = (this.handGang || 0) + (geht - (this.handGang || 0)) * Math.min(1, dt * 8); H.position.set(Math.sin(this.zeit * 5.8) * 0.006 * this.handGang, Math.abs(Math.sin(this.zeit * 5.8)) * -0.012 * this.handGang - (this.mini ? 0 : 1 - this.ichNah) * 0.5, 0); this.haende.position.copy(H.position);
   }
   /** Punkt in der Welt → Bildschirm (in Pixeln); hinter der Kamera: null */

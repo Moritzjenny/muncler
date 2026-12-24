@@ -41,7 +41,7 @@ export const haeltAn = (k, g) => (!!g.rache && g.rache.tut !== 'spaeter') || (!!
 export function getroffen(k, f, g) {
   const z = k.z, P = zahlen(z), S = k.schlacht, d = f.ding, st = d.teile?.[0], voll = d.art === 'wein' && d.rest > 0, wer = f.schuld ? 'g:' + f.schuld : f.gast ? 'g:' + f.gast : f.von ? 'k:' + f.von : null, K = z.schlacht.an;
   if (st || voll) g.fleck = { art: voll ? 'wein' : st.z, bis: R3(z.t + datenVon(z.ort).STREICH.fleck) }; if (d.art === 'hummer') k.flughummer = g.name; if (!f.gast && f.von) k.zaehle(f.von, 'gasttreffer'); k.neu('gaeste/' + g.id);
-  k.ereignis('gasttreffer', { g: g.id, wer: f.gast ? undefined : f.von, von: f.gast, geduckt: f.schuld, ding: d.art, wein: voll, zutat: st?.z, f: f.id, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
+  k.ereignis('gasttreffer', { g: g.id, wer: f.gast ? undefined : f.von, von: f.gast, geduckt: f.schuld, ding: d.art, wein: voll, zutat: st?.z, f: f.id, hund: f.hund, x: R3(f.x), y: R3(f.y), z: R3(f.z) });
   if (!gilt(z)) { abprallen(k, f, g); miterlebt(k, g, 'treffer', st ? 'stuecke' : voll ? 'wein' : d.art === 'hummer' ? 'hummer' : 'hart', d); return; }
   if (!S.wach.size && !K) S.anfang = { name: f.gast ? null : z.sp[f.von]?.name, was: wemfall(z, d), gast: g.name };
   if (K === 'los' || K === 'aus') mittendrin(k, f, g); else if (g.rache) abprallen(k, f, g); else nimmt(k, f, g, wer); reizen(k, g, wer);

@@ -5,7 +5,7 @@
 // Wer sich hinten festhält (Q), fährt mit, um jede Ecke. Nach Feierabend holt ihn Frau Tüpfli wieder ab und zahlt nach Metern.
 // Nichts davon kostet einen Stern, einen Gast oder einen Teller, und nichts davon muss man tun. Solange jemand feilscht oder das Essen fliegt, fängt er nichts Neues an.
 //
-// Die Kueche ruft: dackelAufraeumen, dackelAnmelden (die Schicht beginnt), dackelSchritt, dackelGast (Frau Tüpfli geht ihre eigenen Wege), dackelFlug (Zielhilfe beim Werfen), dackelFaengt (fliegen), dackelTun, dackelHalten (packen), dackelLos (zappeln), dackelLage (die Meldung, wo er ist), dackelSpur (für alle, die erst jetzt dazukommen), dackelBleibt (so lange dauert die Schicht noch), dackelSchluss, dackelZeile (Zeitung). In aktionen.js: dackelAktionen, dackelEnde.
+// Die Kueche ruft: dackelAufraeumen, dackelAnmelden (die Schicht beginnt), dackelSchritt, dackelGast (Frau Tüpfli geht ihre eigenen Wege), dackelFlug (Zielhilfe beim Werfen), dackelFaengt (fliegen), dackelTun, dackelVomBrett (bWeg), dackelHalten (packen), dackelLos (zappeln), dackelLage (die Meldung, wo er ist), dackelSpur (für alle, die erst jetzt dazukommen), dackelBleibt (so lange dauert die Schicht noch), dackelSchluss, dackelZeile (Zeitung). In aktionen.js: dackelAktionen, dackelEnde.
 // Zustand: z.dackel = { raum, x, z, w, g, auf, l, tut, ab, zu, satz, haelt } oder null. tut: mit (bei Frau Tüpfli), bummelt, hin, schnuppert, bettelt, schaut, knurrt, voll, zielt, ruelpst, staunt, heim. zu: wen oder was er anschaut ('s:' Koch, 'g:' Gast, 'b:' am Boden). auf: so hoch hebt er die Brust. e: wo sein Hinterteil ist. haelt: wer hinten dranhängt.
 // Was er gefressen hat und was er als Nächstes vorhat, weiss nur die Küche (k.dackel). Ereignisse: dackelKommt, dackelGuetzli, dackelWinselt, dackelHapp, dackelPlopp, dackelKnurrt, dackelGut, dackelVoll, dackelRuelps, dackelSpuckt, dackelDaheim, dackelFroh, dackelJault, dackelHaelt, dackelLos, dackelMeter.
 // Zahlen und Sprüche: DACKEL in daten.js, an und aus mit regeln.dackel ('immer': in jeder Schicht). Im Bild: src/spiel/dackelbild.js. Geprüft in test/dackel.test.mjs
@@ -115,7 +115,7 @@ const TUT = {
   schnuppert(k, d, dt) { const z = k.z, b = z.boden[k.dackel.ziel?.b]; if (!b || !fressbar(b.ding)) return enttaeuscht(k, d); dreht(d, Math.atan2(b.x - d.x, b.z - d.z), dt); if (z.t < d.ab + zahlen(z).schnuppert) return; delete z.boden[b.id]; k.neu('boden/' + b.id); happ(k, d, b.ding, { woher: 'b:' + b.id }); k.dackel.ruhe = z.t + 1; setze(k, 'bummelt'); },
   bettelt(k, d, dt) {
     const z = k.z, P = zahlen(z), H = k.dackel, s = z.sp[d.zu?.slice(2)], kocht = s && !fressbar(s.hand) && ['brett', 'pfanne'].includes(STATIONEN[s.mini]?.art); if (kocht || fressbar(s?.hand)) H.roch = z.t; if (!s?.da || liegtDa(s) || z.t > H.roch + P.hofft || z.t > H.bis) { if (s) H.satt[s.id] = z.t + P.satt; H.ruhe = z.t + 0.6; return setze(k, 'bummelt'); }
-    const o = s.raum === d.raum && kocht && amRand(k, d, s); if (o) { if (laeuft(k, d, o, P.tempo.hin, dt) < 0.12) { dreht(d, o.w, dt); H.hoch = o.hoch; } return; }
+    const o = s.raum === d.raum && kocht && amRand(k, d, s); if (o) { if (weit(d, o) > (d.auf > 0.05 ? 0.3 : 0.1)) { laeuft(k, d, o, P.tempo.hin, dt); return; } if (d.auf <= 0.05) H.bis = Math.max(H.bis, z.t + P.bettelt); dreht(d, o.w, dt); H.hoch = o.hoch; return; }
     const n = s.raum === d.raum ? weit(s, d) : 9; if (n > (d.auf > 0.05 ? P.nah[1] : P.nah[0])) { laeuft(k, d, s, klemme(P.tempo.folgt[0] + (n - 1) * 0.7, ...P.tempo.folgt) + (d.haelt.length ? 0.4 : 0), dt); H.steht = z.t; if (d.haelt.length) H.bis = Math.max(H.bis, z.t + 4); return; }
     dreht(d, Math.atan2(s.x - d.x, s.z - d.z), dt); if (z.t > (H.steht || 0) + 0.5) H.hoch = kocht ? 0.7 : 0.95;
   },
@@ -135,10 +135,10 @@ const TUT = {
   staunt(k, d) { const z = k.z, H = k.dackel; H.hoch = 0; if (z.t > d.ab + zahlen(z).staunt) setze(k, 'bummelt'); },
   heim() {}, mit() {},
 };
-/** Wer schneidet oder brät, bekommt ihn neben sich: Reicht er schon so hoch, liegt sein Kinn auf der Kante, links oder rechts neben der Arbeit. Liefert { raum, x, z, w, hoch } oder null (zu kurz, oder kein Platz) */
+/** Wer schneidet oder brät, hat ihn bei sich am Tisch: am liebsten gegenüber, das Kinn auf der Kante, sonst links oder rechts neben sich. Ist er noch kurz, sieht man nur zwei Augen. Liefert { raum, x, z, w, hoch } oder null (er reicht noch nicht hinauf, oder es hat keinen Platz) */
 function amRand(k, d, s) {
-  const st = STATIONEN[s.mini], hoch = klemme(st.h - 0.44, 0.2, 0.6); if (hochBei(d.l) < hoch - 0.04) return null; const v = Math.round(Math.atan2(s.x - st.x, s.z - st.z) / (Math.PI / 2)) * (Math.PI / 2), nx = Math.sin(v), nz = Math.cos(v); let best = null;
-  for (const u of [0.43, -0.43]) { const p = { x: st.x + nx * 0.46 + nz * u, z: st.z + nz * 0.46 - nx * u }, q = freihalten(d.raum, { ...p }, 0.16), n = Math.hypot(q.x - p.x, q.z - p.z); if (n < 0.2 && (!best || weit(q, d) < weit(best, d) - 0.3)) best = q; } return best && { raum: d.raum, x: best.x, z: best.z, w: Math.atan2(st.x - best.x, st.z - best.z), hoch };
+  if (hochBei(d.l) < 0.2) return null; const st = STATIONEN[s.mini], v = Math.round(Math.atan2(s.x - st.x, s.z - st.z) / (Math.PI / 2)) * (Math.PI / 2), nx = Math.sin(v), nz = Math.cos(v);
+  for (const [vorn, u] of [[-0.6, 0], [0.46, 0.43], [0.46, -0.43]]) { const p = { x: st.x + nx * vorn + nz * u, z: st.z + nz * vorn - nx * u }, q = freihalten(d.raum, { ...p }, 0.16); if (Math.hypot(q.x - p.x, q.z - p.z) < 0.2 && !k.koeche.some((o) => o !== s && o.raum === d.raum && weit(o, q) < 0.4)) return { raum: d.raum, x: q.x, z: q.z, w: Math.atan2(st.x - q.x, st.z - q.z), hoch: klemme(st.h - 0.44, 0.2, 0.6) }; } return null;
 }
 /** Jemand hat es ihm vor der Nase weggeholt */
 function enttaeuscht(k, d) { const z = k.z, s = k.koeche.filter((x) => x.raum === d.raum).sort((a, b) => weit(a, d) - weit(b, d))[0]; k.dackel.ruhe = z.t + 1.4; setze(k, 'bummelt', { zu: s && weit(s, d) < 2.5 ? 's:' + s.id : null }); k.ereignis('dackelWinselt', {}); }
@@ -273,6 +273,10 @@ export function dackelTun(k, s, id, was) {
   if (was === 'streicheln') { if (d.tut === 'zielt' || d.tut === 'voll') { if (d.auf > 0.05 || d.tut === 'zielt') return true; H.um = 's:' + s.id; H.bis = z.t; return true; } if (z.t < (H.froh || 0)) return true; H.froh = z.t + 0.8; k.ereignis('dackelFroh', { wer: s.id }); return true; }      // mit vollen Backen: Dann bekommt es der, der ihn streichelt
   if (was !== 'fuettern') return false; if (z.t < H.mampft) return true; const h = s.hand; let ding = h; if (h.art === 'teller') { ding = { art: 'stuecke', teile: h.teile }; h.teile = []; delete h.krebs; } else s.hand = null; k.neu('sp/' + s.id); if (ding.teile) haeufeln(ding.teile);
   happ(k, d, ding, { wer: s.id, woher: 's:' + s.id }); if (H.satt[s.id]) delete H.satt[s.id]; if (['bettelt', 'schnuppert', 'hin'].includes(d.tut)) { H.ruhe = z.t + 0.9; setze(k, 'bummelt', { zu: 's:' + s.id }); } return true;
+}
+/** Beim Schneiden mit der Hand hingeschoben, bis vor seine Schnauze (das weiss der Browser dessen, der dort arbeitet). true: Er hat es */
+export function dackelVomBrett(k, s, st, t) {
+  const z = k.z, d = z.dackel, H = k.dackel; if (!d || !H || st.art !== 'brett' || d.raum !== st.raum || weit(d, st) > 1.2 || H.szene || SATT.includes(d.tut) || z.t < H.mampft) return false; haeufeln([t]); happ(k, d, { art: 'stuecke', teile: [t] }, { wer: s.id, woher: 's:' + s.id }); if (d.tut === 'bettelt') { H.roch = z.t; H.bis = Math.max(H.bis, z.t + 5); } return true;
 }
 /** Zielhilfe: Wirft jemand Fressbares ungefähr nach ihm, fliegt es ihm vor die Schnauze. y: So hoch fängt es an, o: der Kollege, den der Wurf sonst träfe. Sonst null */
 export function dackelFlug(z, s, w, y, ding, o) {

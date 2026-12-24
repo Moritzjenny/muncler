@@ -28,7 +28,7 @@ import { wurfziel, anflug, streift } from './wurf.js';
 import { schneidet, heppBogen, zuwurf, behalten, bVerpasst, heppVorbei } from './hepp.js';
 import { verschluckt, grussSchritt, erschuettert, grussAufraeumen, grussZeile } from './gruss.js';
 import { getroffen, duckt, miterlebt, haeltAn, haelt, gastziel, bFangen, ausHunger, inDieTuba, platzt, schlachtSchritt, schlachtAufraeumen, schlachtSchluss, schlachtZeile } from './schlacht.js';
-import { dackelAnmelden, dackelAufraeumen, dackelBleibt, dackelFaengt, dackelFlug, dackelGast, dackelHalten, dackelLage, dackelLos, dackelSchluss, dackelSchritt, dackelSpur, dackelTun, dackelZeile, hundAus } from './dackel.js';
+import { dackelAnmelden, dackelAufraeumen, dackelBleibt, dackelFaengt, dackelFlug, dackelGast, dackelHalten, dackelLage, dackelLos, dackelSchluss, dackelSchritt, dackelSpur, dackelTun, dackelVomBrett, dackelZeile, hundAus } from './dackel.js';
 import { HALLE, einsatz, lagerAufraeumen, lagerBefehl, lagerTun, lagerSchritt, insLager, hallenwand, geraetFliegt, geraetFaellt } from './lager.js';
 
 // Zahlen, Texte und Regeln des Orts, an dem die Küche steht, die gerade rechnet (umgestellt wird ganz unten, vor jeder Methode)
@@ -391,7 +391,7 @@ export class Kueche {
   bWeg(s, m) {                          // ein Stück ist vom Brett gefallen oder aus der Pfanne geflogen
     const gid = s.mini, g = this.z.gef[gid], st = STATIONEN[gid]; if (!g) return;
     const ziel = g.teller || g, i = ziel.teile.findIndex((t) => t.i === m.i); if (i < 0) return;
-    const [t] = ziel.teile.splice(i, 1), fliegt = st.art === 'brett' && [m.p, m.v].every((l) => Array.isArray(l) && l.length === 3); this.neu('gef/' + gid); if (fliegt && davongeflogen(this, s, st, t, m.p, m.v)) return;      // in der Luft zerschnitten und über den Rand gesegelt
+    const [t] = ziel.teile.splice(i, 1), fliegt = st.art === 'brett' && [m.p, m.v].every((l) => Array.isArray(l) && l.length === 3); this.neu('gef/' + gid); if (m.hund && dackelVomBrett(this, s, st, t)) return; if (fliegt && davongeflogen(this, s, st, t, m.p, m.v)) return;      // in der Luft zerschnitten und über den Rand gesegelt
     if (m.hoch && verschluckt(this, s, gid, t)) return;      // viel zu fest geschwenkt: Der Dunstabzug hat es (gruss.js)
     if (m.springt && st.art === 'brett') { abspringen(this, s, st, t); return; }      // mit zu viel Wucht geschnitten
     const p = { x: st.x + Math.max(-1.4, Math.min(1.4, Number(m.x) || 0)), z: st.z + Math.max(-1.8, Math.min(1.8, Number(m.zz) || 0.8)) }; freihalten(st.raum, p, 0.15);      // hinter die Insel fällt es auch: Dort steht, wer von der anderen Seite schneidet

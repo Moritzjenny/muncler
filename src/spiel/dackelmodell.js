@@ -66,7 +66,7 @@ export class Dackel {
     this.schwanz = G(this.huefte, 0, H + 0.06, -0.13); this.schwanz.add(teil('schwanz', (b) => b.mit(BRAUN).rohr([[0, 0, 0.03], [0, 0.035, -0.05], [0, 0.1, -0.12], [0, 0.19, -0.15], [0, 0.26, -0.145]], [0.04, 0.032, 0.024, 0.016, 0.005], 8)));
     this.beine = [[this.brust, -1, 0.045, -0.028], [this.brust, 1, 0.045, -0.028], [h, -1, -0.035, 0.172], [h, 1, -0.035, 0.172]].map(([o, k, z, y]) => { const g = G(o, k * 0.068, y, z); g.add(teil('dackelbein', bein)); return g; });
   }
-  /** Ohren, Schwanz, Beine, Maul. o: { geht (m/s), steil 0..1 (so weit steht der Oberkörper senkrecht), kopfZu (Drehung), nick, schief, maul 0..1 (weiter auf: bis 1,6), wedelt 0..1, bettelt 0..1, backen 0..1 (volle Backen), flattert 0..1 (die Ohren im Wind), zittert 0..1 } */
+  /** Ohren, Schwanz, Beine, Maul. o: { geht (m/s), steil 0..1 (so weit steht der Oberkörper senkrecht), kopfZu (Drehung), nick, schief, maul 0..1 (weiter auf: bis 1,6), wedelt 0..1, bettelt 0..1, backen 0..1 (volle Backen), flattert 0..1 (die Ohren im Wind), zittert 0..1, gehalten (jemand hängt am Schwanz) } */
   regen(dt, o) {
     this.t += dt; const t = this.t, v = o.geht || 0, st = o.steil || 0, phi = st * 1.36; this.gang += (v * dt * 13) / GR; const g = this.gang, lauf = Math.min(1, v / 0.9), zu = (k, ziel, tempo) => (this[k] = (this[k] ?? ziel) + (ziel - (this[k] ?? ziel)) * Math.min(1, dt * tempo)), be = zu('bitte', o.bettelt || 0, 6);
     this.beine.forEach((b, i) => { b.rotation.x = Math.sin(g + [0, Math.PI, Math.PI, 0][i]) * 0.62 * lauf * (i < 2 ? 1 - st : 1) + (i < 2 ? phi * 0.62 + st * Math.sin(t * 7 + i * 2.6) * 0.1 * (0.4 + be) : 0); });
@@ -74,6 +74,6 @@ export class Dackel {
     this.brust.rotation.x = -phi; this.brust.position.x = Math.sin(t * 57) * 0.007 * zi; this.brust.position.y = H + Math.abs(Math.sin(g)) * 0.012 * lauf * (1 - st); this.huefte.position.y = Math.abs(Math.cos(g)) * 0.012 * lauf; this.huefte.rotation.z = Math.sin(g) * 0.06 * lauf;
     this.kopf.rotation.set(zu('nick', o.nick || 0, 9) + phi, zu('dreh', o.kopfZu || 0, 8), zu('neig', o.schief || 0, 6)); this.band.rotation.x = phi; this.kiefer.rotation.x = zu('maul', o.maul || 0, 26) * 0.62 + fl * Math.sin(t * 47) * 0.09;
     this.ohren.forEach((q, i) => { q.rotation.z = 0.12 + Math.abs(Math.sin(g * 0.5 + i)) * 0.16 * lauf + be * 0.05 + Math.min(1, o.maul || 0) * 0.35 + fl * (0.75 + 0.3 * Math.sin(t * 39 + i * 1.4)); q.rotation.x = Math.sin(g + i) * 0.14 * lauf + fl * 0.5; }); this.brauen.forEach((q, i) => { q.rotation.z = (i ? 1 : -1) * (-0.1 - be * 0.65); q.position.y = 0.262 + be * 0.012; });
-    this.schwanz.rotation.y = Math.sin(t * (9 + 9 * (o.wedelt || 0))) * (0.12 + 0.62 * (o.wedelt || 0)); this.tafeln.forEach((q, i) => { q.rotation.set(phi + Math.sin(g + i * 2) * 0.05 * lauf, 0, (i ? 1 : -1) * (0.2 + Math.sin(g * 0.5 + i) * 0.07 * lauf)); });
+    const zieht = zu('gezogen', o.gehalten ? 1 : 0, 9); this.schwanz.rotation.x = -0.95 * zieht; this.schwanz.rotation.y = Math.sin(t * (9 + 9 * (o.wedelt || 0))) * (0.12 + 0.62 * (o.wedelt || 0)) * (1 - 0.92 * zieht); this.tafeln.forEach((q, i) => { q.rotation.set(phi + Math.sin(g + i * 2) * 0.05 * lauf, 0, (i ? 1 : -1) * (0.2 + Math.sin(g * 0.5 + i) * 0.07 * lauf)); });
   }
 }

@@ -217,7 +217,7 @@ export class Haende extends Group {
     const g = new Group(), T = TUN[name]; if (T) { g.add(T.bau()); g.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(...T.achsen.map((a) => new Vector3(...a)))); g.position.set(...T.ort); g.scale.setScalar(T.gross); } else { g.add(schwamm()); g.position.set(-0.045, 0, -0.085); g.rotation.z = P2; g.scale.setScalar(0.7); } this.h[1].g.add(g); this.zeug[name] = g;
   }
   /**
-   * o: { ding: Art des Getragenen oder null, ort: [x, y, z] des Dings im Bild, geht: 0 | 1 | 2 (Spurt), fremd: liegt, fliegt oder wird getragen,
+   * o: { ding: Art des Getragenen oder null, ort: [x, y, z] des Dings im Bild, geht: 0 | 1 | 2 (Spurt), fremd: liegt, fliegt oder wird getragen, haelt: [x, y, z], woran sich beide Hände dabei festhalten,
    *      bereit: Es gibt etwas zum Anfassen, schritt: Phase der Schritte, kipp: um so viel ist die Hand samt dem, was sie umgreift, gerade nach innen gedreht (Wein einflössen),
    *      straff: Die Hände folgen dem Ding ohne Nachziehen (beim Zustossen), wild: Die freie Hand rudert (die Mütze brennt) }
    */
@@ -227,7 +227,8 @@ export class Haende extends Group {
     const flink = !o.fremd && this.griff ? TUN[this.griff.art] : null, schrubbt = !flink && !o.fremd && this.arbeit?.bis > t; this.werkzeug(flink?.bau ? this.griff.art : schrubbt ? 'schwamm' : null);
     for (let i = 0; i < 2; i++) {
       const k = i ? 1 : -1, H = HALTEN[o.ding]; let z;
-      if (o.fremd) z = rudern(t, i);
+      if (o.haelt) z = [0.028 + o.haelt[0] * k, o.haelt[1] + Math.sin(t * 23 + i) * 0.004, o.haelt[2] + (i ? -0.05 : 0.055), 0.3, 0.16, 0.1, 0.95, 0.9];      // Hinten am Dackel: zwei Fäuste hintereinander am Schwanz
+      else if (o.fremd) z = rudern(t, i);
       else if (o.ding === 'koch' || o.ding === 'gast') z = [0.3, -0.62, -0.62, 0.3, 0.05, OBEN, 0.2, 0.3];      // jemanden tragen: Die Person liegt auf den Armen und verdeckt sie (welt.js: getragen). Zu sehen sind die Hände nur beim Packen und Werfen
       // «fest»: Der Ort dreht sich mit der Hand mit (gedreht wird in der Reihenfolge z, x, y, wie die Hand selbst)
       else if (H) { const p = i ? H.r : H.l; if (p === 'spiegel') z = [-H.r[0] * k, ...H.r.slice(1)]; else if (p === 'angst') z = [0.27, -0.13 + Math.sin(t * 21) * 0.012, -0.44, 1.0, 0.3, -0.6, 0.0, 0]; else if (!p) z = o.wild ? rudern(t, i) : WEG.slice(); else z = [p[0] * k, ...p.slice(1)]; if (p && p !== 'angst' && H.fest && i) { z[5] += o.kipp || 0; const cz = Math.cos(z[5]), sz = Math.sin(z[5]), cx = Math.cos(z[3]), sx = Math.sin(z[3]), cy = Math.cos(z[4]), sy = Math.sin(z[4]), x1 = p[0] * cz - p[1] * sz, y1 = p[0] * sz + p[1] * cz, z2 = y1 * sx + p[2] * cx; z[0] = x1 * cy + z2 * sy; z[1] = y1 * cx - p[2] * sx; z[2] = -x1 * sy + z2 * cy; } if (p && p !== 'angst') { z[0] = o.ort[0] * k + z[0]; z[1] += o.ort[1]; z[2] += o.ort[2]; } }
