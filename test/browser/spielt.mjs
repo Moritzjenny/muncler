@@ -29,7 +29,7 @@ const gut = (text) => console.log('  ✓ ' + text), pruefe = (ok, text) => { if 
 /** Wartet auf etwas im Browser, gibt aber sofort auf, wenn die Seite inzwischen einen Fehler gemeldet hat */
 const bis = (v, was) => { let i; return Promise.race([v, new Promise((_, nein) => { i = setInterval(() => { if (fehler.length) nein(new Error('Fehler auf der Seite')); }, 200); })]).catch((e) => { throw new Error(`${was}: ${e.message.split('\n')[0]}`); }).finally(() => clearInterval(i)); };
 if (!existsSync(join(WEB, 'index.html')) || !existsSync(PAKET)) { console.error('Zuerst «npm run bau» ausführen: build/web oder build/server fehlt.'); process.exit(2); }
-const frist = setTimeout(() => { console.error('Die Probe hängt (länger als fünfzehn Minuten).'); process.exit(1); }, 900000); frist.unref();      // acht Orte zu je rund 30 s auf GitHub, dann noch zu zweit
+const frist = setTimeout(() => { console.error('Die Probe hängt (länger als fünfundzwanzig Minuten).'); process.exit(1); }, 1500000); frist.unref();      // Auf GitHub dauert sie je nach Rechner 9 bis 15 Minuten: acht Orte und fünf Versuche zu je rund 40 s, dann noch zu zweit
 
 /** Der gepackte Server, gestartet wie auf dem richtigen Server (systemd setzt nur MUNCLER_PORT): Er muss «ok <Version>» sagen */
 async function paketStartet() {

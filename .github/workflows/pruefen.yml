@@ -16,7 +16,8 @@ jobs:
     name: Prüfungen, Bau und Probe im Browser
     # Fest 24.04 statt «latest»: Der Browser der Probe (Playwright 1.57) kennt neuere Ubuntu noch nicht. Erst mit einem neueren playwright-core anheben
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Muss das Licht neu gebacken werden, sind allein das schon 20 Minuten, dazu 5 für die Prüfungen und bis 25 für die Probe
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
