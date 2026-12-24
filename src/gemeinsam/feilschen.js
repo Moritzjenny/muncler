@@ -72,7 +72,7 @@ export const feilGast = (z, id) => { const st = STATIONEN[id], g = !st ? (id?.[0
 
 /** Der Knopf dazu, zuvorderst an Pass und Tisch. null: Hier gibt es gerade nichts zu feilschen */
 export function feilKnopf(z, id) {
-  const g = feilGast(z, id), f = g?.feil; if (!f || f.frage) return null; if (f.liegt) return A('wecken', zahlen(z)[f.frueh ? 'kommt' : 'wecken']);
+  const g = feilGast(z, id), f = g?.feil; if (!f || (f.frage && !g.vergleich?.gut)) return null; if (f.frage) return A('klack', 'Er vergleicht …'); if (f.liegt) return A('wecken', zahlen(z)[f.frueh ? 'kommt' : 'wecken']);
   return A('klack', haengt(z, g) && !istKind(z, g) ? (f.ja ? 'Er hat gerade Besuch …' : `Er sagt zu allem Ja: ${franken(teurer(z, f))} Franken`) : f.sieht ? 'Er sieht den Zettel …' : f.gebannt !== undefined ? 'Er schaut ins Feuer …' : f.faellt ? 'Hoppla …' : f.auf || f.kind || f.niest ? 'Moment …' : f.rechnung ? `+ ${z.rechnung.naechster}: ${franken(teurer(z, f))} Franken` : `Teurer! ${franken(teurer(z, f))} Franken`);      // auch wenn gerade nichts geht: Sonst griffe, wer weiterdrückt, zum Nächstbesten daneben
 }
 
@@ -182,7 +182,7 @@ export function feilSchritt(k, g, dt) {
     k.neu('gaeste/' + g.id); sagen(k, g, vergisst ? P.vergessenSagt : f.weiss < 0.75 ? P.wenigerSagt : P.wiederDa, 2.6); return true;
   }
   if (g.liegt > 0) { const auf = t + g.liegt; g.liegt = Math.max(0, g.liegt - dt); if (f.seit < auf) f.seit = R3(auf + P.zuckt); else if (g.liegt) return true; k.neu('gaeste/' + g.id); return true; }      // etwas anderes hat ihn umgehauen (Silberhaube, Kegel, ein Koch): Zuerst steht er auf, dann greift er zu
-  if (f.frage) { g.warten -= dt; if (g.warten > 0) return true; if (g.entsetzt) { delete g.feil; k.essen(g); return true; } k.frageZu(g); f.frage = false; f.seit = R3(t); k.neu('gaeste/' + g.id); return true; }      // Niemand hat ihm geantwortet: Dann will er es nicht mehr wissen
+  if (f.frage) { g.warten -= dt; if (g.warten > 0) return true; if (g.entsetzt) { delete g.feil; k.essen(g); return true; } f.seit = R3(t + (g.vergleich?.gut ? P.zuckt : 0)); k.frageZu(g); f.frage = false; k.neu('gaeste/' + g.id); return true; }      // Niemand hat ihm geantwortet: Dann will er es nicht mehr wissen. Oder es war gar keine Frage, sondern lauter Freude (genauso in speisekarte.js)
   if (g.blind > t || f.tastet || f.sieht) return schaumSchritt(k, g), true;
   if (f.lehre && f.gebannt === undefined && !(t < f.halt) && griff(f, t) >= P.lehre.arm) { const halt = t + P.lehre.wartet; delete f.lehre; Object.assign(f, { arm: P.lehre.arm, halt: R3(halt), seit: R3(halt - P.lehre.arm * f.dauer) }); k.neu('gaeste/' + g.id); sagen(k, g, P.lehre.sagt, 4); }
   if (f.gebannt === undefined && t >= f.seit + f.dauer) verkauft(k, g);

@@ -10,7 +10,7 @@ import { HALLE, aufPlatz, eingestiegen, freierPlatz, geladen, lagerHinweis, pass
 import { UMRISS } from './orte/lager/umrisse.js';
 import { franken, gehoert, preis, sparziel } from '../gemeinsam/anzahlung.js';
 import { lockt } from '../gemeinsam/luxus.js';
-import { gesicht, gross, kurz, sparReihe, stempel, zettel } from './anzahlung.js';
+import { gross, kurz, sparReihe, stempel, zettel } from './anzahlung.js';
 
 // ---------- Was auch die Bühne braucht ----------
 /** Wie weit man selbst schon ist. stufen: alle Abende der Laufbahn, die man wählen darf, sterne: { Abend: beste Wertung in halben Sternen }, offen: Zum Ausprobieren sind alle Orte wählbar */
@@ -80,7 +80,7 @@ export class Halle {
   angezahlt(ort, wer) {
     const { ui } = this, W = WIRTE[ort], spaeter = ui.offen && this.fenster !== 'tafel', sag = () => { if (wer) ui.meldung(`${wer} zahlt ${franken(preis(ort))} Franken.`, 'gut'); }; this.ruhe = RUHE; ui.ton.klang('kasse'); if (!spaeter) sag();
     setTimeout(() => {      // der neue Stand kommt erst kurz nach dem Ereignis
-      if (!this.z) return; this.ruhe = RUHE; const neu = (this.neu = { ort, wer, seit: performance.now() }); setTimeout(() => { if (this.neu === neu) { this.neu = null; this.sig = ''; } }, 8000); if (this.fenster === 'tafel') { this.tafel(true); this.zeige(ort, 'nearest'); ui.ton.klang('plumps'); } else this.dank = () => { if (spaeter) sag(); ui.ansageText(`${gross(W.der)} gehört euch!`, `${W.name}: «${W.danke}»`, 7, gesicht(ort)); }; setTimeout(() => ui.ton.klang('tusch'), 260);
+      if (!this.z) return; this.ruhe = RUHE; const neu = (this.neu = { ort, wer, seit: performance.now() }); setTimeout(() => { if (this.neu === neu) { this.neu = null; this.sig = ''; } }, 8000); if (this.fenster === 'tafel') { this.tafel(true); this.zeige(ort, 'nearest'); ui.ton.klang('plumps'); } else this.dank = () => { if (spaeter) sag(); const p = E('i', 'az-karte'); p.append(postkarte(ort), ...stempel(-0.45)); ui.ansageText(`${gross(W.der)} gehört euch!`, `${W.name}: «${W.danke}»`, 7, p); setTimeout(() => ui.ton.klang('plumps'), 700); };      // Den Stempel sehen alle und nicht nur, wer gedrückt hat setTimeout(() => ui.ton.klang('tusch'), 260);
     }, 300);
   }
   // ---------- Rechts oben: die Mannschaft ----------

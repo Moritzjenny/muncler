@@ -1,12 +1,14 @@
 // «Bestellt / Bekommen» (Version 30): Jeder Gast hat eine Speisekarte in der Hand, und darauf ist ein Hochglanzbild von dem, was er bestellt hat. Kommt sein Teller, vergleicht er: Karte, Teller, Karte,
 // Teller. Stimmt etwas nicht, dreht er die Karte um, hält sie neben den Teller, und erst dann fragt er (kueche.js: nachfragen). Je schlimmer der Teller, desto länger schaut er.
+// Stimmt alles, genügt ihm ein Blick: Er strahlt und wirft die Karte weg (genauso). Schaut er ein zweites Mal hin, hat er etwas gemerkt.
 // Wer zu lange warten muss, isst die Speisekarte, Ecke um Ecke (g.bisse: 0 bis 3). Ist seine Geduld am Ende, hat er sie ganz gegessen, und er geht: Er ist ja jetzt satt. So sieht man jedem an, wie es
 // um ihn steht, und zwar von der Küche aus. Es kostet nichts, was es nicht vorher schon gekostet hat.
 // Die Frage ist vom ersten Augenblick an gestellt (k.fragen). Gezeigt wird sie erst, wenn er fertig verglichen hat: Eine Nachricht mit «verzoegert» kommt beim Spieler so viele Sekunden später an (netz.js).
-// Zustand: g.vergleich = { ab, dauer, n }: Seit ab vergleicht er, dauer Sekunden lang, und n Mal geht sein Blick dabei hin und her. Danach hält er die Karte neben den Teller, bis er eine Antwort hat.
+// Zustand: g.vergleich = { ab, dauer, n }: Seit ab vergleicht er, dauer Sekunden lang, und n Mal geht sein Blick dabei hin und her. Danach hält er die Karte neben den Teller, bis er eine Antwort hat. gut: Es stimmt alles (2: Es ist sogar mehr darauf als bestellt).
 // Das Bild dazu macht src/spiel/kartenbild.js, das Foto src/spiel/gerichtefoto.js. Zahlen und Sprüche: SPEISEKARTE in daten.js, an und aus mit regeln.speisekarte. Geprüft in test/speisekarte.test.mjs
 import { regeln, datenVon } from './orte/index.js';
 import { istKind } from './feilschen.js';
+import { zusatz } from './luxus.js';
 
 const R3 = (x) => Math.round(x * 1000) / 1000, gross = (t) => t[0].toUpperCase() + t.slice(1);
 const zahlen = (z) => datenVon(z.ort).SPEISEKARTE;
@@ -21,6 +23,11 @@ const reihum = (k, was, l) => l[(k.karten.dran[was] = (k.karten.dran[was] ?? (k.
 export function vergleicht(k, g, offen) {
   const z = k.z; if (!hatKarte(z, g)) return 0; const P = zahlen(z), n = g.makel.zumutung ? P.mal[1] : Math.min(P.mal[1], P.mal[0] + offen.length - 1), dauer = R3(P.vor + n * P.blick + P.nach);
   g.vergleich = { ab: R3(z.t), dauer, n }; k.neu('gaeste/' + g.id); return dauer;
+}
+/** Es stimmt alles: ein Blick aufs Bild, einer auf den Teller, und er strahlt. Erst dann geht es ums Geld, denn sonst springt der Zettel mit dem Preis davor, und niemand sieht, dass es genau richtig war. Liefert, wie viele Sekunden das dauert (0: Er hat keine Karte, er liegt am Boden, oder er sieht nicht, was auf dem Teller ist) */
+export function genauso(k, g) {
+  const z = k.z; if (!hatKarte(z, g) || g.liegt > 0 || g.teller.krebs || g.teller.schaum > 0 || g.nase > z.t || g.blind > z.t) return 0; const P = zahlen(z), G = P.genau, dauer = R3(P.vor + P.blick + G.nach), mehr = !!zusatz(z, g.teller), art = istKind(z, g) ? 'kind' : mehr ? 'mehr' : 'sagt';
+  g.vergleich = { ab: R3(z.t), dauer, n: 1, gut: mehr ? 2 : 1 }; k.neu('gaeste/' + g.id); k.sagt(g, reihum(k, 'genau-' + art, G[art]), 2.6, dauer); return R3(dauer + G.strahlt);
 }
 /** Er hat eine Antwort, oder er will es gar nicht mehr wissen */
 export const verglichen = (k, g) => { if (g.vergleich) { delete g.vergleich; k.neu('gaeste/' + g.id); } };

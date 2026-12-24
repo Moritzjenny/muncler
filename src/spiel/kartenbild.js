@@ -1,9 +1,9 @@
 // Die Speisekarte in der Hand des Gasts (die Regeln stehen in gemeinsam/speisekarte.js). Er steckt die Nase hinein und lugt ab und zu darüber, hält sie einem beim Bestellen vors Gesicht, und solange er
 // wartet, schaut man auf das Foto von dem, was er haben will. Kommt der Teller, hält er sie daneben: Bild, Teller, Bild, Teller. Dann dreht er sie um und zeigt, wie es hätte aussehen sollen. Hat er seine
-// Antwort, fliegt sie über die Schulter. Wartet er zu lange, beisst er hinein, kaut, und schaut dabei ganz unschuldig weg.
+// Antwort, fliegt sie über die Schulter, und ist er empört, zerknüllt er sie und wirft sie dem Koch an den Kopf. Wartet er zu lange, beisst er hinein, kaut, und schaut dabei ganz unschuldig weg.
 // Eine Karte ist ein Netz mit einem Zeichenaufruf: vier Formen (0 bis 3 Bisse) für alle, und je Gericht ein Bild (vorne Foto, Name und Preis, hinten der Name des Lokals).
 // Die Bühne (welt.js) ruft haltung vor und nach nach jedem Bild einer Figur, wie bei feilbild.js.
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Euler, Mesh, MeshLambertMaterial, Quaternion, SRGBColorSpace, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Euler, IcosahedronGeometry, Mesh, MeshLambertMaterial, Quaternion, SRGBColorSpace, Vector3 } from 'three';
 import { hatKarte } from '../gemeinsam/speisekarte.js';
 import { ORTE, datenVon, gerichteVon } from '../gemeinsam/orte/index.js';
 import { PLAN, STATIONEN } from '../gemeinsam/grundriss.js';
@@ -36,6 +36,12 @@ function form(n) {
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(N), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(U), 2)); g.setIndex(I); g.computeBoundingSphere(); g.userData.geteilt = true; return (formen[n] = g);
 }
 
+let ball = null;
+/** Eine zerknüllte Karte: eine Kugel voller Dellen, bedruckt wie die Karte */
+function knaeuel() {
+  if (ball) return ball; ball = new IcosahedronGeometry(1, 1); const P = ball.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const h = Math.sin(v.x * 12.9 + v.y * 78.2 + v.z * 37.7) * 43758.5, r = 0.085 * (0.7 + 0.42 * (h - Math.floor(h))); P.setXYZ(i, v.x * r, v.y * r, v.z * r); } ball.computeVertexNormals(); ball.computeBoundingSphere(); ball.userData.geteilt = true; return ball;
+}
+
 /** Vorne: der Name des Lokals, das Foto, das Gericht und sein Preis. Hinten: der Name noch einmal, gross */
 function malen(x, ort, id, foto) {
   const [farbe, schrift] = DRUCK[ort] || DRUCK.cuisine, G = datenVon(ort).GERICHTE[id], S = (n, art = 700) => (x.font = `${art} ${n}px Bitter, Georgia, serif`), passt = (text, n, breit) => { S(n); while (n > 14 && x.measureText(text).width > breit) S(--n); return n; };
@@ -55,7 +61,7 @@ export class Kartenbild {
   constructor(welt) { this.welt = welt; this.l = new Map(); this.stoffe = new Map(); this.flug = []; this.sig = ''; this.s = {}; this.paar = new Vergleichsbild(welt); }
   get draht() { return this.welt.draht; }
   /** Was dafür schon beim Einzug entsteht (welt.js: leuteVoraus): die vier Formen, und die Fotos kommen übers Netz */
-  voraus(ort) { return [() => { for (let n = 0; n < 4; n++) form(n); for (const id of gerichteVon(ort)) fotoLaden(id); fotoLaden('irgendetwas'); for (const k of this.stoffe.keys()) if (!k.startsWith(ort + '/') && !k.startsWith(this.welt.ort + '/')) { this.stoffe.get(k).map.dispose(); this.stoffe.delete(k); } }]; }
+  voraus(ort) { return [() => { for (let n = 0; n < 4; n++) form(n); knaeuel(); for (const id of gerichteVon(ort)) fotoLaden(id); fotoLaden('irgendetwas'); for (const k of this.stoffe.keys()) if (!k.startsWith(ort + '/') && !k.startsWith(this.welt.ort + '/')) { this.stoffe.get(k).map.dispose(); this.stoffe.delete(k); } }]; }
   /** Der Druck eines Gerichts, einmal für alle Gäste, die es bestellen */
   stoff(ort, id) {
     const name = ort + '/' + id; if (this.stoffe.has(name)) return this.stoffe.get(name); const k = matchMedia('(pointer: coarse)').matches ? 0.5 : 1, c = document.createElement('canvas'); c.width = BILD[0] * k; c.height = BILD[1] * k; const x = c.getContext('2d'); x.scale(k, k); let foto = null; malen(x, ort, id, foto);
@@ -65,7 +71,7 @@ export class Kartenbild {
   /** Was er gerade mit der Karte tut. null: Er hat keine in der Hand */
   tut(g, z, k) {
     if (!hatKarte(z, g) || g.liegt > 0 || g.traeger || g.fliegt || g.blind > z.t || g.nase > z.t || g.rache || g.gafft || g.gruss) return null; const t = this.welt.feil.t;
-    if (g.vergleich) return t < g.vergleich.ab + g.vergleich.dauer ? 'vergleicht' : 'fragt'; if (g.zustand === 'schaut') return k?.noch > this.welt.zeit ? k.nochWie : null;
+    const V = g.vergleich, noch = V && t < V.ab + V.dauer; if (noch || (V && !V.gut)) return noch ? 'vergleicht' : 'fragt'; if (g.zustand === 'schaut') return k?.noch > this.welt.zeit ? k.nochWie : null;
     if (g.zustand === 'bestellen') return 'liest'; if (g.zustand !== 'wartet') return null; const b = k?.biss && this.welt.zeit - k.biss.ab; return b < 0.62 ? 'beisst' : b < 2.8 ? 'kaut' : t < g.seit + 1.9 ? 'zeigt' : 'wartet';
   }
   /** An der Durchreiche: Auf welcher Seite er die Karte in die Höhe hält (−1: vom Koch aus links, 1: rechts), damit weder der Rahmen noch der Nachbar davor ist. 0: Es hat nirgends Platz, dann hält er sie vor die Brust */
@@ -125,16 +131,26 @@ export class Kartenbild {
   wechselt(g, k, f, tut, neu) {
     const vor = k.tut, laut = f.visible ? 1 : 0, ton = this.draht?.ton; k.tut = tut; k.seit = this.welt.zeit; k.i = null; if (neu) return;
     if (tut === 'fragt' || (tut === 'zeigt' && vor)) ton?.klang('wusch', 0.3 * laut); else if (tut === 'vergleicht' || (tut === 'liest' && !vor)) ton?.klang('karte', 0.4 * laut);
-    if (!tut && k.m) { if (g.zustand === 'geht' && g.bisse >= 3) { k.biss = { ab: this.welt.zeit - 0.4, n: 3, letzter: true }; this.zubeissen(k, f); this.fort(k, f); } else { this.wirft(k, f, g.zustand === 'schaut' || g.zustand === 'geht'); } }
+    if (!tut && k.m && g.zustand === 'geht' && (vor === 'fragt' || vor === 'dreht')) { this.knuellt(g, k, f); return; } if (!tut && k.m) { if (g.zustand === 'geht' && g.bisse >= 3) { k.biss = { ab: this.welt.zeit - 0.4, n: 3, letzter: true }; this.zubeissen(k, f); this.fort(k, f); } else { const gut = g.zustand === 'schaut' && !!g.vergleich?.gut; if (gut) { f.freutBis = this.welt.zeit + 1.4; this.welt.feil.stand(g.id).hops = 1; } this.wirft(k, f, g.zustand === 'schaut' || g.zustand === 'geht', gut); } }      // gut: Es stimmt alles, er strahlt, und die Karte braucht er nicht mehr
   }
   /** Knurps: ein Stück fehlt */
   zubeissen(k, f) {
     k.biss.zu = true; k.n = Math.min(3, k.biss.n); if (k.m) k.m.geometry = form(k.n); if (!f.visible) return; const T = this.welt.teilchen; f.kopf.localToWorld(v.set(0, 0.075, 0.27)); T.spritzer(v.x, v.y, v.z, 0xfdf5e9, k.biss.letzter ? 16 : 8, 0.55); T.spritzer(v.x, v.y, v.z, 0xe0a13a, 4, 0.5); this.draht?.ton.klang(k.biss.letzter ? 'happ' : 'papier', 0.9); setTimeout(() => this.draht?.ton.klang('knabber', 0.5), 260);
   }
-  /** Weg damit: über die Schulter, oder sie fällt ihm aus der Hand */
-  wirft(k, f, schulter) {
-    const m = k.m, s = Math.sin(f.w), c = Math.cos(f.w); if (!m) return; f.updateMatrixWorld(true); m.getWorldPosition(v); m.getWorldQuaternion(q); this.welt.szene.add(m); m.position.copy(v); m.quaternion.copy(q); m.scale.setScalar(f.d.gross); k.m = null; if (this.flug.length > 6) weg(this.flug.shift().m); const kraft = 0.85 + Math.random() * 0.4, seit = (Math.random() * 0.4 + 0.45) * k.s;
+  /** Weg damit: über die Schulter, oder sie fällt ihm aus der Hand. hoch: vor lauter Freude, damit man es auch durch die Durchreiche sieht */
+  wirft(k, f, schulter, hoch = false) {
+    const m = k.m, s = Math.sin(f.w), c = Math.cos(f.w); if (!m) return; f.updateMatrixWorld(true); m.getWorldPosition(v); m.getWorldQuaternion(q); this.welt.szene.add(m); m.position.copy(v); m.quaternion.copy(q); m.scale.setScalar(f.d.gross); k.m = null; if (this.flug.length > 6) weg(this.flug.shift().m); const kraft = hoch ? 1.2 : 0.85 + Math.random() * 0.4, seit = (Math.random() * 0.4 + 0.45) * k.s;
     this.flug.push({ m, t: 0, raum: this.welt.raum, v: schulter ? new Vector3((-s * 1.15 + c * seit) * kraft, 3.2 * kraft, (-c * 1.15 - s * seit) * kraft) : new Vector3(s * 0.25, 0.5, c * 0.25), w: new Vector3(Math.random() - 0.2, Math.random() - 0.5, Math.random() - 0.5).normalize(), n: schulter ? 9 + Math.random() * 5 : 3 }); if (schulter) { k.wurf = this.welt.zeit; if (f.visible) this.draht?.ton.klang('wusch', 0.35); }
+  }
+  /** Empört: Er zerknüllt sie, und dann fliegt sie dem an den Kopf, der ihm das vorgesetzt hat */
+  knuellt(g, k, f) {
+    const m = new Mesh(knaeuel(), k.m.material), ton = this.draht?.ton, laut = f.visible ? 1 : 0; f.updateMatrixWorld(true); f.rumpf.localToWorld(v.set(0, Math.max(0.42, this.sims(g, f) + 0.16), 0.4)); this.fort(k); if (!f.visible) return; m.position.copy(v); this.welt.szene.add(m); if (this.flug.length > 6) weg(this.flug.shift().m);
+    this.flug.push({ m, t: 0, raum: this.welt.raum, v: new Vector3(Math.sin(f.w) * 0.6, 1, Math.cos(f.w) * 0.6), w: new Vector3(Math.random() - 0.5, 0.3, Math.random() - 0.5).normalize(), n: 13, ball: true, noch: 0.36, zu: g.kellner }); for (const [ab, l] of [[0, 0.8], [130, 0.6], [240, 0.7]]) setTimeout(() => ton?.klang('papier', l * laut), ab);
+  }
+  /** Fertig geknüllt: Sie fliegt in einem Bogen genau dorthin, wo er gerade steht */
+  zielt(o) {
+    const W = this.welt, mich = o.zu === this.draht?.ich?.id, f = W.figuren.get(o.zu), K = W.kamera.position; if (mich && W.ichSicht) v.set(K.x, K.y - 0.03, K.z); else if (f?.visible) v.set(f.position.x, f.position.y + 1.3, f.position.z); else return; const d = v.distanceTo(o.m.position), T = klemme(d / 4.6, 0.3, 0.75); if (d > 5) return;
+    o.v.copy(v).sub(o.m.position).multiplyScalar(1 / T); o.v.y += 3.25 * T; o.trifft = o.t + T; o.mich = mich; this.draht?.ton.klang('wusch', 0.5);
   }
   /** Der Arm schwingt ihr noch einen Augenblick nach */
   schwung(k, f, dt) {
@@ -155,7 +171,10 @@ export class Kartenbild {
     const sig = z.phase === 'abend' ? z.ort + z.karte.join() : ''; if (sig && sig !== this.sig) for (const id of [...z.karte, ...(datenVon(z.ort).GERICHTE.irgendetwas ? ['irgendetwas'] : [])]) this.welt.waermer.nebenbei(() => { this.stoff(z.ort, id); }); this.sig = sig;
     for (const id of this.l.keys()) if (!z.gaeste[id]) this.l.delete(id); this.seiten(z); const ich = this.draht?.ich?.id, wer = Object.values(z.gaeste).filter((g) => g.vergleich), meiner = wer.find((g) => g.kellner === ich) || null, fremder = wer.find((g) => g.kellner !== ich) || null; this.paar.schritt(meiner, meiner && this.blick(meiner.vergleich), this.l.get(meiner?.id)?.s); this.paar.mitsehen(fremder, fremder && this.blick(fremder.vergleich));
     this.flug = this.flug.filter((o) => {
-      const m = o.m; o.t += dt; if (o.raum !== this.welt.raum || !m.parent) { weg(m); return false; } if (!o.liegt) { o.v.y -= 6.5 * dt; o.v.multiplyScalar(1 - 0.5 * dt); m.position.addScaledVector(o.v, dt); m.quaternion.premultiply(q.setFromAxisAngle(o.w, o.n * dt)); if (m.position.y < 0.012) { m.position.y = 0.012; o.liegt = o.t; o.flach = schau(new Quaternion(), 0.001, 1, 0.001, 0).premultiply(q.setFromAxisAngle(w.set(0, 1, 0), Math.random() * 6)); if (m.quaternion.clone().normalize() && Math.random() < 0.4) o.flach.multiply(q.setFromAxisAngle(w.set(0, 1, 0), Math.PI)); this.draht?.ton.klang('papier', 0.25); } return true; }
+      const m = o.m; o.t += dt; if (o.raum !== this.welt.raum || !m.parent) { weg(m); return false; }
+      if (o.noch > 0) { o.noch -= dt; m.scale.setScalar(1 + 1.5 * Math.max(0, o.noch) / 0.36 + 0.14 * Math.sin(o.t * 70)); m.quaternion.setFromAxisAngle(o.w, o.t * 9); if (o.noch <= 0) { m.scale.setScalar(1); this.zielt(o); } return true; }
+      if (o.trifft && o.t >= o.trifft) { o.trifft = 0; o.v.multiplyScalar(-0.2); o.v.y = 1.2; this.draht?.ton.klang('plopp', 0.9); this.draht?.ton.klang('papier', 0.7); if (o.mich) this.welt.wackel = Math.max(this.welt.wackel, 0.55); }
+      if (!o.liegt) { o.v.y -= 6.5 * dt; o.v.multiplyScalar(1 - 0.5 * dt); m.position.addScaledVector(o.v, dt); m.quaternion.premultiply(q.setFromAxisAngle(o.w, o.n * dt)); if (o.ball && m.position.y < 0.05) { m.position.y = 0.05; if (o.v.y < -0.7) { o.v.y *= -0.35; o.v.x *= 0.6; o.v.z *= 0.6; o.n *= 0.6; } else { o.liegt = o.t; o.flach = m.quaternion.clone(); } } else if (m.position.y < 0.012) { m.position.y = 0.012; o.liegt = o.t; o.flach = schau(new Quaternion(), 0.001, 1, 0.001, 0).premultiply(q.setFromAxisAngle(w.set(0, 1, 0), Math.random() * 6)); if (m.quaternion.clone().normalize() && Math.random() < 0.4) o.flach.multiply(q.setFromAxisAngle(w.set(0, 1, 0), Math.PI)); this.draht?.ton.klang('papier', 0.25); } return true; }
       const u = o.t - o.liegt; m.quaternion.slerp(o.flach, Math.min(1, dt * 16)); if (u > 3.4) m.scale.multiplyScalar(Math.max(0, 1 - dt * 5)); if (u > 4.2) { weg(m); return false; } return true;
     });
   }

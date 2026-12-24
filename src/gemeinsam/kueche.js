@@ -22,7 +22,7 @@ import { kochAnzuenden, brennt, brennerTun, brennerSchritt, brennerAufraeumen, b
 import { muehleTun, muehleBefehl, muehleSchritt, muehleAufraeumen, muehleZeile, pfeffern } from './muehle.js';
 import { loescherBefehl, loescherTun, loescherSchritt, loeschStrahl, schaumMakel, gastSchaeumen, loescherAufraeumen, schaumZeile } from './loescher.js';
 import { bHoch, davongeflogen, zumHaufen, nochOben } from './luft.js';
-import { vergleicht, verglichen, spruchliste, einsetzen, frecheAntwort, frechGesagt, knabbert, satt, kartenZeile, kartenAufraeumen } from './speisekarte.js';
+import { vergleicht, genauso, verglichen, spruchliste, einsetzen, frecheAntwort, frechGesagt, knabbert, satt, kartenZeile, kartenAufraeumen } from './speisekarte.js';
 import { danach, eigene, franken, wirtGeld } from './anzahlung.js';
 import { leihen, kenntAus, hinschauen } from './leihgabe.js';
 import { wurfziel, anflug, streift, daneben } from './wurf.js';
@@ -951,7 +951,8 @@ export class Kueche {
     const t = s.hand; s.hand = null; this.neu('sp/' + s.id); g.teller = t; g.zustand = 'schaut'; g.makel = makel(t, g, dunkel); luxusMakel(this, g, t); schaumMakel(this, g, t, dunkel); g.erfuellt = !!g.makel.wunsch?.ok; this.neu('gaeste/' + g.id); this.zaehle(s.id, 'serviert'); if (g.erfuellt) this.zaehle(t.von ?? s.id, 'erfuellt');
     const offen = g.makel.filter((m) => m.sichtbar && !m.verziehen).sort((a, b) => GEWICHT[b.art] - GEWICHT[a.art]); g.warten = 2.4; g.kellner = s.id;
     this.ereignis('serviert', { g: g.id, wer: s.id, vertuscht: g.makel.filter((m) => !m.sichtbar).map((m) => m.art) }); if (D.STAMM && !g.fest) this.stammMeint(t);
-    feilAuf(this, g, offen.length > 0); if (offen.length) this.nachfragen(g, s, offen); else if (g.egal) { const da = daLiegt(t.teile); this.sagt(g, this.wahl(D.LETZTER.nimmt).replace('{was}', da[0].toUpperCase() + da.slice(1)), 3.4); }
+    const genau = offen.length || g.egal ? 0 : genauso(this, g); feilAuf(this, g, offen.length > 0 || genau > 0); if (genau) g.warten = g.feil ? genau : Math.max(genau, g.warten);      // Stimmt alles, freut er sich zuerst darüber (speisekarte.js)
+    if (offen.length) this.nachfragen(g, s, offen); else if (g.egal) { const da = daLiegt(t.teile); this.sagt(g, this.wahl(D.LETZTER.nimmt).replace('{was}', da[0].toUpperCase() + da.slice(1)), 3.4); }
   }
   /** Ihm ist etwas aufgefallen, und er fragt diesen Koch danach: drei feine Namen zur Wahl, einer passt. offen: was er sieht, das Schlimmste zuerst. vor: Es ist ihm erst später aufgefallen, dann fängt er damit an («Moment.», loescher.js) */
   nachfragen(g, s, offen, vor) {

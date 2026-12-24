@@ -509,7 +509,7 @@ export const SPEISEKARTE = {
     carpaccio: 'Zehn Scheiben Gurke, vier Stücke Tomate, Dressing. Durch die Gurke liest man Zeitung.',
     irgendetwas: 'Was noch da ist. Er fragt nicht, wir sagen nichts.',
   },
-  vor: 0.45, blick: 0.5, nach: 0.45, mal: [2, 4], biss: [0.6, 0.14], kaut: 3, frechChance: 0.5, frechEntsetzt: 0.35,
+  vor: 0.45, blick: 0.5, nach: 0.45, mal: [2, 4], biss: [0.78, 0.14], kaut: 3, frechChance: 0.5, frechEntsetzt: 0.35,
   // Was ihm auffällt, wenn er das Bild danebenhält. Die Sprüche des Orts (MAKEL) kommen dazu. {ein}: die Zutat, um die es geht
   frage: {
     verbrannt: ['Das Bild ist farbig.', 'Auf dem Bild ist das goldbraun. Das hier ist nachtbraun.', 'Haben Sie das Bild auch so lange gebraten?'], dreck: ['Auf dem Bild hat es keine Haare.', 'Ich habe nachgezählt: Auf dem Bild sind keine Krümel.'],
@@ -523,7 +523,12 @@ export const SPEISEKARTE = {
   entsetzt: ['Wo genau auf dem Bild sehen Sie {da}?', 'Haben Sie das Bild überhaupt angeschaut?', 'Bestellt habe ich {gericht}. Bekommen habe ich {da}.'], leer: ['Da ist ja das Bild nahrhafter.', 'Auf dem Bild ist etwas drauf. Das ist der Unterschied.'],
   // Er hat vor lauter Hunger in die Karte gebissen, und jetzt vergleicht er
   probiert: ['Das Bild war besser. Ich habe es probiert.', 'Ich hatte vorhin das Bild. Das war zarter.'],
-  lob: ['Genau wie auf dem Bild! Wie haben Sie das gemacht?', 'Das ist ja schöner als das Bild!'], lobBiss: ['Schmeckt besser als die Karte!', 'Viel besser als das Bild. Das war etwas zäh.'],
+  // Es stimmt alles: So viele Sekunden schaut er noch auf den Teller, und so lange strahlt er, bevor es ums Geld geht. mehr: Es ist etwas darauf, das er nicht bestellt hat, und es ist gut
+  genau: {
+    nach: 0.25, strahlt: 1.3, sagt: ['Genau wie auf dem Bild! Wie haben Sie das gemacht?', 'Das ist ja schöner als das Bild!', 'Da stimmt doch etwas nicht. Es stimmt alles.', 'So etwas sehe ich sonst nur auf Bildern.', 'Die Karte brauche ich jetzt nicht mehr.', 'Haben Sie das ausgedruckt?'],
+    mehr: ['Das war nicht auf dem Bild. Bitte nicht wegnehmen.', 'Das ist ja mehr als auf dem Bild! Ich sage nichts.', 'Ich habe das nicht bestellt. Ich nehme es sofort.'], kind: ['Wie auf dem Bild! Darf ich?', 'Das Bild kann man ja essen!'],
+  },
+  lob: ['Das Bild hat nicht gelogen.', 'Darf ich die Karte behalten? Als Andenken.'], lobBiss: ['Schmeckt besser als die Karte!', 'Viel besser als das Bild. Das war etwas zäh.'],
   // Freche Antworten: Sie ziehen in der Hälfte der Fälle (frechChance), beim Entsetzten seltener
   frech: [
     { sagt: 'Das Bild ist nur ein Serviervorschlag.', ja: ['Stimmt, da steht es. Ganz klein.', 'Ah. Ein Vorschlag. Dann ist ja gut.'], nein: ['Der Vorschlag ist abgelehnt.', 'Servieren Sie mir lieber den Vorschlag.'] },

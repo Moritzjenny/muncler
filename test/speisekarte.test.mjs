@@ -35,7 +35,15 @@ test('Je schlimmer der Teller, desto länger schaut er hin und her', () => {
 test('Mit der Antwort nimmt er die Karte herunter', () => {
   const x = kueche(), { k } = x, g = gast(x), f = serviert(x, g, schwarz(g)); laufe(k, g.vergleich.dauer + 1); k.befehl('p0', { t: 'name', i: f.richtig }); assert.ok(!g.vergleich); assert.ok(!k.fragen.p0); assert.equal(x.e('ueberzeugt').length, 1); assert.ok(!x.sagt().verzoegert); amOrt(FINALE);
 });
-test('Ist alles gut, vergleicht er nicht lange und fragt nichts', () => { const x = kueche(), g = gast(x), t = teller(g.gericht); serviert(x, g, t); if (!x.k.fragen.p0) assert.ok(!g.vergleich); amOrt(FINALE); });
+test('Ist alles gut, genügt ihm ein Blick: Er sagt es, er fragt nichts, und erst danach geht es ums Geld', () => {
+  const x = kueche(), { k, z } = x, g = gast(x), ab = z.t; g.wunsch = null; serviert(x, g, teller(g.gericht)); assert.ok(!k.fragen.p0, 'keine Frage: ' + g.makel.filter((m) => m.sichtbar).map((m) => m.art)); const V = g.vergleich; assert.equal(V.gut, 1); assert.equal(V.n, 1, 'ein zweites Mal schaut nur, wer etwas gemerkt hat'); assert.ok(V.dauer < 1.5);
+  assert.ok(S.genau.sagt.includes(x.sagt().text)); assert.equal(x.sagt().verzoegert, V.dauer); assert.ok(g.feil?.frage, 'der Zettel mit dem Preis wartet so lange'); laufe(k, V.dauer + S.genau.strahlt - 0.2); assert.ok(g.feil.frage && g.vergleich); laufe(k, 0.4); assert.ok(!g.feil.frage && !g.vergleich); assert.ok(g.feil.seit >= z.t && g.feil.seit < z.t + 1, 'jetzt greift er zu'); assert.equal(g.feil.n, 0); assert.ok(z.t - ab < 3.2);
+  laufe(k, 14, () => g.zustand !== 'schaut'); assert.ok(g.gezahlt > 0, 'und er kauft: ' + g.zustand); amOrt(FINALE);
+});
+test('Nicht alles, was er nicht bestellt hat, stört ihn: Ist der Teller flambiert, ist es sogar mehr als auf dem Bild. Und wer nichts sieht oder alles nimmt, vergleicht nicht', () => {
+  const x = kueche(), g = gast(x), t = teller(g.gericht); g.wunsch = null; t.flamme = 0.9; serviert(x, g, t); if (g.vergleich) { assert.equal(g.vergleich.gut, 2); assert.ok(S.genau.mehr.includes(x.sagt().text)); }
+  const y = kueche(), h = gast(y); h.wunsch = null; h.blind = y.z.t + 5; serviert(y, h, teller(h.gericht)); assert.ok(!h.vergleich); const w = kueche(), l = gast(w); l.egal = { preis: 17 }; serviert(w, l, teller(l.gericht)); assert.ok(!l.vergleich); amOrt(FINALE);
+});
 test('Jede zweite Frage: Eine der Antworten ist frech. Sie steht nie dort, wo die richtige steht, und zieht in der Hälfte der Fälle', () => {
   let da = 0, ja = 0; for (let samen = 1; samen <= 60; samen++) {
     const x = kueche({ samen: samen ** 3 * 97 + 5 }), { k } = x, g = gast(x); let f = serviert(x, g, schwarz(g)); if (samen === 1) assert.ok(!f.frech, 'die allererste Frage des Abends ist eine gewöhnliche'); delete k.fragen.p0; g.zustand = 'wartet'; delete g.feil; f = serviert(x, g, schwarz(g)); assert.ok(f.frech); da++;
