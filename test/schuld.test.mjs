@@ -52,3 +52,6 @@ test('Schuld: An jedem Ort mit Durchreiche oder Schwingtür findet das Stück se
     assert.equal(x.e('schuldtreffer')[0]?.wen, 'p0', id);
   }
 });
+test('Schuld: Geht der Gast, der gefragt hat, geht auch das Fenster mit der Frage zu', () => {
+  const x = kueche(), { k } = x, g = gast(x); serviert(x, g); assert.equal(k.fragen.p1.gast, g.id); x.aus.length = 0; k.gehen(g); assert.deepEqual(k.fragen, {}); assert.deepEqual(x.aus.filter((m) => m.t === 'frageWeg').map((m) => [m.an, m.g]), [['p1', g.id]]);
+});
