@@ -85,7 +85,7 @@ const SONST = { portion: 'auflegen', holen: 'nehmen', tellern: 'nehmen' };      
 /** Nur was der Knopf dort wirklich anbietet */
 function geht(z, sp, l, plan) {
   const hand = !regeln(z.ort).flink, neu = [];
-  for (const { sonst, ...x } of l) { const a = aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel, () => plan), y = [x.a, sonst || SONST[x.a], ...((hand && HANDWEG[x.a]) || [])].find((w) => w && a.some((b) => b.a === w)); if (y && !neu.some((n) => n.ziel === x.ziel && n.a === y)) neu.push({ ...x, a: y, text: handHinweis(z, x) }); }
+  for (const { sonst, ...x } of l) { if (!x.ziel) continue; const a = aktionen(z, { ...sp, raum: ortVon(z, x.ziel)?.raum || sp.raum }, x.ziel, () => plan), y = [x.a, sonst || SONST[x.a], ...((hand && HANDWEG[x.a]) || [])].find((w) => w && a.some((b) => b.a === w)); if (y && !neu.some((n) => n.ziel === x.ziel && n.a === y)) neu.push({ ...x, a: y, text: handHinweis(z, x) }); }
   return neu;
 }
 /** Alle Aufgaben, wichtigste zuerst: { ziel, a, text, was } */
@@ -136,7 +136,7 @@ export function aufgaben(z, sp, plan = planen(z, sp)) {
   if (sp.raum !== 's') weinHolen(); if (zapf && sp.raum !== 's' && !dringend) zapfen();
   if (!h) abwasch(z, dazu, frei, ohneTeller); if (!besuch) putzen(z, sp, dazu);
   if (h?.art === 'scherben') dazu('muell', 'weg', 'Scherben in den Müll', 'weg');
-  const drecks = h?.art === 'stuecke' && h.teile.some((t) => t.d >= 0.1); if (h?.art === 'stuecke' && (wartet || drecks)) { if (istGanz(h) && !drecks) dazu(PLAN.VORRAT[h.teile[0].z], 'zurueck', 'Das braucht gerade niemand: zurücklegen', 'weg'); else dazu('muell', 'weg', zuViele(h.teile) ? 'So viel auf einmal braucht niemand: in den Müll' : 'Das braucht niemand mehr: in den Müll', 'weg'); }
+  const drecks = h?.art === 'stuecke' && h.teile.some((t) => t.d >= 0.1); if (h?.art === 'stuecke' && (wartet || drecks)) { const heim = PLAN.VORRAT[h.teile[0].z]; if (istGanz(h) && !drecks && heim && steht(z, heim)) dazu(heim, 'zurueck', 'Das braucht gerade niemand: zurücklegen', 'weg'); else dazu('muell', 'weg', zuViele(h.teile) ? 'So viel auf einmal braucht niemand: in den Müll' : 'Das braucht niemand mehr: in den Müll', 'weg'); }
   if (z.fahrt) fahrtAufgaben(z, sp, plan, dazu, frei, true);      // Speisewagen: was warten kann (die Kanne holen, bevor die Torte am Tisch ist)
   if (h?.art === 'mopp' && !Object.keys(z.pfuetzen).length) dazu('mopp', 'zurueck', 'Mopp zurückhängen', 'weg'); if (h?.art === 'wein' && !(genug(h) && gleich)) dazu('wein', 'zurueck', genug(h) ? 'Wein zurückstellen' : h.rest > 0 ? 'Flasche fast leer: zurück zum Weinwagen' : 'Leere Flasche zurück zum Weinwagen', 'weg');      // schaut der durstige Gast gerade auf seinen Teller, wartet man kurz daneben
   huetteAufgaben(z, sp, dazu, frei, true);      // Berghütte: was Zeit hat (Holz von draussen, das leere Caquelon)

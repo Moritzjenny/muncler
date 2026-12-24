@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { amOrt, PLAN } from '../src/gemeinsam/grundriss.js';
-import { RUHT } from '../src/gemeinsam/daten.js';
+import { RUHT, ZUTATEN } from '../src/gemeinsam/daten.js';
 import { zerteilen, koerper, neuesStueck, MAX_SCHNITTE } from '../src/gemeinsam/form.js';
-import { aktionen } from '../src/gemeinsam/aktionen.js';
+import { aktionen, steht } from '../src/gemeinsam/aktionen.js';
 import { hinweis } from '../src/gemeinsam/hinweis.js';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { Roboter } from './hilfe/roboter.mjs';
@@ -41,6 +41,11 @@ test('Zu zweit: Wäscht einer ab, stellt der andere seine schmutzigen Teller daz
     assert.deepEqual(aktionen(z, z.sp.p1, 'spuele').map((x) => x.text), ['Dazustellen'], ort); k.befehl('p1', { t: 'tun', z: 'spuele', a: 'abstellen' }); assert.equal(g.schmutzig, 5, ort); assert.equal(z.sp.p1.hand, null); assert.equal(z.sp.p1.mini, null); assert.equal(s.mini, 'spuele', 'er bleibt dabei'); assert.equal(g.wer, 'p0');
     for (let i = 0; i < 5; i++) { laufe(k, 1); k.befehl('p0', { t: 'sauber' }); } assert.equal(g.schmutzig, 0, ort);
   } amOrt('cuisine');
+});
+test('Etwas in der Hand, was es hier (noch) nicht zu holen gibt, gehört in den Müll. Der Pfeil weiss an jedem Ort für jede Zutat einen Rat', () => {
+  const rat = (m, x) => { m.s.hand = { art: 'stuecke', teile: [stueck(x)] }; return hinweis(m.z, m.s); };
+  for (const [stufe, gericht, fremd] of [[1, 'portion', 'steak'], [3, 'bratwurst', 'steak'], [7, 'roestiwurst', 'steak'], [10, 'roestiei', 'steak'], [15, 'crudites', 'wurst']]) for (const x of Object.keys(ZUTATEN)) { const m = mitGast(stufe, gericht), h = rat(m, x); if (h?.a === 'zurueck') assert.ok(steht(m.z, h.ziel), `Stufe ${stufe}, ${x}`); if (x === fremd) assert.equal(h?.ziel, 'muell', `Stufe ${stufe}, ${x}: ${h?.text}`); }
+  amOrt('cuisine');
 });
 
 // ---------- Der volle Pass ----------
