@@ -168,7 +168,7 @@ export class Kueche {
   /** Was die Küche von früher mitbringt: Geld in der Kasse und gekaufte Geräte (merkt sich der Browser dessen, der die Küche aufmacht) */
   /** dazu: Wer später in die Küche kommt, bringt seine Geräte mit (nicht mitten im Abend); die Kasse bleibt die dessen, der aufgemacht hat */
   ausstatten(d, dazu) {
-    if (!d || typeof d !== 'object') return; const z = this.z; if (!dazu) { this.neuling = d.neuling === true; this.kennt = kenntAus(d.kennt); this.hund = hundAus(d.dackel); }      // neuling: Er hat noch nie gefeilscht (feilschen.js). kennt: Diese Geräte hatte er schon einmal (leihgabe.js). hund: Wie oft und wann der Dackel schon da war (dackel.js)
+    if (!d || typeof d !== 'object') return; const z = this.z; if (!dazu) { this.neuling = d.neuling === true; this.kennt = kenntAus(d.kennt); this.hund = hundAus(d.hund); }      // neuling: Er hat noch nie gefeilscht (feilschen.js). kennt: Diese Geräte hatte er schon einmal (leihgabe.js). hund: Wie oft und wann der Dackel schon da war (dackel.js)
     if (!dazu && Number.isFinite(d.kasse)) { z.kasse = Math.max(0, Math.min(99999, Math.round(d.kasse))); this.neu('kasse'); }
     if (!dazu && Array.isArray(d.wagen)) { z.vorliebe = Object.keys(D.GERAETE).filter((g) => d.wagen.slice(0, 40).includes(g)).sort((a, b) => d.wagen.indexOf(a) - d.wagen.indexOf(b)); this.neu('vorliebe'); }      // was zuletzt auf dem Ladewagen stand
     if (!dazu && Array.isArray(d.bezahlt)) { z.bezahlt = eigene(d.bezahlt.slice(0, 40)); this.neu('bezahlt'); if (z.bezahlt.includes(d.wirt)) { z.wirt = d.wirt; this.neu('wirt'); } }      // Orte gehören wie die Kasse dem, der aufmacht. Wer dazukommt, bekommt sie in seinem Browser dazu (haupt.js)

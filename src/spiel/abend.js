@@ -44,7 +44,7 @@ export class Abend {
   // ---------- Verknotete Schürzen ----------
   /** Wer hängt an wem? Alle Köche der Reihe nach, jeder am nächsten */
   nachbarn(stand, ich) { const l = Object.values(stand.z.sp).filter((s) => s.da).map((s) => s.id).sort(), i = l.indexOf(ich.id); return i < 0 ? [] : [l[i - 1], l[i + 1]].filter(Boolean); }
-  ortVon(stand, id, ich) { if (id === ich.id) return { raum: ich.raum, x: ich.x, z: ich.z }; const s = stand.z.sp[id], o = stand.orte.sp.get(s?.traeger || id); if (!s || !o) return null; const p = stand.ort(o); return { raum: o.raum, x: p.x, z: p.z }; }
+  ortVon(stand, id, ich) { if (id === ich.id) return { raum: ich.raum, x: ich.x, z: ich.z }; const s = stand.z.sp[id], o = stand.orte.sp.get((s?.traeger !== 'dackel' && s?.traeger) || id); if (!s || !o) return null; const p = stand.ort(o); return { raum: o.raum, x: p.x, z: p.z }; }
   /** Wie weit ist das Band gedehnt, und wohin zieht es? Es geht mitten durch die Schwingtür. */
   dehnung(p, q) { if (p.raum === q.raum) return { l: weg(p, q) - BAND.lang, nach: q }; const t = vorTuer(p.raum, 0.1), u = vorTuer(q.raum, 0.1); return { l: weg(p, t) + weg(q, u) - BAND.lang, nach: t }; }
   /** Zieht an der eigenen Figur. true: Es hat einen gerade aus der Arbeit gerissen. */

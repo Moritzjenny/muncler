@@ -541,7 +541,7 @@ export const SCHLACHT = {
 export const DACKEL = {
   kommt: [3, 14], alle: 2, holt: 22, kurz: 0.6, dazu: 0.5, hoechstens: 12, lang: 2.6, brav: 1.3,
   bissen: [0.4, 0.0015, 0.12, 0.6], kaut: 0.5, schluckt: [1.4, 3], pause: 0.9, schnuppert: 4,
-  riecht: 4, nah: [0.85, 1.3], bettelt: 9, hofft: 1.6, satt: 7, steht: [0.8, 2.5], tempo: { bummelt: 0.8, hin: 1.6, folgt: [1.2, 2.4], tuer: 1.6, voll: 2, heim: 2.2 },
+  riecht: 4, nah: [1.3, 1.65], bettelt: 9, hofft: 1.6, satt: 7, steht: [0.8, 2.5], tempo: { bummelt: 0.8, hin: 1.6, folgt: [1.2, 2.4], tuer: 1.6, voll: 2, heim: 2.2 },
   schaut: [5, 8], gastPause: [10, 16], gibt: [0.75, 0.35], saal: [14, 22], kueche: [18, 28],
   knurrt: { ab: 2.2, je: 0.09, dauer: 1.1 }, wieder: 30, sucht: 5, still: 1.7, staunt: 1.7, saust: [0.5, 0.22], heraus: 12,
   greift: 1.1, haengt: [0.35, 0.75], fliegt: [6, 3.2], spaet: 0.32, jault: 16, zahlt: 25, zahltBrav: 2,

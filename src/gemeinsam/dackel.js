@@ -115,6 +115,7 @@ const TUT = {
   schnuppert(k, d, dt) { const z = k.z, b = z.boden[k.dackel.ziel?.b]; if (!b || !fressbar(b.ding)) return enttaeuscht(k, d); dreht(d, Math.atan2(b.x - d.x, b.z - d.z), dt); if (z.t < d.ab + zahlen(z).schnuppert) return; delete z.boden[b.id]; k.neu('boden/' + b.id); happ(k, d, b.ding, { woher: 'b:' + b.id }); k.dackel.ruhe = z.t + 1; setze(k, 'bummelt'); },
   bettelt(k, d, dt) {
     const z = k.z, P = zahlen(z), H = k.dackel, s = z.sp[d.zu?.slice(2)], kocht = s && !fressbar(s.hand) && ['brett', 'pfanne'].includes(STATIONEN[s.mini]?.art); if (kocht || fressbar(s?.hand)) H.roch = z.t; if (!s?.da || liegtDa(s) || z.t > H.roch + P.hofft || z.t > H.bis) { if (s) H.satt[s.id] = z.t + P.satt; H.ruhe = z.t + 0.6; return setze(k, 'bummelt'); }
+    const o = s.raum === d.raum && kocht && amRand(k, d, s); if (o) { if (laeuft(k, d, o, P.tempo.hin, dt) < 0.12) { dreht(d, o.w, dt); H.hoch = o.hoch; } return; }
     const n = s.raum === d.raum ? weit(s, d) : 9; if (n > (d.auf > 0.05 ? P.nah[1] : P.nah[0])) { laeuft(k, d, s, klemme(P.tempo.folgt[0] + (n - 1) * 0.7, ...P.tempo.folgt) + (d.haelt.length ? 0.4 : 0), dt); H.steht = z.t; if (d.haelt.length) H.bis = Math.max(H.bis, z.t + 4); return; }
     dreht(d, Math.atan2(s.x - d.x, s.z - d.z), dt); if (z.t > (H.steht || 0) + 0.5) H.hoch = kocht ? 0.7 : 0.95;
   },
@@ -134,6 +135,11 @@ const TUT = {
   staunt(k, d) { const z = k.z, H = k.dackel; H.hoch = 0; if (z.t > d.ab + zahlen(z).staunt) setze(k, 'bummelt'); },
   heim() {}, mit() {},
 };
+/** Wer schneidet oder brät, bekommt ihn neben sich: Reicht er schon so hoch, liegt sein Kinn auf der Kante, links oder rechts neben der Arbeit. Liefert { raum, x, z, w, hoch } oder null (zu kurz, oder kein Platz) */
+function amRand(k, d, s) {
+  const st = STATIONEN[s.mini], hoch = klemme(st.h - 0.44, 0.2, 0.6); if (hochBei(d.l) < hoch - 0.04) return null; const v = Math.round(Math.atan2(s.x - st.x, s.z - st.z) / (Math.PI / 2)) * (Math.PI / 2), nx = Math.sin(v), nz = Math.cos(v); let best = null;
+  for (const u of [0.43, -0.43]) { const p = { x: st.x + nx * 0.46 + nz * u, z: st.z + nz * 0.46 - nx * u }, q = freihalten(d.raum, { ...p }, 0.16), n = Math.hypot(q.x - p.x, q.z - p.z); if (n < 0.2 && (!best || weit(q, d) < weit(best, d) - 0.3)) best = q; } return best && { raum: d.raum, x: best.x, z: best.z, w: Math.atan2(st.x - best.x, st.z - best.z), hoch };
+}
 /** Jemand hat es ihm vor der Nase weggeholt */
 function enttaeuscht(k, d) { const z = k.z, s = k.koeche.filter((x) => x.raum === d.raum).sort((a, b) => weit(a, d) - weit(b, d))[0]; k.dackel.ruhe = z.t + 1.4; setze(k, 'bummelt', { zu: s && weit(s, d) < 2.5 ? 's:' + s.id : null }); k.ereignis('dackelWinselt', {}); }
 /** Was jetzt? Zuerst der Boden, dann, wer etwas trägt, dann die Gäste. Steht keine Durchreiche offen, geht er zu ihnen hinaus und wieder zurück. true: Er weiss es */
@@ -216,8 +222,8 @@ function szene(k, d, dt) {
   const z = k.z, H = k.dackel, S = H.szene, g = z.gaeste[S.g], P = zahlen(z); if (!g || g.liegt > 0) { if (g && z.t < S.spaetestens) return; return S.art === 'bringt' ? entlassen(k, g) : weg(k); }      // Sie liegt (es fliegt ja allerhand): Das wartet man ab
   if (haeltAn(k, g) || g.rache) { S.da &&= S.da + dt; S.spaetestens += dt; return; }      // sie hat etwas im Gesicht und wirft es zurück (schlacht.js)
   if (S.art === 'holt') return holtHeim(k, d, g, S, dt); if (z.t > S.spaetestens) return entlassen(k, g);
-  if (!S.da) { if (gehtSie(g, S.weg, dt)) { S.da = z.t; g.g = 0; k.neu('gaeste/' + g.id); } folgt(k, d, g, dt, 0.8); return; }
-  dreht(g, Math.atan2(d.x - g.x, d.z - g.z), dt); folgt(k, d, g, dt, 0.75); schaut(k, 'g:' + g.id); const L = H.mal ? BRINGT.alt : BRINGT.neu, u = z.t - S.da; while (S.n < L.length && u >= L[S.n][0]) L[S.n++][1](k, g, P, d); if (S.n >= L.length) entlassen(k, g);
+  if (!S.da) { if (gehtSie(g, S.weg, dt)) { S.da = z.t; g.g = 0; k.neu('gaeste/' + g.id); } folgt(k, d, g, dt, 0.95); return; }
+  dreht(g, Math.atan2(d.x - g.x, d.z - g.z), dt); folgt(k, d, g, dt, 0.95); schaut(k, 'g:' + g.id); const L = H.mal ? BRINGT.alt : BRINGT.neu, u = z.t - S.da; while (S.n < L.length && u >= L[S.n][0]) L[S.n++][1](k, g, P, d); if (S.n >= L.length) entlassen(k, g);
 }
 /** Sie geht, und er gehört ab jetzt der Küche */
 function entlassen(k, g) { const H = k.dackel; if (g) { Object.assign(g, { weg: PLAN.hinaus(g.x, g.z).map((p) => [...p]), tempo: 1.9 }); k.neu('gaeste/' + g.id); } H.szene = null; H.saal = 0; H.gast = k.z.t + 6; H.ruhe = k.z.t + 0.6; setze(k, 'bummelt'); if (H.beulen.length) H.ruhe = k.z.t + 1.6; if (PLAN.SCHIENE) durchDieTuer(k, k.z.dackel); }

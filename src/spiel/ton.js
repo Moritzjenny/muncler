@@ -21,6 +21,15 @@ const DURCH = { k: [1.5, 0.21, 520], s: [1, 0.15, 420] };
 /** Wie laut der Galopp in der Küche und im Saal ist, gemessen neben der gewöhnlichen Musik. An der Chilbi spielen Bläser, und die sind durch die Klappe ohnehin nah */
 const GALOPP = [{ k: 0.62, s: 0.66 }, { k: 0.9, s: 0.85 }];
 
+/** BÜÄÄRPS (n: 0 bis 1, je länger der Hund war): eine tiefe Stimme aus Sägezahn und Rauschen, die durch den Mund von Ü über Ä nach A wandert und dabei immer langsamer flattert. Vorne ein B, hinten ein PS */
+function ruelps(T, t, k, n, z) {
+  const c = T.c, d = 0.62 + n * 1.35, e = t + d, f0 = 112 - n * 30, mund = c.createGain(), aus = c.createGain(), wabbel = c.createOscillator(), hub = c.createGain(); aus.gain.setValueAtTime(0.0001, t); aus.gain.linearRampToValueAtTime(1.15 * k, t + 0.05); aus.gain.setValueAtTime(1.15 * k, t + d * 0.72); aus.gain.linearRampToValueAtTime(0.0001, e); aus.connect(z);
+  mund.gain.value = 0.55; wabbel.type = 'sawtooth'; wabbel.frequency.setValueAtTime(41, t); wabbel.frequency.linearRampToValueAtTime(27, t + d * 0.6); wabbel.frequency.linearRampToValueAtTime(13, e); hub.gain.setValueAtTime(0.25, t); hub.gain.linearRampToValueAtTime(0.52, t + d * 0.5); wabbel.connect(hub).connect(mund.gain); wabbel.start(t); wabbel.stop(e + 0.05);
+  for (const [art, m, l] of [['sawtooth', 1, 0.6], ['square', 0.5, 0.32], ['sawtooth', 1.012, 0.35]]) { const o = c.createOscillator(), g = c.createGain(); o.type = art; g.gain.value = l; o.frequency.setValueAtTime(f0 * 1.35 * m, t); o.frequency.exponentialRampToValueAtTime(f0 * m, t + d * 0.22); o.frequency.linearRampToValueAtTime(f0 * 1.08 * m, t + d * 0.5); o.frequency.exponentialRampToValueAtTime(f0 * 0.6 * m, e); o.connect(g).connect(mund); o.start(t); o.stop(e + 0.05); }
+  { const s = c.createBufferSource(), g = c.createGain(); s.buffer = T.rausch; s.loop = true; g.gain.value = 0.3; s.connect(g).connect(mund); s.start(t); s.stop(e + 0.05); }
+  for (const [weg, breit, l] of [[[290, 620, 760, 420], 4, 2.1], [[1650, 1500, 1180, 900], 6, 0.8], [[2500, 2450, 2500, 2300], 7, 0.25]]) { const b = c.createBiquadFilter(), g = c.createGain(); b.type = 'bandpass'; b.Q.value = breit; b.frequency.setValueAtTime(weg[0], t); b.frequency.linearRampToValueAtTime(weg[1], t + d * 0.28); b.frequency.linearRampToValueAtTime(weg[2], t + d * 0.62); b.frequency.linearRampToValueAtTime(weg[3], e); g.gain.value = l; mund.connect(b).connect(g).connect(aus); }
+  T.ton_(t, 170, 62, 0.09, 0.8 * k, 'sine', z); T.wisch(e - 0.03, 0.34 * k, z, 900, 0.05, 1); T.wisch(e + 0.02, 0.3 * k, z, 4600, 0.16, 0.9);
+}
 export class Ton {
   constructor() { this.c = null; this.werte = { musik: 0.55, effekte: 0.8 }; this.wo = 's'; this.hektik = 0; this.hoch = 1; this.tempo = 1; this.eilt = 1; this.stumm = false; this.rennt = null; this.tubaZu = false; this.an = true; this.spieler = { k: null, s: null }; }
   /** Erst nach dem ersten Klick oder Tastendruck erlaubt der Browser Ton */
@@ -251,6 +260,19 @@ export class Ton {
       case 'pfeift': this.ton_(t, 1750, 560, n || 0.5, 0.13 * k, 'sine', z); this.ton_(t, 1762, 566, n || 0.5, 0.06 * k, 'triangle', z); break;
       case 'rattert': for (let a = 0; a < n; a += Z(0.05, 0.1)) { const u = a / n; this.glocke(t + a, Z(150, 330), 0.16, (0.1 + 0.2 * u) * k, z, [1, 1.47, 2.3]); W(a, 0.2 + 0.4 * u, Z(300, 700), 0.035, 1.6); } W(0, 0.35, 160, n, 0.7); break;
       case 'speit': W(0, 0.7, 420, 0.4, 0.55); W(0.02, 0.62, 1500, 0.22, 0.6); this.ton_(t, 210, 38, 0.4, 0.62 * k, 'sine', z); this.ton_(t, 150, 60, 0.16, 0.3 * k, 'sawtooth', z); W(0.3, 0.4, 700, 0.5, 0.6); break;
+      // Wienerli (dackelbild.js): Er bellt (zweimal, kurz), winselt, schnuppert, schnappt zu, kaut. n: Der Bissen rumpelt so lange durch den ganzen Hund. Sein Bauch (n: 0 bis 1, wie voll), das Hinterteil saust heran (n: so lange) und schnalzt, er jault, und seine Füsse trippeln
+      case 'bellt': for (const a of [0, 0.19]) { this.ton_(t + a, 470, 235, 0.1, 0.42 * k, 'sawtooth', z); this.ton_(t + a, 940, 520, 0.07, 0.14 * k, 'square', z); W(a, 0.6, 1350, 0.07, 1); } break;
+      case 'winselt': this.ton_(t, 880, 1380, 0.17, 0.13 * k, 'triangle', z); this.ton_(t + 0.16, 1380, 1120, 0.16, 0.15 * k, 'triangle', z); this.ton_(t + 0.31, 1160, 690, 0.3, 0.14 * k, 'triangle', z); this.ton_(t + 0.16, 2760, 2240, 0.16, 0.03 * k, 'sine', z); break;
+      case 'schnuppert': for (const [a, f] of [[0, 1500], [0.085, 2300], [0.2, 1500], [0.285, 2350], [0.37, 1600]]) W(a, 0.32, f, 0.05, 1.6); break;
+      case 'happ': W(0, 0.85, 900, 0.045, 0.9); this.ton_(t, 430, 150, 0.08, 0.6 * k, 'triangle', z); W(0.03, 0.5, 2600, 0.03, 1.4); break;
+      case 'mampft': for (let i = 0; i < 4; i++) { W(i * 0.1, 0.5, Z(620, 1000), 0.055, 1.3); W(i * 0.1 + 0.03, 0.2, 2300, 0.04, 1.2); } break;
+      case 'rumpelt': for (let a = 0.05, i = 0; a < n - 0.12; a += Z(0.2, 0.3), i++) { const u = a / n, f = 92 + u * 70; this.ton_(t + a, f, f * 1.7, 0.11, 0.26 * k, 'sine', z); this.ton_(t + a + 0.02, f * 2.1, f * 3, 0.06, 0.05 * k, 'triangle', z); } break;
+      case 'bauch': for (let a = 0, i = 0; a < 0.7 + n * 0.6; a += Z(0.07, 0.15), i++) { const f = Z(58, 96) + n * 18; this.ton_(t + a, f, f * Z(1.25, 2.1), Z(0.1, 0.2), (0.5 + 0.2 * n) * k, 'sine', z); this.ton_(t + a, f * 2, f * Z(2.2, 3.4), 0.09, 0.12 * k, 'sawtooth', z); W(a, 0.2, Z(180, 420), 0.09, 2.2); } break;
+      case 'ruelps': ruelps(this, t, k, n, z); break;
+      case 'saust': this.ton_(t, 210, 1500, n, 0.13 * k, 'sine', z); this.ton_(t, 316, 2260, n, 0.05 * k, 'triangle', z); for (let a = 0; a < n; a += 0.09) { const u = a / n; W(a, 0.1 + 0.5 * u * u, 500 + 2600 * u, 0.13, 1.1); } break;
+      case 'schnalzt': W(0, 1, 2500, 0.035, 0.9); W(0.01, 0.8, 700, 0.1, 0.8); this.ton_(t, 760, 120, 0.13, 0.75 * k, 'triangle', z); break;
+      case 'jault': this.ton_(t, 640, 1560, 0.11, 0.26 * k, 'triangle', z); this.ton_(t + 0.1, 1560, 1240, 0.12, 0.26 * k, 'triangle', z); this.ton_(t + 0.21, 1240, 560, 0.34, 0.2 * k, 'triangle', z); this.ton_(t + 0.1, 3120, 2480, 0.12, 0.05 * k, 'sine', z); break;
+      case 'trippelt': for (const a of [0, 0.075, 0.15, 0.225]) W(a + Z(0, 0.012), Z(0.1, 0.18), Z(2100, 3000), 0.018, 2); break;
       case 'plumps': this.ton_(t, 130, 45, 0.22, 1 * k, 'sine', z); W(0, 0.6, 300, 0.12, 0.8); break;
       case 'rutsch': this.ton_(t, 1250, 260, 0.42, 0.28 * k, 'sine', z); this.ton_(t + 0.4, 130, 50, 0.2, 0.9 * k, 'sine', z); break;
       case 'hui': this.ton_(t, 320, 1150, 0.42, 0.26 * k, 'sine', z); W(0, 0.3, 1200, 0.35, 1); break;
