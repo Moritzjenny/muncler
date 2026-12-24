@@ -17,6 +17,9 @@ export function paar(gericht) {
   const ort = gerichtFoto(gericht); if (!ort) return null; const e = E('div', 'vg-paar'), im = E('img'), c = E('canvas'), teil = (text, bild) => { const f = E('figure', 'vg-foto'); f.append(bild, E('figcaption', '', text)); e.append(f); return f; }; im.src = ort; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; c.width = BREIT; c.height = HOCH; return { e, c, links: teil('Bestellt', im), rechts: teil('Bekommen', c) };
 }
 
+/** Nur das Bild von der Karte, gross neben dem Teller: Wer beim Anrichten mit den Augen des Gasts schaut (minispiele.js), vergleicht schon jetzt, was der gleich vergleicht. null: Es gibt keins */
+export function vorbild(gericht) { const ort = gerichtFoto(gericht); if (!ort) return null; const e = E('figure', 'vg-foto vg-vorbild da'), im = E('img'); im.src = ort; im.alt = ''; im.onerror = () => e.remove(); e.append(im, E('figcaption', '', 'So steht es auf der Karte')); document.getElementById('mini').append(e); return e; }
+
 export class Vergleichsbild {
   constructor(welt) { this.welt = welt; this.p = this.q = null; }
   /** Auf welcher Seite ist Platz? Dort, wo er die Karte nicht hat. karte: −1 links von ihm, 1 rechts */

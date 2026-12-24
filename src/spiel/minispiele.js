@@ -24,6 +24,8 @@ import { zugMinis } from './orte/zug/minis.js';
 import { LUFTSCHNITT } from './luftschnitt.js';
 import { PFANNENWURF } from './pfannenwurf.js';
 import { schwerpunkt } from './luft.js';
+import { hatKarte } from '../gemeinsam/speisekarte.js';
+import { vorbild } from './vergleichsbild.js';
 
 const hilf = new Object3D(), R4 = (x) => Math.round(x * 10000) / 10000, Z = (a, b) => a + Math.random() * (b - a), klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 const neueNr = () => 1000000 + Math.floor(Math.random() * 2000000000);
@@ -48,7 +50,7 @@ class Mini {
     const H = this.hundAn > 0 ? this.hundAn * this.hundAn * (3 - 2 * this.hundAn) : 0, wo = this.hundOrt || { x: 0, z: 0 }, hr = Math.sign(wo.x * this.rechts[0] + wo.z * this.rechts[1]), drueben = wo.x * this.vorn[0] + wo.z * this.vorn[1] < 0, sr = drueben ? 0 : hr * 0.15 * H, sv = (drueben ? -0.17 : 0.13) * H;      // H: Wienerli schaut zu
     const quer = this.fest && this.viertel % 2 !== 0, breit = (quer ? this.weit[1] / 0.82 : this.weit[0]) + H * (drueben ? 0.2 : 0.42), tief = (quer ? this.weit[0] * 0.82 : this.weit[1]) + H * (drueben ? 0.34 : 0.3), neigung = this.neigung - H * (drueben ? 0.14 : 0.05);
     k.fov = 34; const t = Math.tan((34 * Math.PI) / 360), hoch = seite < 0.9 ? 1.25 : 1, d = Math.max(tief * hoch / 2 / t, breit / 2 / t / seite), [x, y, z] = this.mitte, o = this.g.position; k.hart = H > 0 && H < 1 ? 5 : 7; k.nah = Math.max(0.1, d - 0.8 - (drueben ? 0 : 0.3 * H));      // was zwischen Kamera und Geschehen hängt (Haube, Lampen), wird abgeschnitten
-    if (this.gastBlick) { k.von.set(o.x, o.y + 0.83 * 0.95, o.z - 0.558 * 0.95 * 1.1); k.nach.set(o.x, o.y, o.z); k.fov = 46; return; }
+    if (this.gastBlick) { const m = Math.max(1, 0.62 / (0.83 * seite)), h = m > 1 ? 0.12 * m : 0; k.von.set(o.x, o.y + 0.83 * 0.95 * m, o.z + h - 0.558 * 0.95 * 1.1 * m); k.nach.set(o.x, o.y, o.z + h); k.fov = 46; k.nah = 0.98 * m - 0.7; return; }      // hochkant weiter weg: Der ganze Teller hat Platz, und darüber das Bild von der Karte. nah: Sonst schneidet sie hier, viel näher dran, den Teller selbst weg
     const c = Math.cos(neigung) * d, nah = seite < 0.9 ? 0.05 : 0.015, mx = o.x + x + this.vorn[0] * sv + this.rechts[0] * sr, mz = o.z + z + this.vorn[1] * sv + this.rechts[1] * sr; k.nach.set(mx + this.vorn[0] * nah, o.y + y, mz + this.vorn[1] * nah); k.von.set(mx + Math.sin(this.dreh) * c, o.y + y + Math.sin(neigung) * d, mz + Math.cos(this.dreh) * c);
   }
   strahlVon(px, py) { const w = this.welt, v = new Vector3((px / w.b) * 2 - 1, 1 - (py / w.h) * 2, 0.5).unproject(w.kamera), k = w.kamera.position, o = this.g.position, r = v.sub(k).normalize(); return [[k.x - o.x, k.y - o.y, k.z - o.z], [r.x, r.y, r.z]]; }
@@ -70,15 +72,21 @@ class Mini {
   /** Beim Zumachen ist vielleicht noch etwas in der Luft: Es fällt fertig hin. Dafür genügt es grob, denn das rechnet alles in einem einzigen Bild */
   hinlegen() { if (!this.welten || this.welten.ruhig(0.3)) return; this.hand = null; this.welten.grob = true; for (let i = 0; i < 80 && !this.welten.ruhig(0.05); i++) this.welten.schritt(1 / 60); this.daneben(); }
   daneben() {}
+  /** «Blick des Gastes»: Solange man drückt, sieht man den Teller mit seinen Augen, und wer nur tippt, zwei Sekunden lang. Daneben liegt das Bild von der Karte, die er in der Hand hat */
+  gastSchaut(an) {
+    if (!an) { if (this.gastBlick) this.gastBis = this.zeit - this.gastAb < 0.35 ? this.gastAb + 2.4 : 0; return; } this.gastBis = Infinity; if (this.gastBlick) return; this.gastBlick = true; this.gastAb = this.zeit;
+    const z = this.stand.z, g = z.gaeste[this.fuer ?? this.gef?.gast]; if (g && hatKarte(z, g)) { this.gastFoto = vorbild(g.gericht); this.ton.klang('karte', 0.7); }
+  }
+  gastFort() { this.gastBlick = false; this.gastFoto?.remove(); this.gastFoto = null; }
   /** Schilder im Bild: [{ id, p, klasse, zeichen }] */
   schilder() { return []; }
-  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; if (this.st.art === 'brett' || this.st.art === 'pfanne') { const a = this.welt.dackel.amTisch(this.z); if (a) this.hundOrt = a; this.hundAn = klemm((this.hundAn || 0) + (a ? dt : -dt) * 1.5, 0, 1); const s = !a && this.teile.length > 1 && this.welt.dackel.nimmt(this.st); this.wartet = s && Math.hypot(s.x, s.z) < 1.2 ? (this.wartet || 0) + dt : 0; if (this.hundAn >= 1 && this.teile.length > 1) this.welt.dackel.lernt(); else if (this.wartet > 1.5) this.welt.dackel.lernt(this.st.art); } }      // Bettelt Wienerli hier, rückt die Kamera so weit weg, dass man sein Gesicht sieht
+  schritt(dt) { this.zeit += dt; this.sendeUhr += dt; if (this.gastBlick && this.zeit > this.gastBis) this.gastFort(); if (this.st.art === 'brett' || this.st.art === 'pfanne') { const a = this.welt.dackel.amTisch(this.z); if (a) this.hundOrt = a; this.hundAn = klemm((this.hundAn || 0) + (a ? dt : -dt) * 1.5, 0, 1); const s = !a && this.teile.length > 1 && this.welt.dackel.nimmt(this.st); this.wartet = s && Math.hypot(s.x, s.z) < 1.2 ? (this.wartet || 0) + dt : 0; if (this.hundAn >= 1 && this.teile.length > 1) this.welt.dackel.lernt(); else if (this.wartet > 1.5) this.welt.dackel.lernt(this.st.art); } }      // Bettelt Wienerli hier, rückt die Kamera so weit weg, dass man sein Gesicht sieht
   /** Was man von Hand zu Wienerli schiebt, gehört ihm: vor die Schnauze, wenn er das Kinn auf der Kante hat, sonst einfach über den Rand, dorthin, wo er steht (dackelVomBrett in dackel.js) */
   fuettert() {
     const h = this.hand, s = h && (this.gezogen ?? true) && this.welt.dackel.nimmt(this.st); if (!s) return; const st = h.st, c = schwerpunkt(st), n = Math.hypot(c[0] - s.x, c[2] - s.z); if (n > 0.14 && !(n < 0.3 && Math.hypot(h.x - s.x, h.z - s.z) < 0.16) && !this.drueber(h, c, s)) return;
     if (this.offen) this.meldeSchnitt(); (this.fort ||= new Set()).add(st.i); this.teile.splice(this.teile.indexOf(st), 1); this.welten.weg(st.i); this.bild.h.weg(st.i); this.hand = null; this.sende({ t: 'weg', i: st.i, x: R4(s.x), zz: R4(s.z), hund: true }); this.welt.draht.merken('hundGelernt', 1); this.zaehle?.();
   }
-  ende() { this.welten?.frei(); this.welt.raeume[this.st.raum].remove(this.g); this.welt.weltLicht(); this.rand.material.dispose(); }
+  ende() { this.gastFort(); this.welten?.frei(); this.welt.raeume[this.st.raum].remove(this.g); this.welt.weltLicht(); this.rand.material.dispose(); }
 }
 
 // ---------- Schneiden ----------
@@ -310,14 +318,14 @@ class Anrichten extends Mini {
     this.g.add(o); o.visible = false; o.traverse((x) => { x.castShadow = true; }); } const deko = (o, x, z, w = 0) => { const [lx, lz] = this.lokal(x, z); o.position.set(lx, -TELLERHOEHE, lz); o.rotation.y = w + this.dreh; this.g.add(o); o.traverse((y) => { y.castShadow = true; }); };
     // Von der Küche her gesehen ist die Theke nur 75 cm tief: Dort rückt alles etwas zusammen, sonst hinge die Serviette über die Kante
     if (regeln(PLAN.id).karton) { /* am Imbisswagen stehen die Bleche dicht an dicht: keine Butter, keine Glocke, keine Stoffserviette */ } else if (this.von != null) { deko(G.butter(), -0.42, -0.12, 0.2); deko(G.serviette(), -0.42, 0.17, 0.15); deko(G.glocke(), 0.4, -0.2); } else { deko(G.butter(), -0.41, 0.05, 0.2); deko(G.serviette(), -0.41, 0.28, 0.15); deko(G.glocke(), 0.38, -0.2); }      // am Imbisswagen gibt es weder Butter noch Glocke
-    this.werkzeuge = [{ id: 'hand', text: 'Hand', bild: 'hand' }, { id: 'sauce', text: this.tunke, bild: PLAN.TUNKE?.art || 'sauce' }, PLAN.TUNKE2 ? { id: 'sauce2', text: PLAN.TUNKE2.name, bild: PLAN.TUNKE2.art } : { id: 'gruen', text: 'Petersilie', bild: 'gruen' }, { id: 'salz', text: 'Salz', bild: 'salz' }, ...(hatGeraet(this.stand.z, 'spender') ? [{ id: 'spender', text: 'Spender', bild: 'spender' }] : [])]; this.pumpe = G.saucenspender(PLAN.TUNKE?.farbe ?? (this.dressing ? 0xe9cf7a : 0x6e2d0c)); this.pumpe.visible = false; this.g.add(this.pumpe); this.gepumpt = 0; this.waehle('hand'); this.uhr = 0; this.zeigeSauce(); this.zeigeGruen(); this.ui.knopf('Blick des Gastes', { halten: (an) => { this.gastBlick = an; } });
+    this.werkzeuge = [{ id: 'hand', text: 'Hand', bild: 'hand' }, { id: 'sauce', text: this.tunke, bild: PLAN.TUNKE?.art || 'sauce' }, PLAN.TUNKE2 ? { id: 'sauce2', text: PLAN.TUNKE2.name, bild: PLAN.TUNKE2.art } : { id: 'gruen', text: 'Petersilie', bild: 'gruen' }, { id: 'salz', text: 'Salz', bild: 'salz' }, ...(hatGeraet(this.stand.z, 'spender') ? [{ id: 'spender', text: 'Spender', bild: 'spender' }] : [])]; this.pumpe = G.saucenspender(PLAN.TUNKE?.farbe ?? (this.dressing ? 0xe9cf7a : 0x6e2d0c)); this.pumpe.visible = false; this.g.add(this.pumpe); this.gepumpt = 0; this.waehle('hand'); this.uhr = 0; this.zeigeSauce(); this.zeigeGruen(); this.ui.knopf('Blick des Gastes', { halten: (an) => this.gastSchaut(an) });
   }
   hoehe() { return (PLAN.SCHIENE ? this.st.h : THEKE) + 0.002 + TELLERHOEHE; }      // genau dort, wo welt.js den Teller hinstellt: An der Durchreiche und an der Klappe steht er auf seinem Blech
   grundHoehe(x, z) { const r = Math.hypot(x, z); return r < 0.172 ? 0 : r < 0.277 ? (r - 0.172) * 0.21 : -TELLERHOEHE; }
   waehle(w) { this.werkzeug = w; this.giesst = false; this.hand = null; const t = tippen(); this.leiste = { hand: [[t ? 'finger' : 'maus', 'Verschieben'], ['dreh', t ? 'Tippen: umdrehen' : 'Klick: umdrehen']], sauce: [['klick', 'Halten: giessen']], sauce2: [['klick', 'Halten: giessen']], gruen: [['klick', 'Hinlegen']], salz: [['klick', 'Halten: salzen']], spender: [['klick', 'Einmal drücken: eine Portion. Nur einmal!']] }[w]; this.ui.leiste(this.leiste); }
   /** Saucenspender: Der erste Druck legt eine saubere Portion genau dorthin, jeder weitere spritzt daneben (die Pfütze macht der Server) */
   pumpen(x, z) { this.sende({ t: 'spender' }); this.ton.klang('pumpe'); this.druck = 1; if (this.gepumpt++) return; for (let i = 0; i < 16; i++) { const w = i * 2.4, r = 0.011 * Math.sqrt(i); this.tropfen(x + Math.cos(w) * r, z + Math.sin(w) * r); } this.zeigeSauce(); this.speichern(); }
-  taste(k, an) { if (!an) { if (k === 'KeyG') this.gastBlick = false; return; } if (/^Digit[1-5]$/.test(k) && this.werkzeuge[+k[5] - 1]) this.ui.werkzeugSetzen(this.werkzeuge[+k[5] - 1].id); if (k === 'KeyG') this.gastBlick = true; if (this.hand && (k === 'KeyQ' || k === 'KeyR')) this.hand.dreh = (this.hand.dreh || 0) + (k === 'KeyQ' ? -0.5 : 0.5); }
+  taste(k, an) { if (!an) { if (k === 'KeyG') this.gastSchaut(false); return; } if (/^Digit[1-5]$/.test(k) && this.werkzeuge[+k[5] - 1]) this.ui.werkzeugSetzen(this.werkzeuge[+k[5] - 1].id); if (k === 'KeyG') this.gastSchaut(true); if (this.hand && (k === 'KeyQ' || k === 'KeyR')) this.hand.dreh = (this.hand.dreh || 0) + (k === 'KeyQ' ? -0.5 : 0.5); }
   rad(d) { if (this.hand) this.hand.dreh = (this.hand.dreh || 0) + d * 0.004; }
   zeiger(art, px, py) {
     this.maus = [px, py]; if (art === 'runter') { this.gedrueckt = true; this.start = [px, py, performance.now()]; if (this.werkzeug === 'hand') { const t = this.treffer(px, py); if (t) { const [x, z] = this.auf(px, py, t.st.p[1] + 0.05); this.hand = { st: t.st, dx: t.st.p[0] - x, dz: t.st.p[2] - z, x, z, zug: false }; } else { const g = this.gruen.findIndex(([gx, gy, gz]) => { const [x, z] = this.auf(px, py, gy / 1000 + 0.01); return Math.hypot(x - gx / 1000, z - gz / 1000) < 0.045; }); if (g >= 0) { this.gruen.splice(g, 1); this.zeigeGruen(); this.speichern(); } } } else if (this.werkzeug === 'gruen') { const [x, z] = this.zielPunkt(px, py); if (this.gruen.length < 14 && Math.hypot(x, z) < 0.3) { const o = this.oben(x, z); this.gruen.push([x, o.h + 0.002, z].map((v) => Math.round(v * 1000)).concat(Math.round(Math.random() * 628))); this.zeigeGruen(); this.ton.klang('legt'); this.speichern(); } } else if (this.werkzeug === 'spender') { const [x, z] = this.zielPunkt(px, py); if (Math.hypot(x, z) < 0.3) this.pumpen(x, z); } else this.giesst = true; } else if (art === 'bewegt') { if (this.hand) { if (Math.hypot(px - this.start[0], py - this.start[1]) > 9) this.hand.zug = true; const [x, z] = this.auf(px, py, 0.09); this.hand.x = x; this.hand.z = z; } } else if (art === 'hoch') { this.gedrueckt = false; if (this.hand && !this.hand.zug) this.umdrehen(this.hand.st); if (this.hand?.zug) this.nachsauce = 0.5; this.hand = null; if (this.giesst) { this.giesst = false; this.speichern(); } }
@@ -375,7 +383,7 @@ class Schoepfen extends Mini {
     this.sauce = this.teller.sauce.map((x) => [...x]); this.gruen = this.teller.gruen.map((x) => [...x]); this.netz = null; this.merk = {}; this.tempo = [0, 0]; this.kipp = 0; this.uhr = 0; this.ziel = [0, 0]; this.alt = [0, 0];
     this.kelle = G.schoepfkelle(); this.saucenkelle = G.schoepfkelle(); this.saucenkelle.userData.lade(PLAN.TUNKE.farbe); this.reibe = G.kaesereibe(); for (const o of [this.kelle, this.saucenkelle, this.reibe]) { o.visible = false; o.traverse((x) => { x.castShadow = true; }); this.g.add(o); }
     this.werkzeuge = [{ id: 'hand', text: 'Hand', bild: 'hand' }, ...zutaten.map((x) => ({ id: 'k:' + x, text: ZUTATEN[x].name, bild: x })), ...(mitSauce ? [{ id: 'sauce', text: PLAN.TUNKE.name, bild: PLAN.TUNKE.art }, { id: 'gruen', text: PLAN.STREU.name, bild: PLAN.STREU.art }] : [])];
-    this.waehle(this.vorschlag() || 'hand'); this.zeigeSauce(); this.zeigeGruen(); this.ui.knopf('Blick des Gastes', { halten: (an) => { this.gastBlick = an; } });
+    this.waehle(this.vorschlag() || 'hand'); this.zeigeSauce(); this.zeigeGruen(); this.ui.knopf('Blick des Gastes', { halten: (an) => this.gastSchaut(an) });
   }
   hoehe() { return this.st.h + 0.002 + TABLETT.dick; }
   grundHoehe(x, z) { const T = TABLETT; if (Math.abs(x) > T.b || Math.abs(z) > T.t) return -T.dick; if (Math.abs(x) > T.innenB || Math.abs(z) > T.innenT) return T.rand; return Math.abs(x - T.stegX) < 0.007 || (x > T.stegX && Math.abs(z) < 0.007) ? T.steg : 0; }
@@ -386,7 +394,7 @@ class Schoepfen extends Mini {
   /** Im Querformat sieht man den ganzen Schöpftisch mit allen Schalen, im Hochformat das eigene Tablett und was davor steht (die Kellen wählt man dann unten) */
   kamera(k, seite) {
     const hoch = seite < 0.9, W = PLAN.SCHOEPF, o = this.g.position, breit = hoch ? 0.98 : 2.72, tief = hoch ? 1.2 : 0.95, t = Math.tan((34 * Math.PI) / 360), d = Math.max(tief / 2 / t, breit / 2 / t / seite), c = Math.cos(this.neigung) * d, x = hoch ? o.x - 0.17 : W.mitte[0], z = hoch ? o.z : W.mitte[1] - 0.2; k.fov = 34; k.hart = 7; k.nah = Math.max(0.1, d - 0.9);
-    if (this.gastBlick) { k.von.set(o.x + 0.6, o.y + 0.66, o.z); k.nach.set(o.x, o.y, o.z); k.fov = 46; k.nah = 0.1; return; }
+    if (this.gastBlick) { const m = Math.max(1, 0.56 / (0.757 * seite)), h = m > 1 ? 0.1 * m : 0; k.von.set(o.x - h + 0.6 * m, o.y + 0.66 * m, o.z); k.nach.set(o.x - h, o.y, o.z); k.fov = 46; k.nah = 0.1; return; }
     k.nach.set(x, o.y + 0.02, z); k.von.set(x - c, o.y + 0.02 + Math.sin(this.neigung) * d, z);
   }
   /** Was dem Gast noch fehlt: Diese Kelle liegt als nächste in der Hand */
@@ -400,7 +408,7 @@ class Schoepfen extends Mini {
   /** Auf welche Schale zeigt der Zeiger? */
   schaleBei(px, py) { const [x, z] = this.auf(px, py, 0), W = PLAN.SCHOEPF; if (Math.abs(z - (this.st.x - W.x)) > SCHALE.b + 0.02) return null; const i = W.z.findIndex((q) => Math.abs(x - (q - this.st.z)) < SCHALE.t + 0.02); return i < 0 ? null : PLAN.SCHALEN[i]; }
   waehle(w) { this.werkzeug = w; this.giesst = false; this.hand = null; const t = tippen(); this.leiste = w === 'hand' ? [[t ? 'finger' : 'maus', 'Verschieben']] : w === 'sauce' ? [['klick', 'Halten: Sauce drüber']] : w === 'gruen' ? [['klick', 'Käse reiben']] : [['klick', 'Kelle auskippen'], ...(t ? [] : [['maus', 'Schale anklicken: andere Kelle']])]; this.ui.leiste(this.leiste); }
-  taste(k, an) { if (!an) { if (k === 'KeyG') this.gastBlick = false; return; } if (/^Digit[1-9]$/.test(k) && this.werkzeuge[+k[5] - 1]) this.ui.werkzeugSetzen(this.werkzeuge[+k[5] - 1].id); if (k === 'KeyG') this.gastBlick = true; }
+  taste(k, an) { if (!an) { if (k === 'KeyG') this.gastSchaut(false); return; } if (/^Digit[1-9]$/.test(k) && this.werkzeuge[+k[5] - 1]) this.ui.werkzeugSetzen(this.werkzeuge[+k[5] - 1].id); if (k === 'KeyG') this.gastSchaut(true); }
   zeiger(art, px, py) {
     this.maus = [px, py]; const w = this.werkzeug;
     if (art === 'runter') {
