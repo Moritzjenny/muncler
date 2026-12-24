@@ -6,6 +6,7 @@ import { RUHT, ZUTATEN } from '../src/gemeinsam/daten.js';
 import { zerteilen, koerper, neuesStueck, MAX_SCHNITTE } from '../src/gemeinsam/form.js';
 import { aktionen, steht } from '../src/gemeinsam/aktionen.js';
 import { hinweis } from '../src/gemeinsam/hinweis.js';
+import { datenVon } from '../src/gemeinsam/orte/index.js';
 import { Kueche } from '../src/gemeinsam/kueche.js';
 import { Roboter } from './hilfe/roboter.mjs';
 import { STUFE, zufall, laufe, hin, bietet, text, gar, stueck, teller, abend, still, mitGast, neueNr } from './hilfe/handgriff.mjs';
@@ -19,6 +20,15 @@ test('Wer immer nur eine dünne Scheibe vom Rand schneidet, kann den Rest trotzd
     let rest = neuesStueck(neueNr(), z, 0), summe = 0; const lang = koerper(rest), a = lang.max[0] - lang.min[0] > lang.max[2] - lang.min[2] ? 0 : 2, n = [a ? 0 : 1, 0, a ? 1 : 0], dick = (lang.max[a] - lang.min[a]) / 30;
     let i = 0; for (; i < 24; i++) { const k = koerper(rest), zwei = [0, 1, 2, 3].map((x) => zerteilen(rest, n, rest.p[a] + k.max[a] - dick * (1 + x))).find(Boolean); if (!zwei) break; const [u, v] = zwei.sort((x, y) => koerper(y).anteil - koerper(x).anteil); assert.ok(Math.abs(koerper(u).anteil + koerper(v).anteil - k.anteil) < 1e-6, 'nichts geht verloren'); summe += koerper(v).anteil; rest = u; }
     assert.ok(i > MAX_SCHNITTE, `${z}: nach ${i} Schnitten ging nichts mehr`); assert.ok(rest.s.length / 4 <= 3, `${z}: ${rest.s.length / 4} Schnittflächen`); assert.ok(Math.abs(koerper(rest).anteil + summe - 1) < 1e-6);
+  }
+});
+
+// ---------- Was fertig aus dem Vorrat kommt ----------
+test('Bürli, Kartoffelsalat, Apfelmus, Zitrone: Wer das in der Hand hat, was jemand bestellt hat, soll es nicht zurücklegen, sondern auf einen Teller tun', () => {
+  for (const [ort, gericht, zutat] of [['chilbi', 'bratwurst', 'buerli'], ['ausfahrt', 'wurstsalat', 'kartoffelsalat'], ['ausfahrt', 'schnitzel', 'zitrone'], ['ochsen', 'aelplermagronen', 'apfelmus'], ['zug', 'suppe', 'broetli']]) {
+    const G = datenVon(ort).GERICHTE, was = G[gericht]?.teile.some((t) => t.z === zutat) ? gericht : Object.keys(G).find((x) => G[x].teile?.some((t) => t.z === zutat)); assert.ok(was, `${ort}: ${zutat}`); const k = new Kueche({ r: zufall(11), senden() {} }), z = k.z; k.beitreten('p0', 'Ada', 0); k.einstellen({ ort, abend: 2, stufe: 0 }); k.los(); amOrt(ort); if (z.hummer) z.hummer.kiste = 0;
+    laufe(k, 90, () => Object.values(z.gaeste).some((g) => g.zustand === 'wartet')); const g = Object.values(z.gaeste).find((x) => x.zustand === 'wartet'); if (!g) { for (const x of Object.values(z.gaeste)) if (x.zustand === 'bestellen') { x.zustand = 'wartet'; x.seit = z.t; } } k.plan.gast = 1e9; const w = Object.values(z.gaeste).filter((x) => x.zustand === 'wartet'); assert.ok(w.length, `${ort}: niemand wartet`); for (const x of w) { x.gericht = was; x.geduld = x.geduldMax = 1e4; delete x.wunsch; x.durst = false; }
+    const s = z.sp.p0; s.raum = 'k'; const t = neuesStueck(k.nr++, zutat, 0); t.p = [0, 0, 0]; t.q = [0, 0, 0, 1]; s.hand = { art: 'stuecke', teile: [t] }; const h = hinweis(z, s); assert.ok(h, ort); assert.ok(!/zurücklegen/.test(h.text), `${ort}, ${zutat}: ${h.text}`); if (z.stapel > 0) assert.match(h.text, /Teller|Brett|Schale/, `${ort}: ${h.text}`);
   }
 });
 

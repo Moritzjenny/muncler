@@ -1,6 +1,6 @@
 // Was kann jemand gerade womit tun? Reine Funktion über den Zustand: der Browser zeigt damit die Knöpfe,
 // der Server prüft damit, ob ein Wunsch erlaubt ist.
-import { STATIONEN, amOrt } from './grundriss.js';
+import { HINDERNISSE, STATIONEN, amOrt } from './grundriss.js';
 import { ZUTATEN, STREICHE, GERAET, GERAETE, GAR, KAFFEE } from './daten.js';
 import { regeln, datenVon } from './orte/index.js';
 import { huetteAktionen } from './huette.js';
@@ -174,7 +174,7 @@ function lose(z, sp, id) {                  // Dinge ohne festen Platz: b: Boden
 
 /** Ort eines Ziels: {raum, x, z} oder null */
 export function ortVon(z, id) {
-  amOrt(z.ort);
+  if (!id) return null; amOrt(z.ort);
   const s = STATIONEN[id]; if (s) return s;
   const nr = id.slice(2), o = { b: z.boden, p: z.pfuetzen, g: z.gaeste }[id[0]];
   return id === 'd' ? z.dackel : id[0] === 'h' ? z.hummer : o?.[nr] || null;
@@ -209,12 +209,12 @@ export function bestesZiel(z, sp, blick = false) {
 const zuSchade = (h) => !!h && !h.dreckig && (h.art === 'kaffee' || h.art === 'wein' || (h.teile?.length > 0 && !h.teile.some((t) => t.d > 0.1 || Math.max(...(t.b || [0])) > GAR.verbrannt)));      // Häppchen und Torte haben keine Bräune
 const AUFWAGEN = { haube: ['haube'], kiste: ['kiste', 'hummer', 'hummerauf'], brenner: ['brenner'], muehle: ['muehle'] }, SEITLICH = 1.1, BODEN = [0.24, 0, 0.12], STEHT = [0.17, 0, 0.6], LIEGT = [0.34, 0, 0.16];      // was auf dem goldenen Wagen steht, und welche Knöpfe dazugehören
 /** Womit man einen Gast bedient oder ihm beim Feilschen zusetzt. Alles andere muss warten, solange dicht neben dem Fadenkreuz jemand schwankt (eng). Und was am Boden liegt, auch wenn man daran vorbei nur ungefähr zu ihm schaut (weit) */
-const DRINGEND = new Set(['klack', 'wecken', 'reichen', 'servieren', 'bestellung', 'kaffee', 'wein', 'bier', 'hummer', 'kiste', 'hummerauf', 'krebs', 'haube', 'selber', 'brenner', 'flammen', 'muehle', 'mahlen', 'pfefferwecken', 'loeschen', 'fangen']), GERAETIG = new Set(['loescher', 'muehle', 'brenner']), SCHWANKT = { eng: 0.3, weit: 0.8 };
+const DRINGEND = new Set(['klack', 'wecken', 'reichen', 'servieren', 'bestellung', 'kaffee', 'wein', 'bier', 'hummer', 'kiste', 'hummerauf', 'krebs', 'haube', 'selber', 'brenner', 'flammen', 'muehle', 'mahlen', 'pfefferwecken', 'loeschen', 'fangen']), GERAETIG = new Set(['loescher', 'muehle', 'brenner']), SCHWANKT = { eng: 0.3, weit: 0.8 }, STREICHELT = 0.1;
 /** Ich-Sicht: Was unter dem Fadenkreuz liegt, gewinnt (blick.js). Schaut man nichts genau an, ist es das, woran man am knappsten vorbeischaut. Schaut man genau etwas an, das einen Schritt zu weit weg ist, gilt die Kiste daneben nicht: Sonst greift man nach Bratwürsten und hat Kartoffeln */
 function imBlick(z, sp) {
   const { L, nah, plan, fern } = imVisier(z, sp), leer = new Set(); let sonst = null;
   for (const { id, k, was, seit } of L) {
-    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0 || (fern && seit > SEITWAERTS && !DRINGEND.has(a[i].a))) continue;
+    if (leer.has(id)) continue; const a = aktionen(z, sp, id, plan); if (!a.length) { leer.add(id); continue; } const i = was ? a.findIndex((q) => was.includes(q.a)) : 0; if (i < 0 || (fern && seit > SEITWAERTS && !DRINGEND.has(a[i].a)) || (a[i].a === 'streicheln' && seit > STREICHELT)) continue;
     const e = was ? { id, aktionen: [a[i]], ort: [k.x, k.bis + 0.08, k.z] } : { id, aktionen: a };      // auf dem Wagen steht nur der Knopf da, der zu dem gehört, was man anschaut
     if (nah > (a[i].a === 'aufheben' || a[i].a === 'loescher' ? SCHWANKT.weit : SCHWANKT.eng) || DRINGEND.has(a[i].a) || GERAETIG.has(STATIONEN[id]?.art || z.boden[id.slice(2)]?.ding.art)) return e; sonst ||= e;
   }
@@ -241,17 +241,19 @@ function imVisier(z, sp) {
   for (const id in z.pfuetzen) { const p = z.pfuetzen[id]; if (p.raum === sp.raum) dazu('p:' + id, { x: p.x, z: p.z, r: 0.4, von: 0, bis: 0.1 }, -0.3); }
   for (const id in z.gaeste) { const g = z.gaeste[id], k = { x: g.x, z: g.z, r: 0.26, von: 0.2, bis: 1.65 }; if (g.raum !== sp.raum) continue; if (feilGast(z, 'g:' + id)) feilen('g:' + id, k); else dazu('g:' + id, k, -0.3); }
   if (z.hummer.los && z.hummer.raum === sp.raum) dazu('h', { x: z.hummer.x, z: z.hummer.z, r: 0.3, von: 0, bis: 0.25 }, -0.35);
-  if (z.dackel?.raum === sp.raum) { const d = z.dackel, k = { x: d.x + Math.sin(d.w) * 0.12, z: d.z + Math.cos(d.w) * 0.12, r: 0.2, von: d.auf > 0.1 ? d.auf + 0.1 : 0, bis: d.auf + 0.55 }; dazu('d', k, vorbei(sp, k).w < 0 ? 0.1 : 0.5); }      // Er drängt sich überall dazwischen: Ihn meint nur, wer ihn anschaut
+  if (z.dackel?.raum === sp.raum) { const d = z.dackel, voll = !sp.hand && ['voll', 'zielt'].includes(d.tut), her = bettelt(z, sp), k = { x: d.x + Math.sin(d.w) * 0.12, z: d.z + Math.cos(d.w) * 0.12, r: 0.2, von: d.auf > 0.1 && !her ? d.auf + 0.1 : 0, bis: d.auf + 0.55 }; dazu('d', k, vorbei(sp, k).w >= 0 ? 0.5 : her || voll ? -0.25 : sp.hand ? 0.1 : 0.32); }      // Er drängt sich überall dazwischen: Ihn meint nur, wer ihn anschaut, und auch dann gilt zuerst, was hinter ihm steht. Ausser er bettelt einen an, der etwas für ihn hat, oder hat die Backen voll
   L.sort((a, b) => a.w - b.w); if (fern && (L.some((x) => x.genau) || !aktionen(z, sp, fern.id, plan).some((a) => !fern.was || fern.was.includes(a.a)))) fern = null; return { L, nah, fern, plan };
 }
 
+/** Er bettelt genau diesen Koch an, der ihm etwas geben könnte, und nichts steht zwischen ihnen: Dann gilt E ihm, auch wenn man nur seinen Bauch sieht. Einen fertigen Teller verfüttert so niemand aus Versehen */
+function bettelt(z, sp) { const d = z.dackel, x = (d.x + sp.x) / 2, y = (d.z + sp.z) / 2; return d.tut === 'bettelt' && d.zu === 's:' + sp.id && sp.hand?.art !== 'teller' && fressbar(sp.hand) && Math.hypot(d.x - sp.x, d.z - sp.z) < 1.8 && !HINDERNISSE[sp.raum]?.eckig.some(([a, b, c, e]) => x > a && x < c && y > b && y < e); }
 /** Steht irgendwo etwas in Flammen? */
 const brennts = (z) => Object.values(z.gef).some((g) => g.feuer > 0);
-const ARMLANG = 1.4;      // Zwei, die sich gegenüberstehen, haben schnell einen guten Meter zwischen sich
+const ARMLANG = 1.4, GEPACKT = 1.9;      // Zwei, die sich gegenüberstehen, haben schnell einen guten Meter zwischen sich
 /** Wer steht einem vor der Nase? { wen, name } oder { gast, name } oder null. koch(o), gast(g): wer überhaupt in Frage kommt */
 function nebenan(z, sp, blick, koch, gast, armlang = ARMLANG) {
   let best = null, nah = 9;      // In der Ich-Sicht zählt vor allem, wen man anschaut, von oben, wer am nächsten steht
-  const pruefe = (o, was, bonus = 0) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = (blick ? d * 0.35 + Math.acos(Math.max(-1, Math.min(1, vorne))) : d + (1 - vorne) * 0.25) - bonus; if (blick && vorne < 0.35) return; if (d < armlang && w < nah) { nah = w; best = { ...was, name: o.name }; } };
+  const pruefe = (o, was, bonus = 0) => { if (o.raum !== sp.raum || o.traeger || o.fliegt) return; const dx = o.x - sp.x, dz = o.z - sp.z, d = Math.hypot(dx, dz), vorne = (dx * Math.sin(sp.w) + dz * Math.cos(sp.w)) / (d || 1), w = (blick ? d * 0.35 + Math.acos(Math.max(-1, Math.min(1, vorne))) : d + (1 - vorne) * 0.25) - bonus; if (blick && vorne < 0.35) return; if (d < (blick && vorne > 0 && d * Math.sqrt(Math.max(0, 1 - vorne * vorne)) < 0.26 ? Math.max(GEPACKT, armlang) : armlang) && w < nah) { nah = w; best = { ...was, name: o.name }; } };
   for (const o of Object.values(z.sp)) if (o.id !== sp.id && o.da && koch(o)) pruefe(o, { wen: o.id });
   if (gast) for (const g of Object.values(z.gaeste)) if ((['zurKueche', 'inKueche'].includes(g.zustand) || g.jagt) && gast(g)) pruefe(g, { gast: g.id }, 0.3);
   return best;

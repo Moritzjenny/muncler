@@ -28,7 +28,7 @@ import { wurfziel, anflug, streift, daneben } from './wurf.js';
 import { schneidet, heppBogen, zuwurf, behalten, bVerpasst, heppVorbei } from './hepp.js';
 import { verschluckt, grussSchritt, erschuettert, grussAufraeumen, grussZeile } from './gruss.js';
 import { getroffen, duckt, miterlebt, haeltAn, haelt, gastziel, bFangen, ausHunger, inDieTuba, platzt, schlachtSchritt, schlachtAufraeumen, schlachtSchluss, schlachtZeile } from './schlacht.js';
-import { dackelAnmelden, dackelAufraeumen, dackelBleibt, dackelFaengt, dackelFlug, dackelGast, dackelHalten, dackelLage, dackelLos, dackelSchluss, dackelSchritt, dackelSpur, dackelTun, dackelVomBrett, dackelZeile, hundAus } from './dackel.js';
+import { dackelAnmelden, dackelAufraeumen, dackelBleibt, dackelFaengt, dackelFlug, dackelGast, dackelHalten, dackelLage, dackelLos, dackelRuf, dackelSchluss, dackelSchritt, dackelSpur, dackelTun, dackelVomBrett, dackelZeile, hundAus } from './dackel.js';
 import { HALLE, einsatz, lagerAufraeumen, lagerBefehl, lagerTun, lagerSchritt, insLager, hallenwand, geraetFliegt, geraetFaellt } from './lager.js';
 
 // Zahlen, Texte und Regeln des Orts, an dem die Küche steht, die gerade rechnet (umgestellt wird ganz unten, vor jeder Methode)
@@ -210,7 +210,7 @@ export class Kueche {
     s.mini = m.z; g.wer = s.id; this.neu('gef/' + m.z); this.neu('sp/' + s.id);
   }
   bHitze(s, m) { const g = this.z.gef[m.z]; if (g && 'hitze' in g && s.mini === m.z && [1, 2, 3].includes(m.s)) { g.hitze = m.s; this.neu('gef/' + m.z); } }
-  bRuf(s, m) { if (Number.isInteger(m.i) && D.RUFE[m.i] && this.uhr - (s.gerufen ?? -9) > 0.8) { s.gerufen = this.uhr; this.ereignis('ruf', { wer: s.id, i: m.i }); if (m.i === D.BUH) this.erschrecken(s); } }
+  bRuf(s, m) { if (Number.isInteger(m.i) && D.RUFE[m.i] && this.uhr - (s.gerufen ?? -9) > 0.8) { s.gerufen = this.uhr; this.ereignis('ruf', { wer: s.id, i: m.i }); if (m.i === D.BUH) this.erschrecken(s); if (D.HUNDERUF.includes(m.i)) dackelRuf(this, s); } }
   bStart() {
     const z = this.z; if (z.phase === 'abend') return;
     if (z.phase === 'ende' && !this.geschlossen) this.weiter(); this.los();
@@ -442,7 +442,7 @@ export class Kueche {
     Object.assign(g, { raum, x: R3(p.x), z: R3(p.z), traeger: null, fliegt: null, liegt: 1.8, zustand: 'geht', tempo: 2.1, weg: raum === 'k' ? [[...ort(vorTuer('k', 0.45)), 0, 's'], ...hinaus(...ort(vorTuer('s', 1)))] : hinaus(R3(p.x), R3(p.z)) }); this.neu('gaeste/' + g.id); this.ereignis(wie, { g: g.id, raum });
   }
   bPacken(s, m) {                       // einen Kollegen (oder einen schnüffelnden Gast) hochheben
-    if (brennt(s, this.z.t) || s.hand || s.mini || s.liegt > 0 || s.traeger || s.fliegt) return; if (m.hund) return dackelHalten(this, s); const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < 1.5;
+    if (brennt(s, this.z.t) || s.hand || s.mini || s.liegt > 0 || s.traeger || s.fliegt) return; if (m.hund) return dackelHalten(this, s); const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < (Math.abs((o.x - s.x) * Math.cos(s.w) - (o.z - s.z) * Math.sin(s.w)) < 0.45 ? 2.1 : 1.5);      // Wen man genau anschaut, den erreicht man auch zwei Schritte weit
     const o = this.z.sp[m.wen]; if (o && o !== s && o.da && nah(o)) {
       if (o.hand?.art === 'koch' || o.hand?.art === 'gast') { const d = o.hand; o.hand = null; this.absetzen(d, o.raum, o.x, o.z, 0, 0); }
       this.miniZu(o); Object.assign(o, { liegt: 0, rutsch: null, traeger: s.id, zappel: 0 }); s.hand = { art: 'koch', id: o.id }; this.neu('sp/' + o.id); this.neu('sp/' + s.id); this.ereignis('gepackt', { wer: s.id, wen: o.id }); return;
@@ -580,7 +580,7 @@ export class Kueche {
   streich(art, s, o, mehr = {}) { if (s) { this.zaehle(s.id, 'plagt'); this.notiz('streich', { art, name: s.name }); } if (o) this.zaehle(o.id, 'geplagt'); this.ereignis('streich', { art, wer: s?.id, wen: o?.id, raum: (o || s).raum, ...mehr }); }
   bPlagen(s, m) {                       // mit dem, was man trägt, dem Kollegen nebenan etwas antun (STREICHE in daten.js)
     const z = this.z, S = D.STREICHE[s.hand?.art], T = D.STREICH; if (!S || !unfug(z) || s.mini || s.liegt > 0 || s.traeger || s.fliegt || brennt(s, z.t) || this.uhr - (s.streicht ?? -9) < T.pause) return;
-    const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < Math.max(T.weit, (S.weit || 0) + 0.25), o = z.sp[m.wen], g = z.gaeste[m.gast];
+    const nah = (o) => o && o.raum === s.raum && !o.traeger && !o.fliegt && Math.hypot(o.x - s.x, o.z - s.z) < Math.max(T.weit, (S.weit || 0) + 0.25, 2.1), o = z.sp[m.wen], g = z.gaeste[m.gast];
     if (o && o !== s && o.da && nah(o)) {
       if (o.schonung?.[S.art] > z.t && !(S.art === 'schaum' && brennt(o, z.t))) return;      // eben erst so geplagt (wer brennt, bekommt seinen Schaum trotzdem): Vor demselben Streich hat er jetzt eine Weile Ruhe
       if (S.art === 'schaum') { o.schaum = R3(z.t + T.schaum); this.zaehle(s.id, 'schaeumt'); }

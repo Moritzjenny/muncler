@@ -391,7 +391,7 @@ export class Welt {
       const L = ich.lage || 0, liegt = L === 1 || L === 3, hoch = liegt ? 0.42 : L === 2 ? 2.0 : L >= 10 || L === 4 ? 0.5 : AUGE;      // getragen: über der Mütze des Trägers, sonst steckt der Blick darin
       this.ichHoch += (hoch - this.ichHoch) * Math.min(1, dt * 9); this.ichRoll += ((liegt ? 0.4 : 0) - this.ichRoll) * Math.min(1, dt * 7);
       const gang = ich.g && !ich.fremd ? Math.sin(this.zeit * (ich.g === 2 ? 17 : 11.5)) * 0.014 : 0, y = Math.max(0.36, (L >= 10 ? ich.y || 0 : hoehe(ich.x, ich.z) + (L ? 0 : this.dackel.hoehe(ich.raum, ich.x, ich.z) * 0.6)) + this.ichHoch) + gang, c = Math.cos(ich.neig);
-      const ort = (L === 4 && this.dackel.mitfahrt(ich)) || ich; k.von.set(ort.x, y, ort.z); k.nach.set(ort.x + Math.sin(ich.blick) * c, y + Math.sin(ich.neig), ort.z + Math.cos(ich.blick) * c); k.fov = Math.max(58, Math.min(92, (2 * Math.atan(1 / breit) * 180) / Math.PI)); k.nah = 0.07; k.hart = 14; this.ichNah = Math.min(1, this.ichNah + dt * 3.2); k.direkt = this.ichNah >= 1; this.feil.vorbeugen(k, ich, dt); return;
+      const ort = (L === 4 && this.dackel.mitfahrt(ich)) || ich; k.von.set(ort.x, y, ort.z); k.nach.set(ort.x + Math.sin(ich.blick) * c, y + Math.sin(ich.neig), ort.z + Math.cos(ich.blick) * c); k.fov = Math.max(58, Math.min(92, (2 * Math.atan(1 / breit) * 180) / Math.PI)); k.nah = 0.07; k.hart = 14; this.ichNah = Math.min(1, this.ichNah + dt * 3.2); k.direkt = this.ichNah >= 1; this.dackel.weicht(k); this.feil.vorbeugen(k, ich, dt); return;
     }
     this.ichNah = 0;
     // Lagerhalle: Alles muss gleichzeitig zu sehen sein (beide Regalwände, Tor, Tafel, Wagen). Sie steht darum fest und schaut steiler von oben; nur auf dem Handy im Hochformat schwenkt sie ein wenig mit

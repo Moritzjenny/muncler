@@ -541,23 +541,25 @@ export const SCHLACHT = {
 export const DACKEL = {
   kommt: [3, 14], alle: 2, holt: 22, kurz: 0.6, dazu: 0.5, hoechstens: 12, lang: 2.6, brav: 1.3,
   bissen: [0.4, 0.0015, 0.12, 0.6], kaut: 0.5, schluckt: [1.4, 3], pause: 0.9, schnuppert: 4,
-  riecht: 4, nah: [1.3, 1.65], bettelt: 9, hofft: 1.6, satt: 7, steht: [0.8, 2.5], tempo: { bummelt: 0.8, hin: 1.6, folgt: [1.2, 2.4], tuer: 1.6, voll: 2, heim: 2.2, rennt: 4.3 },
+  riecht: 4, nah: [1.3, 1.65], bettelt: 9, hofft: 1.6, satt: 7, steht: [0.8, 2.5], tempo: { bummelt: 0.8, hin: 1.6, folgt: [1.2, 2.4], tuer: 1.6, voll: 2, heim: 2.2, rennt: 4.3, ruf: 2.8 }, ruf: [0.45, 12],
   schaut: [5, 8], gastPause: [10, 16], gibt: [0.75, 0.35], saal: [14, 22], kueche: [18, 28],
-  knurrt: { ab: 2.2, je: 0.09, dauer: 1.1 }, wieder: 30, sucht: 5, still: 1.7, staunt: 1.7, saust: [0.5, 0.22], heraus: 12,
-  greift: 1.1, haengt: [0.35, 0.75], fliegt: [6, 3.2], rennt: { schreck: 0.5, hoechstens: 9, pause: 14, wirft: [4.4, 2.5], rollt: 3, fern: 1.9, sagt: 3 }, spaet: 0.32, jault: 16, zahlt: 25, zahltBrav: 2,
-  frau: 'Frau Tüpfli', figur: 'tante', name: 'Wienerli', knopf: { fuettern: [[0, 'Füttern'], [1.4, 'Nur noch einen'], [3, 'Den Allerletzten']], streicheln: 'Streicheln', lieberNicht: 'Jetzt streicheln?!', halten: 'Hinten festhalten' },
+  knurrt: { ab: 2.2, je: 0.09, mehr: 0.05, dauer: 1.1 }, wieder: 30, sucht: 5, still: 1.7, staunt: 1.7, saust: [0.5, 0.22], heraus: 12,
+  greift: 1.5, haengt: [0.35, 0.75], fliegt: [6, 3.2], rennt: { schreck: 0.5, hoechstens: 9, pause: 14, wirft: [4.4, 2.5], rollt: 3, fern: 1.9, sagt: 3 }, spaet: 0.32, jault: 16, zahlt: 25, zahltBrav: 2,
+  frau: 'Frau Tüpfli', figur: 'tante', name: 'Wienerli', knopf: { fuettern: [[0, 'Füttern'], [1.4, 'Nur noch einen'], [3, 'Den Allerletzten']], streicheln: 'Streicheln', lieberNicht: 'Jetzt streicheln?!', halten: 'Hinten festhalten', schnell: 'Noch schnell einen' },
   // Was auf dem Schild steht: bei jedem Besuch das nächste
   schild: [['Bitte nicht', 'FÜTTERN!'], ['Wirklich', 'NICHT!'], ['Er hat schon', 'GEGESSEN.'], ['Er', 'LÜGT.'], ['Auch nicht', 'NUR EINEN!'], ['Ich merke', 'DAS.']],
   // Frau Tüpfli bringt ihn: das erste Mal ausführlich, später kennt man sich
   bringt: ['Das ist Wienerli. Ich hole ihn nachher wieder.', 'Er ist auf Diät. Auf KEINEN Fall füttern!'], nochmals: ['Da sind wir wieder. Er wollte unbedingt zu Ihnen.', 'Der Tierarzt lässt fragen, was Sie ihm geben.', 'Heute ist er WIRKLICH auf Diät.', 'Er sitzt seit gestern vor Ihrer Tür.', 'Er ist wieder ganz der Alte. Bitte lassen Sie ihn so.'],
   einer: ['Ach. Einer geht.', 'Wie er schaut! Gut. EINER.', 'Einer zählt nicht.', 'Das ist kein Essen, das ist ein Guetzli.'], geht: ['Tschüssli, Wienerli!', 'Und dass mir keiner weich wird!', 'Seien Sie stark.', 'Ich merke das SOFORT.'],
   kochGibt: ['Nur einer.', 'Psst.', 'Das hat keiner gesehen.', 'Er schaut halt so.', 'Der hat ja noch gar nichts gehabt.', 'Der Letzte. Wirklich.', 'Das zählt nicht.'], gastGibt: ['Psst. Nur einer.', 'Nicht weitersagen.', 'Da. Und jetzt schau woanders hin.', 'Ich bin ohnehin auf Diät.', 'Das bleibt unter uns.', 'Sagen Sie nichts der Frau.'],
-  untenSagt: ['Da unten winselt etwas.', 'Ist da unten jemand?', 'Wer schaut mich da an?', 'So klein, und schon so traurig.'], schautSagt: ['Er schaut mich an.', 'Guten Tag. Sind Sie hier der Chef?', 'Der Kellner ist heute aber haarig.', 'Er blinzelt nicht.', 'Ich habe nichts! Ehrlich!', 'Das ist MEIN Teller.'], langSagt: ['Ist das EIN Hund?', 'Wo hört der auf?', 'Vorne ist er hier. Und hinten?', 'Ich zähle zwei Beine. Und viel später noch zwei.', 'Wie viele sind das?', 'Den habe ich kürzer in Erinnerung.'],
+  untenSagt: ['Da unten winselt etwas.', 'Ist da unten jemand?', 'Wer schaut mich da an?', 'So klein, und schon so traurig.', 'Mich hat etwas Nasses angestupst.', 'Unter dem Tresen atmet jemand.'], schautSagt: ['Er schaut mich an.', 'Guten Tag. Sind Sie hier der Chef?', 'Der Kellner ist heute aber haarig.', 'Er blinzelt nicht.', 'Ich habe nichts! Ehrlich!', 'Das ist MEIN Teller.', 'Er hat Wimpern. Lange Wimpern.', 'Dieser Blick! Ich gestehe alles.', 'Empfehlen Sie auch etwas?', 'So hat mich mein Mann nie angeschaut.', 'Atmet der mir ins Essen?', 'Ich glaube, er will mich adoptieren.'], langSagt: ['Ist das EIN Hund?', 'Wo hört der auf?', 'Vorne ist er hier. Und hinten?', 'Ich zähle zwei Beine. Und viel später noch zwei.', 'Wie viele sind das?', 'Den habe ich kürzer in Erinnerung.', 'Kommt da noch etwas nach?', 'Wedelt der noch hier oder schon draussen?', 'Der ist ja länger als die Karte.', 'Wo steigt man da ein?', 'Wenn der hinten friert, merkt er es morgen.', 'Gibt es den auch als halbe Portion?'],
   gastSagt: ['Gesundheit?', 'War ICH das?', 'Meine Frisur!', 'Das war der Hund. Ich schwöre es.'],
   // Hinten hängt ein Koch, und er geht durch: was der Koch ruft, und was die Gäste sagen, an denen es vorbeikommt
   kochRennt: ['SITZ! SIIITZ!', 'PLAAATZ!', 'BRAAAV! BRAAAAV!', 'BEI FUSS! BEI FUUUSS!', 'HUIIIII!', 'STOPP! HALT! AUS!'], renntSagt: ['War das der Koch?', 'So wischt man also den Boden.', 'Bremsen Sie doch!', 'Der Service ist heute schnell.', 'Wer führt da wen aus?', 'Einmal mitfahren, bitte!', 'Ich hatte bestellt! … Er ist weg.', 'Haben Sie das AUCH gesehen?'],
   // Sie holt ihn ab. m: Meter
   ruft: ['Wienerli! Wir gehen!', 'Wiiienerli! Komm!', 'So, Wienerli! Feierabend!'], brav0: 'Da bist du ja!', bravSagt: ['Kein Gramm zugenommen. Brav!', 'Sehen Sie? Es GEHT.', 'Genau gleich lang. Sie haben ein Herz aus Stein.'], kuerzer: ['… Der war kürzer.', '… Da kommt noch mehr.', '… War der schon immer so lang?'],
+  // Und wenn ihm jemand noch schnell etwas gibt, während sie misst (höchstens nochmal Mal wartet sie, bis es hinten ankommt)
+  nochmal: 2, siehtsSagt: ['He! Das habe ich GESEHEN.', 'Vor meinen AUGEN?!', 'Ich stehe HIER.', 'So läuft das also bei Ihnen.'], nochmalsSagt: ['{m} Meter?! Eben war er noch kürzer!', 'Moment. Jetzt sind es {m} Meter.', '{m} Meter. Und wir gehen JETZT.', '{m}! Der wächst ja, während ich messe!'],
   zahltSagt: ['{m} Meter! Das ist fürs Essen. Und das fürs Schweigen.', '{m} Meter. Bei uns zieht es ohnehin unter der Tür.', '{m} Meter! Endlich wärmt er mir beide Füsse.', '{m} Meter. Das reicht für alle Türen im Haus.'],
   zeilen: { rennt: [(name) => `${name} hinter einem Dackel durchs Lokal gezogen. Ein Gast lobt: «Der Service ist schneller geworden.»`, (name) => `Dackel führt ${name} aus.`], ruelps: [(n) => `Dackel gibt ${n > 1 ? `${n}×` : 'auf einmal'} alles zurück. Die Küche: «Es war noch gut.»`, () => '«Bitte nicht füttern», stand auf dem Schild. Die Gäste wissen jetzt, warum.'], meter: [(m) => `Dackel geht mit ${m} Metern nach Hause. «Wir haben ihm NICHTS gegeben», sagt die ganze Küche.`, (m) => `${m} Meter Dackel: Das Tram musste zweimal halten.`] },
 };
@@ -567,8 +569,9 @@ export const WILLBESCHWEREN = ['Das will ich in der Küche SEHEN!', 'Jetzt rede 
 export const GETRAGEN = ['LASSEN SIE MICH RUNTER!', 'Das ist SEIDE von 1897!', 'Wissen Sie, wer ich BIN?!'];
 export const UMGERANNT = ['UNERHÖRT!', 'Meine Brille!', 'Mein Rücken!'];
 export const STAUNEN = ['Gehört das zum Programm?', 'Bravo! Zugabe!', 'Flog da eben ein Koch?', 'Das stand nicht auf der Karte.'];
-export const RUFE = ['Hilfe!', 'Feuer!', 'Essen ist fertig!', 'Er kommt in die Küche!', 'Wer hat DAS geschnitten?!', 'Einfach Sauce drüber!', 'BUH!'];
+export const RUFE = ['Hilfe!', 'Feuer!', 'Essen ist fertig!', 'Er kommt in die Küche!', 'Wer hat DAS geschnitten?!', 'Einfach Sauce drüber!', 'BUH!', 'Wienerli!'];
 export const BUH = 6;                          // «BUH!» in RUFE: Wer nah dabeisteht, erschrickt
+export const HUNDERUF = [7, 2];                // Darauf hört der Dackel: auf seinen Namen (steht nur auf der Liste, wenn er da ist) und auf «Essen ist fertig!»
 
 export const GAESTE = [
   { name: 'Baron von Schmatz', figur: 'baron', zeichen: 'S' }, { name: 'Madame Pomponette', figur: 'madame', zeichen: 'P' }, { name: 'Herr Direktor Klunker', figur: 'direktor', zeichen: 'K' },
