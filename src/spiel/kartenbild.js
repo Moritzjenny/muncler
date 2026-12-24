@@ -146,14 +146,14 @@ export class Kartenbild {
 
   /** Für das Fenster mit seiner Frage: die beiden Fotos, und auf welcher Seite Platz ist */
   frage(g) { return this.paar.nimm(g, this.l.get(g?.id)?.s); }
-  ereignis(m) {
-    const w = this.welt, k = this.l.get(m.g); if (!k) return; if (m.e === 'karteBiss') k.biss = { ab: w.zeit, n: m.n };
+  ereignis(m, stand) {
+    const w = this.welt, k = this.l.get(m.g); if (m.e === 'ueberzeugt' || m.e === 'durchschaut') this.paar.antwort(m.g, stand?.z?.sp[m.wer]?.name, m.sagt); if (!k) return; if (m.e === 'karteBiss') k.biss = { ab: w.zeit, n: m.n };
     else if (m.e === 'ueberzeugt' || m.e === 'durchschaut') { const dreht = m.neck === 1; k.dreht = w.zeit; k.nochWie = dreht ? 'dreht' : 'fragt'; k.noch = w.zeit + (dreht ? 1.15 : 0.3); if (dreht) this.draht?.ton.klang('wusch', 0.25); }
   }
   /** Jedes Bild: was durch die Luft fliegt. Und zu Beginn der Schicht wird gedruckt, was heute auf der Karte steht */
   schritt(dt, z) {
     const sig = z.phase === 'abend' ? z.ort + z.karte.join() : ''; if (sig && sig !== this.sig) for (const id of [...z.karte, ...(datenVon(z.ort).GERICHTE.irgendetwas ? ['irgendetwas'] : [])]) this.welt.waermer.nebenbei(() => { this.stoff(z.ort, id); }); this.sig = sig;
-    for (const id of this.l.keys()) if (!z.gaeste[id]) this.l.delete(id); this.seiten(z); const ich = this.draht?.ich?.id, meiner = Object.values(z.gaeste).find((g) => g.vergleich && g.kellner === ich) || null; this.paar.schritt(meiner, meiner && this.blick(meiner.vergleich), this.l.get(meiner?.id)?.s);
+    for (const id of this.l.keys()) if (!z.gaeste[id]) this.l.delete(id); this.seiten(z); const ich = this.draht?.ich?.id, wer = Object.values(z.gaeste).filter((g) => g.vergleich), meiner = wer.find((g) => g.kellner === ich) || null, fremder = wer.find((g) => g.kellner !== ich) || null; this.paar.schritt(meiner, meiner && this.blick(meiner.vergleich), this.l.get(meiner?.id)?.s); this.paar.mitsehen(fremder, fremder && this.blick(fremder.vergleich));
     this.flug = this.flug.filter((o) => {
       const m = o.m; o.t += dt; if (o.raum !== this.welt.raum || !m.parent) { weg(m); return false; } if (!o.liegt) { o.v.y -= 6.5 * dt; o.v.multiplyScalar(1 - 0.5 * dt); m.position.addScaledVector(o.v, dt); m.quaternion.premultiply(q.setFromAxisAngle(o.w, o.n * dt)); if (m.position.y < 0.012) { m.position.y = 0.012; o.liegt = o.t; o.flach = schau(new Quaternion(), 0.001, 1, 0.001, 0).premultiply(q.setFromAxisAngle(w.set(0, 1, 0), Math.random() * 6)); if (m.quaternion.clone().normalize() && Math.random() < 0.4) o.flach.multiply(q.setFromAxisAngle(w.set(0, 1, 0), Math.PI)); this.draht?.ton.klang('papier', 0.25); } return true; }
       const u = o.t - o.liegt; m.quaternion.slerp(o.flach, Math.min(1, dt * 16)); if (u > 3.4) m.scale.multiplyScalar(Math.max(0, 1 - dt * 5)); if (u > 4.2) { weg(m); return false; } return true;

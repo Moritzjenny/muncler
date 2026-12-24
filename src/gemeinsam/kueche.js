@@ -959,7 +959,7 @@ export class Kueche {
     const falsch = []; while (falsch.length < 2) { const a = andere.splice(Math.floor(this.r() * andere.length), 1)[0]; falsch.push(this.wahl(D.MAKEL[a].namen)); }
     const namen = [this.wahl(M.namen), ...falsch].sort(() => this.r() - 0.5); let richtig = -1; namen.forEach((x, i) => { if (M.namen.includes(x)) richtig = i; });
     const nach = vor ? 0 : vergleicht(this, g, offen), dann = nach && { in: nach }, neck = frecheAntwort(this, g, namen, richtig);      // Zuerst hält er das Bild von der Karte neben den Teller: So lange weiss nur die Küche, dass er gleich fragt (speisekarte.js)
-    g.warten = 11 + nach; this.fragen[s.id] = { gast: g.id, richtig, art: m.art, bis: this.uhr + 10.5 + nach, ...(neck && { frech: neck }) }; const bock = suendenbock(this, s, g, t), petzen = bock ? { bock: this.z.sp[bock].name } : {}; if (bock) this.fragen[s.id].bock = bock;      // «Das war Ada!» (schuld.js)
+    g.warten = 11 + nach; this.fragen[s.id] = { gast: g.id, richtig, namen, art: m.art, bis: this.uhr + 10.5 + nach, ...(neck && { frech: neck }) }; const bock = suendenbock(this, s, g, t), petzen = bock ? { bock: this.z.sp[bock].name } : {}; if (bock) this.fragen[s.id].bock = bock;      // «Das war Ada!» (schuld.js)
     if (frech) {      // er ist entsetzt: Der feine Name rettet das nur noch mit Glück, sonst geht er, ohne zu zahlen
       const E = D.ENTSETZT, arten = t.teile, da = daLiegt(arten);
       g.entsetzt = true; for (const o of g.makel) if (o.art === 'falsch') o.sichtbar = true; this.fragen[s.id].glueck = g.kritiker ? 0 : arten.length ? E.chance : E.leer; this.neu('gaeste/' + g.id);
@@ -971,7 +971,7 @@ export class Kueche {
   bName(s, m) {
     const f = this.fragen[s.id]; if (!f) return; delete this.fragen[s.id]; const g = this.z.gaeste[f.gast]; if (!g || g.zustand !== 'schaut') return; verglichen(this, g);
     if (m.i === 3 && f.bock && beschuldigen(this, s, g, f)) return;
-    g.warten = 1.8; const frech = f.glueck !== undefined, neck = f.frech?.i === m.i ? frechGesagt(this, frech, f) : null, gut = neck ? neck.gut : m.i === f.richtig && (!frech || this.r() < f.glueck), was = neck && { neck: f.frech.n }; this.zaehle(s.id, gut ? 'gelogen' : 'ertappt'); g.mist = !gut;
+    g.warten = 1.8; const frech = f.glueck !== undefined, neck = f.frech?.i === m.i ? frechGesagt(this, frech, f) : null, gut = neck ? neck.gut : m.i === f.richtig && (!frech || this.r() < f.glueck), was = { sagt: f.namen?.[m.i], ...(neck && { neck: f.frech.n }) };      // sagt: Auch wer am Herd steht, soll hören, wie sich der Kollege herausredet this.zaehle(s.id, gut ? 'gelogen' : 'ertappt'); g.mist = !gut;
     if (frech) { if (!gut) { this.ereignis('durchschaut', { g: g.id, wer: s.id, ...was }); return this.abgelehnt(g, neck?.satz || this.wahl(istKind(this.z, g) ? D.KINDERMUND.nein : D.ENTSETZT.nein)); } g.entsetzt = false; for (const x of g.makel) if (x.art === 'fehlt' || x.art === 'falsch') x.verziehen = true; this.neu('gaeste/' + g.id); this.sagt(g, neck?.satz || this.wahl(D.ENTSETZT.glaubt).replace('{gericht}', D.GERICHTE[g.gericht].name), 3.5); this.ereignis('ueberzeugt', { g: g.id, wer: s.id, frech: true, ...was }); feilAntwort(this, g, true); return; }
     if (gut) for (const x of g.makel) if (x.art === f.art) { x.verziehen = true; break; }
     if (gut && f.art === 'schaum') g.teller.espuma = true;      // «Espuma»: Das ist jetzt eine Spezialität (loescher.js)

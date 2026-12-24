@@ -12,16 +12,17 @@ import { sammlungDa } from './edel/dinge.js';
 import { PLAN, amOrt } from '../gemeinsam/grundriss.js';
 import { datenVon, gerichteVon, regeln } from '../gemeinsam/orte/index.js';
 import { GERAETE, WIRTE } from '../gemeinsam/daten.js';
+import { LICHT } from './licht.js';
 import { scheite, caquelon } from './orte/huette/dinge.js';      // Berghütte
 
 const szene = new Scene(), kamera = new PerspectiveCamera(24, 1, 0.05, 40), licht = new DirectionalLight(0xfff0d4, 2.4);
-szene.add(new HemisphereLight(0xffe6c8, 0x9a5c38, 2.3), licht, licht.target); licht.castShadow = true; licht.shadow.intensity = 0; licht.position.set(-1.5, 3, 2.4);     // gleiche Lichter wie im Spiel, dann passen die Shader schon
+const himmel = new HemisphereLight(0xffe6c8, 0x9a5c38, 2.3); szene.add(himmel, licht, licht.target); licht.castShadow = true; licht.shadow.intensity = 0; licht.position.set(-1.5, 3, 2.4);     // gleiche Lichter wie im Spiel, dann passen die Shader schon
 
-/** Fotografiert ein Objekt auf eine eigene Leinwand, mit durchsichtigem Grund */
-export function abzug(welt, o, { gross = 128, von = [0.25, 0.75, 1], weit = 1.08, kasten, hell = 1 } = {}) {
+/** Fotografiert ein Objekt auf eine eigene Leinwand, mit durchsichtigem Grund. studio: ohne das Licht des Raums, in dem man gerade steht. Dann sieht es überall gleich aus, auch nachts und im Tunnel */
+export function abzug(welt, o, { gross = 128, von = [0.25, 0.75, 1], weit = 1.08, kasten, hell = 1, studio } = {}) {
   o.userData.anziehen?.(welt.r); szene.add(o); o.updateMatrixWorld(true); const k = kasten || new Box3().setFromObject(o), m = k.getCenter(new Vector3()), r = k.getSize(new Vector3()).length() / 2, d = (r * weit) / Math.sin((12 * Math.PI) / 180), v = new Vector3(...von).normalize();
   kamera.position.copy(m).addScaledVector(v, d); kamera.near = Math.max(0.01, d - r * 3); kamera.far = d + r * 4; kamera.updateProjectionMatrix(); kamera.lookAt(m);
-  const R = welt.r, pr = R.getPixelRatio(), s = Math.min(gross / pr, R.domElement.width / pr, R.domElement.height / pr), alt = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); R.setScissorTest(true); R.setScissor(0, 0, s, s); R.setViewport(0, 0, s, s); R.clear(); const lichter = szene.children.filter((l) => l.isLight), stark = lichter.map((l) => l.intensity); lichter.forEach((l, i) => { l.intensity = stark[i] * hell; }); R.render(szene, kamera); lichter.forEach((l, i) => { l.intensity = stark[i]; });
+  const R = welt.r, pr = R.getPixelRatio(), s = Math.min(gross / pr, R.domElement.width / pr, R.domElement.height / pr), alt = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); R.setScissorTest(true); R.setScissor(0, 0, s, s); R.setViewport(0, 0, s, s); R.clear(); const lichter = szene.children.filter((l) => l.isLight), stark = lichter.map((l) => l.intensity); lichter.forEach((l, i) => { l.intensity = stark[i] * hell; }); const { sondenKraft: P, duester: N } = LICHT, da = [P.value, N.value], farbe = [himmel.color.getHex(), himmel.groundColor.getHex(), licht.color.getHex()]; if (studio) { P.value = N.value = 0; himmel.color.setHex(0xfff8f0); himmel.groundColor.setHex(0xb8a390); licht.color.setHex(0xfffaf2); } R.render(szene, kamera); [P.value, N.value] = da; himmel.color.setHex(farbe[0]); himmel.groundColor.setHex(farbe[1]); licht.color.setHex(farbe[2]); lichter.forEach((l, i) => { l.intensity = stark[i]; });
   const c = document.createElement('canvas'); c.width = c.height = gross; const px = Math.round(s * pr); c.getContext('2d').drawImage(R.domElement, 0, R.domElement.height - px, px, px, 0, 0, gross, gross);
   R.setScissorTest(false); welt.schaerfe(); R.shadowMap.autoUpdate = alt; szene.remove(o); return c;
 }
@@ -69,6 +70,9 @@ export function bildchenVoraus(welt, ort) {
   return [...l].filter(Boolean).map((n) => () => { const da = PLAN.id; amOrt(ort); try { bildchen(welt, n); } finally { amOrt(da); } });
 }
 /** Ein servierter Teller, wie er dastand, mit allem, was darauf brennt und schäumt */
-export function tellerAbzug(welt, teller, wie) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); if (teller.flamme > 1) fotoFlammen(t); if (teller.schaum > 0.05) fotoSchaum(t, teller.schaum); return abzug(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)), ...wie }); }
+export function tellerAbzug(welt, teller, wie = {}) { const t = new TellerBild(); t.zeige(teller, hatDressing(teller.teile)); if (teller.flamme > 1) fotoFlammen(t); if (teller.schaum > 0.05) fotoSchaum(t, teller.schaum);
+  const S = wie.porzellan ? [].concat(t.teller?.material || []).filter((s) => s.color) : [], alt = S.map((s) => s.color.clone()); for (const s of S) s.color.multiplyScalar(wie.porzellan);      // Weisses Porzellan frisst sonst jede Zeichnung: gedämpft wird nur der Teller, nicht das Essen
+  const c = abzug(welt, t, { gross: 240, von: [0, 1.25, 1], weit: 0.8, kasten: new Box3(new Vector3(-0.29, 0, -0.29), new Vector3(0.29, 0.06, 0.29)), ...wie }); S.forEach((s, i) => s.color.copy(alt[i])); return c;
+}
 /** Fürs Album der Zeitung, von schräg oben (so wie ihn der Gast sah) */
 export const tellerFoto = (welt, teller) => tellerAbzug(welt, teller).toDataURL('image/png');

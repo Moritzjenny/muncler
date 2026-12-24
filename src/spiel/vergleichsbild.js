@@ -10,7 +10,7 @@ export const BREIT = 480, HOCH = 384;
 /** Das Foto des Tellers auf dem Grund der Speisekarte, mit Schatten darunter */
 export function tellerMalen(welt, teller, c, breit = BREIT) {
   const x = c.getContext('2d'), hoch = (breit * HOCH) / BREIT; c.width = breit; c.height = hoch; x.fillStyle = GRUND; x.fillRect(0, 0, breit, hoch); x.save(); x.translate(breit * 0.5, hoch * 0.6); x.scale(1, 0.62); const g = x.createRadialGradient(0, 0, breit * 0.3, 0, 0, breit * 0.47); g.addColorStop(0, '#8a6a4a66'); g.addColorStop(1, '#8a6a4a00'); x.fillStyle = g; x.fillRect(-breit / 2, -breit / 2, breit, breit); x.restore();
-  x.drawImage(tellerAbzug(welt, teller, { gross: breit, von: [0, 0.87, 1], weit: 0.74, hell: 0.5 }), 0, (breit - hoch) / 2, breit, hoch, 0, 0, breit, hoch);
+  x.drawImage(tellerAbzug(welt, teller, { gross: breit, von: [0, 0.87, 1], weit: 0.74, studio: true, hell: 0.85, porzellan: 0.72 }), 0, (breit - hoch) / 2, breit, hoch, 0, 0, breit, hoch);
 }
 /** Zwei Fotos mit Unterschrift, die rechte Leinwand noch leer. null: Von diesem Gericht gibt es kein Bild auf der Karte */
 export function paar(gericht) {
@@ -18,7 +18,7 @@ export function paar(gericht) {
 }
 
 export class Vergleichsbild {
-  constructor(welt) { this.welt = welt; this.p = null; }
+  constructor(welt) { this.welt = welt; this.p = this.q = null; }
   /** Auf welcher Seite ist Platz? Dort, wo er die Karte nicht hat. karte: −1 links von ihm, 1 rechts */
   seite(g, karte) { const f = this.welt.gaeste.get(g.id), p = f?.visible && this.welt.schirm(f.position.x, 1, f.position.z), x = p ? p.x / innerWidth : 0.5; return x > 0.62 ? 'links' : x < 0.38 ? 'rechts' : karte > 0 ? 'links' : 'rechts'; }
   neu(g, karte) {
@@ -34,6 +34,16 @@ export class Vergleichsbild {
   nimm(g, karte) {
     if (!g) return {}; let p = this.p; if (p?.id !== g.id || !p.e.isConnected) p = this.neu(g, karte); if (!p) return { seite: this.seite(g, karte) }; for (const f of [p.links, p.rechts]) { f.classList.add('da'); f.classList.remove('schaut'); } const k = p.kasten; p.kasten = null; k?.remove(); return { paar: p.e, seite: p.seite };
   }
+  /** Dasselbe für alle andern in der Küche, klein unter der Uhr: Gelacht wird nur über das, was beide sehen. g: wer gerade den Teller eines Kollegen vergleicht */
+  mitsehen(g, b) {
+    const w = this.welt, neu = g && this.q?.ab !== g.vergleich.ab && b.wo < 2 && g.teller && paar(g.gericht); if (neu && w.eckbild.fotos(g.id, neu.e, g.name, g.vergleich.dauer + 12)) this.q = { ...neu, id: g.id, ab: g.vergleich.ab, name: g.name, offen: JSON.parse(JSON.stringify(g.teller)), i: -1 };
+    const q = this.q; if (!q) return; if (w.eckbild.an?.fotos !== q.e) { this.q = { ab: q.ab }; return; } if (q.offen && !w.vorBild) w.vorBild = () => { if (q.offen) tellerMalen(w, q.offen, q.c, 240); q.offen = null; };
+    if (!g || q.i === b.i) return; q.i = b.i; if (b.i >= 0) q.links.classList.add('da'); if (b.i >= 1) q.rechts.classList.add('da');
+  }
+  /** Was der Gast dazu sagt, und was der Kollege geantwortet hat: Beides steht unter den kleinen Fotos */
+  spruch(id, text) { const q = this.q; if (q?.id !== id) return; if (q.frage) q.nachher = text; else q.frage = text; this.zeilen(q); }
+  antwort(id, wer, text) { const q = this.q; if (q?.id !== id || !text) return; q.sagt = `${wer || 'Jemand'}: «${text}»`; this.zeilen(q); this.welt.eckbild.an.bis = this.welt.zeit + 3.6; }
+  zeilen(q) { const E = this.welt.eckbild; if (E.an?.fotos === q.e) { for (const f of [q.links, q.rechts]) f.classList.add('da'); E.schrift.textContent = q.sagt ? [q.sagt, q.nachher && `«${q.nachher}»`].filter(Boolean).join('\n') : `${q.name}: «${q.frage}»`; } }
   weg() { const k = this.p?.kasten; this.p = null; if (!k) return; k.classList.add('weg'); setTimeout(() => k.remove(), 260); }
 }
 
