@@ -24,17 +24,17 @@ export const mannschaft = (stand, ich) => Object.values(stand.z.sp).map((s) => {
 export function postkarte(ort, klasse = '') { const i = LEITER.findIndex((o) => o.id === kulisse(ort)), e = E('i', 'postkarte ' + klasse); e.style.backgroundImage = 'url(/postkarten.webp)'; e.style.backgroundPosition = `${((i % 4) / 3) * 100}% ${i < 4 ? 0 : 100}%`; return e; }
 
 const umriss = (nr) => { const e = E('i', 'umriss'); e.innerHTML = `<svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${UMRISS[nr]}"/></svg>`; return e; };
-const note = (n) => `${Math.floor(n / 2) || (n % 2 ? '' : 0)}${n % 2 ? '½' : ''}`, RUHE = 2500;      // so viele Millisekunden nach dem Zahlen gilt die Taste B nicht
+const note = (n) => `${Math.floor(n / 2) || (n % 2 ? '' : 0)}${n % 2 ? '½' : ''}`, RUHE = 12;      // so viele Schritte zu 0,2 Sekunden nach dem Zahlen gilt die Taste B nicht. Gezählt wird, was man gesehen hat, nicht die Uhr: Auf einem langsamen Rechner dauert ein Bild auch einmal drei Sekunden, und dann steht der Stempel noch gar nicht da
 
 export class Halle {
   /** o: { sende(m), los(): Schicht starten oder bereit sein, link(): Adresse für Freunde } */
-  constructor(ui, o) { Object.assign(this, { ui, ...o, sig: '', z: null, frage: null, war: null, neu: null, zahlt: false, ruhe: 0, dank: null }); }      // war: wie voll der Balken der Anzahlung zuletzt war, neu: welcher Ort eben bezahlt wurde, ruhe: bis dahin zahlt B nichts mehr, dank: die Ansage dazu, sobald kein Fenster mehr offen ist
+  constructor(ui, o) { Object.assign(this, { ui, ...o, sig: '', z: null, frage: null, war: null, neu: null, zahlt: false, ruhe: 0, dank: null }); }      // war: wie voll der Balken der Anzahlung zuletzt war, neu: welcher Ort eben bezahlt wurde, ruhe: so viele Schritte lang zahlt B nichts mehr, dank: die Ansage dazu, sobald kein Fenster mehr offen ist
   get fenster() { return ['lade', 'tafel', 'kundschaft'].includes(this.ui.fensterArt) ? this.ui.fensterArt : null; }
   /** Alle 0,2 Sekunden. stand: null, wenn man nicht in der Halle ist. code: der Code der Küche, allein null */
   schritt(stand, ich, code) {
     const z = stand?.z?.ort === HALLE && stand.z.phase === 'warten' ? stand.z : null; document.body.classList.toggle('halle', !!z);
-    if (!z) { this.dank = null; if (!this.z) return; this.z = null; this.sig = ''; $('einsatz')?.remove(); $('team')?.remove(); $('kd-stapel')?.remove(); if (this.fenster) this.ui.fensterZu(); return; }
-    if (this.dank && !this.ui.offen) { this.dank(); this.dank = null; }
+    if (!z) { this.dank = null; this.ruhe = 0; if (!this.z) return; this.z = null; this.sig = ''; $('einsatz')?.remove(); $('team')?.remove(); $('kd-stapel')?.remove(); if (this.fenster) this.ui.fensterZu(); return; }
+    if (this.ruhe) this.ruhe--; if (this.dank && !this.ui.offen) { this.dank(); this.dank = null; }
     const l = mannschaft(stand, ich), sig = JSON.stringify([innerWidth, z.ziel, z.stufe, z.abend, z.lager, z.kasse, z.besitz, z.bezahlt, z.ab, code, l.map((s) => [s.id, s.name, s.farbe, s.drin, s.bereit, s.weg, s.laedt, s.hand?.was || 0])]); this.z = z; if (sig === this.sig) return;
     this.sig = sig; Object.assign(this, { leute: l, ich: l.find((s) => s.id === ich.id) || l[0], code }); this.einsatz(); this.team(); this.stapel(); this.masse(); if (this.fenster) this[this.fenster](true);
   }
@@ -68,19 +68,19 @@ export class Halle {
     if (!zahlbar(this.z)) { const b = sparReihe(Z, karte, war); b.onclick = () => { this.ui.ton.klang('karte'); this.tafel(); this.zeige(Z.ort); }; return [b]; } const b = this.knopf('gold az-zahlen', '', 'B', () => this.reicht() && this.anzahlen(Z.ort)), t = E('span', '', `${kurz(Z.ort)} anzahlen`); t.append(E('small', '', `${franken(Z.preis)} Franken`)); b.prepend(karte, t); const s = this.z.sp[this.ich?.id]; if (!s || this.ich.bereit || lagerHinweis(this.z, s)?.ort !== Z.ort) b.classList.add('az-ruhig'); return [b];
   }
   /** Reicht die Kasse für den nächsten Ort? Hat eben jemand bezahlt, heisst es kurz nein: Wer im selben Moment auch drückt (oder noch einmal), meinte diesen Ort und nicht den übernächsten */
-  reicht() { return !!this.z && performance.now() > this.ruhe && !!zahlbar(this.z); }
+  reicht() { return !!this.z && !this.ruhe && !!zahlbar(this.z); }
   /** Die Karte dieses Orts an der offenen Tafel ins Bild holen (auf dem Handy hängen sie untereinander) */
   zeige(ort, block = 'center') { $('fenster').querySelector(`.post[data-ort="${ort}"]`)?.scrollIntoView({ block }); }
   /** Zahlen: Zuerst geht die Tafel auf, dann knallt der Stempel vor den Augen auf die Karte */
   anzahlen(ort = sparziel(this.z)?.ort) {
     if (!this.z || !ort || this.zahlt) return; if (this.z.ab) { this.ui.ruf('Der Wagen fährt schon an'); return; } const offen = this.fenster === 'tafel'; if (!offen) { this.ui.ton.klang('karte'); this.tafel(); } this.zeige(ort);
-    this.zahlt = true; setTimeout(() => { this.zahlt = false; this.ruhe = performance.now() + RUHE; this.sende({ t: 'anzahlen', ort }); }, offen ? 0 : 600);
+    this.zahlt = true; setTimeout(() => { this.zahlt = false; this.ruhe = RUHE; this.sende({ t: 'anzahlen', ort }); }, offen ? 0 : 600);
   }
   /** Bezahlt! Alle in der Halle feiern kurz mit: Kasse, Tusch, der Dank des Verpächters, und an der offenen Tafel der Stempel. Wer gerade die Ladeliste oder das Menü offen hat, liest es, sobald er es schliesst: Dahinter sähe er nichts. wer: wer bezahlt hat, wenn es ein anderer war */
   angezahlt(ort, wer) {
-    const { ui } = this, W = WIRTE[ort], spaeter = ui.offen && this.fenster !== 'tafel', sag = () => { if (wer) ui.meldung(`${wer} zahlt ${franken(preis(ort))} Franken.`, 'gut'); }; this.ruhe = performance.now() + RUHE; ui.ton.klang('kasse'); if (!spaeter) sag();
+    const { ui } = this, W = WIRTE[ort], spaeter = ui.offen && this.fenster !== 'tafel', sag = () => { if (wer) ui.meldung(`${wer} zahlt ${franken(preis(ort))} Franken.`, 'gut'); }; this.ruhe = RUHE; ui.ton.klang('kasse'); if (!spaeter) sag();
     setTimeout(() => {      // der neue Stand kommt erst kurz nach dem Ereignis
-      if (!this.z) return; this.ruhe = performance.now() + RUHE; const neu = (this.neu = { ort, wer, seit: performance.now() }); setTimeout(() => { if (this.neu === neu) { this.neu = null; this.sig = ''; } }, 8000); if (this.fenster === 'tafel') { this.tafel(true); this.zeige(ort, 'nearest'); ui.ton.klang('plumps'); } else this.dank = () => { if (spaeter) sag(); ui.ansageText(`${gross(W.der)} gehört euch!`, `${W.name}: «${W.danke}»`, 7, gesicht(ort)); }; setTimeout(() => ui.ton.klang('tusch'), 260);
+      if (!this.z) return; this.ruhe = RUHE; const neu = (this.neu = { ort, wer, seit: performance.now() }); setTimeout(() => { if (this.neu === neu) { this.neu = null; this.sig = ''; } }, 8000); if (this.fenster === 'tafel') { this.tafel(true); this.zeige(ort, 'nearest'); ui.ton.klang('plumps'); } else this.dank = () => { if (spaeter) sag(); ui.ansageText(`${gross(W.der)} gehört euch!`, `${W.name}: «${W.danke}»`, 7, gesicht(ort)); }; setTimeout(() => ui.ton.klang('tusch'), 260);
     }, 300);
   }
   // ---------- Rechts oben: die Mannschaft ----------
