@@ -223,7 +223,7 @@ test('Fondue: Ein Paar braucht einen ganzen Tisch. Einer bestellt und zahlt, die
   s.hand = fondue(); assert.deepEqual(bietet(k, mit.tisch), [], 'die Begleitung hat nicht bestellt'); wirt.sitzt = false; assert.deepEqual(bietet(k, wirt.tisch), []); wirt.sitzt = true;
   for (const id of ['teller', 'brett1', 'pfanne1', 'pass1', 'spuele', 'ofen', 'scheite']) assert.deepEqual(bietet(k, id), [], `mit dem Caquelon geht an ${id} nichts`);
   tu(k, wirt.tisch, 'servieren'); assert.equal(s.hand, null); assert.equal(wirt.zustand, 'schaut'); assert.equal(wirt.teller.art, 'caquelon'); assert.equal(wirt.teller.seite, STATIONEN[wirt.tisch].x < STATIONEN[mit.tisch].x ? 1 : -1, 'es steht zwischen den beiden');
-  laufe(k, 5, () => mit.zustand === 'isst'); assert.equal(wirt.zustand, 'isst'); assert.equal(mit.zustand, 'isst'); assert.ok(wirt.sitzt); assert.equal(wirt.note, 10); assert.ok(F.sagt.da.includes(sagte(m, mit))); assert.deepEqual(e('zahlt').map((x) => x.g), [wirt.id], 'einer zahlt');
+  laufe(k, 8, () => mit.zustand === 'isst'); assert.equal(wirt.zustand, 'isst'); assert.equal(mit.zustand, 'isst'); assert.ok(wirt.sitzt); assert.equal(wirt.note, 10); assert.ok(F.sagt.da.includes(sagte(m, mit))); assert.deepEqual(e('zahlt').map((x) => x.g), [wirt.id], 'einer zahlt');
   assert.ok(e('verkauft')[0].n >= GERICHTE.fondue.preis, 'den Preis zahlt er, wenn er zugreift, am Schluss nur noch das Trinkgeld'); laufe(k, D.ABEND.essen + 2, () => wirt.zustand === 'geht' && mit.zustand === 'geht'); assert.equal(wirt.zustand, 'geht'); assert.equal(mit.zustand, 'geht'); assert.equal(e('zahlt').length, 1); assert.equal(e('tellerZurueck').length, 0);
   // das leere Caquelon: Es versperrt den Platz, bis es abgeräumt und zurück auf dem Ofen ist
   const t = z.tische[wirt.tisch]; assert.equal(t.topf, true); assert.equal(t.gast, null); assert.equal(k.huetteSitzFrei(wirt.tisch), false); assert.equal(k.huetteSitzFrei(mit.tisch), true); assert.equal(z.gef.spuele.schmutzig, 0);
@@ -287,7 +287,7 @@ test('Käse klebt: Ein verschüttetes Caquelon gibt eine Pfütze, in der man nic
 
 test('Fondue: Mit der letzten Gondel kommen der Skifahrer und die Skilehrerin. Schmeckt es, macht er ihr den Antrag; sonst fragt er ein andermal', () => {
   const m = mitPaar(), { k, z, s, wirt, mit, e } = m; assert.deepEqual([wirt.figur, mit.figur], F.verliebt); assert.ok(wirt.verliebt); const geld = z.geld;
-  s.hand = fondue(); tu(k, wirt.tisch, 'servieren'); laufe(k, 12, () => e('ja').length > 0); assert.equal(e('antrag').length, 1); assert.deepEqual([e('antrag')[0].g, e('antrag')[0].mit], [wirt.id, mit.id]); assert.equal(e('ja').length, 1);
+  s.hand = fondue(); tu(k, wirt.tisch, 'servieren'); laufe(k, 15, () => e('ja').length > 0); assert.equal(e('antrag').length, 1); assert.deepEqual([e('antrag')[0].g, e('antrag')[0].mit], [wirt.id, mit.id]); assert.equal(e('ja').length, 1);
   assert.ok(F.sagt.ja.includes(sagte(m, mit))); assert.ok(z.geld >= geld + GERICHTE.fondue.preis + F.glueck, 'vor lauter Glück gibt es Trinkgeld'); assert.ok(m.aus.some((x) => x.e === 'meldung' && /Ja gesagt/.test(x.text)));
   // ein geschiedenes Fondue, das auffliegt: kein Antrag
   const b = mitPaar(); b.s.hand = fondue({ geschieden: true, teile: fondue().teile.filter((t) => t.z !== 'brot') }); tu(b.k, b.wirt.tisch, 'servieren'); b.k.befehl('p0', { t: 'name', i: (b.k.fragen.p0.richtig + 1) % 3 }); laufe(b.k, 25, () => b.wirt.zustand === 'geht');

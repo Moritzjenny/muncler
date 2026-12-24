@@ -1,6 +1,6 @@
 # Stand
 
-Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 29.
+Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 30.
 
 | Teil | Stand |
 |---|---|
@@ -20,6 +20,7 @@ Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 29.
 | **Hochwerfen und in der Luft schneiden** (Version 25), **«Hepp!»**: einander zuwerfen (Version 26), **«Gruss aus der Küche»**: der Dunstabzug (Version 27) | fertig, von Moritz noch nicht gespielt |
 | **Essensschlacht** (Version 28): Was man einem Gast ins Gesicht wirft, kommt zurück. Dazu gehört die Taste jetzt dem, was unter dem Fadenkreuz liegt | fertig, von Moritz noch nicht gespielt |
 | **Wienerli, der Dackel** (Version 29): Jeder Bissen macht ihn länger, bis alles wieder herauskommt | fertig, von Moritz noch nicht gespielt |
+| **Bestellt und bekommen** (Version 30): Der Gast vergleicht das schöne Bild auf der Speisekarte mit dem, was auf dem Teller liegt. Der Bestellzettel ist keine Liste zum Abhaken mehr | fertig, von Moritz noch nicht gespielt |
 | Kasse und Karte des Abends (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Entsetzte Gäste bei frechen Tellern, Gäste reagieren auf alles, was im Saal fliegt (Version 15) | fertig, von Moritz noch nicht gespielt |
 | Gäste, feine Namen, Trinkgeld, Kritiker, Küchenbesichtigung, Feuer, Hummer, Pfützen, Zeitung am Schluss | fertig |
@@ -29,6 +30,35 @@ Stand: 24.12.2026. **Online auf [muncler.ch](https://muncler.ch)**, Version 29.
 | Handy (quer und hochkant) | fertig, nur in simulierten Handys geprüft |
 | Ton | Neue Küchenmusik und Saal-Jazz nach der ersten Rückmeldung. Hörtest der neuen Fassung offen. |
 | Server, Admin-Seite mit Statistik | fertig |
+
+## Neu in Version 30 (24.12.2026)
+
+Regeln: `docs/SPIELREGELN.md` («Die Speisekarte: bestellt und bekommen»), warum so: `docs/ENTSCHEIDUNGEN.md` («Bestellt und bekommen»).
+
+- [x] **Jeder Gast hält die Speisekarte in der Hand,** vorne ein Hochglanzfoto von dem, was er will. 30 Fotos: zwölf aus den Konzeptbildern, achtzehn in Blender gebaut
+- [x] **Er vergleicht:** Karte, Teller, Karte, Teller. Am Bildschirm liegen zwei Fotos, «Bestellt» und «Bekommen». Wer daneben am Herd steht, sieht dasselbe klein unter der Uhr, samt Frage und Ausrede
+- [x] Freche Antworten («Das Bild ist nur ein Serviervorschlag.»), die manchmal ziehen
+- [x] Stimmt alles: Stempel «Genau so!», er strahlt und wirft die Karte hoch. Ist er empört, zerknüllt er sie und wirft sie dem Koch an den Kopf
+- [x] Wer zu lange wartet, isst die Speisekarte. Beim dritten Bissen sehen es alle im kleinen Bild
+- [x] **Der Bestellzettel** zeigt das Foto, kleine Zeichen und einen Satz. Abgehakt wird nichts mehr
+- [x] **«Blick des Gastes»** beim Anrichten: antippen genügt, daneben liegt das Bild von der Karte
+- [x] Die Zeitung druckt zuoberst «Bestellt», «Bekommen» und «Bezahlt». Das Bild lässt sich speichern und verschicken
+- [x] In der Halle sehen alle den Stempel «Gehört uns», nicht nur, wer bezahlt hat. Reicht das Geld für ein Gerät oder für den nächsten Ort, aber nicht für beides, sagt es der Hinweis
+- [x] Um die Uhr liegt ein Ring, der sich bis Feierabend schliesst. Wer zu früh weckt, muss nicht noch einmal drücken
+- [x] Der Hummer am eigenen Rücken erscheint im kleinen Bild
+
+Behoben:
+
+- [x] **Doppelt bezahlt:** Auf langsamen Computern zahlte ein zweiter Druck auf `B` gleich den nächsten Ort mit
+- [x] **Dunkles Bild:** Wechselte die Bildgüte, war ein Bild lang nur der Hintergrund zu sehen
+- [x] Auf langsamen Computern sass das kleine Bild neben seinem Rahmen, und das grosse rutschte weg
+- [x] Knapp am Tellerstapel vorbeigeschaut, griff die Taste zur Haube am Bildrand. Den guten Teller leert nur noch, wer den Kübel anschaut
+- [x] Bei drei Antworten zählte die vierte Taste als falsche Antwort
+- [x] Die Knöpfe am Tresen verdecken keine Gesichter mehr, und die Mütze eines Kollegen füllt nicht mehr das ganze Bild
+- [x] Kurz vor Ladenschluss war «Teurer!» doppelt so gefährlich, aber nicht mehr wert. Jetzt lohnt es sich
+- [x] Hinweise: Der Hummer zeigt nur noch auf Nasen, die in der Nähe sind, und wer mit einer Kartoffel vor dem Gast steht, erfährt, dass es zuerst einen Teller braucht
+- Geprüft: @@GEPRUEFT@@
+- Nicht geprüft: von Menschen gespielt, echte Handys, zu dritt und zu viert
 
 ## Neu in Version 29 (24.12.2026)
 

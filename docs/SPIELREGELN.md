@@ -149,7 +149,7 @@ Seit Version 20 ist der Teller nicht fertig, wenn er vor dem Gast steht: Dann f�
 - **Wie viel jemand aushält,** steht nirgends. Man sieht es ihm an: Schweiss, Zittern, Herzklopfen. Den Steinernen (Gemeinderat, Abwart, Chauffeur, Uhrmacher …) sieht
   man nichts an, die Mimosen (Baron, Diva, Gräfin …) sterben schon beim ersten Mal und halten doch mehr aus als die anderen. Kinder haben 2 Franken und fallen nicht um.
 - **Die Ausrede:** Fragt ein Gast nach einem Makel und die Ausrede sitzt, wird es gleich teurer («Spezialität»). Sitzt sie nicht, erschrickt er.
-- **Die letzten 30 Sekunden** zählt jedes «Teurer!» doppelt, beim Preis und beim Schreck.
+- **Die letzten 30 Sekunden** zählt jedes «Teurer!» doppelt beim Preis, aber nur anderthalbmal beim Schreck: Ein doppelter Druck ist weniger gefährlich als zwei einzelne.
 - **Der letzte Gast** (seit Version 22, `src/gemeinsam/letzter.js`, Zahlen: `LETZTER`): Ist Feierabend und wartet höchstens noch einer aufs Bestellen oder aufs Essen, geht die Tür noch einmal auf, spätestens 40 Sekunden nach Küchenschluss. Damit es bis dahin ruhiger wird,
   kommt in der letzten Pause vor Feierabend sonst niemand mehr. Er zahlt das Doppelte, wartet länger (mal 1,4) und hält etwas mehr aus (mal 1,25). Bei ihm geht es wieder in gewöhnlichen Schritten hinauf, damit es länger spannend bleibt. Nach ihm ist Schluss. Er ist nie ein Kind.
   In der Mensa ist es der Letzte aus der Schlange, im Speisewagen, wer als Letzter zusteigt (auf der ersten Fahrt zwei Halte vor der Endstation). An der Hochzeit und in den Versuchen gibt es ihn nicht.
@@ -481,8 +481,10 @@ Seit Version 30 (Regeln: `src/gemeinsam/speisekarte.js`, Zahlen und Sprüche: `S
   mit dem Spruch des Gasts und dem, was der Kollege geantwortet hat.
 - **Freche Antworten:** Bei jeder zweiten Frage steht an der Stelle eines falschen Namens etwas Freches («Drehen Sie das Bild einmal um.»). Es passt immer und zieht in der Hälfte der Fälle, beim Entsetzten in 35 %.
   Das Entsetzen rettet damit auch, wer nicht weiss, wie der Schaden heisst.
-- **Stimmt alles,** wirft er die Karte über die Schulter und greift zu.
-- **Wer zu lange wartet, isst die Speisekarte:** der erste Biss bei 60 % Geduld, der zweite, wenn er ungeduldig wird (mit Meldung), der dritte bei 14 %. Ist die Geduld ganz zu Ende, hat er sie aufgegessen: «Danke, ich bin satt.»
+- **Stimmt alles,** schaut er nur ein einziges Mal hin (1,2 s). Aufs rechte Foto knallt der Stempel «Genau so!» (hat der Teller etwas, das ihn teurer macht: «Noch besser!»), er strahlt, wirft die Karte hoch,
+  und erst dann kommt der Preis. Ein Blick heisst also: gut. Schaut er ein zweites Mal hin, hat er etwas gemerkt. Nicht so bei Schaum und Hummer auf dem Teller, dazu haben die Gäste ihre eigenen Sprüche.
+- **Ist er empört** und geht, zerknüllt er die Karte und wirft sie dem Koch an den Kopf. Das kostet nichts, es sitzt nur.
+- **Wer zu lange wartet, isst die Speisekarte:** der erste Biss bei 78 % Geduld, der zweite, wenn er ungeduldig wird (mit Meldung), der dritte bei 14 %. Ist die Geduld ganz zu Ende, hat er sie aufgegessen: «Danke, ich bin satt.»
   Er geht, und das kostet gleich viel wie vorher (einen Stern). So sieht man jedem von der Küche aus an, wie eilig es ist. Hat er schon hineingebissen und bekommt dann einen schlechten Teller, erzählt er, dass das Bild besser geschmeckt hat.
 - **Der Bestellzettel** zeigt das Foto, kleine Zeichen (was, wie viel davon, wie) und einen Satz, in dem alles steht, was man braucht: «Ein goldbraunes Schnitzel, sechs knusprige Pommes, ein Schnitz Zitrone. Unverändert seit 1974.»
   Abgehakt wird nichts mehr. Der Satz steht 6,5 s lang da und danach, wenn man den Zettel antippt. Was als Nächstes sinnvoll ist, sagt der goldene Pfeil.
